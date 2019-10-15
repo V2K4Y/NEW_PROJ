@@ -96,6 +96,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1542, 1543]                        # IIT JAM
             ]
         },
+        # achieverstest.com
+        60: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                np_6_month_package_range
+            ]
+        },
         # BSC Academy
         69: {
             'allow_only_owned_packs': True,
@@ -292,6 +300,6 @@ async def generatePackageDetailsCSV():
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
     if 1:
-        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=False))
+        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=True))
     else:
         loop.run_until_complete(generatePackageDetailsCSV())
