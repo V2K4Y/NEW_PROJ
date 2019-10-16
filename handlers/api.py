@@ -2004,11 +2004,12 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                     INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
                     WHERE EAAPV.ID=$1
                     '''
-                social_signin_credentials = await connection.fetchval(q, android_package_version_id)
-                social_signin_credentials = escape.json_decode(social_signin_credentials)
-                if social_signin_credentials and social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
-                    FB_ID = social_signin_credentials['fb_app_id']
-                    FB_SECRET = social_signin_credentials['fb_app_secret']
+                social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                if social_signin_credentials_raw:
+                    social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+                    if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                        FB_ID = social_signin_credentials['fb_app_id']
+                        FB_SECRET = social_signin_credentials['fb_app_secret']
             else:
                 # FB credentials for web set from wl_admim
                 FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
