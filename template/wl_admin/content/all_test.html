@@ -1,6 +1,7 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.12/dist/css/bootstrap-select.min.css">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/content/all_test.css') }}">
 {% end %}
@@ -99,6 +100,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/content/bootstrap-select.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/content/all_test.js') }}"></script>

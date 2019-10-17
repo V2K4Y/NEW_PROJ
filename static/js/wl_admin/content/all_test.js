@@ -63,6 +63,8 @@ function getTestDetails(page_id=1) {
                 }
                 $('#table_data').html(html_table);                                                                 // Update table
                 $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
+                // Initialize each select dropdown of "selectpicker" class to SelectPicker
+                initializeSelectPicker();
             } else {
                 noDataAction();
             }
@@ -73,65 +75,66 @@ function getTestDetails(page_id=1) {
 
 function generateTableHTML(filter_data) {
     var html = "";
-    var prev_exam_names = null, serial_number = 1;
+    var prev_exam_names = null;
 
     $.each(filter_data, function (_, da) {
-        var curr_exam_names = da.slice(6, 9).join('|');
+        var curr_exam_names = da.slice(0, 3).join('|');
         if(prev_exam_names != curr_exam_names) {
-            serial_number = 1;
             html += `
                 <tr>
-                    <td colspan="7" style="border-color: transparent"></td>
-                </tr>
-                <tr class="bg-primary">
-                    <td colspan="7" class="h5">${da.slice(6, 8).concat([`${da[8]}`]).join(NAME_SEPARATORS)}</td>
+                    <td colspan="7" style="border-color: transparent; border-bottom: 1px;"></td>
                 </tr>
                 <tr class="heading-row">
-                    <td>#</td>
-                    <td>Level 3</td>
-                    <td>Level 4</td>
-                    <td>Level 5</td>
+                    <td colspan="3">${da.slice(6, 8).concat([`${da[8]}`]).join(NAME_SEPARATORS)}</td>
                     <td>Test Status</td>
                     <td>Action</td>
                 </tr>`;
         }
         html += `
             <tr>
-                <td>${serial_number++}</td>
-                <td>${da[9]}</td>
-                <td>${da[10]}</td>
-                <td>
+                <td style="min-width:10em;">${da[9]}</td>
+                <td style="min-width:10em;">${da[10]}</td>
+                <td style="min-width:11em;">
                     <div>${da[11]}</div>
                     <div class="small text-muted">${localDatetimeString(da[13])}</div>
                 </td>
-                <td style="min-width: 11em;">
-                    <select disabled>
+                <td>
+                    <select class="selectpicker" multiple data-max-options="1" data-done-button="true" data-width="11em">
                         <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
                         <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
                         <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
                     </select>
-                    <button class="btn-icon" style="display: none" onclick="changeTestVisibility(this, ${da[5]})">
-                        <i class="fa fa-save fa-lg"></i>
-                    </button>
-                    <button class="btn-icon" onclick="enableTestStatusDropdown(this)">
-                        <i class="cui-pencil"></i>
-                    </button>
+                    <!-- Store L5_id which is used to update test status in the database -->
+                    <input style="display:none" value="${da[5]}">
                 </td>
-                <td style="min-width: 13em;">
-                    <button class="btn btn-sm btn-success" type="button" onclick="render(${da[5]})">Render</button>
-                    <button class="btn btn-sm btn-danger" type="button" onclick="deleteTest(this, ${da[5]})">Delete</button>
+                <td>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-square btn-light" data-toggle="dropdown">
+                            <i class="icons cui-options font-xl"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <button class="dropdown-item btn-dropdown-item" onclick="render(${da[5]})">
+                                Render
+                            </button>
+                            <button class="dropdown-item btn-dropdown-item" style="color:red;" onclick="deleteTest(this, ${da[5]})">
+                                Delete <i class="fa fa-trash-o fa-lg" style="color:red; margin-left: 0.5em;"></i>
+                            </button>
+                        </div>
+                    </div>
                 </td>
             </tr>`;
         prev_exam_names = curr_exam_names;
     });
     html = `
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12 table-responsive text-center">
+        <div class="col-12 table-responsive text-center">
             <table class="table table-bordered">
                 <tbody>${html}</tbody>
             </table>
         </div>`;
     return html;
 }
+
+// ###################################### DELETE TEST #####################################################
 
 function deleteTest(el, l5_id) {
     // This function delete test of given l5_id
@@ -141,7 +144,7 @@ function deleteTest(el, l5_id) {
     };
     $.post(url, request_ds).done(function() {
         generateAlert(true, "Successfully Deleted");
-        if($('table tbody tr:visible').length == 1) {
+        if($('table tbody tr:visible').length == 3) {
             noDataAction();
         } else {
             $(el).parent().parent().fadeOut(500);
@@ -151,13 +154,57 @@ function deleteTest(el, l5_id) {
     });
 }
 
-function enableTestStatusDropdown(el) {
-    $(el).parent().find('select').prop('disabled', false);
-    $(el).hide();
-    $(el).parent().find('button:eq(0)').fadeIn(400);
+// ###################################### TEST VISIBILITY / TEST STATUS #########################################
+
+function initializeSelectPicker() {
+    // Initialize bootstrap select to each select dropdown
+    $('.selectpicker').selectpicker({
+        noneSelectedText: ''
+    });
+    // When select dropdown show add two button for "apply" and "close" at the end
+    $('.selectpicker').on('shown.bs.select', function() {
+        $( ".bs-donebutton" ).html(`
+            <div class="btn-group btn-block">
+                <button type="button" class="btn btn-sm btn-light btn-bs-apply" onclick="updateSelectDropdown(this);">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-cancel" onclick="resetSelectDropdown(this);">Cancel</button>
+            </div>`
+        );
+    });
+
+    // Trigger cancel button on dropdown hide so that unsaved changes made in dropdown can be reset
+    $('.selectpicker').on('hidden.bs.select', function() {
+        $(this).parent().find('.bs-donebutton .btn-bs-cancel').click();
+    });
 }
 
-function changeTestVisibility(el, l5_id) {
+function resetSelectDropdown(el) {
+    // If cancel button is clicked reset previous value in the dropdown
+    var dropdown_button = $(el).parent().parent().parent().parent().find('.dropdown-toggle'); 
+    var select_element = $(el).parent().parent().parent().parent().find('select');
+    // Get title text from dropdown button
+    var dropdown_title = dropdown_button.attr('title').trim();
+    // Get previous selected option value
+    var previous_selected_value = select_element.find(`option:contains('${dropdown_title}')`).val();
+    // Select option
+    select_element.val(previous_selected_value);
+    // Refresh selectpicker to update value
+    select_element.selectpicker('refresh');
+}
+
+function updateSelectDropdown(el) {
+    // Update Select dropdown field with new selected value
+    var select_element = $(el).parent().parent().parent().parent().find('select');
+    var selected_value = select_element.val()[0];
+    if(selected_value) {
+        // Trigger change only if value is selected
+        select_element.triggerNative('change');
+        // change visibility of the test
+        var l5_id = $(select_element).parent().parent().find('input').val();
+        changeTestVisibility(selected_value, l5_id);
+    }
+}
+
+function changeTestVisibility(test_visibility, l5_id) {
     function getTestStatusKey(test_visibility) {
         test_visibility = test_visibility.trim();
         if(test_visibility == 'published') return 9;
@@ -168,31 +215,23 @@ function changeTestVisibility(el, l5_id) {
 
     // This function change state of test from what it was before to what user has changed.
     // State of test can be ['pending_for_review', 'published', 'archieve'].
-    var test_visibility = $(el).parent().find('select')[0].value.trim();
     var url = `/wl_admin/content/all_test?action=set_test_visibility`;
     var request_ds = {
         'l5_id': l5_id,
         'test_visibility': getTestStatusKey(test_visibility),
     };
+
     $.post(url, request_ds).done(function() {
         generateAlert(true, "Successfully Updated");
-        if($('table tbody tr:visible').length == 4) {
+        if($('table tbody tr:visible').length == 3) {
             noDataAction();
-        } else {
-            if($('#test_visibility').val() == 'all') {
-                // If all is selected in 'test status' dropdown, test should remain in the same table
-                // otherwise it will show only on the table for which 'test status' dropdown resembles the test current visibility
-                $(el).parent().find('select').prop('disabled', true);
-                $(el).hide();
-                $(el).parent().find('button:eq(1)').fadeIn(400);
-            } else {
-                $(el).parent().parent().fadeOut(500);
-            }
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });
 }
+
+// ###################################### RENDER TEST #####################################################
 
 function render(l5_id) {
     // Render Test in new tab
@@ -201,6 +240,7 @@ function render(l5_id) {
 }
 
 // ##################################### EVENT LISTENERS ##############################################
+
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });

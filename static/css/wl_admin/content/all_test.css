@@ -45,3 +45,8 @@ th, td {
     cursor: pointer;
     background-color: white;
 }
+
+.btn-dropdown-item {
+    border-bottom: none;
+    cursor:pointer;
+}
