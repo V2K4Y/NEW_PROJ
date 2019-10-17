@@ -3,8 +3,12 @@
 {% block head %}
 	<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
 	<link rel="stylesheet" href="{{ static_url('css/mobile/test_report.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<script src="{{ static_url('js/shuffle.js') }}"></script>
 	<script src="{{ static_url('js/mobile/test_report.js') }}"></script>
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% end %}
 
 {% block body %}
@@ -15,7 +19,7 @@
 		<div class="row mob_pf_test_perform">
 			<div class="mob_pf_leader_board">
 				<button type="button" data-toggle="modal" data-target="#myModal"><img src="{{ static_url('images/leaderboard.png') }}" alt="image"></button>
-					<div class="modal fade" id="myModal" role="dialog">
+					<div ng-if="report_data.overall_performance.air[1] > 10" class="modal fade" id="myModal" role="dialog">
     					<div class="modal-dialog">
       						<div class="modal-content mobPf_modal_content">
 						        <div class="modal-header mobPf_modal-header">
@@ -51,7 +55,7 @@
 							<p>Accuracy</p>
 						</div>
 						<div class="mob_pf_test_report_marks">
-							<h3 ng-bind="report_data.overall_performance.air[0]+'/'+report_data.overall_performance.air[1]"></h3>
+							<h3 ng-bind="report_data.overall_performance.air[1] > 10?report_data.overall_performance.air[0]+'/'+report_data.overall_performance.air[1]:report_data.overall_performance.air[0]"></h3>
 							<p>AIR</p>
 						</div>
 						<div class="mob_pf_test_report_marks">
@@ -227,9 +231,51 @@
 											<div class="row timer_section">
 												<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
 													<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+													<!-- report popup start -->
+													<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+														<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+															<div class="modal-dialog marginConf">
+																<div class="modal-content">
+																	<div class="modal-header">
+																		<button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+																	</div>
+																	<div class="modal-body">
+																		<div class="Ts_report_blog">
+																			<form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
+																				<div class="ts_select_reprt">
+																					<select class="Select_report" ng-model="reportType" required="required">
+																						<option></option>
+																						<option value="1">Wrong Question</option>
+																						<option value="2">Wrong Options</option>
+																						<option value="3">Incomplete Question</option>
+																						<option value="4">Incorrect Grammar</option>
+																						<option value="5">Question out of syllabus</option>
+																						<option value="6">Question on old pattern</option>
+																						<option value="7">Repeated Question</option>
+																					</select>
+																				</div>
+																				<div class="form-group Ts_report_input">
+																					<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+																				</div>
+																				<div class="report_submit">
+																					<b ng-if="reportOn">
+																						<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
+
+																						<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
+																					</b>
+																					<button type="submit">Submit Report</button>
+																				</div>
+																			</form>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<!-- report popup end -->
 												</div>
-												<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
-													<h4 ng-if="show_single_data[11]" style="float:right; margin-top: 16px; padding:0;"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4>
+												<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
+													<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4> <div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><img src="{{ static_url('images/report-Icon.png') }}" alt="report"></span></div>
 												</div>
 											</div>
 										</div>
@@ -325,5 +371,8 @@
 	</div>
 	<script>
 		jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+		setInterval(function() {
+			MathJax.typesetPromise();
+		}, 500);
 	</script>
 {% end %}

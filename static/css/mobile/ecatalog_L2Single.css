@@ -1742,3 +1742,186 @@ padding: 0 0 0 27px;
        padding: 4px 0;
    }
 }
+
+ .MbExam_catg {
+  background: #fff;
+  padding: 10px 15px;
+  font-family: Roboto;
+  /* box-shadow: 0 0 4px 1px #b7b4b4; */
+ }
+ .M_catgLeft, .M_catgRight,.catg_open .m_catgName,.catg_open .m_catgArrow {
+    display: inline-block;
+    vertical-align: middle;
+ }
+ .M_catgLeft {
+    width: 30%;
+ }
+ .M_catgRight {
+    width: 67%;
+ }
+ .catg_open,.M_catgLeft p {
+  margin: 0 0 0 0;
+  color: #676767;
+ }
+ .catg_open {
+  border: 1px solid #afafaf;
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+ }
+ .catg_open .m_catgName {
+  width: 89%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+ }
+ .catg_open .m_catgArrow {
+  width: 7%;
+  font-size: 20px;
+ }
+ .M_catg_modal {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4);
+  padding-top: 60px;
+  transition: all linear 300ms;
+  opacity: 1;
+ }
+ .M_catg_modal-content {
+  background-color: #fefefe;
+  margin: 45px auto 0px;
+  border: 1px solid #888;
+  width: 90%;
+  padding: 32px 15px 15px;
+  position: relative;
+  border-radius: 7px;
+ }
+ .M_catg_close {
+  position: absolute;
+  right: 11px;
+  top: -1px;
+  color: #484848;
+  font-size: 30px;
+  cursor: pointer;
+  z-index: 99;
+  font-weight: 700;
+ }
+ .M_catg_modalExam_list {
+  height: 375px;
+  overflow: auto;
+  margin: 10px 0 0 0;
+  list-style: none;
+  padding: 0 5px 0 5px;
+  font-size: 16px;
+ }
+ .M_catg_modalExam_list li input[type="radio"] {
+  margin: 4px 5px 0;
+ }
+ .M_catg_modalExam_list li label {
+  color: #666666;
+  font-weight: normal;
+  font-family: Roboto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+ }
+ .M_catgLeft p {
+  margin: 0 0 0 12px;
+  font-size: 16px;
+ }
+ .M_catg_modalExam_list li label {
+  margin: 0 0 0 0;
+ }
+ .M_catg_modalExam_list li {
+  border-bottom: 1px solid #efefef;
+  padding: 7px 0 7px 0;
+ }
+ .Exam_Sel_radio {
+  width: 100%;
+  display: block;
+  margin: 4px 0 0px 0;
+ }
+ .Exam_Sel_radio [type="radio"]:checked,
+ .Exam_Sel_radio [type="radio"]:not(:checked) {
+    position: absolute;
+    left: -9999px;
+ }
+ .Exam_Sel_radio [type="radio"]:checked + label,
+ .Exam_Sel_radio [type="radio"]:not(:checked) + label {
+  position: relative;
+  padding-left: 20px;
+  cursor: pointer;
+  line-height: 20px;
+  display: inline-block;
+  color: #666;
+ }
+ .Exam_Sel_radio [type="radio"]:checked + label::before,
+ .Exam_Sel_radio [type="radio"]:not(:checked) + label::before {
+  content: '';
+  position: absolute;
+  left: 0px;
+  top: 2px;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #8d8d8d;
+  border-radius: 100%;
+  background: #fff;
+ }
+ .Exam_Sel_radio [type="radio"]:not(:checked) + label::before{
+  border: 1px solid #b5b5b5;
+ }
+ .Exam_Sel_radio [type="radio"]:checked + label::after,
+ .Exam_Sel_radio [type="radio"]:not(:checked) + label::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #8d8d8d;
+  position: absolute;
+  top: 5px;
+  left: 3px;
+  border-radius: 100%;
+  -webkit-transition: all 0.2s ease;
+  transition: all 0.2s ease;
+ }
+ .Exam_Sel_radio [type="radio"]:not(:checked) + label:after {
+    opacity: 0;
+    -webkit-transform: scale(0);
+    transform: scale(0);
+ }
+ .Exam_Sel_radio [type="radio"]:checked + label:after {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    transform: scale(1);
+ }
+ .Exam_Sel_radio label {
+  font-size: 16px;
+ }
+.M_catg_modal.ng-hide {
+  opacity: 0;
+}
+@media only screen 
+and (min-device-width : 414px) 
+and (max-device-width : 736px) { 
+.getTs_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    font-size: 18px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15), 0 6px 20px 0 rgba(0,0,0,.14);
+    height: 22px;
+    width: 22px;
+    line-height: 19px;
+  }
+}

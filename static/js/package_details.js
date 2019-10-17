@@ -27,6 +27,7 @@
 		$scope.productDescriptionText = "";
 		$scope.productDescriptionMobile = "";
 		$scope.togglePass = false;
+		$scope.globalPassword = "";
 
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
@@ -154,11 +155,12 @@
 				console.log("Something went wrong! Please try again later!");
 			});
 		};
-		$scope.signup = function(name, email, phone_no) {
+		$scope.signup = function(name, email, password, phone_no) {
 			$(".signupLoadingPay").show();
 			$scope.signupERROR = "";
 			UNI_phone_no = phone_no.toString();
-			var signup_data = {'full_name':name,'phone':phone_no.toString(),'email':email};
+			$scope.globalPassword = password.toString();
+			var signup_data = {'full_name':name,'phone':phone_no.toString(),'email':email, 'password': password.toString()};
 			var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				if (response.data.status) {
@@ -184,13 +186,7 @@
 
 			$http(req).then(function (response){
 				if (response.data.status) {
-					$scope.verifyMSG = "<p class='text-success'>Success!</p>";
-					$timeout(function(){
-						$(".loginbtn").hide();
-						$(".signupbtn").hide();
-						$(".myaccountbtn").show();
-						$scope.loggedin = true;
-					}, 1500);
+					$scope.login(UNI_phone_no, $scope.globalPassword);
 					if(location.host == 'testseries.edugorilla.com') {
 						fbq('track', 'CompleteRegistration');
 					}

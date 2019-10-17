@@ -12,14 +12,64 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    .canvasWrapper {
+        position: relative;
+        overflow-x: auto;
+    }
+    .canvasWrapper > canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+    }
+    .canvasAreaWrapper {
+        position: relative;
+        min-width: 500px;
+    }
+    .popup-btn {
+        background-color: transparent;
+        color: black;
+    }
+    .TScoupon_table {
+        height: 540px;
+    }
+    @media (min-width: 300px) and (max-width: 767px) {
+        .TScoupon_table {
+            height: unset;
+        }
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
+    <!-- Coupon Usage Graph -->
+    <div class="col-sm-12 col-md-12">
+        <div class="card" id="coupon_usage_graph" style="opacity: 0">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Coupon Usage Graph</strong>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
+                    <div style="display: none;" class="no_data text-center">
+                        <div class="text-center">
+                            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                            <div class="text-muted">No Activity</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Show existing coupons -->
     <div class="col-12">
-        <div class="card" id="coupon_allotment_status" style="display: none;">
+        <div class="card" id="coupon_allotment_status" style="opacity: 0">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Status</strong>
@@ -30,7 +80,7 @@
     </div>
     <!-- Section to purchase more coupons -->
     <div class="col-sm-12  col-md-12">
-        <div class="card" id="coupon_purchase" style="display: none;">
+        <div class="card" id="coupon_purchase" style="opacity: 0">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Purchase</strong>
@@ -89,6 +139,21 @@
         </div>
     </div>
 </div>
+
+<!-- Modal -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Alloted Coupon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body TScoupon_table"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+</div>
+
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -101,6 +166,8 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="{{ static_url('js/wl_admin/coupons/status.js') }}"></script>
 {% end %}

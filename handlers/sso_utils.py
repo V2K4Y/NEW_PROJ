@@ -111,9 +111,13 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
         hpassword = self.hash_password(oidc_fmt_user_info['user_email'] + str(random.randint(0,100000)))
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                fmt_xda_device = "sso"
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, oidc_fmt_user_info['user_name'], oidc_fmt_user_info['user_email'], hpassword, oidc_fmt_user_info['user_phone'], fmt_xda_device)
+                xda_device = "sso"
+                # Get xda_device_id from eg_xda_devices
+                q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+                xda_device_id = await connection.fetchval(q, xda_device)
+
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, oidc_fmt_user_info['user_name'], oidc_fmt_user_info['user_email'], hpassword, oidc_fmt_user_info['user_phone'], xda_device_id)
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
                                                                             ($1, 'state', '_ _ _'), \
                                                                             ($1, 'qualification', '_ _ _'), \

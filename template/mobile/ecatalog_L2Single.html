@@ -74,7 +74,7 @@
 								<div class="getTsLink_bg">
 									<div class="quest_paper_tab">
 										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
-										<a ng-click="scrollClick('Test Series')" class="quest_topictablinks" id="showNewMenu">Test Series <i class="fa fa-caret-down"></i> </a>
+										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries')" class="quest_topictablinks" id="showNewMenu">Test Series</a>
 										<a ng-class="scrollClickName==leftS[1]?'active':''" class="quest_topictablinks" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(leftS[1])" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
 									</div>
 								</div>
@@ -86,9 +86,9 @@
 										<button class="getTs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
 									</div>
 								</div>
-								<ul class="TStopic_sub_links" style="display: none;">
+								<!-- <ul class="TStopic_sub_links" style="display: none;">
 									<li ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-click="load_another_data(x.name, x.url);goToUnlock('TS_exam_testSeries');" title="{{! x.name }}"><a ng-bind="x.name"></a></li>
-								</ul>
+								</ul> -->
 							</div>
 						</div>
 						<!-- mobile navigation end-->
@@ -103,6 +103,32 @@
 							<div class="exam_course_test_section">
 								<div class="getTs_About_div" id="TS_exam_testSeries">
 									<div class="tests_div" ng-show="ajaxLoading"></div>
+									<h3 class="getTs_AbtHeading">Test Series</h3>
+									<!-- examlist popup start-->
+									<div class="mbTS_examlistt">
+										<div class="MbExam_catg">
+											<div class="M_catgLeft">
+												<p>Category</p>
+											</div>
+											<div class="M_catgRight">
+												<p class="catg_open"  ng-click="toggleCategoryPopUp()"><span class="m_catgName" ng-bind="sub_data.name"></span> <span class="m_catgArrow"><i class="fa fa-angle-down"></i></span></p>
+											</div>
+										</div>
+										<div id="M_examPopup" class="M_catg_modal" ng-show="categoryPopupStatus"> 
+											<div class="M_catg_modal-content animate"> 
+												<span ng-click="toggleCategoryPopUp()" class="M_catg_close" title="Close Modal">×</span>
+												<ul class="M_catg_modalExam_list">
+													<li ng-repeat="x in all_test.L3">
+														<div class="form-group Exam_Sel_radio">
+															<input type="radio" name="radio-group" id="exam{{!$index}}" ng-checked="sub_data.name==x.name" ng-click="load_another_data(x.name, x.url);">
+															<label for="exam{{!$index}}" ng-bind="x.name"></label>
+														</div>
+													</li>
+												</ul>
+											</div> 
+										</div>
+									</div>
+									<!--  examlist popup end-->
 									<div id="physics" class="quest_topictabcontent">
 										<div ng-if="zero_L5" class="tst_exam_topic_papers">
 											<center><h3>Coming Soon</h3></center>
@@ -697,6 +723,7 @@
 	</div>
 	<script>
 		jQuery(document).ready(function($){
+			$('#M_examPopup').show();
 			var title = document.getElementById('L2_name').textContent;
 			var brand_name = document.getElementById('brand_name').textContent;
 			

@@ -126,6 +126,9 @@
 		$scope.instructionPage = 1;
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
+		$scope.all_lang_instructions = {};
+		$scope.test_time_default = 0;
+		$scope.onGoingReport = false;
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -140,7 +143,15 @@
 		}
 
 		$scope.confAlang = function (arg) {
-			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
+				return;
+			}
+			var index_id = $scope.all_lang_instructions.available_langs.findIndex(function(element, index, array){
+				return element == arg;
+			});
+			if(index_id > -1){
+				index_id = $scope.totalLang.findIndex(a_r => a_r[0] == arg);
+			}
 			return index_id > -1;
 		}
 		$scope.changeLang = function (arg) {
@@ -164,7 +175,10 @@
 				$scope.test_mode = true;
 			}
 			fetchLang();
-            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+			
+			// Fetch all Languages
+			fetchLangData();
 		}
 		
 		$scope.changeDefaultLang = function(arg) {
@@ -388,6 +402,8 @@
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
+
+					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));
@@ -900,6 +916,7 @@
 		$scope.reportQuestion = function (reportType, commentBox) {
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
+			$scope.onGoingReport = true;
 			var req = {
 				method: 'POST',
 				url: '/api/v1/testapp/questionerrorreport',
@@ -917,16 +934,26 @@
 				}
 			};
 			$http(req).then(function (response) {
+				$scope.onGoingReport = false;
 				if (response.data.status) {
 					$scope.reportStatus = true;
-					$timeout(function(){
-						$scope.toggleReport();
-					},500);
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+					$scope.errorMSG = response.data.msg;
 				}
 				$scope.reportOn = true;
+				$timeout(function(){
+					$scope.toggleReport();
+					$scope.reportType='';
+					$scope.commentBox='';
+					$scope.reportOn=false;
+					jQuery(document).ready(function($) {
+						$('.Select_report').select2({
+						  placeholder: "Select your problem",
+						  dropdownParent: $("#mobQS_ReportQuesModal")
+					  });
+					});
+				},1000);
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
@@ -1139,6 +1166,13 @@
 		}
 		$scope.close_optional_sec_error = function () {
 			$scope.optional_sec_error = false;
+		}
+
+		// Fetch all languages
+		var fetchLangData = function () {
+			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+				$scope.all_lang_instructions = response.data;
+			});
 		}
 	}]);
 })(angular);

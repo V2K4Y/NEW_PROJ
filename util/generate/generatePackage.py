@@ -234,6 +234,8 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 2:
+                # Below we have given an "INNER JOIN" on "Level 1" exams just for the sake of "ORDER BY" so that we can
+                # make all L2s belonging to the same L1 appear together in the popup JSON
                 q = '''
                     SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
                     FROM (
@@ -246,8 +248,9 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
+                    ORDER BY L1.popularity, L1.ID, L2.popularity, L3.popularity, L4.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
@@ -439,61 +442,69 @@ async def createPackL3(connection, PACKAGE_NAME, L3_IDS, PACKAGE_TYPE, flavours)
 
 EXISTING_PACKAGE_TYPE = ['PT_1', 'PT_2', 'PT_3', 'PT_4', 'PT_5', 'PT_6', 'PT_7', 'PT_8', 'PT_9', 'PT_10']
 
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     ################################################################################
-    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[1]
+    PACKAGE_TYPE = EXISTING_PACKAGE_TYPE[3]
     visibility = 9                                                  # Package visibility
-    COUPON_GRP_CODES_TO_UPDATE = ['1008', '1009', '1014', '1045']   # "1008" is by default added as it covers all the packages
-    flavours = [(visibility, 90, 398, 199)]                         # [visibility, validity, original_price, current_price]
+    COUPON_GRP_CODES_TO_UPDATE = ['1008']                           # "1008" is by default added as it covers all the packages
+    flavours = [(visibility, 30, 198, 99), (visibility, 90, 398, 199), (visibility, 365, 798, 399)]                       # [visibility, validity, original_price, current_price]
     ################################################################################
     PACKAGE_NAME = None                                             # When left None, the 1st exam_id name will be taken
-    exam_ids = [742]
     ################################################################################
-    client_id = None                                                # Client id for which the package will be auto-updated. When left None, its updated for all
+    client_id = 100                                                 # Client id for which the package will be auto-updated. When left None, its updated for all
 
-    pack_level = 0                                                  # It will be used only for the function "autoSubscribeClients()"
+    pack_level = 2                                                  # It will be used only for the function "autoSubscribeClients()"
 
+    all_packs_created = []
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # TASK 1: Generate Package
-            packages_created = await createPackL0(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
+            for exam_ids in [[921]]:
+                # TASK 1: Generate Package
+                packages_created = await createPackL2(connection, PACKAGE_NAME, exam_ids, PACKAGE_TYPE, flavours)
+                all_packs_created.extend(packages_created)
 
-            # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
-            q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
-            coupon_group_ids =  await connection.fetch(q, COUPON_GRP_CODES_TO_UPDATE)
-            for cgi in coupon_group_ids:
-                ins_sequence = [[cgi['id'], pack_id] for pack_id in packages_created]
-                q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
-                await connection.executemany(q, ins_sequence)
-                print('Updated coupon package map for coupon group:', cgi['group_name'])
+                # TASK 2: Update eg_coupongroup_package_map, with the ID of these packages on the coupon groups choosen
+                q = "SELECT ID, group_name FROM eg_coupon_groups WHERE group_code = ANY($1::text[]);"
+                coupon_group_ids =  await connection.fetch(q, COUPON_GRP_CODES_TO_UPDATE)
+                for cgi in coupon_group_ids:
+                    ins_sequence = [[cgi['id'], pack_id] for pack_id in packages_created]
+                    q = "INSERT INTO eg_coupongroup_package_map (coupongroup_id, package_id) VALUES ($1, $2);"
+                    await connection.executemany(q, ins_sequence)
+                    print('Updated coupon package map for coupon group:', cgi['group_name'])
 
-            # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
-            await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created)
+                # TASK 3: Auto add to exam_package_wl_client for any client that might have subscibed to the L0 for which package was added
+                await autoSubscribeClients(connection, client_id, pack_level, exam_ids, packages_created)
 
-    print('Packages created:', packages_created)
+    print('Packages created:', all_packs_created)
 
 
 async def deletepackage():
-    pack_id = [1168, 1167, 1166, 1165]
+    pack_ids = [1544, 1545, 1546, 1547, 1548, 1549]
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
             for wlc in wl_clients:
-                q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID=ANY($1::int[])" % wlc['id']
-                await connection.execute(q, pack_id)
-            q = "DELETE FROM eg_examid_package_map_theoretical WHERE package_id=ANY($1::int[])"
-            await connection.execute(q, pack_id)
-            q = "DELETE FROM eg_l3_id_package_map WHERE package_id=ANY($1::int[])"
-            await connection.execute(q, pack_id)
-            q = "DELETE FROM eg_exam_packages WHERE id=ANY($1::int[])"
-            await connection.execute(q, pack_id)
+                q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID=ANY($1::int[]);" % wlc['id']
+                await connection.execute(q, pack_ids)
+                q = "DELETE FROM eg_%s_payment_temp_session WHERE package_id=ANY($1::int[]);" % wlc['id']
+                await connection.execute(q, pack_ids)
+            q = "DELETE FROM eg_examid_package_map_theoretical WHERE package_id=ANY($1::int[]);"
+            await connection.execute(q, pack_ids)
+            q = "DELETE FROM eg_coupongroup_package_map WHERE package_id=ANY($1::int[]);"
+            await connection.execute(q, pack_ids)
+            q = "DELETE FROM eg_l3_id_package_map WHERE package_id=ANY($1::int[]);"
+            await connection.execute(q, pack_ids)
+            q = "DELETE FROM eg_exam_packages WHERE id=ANY($1::int[]);"
+            await connection.execute(q, pack_ids)
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    if 1:
+    if 0:
         loop.run_until_complete(main())
     else:
         loop.run_until_complete(deletepackage())

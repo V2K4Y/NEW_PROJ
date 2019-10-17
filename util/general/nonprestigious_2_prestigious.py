@@ -1,0 +1,283 @@
+'''
+Below L0 ids will be moved to Prestigious:
+
+541     IT Placement Papers
+519     Management
+522     Designing
+535     Graduate Engineering
+
+Note: "Designing" was never part of Mega Package, hence no mapping had to be removed from coupon groups for it.
+
+Algorithm:
+    1. Get the packages that are associated to above L0 exams
+        @@ SELECT DISTINCT(package_id) package_id FROM eg_examid_package_map_theoretical WHERE exam_id IN (541, 519, 522, 535);
+        >> [949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978]
+
+    2. Get all the coupon-groups that cover these packages, but keep only the non-prestigious one:
+        @@  SELECT DISTINCT(CG.ID) cg_id, CG.group_name, CG.level_applicable, CG.validity
+            FROM eg_coupon_groups AS CG
+            INNER JOIN eg_coupongroup_package_map AS CPM ON CPM.coupongroup_id = CG.ID
+            WHERE CPM.package_id IN (
+                SELECT DISTINCT(package_id) package_id
+                FROM eg_examid_package_map_theoretical
+                WHERE exam_id IN (541, 519, 522, 535)
+            ) ORDER BY cg_id;
+        >>
+         cg_id |                          group_name                          | level_applicable | validity
+        -------+--------------------------------------------------------------+------------------+----------
+            11 | Non-Prestigious                                              |                0 |       30
+            12 | Non-Prestigious                                              |                0 |      365
+            15 | Testing Category Non-Prestigious                             |                0 |       30
+            16 | Testing Category Non-Prestigious                             |                0 |      365
+            35 | Online Campaign, All Non-Prestigious Exams                   |                0 |       30
+            38 | Testing Category: Online Campaign, All Non-Prestigious Exams |                0 |       30
+            43 | Mega Package Non-Prestigious                                 |                0 |      365
+            45 | Non-Prestigious                                              |                0 |       90
+            49 | Mega Package Non-Prestigious                                 |                0 |       30
+            50 | Mega Package Non-Prestigious                                 |                0 |       90
+           150 | Mega Package Non-Prestigious                                 |                0 |      180
+
+    3. Get all the prestigious coupon groups below:
+         cg_id |                       group_name                        | level_applicable | validity
+        -------+---------------------------------------------------------+------------------+----------
+             9 | Prestigious                                             |                0 |       30
+            10 | Prestigious                                             |                0 |      365
+            13 | Testing Category Prestigious                            |                0 |       30
+            14 | Testing Category Prestigious                            |                0 |      365
+            34 | Online Campaign, All Prestigious Exams                  |                0 |       30
+            37 | Testing Category Online Campaign, All Prestigious Exams |                0 |       30
+            51 | Prestigious                                             |                0 |       90
+
+    4. Delete the "package_id" entries in "eg_coupongroup_package_map" for "coupongroup_id" that cannot be mapped
+       into prestigious coupon groups
+
+    5. Map the below ids from 2 to 3:
+        UPDATE eg_coupongroup_package_map
+        SET coupongroup_id = B.new_cg_id
+        FROM (values
+            (11, 9),
+            (12, 10),
+            (15, 13),
+            (16, 14),
+            (35, 34),
+            (38, 37),
+            (45, 51)
+        ) AS B(old_cg_id, new_cg_id)
+        WHERE coupongroup_id = B.old_cg_id
+        AND package_id IN (
+            SELECT DISTINCT(package_id) package_id
+            FROM eg_examid_package_map_theoretical
+            WHERE exam_id IN (541, 519, 522, 535)
+        )
+
+    6. Delete these package ids from certain "eg_coupongroup_package_map" as they don't have any prestigious counterpart for new mapping.
+       As we will be later alloting them with separate packages.
+        @@ DELETE FROM eg_coupongroup_package_map WHERE coupongroup_id IN (43, 49, 50, 150) AND package_id IN (949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978);
+
+    7. Remove these non-prestigipus exams present in mappings of Mega Package lying in table "eg_examid_package_map_theoretical"
+
+    8. Allot all the students who bought mega-package with same validity of packages of all the 4 exams
+       having same day of transaction as that of "Mega Package". This is necessary because the sudents wh might have bought Meg Package
+       for only the 4 exams (which we are moved from Non-Prestigious to Prestigious) will loose their access.
+
+    9. Update the pricing of packages to match that of Prestigious
+'''
+
+
+from dotenv import load_dotenv
+from os import getenv
+from os.path import dirname, join, exists
+from uuid import uuid4
+
+dotenv_path = join(dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+import asyncpg, asyncio
+
+PG_CONFIG = {
+    'user': getenv('DB_USER'),
+    'pass': getenv('DB_PASS'),
+    'host': getenv('DB_HOST'),
+    'database': getenv('DB_NAME'),
+    'port': getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
+                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+async def main(db_commit):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Update mapping having prestigious counterpart
+            q = '''
+                UPDATE eg_coupongroup_package_map
+                SET coupongroup_id = B.new_cg_id
+                FROM (values
+                    (11, 9),
+                    (12, 10),
+                    (15, 13),
+                    (16, 14),
+                    (35, 34),
+                    (38, 37),
+                    (45, 51)
+                ) AS B(old_cg_id, new_cg_id)
+                WHERE coupongroup_id = B.old_cg_id
+                AND package_id IN (
+                    SELECT DISTINCT(package_id) package_id
+                    FROM eg_examid_package_map_theoretical
+                    WHERE exam_id IN (541, 519, 522, 535)
+                );
+                '''
+            if db_commit:
+                await connection.execute(q)
+
+            # Delete from coupongroup mapping having no prestigious counterpart like the ones for Mega Package
+            q = "DELETE FROM eg_coupongroup_package_map WHERE coupongroup_id IN (43, 49, 50, 150) AND package_id IN (949, 998, 954, 982, 1018, 992, 1500, 971, 1501, 981, 1513, 979, 950, 994, 1164, 972, 993, 1512, 953, 978);"
+            if db_commit:
+                await connection.execute(q)
+
+            mega_package_variants = [981, 982, 1018]
+
+            # Delete mappings from "eg_examid_package_map_theoretical"
+            q = '''
+                DELETE FROM eg_examid_package_map_theoretical
+                WHERE package_id = ANY($1::int[]) AND exam_id IN (541, 519, 522, 535);
+                '''
+            await connection.execute(q, mega_package_variants)
+
+            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
+            non_prestigious_variants = {
+                30: [978, 949, 953, 971],
+                90: [998, 992, 994, 993],
+                180: [954, 979, 950, 972],
+                365: [954, 979, 950, 972]
+            }
+            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+
+            for wlc in wl_clients:
+                q = '''
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device_id, U.android_app_package_version_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_users AS U ON U.ID = PT.user_id
+                    WHERE UIPM.package_id = ANY($1::int[])
+                    ORDER BY PT.user_id;
+                    ''' % (wlc['id'], wlc['id'], wlc['id'])
+                active_mega_users = await connection.fetch(q, mega_package_variants)
+
+                if active_mega_users:
+                    print('>> Updating for client:', wlc['domain'])
+                    for amu in active_mega_users:
+                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device_id'], amu['android_app_package_version_id']
+                        print('  | Updating for user_id:', user_id)
+                        print('  | Mega pack_validity:', pack_validity)
+                        for pack_id in non_prestigious_variants[pack_validity]:
+                            txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
+                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ID;" % wlc['id']
+                            if db_commit:
+                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device_id, android_app_package_version_id)
+                            q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wlc['id']
+                            if db_commit:
+                                await connection.execute(q, user_id, pack_id, transaction_id)
+                            print('      alloted new pack_id:', pack_id)
+
+            # Update the pricing of all the packages covered by them
+            q = '''
+                SELECT L0.exam_name, EP.pack_name, EP.ID AS pack_id, EP.validity, EP.orig_price, EP.price
+                FROM eg_exam_packages AS EP
+                INNER JOIN (
+                    SELECT EPMT.package_id
+                    FROM eg_examid_package_map_theoretical AS EPMT
+                    INNER JOIN eg_exams AS L0 ON L0.ID = EPMT.exam_id
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPMT.package_id
+                    WHERE L0.ID IN (541, 519, 522, 535)
+                    GROUP BY EPMT.package_id HAVING COUNT(EPMT.package_id) = 1 
+                ) AS FILT ON FILT.package_id = EP.ID
+                INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
+                INNER JOIN eg_exams AS L0 ON L0.ID = EPMT.exam_id
+                ORDER BY L0.exam_name, EP.validity;
+                '''
+            l0_packages = await connection.fetch(q)
+            print('\n>> Package ids that need update:')
+            for l0_pack in l0_packages:
+                print('\t', l0_pack)
+
+            pack_new_prices = {
+                30: [199, 398],
+                90: [399, 798],
+                180: [599, 1198],
+                365: [699, 1398]
+            }
+
+            for l0_pack in l0_packages:
+                # Update global price
+                price, orig_price = pack_new_prices[l0_pack['validity']]
+                q = "UPDATE eg_exam_packages SET price=$1, orig_price=$2 WHERE ID=$3;"
+                if db_commit:
+                    await connection.execute(q, price, orig_price, l0_pack['pack_id'])
+
+                # Update local client prices
+                for wlc in wl_clients:
+                    q = "UPDATE eg_%s_exam_package_wl_client SET pack_curr_price=$1, pack_orig_price=$2 WHERE ID=$3;" % wlc['id']
+                    if db_commit:
+                        await connection.execute(q, price, orig_price, l0_pack['pack_id'])
+
+
+async def packageAutoAllotFromLastUpdate(db_commit):
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Get last auto-allot-details
+            q = "SELECT date_created FROM eg_1_payment_transactions WHERE txnid LIKE 'EG_PRIV_%' ORDER BY date_created DESC;"
+            last_update = await connection.fetchval(q)
+
+            # Add packages for students after last_update
+            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
+            mega_package_variants = [981, 982, 1018]
+            non_prestigious_variants = {
+                30: [978, 949, 953, 971],
+                90: [998, 992, 994, 993],
+                180: [954, 979, 950, 972],
+                365: [954, 979, 950, 972]
+            }
+            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+
+            for wlc in wl_clients:
+                q = '''
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device_id, U.android_app_package_version_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_users AS U ON U.ID = PT.user_id
+                    WHERE UIPM.package_id = ANY($1::int[]) AND PT.date_created > $2
+                    ORDER BY PT.user_id;
+                    ''' % (wlc['id'], wlc['id'], wlc['id'])
+                active_mega_users = await connection.fetch(q, mega_package_variants, last_update)
+
+                if active_mega_users:
+                    print('>> Updating for client:', wlc['domain'])
+                    for amu in active_mega_users:
+                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device_id'], amu['android_app_package_version_id']
+                        print('  | Updating for user_id:', user_id)
+                        print('  | Mega pack_validity:', pack_validity)
+                        for pack_id in non_prestigious_variants[pack_validity]:
+                            txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
+                            q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ID;" % wlc['id']
+                            if db_commit:
+                                transaction_id = await connection.fetchval(q, user_id, pack_id, None, txn_id, txn_id, '-', 0, date_created, xda_device_id, android_app_package_version_id)
+                            q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wlc['id']
+                            if db_commit:
+                                await connection.execute(q, user_id, pack_id, transaction_id)
+                            print('      alloted new pack_id:', pack_id)
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    if 0:
+        loop.run_until_complete(main(db_commit=False))
+    else:
+        loop.run_until_complete(packageAutoAllotFromLastUpdate(db_commit=False))

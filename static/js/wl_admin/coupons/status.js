@@ -1,13 +1,29 @@
 "use strict";
 
+// #########################################
+// Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
+// #########################################
 // Below 2 global variables are from coming from separate API calls hence not kept into same variable.
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};    // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_PRICE = {};      // This will hold the price per coupon for the end user - {'coupon_group_id': 'price_per_coupon'}
 
+var LINE_CHART_DATASETS = {                                     // Dataset to store API response data for coupon_usage line-chart
+    'coupon_usage': {},
+    'available_coupon': {},
+};
+var LINE_CHART_INSTANCE = null;                                 // Holds the chart.js refernce for line chart
+
 window.onload = init();
 
 function init() {
-    initializePurchasableCouponGroupsDetails();             // Initialize the data in global variable
+    initializePurchasableCouponGroupsDetails();                 // Initialize the data in global variable
+    drawCouponUsageGraph();
     getCouponStatus();
     loadPurchasableCouponGroups();
 
@@ -18,9 +34,127 @@ function init() {
     }
 }
 
+function drawCouponUsageGraph() {
+    var url = "/wl_admin/coupons/status?action=get_coupon_usage_graph_data";
+    $.get(url, function(resp) {
+        var api_response = resp.result.data;
+        var unit = api_response['date_unit'], date_format;
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
+        }
+
+        LINE_CHART_DATASETS = {
+            'coupon_usage': [],
+            'available_coupon': [],
+            'date': [],
+        };
+        $.each(api_response['data'], function(_, node) {
+            LINE_CHART_DATASETS['coupon_usage'].push(node[1]);
+            LINE_CHART_DATASETS['available_coupon'].push(node[2]);
+            LINE_CHART_DATASETS['date'].push(node[0]);
+        });
+        drawCouponUsageLineChart(unit, date_format);
+    });
+}
+
+function drawCouponUsageLineChart(unit, date_format) {
+    // Showing graph initially makes the graph animation visible
+    $("#coupon_usage_graph").fadeTo(500, 1);
+
+    if(LINE_CHART_INSTANCE != null) {
+        LINE_CHART_INSTANCE.destroy();                              // Destroy graph if already exist
+    }
+
+    if(!LINE_CHART_DATASETS['date'].length) {
+        $("#coupon_usage_graph .canvasAreaWrapper").hide();         // Hide canvass
+        $("#coupon_usage_graph .no_data").fadeIn();                 // Show no-data message
+        return;
+    }
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#coupon_usage_graph .canvasAreaWrapper').fadeIn();           // Show canvas
+    $('#coupon_usage_graph .no_data').hide();                       // Hide no-data message
+    $('#coupon_usage_graph canvas').prop('height', 200);            // Explicit height setting
+
+    // Prepare chart
+    LINE_CHART_INSTANCE = new Chart($('#coupon_usage_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: LINE_CHART_DATASETS['date'],
+            datasets: [
+                {
+                    label: "Coupon Usage",
+                    data: LINE_CHART_DATASETS['coupon_usage'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                    yAxisID: 'y-axis-1'
+                }, 
+                {
+                    label: "Available Coupons",
+                    data:  LINE_CHART_DATASETS['available_coupon'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-2'
+                },
+            ],
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Coupon Usage',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Available Coupons',
+                        }
+                    }
+                ],
+            },
+            tooltips: {
+                mode: 'index',                                  // Show information of all datasets on hover
+                intersect: false                                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,                         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+}
+
 function getCouponStatus() {
     // Update card showing coupon allotment existing status
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_coupon_status_data";
+    var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
         var data = resp.result.data;
@@ -28,11 +162,18 @@ function getCouponStatus() {
             $.each(data, function(_, row) {
                 html += `
                     <tr id="cgid_${row[0]}">
-                        <td>${row[1]}</td>
-                        <td>${row[6]}</td>
-                        <td>${row[5]}</td>
                         <td>
-                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details.">
+                            <div style="display:inline-table">${row[1]}</div>
+                            <div style="display: inline-table" data-toggle="tooltip" data-original-title="${ row[2] == row[3] ? 'No coupon alloted': 'Show alloted coupons' }">
+                                <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" data-target=".modal" onclick="getAllotedCouponDetails(${row[0]})" ${row[2] == row[3]? 'disabled': ''}>
+                                    <i class="fa fa-clone fa-flip-horizontal"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>${(row[6] != null) ? row[6]: 'Not Applicable'}</td>
+                        <td>${(row[5] != null) ? row[5]: 'Not Applicable'}</td>
+                        <td>
+                            <button class="btn btn-square btn-block btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Special coupon group. Contact administrator for details">
                                 <i class="fa fa-info-circle fa-lg"></i>
                             </button>
                         </td>
@@ -66,7 +207,7 @@ function getCouponStatus() {
                 </div>`;
         }
         $('#coupon_allotment_status .card-body').html(html);
-        $('#coupon_allotment_status').fadeIn(1000);             // Fade in card
+        $('#coupon_allotment_status').fadeTo(500, 1);
         // Update tooltip hover data only if global variabl 'PURCHASABLE_COUPON_GROUP_DETAILS' is initialized.
         // This is written in this way because the update depends on the success of 2 API calls happening in "current function" & "initializePurchasableCouponGroupsDetails()".
         function updateToolTip() {
@@ -86,11 +227,83 @@ function getCouponStatus() {
     });
 }
 
+function getAllotedCouponDetails(coupon_group_id, page_id=1) {
+    var url = `/wl_admin/coupons/status?action=get_alloted_coupon_data&coupon_group_id=${coupon_group_id}&page=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            var json_data = resp.result.data;
+            var html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                $.each(json_data['paged_results'], function(idx, node) {
+                    html_table += `
+                        <tr>
+                            <td>${idx + 1 + (page_id - 1) * 10}</td>
+                            <td>${node[0]}</td>
+                            <td>${node[2]}</td>
+                            <td>${node[3]}</td>
+                            <td style="min-width: 8em;">
+                                <div>${localDatetimeString(node[1])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[1])}</div>
+                            </td>
+                        </tr>`;
+                });
+                html_table = `
+                    <table class="table table-responsive-sm table-bordered table-sm text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Coupon Code</th>
+                                <th>User</th>
+                                <th>Phone</th>
+                                <th>Activation Date</th>
+                            </tr>
+                        </thead>
+                        <tbody">
+                            ${html_table}
+                        </tbody>
+                    </table>`;
+
+                // Update pagination numbers with correct URLs
+                $('.modal-body').removeClass('TScoupon_table');                                     // Remove fixed height from modal-body
+                var no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="getAllotedCouponDetails(${coupon_group_id}, ${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="..." style="float:right;">
+                            <ul class="pagination">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                    $('.modal-body').addClass('TScoupon_table');                                    // Make Pagination at same position across all pages
+                }
+            } else {
+                html_table = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Coupons</div>
+                    </div>`;
+            }
+            $(".modal-body").html(html_table);
+            $(".modal-footer").html(html_footer);
+        }
+    });
+}
+
 function loadPurchasableCouponGroups() {
     // Update the purchase card
     // Its not obtained from API call: initializePurchasableCouponGroupsDetails()
     // for maximum generalization and also the fact that its resposne needs no grouping.
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_price"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_price"
     $.getJSON(url, function(resp) {
         var html = "";
         $.each(resp.result.data, function(idx, dt) {
@@ -99,7 +312,7 @@ function loadPurchasableCouponGroups() {
         });
         $('#coupon_group select').html(html);
         $('#coupon_group select').prop("selectedIndex", -1);
-        $('#coupon_purchase').fadeIn(1000);
+        $('#coupon_purchase').fadeTo(500, 1);
     });
 }
 
@@ -107,7 +320,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/wl_admin/ajax_coupons?action=get_purchasable_coupon_groups_details"
+    var url = "/wl_admin/coupons/status?action=get_purchasable_coupon_groups_details"
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -172,7 +385,7 @@ function paymentHandler() {
         quantity = 1;
     }
 
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_handler';
+    var url = '/wl_admin/coupons/status?action=payment_handler';
     var coupongroup_id = $('#coupon_group select').val();
 
     var formData = {
@@ -195,7 +408,7 @@ function paymentHandler() {
 function zeroPayHandler(url, formData) {
     $.post(url, formData).done(function(resp) {
         if (resp.status) {
-            var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success&type=zeropay';
+            var url = '/wl_admin/coupons/status?action=payment_success&type=zeropay';
             var formData = {
                 'gateway_txnid': resp.result.data.txnid
             };
@@ -247,7 +460,7 @@ function razorPayHandler(url, formData) {
 
 function razorpay_response(result) {
     // Update backend with details received, to get it verified with razorpay server, and complete the transaction
-    var url = '/api/v1/wl_admin/ajax_coupons?action=payment_success';
+    var url = '/wl_admin/coupons/status?action=payment_success';
     var formData = {
         'order_id': result.razorpay_order_id,
         'payment_id': result.razorpay_payment_id,
@@ -325,4 +538,58 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+}
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }

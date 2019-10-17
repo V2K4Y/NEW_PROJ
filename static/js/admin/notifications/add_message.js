@@ -44,7 +44,9 @@ SHORTCODES_FRIENDLY_NAME =  {
     "test_comp_datetime": "Test Submit Datetime",
     "test_comp_marks_scored": "Test Marks Scored",
     "test_comp_full_marks": "Test Full Marks",
-    "test_comp_time_taken": "Test Time Taken"
+    "test_comp_time_taken": "Test Time Taken",
+    "company_exams_count": "Exams Count",
+    "company_tests_count": "Tests Count"
 }
 
 // Holds the exported HTML obtaned from page 2. This is send to server via POST request and also re-used and rendered on page 3 for user viewing.

@@ -34,6 +34,21 @@ USER_ROLES = {
                 'Clients': {'get', 'post'},
             }
         },
+    },
+    0: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'Homepage': {'get'},
+                'Clients': {'get'},
+                'Transactions': {'get'}
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'Clients': {'get', 'post'},
+                'Transactions': {'post'}
+            }
+        },
     }
 }
 

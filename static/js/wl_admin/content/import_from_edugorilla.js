@@ -39,9 +39,9 @@ function btnAction(obj) {
 function updateNextCard(caller_level, id) {
     if (id == null) {
         // This happens only for the first call
-        var url = "/api/v1/wl_admin/ajax_content_import";
+        var url = "/wl_admin/content/import_from_edugorilla?action=get_exam_names";
     } else {
-        var url = `/api/v1/wl_admin/ajax_content_import?L${caller_level}_id=` + id;
+        var url = `/wl_admin/content/import_from_edugorilla?action=get_exam_names&L${caller_level}_id=` + id;
     }
     var curr_level = caller_level + 1;
     $.getJSON(url, function (json_data) {
@@ -214,7 +214,7 @@ function verifySelectionsConfirmSubmit() {
 function submitAction() {
     $("#importbtn").attr('disabled', true);
     $("#importbtn").css('cursor', 'not-allowed');
-    var url = "/api/v1/wl_admin/ajax_content_import";
+    var url = "/wl_admin/content/import_from_edugorilla";
     $.ajax({
         type: 'POST',
         url: url,

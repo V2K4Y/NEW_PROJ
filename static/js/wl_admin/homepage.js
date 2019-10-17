@@ -1,5 +1,3 @@
-var PIE_CHART_BG_COLORS = [];                                   // Dataset to store unique colors for pie-chart
-var PIE_CHART_MAX_UNIQUE_BG_COLORS = 500;                       // Allowed max colors in "PIE_CHART_BG_COLORS"
 var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recently clicked label of signup/payment distribution graph
     'signup_distribution': {},
     'payment_distribution': {},
@@ -11,13 +9,18 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
     'free_tests_attempted_distribution': {}
 };
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
-    'payment_distribution': '/wl_admin/activity/payment',
-    'signup_distribution': '/wl_admin/activity/student',
+    'payment_distribution': '/wl_admin/analytics/transactions',
+    'signup_distribution': '/wl_admin/analytics/signups',
 };
+var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
+var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js refernce for bar chart
 
 var MAX_BAR_CHART_PER_PAGE = 20;                                // Number of bar chart on single page of signup-payment bar-chart
 var BAR_CHART_DATASETS = [];                                    // Dataset to store API data for signup-payment bar-chart
 var BAR_CHART_INSTANCE = null;                                  // Holds the chart.js refernce for bar chart
+
+var UNKNOWN_DEVICE = 'unknown_device';
+var UNKNOWN_ANDROID = 'unknown_android';
 
 window.onload = init();
 
@@ -26,47 +29,236 @@ function init() {
     updateNoActivityHTML();                                     // Update the no data HTML case
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all
-    generateBGColors();                                         // generate colors which later be used
     updateHomepageElements(default_days);                       // draw pie chart for various distribution
     sessionStorageDataCheckAndRestore();                        // store and restore session (Outdated concept. has to be removed with timestamp in URL)
 }
 
 function updateHomepageElements(days) {
+    var payment_graph_type = $('select[name="payment_graph_type"]').val();
     // Update all the homepage elemts at ones
-    var url = `/api/v1/wl_admin/ajax_homepage?action=all&days=${days}`;
+    var url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}`;
     $.get(url, function (resp) {
         // Update card stats 
         var resp_data = resp.result.data;
     
-        // Prepare dataset for bar-chart & pie-charts
+        // Prepare dataset for bar-chart, line-chart & pie-charts
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data);
-
+        updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
-        drawSignupPaymentBarChart();                                                // Bar-chart
-        directDrawPieChart('exam_distribution');                                    // Pie-Chart
-        directDrawPieChart('signup_distribution');                                  // Pie-Chart
-        directDrawPieChart('payment_distribution');                                 // Pie-Chart
-        directDrawPieChart('free_tests_attempted_distribution');                    // Pie-Chart
-        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));        // Single-card
-        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));        // Single-card
+        drawSignupPaymentBarChart();                                                      // Bar-chart
+        drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
+        directDrawPieChart('exam_distribution');                                          // Pie-Chart
+        directDrawPieChart('signup_distribution');                                        // Pie-Chart
+        directDrawPieChart('payment_distribution');                                       // Pie-Chart
+        directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
+        $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
+        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));              // Single-card
+        $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
+        $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
+        $('#exam_count').parents('.card').fadeTo(400, 1);                                 // Show Exam count card
+        $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
     });
 }
 
-function updateGlobalBarChartDataset(api_response) {
-    function deviceNameInterpret(name) {
-        if(!name.trim())
-            return null;
+function updateGlobalLineChartDataset(api_response) {
+    function pushDataInMultiLineDataset(index, data, label, total_value) {
+        if(!data.length) return;
+        MULTI_LINE_CHART_DS['data'][index].push({
+            label: getNiceName(label),
+            data: data,
+            fill: false,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointHoverRadius: 2,
+            total_value: total_value,
+        });
+    }
 
-        var device_info_array = name.split('|');
-        var device = device_info_array[0].trim();
-        if(device_info_array.length == 1) {                                         // Device has only primary name for e.g web_desktop, sso, mobile etc
-            return device;
+    function createDatasetOfUniqueLabels(dataset) {
+        // Dataset may contain L2 exams of same name but they belongs to different L1 exam. That's why it gets necessary to make
+        // each L2 exam name unique by appending L1 exam name next to it enclosed in brackets, for e.g., L2_exam (L1_exam)
+        var label_cnt_ds = {};
+        $.each(dataset, function(_, node) {
+            if(!(node[1] in label_cnt_ds)) {
+                label_cnt_ds[node[1]] = [];
+            }
+            if($.inArray(node[0], label_cnt_ds[node[1]]) == -1) {
+                // Know how many L1 exam are there for the same L2 exam name
+                label_cnt_ds[node[1]].push(node[0]);
+            }
+        });
+        // Create a dataset for unique label of structure, similar to [ [new_unique_label, date, count] ]
+        var unique_label_dataset = [];
+        $.each(dataset, function(_, node) {
+            var new_label = node[1];
+            if(label_cnt_ds[node[1]].length > 1) {
+                // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                new_label += ` (${node[0]})`;
+            }
+            unique_label_dataset.push([new_label, node[2], node[3]]);
+        });
+        return unique_label_dataset;
+    }
+
+    // process data of api_response to replace duplicate L2 exam by unique name
+    api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
+    var unit = api_response['date_unit'], date_format = null;
+    if (unit == 'year') {
+        date_format = 'YYYY';
+    } else if (unit == 'month') {
+        date_format = 'MMM YYYY';
+    } else {
+        date_format = 'MMM D';
+    }
+    var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
+    $.each(api_response['data'], function(_, node) {
+        if(!(node[0] in dataset_clubbed_by_exam)) {
+            dataset_clubbed_by_exam[node[0]] = [];
         }
-        if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-            device = device_info_array[2].trim().split('.')[2];
-        } else {
-            device = "unknown_android";
+        if(!(node[1] in total_dataset)) {
+            total_dataset[node[1]] = 0;
+        }
+        dataset_clubbed_by_exam[node[0]].push([node[1], node[2]]);
+        total_dataset[node[1]] += node[2];
+        total_count += node[2];
+    });
+    /* Generate multi line chartjs data-structure */
+    MULTI_LINE_CHART_DS = {
+        'data': {
+            0: [],                   // Store separate dataset for each app
+            1: [],                   // Store dataset for "total_test_attempted" line series
+        },
+        'unit': unit,
+        'date_format': date_format,
+        'total_count': total_count,
+    };
+    $.each(dataset_clubbed_by_exam, function(exam_name, node) {
+        var total_value = 0, data = [];
+        $.each(node, function (_, value) {
+            data.push({ x: value[0], y: value[1] });
+            total_value += value[1];
+        });
+        // Push to multi-line chartjs DS
+        pushDataInMultiLineDataset(0, data, exam_name, total_value);
+    });
+
+    var data = [];
+    $.each(total_dataset, function(date, value) {
+        data.push({ x: date, y: value });
+    });
+    pushDataInMultiLineDataset(1, data, 'Total Test Attempted', total_count);
+
+    // sort line series by total signup value. It will help to draw legends with some sense of ordering
+    MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
+        return b.total_value - a.total_value;
+    });
+}
+
+function drawExamAnalyticsLineGraph(card_id, show_trend_graph = false) {
+    // Showing graph initially makes the graph animation visible
+    $(`#${card_id}`).fadeTo(500, 1);
+    // Get dataset index for which the line chart should be drawn.
+    var dataset_index = show_trend_graph ? 0: 1;
+
+    if(MULTI_LINE_CHART_INSTANCE != null) {
+        MULTI_LINE_CHART_INSTANCE.destroy();
+    }
+
+    if(!MULTI_LINE_CHART_DS['data'][dataset_index].length) {
+        $(`#${card_id} .canvasAreaWrapper`).hide();
+        $(`#${card_id} .chart-legend`).hide();
+        $(`#${card_id} .no_data`).fadeIn(500);
+        return;
+    }
+
+    $(`#${card_id} .canvasAreaWrapper`).fadeIn(500);     // Show Canvas
+    $(`#${card_id} .no_data`).hide();                    // Hide no-data message
+    $(`#${card_id} .chart-legend`).css('height', "");    // Reset Height of legend div
+    $(`#${card_id} .chart-legend`).fadeIn(500)           // Show legend div
+
+    MULTI_LINE_CHART_INSTANCE = new Chart($(`#${card_id} canvas`), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: MULTI_LINE_CHART_DS['data'][dataset_index],
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: MULTI_LINE_CHART_DS['date_format'],
+                        unit: MULTI_LINE_CHART_DS['unit'],
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0           // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,
+            },
+            legend: {
+                display: false,
+            },
+            legendCallback: function(chart) {
+                var text = [];
+                if(chart.legend.legendItems.length > 15) {
+                    $(`#${card_id} .chart-legend`).css('height', "85px");
+                }
+                $(chart.legend.legendItems).each(function(index, legend) {
+                    text.push(`<div class="legend-${index}" style="padding:0 5px;display:inline-block;" onclick="toggleLineShow(${index})">`);
+                    text.push('<span style="background-color:' + legend.strokeStyle + ';"></span>');
+                    text.push(legend.text);
+                    text.push("</div> ");
+                });
+                return text.join("");
+            },
+            hover: {
+                animationDuration: 0,           // duration of animations when hovering an item
+            },
+            animation: {
+                duration: 0,                    // general animation time
+            },
+            plugins: {
+                colorschemes: {
+                  scheme: 'tableau.Classic10',
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+    $(`#${card_id} .chart-legend`).html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+}
+
+function toggleLineShow(dataset_index) {
+    var meta = MULTI_LINE_CHART_INSTANCE.getDatasetMeta(dataset_index);
+    meta.hidden = meta.hidden === null? !MULTI_LINE_CHART_INSTANCE.data.datasets[dataset_index].hidden : null;
+    MULTI_LINE_CHART_INSTANCE.update();
+    $(`.legend-${dataset_index}`).toggleClass('strike-through-text');
+}
+
+function toggleTotalLineSeries(el, value) {
+    // function to toggle between exam trend graph and total graph
+    var card_id = $(el).parents('.card')[0].id;
+    drawExamAnalyticsLineGraph(card_id, value);
+}
+
+//################################################### BAR CHART #####################################################
+
+function updateGlobalBarChartDataset(api_response) {
+    function deviceNameInterpret(device_name, package_name) {
+        if(device_name == UNKNOWN_DEVICE) {
+            return null;
+        }
+        var device = device_name;
+        if(package_name != null) {
+            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name.split('.')[2];
         }
         return device;
     }
@@ -78,7 +270,7 @@ function updateGlobalBarChartDataset(api_response) {
         // We do so here as well to keep the a synchronous idea.
         var dont_consider_unknown_device = false;                                   // Flag to decide whether no-device cases should be considered
         $.each(dataset['signup_distribution'], function (_, node) {
-            if(node[0] != "") {
+            if(node[0] != UNKNOWN_DEVICE) {
                 dont_consider_unknown_device = true;
                 return false;
             }
@@ -86,7 +278,7 @@ function updateGlobalBarChartDataset(api_response) {
 
         var total_signup_volume=0, total_payment_volumne=0;
         $.each(dataset['signup_distribution'], function(_, node) {
-            var device_name = deviceNameInterpret(node[0]);
+            var device_name = deviceNameInterpret(node[0], node[1]);
             // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
             if(!device_name) {
                 if(dont_consider_unknown_device) {
@@ -97,8 +289,11 @@ function updateGlobalBarChartDataset(api_response) {
                 }
             }
 
-            var signup_value = node[1];
-            var payment_value = (dataset['payment_distribution'][node[0]] || 0);
+            var signup_value = node[2];
+            var payment_value = (dataset['payment_distribution_transaction'][node[0]] || 0);
+            if(node[1] != null) {
+                payment_value = dataset['payment_distribution_transaction'][node[1]] || 0;
+            }
             total_signup_volume += signup_value;
             total_payment_volumne += payment_value;
 
@@ -108,7 +303,7 @@ function updateGlobalBarChartDataset(api_response) {
                 curr_value[1] += payment_value;
             } else {
                 BAR_CHART_DATASETS.push({
-                    'label' : device_name,
+                    'label' : getNiceName(device_name),
                     'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
@@ -136,15 +331,21 @@ function updateGlobalBarChartDataset(api_response) {
     $("#signup_payment_chart_pagination_display").html('');
 }
 
-function durationChangeUpdateBarChart(el) {
+function durationChangeUpdateChart(el) {
     var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
     var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
 
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        updateGlobalBarChartDataset(resp_data);
-        drawSignupPaymentBarChart();
+        if(card_id == 'user_test_attempted') {
+            var show_trend_graph = $('#exam_trend_checkbox').prop('checked');
+            updateGlobalLineChartDataset(resp_data[card_id]);
+            drawExamAnalyticsLineGraph(card_id, show_trend_graph);
+        } else {
+            updateGlobalBarChartDataset(resp_data);
+            drawSignupPaymentBarChart();
+        }
     });
 }
 
@@ -283,11 +484,11 @@ function drawSignupPaymentBarChart(plot_direction=0) {
 
             // Payment Value
             graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
-            graph_ds['datasets'][0]['backgroundColor'].push("#fe5a1d");
+            graph_ds['datasets'][0]['backgroundColor'].push("#36a2eb");
 
             // Signup Value
             graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
-            graph_ds['datasets'][1]['backgroundColor'].push("rgb(75, 192, 192)");
+            graph_ds['datasets'][1]['backgroundColor'].push("#ff6384");
 
             // Difference Value
             graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
@@ -300,12 +501,12 @@ function drawSignupPaymentBarChart(plot_direction=0) {
         var container_width = $('#payment_vs_signup_graph .card-body').width();
 
         if (canvass_width > container_width) {
-            $('.canvasAreaWrapper').css('width', canvass_width);
+            $('#payment_vs_signup_graph .canvasAreaWrapper').css('width', canvass_width);
         } else {
             // This is also important when graph is re-drawn, so that original bigger width can be reduced
-            $('.canvasAreaWrapper').css('width', container_width);
+            $('#payment_vs_signup_graph .canvasAreaWrapper').css('width', container_width);
         }
-        $('.canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
+        $('#payment_vs_signup_graph .canvasAreaWrapper canvas').prop('height', 400);             // Explicit height setting
 
         // Showing graph initially makes the graph animation visible
         $('#payment_vs_signup_graph').fadeIn();                         // Show card
@@ -395,6 +596,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
     }
 }
 
+//################################################### PIE CHART #####################################################
 function updateGlobalPieChartDataset(api_response) {
     /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
 
@@ -409,17 +611,18 @@ function updateGlobalPieChartDataset(api_response) {
         var data_grouped_by_exam = {};
         var total = 0;
         $.each(data, function(idx, node) {
-            var platform = node[1].split("|")[0].trim();
-            if(!platform) return;
+            var platform = node[1].trim();
+            if(platform == UNKNOWN_DEVICE) return;
+            platform = getNiceName(platform);
 
             if(!(platform in data_grouped_by_platform)) {
-                data_grouped_by_platform[platform] = 0
+                data_grouped_by_platform[platform] = 0;
                 data_grouped_by_exam[platform] = {};
             }
-            data_grouped_by_platform[platform] += node[2]
+            data_grouped_by_platform[platform] += node[2];
             total += node[2];
             if(!(node[0] in data_grouped_by_exam[platform])) {
-                data_grouped_by_exam[platform][node[0]] = 0
+                data_grouped_by_exam[platform][node[0]] = 0;
             }
             data_grouped_by_exam[platform][node[0]] += node[2];
         });
@@ -458,15 +661,15 @@ function updateGlobalPieChartDataset(api_response) {
         var dont_consider_unknown_device = false;
 
         $.each(data, function (_, node) {
-            if(node[0] != "") {
+            if(node[0] != UNKNOWN_DEVICE) {
                 dont_consider_unknown_device = true;
                 return false;
             }
         });
         $.each(data, function (_, node) {
-            var device = node[0].split("|");
+            var device = node[0];
             // Device label grouping
-            if(device[0].trim() == '') {
+            if(device.trim() == UNKNOWN_DEVICE) {
                 // EMpty device cases are delat here
                 if(dont_consider_unknown_device) {
                     // Don't entertain these cases when there are devices with names
@@ -474,26 +677,28 @@ function updateGlobalPieChartDataset(api_response) {
                     return;
                 } else {
                     // In these we entertain the empty data because it was concluded there are no devices with a non-empty name.
-                    device[0] = "unknown device";
+                    device = "Unknown Device";
                 }
             }
-            if(!(device[0] in data_grouped_by_device)) {
-                data_grouped_by_device[device[0]] = 0;
+            device = getNiceName(device);
+            if(!(device in data_grouped_by_device)) {
+                data_grouped_by_device[device] = 0;
             }
-            data_grouped_by_device[device[0]] += node[1];
-            total_device += node[1];
+            data_grouped_by_device[device] += node[2];
+            total_device += node[2];
             // device package cannot be empty, if not given there will be '-'. Ignore all these packages  
-            if(device.length < 3 || device[2].trim() == '-') {
+            if(node[1] == null || node[1] == '-') {
                 return;
             }
+            var android_package = getNiceName(node[1].split('.')[2].trim());
             // Device label grouping
-            if(!(device[0] in data_grouped_by_label)) {
-                data_grouped_by_label[device[0]] = {};
+            if(!(device in data_grouped_by_label)) {
+                data_grouped_by_label[device] = {};
             }
-            if(!(device[2] in data_grouped_by_label[device[0]])) {
-                data_grouped_by_label[device[0]][device[2]] = 0;
+            if(!(android_package in data_grouped_by_label[device])) {
+                data_grouped_by_label[device][android_package] = 0;
             }
-            data_grouped_by_label[device[0]][device[2]] += node[1];
+            data_grouped_by_label[device][android_package] += node[2];
         });
         // Convert the aggregated data in chart.js pie chart consumable format
         var final_device_dist = {
@@ -523,12 +728,10 @@ function updateGlobalPieChartDataset(api_response) {
         var pie_chart_ds = {
             'data_names': [],
             'data_values': [],
-            'bg_colors': [],
         };
-        $.each(sortable, function(idx, data) {
-            pie_chart_ds['data_names'].push(data[0]),
-            pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2))),
-            pie_chart_ds['bg_colors'].push(PIE_CHART_BG_COLORS[idx % PIE_CHART_MAX_UNIQUE_BG_COLORS]);
+        $.each(sortable, function(_, data) {
+            pie_chart_ds['data_names'].push(data[0]);
+            pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2)));
         });
         return pie_chart_ds;
     }
@@ -555,11 +758,7 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Payment Dataset
     if(api_response['payment_distribution'] != null) {
-        var payment_ds = [];
-        $.each(api_response['payment_distribution'], function(key, value) {     // prepareDevicePieChartDS accepts only array values, so it is necessary to convert 'payment_distribution' object to an array
-            payment_ds.push([key, value]);
-        });
-        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(payment_ds);
+        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(api_response['payment_distribution']);
     }
 
     // Free Test Dataset
@@ -589,7 +788,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
     exclusively pass "curr_label".
 
     Also we have the argument "toggle" for cases when we update the current chart, while updating others in background.
-    This happens for cases when we are in the inner levels, and clickEventDrawPieChart() is explicitly called from "durationChangeUpdatePieChart()"
+    This happens for cases when we are in the inner levels, and clickEventDrawPieChart() is explicitly called from "UpdatePieChart()"
     */
     if(!curr_label) {
         // If current click label is not exclusively passed, obtain it from the click event
@@ -607,11 +806,9 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
         if(card_id == 'free_tests_attempted_distribution') {
             if(chart_level == 0) {
                 dataset = PIE_CHART_DATASETS[card_id]['data_grouped_by_l2'][curr_label];
-                if(!dataset) return;
             }
         } else {
             dataset = PIE_CHART_DATASETS[card_id]['device_label_dist'][curr_label];
-            if(!dataset) return;
         }
         var next_chart_node = $(`#${card_id} .chart_level_${chart_level+1}`);
         if(toggle) {
@@ -636,17 +833,25 @@ function backArrowClick(object, level=1) {
     toggleNodes(curr_chart_node, prev_arrow_node);                                  // Toggle arrow display
     toggleNodes(curr_arrow_node, prev_chart_node);                                  // Toggle pie-chart display
     // Destroy the inner pie-chart to clean memory
-    curr_chart_node.find('canvas').data('graph').destroy();
+    var curr_graph_el = curr_chart_node.find('canvas').data('graph');
+    if(curr_graph_el) {
+        curr_graph_el.destroy();        // Destroy graph if exist
+    }
     // Delete saved state of pie chart
     delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
 }
 
-function durationChangeUpdatePieChart(el) {
+function updatePieChart(el) {
     /* Function to update pie chart based on the days change */
     var card_id = $(el).parents('.card').attr('id');                                // Get current card_id
     var chart_level = Object.keys(PIE_CHART_CLICK_STATE_LABEL[card_id]).length;     // Get current level of pie chart
-    var selected_dropdown_days = $(el)[0].value;                                    // Get day value selected in dropdown
-    var url = `/api/v1/wl_admin/ajax_homepage?action=${card_id}&days=${selected_dropdown_days}`;
+    var selected_dropdown_days = $(`#${card_id} .time_interval`)[0].value;          // Get day value selected in dropdown
+    var extra_args = "";
+    if(card_id == 'payment_distribution') {
+        var payment_graph_type = $('select[name="payment_graph_type"]').val();
+        extra_args = `payment_graph_type=${payment_graph_type}`;
+    }
+    var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}&${extra_args}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
         updateGlobalPieChartDataset(resp_data);
@@ -673,7 +878,6 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
     }
     // Funtion to draw pie chart on Canvas
     if (dataset != undefined && dataset.data_values.length) {
-        canvas_wrapper_node.find('.no_data').hide();
         var drawPieChart = new Chart(canvas_node, {
             type: 'pie',
             animationEnabled: true,
@@ -698,8 +902,8 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                 },
                 legendCallback: function(chart) {
                     var text = [];
-                    if(chart.legend.legendItems.length > 8) {
-                        canvas_wrapper_node.find('div').css('height', "130px");
+                    if(chart.legend.legendItems.length > 10) {
+                        canvas_wrapper_node.find('div').css('height', "80px");
                     }
                     $(chart.legend.legendItems).each(function(index, legend) {
                         text.push(`<div style="padding:0 5px;display:inline-block;">`);
@@ -713,21 +917,31 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                     onHover: function(e, el) {
                         if(pointer_on_hover) canvas_node.css("cursor", el[0] ? "pointer" : "default");
                     }
+                },
+                plugins: {
+                    colorschemes: {
+                        scheme: 'tableau.Classic10',
+                    }
                 }
             }
         });
         if(canvas_wrapper_node.parent().find('.no_data').is(':visible')) {
             // Only make the graph visible when it was hidden out due to absence of data.
             // Because a graph may also be in hidden state when user choose to enter inside it
-            canvas_wrapper_node.parent().find('.no_data').fadeOut();
-            canvas_wrapper_node.show();
+            canvas_wrapper_node.parent().find('.no_data').hide();
+            canvas_wrapper_node.fadeIn();
         }
         canvas_wrapper_node.find('div').html(drawPieChart.generateLegend());    // Update legend
         canvas_node.data('graph', drawPieChart);                                // Draw chart
     } else {
-        canvas_wrapper_node.fadeOut(400, function() {
-            canvas_wrapper_node.parent().find('.no_data').fadeIn();
-        });
+        var chart_element = canvas_wrapper_node.parents('.card');
+        if(chart_element.find('.arrow_level_1').is(':visible')) {
+            chart_element.find('.arrow_level_1').trigger('click');
+        } else {
+            canvas_wrapper_node.fadeOut(400, function() {
+                chart_element.find('.no_data').fadeIn();                        // Show no-data message
+            });
+        }
     }
 }
 
@@ -735,8 +949,8 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 // ####################### UTILITY FUNCTIONS ##################################
 
 
-function redirectToStudentActivityPage(evt, el) {
-    // This function will redirect to student/payment activity page with query arguments device and days.
+function redirectToAnalyticsPage(evt, el) {
+    // This function will redirect to student/payment analytics page with query arguments device and days.
     var id = $(el).parents('.card').attr('id'); 
     var canvas_wrapper_class = $(el).parent()[0].className; 
     var no_of_days = $(`#${id} .time_interval`).val();
@@ -748,19 +962,15 @@ function redirectToStudentActivityPage(evt, el) {
     } else {
         label = activePoints[0]._view.label;
     }
-    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${PIE_CHART_CLICK_STATE_LABEL[id][0].trim()}&device=${label.trim()}&days=${no_of_days}`;
+    var primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
+    var device = label.trim().toLowerCase();
+    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${device}&days=${no_of_days}`;
 }
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     /* Handy function to hide the current passed node, and show the next node */
     curr_wrapper_node.hide();
-    next_wrapper_node.show();
-}
-
-function generateBGColors() {
-    for(var i = 0; i < PIE_CHART_MAX_UNIQUE_BG_COLORS; i ++) {
-        PIE_CHART_BG_COLORS.push(getRandomColorHex2(i + 1));
-    }
+    next_wrapper_node.fadeIn();
 }
 
 function updateDaysDropdown() {
@@ -799,22 +1009,6 @@ function getRandomColorHex1(name) {
 }
 */
 
-function getRandomColorHex2(val) {
-    function random(val) {
-        // function to generate same random values every time
-        var seed = 1;
-        var r = Math.PI * (val ^ seed);
-        return Math.floor((r - Math.floor(r)) * 16);
-    }
-    var hex = "0123456789ABCDEF",
-        color = "#";
-    for (var i = 1; i <= 6; i++) {
-        color += hex[random(val)];
-        val ++;
-    }
-    return color;
-}
-
 function sessionStorageDataCheckAndRestore() {
     var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
     if (sessionStorage.getItem(SESSION_STORE_KEY_NAME)) {
@@ -826,4 +1020,15 @@ function sessionStorageDataCheckAndRestore() {
         }
         sessionStorage.removeItem(SESSION_STORE_KEY_NAME);
     }
+}
+
+function getNiceName(word) {
+    if(word == "web_mobile") {
+        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
+    } else if(word == "web_desktop") {
+        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
+    } else if(word == "sso") {
+        return "SSO";                                               // Change "sso" to "SSO"
+    }
+    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
 }

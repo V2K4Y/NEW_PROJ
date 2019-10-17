@@ -68,7 +68,8 @@
     }]);
     
     TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$rootScope', '$timeout', function($scope, $http, $location, $rootScope, $timeout){
-    
+        $scope.sec_id = 0;
+        $scope.sec_name = "";
         $scope.ajaxLoading = true;
         $scope.reviewed = true;
         $scope.show_one = true;
@@ -83,14 +84,34 @@
         $scope.active_class = "Overall";
         $scope.current_index = 0;
         $scope.current_sec = 0;
+        $scope.errorMSG = "";
         var element = "";
+        $scope.reportOn = false;
         $scope.user_name = 'My';
-
+        $scope.showReport = false;
+        $scope.reportType = "";
+        $scope.commentBox = "";
+        /* Assigning Default values to remove NaN */
+        $scope.your_data['Overall'] = {
+            accuracy: 0,
+            attempted: 0,
+            avg_time: 0,
+            correct: 0,
+            incorrect: 0,
+            not_attempted: 0,
+            not_visited: 0,
+            percentage: 0,
+            percentile: 0.00,
+            total_questions: 0,
+            total_score: 0,
+            your_score: 0
+        };
         $scope.load = function() {
             if ($location.search().user) {
                 $scope.user_name = decodeURI($location.search().user)+"'s";
             }
             $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
+            $scope.initializeSelect2();
         }
         $scope.nu_ex = function (arg) {
             return isNaN(arg) ? 0 : arg;
@@ -168,6 +189,7 @@
                         });
                     }, 500);
                     $scope.ajaxLoading = false;
+                    
                 }
             },
             function(error) {
@@ -238,13 +260,14 @@
         $scope.get_sec_details = function (index_id) {
             $scope.current_index = 0;
             $scope.current_sec = index_id;
-            var sec_id = $scope.report_data.scorecard[index_id][7];
+            $scope.sec_id = $scope.report_data.scorecard[index_id][7];
+            $scope.sec_name = $scope.report_data.scorecard[index_id][0];
             if ($scope.p_analytics_data[index_id].data.length > 0) {
                 $scope.show_data = $scope.p_analytics_data[index_id].data;
                 $scope.show_single_data = $scope.show_data[0];
             }
             else {
-                $scope.get_details_analytics(sec_id, index_id);
+                $scope.get_details_analytics($scope.sec_id, index_id);
             }
             element = document.querySelector('.mob_pf_ques_analysis_tab');
             element.scrollLeft = 0;
@@ -295,6 +318,66 @@
         }
         $scope.add_zero_front = function(arg) {
 			return (arg < 10) ? "0"+arg : arg;
-		} 
+        } 
+        $scope.initializeSelect2 = function(){
+            jQuery(document).ready(function($) {
+                $('.Select_report').select2({
+                  placeholder: "Type of Error",
+                  dropdownParent: $("#ReportQuesModal")
+              });
+            });
+        }
+        /* Report Question */
+        $scope.reportQuestion = function (q_index, reportType, commentBox) {
+            var qid = $scope.show_single_data[12];
+			$scope.onGoingReport = true;
+			$scope.reportOn = false;
+            $scope.reportStatus = false;
+            var req = {
+				method: 'POST',
+				url: '/api/v1/testapp/questionerrorreport',
+				data: {
+					'qid': qid,
+					'test_id': $scope.report_data.test_details.tid,
+					'report_key': reportType,
+					'comment': commentBox,
+					'sec_id': $scope.sec_id,
+					'sec_name': $scope.sec_name,
+					'q_no': q_index+1
+				},
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			};
+			$http(req).then(function (response) {
+                $scope.onGoingReport = false;
+                $scope.reportOn = true;
+				if (response.data.status) {
+                    $scope.reportStatus = true;
+                    $timeout(function(){
+                        $scope.showReport = false;
+                        $scope.reportType = "";
+                        $scope.commentBox = "";
+                        $scope.initializeSelect2();
+                        $scope.reportOn = false;
+					},500);
+				}
+				else {
+                    $scope.errorMSG = response.data.msg;
+                    $scope.reportOn = true;
+                    $timeout(function(){
+                        $scope.showReport = false;
+                        $scope.reportType = "";
+                        $scope.commentBox = "";
+                        $scope.errorMSG = "";
+                        $scope.initializeSelect2();
+                        $scope.reportOn = false;
+					},1000);
+				}
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+        } 
     }]);
     })(angular);

@@ -124,7 +124,9 @@
 		$scope.instructionPage = 1;
 		$scope.allImagesData = [];
 		$scope.optional_sec_error = false;
-		
+		$scope.test_time_default = 0;
+		$scope.all_lang_instructions = {}; //Instructions in all Language
+
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -139,7 +141,15 @@
 		}
 
 		$scope.confAlang = function (arg) {
-			var index_id = $scope.totalLang.findIndex(a_key=>a_key[0] == arg);
+			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
+				return;
+			}
+			var index_id = $scope.all_lang_instructions.available_langs.findIndex(function(element, index, array){
+				return element == arg;
+			});
+			if(index_id > -1){
+				index_id = $scope.totalLang.findIndex(a_r => a_r[0] == arg);
+			}
 			return index_id > -1;
 		}
 		$scope.changeLang = function (arg) {
@@ -163,7 +173,9 @@
 				$scope.test_mode = true;
 			}
 			fetchLang();
-            $scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+			$scope.get_user_details("GET", "/api/v1/mytests/profilecard");
+
+			fetchLangData();
 		}
 		
 		$scope.changeDefaultLang = function(arg) {
@@ -243,6 +255,8 @@
 					$scope.test_name = json_data[0]['test_name'];
 					$scope.test_data['test_id'] = json_data[0]['test_id'];
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
+
+					
 					if($scope.checkedItems.length > 0) {
 						for(var i=0; i<json_data[0]['sec_details'].length; i++) {
 							if (json_data[0]['sec_details'][i].non_comp) {
@@ -375,6 +389,8 @@
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
+		
+					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
 					$scope.show_questions = $scope.sections[0];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {
@@ -382,9 +398,9 @@
 					}
 					$scope.viewLangInt = json_data[2][0];
 					$scope.viewLang = enLangChange($scope.viewLangInt, false);
-					if($scope.viewLang != 'BIL') {
+					/* if($scope.viewLang != 'BIL') {
 						$scope.viewLangINS = $scope.viewLang;
-					}
+					} */
 					$scope.defaultLangINT = json_data[2][0];
 					$scope.defaultLang = enLangChange($scope.defaultLangINT, false);
 					for (var i = 0; i < $scope.sections.length; i++) {
@@ -903,9 +919,22 @@
 					$scope.reportStatus = true;
 				}
 				else {
-					$scope.errorMSG = response.data.error;
+					$scope.errorMSG = response.data.msg;
 				}
 				$scope.reportOn = true;
+				$timeout(function(){
+					$scope.showReport = false;
+					$scope.showReport=false;
+					$scope.reportType='';
+					$scope.commentBox='';
+					$scope.reportOn=false;
+					jQuery(document).ready(function($) {
+						$('.Select_report').select2({
+						  placeholder: "Type of Error",
+						  dropdownParent: $("#ReportQuesModal")
+					  });
+					});
+				},1000);
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
@@ -1108,6 +1137,14 @@
 		}
 		$scope.close_optional_sec_error = function () {
 			$scope.optional_sec_error = false;
+		}
+
+
+		// Function to fetch Language Data JSON file
+		var fetchLangData = function () {
+			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+				$scope.all_lang_instructions = response.data;
+			});
 		}
 	}]);
 })(angular);

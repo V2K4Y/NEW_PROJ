@@ -3,8 +3,12 @@
 {% block head %}
 	<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
 	<link rel="stylesheet" href="{{ static_url('css/test_report.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<script src="{{ static_url('js/shuffle.js') }}"></script>
 	<script src="{{ static_url('js/test_report.js') }}"></script>
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% end %}
 
 {% block body %}
@@ -44,7 +48,7 @@
 							<p>Accuracy</p>
 						</div>
 						<div class="test_report_marks">
-							<h3><span ng-bind="report_data.overall_performance.air[0]"></span>/<span ng-bind="report_data.overall_performance.air[1]"></span></h3>
+							<h3><span ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span></h3>
 							<p>AIR</p>
 						</div>
 						<div class="test_report_marks">
@@ -90,7 +94,7 @@
 						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;">View Solutions</button>
 						<button type="button" ng-if="!show_one" ng-click="toogle_div('open')" class="btn btn-success btn-lg" style="width:100%;">Performance Analysis</button>
 					</div>
-					<div class="test_join_student" ng-if="show_one">
+					<div class="test_join_student" ng-if="show_one && report_data.overall_performance.air[1] > 10">
 						<div class="report_leader">
 							<h4>Leaderboard</h4>
 						</div>
@@ -276,8 +280,50 @@
 											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
 												<h3>Question <span ng-bind="current_index+1"></span>:</h3>
 											</div>
-											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
-												<h4 ng-if="show_single_data[11]" style="float:right; margin-top: 16px; padding:0;"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4>
+											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
+												<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4><div class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null"><span class="icon_nob_cirle"><img src="{{ static_url('images/report-Icon.png') }}" alt="report"></span>Report</div>
+												<!-- report popup start -->
+												<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+													<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+														<div class="modal-dialog marginConf">
+															<div class="modal-content">
+																<div class="modal-header">
+																	<button type="button" class="close" ng-click="toggleFeedbackDiv();reportOn=false;commentBox=''">&times;</button>
+																</div>
+																<div class="modal-body">
+																	<div class="Ts_report_blog">
+																		<form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
+																			<div class="ts_select_reprt">
+																				<select class="Select_report" ng-model="reportType" required="required">
+																					<option></option>
+																					<option value="1">Wrong Question</option>
+																					<option value="2">Wrong Options</option>
+																					<option value="3">Incomplete Question</option>
+																					<option value="4">Incorrect Grammar</option>
+																					<option value="5">Question out of syllabus</option>
+																					<option value="6">Question on old pattern</option>
+																					<option value="7">Repeated Question</option>
+																				</select>
+																			</div>
+																			<div class="form-group Ts_report_input">
+																				<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+																			</div>
+																			<div class="report_submit">
+																				<b ng-if="reportOn">
+																					<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle-o"></i> Success</span>
+
+																					<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle-o"></i> <span ng-bind="errorMSG"></span></span>
+																				</b>
+																				<button type="submit">Submit Report</button>
+																			</div>
+																		</form>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<!-- report popup end -->
 											</div>
 										</div>
 								  		<div ng-if="show_single_data[8]">
@@ -345,5 +391,8 @@
 <script type="text/javascript">function user_study_M_more(){var popup=document.getElementById("user_Study_M_popup");popup.classList.toggle("show");}</script>
 <script>
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+	setInterval(function() {
+		MathJax.typesetPromise();
+	}, 500);
 </script>
 {% end %}

@@ -1,53 +1,3 @@
-'''
-Google Play Android APP Schema
-
-
-CREATE TABLE eg_googleplay_dev_accounts (
-    ID SERIAL NOT NULL,
-    acc_email VARCHAR(50) NOT NULL,
-    PRIMARY KEY(ID)
-);
-
-CREATE TABLE eg_googleplay_android_apps (
-    ID SERIAL NOT NULL,
-    acccount_id INTEGER NOT NULL,
-    android_package_name TEXT UNIQUE NOT NULL,
-    curr_app_version INTEGER,
-    PRIMARY KEY(ID),
-    FOREIGN KEY (acccount_id) REFERENCES eg_googleplay_dev_accounts(ID)
-);
-
-Column definitions:
-    • daily_user_installs
-        "Unique Users" who installed the app on one or more of their devices for the first time.
-        We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
-
-    • active_device_installations
-        Number of Android devices that have been online at least once in the past 30 days that have your app installed.
-
-    • install_events
-        How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
-
-    • update_events
-        How many times the app has been updated.
-
-    • uninstall_events
-        How many times the app has been uninstalled.
-
-CREATE TABLE eg_googleplay_android_apps_insight (
-    ID SERIAL NOT NULL,
-    android_app_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
-    daily_user_installs INTEGER NOT NULL,
-    active_device_installations INTEGER NOT NULL,
-    install_events INTEGER NOT NULL,
-    update_events INTEGER NOT NULL,
-    uninstall_events INTEGER NOT NULL,
-    PRIMARY KEY(ID),
-    FOREIGN KEY (android_app_id) REFERENCES eg_googleplay_android_apps(ID)
-);
-'''
-
 import os, re, glob, csv, json, pickle
 from hashlib import md5
 from datetime import datetime, timedelta, timezone
@@ -105,22 +55,46 @@ ANDROID_BUCKET_IDS = OrderedDict((
     ('android3@edugorilla.org',  'pubsite_prod_8933876543153055702'),
     ('android4@edugorilla.org',  'pubsite_prod_8289385629146726672'),
     ('android5@edugorilla.org',  'pubsite_prod_7927921140104315807'),
+    ('android6@edugorilla.org',  'pubsite_prod_8739965022471755293'),
+    ('android8@edugorilla.org',  'pubsite_prod_5183732136118116267'),
     ('developer@edugorilla.com', 'pubsite_prod_rev_04030663689129646551')
 ))
 
 ########################################################################################
 
+ANDROID_SPECS = {
+    'installs': [('Daily User Installs', 'daily_user_installs'), ('Active Device Installs', 'active_device_installations'), ('Install events', 'install_events'), ('Update events', 'update_events'), ('Uninstall events', 'uninstall_events')],
+    'ratings': [('Daily Average Rating', 'daily_average_rating'), ('Total Average Rating', 'total_average_rating')],
+    'crashes': [('Daily Crashes', 'daily_crash_count'), ('Daily ANRs', 'daily_anr_count')]
+}
 
 def getCurrentUTCTime():
     return datetime.utcnow().replace(tzinfo=timezone.utc)
 
 
+def getFileLastModifiedDelayInHours(fpath):
+    from datetime import datetime
+    curr_time = datetime.utcnow()
+    file_modified_time = datetime.utcfromtimestamp(os.path.getmtime(fpath))
+    time_delta = curr_time - file_modified_time
+    hours = round(time_delta.days*24 + time_delta.seconds/3600)
+    return hours
+
+
 def runComd(cmd):
+    ###############################################################
+    # Cache file will only be used if the gap from last modified date is less than "MAX_CACHE_AGE_IN_HOURS"
+    # This acts as a preventive measure for repetitive downloading same files. Hence old cache files will get invalidated.
+    MAX_CACHE_AGE_IN_HOURS = 2
+    ###############################################################
+
     cache_file = "%s/%s.cache" % (CACHE_DUMP_FOLDER, md5(cmd.encode()).hexdigest()[:10])
     cache_file = cache_file.replace('\\', '/')      # This just helps to use the cache between: Unix & Windows
     if os.path.exists(cache_file):
-        with open(cache_file, 'rb') as f:
-            return f.read()
+        # Check if cache is old enough to be avoided
+        if getFileLastModifiedDelayInHours(cache_file) < MAX_CACHE_AGE_IN_HOURS:
+            with open(cache_file, 'rb') as f:
+                return f.read()
 
     # Wait for process termination
     proc = Popen(cmd, shell=True, stdout=PIPE)
@@ -130,142 +104,72 @@ def runComd(cmd):
     return out
 
 
-def readGCPFileData(file_path):
-    """ Read the GCP dumped files and converts the string date into a python timezone aware datetime object """
-    file_data_rows = []
-    with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
-        reader = csv.DictReader(f)
-        for row in reader:
-            # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
-            # and make the timestamp timezone aware
-            row['Date'] += " 23:59:59"
-            captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-            row['Date'] = captured_date
-            file_data_rows.append(row)
-    return file_data_rows
-
-
 def getCurrentlyGeneratedFileInsight(acc_email, bucket_id):
     # Update access key location for google storage bucket access
     boto_config_file = '%s/%s.boto' % (BOTO_CONFIG_FOLDER, acc_email)
     if not os.path.exists(boto_config_file):
         raise Exception("Config file not present at mentioned location")
     os.environ['BOTO_CONFIG'] = boto_config_file
-    cmd = "gsutil ls gs://%s/stats/installs/*.csv" % bucket_id
-    response = runComd(cmd).decode().split()
 
     # Aggregate apps and report generation dates
     apps_gbucked_file_data = OrderedDict()
-    for abs_path in response:
-        basename = os.path.basename(abs_path)
-        match = re.search(r'installs_(\S+)_(\d{6,6})_overview\.csv', basename)
-        if match:
-            package_name = match.group(1)
-            raw_date = match.group(2)
-            # As the file is generated at the start of month, its time part of timestamp would be in sync by being at default value of 00:00:00
-            date_time = datetime.strptime(raw_date, "%Y%m").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-            if package_name not in apps_gbucked_file_data:
-                apps_gbucked_file_data[package_name] = [(date_time, abs_path)]
-            else:
-                apps_gbucked_file_data[package_name].append((date_time, abs_path))
+    def getFile(cmd, pattern):
+        # Update access key location for google storage bucket access
+        response = runComd(cmd).decode().split()
+        # Aggregate apps and report generation dates
+        for abs_path in response:
+            basename = os.path.basename(abs_path)
+            match = re.search(pattern, basename)
+            if match:
+                package_name = match.group(1)
+                raw_date = match.group(2)
+                # As the file is generated at the start of month, its time part of timestamp would be in sync by being at default value of 00:00:00
+                date_time = datetime.strptime(raw_date, "%Y%m").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+                if package_name not in apps_gbucked_file_data:
+                    apps_gbucked_file_data[package_name] = [(date_time, abs_path)]
+                else:
+                    apps_gbucked_file_data[package_name].append((date_time, abs_path))
+
+    # Install Data
+    cmd = "gsutil ls gs://%s/stats/installs/*.csv" % bucket_id
+    pattern = r'installs_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
+
+    # Rating Data
+    cmd = "gsutil ls gs://%s/stats/ratings/*.csv" % bucket_id
+    pattern = r'ratings_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
+
+    # Crash Data
+    cmd = "gsutil ls gs://%s/stats/crashes/*.csv" % bucket_id
+    pattern = r'crashes_(\S+)_(\d{6,6})_overview\.csv'
+    getFile(cmd, pattern)
     return apps_gbucked_file_data
 
 
 async def getPackageDBLastUpdateDates(pool):
     """ Get dates from database for the various Android apps, when their usage data was updated """
     # Notice that we have used LEFT JOIN. The idea of the data in "db_packages_last_update" is not only to capture
-    # the last update date, but also to know whether an app already exists in table "eg_googleplay_android_apps"
+    # the last update date, but also to know whether an app already exists in table "eg_android_app_packages".
+    # We have also used the condition `daily_user_installs IS NOT NULL` as we are updating three files
+    # (installs, crashes, ratings) data in a single table `eg_android_app_package_insights`. It may possible
+    # that we don't have `installs` file for an app but the files for `ratings` and `crashes` is present. This 
+    # happens becuase of the way google updates bulk reports for `installs` files.
     async with pool.acquire() as connection:
         q = '''
-            SELECT AA.android_package_name, AAI.date_created AS last_update_date
-            FROM eg_googleplay_android_apps AS AA
+            SELECT AA.package_name, AAI.date_created AS last_update_date
+            FROM eg_android_app_packages AS AA
             LEFT JOIN (
-                SELECT DISTINCT ON (android_app_id) android_app_id, date_created
-                FROM eg_googleplay_android_apps_insight
-                ORDER BY android_app_id, date_created DESC
-            ) AS AAI ON AAI.android_app_id = AA.ID
+                SELECT DISTINCT ON (app_package_id) app_package_id, date_created
+                FROM eg_android_app_package_insights
+                WHERE daily_user_installs IS NOT NULL
+                ORDER BY app_package_id, date_created DESC
+            ) AS AAI ON AAI.app_package_id = AA.ID
             ORDER BY AA.ID;
             '''
         db_packages_last_update = await connection.fetch(q)
-    db_packages_last_update = {_['android_package_name']: _['last_update_date'] for _ in db_packages_last_update}
+    db_packages_last_update = {_['package_name']: _['last_update_date'] for _ in db_packages_last_update}
     return db_packages_last_update
-
-
-async def updateLatestAppVersionData(pool, acc_email, bucket_id, db_packages_last_update):
-    """
-    Download Google Play Console app version log files based on the database last update
-        STEP 1: Aggregate the filenames that need to be downloaded based on last update data
-        STEP 2: Download the files and save locally
-        STEP 3: Upadate database based on the data in these files
-    """
-
-    #####################################################################################
-    # STEP 1: Aggregate the filenames that need to be downloaded based on last update data
-    download_files_ordered = OrderedDict()
-
-    # Get the packages published by the current email
-    async with pool.acquire() as connection:
-        q = '''
-            SELECT APPS.android_package_name
-            FROM eg_googleplay_dev_accounts AS GDA
-            INNER JOIN eg_googleplay_android_apps AS APPS ON APPS.acccount_id = GDA.ID
-            WHERE GDA.acc_email=$1;
-            '''
-        owned_packages = [_['android_package_name'] for _ in await connection.fetch(q, acc_email)]
-
-    for package_name in owned_packages:
-        db_last_update = db_packages_last_update[package_name]
-        dblast_update_local_time = db_last_update.astimezone(tz=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
-        app_version_fname = "gs://{0}/stats/installs/installs_{1}_{2}{3:0>2}_app_version.csv".format(bucket_id, package_name, dblast_update_local_time.year, dblast_update_local_time.month)
-        download_files_ordered[package_name] = app_version_fname
-
-    logger.info('Total files download: %s' % len(download_files_ordered))
-    #####################################################################################
-
-    #####################################################################################
-    # STEP 2: Download the files and save locally
-    # Set environment variable
-    max_file_per_batch = 25
-    boto_config_file = '%s/%s.boto' % (BOTO_CONFIG_FOLDER, acc_email)
-    if not os.path.exists(boto_config_file):
-        raise Exception("Config file not present at mentioned location")
-    os.environ['BOTO_CONFIG'] = boto_config_file
-    download_files_array = list(download_files_ordered.values())
-    # Check folder existence
-    log_dump_location = "%s/%s" % (LOG_DUMP_FOLDER, acc_email)
-    if not os.path.exists(log_dump_location):
-        os.makedirs(log_dump_location)
-    # Start download
-    for start_idx in range(0, len(download_files_array), max_file_per_batch):
-        cmd = "gsutil -m cp %s %s" % (' '.join(download_files_array[start_idx:start_idx+max_file_per_batch]), log_dump_location)
-        runComd(cmd)
-    #####################################################################################
-
-    #####################################################################################
-    # STEP 3: Upadate database based on the data in these files
-    new_rows_to_insert_in_db = []
-    for package_name, file_name in download_files_ordered.items():
-        file_path = "%s/%s" % (log_dump_location, os.path.basename(file_name))
-        file_data_rows = readGCPFileData(file_path)
-
-        db_last_update = db_packages_last_update[package_name]
-        curr_app_max_version = -1
-        for row in file_data_rows:
-            # Because we have the month file, we need to skip data rows until we get to the current date
-            if db_last_update and db_last_update > row['Date']:
-                logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['Date'], db_last_update))
-                continue
-            # Append the recent entries
-            curr_app_version = int(row['App Version Code'])
-            if curr_app_version > curr_app_max_version:
-                curr_app_max_version = curr_app_version
-        new_rows_to_insert_in_db.append([curr_app_max_version, package_name])
-
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = "UPDATE eg_googleplay_android_apps SET curr_app_version=$1 WHERE android_package_name=$2;"
-            await connection.executemany(q, new_rows_to_insert_in_db)
-    #####################################################################################
 
 
 def downloadOverviewLogFilesBasedOnLastDBUpdate(acc_email, db_packages_last_update, apps_gbucked_file_data):
@@ -304,8 +208,8 @@ def downloadOverviewLogFilesBasedOnLastDBUpdate(acc_email, db_packages_last_upda
                 logger.info(' # Skipping all files for app "%s" as last update happened within 3 days' % package_name)
         else:
             # All files need to be downloaded. And control can come here either in 2 cases:
-            # 1. App doesn't exists in table "eg_googleplay_android_apps"
-            # 2. App exists in table "eg_googleplay_android_apps" but no insight exists in "eg_googleplay_android_apps_insight"
+            # 1. App doesn't exists in table "eg_android_app_packages"
+            # 2. App exists in table "eg_android_app_packages" but no insight exists in "eg_android_app_package_insights"
             download_files_ordered[package_name] = report_file_dates
             download_files_array.extend(map(lambda x: x[1], report_file_dates))
 
@@ -349,44 +253,98 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
 
         for package_name, report_files_ds in download_files_ordered.items():
             if package_name not in db_packages_last_update:
-                # Insert device in table "eg_googleplay_android_apps" and retrieve ID
+                # Insert device in table "eg_android_app_packages" and retrieve ID
                 logger.info('"%s" app non-exitent in database. Inserted new' % package_name)
                 async with connection.transaction():
-                    q = "INSERT INTO eg_googleplay_android_apps(acccount_id, android_package_name) VALUES($1, $2) RETURNING ID;"
-                    android_app_id = await connection.fetchval(q, acc_email_id, package_name)
+                    q = "INSERT INTO eg_android_app_packages(google_dev_account_id, package_name) VALUES($1, $2) RETURNING ID;"
+                    app_package_id = await connection.fetchval(q, acc_email_id, package_name)
             else:
                 # Retrieve id of the app
-                q = "SELECT ID FROM eg_googleplay_android_apps WHERE android_package_name=$1;"
-                android_app_id = await connection.fetchval(q, package_name)
+                q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
+                app_package_id = await connection.fetchval(q, package_name)
 
             # Update insight from files into table
             db_last_update = db_packages_last_update.get(package_name)
             new_rows_to_insert_in_db = []
+
+            # Get all attributes of table "eg_android_app_package_insights"
+            # Extra columns in "eg_android_app_package_insights"
+            extra_attributes = ['app_package_id', 'date_created']
+            android_specs_attributes = [y[1] for x in ANDROID_SPECS.values() for y in x]
+            table_attribute_list = extra_attributes + android_specs_attributes
+
+            init_dict_ds = dict(map(lambda x: (x[1], None), [y for x in ANDROID_SPECS.values() for y in x]))
+            # data structure to store package data index by date
+            app_data_structure = OrderedDict()
+            def readGCPFileData(file_path, spec):
+                """
+                Read the GCP dumped files and converts the string date into a python timezone aware datetime object.
+                This function is used to read three types of files `[install, ratings, crashes]` and based on these files it will update
+                app_data_structure by getting `keys_of_interest` from `spec` and checking whether `row[key]` belongs to the same `key_of_interest` or not.
+                """
+                def getDataFromFile(file_path, keys_of_interest):
+                    with open(file_path, 'r', encoding='utf-16') as f:      # GCP bucket files are 'utf-16'
+                        reader = csv.DictReader(f)
+                        for row in reader:
+                            # As the dump is generated at the end of day make sure to append that in the timestamp as it won't be present by default,
+                            # and make the timestamp timezone aware
+                            row['Date'] += " 23:59:59"
+                            captured_date = datetime.strptime(row['Date'], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone(GCP_BUCKET_TIMEZONE_OFFSET))
+                            row['Date'] = captured_date
+                            if row['Package Name'] not in app_data_structure:
+                                app_data_structure[row['Package Name']] = OrderedDict()
+
+                            if row['Date'] not in app_data_structure[row['Package Name']]:
+                                app_data_structure[row['Package Name']][row['Date']] = init_dict_ds.copy()
+
+                            for key in keys_of_interest:
+                                if row[key[0]].isdigit():
+                                    row[key[0]] = int(row[key[0]])
+                                elif row[key[0]] == "NA":
+                                    row[key[0]] = None
+                                else:
+                                    row[key[0]] = float(row[key[0]])
+                                app_data_structure[row['Package Name']][row['Date']][key[1]] = row[key[0]]
+
+                            app_data_structure[row['Package Name']][row['Date']]['date_created'] = row['Date']
+
+                keys_of_interest = ANDROID_SPECS[spec]
+                # get data from file and update app_data_structure by this file data.
+                getDataFromFile(file_path, keys_of_interest)
+
             for report in report_files_ds:
-                file_path = "%s/%s" % (log_dump_location, os.path.basename(report[1]))
-                file_data_rows = readGCPFileData(file_path)
-                for row in file_data_rows:
+                file_name = os.path.basename(report[1])
+                file_path = "%s/%s" % (log_dump_location, file_name)
+                readGCPFileData(file_path, file_name.split('_')[0])
+
+            for package_name, date_record in app_data_structure.items():
+                for date, row in date_record.items():
                     # Because we have the month file, we need to skip data rows until we get to the current date
-                    if db_last_update and db_last_update >= row['Date']:
-                        logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['Date'], db_last_update))
+                    if db_last_update and db_last_update >= row['date_created']:
+                        logger.info('Skipping row data for app "%s" for date %s (Last Update: %s)' % (package_name, row['date_created'], db_last_update))
                         continue
                     # Append the recent entries
-                    logger.info('New row data for app "%s" for date: %s' % (package_name, row['Date']))
-                    new_rows_to_insert_in_db.append([
-                        android_app_id,
-                        row['Date'],
-                        int(row['Daily User Installs']),
-                        int(row['Active Device Installs']),
-                        int(row['Install events']),
-                        int(row['Update events']),
-                        int(row['Uninstall events']),
-                        ])
+                    logger.info('New row data for app "%s" for date: %s' % (package_name, row['date_created']))
+                    # Update app_package_id
+                    row['app_package_id'] = app_package_id
+                    new_rows_to_insert_in_db.append([row[attribute] for attribute in table_attribute_list])
+
+            """
+            Google play statistics data is not in accordance with one another, i.e., it is possible that for any date we have data for app's rating but no data for
+            app install for any app. In this case data will be inserted in database by keeping install attributes NULL and values for rating's attributes. 
+            After Some time when google dumps data for app's installs for the same date. Here instead of inserting new row, update on existing record should be done. 
+            Docs about CONFLICT: https://www.postgresql.org/docs/10/sql-insert.html#SQL-ON-CONFLICT
+            """
+            # update query arguments
+            update_q = ["%s=$%s" % (attr, idx + len(extra_attributes) + 1) for idx, attr in enumerate(android_specs_attributes)]
             async with connection.transaction():
                 q = '''
-                    INSERT INTO eg_googleplay_android_apps_insight
-                        (android_app_id, date_created, daily_user_installs, active_device_installations, install_events, update_events, uninstall_events)
-                    VALUES($1, $2, $3, $4, $5, $6, $7);
-                    '''
+                    INSERT INTO eg_android_app_package_insights
+                        (%s)
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    ON CONFLICT (app_package_id, date_created)
+                    DO UPDATE SET %s;
+                    ''' % (", ".join(table_attribute_list), ", ".join(update_q))
                 await connection.executemany(q, new_rows_to_insert_in_db)
 
 
@@ -411,12 +369,6 @@ async def main():
             await updateOverviewDataFromLogFiles(pool, email, db_packages_last_update, download_files_ordered)
         else:
             logger.info('GCP Bucket ID non-existent for email: %s' % email)
-
-    # Update the data for package latest versions. for this we need to re-generate "db_packages_last_update" as it would have become out-dated by now
-    db_packages_last_update = await getPackageDBLastUpdateDates(pool)
-    for email, bucket_id in ANDROID_BUCKET_IDS.items():
-        if bucket_id:
-            await updateLatestAppVersionData(pool, email, bucket_id, db_packages_last_update)
 
 
 if __name__ == '__main__':

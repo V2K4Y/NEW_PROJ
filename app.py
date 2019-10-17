@@ -22,6 +22,7 @@ class Application(tornado.web.Application):
             (r"/testapp/(\d+)", handlers.common.TestApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
+            (r"/my_profile", handlers.common.MyProfile),
             (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
             (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
@@ -52,13 +53,16 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            # User Profile
+            (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
+            (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
             # API: Login / Signup
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/forgotpasswordst1", handlers.api.ForgotPassword_ST1),
-            (r"/api/v1/auth/forgotpasswordst2", handlers.api.ForgotPassword_ST2),
+            (r"/api/v(\d)/auth/forgotpasswordst2", handlers.api.ForgotPassword_ST2),
             (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
@@ -93,6 +97,8 @@ class Application(tornado.web.Application):
             ##################
             # TODO: This was a wrong app route created in android. This has to be removed by 20th June (deadline given to AndroidTeam)
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
+            # Social Signin Credentials
+            (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
@@ -103,6 +109,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
+            (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
@@ -116,29 +123,23 @@ class Application(tornado.web.Application):
             (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
-            (r"/wl_admin/activity/payment", handlers.wl_admin.PaymentActivity),
-            (r"/wl_admin/activity/payment_offline", handlers.wl_admin.PaymentOfflineActivity),
-            (r"/wl_admin/activity/student", handlers.wl_admin.StudentActivity),
-            (r"/wl_admin/activity/revenue", handlers.wl_admin.Revenue),
-            (r"/wl_admin/activity/android", handlers.wl_admin.AndroidActivity),
+            (r"/wl_admin/analytics/transactions", handlers.wl_admin.TransactionsAnalytics),
+            (r"/wl_admin/payment_offline", handlers.wl_admin.PaymentOffline),
+            (r"/wl_admin/test_series_print_kit", handlers.wl_admin.TestSeriesPrintKit),
+            (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),
+            (r"/wl_admin/analytics/revenue", handlers.wl_admin.RevenueAnalytics),
+            (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_homepage", handlers.wl_admin.ajaxHomePage),
-            (r"/api/v1/wl_admin/ajax_content_import", handlers.wl_admin.ajaxContentImport),
             (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
-            (r"/api/v1/wl_admin/ajax_payment_activity", handlers.wl_admin.ajaxPaymentActivity),
-            (r"/api/v1/wl_admin/ajax_payment_offline_activity", handlers.wl_admin.ajaxPaymentOfflineActivity),
-            (r"/api/v1/wl_admin/ajax_student_activity", handlers.wl_admin.ajaxStudentActivity),
-            (r"/api/v1/wl_admin/activity/ajax_revenue", handlers.wl_admin.ajaxActivityRevenue),
+            (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
-            (r"/api/v1/wl_admin/ajax_coupons", handlers.wl_admin.ajaxCoupons),
             (r"/api/v1/wl_admin/customize_website/homepage", handlers.wl_admin.ajaxCW_Homepage),
             (r"/api/v1/wl_admin/classroom_assist/schedules", handlers.wl_admin.ajaxClassroomSchedules),
-            (r"/api/v1/wl_admin/classroom_assist/users", handlers.wl_admin.ajaxClassroomUsers),
             (r"/api/v1/wl_admin/classroom_assist/create_user", handlers.wl_admin.ajaxClassroomCreateUser),
             (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
@@ -178,6 +179,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
+            (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
@@ -206,6 +208,7 @@ class Application(tornado.web.Application):
             (r"/global_user/pending_settlements", handlers.global_user_common.ClientsPendingSettlement),
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
+            (r"/global_user/transactions", handlers.global_user_common.Transactions),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
@@ -213,17 +216,24 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/pending_settlements", handlers.global_user_api.ClientsPendingSettlement),
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
+            (r"/api/v1/global_user/transactions", handlers.global_user_api.Transactions),
             ##########################################################################################
             # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),
             (r"/sso_client/auth_callback", handlers.openid_client.SSO_Auth_Callback),
             (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
             # SSO Public use apis
-            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage)
+            (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage),
+            ##########################################################################################
+            # Android specific handlers
+            (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius)
         ]
-        tornado.web.Application.__init__(self, handlers=routes, **config)
+        super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
-        self.listen(port, address='127.0.0.1')
+        http_server = self.listen(port, address='127.0.0.1')
+        # Set "xheaders" as true. Currently we are using this so that the over-write behaviour on "remote_ip" can be done
+        # using the request headers present "X-Real-Ip" / "X-Forwarded-For". This is important as in our architecture Tornado sits behind a proxy server
+        http_server.xheaders = True
 
 
 async def init():

@@ -34,6 +34,7 @@ function createOption(id) {
             ['align'],
             ['symbols'],
             ['removeformat'],
+            ['mathml']
         ],
         btnsDef: {
             symbols: {

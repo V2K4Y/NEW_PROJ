@@ -473,6 +473,7 @@
         };
         $scope.getStrDate = function (dateStr) {
             if(!dateStr) return;
+            dateStr = dateStr.replace(" ", "T"); // iPhone support
             var d = new Date(dateStr);
             var option_date = {hour: 'numeric',minute: 'numeric', year: '2-digit', month: 'short', day: 'numeric', hour12: true};
             var return_str = d.toLocaleTimeString('en-IN', option_date);

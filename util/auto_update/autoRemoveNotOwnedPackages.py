@@ -31,6 +31,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [1499, 1516]
 
+
     '''
     The idea of various variable found below is:
         • allow_only_owned_packs
@@ -55,7 +56,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1018, 1018],                   # Mega package 90 days
                     [1164, 1164],                   # Specimen Copy
                     [1270, 1272],                   # Prestigious 90 days
-                    [1488, 1490]                    # Normal L0
+                    [1488, 1490],                   # Normal L0
+                    [1556, 2114]                    # Complimentary packages with 4 days validity
             ]
         },
         # Shortnotes
@@ -87,9 +89,19 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                [1019, 1020],                       # Teaching  -> NTA UGC NET  -> English
-                [1080, 1163],                       # Teaching  -> NTA UGC NET  -> ...
-                [1169, 1188]                        # Teaching	-> CSIR NET -> ...
+                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+                [1532, 1541],                       # Teaching  ->  TET -> ...
+                [1542, 1543]                        # IIT JAM
+            ]
+        },
+        # achieverstest.com
+        60: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                np_6_month_package_range
             ]
         },
         # BSC Academy
@@ -137,7 +149,33 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                [1517, 1528]                        # These are L2 packages for Civil Services > Upsc Prelims
+                [937, 938, 1271],                   # L0 packages for Civil Services
+                [1517, 1528],                       # These are L2 packages for Civil Services > Upsc Prelims (Mock Tests, Papaer I, Paper II, Previous Year Papers)
+                [1553, 1555]                        # These are L2 packages for Civil Services > Upsc Prelims (NCERT)
+            ]
+        },
+        # Youngmind Tutorials Mysuru
+        109: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+                [1532, 1541],                       # Teaching  ->  TET -> ...
+                [1542, 1543]                        # IIT JAM
+            ]
+        },
+        # testseries.ugcnetcoaching.in
+        116: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+                [1532, 1541],                       # Teaching  ->  TET -> ...
+                [1542, 1543]                        # IIT JAM
             ]
         }
     }
@@ -262,6 +300,6 @@ async def generatePackageDetailsCSV():
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
     if 1:
-        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=False))
+        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=True))
     else:
         loop.run_until_complete(generatePackageDetailsCSV())

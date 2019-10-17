@@ -14,9 +14,10 @@ import aiohttp
 import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
-from tornado.web import escape
+from tornado.web import escape, HTTPError
 
 from handlers.services.notifications.main import Mail_Notification
+from handlers import common
 
 # Configuring logging to show timestamps
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -65,6 +66,23 @@ if not exists("static/sitemaps"):
 
 ################################################################################################################################
 # Generate config for tornado
+
+'''
+Below L0 exams are currently listed in prestigious
+
+ id  |             exam_name              | level
+-----+------------------------------------+-------
+ 518 | Civil Services                     |     0
+ 519 | Management                         |     0
+ 520 | Medical                            |     0
+ 522 | Designing                          |     0
+ 528 | Engineering Entrance               |     0
+ 535 | Graduate Engineering               |     0
+ 541 | IT Placement Papers                |     0
+
+You will find a reference to these IDs in the setting key "prestigious_exam_l0_ids" below.
+'''
+
 async def get_config():
     return {
         'template_path': join(dirname(__file__), 'template'),
@@ -76,9 +94,11 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
+        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541},
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
-        'log': logging.getLogger()
+        'log': logging.getLogger(),
+        'default_handler_class': common.Default404Handler
     }
 ################################################################################################################################
 
@@ -109,9 +129,11 @@ Hence trying to keep it as light as possible. Listed below are those functions:
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
     17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+    18. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
-    18. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+    19. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
+    20. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
 '''
 
 def seo_transform(x):
@@ -360,6 +382,8 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 2:
+                # Below we have given an "INNER JOIN" on "Level 1" exams just for the sake of "ORDER BY" so that we can
+                # make all L2s belonging to the same L1 appear together in the popup JSON
                 q = '''
                     SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
                     FROM (
@@ -372,8 +396,9 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    ORDER BY L2.popularity, L3.popularity, L4.popularity;
+                    ORDER BY L1.popularity, L1.ID, L2.popularity, L3.popularity, L4.popularity;
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
@@ -649,7 +674,7 @@ async def userTestAccessEligibility(self, test_id):
         # These are elevated users like admin and content publishers
         q = "SELECT COUNT(1) FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2;"
         test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
-        if test_owner_domain and self.access_level <= 7:
+        if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
         ##############################################################################
         # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
@@ -807,6 +832,80 @@ def getFormattedXDAHeaders(self):
     return xda[:255]
 
 
+async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_headers, is_mobile):
+    '''
+    This function provides "xda_device_id" and "android_app_package_version_id" ids of the device from database
+    using XDA Headers (X-Device-Accept, X-Device-App-Version, X-Device-App-package-name) and "User-Agent" Headers present in the incoming request.
+    If the data from these Headers are not present in the database, it will create new entries for it.
+
+    Conventions for data incoming in request headers:
+        • If device name is "android" then its mandatory to provide its "version". Otherwise the device
+          will be treated as "unknown_device"
+        • If device name is "android" and "version" is provided but "package" is not provided, then we still count it as
+          "android" and the package name is taken as "-". "-" is chosen because of its aesthetic beauty.
+          The basis of this is based on following:
+                1. Initial historical mistake made by some of the released android apps that sent version headers
+                   without package names, and yet we had to capture the information
+    Note:
+        • "android_app_package_version_id" is relevant only when the device is Android.
+        • Request will be server only if the device_name is recognized in the table: "eg_xda_devices". Below are those devices:
+            1.  android             : Android app
+            2.  web_desktop         : Desktop Site
+            3.  web_mobile          : Mobile Site
+            4.  sso                 : Single Sign-On
+            5.  unknown_device      : If no device is specified
+    '''
+
+    device_name = request_headers.get('X-Device-Accept', None)
+    android_app_package, android_app_version = None, None
+
+    if device_name == "android":
+        android_app_version = request_headers.get('X-Device-App-Version', None)            # Get "android_app_version" from headers
+        if android_app_version is None:
+            device_name = "unknown_device"
+        else:
+            android_app_package = request_headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
+            android_app_version = int(android_app_version)                                 # Change "android_app_version" to int if it is not None
+    else:
+        device_name = 'web_mobile' if is_mobile else 'web_desktop'
+
+    # Structure of the response by this function
+    device_ids_ds = {'xda_device_id': None, 'android_app_package_version_id': None}
+
+    # Get "xda_device_id" from database
+    q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+    xda_device_id = await connection.fetchval(q, device_name)
+    if xda_device_id is None:
+        raise HTTPError(403, "Not xda device authenticated")
+    device_ids_ds['xda_device_id'] = xda_device_id
+
+    if android_app_package is not None:
+        # Getting inside this block implies that "android_app_package" and "android_app_version" are known
+        async with connection.transaction():
+            # Add android package if its non-existent in database and get id
+            q = "SELECT ID, origin_wl_id FROM eg_android_app_packages WHERE package_name=$1;"
+            res = await connection.fetchrow(q, android_app_package)
+            app_package_id = None
+            if res is None:
+                q = "INSERT INTO eg_android_app_packages (package_name, origin_wl_id) VALUES ($1, $2) RETURNING ID;"
+                app_package_id = await connection.fetchval(q, android_app_package, eg_hosttable_prefix)
+            else:
+                app_package_id = res['id']
+                if res['origin_wl_id'] is None:
+                    q = "UPDATE eg_android_app_packages SET origin_wl_id=$1 WHERE ID=$2;"
+                    await connection.execute(q, eg_hosttable_prefix, app_package_id)
+            # Add android version if its non-existent in database and get id
+            q = "SELECT ID FROM eg_android_app_package_versions WHERE app_package_id=$1 AND version_number=$2;"
+            android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
+            if android_app_package_version_id is None:
+                q = "INSERT INTO eg_android_app_package_versions (app_package_id, version_number) VALUES ($1, $2) RETURNING ID;"
+                android_app_package_version_id = await connection.fetchval(q, app_package_id, android_app_version)
+            device_ids_ds['android_app_package_version_id'] = android_app_package_version_id
+
+    # Return response DS
+    return device_ids_ds
+
+
 def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
     '''
     This function is used to prepare the arguments for function "awaitPaymentSuccess()" defined in "handlers/api.py".
@@ -826,6 +925,24 @@ def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
         'amount': amount,
         **kwargs
     }
+
+
+def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
+    '''
+    Function to calculate nearest unit of date from days_gap.
+    If days_gap is not explicitly passed it will be calculated from daterange_timestamp.
+    daterange_timestamp is an array object that contains start_date at index 0 and end_date at index 1
+    Unit of date, return by this function, is acceptable by date_trunc of postgresql. In other words date unit corresponds to postgresql standard format.
+    '''
+    if days_gap is None:
+        days_gap = (daterange_timestamp[1] - daterange_timestamp[0]).days + 1
+
+    if days_gap > 365: 
+        return 'year'
+    elif days_gap > 31: 
+        return 'month'
+    else: 
+        return 'day'
 
 
 ################################################################################################################################

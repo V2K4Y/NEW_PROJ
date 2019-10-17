@@ -1,0 +1,72 @@
+.dot-pagination {
+    background-color: #d3d3d34f;
+    cursor: default !important;
+}
+
+.canvasWrapper {
+    position: relative;
+    overflow-x: auto;
+}
+
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.canvasAreaWrapper {
+    position: relative;
+    min-width: 500px;
+}
+
+.cross {
+    margin-left: -25px; 
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    cursor: pointer;
+    background-color: white;
+}
+
+th, td {
+    vertical-align: middle !important;
+}
+
+/* Medium devices (desktops, 768px and up) */
+@media (min-width: 768px) {
+    .pull-left-md {
+        float: left;
+    }
+    .pull-right-md {
+        float: right;
+    }
+    .right-border-md {
+        border-right: 1px dashed #333;
+    }
+}
+
+/* Small devices  (767px and low) */
+@media (max-width: 767px) {
+    .margin-top-sm {
+        margin-top: 0.3rem;
+    }
+}
+
+/* margin top bottom */
+.margin-tb {
+    margin: 0.6rem 0;
+}
+
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 1;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.hide-cursor {
+    color: transparent!important;
+    text-shadow: 0 0 0 #5c6873;
+}

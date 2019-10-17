@@ -1,0 +1,65 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<style>
+    .ds_couponTable >tbody>tr> td {
+        border-top: none;
+        padding: 2px 2px 2px 2px;
+        font-size: 10px;
+        font-weight: 650;
+    }
+
+    .ds_couponTable {
+        margin: 0 0 0 0;
+    }
+
+    @media (min-width: 300px) and (max-width: 767px) {
+        .ds_couponTable {
+            margin: 0px auto 0px;
+            width: 183px;
+            display: table;
+        }
+    }
+
+    .TS_kitSlide .carousel-indicators li {
+        background-color: #fff;
+        width: 5px;
+        height: 5px;
+        border: 1px solid #999898;
+        border-radius: 50%;
+        margin: 1px;
+    }
+
+    .TS_kitSlide .carousel-indicators .active{
+        background-color: #999898;
+        width: 5px;
+        height: 5px;
+        border: 1px solid #999898;
+        margin: 1px;
+    }
+
+    .TS_kitSlide .carousel-indicators {
+        bottom: -31px;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Test Series Print Kit</strong>
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center" id="test_series_print_kit">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/test_series_print_kit.js') }}"></script>
+{% end %}

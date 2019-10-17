@@ -12,12 +12,12 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
-                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap,
-                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getFormattedXDAHeaders)
+                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8
 from .sso_utils import allotActivationKeyFunc
 
 ##################################################################################################################
@@ -48,17 +48,6 @@ SETTINGS_META_KEYS = {
 
 ##################################################################################################################
 
-class HomePage(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
-
-
-class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
-
 
 class ContentDelete(BaseHandler):
     @userLevel6
@@ -82,12 +71,6 @@ class L2SinglePageDescription(BaseHandler):
         return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
 
 
-class CouponsStatus(BaseHandler):
-    @userLevel6
-    def get(self):
-        return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
-
-
 class AllotActivationKey(BaseHandler):
     @userLevel5
     def get(self):
@@ -98,24 +81,6 @@ class UpdateSiteInfo(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
-
-
-class PaymentActivity(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/activity/payment.html", rdata=self.eg_hosttable_meta)
-
-
-class PaymentOfflineActivity(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/activity/payment_offline.html", rdata=self.eg_hosttable_meta)
-
-
-class StudentActivity(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/activity/student.html", rdata=self.eg_hosttable_meta)
 
 
 class PackagesEditPrice(BaseHandler):
@@ -132,11 +97,6 @@ class CustomizeHomepage(BaseHandler):
 
 ##############################################################################################
 # Classroom Assistance
-
-class ClassroomAssistUsers(BaseHandler):
-    @userLevel5
-    def get(self):
-        self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistCreateUser(BaseHandler):
     @userLevel5
@@ -155,10 +115,10 @@ class ClassroomAssistGroups(BaseHandler):
 
 ##############################################################################################
 
-class Revenue(BaseHandler):
+class RevenueAnalytics(BaseHandler):
     @userLevel5
     def get(self):
-        self.render("wl_admin/activity/revenue.html", rdata=self.eg_hosttable_meta)
+        self.render("wl_admin/analytics/revenue.html", rdata=self.eg_hosttable_meta)
 
 
 class TaxonomyCreateL3L4(BaseHandler):
@@ -226,7 +186,7 @@ class TaxonomyCreateL3L4(BaseHandler):
 
 
 class AddQuestion(BaseHandler):
-    @userLevel7
+    @userLevel8
     async def get(self):
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
@@ -245,7 +205,7 @@ class AddQuestion(BaseHandler):
             q_no = int(q_no) - 1
         return self.render("wl_admin/content/add_question.html", q_no=q_no, rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userLevel8
     async def post(self):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
@@ -522,11 +482,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         '''
         Difference between:
@@ -749,7 +709,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class AddExamImages(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -770,7 +730,7 @@ class AddExamImages(BaseHandler):
             DS = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in res]
             self.write_api_response(DS)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         def saveFileUsingFileHandle(filehandle):
             base_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_EXAM_IMAGES"), self.eg_hosttable_prefix)
@@ -1054,6 +1014,68 @@ class DynamicTestCreation(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
 
 
+class RecentExams(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/recent_exams.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_l2_exams':
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+            response_ds = {
+                'count': 0,
+                'paged_results': {
+                    'exam_data': [],
+                    'test_count_data': dict()
+                }
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                # Inner join needs to be done becuase there are abandoned L2s floating around which needs to be cleaned
+                # Ones they are cleaned, we can go with direct count using level 2 checks
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription  AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE L2.level=2
+                    ''' % (self.eg_hosttable_prefix)
+                q_data = '''
+                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE L2.level=2
+                    ORDER BY L2.date_created DESC, L2.ID DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, 50, offset)
+                q = '''
+                    SELECT L2.ID AS l2_id, COUNT(1) AS l5_count
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L2.level=2 AND ETM.origin_wl_id=$1
+                    GROUP BY l2_id;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+                count = await connection.fetchval(q_count)
+                exam_data = await connection.fetch(q_data)
+                test_count = await connection.fetch(q, self.eg_hosttable_prefix)
+
+            response_ds['count'] = count
+            response_ds['paged_results']['exam_data'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created'], _['l2_id']) for _ in exam_data]
+            response_ds['paged_results']['test_count_data'] = { _['l2_id']: _['l5_count'] for _ in test_count }
+            self.write_api_response(response_ds)
+
+
 class CurrentAffairs(BaseHandler):
     @userLevel6
     async def get(self):
@@ -1198,7 +1220,7 @@ class ExamReordering(BaseHandler):
 
 
 class SEO_L2PageTitleExamname(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -1246,7 +1268,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name']) for _ in res]
             self.write_api_response(DS)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         seo_page_title = self.get_body_argument('seo_page_title', None)
         seo_exam_name = self.get_body_argument('seo_exam_name', None)
@@ -1269,13 +1291,14 @@ class SEO_L2PageTitleExamname(BaseHandler):
         self.write_api_response(1)
 
 
-class AndroidActivity(BaseHandler):
+class AndroidAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            return self.render("wl_admin/activity/android.html", rdata=self.eg_hosttable_meta)
-        
+            return self.render("wl_admin/analytics/android.html", rdata=self.eg_hosttable_meta)
+
+        chart_type = self.get_argument('chart_type')
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         days = int(self.get_argument('days'))
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1286,51 +1309,116 @@ class AndroidActivity(BaseHandler):
             datetime_end = getCurrentTime()             # Now at UTC timezone
             datetime_start -= timedelta(days=days)      # Any previous date at 12 am
 
-        if action == 'user_install_signup':
+        global_response_ds = {
+            'signup_install_graph': None,
+            'app_crash_graph': None
+        }
+
+        if action in ['signup_install_graph', 'all']:
             response_ds = {
                 'user_installs': [],
                 'user_signups': [],
+                'date_unit': None,
                 'earliest_last_update': None
             }
 
             async with self.settings['pool'].acquire() as connection:
-                # Extract user install insight of all apps in given timeframe
+                # Get earliest last update time
                 q = '''
-                    SELECT APP.android_package_name, APPI.user_installs, LAST_UPDATED_TABLE.last_updated
-                    FROM eg_googleplay_android_apps AS APP
-                    INNER JOIN (
-                        SELECT android_app_id, SUM(daily_user_installs) AS user_installs
-                        FROM eg_googleplay_android_apps_insight
-                        WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY android_app_id
-                    ) AS APPI ON APPI.android_app_id = APP.ID
-                    INNER JOIN(
-                        SELECT DISTINCT ON (android_app_id) android_app_id, date_created AS last_updated
-                        FROM eg_googleplay_android_apps_insight
-                        WHERE date_created BETWEEN $1 AND $2
-                        ORDER BY android_app_id, date_created DESC
-                    ) AS LAST_UPDATED_TABLE ON LAST_UPDATED_TABLE.android_app_id = APP.ID;
+                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
+                        SELECT MAX(date_created) AS last_updated_date
+                        FROM eg_android_app_package_insights
+                        WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
+                        GROUP BY app_package_id
+                    ) AS LAST_UPDATED_TABLE;
                     '''
-                results_user_installs = await connection.fetch(q, datetime_start, datetime_end)
-                response_ds['user_installs'] = [(_['android_package_name'], _['user_installs']) for _ in results_user_installs]
+                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
-                if len(results_user_installs) != 0:
-                    earliest_last_update = min(results_user_installs, key=lambda x: x['last_updated'])['last_updated']
-                    # Extract signup_distribution based on "earliest last update" of all apps in given timeframe
-                    # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
-                    # Hence if the extrenal agent doesn't dumps for an app, we might end up with a data having more signups than install.
-                    # To capture this we are taking the lowest last update data of all apps in the timne-frame, otherwise we might need to pass data on a per-app-basis.
-                    # This designs is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
+                # Extract install and signup data based on "earliest last update" of all apps in given timeframe
+                # We are using "earliest last update" because we have signup information captured automatically but app install is dumped by external agents into database
+                # Hence if the external agent doesn't dumps for an app, we might end up with a data having more signups than install.
+                # To capture this we are taking the lowest last update data of all apps in the time-frame, otherwise we might need to pass data on a per-app-basis.
+                # This design is to make sure that we have the latest data of all apps, and the external agent doesn't miss out on any.
+
+                if chart_type == 'bar_graph' and earliest_last_update:
+                    # Extract user install insight of all apps in given timeframe
                     q = '''
-                        SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, COUNT(1) AS user_signups
+                        SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs
+                        FROM eg_android_app_packages AS APP
+                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        GROUP BY APP.ID;
+                        '''
+                    results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_installs'] = [(_['package_name'], _['user_installs']) for _ in results_user_installs]
+                    # Extract user signup of all apps in given timeframe
+                    q = '''
+                        SELECT APP.package_name, COUNT(1) AS user_signups
                         FROM eg_%s_users AS EU
+                        INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                         WHERE date_created BETWEEN $1 AND $2
-                        GROUP BY (truncated_date, xda_device);
+                        GROUP BY APP.ID;
                         ''' % (self.eg_hosttable_prefix)
                     results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
-                    response_ds['user_signups'] = [(_['xda_device'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['user_signups'] = [(_['package_name'], _['user_signups']) for _ in results_user_signup]
                     response_ds['earliest_last_update'] = str(earliest_last_update)
-            return self.write_api_response(response_ds)
+
+                elif chart_type == 'line_graph' and earliest_last_update:
+                    date_unit = getDateUnitUsingDaysgap(None, [datetime_start, earliest_last_update])
+                    # Extract user install insight of all apps in given timeframe
+                    q = '''
+                        SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        FROM eg_android_app_packages AS APP
+                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        GROUP BY (APP.ID, truncated_date)
+                        ORDER BY truncated_date;
+                        ''' % date_unit
+                    res = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_installs'] = [(_['package_name'], _['truncated_date'], _['user_installs']) for _ in res]
+                    # Extract user signup of all apps in given timeframe
+                    q = '''
+                        SELECT APP.package_name, COUNT(1) AS user_signups, date_trunc('%s', EU.date_created at time zone '-05:30')::TEXT AS truncated_date
+                        FROM eg_%s_users AS EU
+                        INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        WHERE EU.date_created BETWEEN $1 AND $2
+                        GROUP BY (APP.ID, truncated_date);
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    results_user_signup = await connection.fetch(q, datetime_start, earliest_last_update)
+                    response_ds['user_signups'] = [(_['package_name'], _['truncated_date'], _['user_signups']) for _ in results_user_signup]
+                    response_ds['earliest_last_update'] = str(earliest_last_update)
+                    response_ds['date_unit'] = date_unit
+                global_response_ds['signup_install_graph'] = response_ds
+
+        if action in ['app_crash_graph', 'all']:
+            date_unit = getDateUnitUsingDaysgap(days, None)
+            async with self.settings['pool'].acquire() as connection:
+                response_ds = {
+                    'app_crash_data': None,
+                    'date_unit': date_unit,
+                    'earliest_last_update': None,
+                }
+                q = '''
+                    SELECT APP.package_name, SUM(APPI.daily_crash_count) AS crash_count, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                    FROM eg_android_app_packages AS APP
+                    INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
+                    WHERE APPI.daily_crash_count IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                    GROUP BY (APP.ID, truncated_date)
+                    ORDER BY truncated_date;
+                    ''' % date_unit
+                results = await connection.fetch(q, datetime_start, datetime_end)
+
+                # Get earliest last update time
+                q = "SELECT MAX(date_created)::TEXT FROM eg_android_app_package_insights WHERE date_created BETWEEN $1 AND $2;"
+                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
+
+                response_ds['app_crash_data'] = [[_['package_name'], _['truncated_date'], _['crash_count']] for _ in results]
+                response_ds['earliest_last_update'] = earliest_last_update
+            global_response_ds['app_crash_graph'] = response_ds
+
+        return self.write_api_response(global_response_ds)
 
 
 ##################################################################################################
@@ -1410,98 +1498,68 @@ class ajaxClassroomGroups(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/groups")
 
 
-class ajaxClassroomUsers(BaseHandler):
+class ClassroomAssistUsers(BaseHandler):
     @userLevel5
     async def get(self):
-        user_id = self.get_argument('user_id', None)
-        if user_id:
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/classroom_assist/users.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_user_detail_by_user_id':
+            user_id = int(self.get_argument('user_id'))
             # Get info for 1 user
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT G.id, G.name, G.description
-                        FROM eg_%s_user_groups AS G
-                        INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
-                        WHERE GUP.user_id = $1
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q, int(user_id))
-            dt = [ [data['id'], data['name'], data['description'] ] for data in res ]
-            self.write_api_response(dt)
+                q = '''
+                    SELECT G.id, G.name, G.description
+                    FROM eg_%s_user_groups AS G
+                    INNER JOIN eg_%s_group_user_map AS GUP ON GUP.user_group_id = G.id
+                    WHERE GUP.user_id = $1
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, int(user_id))
+            data = [ [_['id'], _['name'], _['description'] ] for _ in res ]
+            self.write_api_response(data)
 
-        else:
+        elif action == 'get_user_details':
+            user = self.get_argument('user', None)
+            page_no = int(self.get_argument('page', 1))
             # Get general info at page load
             DS = {
                 'user_count': None,
                 'data': {},
                 'temp': {}
             }
-            offset = 0
-            user = ""
-            count_q = "SELECT COUNT(1) FROM eg_%s_users" % self.eg_hosttable_prefix
-            data_q = '''
+            optional_q = []
+            optional_q_args = []
+            # CASE: User
+            if user:
+                if user.isdigit():
+                    q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+                else:
+                    q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                user = '%'+user+'%'
+                optional_q.append(q); optional_q_args.append(user)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            async with self.settings['pool'].acquire() as connection:
+                offset = (page_no - 1) * 50
+                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s;" % (self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
                     SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
                     FROM eg_%s_users AS U
                     LEFT JOIN 
                     (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
                     LEFT JOIN
                     (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                    ORDER BY user_name
-                    LIMIT $1 OFFSET $2
-                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            if self.get_argument('page', None) is not None:
-                page_no = int(self.get_argument('page'))
-                offset = (page_no - 1) * 50
-            if self.get_argument('user', None) is not None:
-                user = self.get_argument('user')
-                keyword = '%'+user+'%'
-                if user:
-                    if user.isdigit():
-                        count_q = '''
-                            SELECT COUNT(1) FROM eg_%s_users
-                            WHERE user_phone ILIKE $1
-                            '''% self.eg_hosttable_prefix
-                        data_q = '''
-                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                            FROM eg_%s_users AS U
-                            LEFT JOIN 
-                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                            LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                            WHERE user_phone ILIKE $1
-                            ORDER BY user_name
-                            LIMIT $2 OFFSET $3
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    else:
-                        count_q = '''
-                            SELECT COUNT(1) FROM eg_%s_users
-                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                            '''% self.eg_hosttable_prefix
-                        data_q = '''
-                            SELECT U.id as u_id, U.user_name, U.user_phone, U.user_email, g_name, g_id
-                            FROM eg_%s_users AS U
-                            LEFT JOIN 
-                            (SELECT user_group_id as g_id, user_id FROM eg_%s_group_user_map) AS P ON P.user_id = U.id
-                            LEFT JOIN
-                            (SELECT name as g_name, id FROM eg_%s_user_groups) AS G ON G.id = g_id
-                            WHERE user_name ILIKE $1 OR user_email ILIKE $2
-                            ORDER BY user_name
-                            LIMIT $3 OFFSET $4
-                            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    if user:
-                        if user.isdigit():
-                            DS['user_count'] = await connection.fetchval(count_q, keyword)
-                            res = await connection.fetch(data_q, keyword, 50, offset)
-                        else:
-                            DS['user_count'] = await connection.fetchval(count_q, keyword, keyword)
-                            res = await connection.fetch(data_q, keyword, keyword, 50, offset)
-                    else:
-                        DS['user_count'] = await connection.fetchval(count_q)
-                        res = await connection.fetch(data_q, 50, offset)
-                    self.settings['log'].info(" ## DB_CALL: Gathering student count")
-                    self.settings['log'].info(" ## DB_CALL: Gathering student data")
+                    %s
+                    ORDER BY user_name LIMIT %s OFFSET %s
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                count = await connection.fetchval(q_count, *optional_q_args)
+                res = await connection.fetch(q_data, *optional_q_args)
+            DS['user_count'] = count
             for data in res:
                 if data['u_id'] in DS['data']:
                     DS['data'][data['u_id']][3].append(data['g_name'])
@@ -1593,10 +1651,10 @@ class ajaxClassroomCreateUser(BaseHandler):
                     self.settings['log'].info(" >> Email already registered with user.")
                     return self.write_api_response("", False, 'Email already registered with user.')
                 ####################################
-                fmt_xda_device = getFormattedXDAHeaders(self)
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 # Insert into eg_users
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device) VALUES ($1, $2, $3, $4, $5) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, fmt_xda_device)
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 # Insert into eg_usermeta
                 q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
                                                                                     ($1, 'state', $3), \
@@ -1652,7 +1710,8 @@ class ajaxClassroomSchedules(BaseHandler):
                             SELECT TS.id AS sch_id, TS.name as sch_name, TS.description AS sch_descr, TS.sch_start, TS.sch_end,
                                    UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
                             FROM eg_%s_test_schedules AS TS
-                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id;
+                            INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
+                            ORDER BY TS.sch_start, TS.sch_end;
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q)
                 DS = [[data['grp_id'], data['grp_name'], data['grp_descr'], data['sch_id'], data['sch_name'], data['sch_descr'], str(data['sch_start']), str(data['sch_end'])] for data in res]
@@ -1668,7 +1727,8 @@ class ajaxClassroomSchedules(BaseHandler):
                             INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
                             INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
                             INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
-                            WHERE TS.id = $1;
+                            WHERE TS.id = $1
+                            ORDER BY TS.sch_start, TS.sch_end;
                             '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         res = await connection.fetch(q, int(sch_id))
                 DS = [
@@ -2240,17 +2300,23 @@ class ajaxCW_Homepage(BaseHandler):
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
 
-class ajaxHomePage(BaseHandler):
-    @userLevel7
+class HomePage(BaseHandler):
+    @userLevel8
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
+
         days = int(self.get_argument('days'))
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
+            'total_earnings': 0,
             'exam_distribution': None,
+            'user_test_attempted': None,
             'signup_distribution': None,
-            'payment_distribution': None,
+            'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
+            'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
             'free_tests_attempted_distribution': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
@@ -2270,77 +2336,121 @@ class ajaxHomePage(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
-                    SELECT L0.exam_name, L1_x.total 
-                    FROM eg_exams AS L0 
-                    INNER JOIN (
-                            SELECT L1.parent_id, SUM(L1_x.total) AS total 
-                            FROM eg_exams AS L1 
-                            INNER JOIN (
-                                SELECT L2.parent_id, SUM(L3.total) AS total 
-                                FROM eg_exams AS L2 
-                                INNER JOIN (
-                                    SELECT L4.exam_id, SUM(L5.total) AS total 
-                                    FROM eg_sections AS L4
-                                    INNER JOIN(
-                                        SELECT section_id, COUNT(*) AS total 
-                                        FROM eg_tests 
-                                        GROUP BY section_id
-                                    ) AS L5 ON L4.ID = L5.section_id 
-                                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                    WHERE L4.origin_wl_id = ANY($1::int[])
-                                    GROUP BY L4.exam_id
-                                ) AS L3 ON L2.ID = L3.exam_id 
-                                GROUP BY L2.parent_id
-                            ) AS L1_x ON L1_x.parent_id = L1.ID 
-                            GROUP BY L1.parent_id
-                    ) AS L1_x ON L1_x.parent_id = L0.id 
+                    SELECT L0.exam_name, COUNT(1) AS total
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
+                    WHERE ETM.origin_wl_id = ANY($1::int[])
+                    GROUP BY L0.ID
                     ORDER BY L0.popularity;
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
             response_ds['user_count'] = user_count
             response_ds['exam_count'] = exam_count
-            response_ds['exam_distribution'] = [(_['exam_name'], int(_['total'])) for _ in resp]
+            response_ds['exam_distribution'] = [(_['exam_name'], _['total']) for _ in resp]
 
         if action in ['signup_distribution', 'payment_vs_signup_graph', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
-                    SELECT xda_device, COUNT(user_name) 
-                    FROM eg_%s_users 
-                    WHERE date_created BETWEEN $1 AND $2
-                    GROUP BY xda_device;
+                    SELECT XDA.device_name, APP.package_name, COUNT(EU.user_name)
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    WHERE EU.date_created BETWEEN $1 AND $2
+                    GROUP BY XDA.ID, APP.ID;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['signup_distribution'] = [(_['xda_device'], _['count']) for _ in resp]
+            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
+            payment_graph_type = self.get_argument('payment_graph_type', None)
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
+                total_earnings = await connection.fetchval(q)
                 # extract data for payment_distribution
-                q = '''
-                    SELECT xda_device, COUNT(user_id) 
-                    FROM eg_%s_payment_transactions 
-                    WHERE date_created BETWEEN $1 AND $2
-                    GROUP BY xda_device;
-                    ''' % (self.eg_hosttable_prefix)
-                resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['payment_distribution'] = {_['xda_device']: _['count'] for _ in resp}
+                if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
+                    q = '''
+                        SELECT XDA.device_name, APP.package_name, COUNT(PT.user_id)
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                        LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                        LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
+                        GROUP BY XDA.ID, APP.ID;
+                        ''' % (self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, datetime_start, datetime_end)
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
+                    response_ds['payment_distribution_transaction'] = {_['package_name'] if _['package_name'] is not None else _['device_name']: _['count'] for _ in resp}
+
+                if payment_graph_type == 'amount':
+                    q = '''
+                        SELECT XDA.device_name, APP.package_name, SUM(amount)::FLOAT AS amount
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                        LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                        LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
+                        GROUP BY XDA.ID, APP.ID;
+                        ''' % (self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, datetime_start, datetime_end)
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['amount']) for _ in resp]
+            response_ds['total_earnings'] = total_earnings
 
         if action in ['free_tests_attempted_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = '''
-                    SELECT L2.exam_name, EU.xda_device, COUNT(L2.ID) AS count
+                    SELECT L2.exam_name, XDA.device_name, COUNT(L2.ID) AS count
                     FROM eg_%s_user_report AS UR
                     INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
                     INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
                     WHERE UR.date_submitted BETWEEN $1 AND $2
-                    GROUP BY(L2.ID, EU.xda_device);
+                    GROUP BY(L2.ID, XDA.ID);
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['free_tests_attempted_distribution'] = [(_['exam_name'], _['xda_device'], _['count']) for _ in resp]
+            response_ds['free_tests_attempted_distribution'] = [(_['exam_name'], _['device_name'], _['count']) for _ in resp]
+
+        if action in ['user_test_attempted', 'all']:
+            local_resp_ds = {
+                'date_unit': None,
+                'data': []
+            }
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(date_submitted) AS from_date, MAX(date_submitted) AS to_date
+                    FROM eg_%s_user_report
+                    WHERE date_submitted BETWEEN $1 AND $2;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, datetime_start, datetime_end)
+                if res['from_date'] and res['to_date']:
+                    # Get data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [res['from_date'], res['to_date']])
+                    q = '''
+                        SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                        FROM eg_%s_user_report AS UR
+                        INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID=L4.parent_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                        WHERE UR.date_submitted BETWEEN $1 AND $2
+                        GROUP BY L1.ID, L2.ID, truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    resp = await connection.fetch(q, res['from_date'], res['to_date'])
+                    local_resp_ds['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count']) for _ in resp]
+                    local_resp_ds['date_unit'] = date_unit
+            response_ds['user_test_attempted'] = local_resp_ds
 
         self.write_api_response(response_ds)
 
@@ -2603,11 +2713,15 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
             await updateCouponPopupJSON(connection, eg_hosttable_prefix)
 
 
-class ajaxContentImport(BaseHandler):
+class ImportFromEduGorilla(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
@@ -2632,8 +2746,8 @@ class ajaxContentImport(BaseHandler):
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
                     res = await connection.fetch(q)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-        data = [(x['id'], x['name']) for x in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
+            data = [(x['id'], x['name']) for x in res]
+            self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
     @userLevel6
@@ -3051,12 +3165,61 @@ class ajaxPackages(BaseHandler):
             self.write_api_response(1)
 
 
-class ajaxCoupons(BaseHandler):
+class CouponsStatus(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/coupons/status.html", rdata=self.eg_hosttable_meta)
 
-        if action == "get_coupon_status_data":
+        if action == 'get_coupon_usage_graph_data':
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
+            async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT
+                    WHERE PT.coupon_id IS NOT NULL
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetchrow(q)
+
+                if results['from_date'] and results['to_date']:
+                    # Get coupon usage data according to date_unit
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS coupon_count
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE PT.coupon_id IS NOT NULL
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date DESC;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    res = await connection.fetch(q)
+
+                    # Get available coupon data according to coupon_usage data
+                    date_format = 'YYYY-MM-DD'
+                    q = '''
+                        SELECT COUNT(coupon.id)
+                        FROM eg_%s_coupons AS coupon
+                        WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
+                        coupon.id NOT IN (
+                            SELECT coupon_id
+                            FROM eg_%s_payment_transactions AS payment
+                            WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+
+                    for x in res:
+                        available_coupon = await connection.fetchval(q, x['truncated_date'], date_format)
+                        response_ds['data'].append((x['truncated_date'], x['coupon_count'], available_coupon))
+
+                    response_ds['date_unit'] = date_unit
+            self.write_api_response(response_ds)
+
+        elif action == "get_coupon_status_data":
             # This is used to get the "Total Coupons Purchased (TC)" and "Currently Available Coupons (AC)"
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -3083,6 +3246,33 @@ class ajaxCoupons(BaseHandler):
                      ins['level_applicable'], ins['validity'])
                     for ins in insight]
             self.write_api_response(data)
+
+        elif action == "get_alloted_coupon_data":
+            coupon_group_id = int(self.get_argument('coupon_group_id'))
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 10
+            async with self.settings['pool'].acquire() as connection:
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
+                    WHERE EC.coupongroup_id=$1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                q_data = '''
+                    SELECT EC.coupon_code, PT.date_created::TEXT, EU.user_name, EU.user_phone
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.coupon_id=EC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.id=PT.user_id
+                    WHERE EC.coupongroup_id=$1
+                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, 10, offset)
+                paged_results = await connection.fetch(q_data, coupon_group_id)
+                count = await connection.fetchval(q_count, coupon_group_id)
+            DS = dict()
+            DS['paged_results'] = [(_['coupon_code'], _['date_created'], _['user_name'], _['user_phone']) for _ in paged_results]
+            DS['count'] = count
+            self.write_api_response(DS)
 
         elif action == "get_purchasable_coupon_groups_price":
             # This is used to fill all coupon groups available in the dropdown for purchasing.
@@ -3314,10 +3504,33 @@ class ajaxAllotActivationKey(BaseHandler):
             return self.write_api_response("", False, "Something went wrong")
 
 
-class ajaxPaymentActivity(BaseHandler):
+class TransactionsAnalytics(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
+
+        if action == '30_days_report':
+            # Fetch last 30 days payment details
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, XDA.device_name, APP.package_name AS android_package_name
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day'
+                    ORDER BY PT.date_created DESC
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
+        self.write_api_response(DS)
+
     @userLevel5
     async def post(self):
-        action = self.get_argument('action')
         '''
         Incoming data is of following format:
             • from_date
@@ -3326,19 +3539,33 @@ class ajaxPaymentActivity(BaseHandler):
                 If not passed its considered to be time of latest transaction recorded
             • xda_device
                 If not passed query will not have this in argument
+            • show_zero_transaction
+                If True, query will not have this in argument, this will list all transaction inluding 0 amount
+            • package_name
+                If not passed query will not have this in argument
+            • transaction_id
+                If not passed query will not have this in argument
+            • coupon_code
+                If not passed query will not have this in argument
             • page (optional)
-                Default consodered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
+                Default considered to be 1. Its not checked / irrelevant when action is 'get_graph_data'
         '''
+        action = self.get_argument('action')
 
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
-        transaction_id = self.get_body_argument('transaciton_id')
+        transaction_id = self.get_body_argument('transaction_id')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
+        show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
+        package_name = self.get_body_argument('package_name')
+        coupon_code = self.get_body_argument('coupon_code')
 
+        if coupon_code is not None:
+            coupon_code = coupon_code.lower()
         ###################################################
-        optional_q = []
-        optional_q_args = []
+        optional_q, optional_q_args = [], []
+
         # CASE: Date
         if from_date:
             q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
@@ -3363,27 +3590,69 @@ class ajaxPaymentActivity(BaseHandler):
             optional_q.append(q); optional_q_args.append(user_info)
         # CASE: XDA Device
         if xda_device:
-            q = 'PT.xda_device ILIKE $%s' % str(len(optional_q) + 1)
+            q = '(XDA.device_name ILIKE $%s OR APP.package_name ILIKE $%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
             xda_device = '%'+xda_device+'%'
             optional_q.append(q); optional_q_args.append(xda_device)
+        # CASE: Zero Transaction
+        if not show_zero_transaction:
+            q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(0)
+        # CASE: Package Name
+        if package_name:
+            package_name = '%' + package_name + '%'
+            q ='EEP.pack_name ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(package_name)
+        # CASE: Coupon Code
+        if coupon_code:
+            q = '(EC.coupon_code=$%s or EC.local_id::TEXT=$%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
+            optional_q.append(q); optional_q_args.append(coupon_code)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
-        mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
 
         if action == 'get_graph_data':
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
+
             async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
                 q = '''
-                    SELECT PT.amount::FLOAT, PT.date_created
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    WHERE PT.coupon_id IS NULL %s
-                    ORDER BY PT.date_created;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                results = await connection.fetch(q, *optional_q_args)
-            DS = [(str(res['date_created']), res['amount']) for res in results]
-            return self.write_api_response(DS)
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetchrow(q, *optional_q_args)
+
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                        FROM eg_%s_payment_transactions AS PT
+                        LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
+                        INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                        INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                        LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                        LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        %s
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    results = await connection.fetch(q, *optional_q_args)
+                    response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
+                    response_ds['date_unit'] = date_unit
+            return self.write_api_response(response_ds)
 
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
@@ -3391,53 +3660,68 @@ class ajaxPaymentActivity(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q_count = '''
                     SELECT COUNT(1) 
-                    FROM eg_%s_payment_transactions AS PT 
-                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id 
-                    WHERE coupon_id IS NULL %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, PT.xda_device
                     FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    WHERE PT.coupon_id IS NULL %s
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name
+                    FROM eg_%s_payment_transactions AS PT
+                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['date_created'], _['pack_name'], _['xda_device']] for _ in paged_results]
+            DS['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name']] for _ in paged_results]
             DS['count'] = count
         self.write_api_response(DS)
 
-class ajaxPaymentOfflineActivity(BaseHandler):
+
+class PaymentOffline(BaseHandler):
     @userLevel6
     async def get(self):
-        payment_id = self.get_argument('id', None)
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if payment_id:
-                    # Fetch details using payment_id
-                    q = '''
-                        SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone,
-                        EPWL.pack_name, EOPS.amount AS pack_price, EEP.validity AS pack_validity, EC.coupon_code
-                        FROM eg_%s_offline_payment_session AS EOPS
-                        INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
-                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
-                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
-                        LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
-                        WHERE EOPS.id = $1;
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/payment_offline.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_offline_payment_details':
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch all data to be displayed on offline payment homepage
+                q = '''
+                    SELECT id, txnid, amount::FLOAT, status::INTEGER, date_created::TEXT
+                    FROM eg_%s_offline_payment_session
+                    ORDER BY date_created DESC
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q)
+            data = [[_['id'], _['txnid'], _['amount'], _['status'], _['date_created']] for _ in res]
+
+        if action == 'get_offline_payment_detail_by_id':
+            payment_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch details using payment_id
+                q = '''
+                    SELECT EOPS.full_address, EU.user_name, EU.user_email, EU.user_phone, EPWL.pack_name, EOPS.amount::FLOAT AS pack_price, EEP.validity::INTEGER AS pack_validity, EC.coupon_code
+                    FROM eg_%s_offline_payment_session AS EOPS
+                    INNER JOIN eg_%s_users AS EU ON EOPS.user_id = EU.id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.id = EOPS.package_id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPS.package_id
+                    LEFT JOIN eg_%s_coupons AS EC ON EC.id = EOPS.coupon_id
+                    WHERE EOPS.id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetchrow(q, int(payment_id))
-                else:
-                    # Fetch all data to be displayed on offline payment homepage
-                    q = "SELECT id, txnid, amount, status, date_created FROM eg_%s_offline_payment_session ORDER BY date_created DESC" % self.eg_hosttable_prefix
-                    res = await connection.fetch(q)
-                self.settings['log'].info(" ## DB_CALL: Gathering all offline payment data")
-        if payment_id:
-            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], float(res['pack_price']), int(res['pack_validity']), res['full_address'], res['coupon_code']]
-        else:
-            data = [[_['id'], _['txnid'], float(_['amount']), int(_['status']), str(_['date_created'])] for _ in res]
+                res = await connection.fetchrow(q, payment_id)
+            data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
         self.write_api_response(data)
 
     @userLevel6
@@ -3468,10 +3752,13 @@ class ajaxPaymentOfflineActivity(BaseHandler):
         self.write_api_response(1)
 
 
-class ajaxStudentActivity(BaseHandler):
+class SignupsAnalytics(BaseHandler):
     @userLevel6
     async def get(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
+
         if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -3505,8 +3792,15 @@ class ajaxStudentActivity(BaseHandler):
         to_date = self.get_body_argument('to_date')
         user_info = self.get_body_argument('user_info')
         xda_device = self.get_body_argument('xda_device')
+        android_device = self.get_body_argument('android_device')
+        show_overall_graph = self.get_body_argument('show_overall_graph', None)
+        # "only_android_package" allows to get data according to package name.
+        #  The package name will be return only if trend graph of android apps is going to draw instead of overall graph
+        only_android_package = False
         if xda_device == 'all':
             xda_device = None               # If no filter is applied on xda_device then all device will be selected
+        if xda_device == 'android':
+            only_android_package = True
         ###################################################
         optional_q = []
         optional_q_args = []
@@ -3530,8 +3824,13 @@ class ajaxStudentActivity(BaseHandler):
         # CASE: XDA Device
         if xda_device:
             xda_device = '%'+xda_device+'%'
-            q = 'U.xda_device ILIKE $%s' % (str(len(optional_q) + 1))
+            q = 'XDA.device_name ILIKE $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(xda_device)
+        # CASE: Android Device
+        if android_device:
+            android_device = '%' + android_device + '%'
+            q = 'APP.package_name ILIKE $%s' % str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(android_device)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -3539,26 +3838,84 @@ class ajaxStudentActivity(BaseHandler):
         ###################################################
 
         if action == "get_graph_data":
-            q = '''
-                SELECT xda_device, date_trunc('day', date_created at time zone '-05:30') AS truncated_date, count(1)
-                FROM eg_%s_users AS U
-                %s
-                GROUP BY (truncated_date, xda_device) ORDER BY truncated_date;
-                ''' % (self.eg_hosttable_prefix, mod_optional_q)
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
             async with self.settings['pool'].acquire() as connection:
-                results = await connection.fetch(q, *optional_q_args)
-            DS = [[x['xda_device'], str(x['truncated_date']), x['count']] for x in results]
-            return self.write_api_response(DS)
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(U.date_created) as from_date, MAX(U.date_created) AS to_date
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetchrow(q, *optional_q_args)
+
+                if results['from_date'] and results['to_date']:
+                    # Get signup data in required timeframe.
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    if show_overall_graph is not None:
+                        q = '''
+                            SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
+                            FROM eg_%s_users AS U
+                            INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                            LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                            LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                            %s
+                            GROUP BY truncated_date ORDER BY truncated_date;
+                            ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
+                        results = await connection.fetch(q, *optional_q_args)
+                        response_ds['data'] = [[_['truncated_date'], _['count']] for _ in results]
+                    else:
+                        if only_android_package:
+                            q = '''
+                                SELECT APP.package_name AS device_name, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
+                                FROM eg_%s_users AS U
+                                INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                                INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                                INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                                %s
+                                GROUP BY (APP.ID, truncated_date) ORDER BY truncated_date;
+                                ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
+                        else:
+                            q = '''
+                                SELECT XDA.device_name, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
+                                FROM eg_%s_users AS U
+                                INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                                LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                                LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                                %s
+                                GROUP BY (XDA.ID, truncated_date) ORDER BY truncated_date;
+                                ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
+                        results = await connection.fetch(q, *optional_q_args)
+                        response_ds['data'] = [[_['device_name'], _['truncated_date'], _['count']] for _ in results]
+
+                    response_ds['date_unit'] = date_unit
+            return self.write_api_response(response_ds)
 
         elif action == "get_student_details":
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
 
             async with self.settings['pool'].acquire() as connection:
-                q_count = "SELECT COUNT(1) FROM eg_%s_users AS U %s" % (self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, U.xda_device
+                q_count = '''
+                    SELECT COUNT(1)
                     FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                q_data = '''
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     LEFT JOIN 
                     (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
                     LEFT JOIN
@@ -3570,13 +3927,13 @@ class ajaxStudentActivity(BaseHandler):
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [(data['user_name'], data['user_phone'], data['user_email'], data['pack_count'], data['test_count'], str(data['date_created']), data['id'], data['xda_device']) for data in res]
+            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
             DS['count'] = count
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)
 
 
-class ajaxActivityRevenue(BaseHandler):
+class ajaxRevenueAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         if self.get_argument('revenue_breakdown', False):
@@ -3605,3 +3962,9 @@ class ajaxActivityRevenue(BaseHandler):
                 'settlements': [(float(s['revenue']), str(s['date_created'])) for s in settlements]
                 }
             return self.write_api_response(data)
+
+
+class TestSeriesPrintKit(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)

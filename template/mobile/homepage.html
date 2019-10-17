@@ -1,16 +1,16 @@
 {% extends base.html %}
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
-	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
+	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-   <meta name="classification" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
-   
-	<meta property="og:title" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta property="og:description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
-	<meta name="twitter:title" content=" Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta name="twitter:description" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
@@ -210,15 +210,15 @@
 {% if r_data.get('whitelabel_priviledge_client') %}
 <div class="mbH_testSeies_head">
    {% else %}
-   <div class="mbH_testSeies_head" style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});">
+   <div class="mbH_testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint_mobile.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
       {% end %}
       <div class="container">
          {% if r_data.get('whitelabel_priviledge_client') %}
          <h3 class="mbH_tst_banner_text">Save your study time upto 40%</h3>
          {% else %}
-         <h3 class="mbH_tst_banner_text">{{ r_data['homepage_masthead']['tagline'] }}</h3>
+         <h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
          {% end %}
-         <div class="row mbH_tst_explore_text">
+         <div class="row mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
             <div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
                <p>Perform</p>
             </div>
@@ -306,12 +306,12 @@
          <div class="row mbH_mobile_ts_exam_view">
             <div class="col-xs-12">
                <ul class="mbH_mobts_exam_list">
-                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==0?showL1=true:showL1=false;L0Index=$index">
+                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==currentL0id?showL1=true:showL1=false;L0Index=$index">
                      <span ng-click="getL1Data($index);showL1=!showL1">
-                     <a href="javascript:void(0);">
-                     <span class="mob_list_open" ng-bind="x.name"></span>
-                     <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
-                     </a>
+                        <a href="javascript:void(0);">
+                           <span class="mob_list_open" ng-bind="x.name"></span>
+                           <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
+                        </a>
                      </span>
                      <ul class="mbH_ts_unlock_test_open" ng-show="showL1">
                         <li ng-repeat="y in x.L1">

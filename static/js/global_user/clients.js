@@ -47,7 +47,7 @@ function getClientsDetails() {
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, '${clients_meta_reformed[node[0]].name_brand}');">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`);">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -317,110 +317,66 @@ function tabClientRelationshipAction() {
 
 function tabGraphAction() {
     var tab_id = 'tab_transaction';
-    $('#tab_transaction_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+
     var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var JSON_DATA = response.result.data;
-        if(!JSON_DATA.length) {
-            if (GRAPH[tab_id] != null) {
-                // Destroy the graph
-                GRAPH[tab_id].destroy();
-            }
-            // Hide the canvass
-            $('#tab_transaction canvas').hide();
-            // Show the empty HTML
-            $('#tab_transaction_empty').fadeIn();
-            return;
+        var api_response = response.result.data;
+        var unit = api_response['date_unit'], date_format = null;
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
         }
-        // dataset is sorted in reverse chronological order.
-        var to_date = JSON_DATA[0][0];
-        var from_date = JSON_DATA[JSON_DATA.length - 1][0];
+
         var sales_graph_ds = {
             'data': [],
             'date': [],
-            'total': 0,
-            }
-        // ###############################################
-        var date_format = null;
-        var unit = null;
-        // Get days gap between initial & final transaction to decide the unit of x-axis
-        var no_of_days = getDaysGapBetweenDate(from_date, to_date);
-        if(no_of_days > 365) {
-            // Graph will be draw according to year;
-            date_format = 'YYYY';
-            unit = 'year';
-        } else if(no_of_days > 31) {
-            // Graph will be draw according to month
-            date_format = 'MMM YYYY';
-            unit = 'month';
-        } else {
-            // Graph will be draw according to day.
-            date_format = 'MMM D';
-            unit = 'day';
-        }
-        updateGraphDS(JSON_DATA, sales_graph_ds, unit);
+        };
+        // Update sales_graph_ds, this will be used by createGraph
+        $.each(api_response['data'], function(_, data) {
+            sales_graph_ds['date'].push(data[0]);
+            sales_graph_ds['data'].push(data[1]);
+        });
+        // Draw graph
         createGraph(sales_graph_ds, date_format, unit, tab_id);
     });
 }
 
 function tabCouponUsage() {
     var tab_id = 'tab_coupon_usage';
-    $('#tab_coupon_usage_empty').hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
     var url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(response) {
-        var JSON_DATA = response.result.data;
-        if(!JSON_DATA.coupon_usage.length) {
-            if (GRAPH[tab_id] != null) {
-                // Destroy the graph
-                GRAPH[tab_id].destroy();
-            }
-            // Hide the canvass
-            $('#tab_coupon_usage canvas').hide();
-            // Show the empty HTML
-            $('#tab_coupon_usage_empty').fadeIn();
-            return;
-        }
-        // dataset is sorted in reverse chronological order.
-        var to_date = JSON_DATA.coupon_usage[0][0];
-        var from_date = JSON_DATA.coupon_usage[JSON_DATA.coupon_usage.length - 1][0];
-        var coupon_usage_ds = {
-            'data': [],
-            'date': [],
-            'total': 0,
-            };
-        // ###############################################
-        var date_format = null;
-        var unit = null;
-        // Get days gap between initial & final transaction to decide the unit of x-axis
-        var no_of_days = getDaysGapBetweenDate(from_date, to_date);
-        if(no_of_days > 365) {
-            // Graph will be draw according to year;
+    $.getJSON(url, function(resp) {
+        var api_response = resp.result.data;
+        var unit = api_response['date_unit'], date_format = null;
+        if(unit == 'year') {
             date_format = 'YYYY';
-            unit = 'year';
-        } else if(no_of_days > 31) {
-            // Graph will be draw according to month
+        } else if(unit == 'month') {
             date_format = 'MMM YYYY';
-            unit = 'month';
         } else {
-            // Graph will be draw according to day.
             date_format = 'MMM D';
-            unit = 'day';
         }
 
-        updateGraphDS(JSON_DATA.coupon_usage, coupon_usage_ds, unit);
-        var coupon_ds = {
-            'coupon_usage_ds': coupon_usage_ds,
+        var graph_ds = {
+            'coupon_usage': [],
+            'availabel_coupon': [],
+            'date': [],
         };
+
+        $.each(api_response['data'], function(_, node) {
+            graph_ds['coupon_usage'].push(node[1]);
+            graph_ds['date'].push(node[0]);
+        });
 
         // Getting data for available coupon for each date of coupon usage
         url = `/api/v1/global_user/ajax_clients?action=available_coupon&client_id=${getCurrentClientId()}`;
-        $.post(url, JSON.stringify(coupon_usage_ds['date']), function(resp) {
+        $.post(url, JSON.stringify(graph_ds['date']), function(resp) {
             if(resp.status) {
-                var available_coupon_ds = {
-                    'data': resp.result.data.available_coupon,
-                };
-                coupon_ds['available_coupon_ds'] = available_coupon_ds;
-                createGraph(coupon_ds, date_format, unit, tab_id, false);
+                graph_ds['available_coupon'] = resp.result.data.available_coupon;
+                createGraph(graph_ds, date_format, unit, tab_id, false);
             }
         });
     });
@@ -428,59 +384,74 @@ function tabCouponUsage() {
 
 function createGraph(dataset, date_format, unit, tab_id, transaction_graph = true) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-    $(`#${tab_id} canvas`).fadeIn();      // Show canvas that could be in hidden state
-    // Showing graph initially makes the graph animation visible
+
     if (GRAPH[tab_id] != null) {
-        // To update the current graph, its important to destroy the original
-        GRAPH[tab_id].destroy();
+        GRAPH[tab_id].destroy();                            // Destroy graph if already exist
     }
-    /*
-    Also the width of graph has to be adjusted to prevent too much cluttering of points.
-    And no need to explicitly set it when its smaller than screen resolution. This helps in 2 cases:
-        1. Squeezing away the width when point are very low
-        2. Prevents adding scrollbar when not required
-    Regarding height we explicitly set it, to ensure a consistent look.
-    */
-    var datasets = [], labels = [], width = 0;
+
+    if(!dataset['date'].length) {
+        $(`#${tab_id} .canvasAreaWrapper`).hide();          // Hide canvas
+        $(`#${tab_id} .no_data`).fadeIn();                  // Show no-data message
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $(`#${tab_id} .canvasAreaWrapper`).fadeIn();           // Show canvas
+    $(`#${tab_id} .no_data`).hide();                       // Hide no-data message
+    $(`#${tab_id} canvas`).prop('height', 300);            // Explicit height setting
+
+    var datasets = [], y_axes = [], labels = dataset['date'];
     if(transaction_graph) {
-        width = dataset['data'].length;
-        labels = dataset['date'];
         datasets = [{
             "label": 'Transaction Amount',
             "data": dataset['data'],
             "fill" : false,
-            "borderColor": "rgb(75, 192, 192)",
+            "borderColor": "#36a2eb",
         }];
     } else {
-        width = dataset.coupon_usage_ds['data'].length;
-        labels = dataset.coupon_usage_ds['date'];
         datasets =  [{
             "label": "Coupon Usage",
-            "data": dataset.coupon_usage_ds['data'],
+            "data": dataset['coupon_usage'],
             "fill": false,
-            "borderColor": "rgb(75, 192, 192)",
+            "borderColor": "#ff6384",
+            'yAxisID': 'y-axis-1',
         }, 
         {
             "label": "Available Coupons",
-            "data":  dataset.available_coupon_ds['data'],
+            "data":  dataset['available_coupon'],
             "fill": false,
-            "borderColor": "#fe5a1d",
+            "borderColor": "#36a2eb",
+            'yAxisID': 'y-axis-2',
         }];
+        y_axes = [
+            {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                id: 'y-axis-1',
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Coupon Usage',
+                }
+            },
+            {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                id: 'y-axis-2',
+                gridLines: {
+                    drawOnChartArea: false,     // only want the grid lines for one axis to show up
+                },
+                scaleLabel: {
+                    display: true,
+                    labelString: 'Available Coupons',
+                }
+            }
+        ];
     }
 
-    var points_area_constant = 10;
-    var canvass_width = points_area_constant * width;
-    var container_width = $(`#${tab_id}`).width();
-    if (canvass_width > container_width) {
-        $('.canvasAreaWrapper').css('width', canvass_width);
-    } else {
-        // This is also important when graph is re-drawn, so that original bigger width can be reduced
-        $('.canvasAreaWrapper').css('width', container_width);
-    }
-    // Explicit height setting
-    $('.canvasAreaWrapper canvas').prop('height', 300);
     // Prepare chart
-    var myLineChart = new Chart($(`#${tab_id} canvas`), {
+    GRAPH[tab_id] = new Chart($(`#${tab_id} canvas`), {
         responsive: true,
         type: 'line',
         data: {
@@ -502,39 +473,16 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
                         maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
+                yAxes: y_axes,
             },
             tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
                 intersect: false
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
-    GRAPH[tab_id] = myLineChart;
-}
-
-function updateGraphDS(JSON_DATA, dataset, unit) {
-    // Function to update sales graph dataset and coupon usage dataset according to unit
-    // Based on the unit passed it aggregates the value for that period, for meaningful data plotting
-    // value is amount for sales graph and coupon for coupon usage dataset
-    function unitFunctionMap(unit, date) {
-        return moment(date).startOf(unit).format('YYYY-MM-DD');
-    }
-    var prev_value = 0;
-    var prev_date = undefined, current_date=undefined;
-    $.each(JSON_DATA, function (_, data) {
-        current_date = unitFunctionMap(unit, data[0]);
-        if(prev_date != current_date) {
-            if(prev_date != undefined) {
-                dataset['data'].push(prev_value);
-                dataset['date'].push(prev_date);
-            }
-            prev_date = current_date;
-            prev_value = 0;
-        }
-        prev_value += data[1];     // aggregate date of same year/month/day.
-    });
-    dataset['data'].push(prev_value);
-    dataset['date'].push(prev_date);
 }
 
 function ownerDetailsEdit() {
@@ -687,35 +635,28 @@ function initializePurchasableCouponGroupsDetails() {
     });
 }
 
-function getDaysGapBetweenDate(from_date, to_date) {
-    from_date = new Date(from_date);
-    to_date = new Date(to_date);
-    return Math.ceil((to_date.getTime() - from_date.getTime()) / (1000 * 3600 * 24));
-}
-
 function getCurrentClientId() {
     return $('#tab_deatils input[name="client_id"]').val();
 }
 
-function showFormattedDate(date) {
-    // Generate a user friendly, readable & local time from a string version of standard timestamp
-
+function getStandardDate(date) {
     // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
     // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
-    date = (date.split('+')[0].split('.')[0].replace(/\-/g, ' ') + " UTC");
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
 
+function showFormattedDate(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    date = getStandardDate(date);
     var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('+')[0].split('.')[0].replace(/\-/g, ' ') + " UTC");
+    date = getStandardDate(date);
     var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {

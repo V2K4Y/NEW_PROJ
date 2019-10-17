@@ -30,6 +30,9 @@
             -ms-transform: rotate(90deg);
             transform: rotate(90deg);
         }
+        .main .container-fluid {
+            padding: 0 15px;
+        }
     </style>
 </head>
 
@@ -39,7 +42,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <a class="navbar-brand" href="/">
-            <img class="navbar-brand-full" src="{{ static_url('images/200x70.png') }}" width="89" height="25" alt="CoreUI Logo">
+            <img class="navbar-brand-full img-responsive" src="{{ static_url('images/200x70.png') }}" width="85%" alt="CoreUI Logo">
             <img class="navbar-brand-minimized" src="{{ static_url('images/favicon-32x32.png') }}" width="30" height="30"
                 alt="CoreUI Logo">
         </a>
@@ -58,33 +61,26 @@
                     </li>
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">
-                            Activity
+                            Analytics
                         </a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/student">
-                                    <i class="nav-icon cui-user"></i>Student Activity
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/payment">
-                                    <i class="nav-icon cui-dollar"></i>Payment Activity
-                                </a>
-                            </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/android">
-                                    <i class="nav-icon fa fa-android"></i></i>Android Activity
+                                <a class="nav-link" href="/wl_admin/analytics/android">
+                                    <i class="nav-icon fa fa-android"></i></i>Android
                                 </a>
                             </li>
                             {% end %}
-                            {% if rdata['ft_allow_offline_pay'] %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/activity/payment_offline">
-                                    <i class="nav-icon fa fa-money"></i></i>Offline Payment
+                                <a class="nav-link" href="/wl_admin/analytics/signups">
+                                    <i class="nav-icon cui-user"></i>Signups
                                 </a>
                             </li>
-                            {% end %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/analytics/transactions">
+                                    <i class="nav-icon fa fa-rupee"></i>Transactions
+                                </a>
+                            </li>
                         </ul>
                     </li>
                     <li class="nav-item nav-dropdown">
@@ -153,6 +149,11 @@
                                     </li>
                                 </ul>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/content/recent_exams">
+                                    <i class="nav-icon fa fa-calendar-o"></i>Recent Exams
+                                </a>
+                            </li>
                         </ul>
                     </li>
 
@@ -213,13 +214,6 @@
                             </li>
                         </ul>
                     </li>
-                    {% if not rdata['ft_allow_clap'] %} 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
-                            <i class="nav-icon icon-user-follow"></i>Add User
-                        </a>
-                    </li>
-                    {% end %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Customize Website</a>
                         <ul class="nav-dropdown-items">
@@ -285,6 +279,35 @@
                                 </a>
                             </li>
                         </ul>
+                    </li>
+                    {% if not rdata['ft_allow_clap'] %} 
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/classroom_assist/create_user">
+                            <i class="nav-icon icon-user-follow"></i>Add User
+                        </a>
+                    </li>
+                    {% end %}
+                    {% if rdata['ft_allow_offline_pay'] %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/payment_offline">
+                            <i class="nav-icon fa fa-money"></i></i>Offline Payment
+                        </a>
+                    </li>
+                    {% end %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/wl_admin/test_series_print_kit">
+                            <i class="nav-icon fa fa-download"></i>Test Series Print Kit
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" target="_blank" href="https://edugorilla.freshdesk.com/support/home">
+                            <i class="nav-icon icon-earphones-alt"></i>Support
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">
+                            <i class="nav-icon cui-account-logout"></i>Logout
+                        </a>
                     </li>
                 </ul>
             </nav>
