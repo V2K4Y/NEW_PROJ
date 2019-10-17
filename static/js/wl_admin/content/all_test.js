@@ -1,104 +1,374 @@
+var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;   // Separators used for separating level names to show L0 to L2 exams
+var SEARCH_CONFIGURATION_CHANGE = false;                                         // This flag will make sure pagination should not occur if any search field gets changed
+var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
+
 window.onload = init();
 
 function init() {
+    var tst = getUrlArgument("tst");
+    if(tst && (Date.now() - parseInt(tst)) <= 5000 ) {
+        // If redirected from 'dynamic test creation'
+        if(!getUrlArgument("msg")) return;
+        var msg = atob(getUrlArgument("msg"));
+        generateAlert(true, msg, 10000);
+        // Select `In Review` in 'test_visibility' dropdown to show only test which are pending for review
+        $('#test_visibility').val('in_review');
+    }
+
+    initializeDateRangePicker();
     getTestDetails();
+    populateLevel('L0');
 }
 
 function getTestDetails(page_id=1) {
+    if(SEARCH_CONFIGURATION_CHANGE) {
+        generateAlert(false, 'Search fields may have changed, please apply changes or reset all fields');
+        return;
+    }
     var url = '/wl_admin/content/all_test?action=get_test_details';
     // #########################################################################
     // Aggregate DS
-    var request_ds = {
-        'page': page_id,
-    };
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
 
     // #########################################################################
-    $.post(url, JSON.stringify(request_ds), function(resp) {
+    $.get(url, request_ds, function(resp) {
         if(resp.status) {
             json_data = resp.result.data;
             if(json_data['paged_results'].length) {
                 // Draw paginated data on table
-                var html_table = generateTableHTML(json_data['paged_results'], page_id);
+                var html_table = generateTableHTML(json_data['paged_results']);
                 // Update pagination numbers with correct URLs
                 var html_footer = "";
                 var no_of_pages = Math.ceil(json_data['count'] / 50);
-                var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                $.each(pages_with_pagination, function(_, data){
-                    if(isNaN(data)) {
-                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
-                    } else {
-                        html_footer += `
-                            <li onclick="getTestDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
-                                <a class="page-link">${data}</a>
-                            </li>`;
-                    }
-                });
-                html_footer = `
-                    <nav aria-label="..." style="float:right;">
-                        <ul class="pagination">
-                            ${html_footer}
-                        </ul>
-                    </nav>`;
+                if(no_of_pages > 1) {
+                    // Show pagination only if no of pages is more than 1
+                    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="getTestDetails(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="..." style="float:right;">
+                            <ul class="pagination flex-wrap">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                }
                 $('#table_data').html(html_table);                                                                 // Update table
                 $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
             } else {
-                var html = `
-                    <div class="text-center">
-                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                        <div class="text-muted">No Activity</div>
-                    </div>`;
-                $('#table_data').html(html);                                                                       // Update table
-                $("#card_test_details .card-footer").html('');                                                     // Update footer
+                noDataAction();
             }
             $('#card_test_details').fadeIn(500);                                                                   // Fade-in card
         }
     });
 }
 
-function generateTableHTML(filter_data, page_id = null) {
+function generateTableHTML(filter_data) {
     var html = "";
-    var current_page = page_id || 1;
-    $.each(filter_data, function (index, data) {
+    var prev_exam_names = null, serial_number = 1;
+
+    $.each(filter_data, function (_, da) {
+        var curr_exam_names = da.slice(6, 9).join('|');
+        if(prev_exam_names != curr_exam_names) {
+            serial_number = 1;
+            html += `
+                <tr>
+                    <td colspan="7" style="border-color: transparent"></td>
+                </tr>
+                <tr class="bg-primary">
+                    <td colspan="7" class="h5">${da.slice(6, 8).concat([`${da[8]}`]).join(NAME_SEPARATORS)}</td>
+                </tr>
+                <tr class="heading-row">
+                    <td>#</td>
+                    <td>Level 3</td>
+                    <td>Level 4</td>
+                    <td>Level 5</td>
+                    <td>Test Status</td>
+                    <td>Action</td>
+                </tr>`;
+        }
         html += `
             <tr>
-                <td>${index + 1 + (current_page - 1) * 50}</td>
-                <td>${data[1]}</td>
-                <td>${data[2]}</td>
-                <td>${data[3]}</td>
-                <td>${data[4]}</td>
-                <td>${data[5]}</td>
-                <td>${data[6]}</td>
-            <tr>`;
+                <td>${serial_number++}</td>
+                <td>${da[9]}</td>
+                <td>${da[10]}</td>
+                <td>
+                    <div>${da[11]}</div>
+                    <div class="small text-muted">${localDatetimeString(da[13])}</div>
+                </td>
+                <td style="min-width: 11em;">
+                    <select disabled>
+                        <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
+                        <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
+                        <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
+                    </select>
+                    <button class="btn-icon" style="display: none" onclick="changeTestVisibility(this, ${da[5]})">
+                        <i class="fa fa-save fa-lg"></i>
+                    </button>
+                    <button class="btn-icon" onclick="enableTestStatusDropdown(this)">
+                        <i class="cui-pencil"></i>
+                    </button>
+                </td>
+                <td style="min-width: 13em;">
+                    <button class="btn btn-sm btn-success" type="button" onclick="render(${da[5]})">Render</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="deleteTest(this, ${da[5]})">Delete</button>
+                </td>
+            </tr>`;
+        prev_exam_names = curr_exam_names;
     });
     html = `
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Level 0</th>
-                        <th>Level 1</th>
-                        <th>Level 2</th>
-                        <th>Level 3</th>
-                        <th>Level 4</th>
-                        <th>Level 5</th>
-                    </tr>
-                </thead>
+        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12 table-responsive text-center">
+            <table class="table table-bordered">
                 <tbody>${html}</tbody>
             </table>
         </div>`;
     return html;
 }
 
+function deleteTest(el, l5_id) {
+    // This function delete test of given l5_id
+    var url = `/wl_admin/content/all_test?action=delete_test`;
+    var request_ds = {
+        'l5_id': l5_id,
+    };
+    $.post(url, request_ds).done(function() {
+        generateAlert(true, "Successfully Deleted");
+        if($('table tbody tr:visible').length == 1) {
+            noDataAction();
+        } else {
+            $(el).parent().parent().fadeOut(500);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function enableTestStatusDropdown(el) {
+    $(el).parent().find('select').prop('disabled', false);
+    $(el).hide();
+    $(el).parent().find('button:eq(0)').fadeIn(400);
+}
+
+function changeTestVisibility(el, l5_id) {
+    function getTestStatusKey(test_visibility) {
+        test_visibility = test_visibility.trim();
+        if(test_visibility == 'published') return 9;
+        if(test_visibility == 'in_review') return 7;
+        if(test_visibility == 'archieved') return 5;
+        return null;
+    }
+
+    // This function change state of test from what it was before to what user has changed.
+    // State of test can be ['pending_for_review', 'published', 'archieve'].
+    var test_visibility = $(el).parent().find('select')[0].value.trim();
+    var url = `/wl_admin/content/all_test?action=set_test_visibility`;
+    var request_ds = {
+        'l5_id': l5_id,
+        'test_visibility': getTestStatusKey(test_visibility),
+    };
+    $.post(url, request_ds).done(function() {
+        generateAlert(true, "Successfully Updated");
+        if($('table tbody tr:visible').length == 4) {
+            noDataAction();
+        } else {
+            if($('#test_visibility').val() == 'all') {
+                // If all is selected in 'test status' dropdown, test should remain in the same table
+                // otherwise it will show only on the table for which 'test status' dropdown resembles the test current visibility
+                $(el).parent().find('select').prop('disabled', true);
+                $(el).hide();
+                $(el).parent().find('button:eq(1)').fadeIn(400);
+            } else {
+                $(el).parent().parent().fadeOut(500);
+            }
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function render(l5_id) {
+    // Render Test in new tab
+    var url = `/testapp/${l5_id}?render=test_mode`;
+    window.open(url, '_blank');
+}
+
+// ##################################### EVENT LISTENERS ##############################################
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
 // ################################### UTILITY FUNCTIONS ##############################################
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 29;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
+}
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
+}
+
+function applyFilters() {
+    var request_ds = generateRequestDS();
+    // Make sure that at-least 1 filter is filled before initiating API call
+    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
+        generateAlert(false, "Please choose at-least 1 filter !");
+    } else {
+        setSearchConfiguration(false);
+        getTestDetails();
+    }
+}
+
+function resetFilters() {
+    // Reset search fields
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        $(`#${html_id}`).val('');
+    });
+    $(`#test_visibility`)[0].selectedIndex = 0;
+    cascadeClear('L0');
+    setSearchConfiguration(false);
+    updateDatedaterangepickerValue();
+    getTestDetails();
+};
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        var cleaned_val = ($(`#${html_id}`).val() || '').trim();
+        if(!cleaned_val) {
+            // empty should always be null
+            cleaned_val = null;
+        }
+        request_ds[html_id] = cleaned_val;
+    });
+
+    // Date Filter
+    var from_date = null, to_date = null;       // empty should always be null
+    if($("#date_filter").val() != '') {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+
+    return request_ds;
+}
+
+function getUrlArgument(arg) {
+    var vars = {};
+    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
+}
+
+function setSearchConfiguration(value) {
+    // Set "SEARCH_CONFIGURATION_CHANGE" flag true if any search fields gets changed, it will be reset to false if apply or reset event occur
+    SEARCH_CONFIGURATION_CHANGE = value;
+}
+
+function populateLevel(id, previous_level_id=null, previous_level_value = null) {
+    var url = `/admin/updateAjax${id}?${previous_level_id}_id=${previous_level_value}`;
+    var html = '';
+    $.getJSON(url, function(data) {
+        $.each(data, function(_, value) {
+            html += `<option value="${value[0]}">${value[1]}</option>`;
+        });
+        $(`#${id}`).prop('disabled', false);
+        $(`#${id}`).html(html);
+        $(`#${id}`)[0].selectedIndex = -1;
+        cascadeClear(id);
+        if(id != 'L0') {
+            // Populating L0 dropdown doesn't imply any change in search field as it should be filled by default,
+            // hence SEARCH_CONFIGURATION_CHANGE flag should remain false for L0 dropdown
+            setSearchConfiguration(true);
+        }
+    });
+}
+
+function cascadeClear(id) {
+    // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
+    var flag = 0;
+    $.each(SEARCH_FIELDS, function(_, level_id) {
+        if(flag) {
+            $(`#${level_id}`).html('');
+            $(`#${level_id}`).prop('disabled', true);
+        }
+        if(level_id == id) {
+            flag = true;
+        }
+    });
+}
+
+function noDataAction() {
+    var html = `
+        <div class="text-center">
+            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+            <div class="text-muted">No Activity</div>
+        </div>`;
+    $('#table_data').html(html);                                                                       // Update table
+    $("#card_test_details .card-footer").html('');                                                     // Update footer
+}
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
     var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
     for (var i = 1; i <= last; i++) {
-        if (i == 1 || i == last || i >= left && i < right) {
+        if (i == 1 || i == last || (i >= left && i < right)) {
             if (prev_i && i - prev_i != 1) {
-                paginationData.push(' . . . . ');
+                paginationData.push('. . .');
             }
             paginationData.push(i);
             prev_i = i;
@@ -106,4 +376,30 @@ function getPaginationArrayWithDots(current, last) {
     }
     return paginationData;
 }
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
 // ####################################################################################################

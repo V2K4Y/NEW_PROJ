@@ -445,7 +445,7 @@ function submitTestCreation() {
         success: function (resp) {
             // Generate Alert
             if(resp.status) {
-                window.location = `/wl_admin/content/publish_pending?tst=${Date.now()}&msg=${btoa(resp.msg)}`;
+                window.location = `/wl_admin/content/all_test?tst=${Date.now()}&msg=${btoa(resp.msg)}`;
             } else {
                 generateAlert(false, resp.msg);
             }

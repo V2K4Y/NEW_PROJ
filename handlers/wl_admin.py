@@ -124,12 +124,6 @@ class PackagesEditPrice(BaseHandler):
         return self.render("wl_admin/packages/edit_price.html", rdata=self.eg_hosttable_meta)
 
 
-class PublishPending(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/content/publish_pending.html", rdata=self.eg_hosttable_meta)
-
-
 class CustomizeHomepage(BaseHandler):
     @userLevel5
     def get(self):
@@ -2865,44 +2859,132 @@ class ajaxContentDelete(BaseHandler):
 
 class ContentAllTest(BaseHandler):
     @userLevel6
-    def get(self):
-        self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
-
-    async def post(self):
+    async def get(self):
         action = self.get_argument('action', None)
-        if action == 'get_test_details':
-            data = escape.json_decode(self.request.body)
+        if action is None:
+            return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
 
-            page_no = int(data['page'])
+        if action == 'get_test_details':
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            L0_id = self.get_argument('L0', None)
+            L1_id = self.get_argument('L1', None)
+            L2_id = self.get_argument('L2', None)
+            test_visibility = self.get_argument('test_visibility', None)
+            exam_name = self.get_argument('exam_name', None)
+            page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
+
+            if test_visibility == 'all':
+                test_visibility = None
+            elif test_visibility == 'published':
+                test_visibility = 9
+            elif test_visibility == 'in_review':
+                test_visibility = 7
+            elif test_visibility == 'archieved':
+                test_visibility = 5
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+
+            # CASE: Date
+            if from_date:
+                q = 'ETM.date_created >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'ETM.date_created <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: L0_Id
+            if L0_id:
+                q = "L0.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L0_id))
+            # CASE: L1_ID
+            if L1_id:
+                q = "L1.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L1_id))
+            # CASE: L2_ID
+            if L2_id:
+                q = "L2.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L2_id))
+            # CASE: test_visibility
+            if test_visibility is not None:
+                q = 'ETM.visibility=$%s' % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(test_visibility)
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE $%s OR L1.exam_name ILIKE $%s OR L2.exam_name ILIKE $%s)" % (str(len(optional_q)+2), str(len(optional_q)+2), str(len(optional_q)+2))
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
             async with self.settings['pool'].acquire() as connection:
                 q_condition = '''
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
-                    WHERE ETM.origin_wl_id=$1
-                    ''' % (self.eg_hosttable_prefix)
+                    WHERE ETM.origin_wl_id=$1 %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 q_count = '''
                     SELECT COUNT(1)
-                    FROM eg_tests AS ET
+                    FROM eg_tests AS L5
                     %s
                     ''' % q_condition
                 q_data = '''
-                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
-                    FROM eg_tests AS ET
+                    SELECT
+                        L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, L5.test_name AS L5_name,
+                        L0.id AS L0_id, L1.id AS L1_id, L2.id AS L2_id, L3.id AS L3_id, L4.id AS L4_id, L5.ID AS L5_id,
+                        ETM.visibility::INTEGER, ETM.date_created::text
+                    FROM eg_tests AS L5
                     %s
-                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity LIMIT %s OFFSET %s;
+                    ORDER BY L0_name, L1_name, L2_name, L3_name, L4_name, L5_name, ETM.popularity LIMIT %s OFFSET %s;
                     ''' % (q_condition, 50, offset)
-                res = await connection.fetch(q_data, self.eg_hosttable_prefix)
-                count = await connection.fetchval(q_count, self.eg_hosttable_prefix)
+                res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
             DS = dict()
-            DS['paged_results'] = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
+            DS['paged_results'] = [[_['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['visibility'], _['date_created']] for _ in res]
             DS['count'] = count
             self.write_api_response(DS)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'set_test_visibility':
+            l5_id = self.get_body_argument('l5_id')
+            test_visibility = int(self.get_body_argument('test_visibility'))
+            updated = None
+            if not l5_id.isdigit():
+                raise HTTPError(403, "ERROR")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_test_meta SET visibility=$1 WHERE ID=$2 AND origin_wl_id=$3 RETURNING ID;"
+                    updated = await connection.fetchval(q, test_visibility, int(l5_id), self.eg_hosttable_prefix)
+                    if updated is not None:
+                        return self.write("1")
+
+        elif action == 'delete_test':
+            l5_id = self.get_body_argument('l5_id')
+            if not l5_id.isdigit():
+                raise HTTPError(403, "ERROR")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2"
+                    await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
+                    q = "DELETE FROM eg_tests WHERE ID=$1"
+                    await connection.fetchval(q, int(l5_id))
+                return self.write("1")
 
 
 class ajaxPackages(BaseHandler):
@@ -3230,43 +3312,6 @@ class ajaxAllotActivationKey(BaseHandler):
             return self.write_api_response(True)
         else:
             return self.write_api_response("", False, "Something went wrong")
-
-
-class ajaxPublishPending(BaseHandler):
-    @userLevel7
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
-                    WHERE ETM.origin_wl_id=$1 AND ETM.visibility=7
-                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
-
-    @userLevel6
-    async def post(self):
-        l5_id = self.get_body_argument('l5_id')
-        if l5_id.isdigit():
-            updated = None
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visibility=9 WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
-                    updated = await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
-                    if updated is not None:
-                        return self.write("1")
-        raise HTTPError(403, "ERROR")
 
 
 class ajaxPaymentActivity(BaseHandler):
