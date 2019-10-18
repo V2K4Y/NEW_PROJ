@@ -20,7 +20,7 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo)
 
 from .base import BaseHandler
 
@@ -1972,101 +1972,202 @@ class Signup_ST2(BaseHandler):
 
 # Login and Sign up through google and facebook
 class LoginSignupGoogleFacebook_ST1(BaseHandler):
-    async def post(self):
-        DS = {
-            'status': False,
-            'token': '',
-            'msg': '',
-            'type':''
-        }
-        from_r = await self.sanitize_input(self.get_body_argument('from'))
-        name_r = await self.sanitize_input(self.get_body_argument('name'))
-        email_r = await self.sanitize_input(self.get_body_argument('email'))
-        idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-        
-        # saving email in lower format
-        email_r = email_r.lower()
+    '''
+        This handler is currentluy used for 2 versions (v1 & v2). Both versions are discussed below:
+        • version 1
+            This version of the handler supports the old social login and signup flow, where you have to enter your phone no and verify it using OTP during the social signup process if your data is not in the database.
+        • version 2
+            This version was designed to bypass the OTP verification step during social signup process.
+    '''
+    async def post(self, version):
+        if version == '1':
+            DS = {
+                'status': False,
+                'token': '',
+                'msg': '',
+                'type':''
+            }
+            from_r = await self.sanitize_input(self.get_body_argument('from'))
+            name_r = await self.sanitize_input(self.get_body_argument('name'))
+            email_r = await self.sanitize_input(self.get_body_argument('email'))
+            idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+            
+            # saving email in lower format
+            email_r = email_r.lower()
 
-        '''
-        Extract FB client credentials based on request origin device. If the request originates from:
-            1. Andorid  : Get the app package specific version of FB app id and secret from table "eg_android_app_packages"
-            2. Web      : Get the website version of stored FB credentials
-        '''
-        async with self.settings['pool'].acquire() as connection:
-            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-            android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+            '''
+            Extract FB client credentials based on request origin device. If the request originates from:
+                1. Andorid  : Get the app package specific version of FB app id and secret from table "eg_android_app_packages"
+                2. Web      : Get the website version of stored FB credentials
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
-            if android_package_version_id is not None:
-                # FB credentials for android app while registering app
-                q = '''
-                    SELECT social_signin_credentials
-                    FROM eg_android_app_packages AS EAAP
-                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
-                    WHERE EAAPV.ID=$1
-                    '''
-                social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
-                if social_signin_credentials_raw:
-                    social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
-                    if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
-                        FB_ID = social_signin_credentials['fb_app_id']
-                        FB_SECRET = social_signin_credentials['fb_app_secret']
-            else:
-                # FB credentials for web set from wl_admim
-                FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-                FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                if android_package_version_id is not None:
+                    # FB credentials for android app while registering app
+                    q = '''
+                        SELECT social_signin_credentials
+                        FROM eg_android_app_packages AS EAAP
+                        INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                        WHERE EAAPV.ID=$1
+                        '''
+                    social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                    if social_signin_credentials_raw:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+                        if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                            FB_ID = social_signin_credentials['fb_app_id']
+                            FB_SECRET = social_signin_credentials['fb_app_secret']
+                else:
+                    # FB credentials for web set from wl_admim
+                    FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
 
-        # Ensure token authenticity with back-end server
-        params = dict()
-        if from_r == 'google':
-            url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
-            params['id_token'] = idToken_r
-        if from_r == 'fb':
-            url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
-            params['input_token'] = idToken_r
-            params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
-        async with aiohttp.ClientSession() as session:
-            result = await session.get(url, params=params)
-
-        # Signup / Auto-Login user as per the case
-        if result:
+            # Ensure token authenticity with back-end server
+            params = dict()
+            if from_r == 'google':
+                url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+                params['id_token'] = idToken_r
             if from_r == 'fb':
-                result_cnf_data = await result.json()
-            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
-                # Check if user already exists
+                url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+                params['input_token'] = idToken_r
+                params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
+            async with aiohttp.ClientSession() as session:
+                result = await session.get(url, params=params)
+
+            # Signup / Auto-Login user as per the case
+            if result:
+                if from_r == 'fb':
+                    result_cnf_data = await result.json()
+                if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
+                    # Check if user already exists
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                            user_data = await connection.fetchrow(q, email_r)
+                            if not user_data:
+                                # If user doesn't exist, then we need their phone number. This would require a partial signup flow
+                                hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                                token = hpassword[:10]
+                                otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
+                                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())        # Get the device type used for this session
+                                q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                                res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                                if res:
+                                    DS['status'] = True
+                                    DS['token'] = token
+                                    DS['type'] = 'signup'
+                                else:
+                                    DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                            else:
+                                # If the user already exists, then we can login directly
+                                await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                                DS['status'] = True
+                                DS['type'] = 'login'
+                else:
+                    DS['msg'] = "Corrupted data!"
+            else:
+                DS['msg'] = "Something went wrong! Please try again!"
+
+            # Send response
+            if DS['status']:
+                resp = {'token': DS['token'], 'type': DS['type']}
+                self.write_api_response(resp)
+            else:
+                self.write_api_response("", False, DS['msg'])
+
+        elif version == '2':
+            # 'data_verified' variable is used to check the authencity of the request coming from google and facebook.
+            # if the request is not authentic then we use that variable to decide to proceed next or not.
+            data_verified = None
+            social_login_type = self.get_body_argument('from')
+            social_login_idToken = self.get_body_argument('idToken')
+            user_name = await self.sanitize_input(self.get_body_argument('name'))
+            user_email = await self.sanitize_input(self.get_body_argument('email'))
+            # saving email in lower format
+            user_email = user_email.lower()
+
+            '''
+            Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
+                1. Andorid  : Get the app package specific version of GOOGLE client id & FB app id and secret from table "eg_android_app_packages"
+                2. Web      : Get the website version of stored FB & GOOGLE credentials
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+
+                if android_package_version_id is not None:
+                    # FB credentials for android app while registering app
+                    q = '''
+                        SELECT social_signin_credentials
+                        FROM eg_android_app_packages AS EAAP
+                        INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                        WHERE EAAPV.ID=$1
+                        '''
+                    social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                    if social_signin_credentials_raw:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+
+                        # Get FB credientials
+                        if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                            FB_ID = social_signin_credentials['fb_app_id']
+                            FB_SECRET = social_signin_credentials['fb_app_secret']
+                        
+                        # Get GOOGLE credientials
+                        if social_signin_credentials.get('google_client_id'):
+                            GOOGLE_CLIENT_ID = social_signin_credentials['google_client_id']
+                else:
+                    # FB credentials for web set from wl_admim
+                    FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                    GOOGLE_CLIENT_ID = self.eg_hosttable_meta['social_login_google_cl_id']
+
+            # Ensure token authenticity with back-end server
+            if social_login_type == 'google':
+                # GOOGLE token verification process
+                url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+                request_payload = {'id_token': social_login_idToken}
+                async with aiohttp.ClientSession() as session:
+                    token_result = await session.post(url, data=request_payload)
+                    if token_result.status == 200:
+                        token_verified_data = await token_result.json()
+                        google_client_id_full = '%s.apps.googleusercontent.com' % GOOGLE_CLIENT_ID
+                        if token_verified_data['aud'] == google_client_id_full:
+                            data_verified = True
+            elif social_login_type == 'fb':
+                # FB token verification process
+                url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+                request_payload = {
+                    'input_token': social_login_idToken,
+                    'access_token': '%s|%s' % (FB_ID, FB_SECRET)
+                }
+                async with aiohttp.ClientSession() as session:
+                    token_result = await session.get(url, params=request_payload)
+                    if token_result.status == 200:
+                        token_verified_data = await token_result.json()
+                        if token_verified_data['data']['is_valid']:
+                            if token_verified_data['data']['app_id'] == FB_ID:
+                                data_verified = True
+
+            if data_verified:
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                        user_data = await connection.fetchrow(q, email_r)
+                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
+                        user_data = await connection.fetchrow(q, user_email)
                         if not user_data:
-                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
-                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
-                            token = hpassword[:10]
-                            otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
-                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())        # Get the device type used for this session
-                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                            if res:
-                                DS['status'] = True
-                                DS['token'] = token
-                                DS['type'] = 'signup'
-                            else:
-                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                            otp, phone_no, password = 0, '', ''                           # Default values.
+                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password = True)
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
-                            DS['status'] = True
-                            DS['type'] = 'login'
+                if not user_data:
+                    # Login the new user
+                    await self.set_current_user(new_user_data['id'], user_name, new_user_data['access_level'])
+                return self.write_api_response(1)
             else:
-                DS['msg'] = "Corrupted data!"
+                return self.write_api_response("", False, "Corrupted data!")
         else:
-            DS['msg'] = "Something went wrong! Please try again!"
-
-        # Send response
-        if DS['status']:
-            resp = {'token': DS['token'], 'type': DS['type']}
-            self.write_api_response(resp)
-        else:
-            self.write_api_response("", False, DS['msg'])
+            return self.write_api_response("", False, "Invalid request!")
 
 
 class LoginSignupGoogleFacebook_ST2(BaseHandler):
@@ -3429,6 +3530,90 @@ class CurrentAffair(BaseHandler):
             res = await connection.fetch(q, self.eg_hosttable_prefix)
         data = [[x['id'], x['title'], x['content'], str(x['date_created'])] for x in res]
         self.write_api_response(data)
+
+
+class UpdatePhoneVerifyOTP(BaseHandler):
+    '''
+    This handler was built to handle add phone no of those users whose were signuped using social login.
+    It does two jobs and those are distinguised using the query string 'action'. Listed below are those operations.
+        • send_otp   : send OTP to the user's new phone no
+        • verify_otp : verify otp and save the new phone no
+    '''
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action')
+        data = escape.json_decode(self.request.body)
+        # Sanitize the phone no
+        phone_no = await sanitizePhoneNo(data['phone_no'])
+        if not phone_no:
+            return self.write_api_response("", False, "Invalide phone number!")
+
+        if action == 'send_otp':
+            # Use to send OTP to the user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, phone_no)
+                    # Check if the phone_no already exists or not in the database
+                    if res == 0:
+                        q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1" % self.eg_hosttable_prefix
+                        res = await connection.fetchrow(q, self.current_user)
+                        q = "SELECT otp, token FROM eg_%s_signup_temp_session WHERE user_phone=$1" % self.eg_hosttable_prefix
+                        user_temp_data = await connection.fetchrow(q, res['user_phone'])
+                        if user_temp_data:
+                            otp = user_temp_data['otp']
+                            token = user_temp_data['token']
+                        else:
+                            token = uuid4().hex
+                            otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    else:
+                        return self.write_api_response("", False, "Phone number already registered!")
+            # Set token for authentication
+            self.auth_data_set(self.current_user, token, mode=2)
+            # Send OTP
+            await sendOTP(otp, phone_no, m_type=1)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            # Update the new phone no if the OTP is valid
+            otp = int(data['otp'])
+            # Get the token data
+            auth_data = self.auth_data_get(mode=2)
+            if not auth_data:
+                self.settings['log'].info(" >> No cookie data available in the browser.")
+                return self.write_api_response("", False, "No cookie data available in the browser")
+            token = auth_data[1]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, phone_no)
+                    # Check if the phone_no already exists or not
+                    if res == 0:
+                        q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                        res = await connection.fetchrow(q, token)
+                        if res:
+                            # Check the OTP
+                            if res['otp'] == otp:
+                                # Update phone no
+                                q = "UPDATE eg_%s_users SET user_phone=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
+                                await connection.execute(q, phone_no, res['user_phone'])
+                                # Delete row from eg_signup_temp_session which was used for OTP verification
+                                q = "DELETE FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                                await connection.execute(q, token)
+                                # Delete token data
+                                self.auth_data_delete(mode=2)
+                                return self.write_api_response(1)
+                            else:
+                                return self.write_api_response("", False, "Invalid OTP!")
+                        else:
+                            return self.write_api_response("", False, "Corrupt data!")
+                    else:
+                        return self.write_api_response("", False, "Phone no already registered!")
+        else:
+            return self.write_api_response("", False, "Invalid request!")
 
 
 class SocialSigninCredentials(BaseHandler):

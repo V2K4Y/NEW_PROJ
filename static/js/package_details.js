@@ -28,6 +28,11 @@
 		$scope.productDescriptionMobile = "";
 		$scope.togglePass = false;
 		$scope.globalPassword = "";
+		$scope.invalidPhoneNo = false;
+		$scope.add_new_phone_no_steps = 1;
+		$scope.add_new_phone_no_ongoing = false;
+		$scope.add_phone_no_error = null;
+		$scope.resend_otp_time = 60;
 
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
@@ -68,6 +73,9 @@
 					gtagFired = true;
 				}
 			},1000);
+			if ($scope.loggedin) {
+				$scope.get_user_data();
+			}
 			getAllStates();
 		};
 		var get_product_details = function () {
@@ -143,6 +151,7 @@
 						$(".signupbtn").hide();
 						$(".myaccountbtn").show();
 						$scope.loggedin = true;
+						location.reload();
 					}
 					else {
 						$scope.loginMSG = "Wrong credentials!";
@@ -449,18 +458,15 @@
 			})
 		};
 		$scope.get_user_data = function() {
-			$("#signupLoadingPayment").fadeIn();
 			$http({
 				method: 'GET',
 				url: '/api/v1/mytests/profilecard'
 			}).then(function(response) {
-				$scope.user_data = response.data.result.data;
-				$scope.user_name = $scope.user_data.name;
-				$scope.user_email = $scope.user_data.email;
-				$scope.user_phone = parseInt($scope.user_data.phone_no);
-				$timeout(function(){
-					$("#signupLoadingPayment").fadeOut();
-				},500);
+				var phone_no = response.data.result.data.phone_no;
+				if (phone_no.substr(0, 3) == "000") {
+					$scope.invalidPhoneNo = true;
+					angular.element('#add_phone_no_modal').show();
+				}
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
@@ -501,6 +507,93 @@
 		};
 		$scope.passToggle = function () {
 			$scope.togglePass = !$scope.togglePass;
+		}
+		$scope.addPhoneNo = function(step, new_phone_no, otp=null) {
+			function checkPhoneNoValid(phone_no) {
+				if (phone_no) {
+					if(phone_no.length == 10) {
+						return true;
+					}
+				}
+				return false;
+			}
+			$scope.add_new_phone_no_ongoing = true;
+			$scope.add_phone_no_error = null;
+			if (step == 0 || step == 1) {
+				if (step == 0) {
+					$('#resend_otp_btn').button('sending');
+				}
+				else {
+					$('#add_phone_btn').button('loading');
+				}
+				if (checkPhoneNoValid(new_phone_no)) {
+					$http({
+						method: 'POST',
+						url: '/api/v1/add_phone_no?action=send_otp',
+						data: {
+							'phone_no': new_phone_no
+						},
+						headers: {
+							'Content-Type': 'application/json'
+						}
+					}).then(function(response) {
+						if(response.data.status) {
+							$scope.add_new_phone_no_steps = 2;
+							resendOTPclock();
+						}
+						else {
+							$scope.add_phone_no_error = response.data.msg;
+						}
+						if (step == 0) {
+							$('#resend_otp_btn').button('reset');
+						}
+						else {
+							$('#add_phone_btn').button('reset');
+						}
+						$scope.add_new_phone_no_ongoing = false;
+					},
+					function(error) {
+						console.log("Something went wrong! Please try again later!");
+					});
+				}
+			}
+			else if(step == 2) {
+				$('#add_phone_btn').button('verifying');
+				if (checkPhoneNoValid(new_phone_no) && otp) {
+					$http({
+						method: 'POST',
+						url: '/api/v1/add_phone_no?action=verify_otp',
+						data: {
+							'phone_no': new_phone_no,
+							'otp': otp
+						},
+						headers: {
+							'Content-Type': 'application/json'
+						}
+					}).then(function(response) {
+						if(response.data.status) {
+							$scope.add_new_phone_no_steps = 3;
+							location.reload();
+						}
+						else {
+							$scope.add_phone_no_error = response.data.msg;
+						}
+						$scope.add_new_phone_no_ongoing = false;
+					},
+					function(error) {
+						console.log("Something went wrong! Please try again later!");
+					});
+				}
+			}
+		};
+		function resendOTPclock() {
+			$scope.resend_otp_time = 60;
+			var id = setInterval(function(){
+				if ($scope.resend_otp_time <= 1) {
+					clearInterval(id);
+				}
+				$scope.resend_otp_time --;
+			}, 1000);
 		}
 	}]);
 })(angular);

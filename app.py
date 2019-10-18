@@ -67,9 +67,10 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
-            (r"/api/v1/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
+            (r"/api/v(\d)/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
+            (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneVerifyOTP),
             # API: Cart
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
@@ -227,6 +228,7 @@ class Application(tornado.web.Application):
             (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
             # SSO Public use apis
             (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage),
+            ###########################################################################################
             ##########################################################################################
             # Android specific handlers
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius)

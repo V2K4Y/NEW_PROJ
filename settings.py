@@ -4,6 +4,7 @@ import logging
 import re
 import sys
 import traceback
+import random
 from collections import OrderedDict
 from datetime import datetime
 from os import getenv, makedirs, mkdir
@@ -134,6 +135,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     19. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
     20. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    21. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    22. sanitizePhoneNo()                 : This function is used to sanitize phone no
 '''
 
 def seo_transform(x):
@@ -943,6 +946,49 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
         return 'month'
     else: 
         return 'day'
+
+
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, skip_phone_password = False):
+    '''
+    Standard function used to insert a new user in database and return back the newly created entry.
+    Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    '''
+    if skip_phone_password:
+        '''
+        'skip_phone_password' is used to handle special signup cases.
+        In these special cases user does not need to enter password and phone no.
+        So we generate random password and a special formated phone no leading with '000'.
+        '''
+        password = self.hash_password(user_email + str(random.randint(0,100000)))[:10]
+        user_phone = "000%s" % password[:7]
+    # Hashing the password
+    password_hash = self.hash_password(password)
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID, access_level;" % self.eg_hosttable_prefix
+            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
+                                                                            ($1, 'state', 'Uttar Pradesh'), \
+                                                                            ($1, 'qualification', '_ _ _'), \
+                                                                            ($1, 'coi', '[]'), \
+                                                                            ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
+            await connection.execute(q1, new_user_data['id'])
+    return new_user_data
+
+
+async def sanitizePhoneNo(phone_no):
+    '''
+    Phone number sanitization
+        1. keep only numbers
+        2. remove beginning 0
+        3. phone length has to be 10
+    '''
+    phone_no = ''.join(filter(lambda x: x.isdigit(), phone_no))
+    phone_no = phone_no.lstrip('0')
+    if len(phone_no) == 10:
+        return phone_no
+    else:
+        return None
 
 
 ################################################################################################################################
