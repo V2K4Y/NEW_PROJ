@@ -2242,7 +2242,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EPWL.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
@@ -2256,15 +2256,15 @@ class EC_UnlockAjax(BaseHandler):
             # Otherwise it should be picked from the "meta" key
             DS = {
                 'meta': dict(),     # Following keys are present: name, desc, test_total
-                'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, pack_type, l5_nonfree_tests_allowed],
+                'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }
             max_element = [0, res[0]['pack_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type'], pack['l5_nonfree_tests_allowed']]
-                # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
-                if pack['pack_type'] not in DS['meta']:
-                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
+                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
+                if pack['bundle_id'] not in DS['meta']:
+                    DS['meta'][pack['bundle_id']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
                     max_element = [idx, pack['pack_curr_price']]
