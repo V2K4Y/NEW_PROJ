@@ -93,8 +93,8 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${node[0]}</td>
                 <td>${node[1]}</td>
                 <td>${node[2]}</td>
-                <td style="min-width: 150px;">
-                    <form>
+                <td>
+                    <form style="min-width: 8rem;">
                         <div class="input-group">
                             <input class="form-control seo_page_title" type="text" name="seo_page_title" value="${node[4] || ''}" disabled required>
                             <button class="btn btn-square" type="button" onclick="l2ExamDetailsEdit(this)">
@@ -107,8 +107,8 @@ function generateTableHTML(filter_data, page_id = null) {
                         </div>
                     </form>
                 </td>
-                <td style="min-width: 150px;">
-                    <form>
+                <td>
+                    <form style="min-width: 8rem;">
                         <div class="input-group">
                             <input class="form-control seo_exam_name" type="text" name="seo_exam_name" value="${node[5] || ''}" disabled required>
                             <button class="btn btn-square" type="button" onclick="l2ExamDetailsEdit(this)">
@@ -121,8 +121,8 @@ function generateTableHTML(filter_data, page_id = null) {
                         </div>
                     </form>
                 </td>
-                <td style="min-width: 150px;">
-                    <form class="D_tags">
+                <td class="search_tags_column">
+                    <form style="min-width: 12rem;">
                         <div class="input-group">
                             <select class="form-control tags_input" disabled="true" multiple="true" required>
                             ${selected_tag_options}
@@ -140,17 +140,17 @@ function generateTableHTML(filter_data, page_id = null) {
             </tr>`;
     });
     html = `
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+        <div class="col-12 table-responsive">
+            <table class="table table-bordered animated fadeIn" style="text-align: center;">
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>
                         <th>L0 Name</th>
                         <th>L1 Name</th>
                         <th>L2 Name</th>
-                        <th>Page Title</th>
-                        <th>Exam Name</th>
-                        <th>Tags</th>
+                        <th>Page HTML Title</th>
+                        <th>Page Exam Name</th>
+                        <th>Serach Tags</th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
