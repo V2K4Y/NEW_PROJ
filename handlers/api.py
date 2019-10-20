@@ -3203,62 +3203,58 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
 class ExamNameAjaxSearch(BaseHandler):
     async def post(self):
         '''
-        IDS_TO_SKIP are the ids which have no exams at L5 level. And thus shouldn't appear in search.
+        This is our serach API which searches for exam names using 2 tables: "eg_exams" and "eg_exams_tag_name"
+        The serach on "eg_exams" is case in-sensitive as its more schema is more content oriented. This aspect can definitely be improved ones it becomes the bottleneck.
+        However the search on "eg_exams_tag_name" is case sensitive as it was designed for setrach improvement from its inception.
+
+        Note: you will also find a variable "IDS_TO_SKIP". These are the ids which have no exams at L5 level. And thus shouldn't appear in search.
         Currently as there is no provision to hide L2's, we are hardcoding their values here.
         TODO: Create a mechanism to efficiently find it dynamically
         '''
         IDS_TO_SKIP = [314]
-        DS = []
+        response_ds = []
         data = escape.json_decode(self.request.body)
-        if 'keyword' in data:
-            keyword = await self.sanitize_input(data['keyword'])
-            keyword = keyword.lower()
-            split_keyword = keyword.split(" ")
-            keyword = '%%%s%%'%(keyword)
+        primary_search_keyword = data.get('keyword')
+        if primary_search_keyword:
+            # We need to lower the original name because the tags sreach name are always stored in one casing for serach optimization
+            # However we don't necessarily do that for "primary_search_keyword" as its serach is made directly on "eg_exams" which is more
+            # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
+            primary_search_keyword = '%{0}%'.format(primary_search_keyword)
+            tag_search_keyword = primary_search_keyword.lower()
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         SELECT DISTINCT EE.ID, EE.exam_name, EE.level
                         FROM eg_exams AS EE
                         INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                        LEFT JOIN eg_exams_tag_name_mapping AS ETM ON ETM.exam_id = EE.ID
-                        LEFT JOIN eg_exams_tag_name AS ET ON ET.ID = ETM.tag_id
-                        WHERE (
-                            EE.exam_name ILIKE $1
-                            AND ( 
-                                (EE.level != 1) 
-                                OR
-                                (EE.level = 1 AND EE.parent_id IS NOT NULL)
-                                )
-                            ) 
-                        OR (
-                                ET.search_name = ANY($2::text[])
-                            )
-                        AND
-                        EE.ID != ANY($3::int[]);
+                        LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
+                        LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
+                        WHERE EE.ID != ANY($1::int[])
+                            AND EE.exam_name ILIKE $2
+                            OR ETN.search_name LIKE $3
                         ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, keyword, split_keyword, IDS_TO_SKIP)
-            if res:
-                for match in res:
-                    url = ""
-                    if match['level'] == 0:
-                        url = '/exams/%s/%s' % (seo_transform(match['exam_name']), str(match['id']))
-                    if match['level'] == 1:
-                        url = '/ecatalog/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
-                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
-                        if find_index != None:
-                            continue
-                    elif match['level'] == 2:
-                        url = '/tests/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
-                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
-                        if find_index != None:
-                            DS[find_index] = {'name': match['exam_name'],'url': url}
-                            continue
-                    DS.append({
-                        'name': match['exam_name'],
-                        'url': url
-                    })
-        self.write_api_response(DS)
+                    search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
+            for row in search_results:
+                url = ""
+                if row['level'] == 0:
+                    url = '/exams/%s/%s' % (seo_transform(row['exam_name']), row['id'])
+                elif row['level'] == 1:
+                    url = '/ecatalog/%s/%s' % (row['id'], seo_transform(row['exam_name']))
+                    find_index = next((index for (index, d) in enumerate(response_ds) if d["name"] == row['exam_name']), None)
+                    if find_index != None:
+                        continue
+                elif row['level'] == 2:
+                    url = '/tests/%s/%s' % (str(row['id']), seo_transform(row['exam_name']))
+                    find_index = next((index for (index, d) in enumerate(response_ds) if d["name"] == row['exam_name']), None)
+                    if find_index != None:
+                        response_ds[find_index] = {'name': row['exam_name'],'url': url}
+                        continue
+                response_ds.append({
+                    'name': row['exam_name'],
+                    'url': url
+                })
+        self.write_api_response(response_ds)
 
 
 # Take Feedback from users
