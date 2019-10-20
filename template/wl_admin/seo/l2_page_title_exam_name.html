@@ -12,7 +12,16 @@
     th, td {
         vertical-align: middle !important;
     }
+    /*
+     Below tags are there to fix the un-even width of select2 container.
+     They were having this weird behaviour, of being un-equal width.
+     "!important" is there because there exists an inline styling over it.
+    */
+    .search_tags_column .select2-container {
+        width: 78% !important;
+    }
 </style>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 {% end %}
 
 {% block main %}
@@ -62,4 +71,5 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/seo/l2_page_title_exam_name.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 {% end %}
