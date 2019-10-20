@@ -3340,42 +3340,60 @@ class ExamNameAjaxSearch(BaseHandler):
         data = escape.json_decode(self.request.body)
         primary_search_keyword = data.get('keyword')
         if primary_search_keyword:
-            # We need to lower the original name because the tags sreach name are always stored in one casing for serach optimization
+            # Sanitize input as it will be directly used in database
+            primary_search_keyword = await self.sanitize_input(primary_search_keyword)
+            # We need to lower the original name because the tags search name are always stored in lower casing for serach optimization.
             # However we don't necessarily do that for "primary_search_keyword" as its serach is made directly on "eg_exams" which is more
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
 
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT DISTINCT EE.ID, EE.exam_name, EE.level
-                        FROM eg_exams AS EE
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                        LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
-                        LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                        WHERE EE.ID != ANY($1::int[])
-                            AND EE.exam_name ILIKE $2
-                            OR ETN.search_name LIKE $3
-                        ''' % self.eg_hosttable_prefix
-                    search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
+                # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
+                # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
+                # This property is exploited using the variable "selected_l2_name" also described below.
+                q = '''
+                    SELECT EE.ID, EE.exam_name, EE.level
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
+                    LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
+                    WHERE EE.ID != ANY($1::int[])
+                        AND EE.exam_name ILIKE $2
+                        OR ETN.search_name LIKE $3
+                    ORDER BY EE.level DESC
+                    ''' % self.eg_hosttable_prefix
+                search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
+            '''
+            The utility of some used variables is described below:
+                • selected_l2_name
+                    This variable stores the set of "l2_name" added to "response_ds".
+                    Its utility is to quickly ignore the given "l1_name" when a "l2_name" name exists having the same name.
+                    This happens when an L1 has only 1 L2 child and its created such both have the same name.
+
+            Also "l2_name" repetition is not checked because same L2 name is never allowed to be created within the same L1.
+            Hence if 2 "l2_name" is similar, this implies that they come from different L1 and are thus genuine.
+            '''
+            selected_l2_names = set()
+
             for row in search_results:
-                url = ""
+                exam_name, url = row['exam_name'], ""
                 if row['level'] == 0:
-                    url = '/exams/%s/%s' % (seo_transform(row['exam_name']), row['id'])
+                    # Generate URL
+                    url = '/exams/%s/%s' % (seo_transform(exam_name), row['id'])
                 elif row['level'] == 1:
-                    url = '/ecatalog/%s/%s' % (row['id'], seo_transform(row['exam_name']))
-                    find_index = next((index for (index, d) in enumerate(response_ds) if d["name"] == row['exam_name']), None)
-                    if find_index != None:
+                    # Uniqueness check
+                    if exam_name in selected_l2_names:
                         continue
+                    # Generate URL
+                    url = '/ecatalog/%s/%s' % (row['id'], seo_transform(exam_name))
                 elif row['level'] == 2:
-                    url = '/tests/%s/%s' % (str(row['id']), seo_transform(row['exam_name']))
-                    find_index = next((index for (index, d) in enumerate(response_ds) if d["name"] == row['exam_name']), None)
-                    if find_index != None:
-                        response_ds[find_index] = {'name': row['exam_name'],'url': url}
-                        continue
+                    # Generate URL
+                    url = '/tests/%s/%s' % (row['id'], seo_transform(exam_name))
+                    # Update uniqueness check variables
+                    selected_l2_names.add(exam_name)
                 response_ds.append({
-                    'name': row['exam_name'],
+                    'name': exam_name,
                     'url': url
                 })
         self.write_api_response(response_ds)
