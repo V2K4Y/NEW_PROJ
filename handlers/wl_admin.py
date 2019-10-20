@@ -1280,84 +1280,74 @@ class SEO_L2PageTitleExamname(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
 
-        if action == "save_exam_tag":       #When save tags from admin panel
-            response_ds = dict()
+        if action == "save_exam_tag":
+            # This action is used to cretae / update / delete tags mapping for given exam
             l2_id = int(self.get_body_argument('l2_id'))
-            tags = escape.json_decode(self.get_body_argument('tags'))
+            selected_tags = escape.json_decode(self.get_body_argument('tags'))
+
+            # Get names from "selected_tags" that can be directly run against the column "search_name" of table "eg_exams_tag_name"
+            # Also because these names are already completed by select2 feature, we don't need wildcard entries.
+            selected_tags_searchable_names_ds = dict(map(lambda x: (x.strip().lower(), x.strip()), selected_tags))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Get the tag names that don't exist and need to be created
+                    q = "SELECT search_name FROM eg_exams_tag_name WHERE search_name = ANY($1::text[]);"
+                    existing_tags_details = await connection.fetch(q , selected_tags_searchable_names_ds.keys())
+                    existing_tags_details = {tag['search_name']: tag for tag in existing_tags_details}
+
+                    new_tag_names_ds = [(display_name, search_name) for search_name, display_name in selected_tags_searchable_names_ds.items() \
+                                         if search_name not in existing_tags_details]
+
+                    # Create the new tags
+                    q = "INSERT INTO eg_exams_tag_name(display_name, search_name) VALUES($1, $2);"
+                    await connection.executemany(q, new_tag_names_ds)
+
+                    # Delete all mappings with that "exam_id" in general, so that we don't needs to go into microchecks of removing / updating
+                    q = "DELETE FROM eg_exams_tag_name_mapping WHERE exam_id=$1;"
+                    await connection.execute(q, l2_id)
+
+                    # Update "eg_exams_tag_name_mapping" with the tag_ids in general
                     q = '''
-                        SELECT ET.display_name 
-                        FROM eg_exams_tag_name AS ET 
-                        INNER JOIN eg_exams_tag_name_mapping AS ETM ON ET.ID = ETM.tag_id 
-                        WHERE ETM.exam_id = $1
-                        '''
-                    mapped_tags = await connection.fetch(q , l2_id)
+                        INSERT INTO eg_exams_tag_name_mapping(exam_id, tag_id)
+                            SELECT %s AS exam_id, ID AS tag_id
+                            FROM eg_exams_tag_name
+                            WHERE search_name = ANY($1::text[])
+                        ''' % l2_id
+                    await connection.execute(q, selected_tags_searchable_names_ds.keys())
 
-                    removed_tags = []
-                    for mapped_tag in mapped_tags:
-                        if mapped_tag['display_name'] in tags:
-                            # remove from "tags array" if tag already available in eg_exams_tag_name_mapping table
-                            tags.remove(mapped_tag['display_name']) 
-                        else:
-                            # append in "removed_tags array" if tag deleted
-                            removed_tags.append(mapped_tag['display_name'])
+            self.write_api_response(1)
 
-                    q = "SELECT display_name FROM eg_exams_tag_name WHERE display_name = ANY($1::text[])"
-                    raw_saved_tags = await connection.fetch(q, tags)
-                    saved_tags = [(tag['display_name']) for tag in raw_saved_tags]
+        elif action == "search_exam_tag":
+            # This action is used to search the tags from table "eg_exams_tag_name"
+            keyword = self.get_body_argument('keyword')
+            # CHECK 1: Empty keyword check
+            if not keyword:
+                return self.write_api_response("", False, "No keyword provided")
 
-                    new_tags = []
-                    for tag in tags:    # Get list of new tags
-                        if tag not in saved_tags:
-                            new_tags.append(tag)
+            # CHECK 2: Keyword length check
+            primary_search_keyword = await self.sanitize_input(keyword)
+            primary_search_keyword = primary_search_keyword.strip()
+            if len(primary_search_keyword) < 3:
+                return self.write_api_response("", False, "Keyword should be at-least 3 characters in length")
 
-                    data = [(tag, tag.lower()) for tag in new_tags]
-                    if len(data):
-                        # create new tags in eg_exams_tag_name table
-                        q = "INSERT INTO eg_exams_tag_name (display_name, search_name) VALUES ($1, $2)"
-                        await connection.executemany(q, data)
+            # Reshape the "primary_search_keyword": Convert to lower case and add wildcard symbols
+            primary_search_keyword = '%{0}%'.format(primary_search_keyword.lower())
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT display_name FROM eg_exams_tag_name WHERE search_name LIKE $1"
+                match_tags = await connection.fetch(q, primary_search_keyword)
 
-                    if len(tags):
-                        q = "SELECT ID FROM eg_exams_tag_name WHERE display_name = ANY($1::text[])"
-                        tagids = await connection.fetch(q, tags)
-
-                        # create mapping for exam_id and tag_id
-                        data = [(tagid['id'] , l2_id) for tagid in tagids]
-                        q1 = "INSERT INTO eg_exams_tag_name_mapping (tag_id, exam_id) VALUES ($1, $2)"
-                        await connection.executemany(q1, data)
-
-                    if len(removed_tags):
-                        # delete mapping
-                        q = '''
-                            DELETE FROM eg_exams_tag_name_mapping AS ETM 
-                            WHERE tag_id = ANY(
-                                SELECT ID 
-                                FROM eg_exams_tag_name AS ET 
-                                WHERE ET.display_name =  ANY($1::text[])) AND ETM.exam_id = $2
-                            '''
-                        await connection.execute(q, removed_tags, l2_id)
-
-            response_ds['status'] = True
-            response_ds['msg'] = "Tag Added."
-
+            # Create and return API response
+            response_ds = []
+            for tag in match_tags:
+                response_ds.append({
+                    "id" : tag['display_name'],
+                    "tag_name" : tag['display_name']
+                })
             self.write_api_response(response_ds)
 
-        elif action == "search_exam_tag":   # This action is used to search the tags from eg_exams_tag_name table.
-            keyword = self.get_body_argument('keyword')+"%"
-
-            async with self.settings['pool'].acquire() as connection:
-                sql = "SELECT display_name FROM eg_exams_tag_name WHERE search_name LIKE $1"
-                keyword_hints = await connection.fetch(sql , keyword.lower())
-
-            keywords = []
-            for name in keyword_hints:
-                keywords.append({"id":name['display_name'],"tag_name":name['display_name']})
-
-            self.write_api_response(keywords)
-
-        elif action == "submit_L2_exam_details":    #This action is used to save or update the exam details like Exam Name & Page Title.
+        elif action == "submit_L2_exam_details":
+            # This action is used to save or update the exam details like Exam Name & Page Title.
             seo_page_title = self.get_body_argument('seo_page_title', None)
             seo_exam_name = self.get_body_argument('seo_exam_name', None)
             l2_id = int(self.get_body_argument('l2_id'))
