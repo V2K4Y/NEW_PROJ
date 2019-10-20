@@ -3221,12 +3221,12 @@ class ExamNameAjaxSearch(BaseHandler):
                         SELECT DISTINCT EE.ID, EE.exam_name, EE.level
                         FROM eg_exams AS EE
                         INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                        LEFT JOIN eg_exams_tag_mapping AS ETM ON ETM.exam_id = EE.ID
-                        LEFT JOIN eg_tags AS ET ON ET.ID = ETM.tag_id
+                        LEFT JOIN eg_exams_tag_name_mapping AS ETM ON ETM.exam_id = EE.ID
+                        LEFT JOIN eg_exams_tag_name AS ET ON ET.ID = ETM.tag_id
                         WHERE (
                             EE.exam_name ILIKE $1
                             AND ( 
-                                (EE.level  <> 1) 
+                                (EE.level != 1) 
                                 OR
                                 (EE.level = 1 AND EE.parent_id IS NOT NULL)
                                 )

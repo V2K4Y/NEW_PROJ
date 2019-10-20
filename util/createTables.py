@@ -1159,12 +1159,17 @@ CREATE TABLE all_wl_client_payment_transactions (
 '''
 
 '''
-Stores All tags
-    • display_name  : The tag name will be saved. Which will be visible to the user.
-    • search_name   : The tag name will be saved in lower case. Which will be used for searching. 
+This table stores the tag names associated with exam names in "eg_exams". It has following main columns:
+    • display_name
+        The display name associated with the tag. This name will be visible to users doing the search
+        operations, or to the SEO / Content team when they will be creating / reusing it.
+        Hence it has to be user-friendly, and might not end up being search friendly.
+
+    • search_name
+        The tag name will be saved in lower case making it more optimal for seraches expressions and indexes.
 '''
-eg_tags = '''
-CREATE TABLE eg_tags (
+eg_exams_tag_name = '''
+CREATE TABLE eg_exams_tag_name (
     ID SERIAL NOT NULL,
     display_name VARCHAR(50) UNIQUE NOT NULL,
     search_name VARCHAR(50) UNIQUE NOT NULL,
@@ -1174,14 +1179,16 @@ CREATE TABLE eg_tags (
 
 '''
 Holds mapping between "tag id" & "exam id"
-    • tag_id    : tag id Referenced with eg_tags(ID) 
+    • tag_id    : tag id Referenced with eg_exams_tag_name(ID) 
     • exam_id   : exam id Referenced with eg_exams(ID) 
 '''
-eg_exams_tag_mapping = '''
-CREATE TABLE eg_exams_tag_mapping (
+eg_exams_tag_name_mapping = '''
+CREATE TABLE eg_exams_tag_name_mapping (
+    ID SERIAL NOT NULL,
     tag_id INTEGER NOT NULL,
     exam_id INTEGER NOT NULL,
-    FOREIGN KEY(tag_id) REFERENCES eg_tags(ID),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(tag_id) REFERENCES eg_exams_tag_name(ID),
     FOREIGN KEY(exam_id) REFERENCES eg_exams(ID)
 );
 '''
@@ -1260,8 +1267,8 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
             await connection.execute(eg_android_app_package_insights)
-            await connection.execute(eg_tags)
-            await connection.execute(eg_exams_tag_mapping)
+            await connection.execute(eg_exams_tag_name)
+            await connection.execute(eg_exams_tag_name_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

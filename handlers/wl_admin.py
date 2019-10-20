@@ -1268,8 +1268,8 @@ class SEO_L2PageTitleExamname(BaseHandler):
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
-                    LEFT JOIN eg_exams_tag_mapping AS ETM ON ETM.exam_id = L2.ID
-                    LEFT JOIN eg_tags AS ET ON ET.ID = ETM.tag_id
+                    LEFT JOIN eg_exams_tag_name_mapping AS ETM ON ETM.exam_id = L2.ID
+                    LEFT JOIN eg_exams_tag_name AS ET ON ET.ID = ETM.tag_id
                     WHERE L2.level=2 %s
                     GROUP BY (L0.ID, L1.ID, L2.ID)
                     ORDER BY L0.popularity, L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
@@ -1294,8 +1294,8 @@ class SEO_L2PageTitleExamname(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         SELECT ET.display_name 
-                        FROM eg_tags AS ET 
-                        INNER JOIN eg_exams_tag_mapping AS ETM ON ET.ID = ETM.tag_id 
+                        FROM eg_exams_tag_name AS ET 
+                        INNER JOIN eg_exams_tag_name_mapping AS ETM ON ET.ID = ETM.tag_id 
                         WHERE ETM.exam_id = $1
                         '''
                     mapped_tags = await connection.fetch(q , l2_id)
@@ -1303,13 +1303,13 @@ class SEO_L2PageTitleExamname(BaseHandler):
                     removed_tags = []
                     for mapped_tag in mapped_tags:
                         if mapped_tag['display_name'] in tags:
-                            # remove from "tags array" if tag already available in eg_exams_tag_mapping table
+                            # remove from "tags array" if tag already available in eg_exams_tag_name_mapping table
                             tags.remove(mapped_tag['display_name']) 
                         else:
                             # append in "removed_tags array" if tag deleted
                             removed_tags.append(mapped_tag['display_name'])
 
-                    q = "SELECT display_name FROM eg_tags WHERE display_name = ANY($1::text[])"
+                    q = "SELECT display_name FROM eg_exams_tag_name WHERE display_name = ANY($1::text[])"
                     raw_saved_tags = await connection.fetch(q, tags)
                     saved_tags = [(tag['display_name']) for tag in raw_saved_tags]
 
@@ -1320,26 +1320,26 @@ class SEO_L2PageTitleExamname(BaseHandler):
 
                     data = [(tag, tag.lower()) for tag in new_tags]
                     if len(data):
-                        # create new tags in eg_tags table
-                        q = "INSERT INTO eg_tags (display_name, search_name) VALUES ($1, $2)"
+                        # create new tags in eg_exams_tag_name table
+                        q = "INSERT INTO eg_exams_tag_name (display_name, search_name) VALUES ($1, $2)"
                         await connection.executemany(q, data)
 
                     if len(tags):
-                        q = "SELECT ID FROM eg_tags WHERE display_name = ANY($1::text[])"
+                        q = "SELECT ID FROM eg_exams_tag_name WHERE display_name = ANY($1::text[])"
                         tagids = await connection.fetch(q, tags)
 
                         # create mapping for exam_id and tag_id
                         data = [(tagid['id'] , l2_id) for tagid in tagids]
-                        q1 = "INSERT INTO eg_exams_tag_mapping (tag_id, exam_id) VALUES ($1, $2)"
+                        q1 = "INSERT INTO eg_exams_tag_name_mapping (tag_id, exam_id) VALUES ($1, $2)"
                         await connection.executemany(q1, data)
 
                     if len(removed_tags):
                         # delete mapping
                         q = '''
-                            DELETE FROM eg_exams_tag_mapping AS ETM 
+                            DELETE FROM eg_exams_tag_name_mapping AS ETM 
                             WHERE tag_id = ANY(
                                 SELECT ID 
-                                FROM eg_tags AS ET 
+                                FROM eg_exams_tag_name AS ET 
                                 WHERE ET.display_name =  ANY($1::text[])) AND ETM.exam_id = $2
                             '''
                         await connection.execute(q, removed_tags, l2_id)
@@ -1349,11 +1349,11 @@ class SEO_L2PageTitleExamname(BaseHandler):
 
             self.write_api_response(response_ds)
 
-        elif action == "search_exam_tag":   # This action is used to search the tags from eg_tags table.
+        elif action == "search_exam_tag":   # This action is used to search the tags from eg_exams_tag_name table.
             keyword = self.get_body_argument('keyword')+"%"
 
             async with self.settings['pool'].acquire() as connection:
-                sql = "SELECT display_name FROM eg_tags WHERE search_name LIKE $1"
+                sql = "SELECT display_name FROM eg_exams_tag_name WHERE search_name LIKE $1"
                 keyword_hints = await connection.fetch(sql , keyword.lower())
 
             keywords = []
