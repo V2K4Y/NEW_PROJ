@@ -1327,7 +1327,8 @@ CREATE TABLE eg_exams_tag_name_mapping (
     exam_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(tag_id) REFERENCES eg_exams_tag_name(ID),
-    FOREIGN KEY(exam_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY(exam_id) REFERENCES eg_exams(ID),
+    UNIQUE(tag_id, exam_id)
 );
 '''
 ################################################################################################################
