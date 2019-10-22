@@ -1263,12 +1263,13 @@ class SEO_L2PageTitleExamname(BaseHandler):
                     FROM eg_exams AS L2 
                     INNER JOIN eg_exams AS L1 ON L1.id=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.id=L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS ESS ON ESS.ID=L2.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETM ON ETM.exam_id = L2.ID
                     LEFT JOIN eg_exams_tag_name AS ET ON ET.ID = ETM.tag_id
                     WHERE L2.level=2 %s
                     GROUP BY (L0.ID, L1.ID, L2.ID)
                     ORDER BY L0.popularity, L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 count = await connection.fetchval(q_count, *optional_q_args)
                 res = await connection.fetch(q_data, *optional_q_args)
             DS = dict()
