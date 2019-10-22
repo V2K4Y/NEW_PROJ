@@ -3140,7 +3140,7 @@ class CouponsStatus(BaseHandler):
                     # Get coupon usage data according to date_unit
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
-                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS coupon_count
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30') AS truncated_date, COUNT(1) AS coupon_count
                         FROM eg_%s_payment_transactions AS PT
                         WHERE PT.coupon_id IS NOT NULL
                         GROUP BY truncated_date
@@ -3149,21 +3149,20 @@ class CouponsStatus(BaseHandler):
                     res = await connection.fetch(q)
 
                     # Get available coupon data according to coupon_usage data
-                    date_format = 'YYYY-MM-DD'
                     q = '''
                         SELECT COUNT(coupon.id)
                         FROM eg_%s_coupons AS coupon
-                        WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
+                        WHERE coupon.date_created <= $1 AND coupon.expiry_date > $1 AND
                         coupon.id NOT IN (
                             SELECT coupon_id
                             FROM eg_%s_payment_transactions AS payment
-                            WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
+                            WHERE coupon_id IS NOT NULL and payment.date_created <= $1
                         );
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
                     for x in res:
-                        available_coupon = await connection.fetchval(q, x['truncated_date'], date_format)
-                        response_ds['data'].append((x['truncated_date'], x['coupon_count'], available_coupon))
+                        available_coupon = await connection.fetchval(q, x['truncated_date'])
+                        response_ds['data'].append((str(x['truncated_date']), x['coupon_count'], available_coupon))
 
                     response_ds['date_unit'] = date_unit
             self.write_api_response(response_ds)
