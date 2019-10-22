@@ -128,7 +128,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
-            (r"/wl_admin/analytics/transactions", handlers.wl_admin.TransactionsAnalytics),
+            (r"/wl_admin/analytics/payment", handlers.wl_admin.PaymentAnalytics),
             (r"/wl_admin/payment_offline", handlers.wl_admin.PaymentOffline),
             (r"/wl_admin/test_series_print_kit", handlers.wl_admin.TestSeriesPrintKit),
             (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),

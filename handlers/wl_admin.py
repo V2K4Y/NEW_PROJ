@@ -3490,12 +3490,12 @@ class ajaxPublishPending(BaseHandler):
         raise HTTPError(403, "ERROR")
 
 
-class TransactionsAnalytics(BaseHandler):
+class PaymentAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            return self.render("wl_admin/analytics/transactions.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/analytics/payment.html", rdata=self.eg_hosttable_meta)
 
         if action == '30_days_report':
             # Fetch last 30 days payment details
