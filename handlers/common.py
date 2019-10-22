@@ -263,7 +263,13 @@ class PackageDetails(BaseHandler):
             self.render("package_details.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
-
+# Handler for whitelabel landing page
+class WhitelabelLandingPage(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
 ##############################################
 # Payment
 
