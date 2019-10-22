@@ -98,7 +98,7 @@ body{
 }
 .Wt_details_Seprator::before {
     content: '';
-    background: url('../images/010.png');
+    background: url('../../images/whitelabel_ad_page/010.png');
     height: 103px;
     width: 103px;
     position: absolute;
@@ -135,7 +135,7 @@ body{
     vertical-align: middle;
 }
 .Wt_seriesPoint li .Wt_listIcon_bg {
-    background: url(../images/check.png) no-repeat;
+    background: url(../../images/whitelabel_ad_page/check.png) no-repeat;
     height: 19px;
     width: 19px;
     display: inline-block;
@@ -368,3 +368,14 @@ input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none; 
   margin: 0; 
 }
+
+.update_loadings {
+    display: unset;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba( 0, 0, 0, 0.6);
+    z-index: 9999;
+    margin: auto;
+    top: 0;
+  }

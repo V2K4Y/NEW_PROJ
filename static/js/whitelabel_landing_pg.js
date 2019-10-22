@@ -1,8 +1,29 @@
 (function(){
-    TestSeries.controller('whitelabelLandingPg_cntrl',['$scope', '$http', function($scope, $http){
+    TestSeries.run(['$rootScope', '$sce', function ($rootScope, $sce) {
+        $rootScope.toTrustedHTML = function (html) {
+            return $sce.trustAsHtml(html);
+        }
+    }]);
+
+    TestSeries.controller('whitelabelLandingPg_cntrl',['$scope', '$rootScope', '$http', function($scope, $rootScope, $http){
         $scope.msg = "";
         $scope.errorMsg = "";
         $scope.query_response = "";
+        $scope.ajaxLoading = false;
+        $scope.load = function(){
+            var req = {
+                method: 'GET',
+                url: '/api/v1/ecatalog/L0',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function(response){
+                if(response.status){
+                    $rootScope.root_user_data = response.data.result.user;
+                }
+            }, function(error){});
+        }
 
         $scope.whitelabel_enquiry = function () {
         	$scope.ajaxLoading = true;
@@ -24,7 +45,8 @@
 				}
 				else {
 					$scope.query_response = "Failed!!";
-				}
+                }
+                $scope.ajaxLoading = false;
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
