@@ -26,7 +26,7 @@
         }
 
         $scope.whitelabel_enquiry = function () {
-        	$scope.ajaxLoading = true;
+        	jQuery('#submitBtn').button('loading');
         	$scope.query_response = "";
             if(!$scope.name ||  !$scope.email || !$scope.phone || !$scope.ins_name)
                 $scope.errorMsg = "Please fill out the mandatory fields";
@@ -46,7 +46,8 @@
 				else {
 					$scope.query_response = "Failed!!";
                 }
-                $scope.ajaxLoading = false;
+                $('#e_form').trigger('reset');
+                jQuery('#submitBtn').button('reset');
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");

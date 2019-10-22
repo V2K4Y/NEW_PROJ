@@ -13,9 +13,6 @@
 
 	{% block body %}
 	<div class="WhitelabelPage" ng-controller="whitelabelLandingPg_cntrl" ng-init="load()" ng-cloak>
-		<div ng-show="ajaxLoading" class="update_loading update_loadings">
-			<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
-		</div>
 		<div class="Wt_color_Bg adW_module" style="transform: translate3d(0, 0, 0)">
 			<div class="container">
 				<div class="row Wt_lbl_Space">
@@ -180,7 +177,7 @@
 						<div class="wt_getInHeading">
 							<h3 class="Wt_lblHeading">Get connected to this multi functional</h3>
 							<!-- <p class="Wt_lblText">Get Connected to this Multifunctional One-Stop you were Looking For</p> -->
-							<form class="Wt_getInForm" ng-submit="whitelabel_enquiry()">
+							<form class="Wt_getInForm" id="e_form" ng-submit="whitelabel_enquiry()">
 								<div class="form-group">
 								    <input type="text" class="form-control" ng-model="name" placeholder="Full name*" required>
 								</div>
@@ -202,7 +199,7 @@
 								<div class="form-group">
 								   	<textarea class="form-control" ng-model="msg"  placeholder="Message"></textarea>
 								</div>
-								<button type="submit" class="btn Wt_lbl_btn" ng-disabled="!email || !phone || !ins_name || !name">Submit</button>
+								<button type="submit" id="submitBtn" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Submitting..." class="btn Wt_lbl_btn" ng-disabled="!email || !phone || !ins_name || !name">Submit</button>
 							</form>
 						</div>
 						<div class="alert alert-success" ng-show='query_response == "Success!"'>
