@@ -1,0 +1,272 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>White label Enquiry Page</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="static/css/whitelabel_enquiry_landing_page.css">
+	<link rel="stylesheet" href="static/node_modules/lightslider/css/lightslider.css">
+	<script src="static/js/whitelabel_enquiry_landing_page.js"></script>
+	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+	<link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
+	{% end %}
+
+	{% block body %}
+	<div class="WhitelabelPage" ng-controller="whitelabelLandingPg_cntrl" ng-init="load()" ng-cloak>
+		<div class="Wt_color_Bg adW_module" style="transform: translate3d(0, 0, 0)">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">Launch your own <span class="Wt_lblHeadingRed"> Online Test Series </span> </h3>
+						<img src="static/images/whitelabel_ad_page/wl_3.png" class="img-responsive  Wt_Mobile_Image" alt="WhitelabelImage">
+						<p class="Wt_lblText">Get the power to launch your own test series. We give you the best technology, content and support and make you one of the most recognized brands in the market. </p>
+						<a class="btn Wt_lbl_btn lead_form_scroll">GIVE IT A TRY FOR FREE</a>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/wl_3.png" class="img-responsive Wt_desktop_Image" alt="WhitelabelImage">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_white_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h3 class="text-center Wt_lblHeading Wt_lbl_mainHead">Complete <span class="Wt_lblHeadingRed">Solution</span></h3>
+						<div class="Wt_test_info">
+							<div class="Wt_details Wt_details_Seprator">
+								<img src="static/images/whitelabel_ad_page/07.png" class="img-responsive" alt="InfoImage">
+								<h3>Content</h3>
+								<p>Updated content based on the latest exam pattern</p>
+							</div>
+							<div class="Wt_details Wt_details_Seprator">
+								<img src="static/images/whitelabel_ad_page/08.png" class="img-responsive" alt="InfoImage">
+								<h3>Technology</h3>
+								<p>Hassle free and innovative test series portal</p>
+							</div>
+							<div class="Wt_details">
+								<img src="static/images/whitelabel_ad_page/09.png" class="img-responsive" alt="InfoImage">
+								<h3>Support</h3>
+								<p>24x7 online support</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_color_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">No <span class="Wt_lblHeadingRed">setup cost</span>  & No <span class="Wt_lblHeadingRed">AMCs</span> </h3>
+						<img src="static/images/whitelabel_ad_page/wl_2.png" class="img-responsive  Wt_Mobile_Image" alt="WhitelabelImage">
+						<p class="Wt_lblText">Get all the services absolutely free without any annual maintenance charges </p>
+						<a class="btn Wt_lbl_btn lead_form_scroll">Get a Demo</a>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-7 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/wl_2.png" class="img-responsive Wt_desktop_Image" alt="WhitelabelImage">
+						<p class="Wt_lblSide_text"> <i class="fa fa-star" aria-hidden="true"></i>Setup in 2 Working Hours</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_white_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-6 col-md-7 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/wl_4.png" class="img-responsive Wt_desktop_Image" alt="WhitelabelImage">
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">On Your <span class="Wt_lblHeadingRed">Domain </span></h3>
+						<img src="static/images/whitelabel_ad_page/wl_4.png" class="img-responsive  Wt_Mobile_Image" alt="WhitelabelImage">
+						<p class="Wt_lblText">The test series will be completely available on your domain </p>
+						<a class="btn Wt_lbl_btn lead_form_scroll">Get a Demo</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_color_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">Your Content or use <span class="Wt_lblHeadingRed">Our Content</span></h3>
+						<img src="static/images/whitelabel_ad_page/wl_1.png" class="img-responsive Wt_Mobile_Image" alt="WhitelabelImage">
+						<p class="Wt_lblText">We give you an option to select the content from EduGorilla or upload your own content. </p>
+						<a class="btn Wt_lbl_btn lead_form_scroll">Get a Demo</a>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-7 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/wl_1.png" class="img-responsive Wt_desktop_Image" alt="WhitelabelImage">
+						<p class="Wt_lblSide_text"> <i class="fa fa-star" aria-hidden="true"></i>Complete control on your Portal</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_white_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space Wt_testS_point">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h3 class="text-center Wt_lblHeading Wt_lbl_mainHead">Your Own <span class="Wt_lblHeadingRed"> Online Test Series </span></h3>
+						<img src="static/images/whitelabel_ad_page/wl_6.png" class="img-responsive Wt_Mobile_Image" alt="WhitelabelImage">
+						<p class="text-center Wt_lblText">A test series that is completely branded in your name!</p>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-7 Wt_lblCenter">
+						<ul class="Wt_seriesPoint">
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text"> Option to select EduGorilla or your Content </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Select your own pricing </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">5 Star Support </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Accept Payment Online </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Make free lifetime Updates </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Enable or disable anytime </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Content update daily </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">High Performance website </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">View all registered users with their verified contact details </span> </li>
+						</ul>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/wl_6.png" class="img-responsive Wt_desktop_Image" alt="WhitelabelImage">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_color_Bg adW_module">
+			<div class="container">
+				<div class="row Wt_lbl_Space">
+					<div class="col-xs-12 col-sm-12 col-md-12 Wt_lblCenter">
+						<h3 class="text-center Wt_lblHeading Wt_lbl_mainHead">Your own Test Series <span class="Wt_lblHeadingRed"> Android App </span></h3>
+						<p class="text-center Wt_lblText">All of EduGorilla Test Series and more in the palm of your hands! </p>
+						<img src="static/images/whitelabel_ad_page/wl_5.png" class="img-responsive app_viewImage" alt="WhitelabelImage">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_white_Bg adW_module">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<div class="adW_textverticalalign">
+							<h3 class=" Wt_lblHeading Wt_lbl_mainHead">Join our <span class="Wt_lblHeadingRed Font_roboto">3000+</span> Happy White Label Users </h3>
+						</div>
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<div class="adW_CoachingSlide">
+							<div id="adW_carousel">
+							    <a><img src="static/images/partners_logo/apriksha.png" /></a>
+							    <a><img src="static/images/partners_logo/ca.png" /></a>
+							    <a><img src="static/images/partners_logo/cc.png" /></a>
+							    <a><img src="static/images/partners_logo/sarthak.png" /></a>
+							    <a><img src="static/images/partners_logo/kendrika.png" /></a>
+							    <a><img src="static/images/partners_logo/wda.png" /></a>
+							    <a><img src="static/images/partners_logo/youngtutorials.png" /></a>
+	    					</div>
+	    					<div class="adW_carousel_Arrow">
+	    						<a href="#" id="prev"><i class="fa fa-angle-left"></i> </a>
+	    						<a href="#" id="next"><i class="fa fa-angle-right"></i> </a>
+	    					</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Wt_color_Bg adW_FormBg adW_module" id="lead_form">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<img src="static/images/whitelabel_ad_page/06.png" class="img-responsive" alt="WhitelabelImage">
+					</div>
+					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
+						<div class="wt_getInHeading">
+							<h3 class="Wt_lblHeading">Get connected to this multi functional</h3>
+							<!-- <p class="Wt_lblText">Get Connected to this Multifunctional One-Stop you were Looking For</p> -->
+							<form class="Wt_getInForm" id="e_form" ng-submit="whitelabel_enquiry()">
+								<div class="form-group">
+								    <input type="text" class="form-control" ng-model="name" placeholder="Full name*" required>
+								</div>
+								<div class="form-group">
+								    <input type="email" class="form-control" ng-model="email" placeholder="Email address*" required>
+								</div>
+								<div class="form-group">
+								    <input type="text" class="form-control" ng-model="phone" placeholder="Phone No." required>
+								</div>
+								<div class="form-group">
+								    <input type="text" class="form-control" ng-model="ins_name" placeholder="Institute name*" required>
+								</div>
+								<div class="form-group">
+								    <input type="url" class="form-control" ng-model="ins_website" placeholder="Website URL">
+								</div>
+								<div class="form-group">
+								    <input type="number" class="form-control" ng-model="stu_no" placeholder="No. of student">
+								</div>
+								<div class="form-group">
+								   	<textarea class="form-control" ng-model="msg"  placeholder="Message"></textarea>
+								</div>
+								<button type="submit" id="submitBtn" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Submitting..." class="btn Wt_lbl_btn" ng-disabled="!email || !phone || !ins_name || !name">Submit</button>
+							</form>
+						</div>
+						<div class="alert alert-success" ng-show='query_response == "Success!"'>
+							<strong>Success!</strong>
+						</div>
+						<div class="alert alert-danger" ng-show='query_response == "Failed!"'>
+							<strong>Failed!</strong>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+<script type="text/javascript" src="static/node_modules/waterwheel/js/jquery.waterwheelCarousel.js"></script>
+<script type="text/javascript">
+	jQuery(document).ready(function($) {
+        var carousel = $("#adW_carousel").waterwheelCarousel({
+          flankingItems: 3,
+        });
+
+        $('#prev').bind('click', function () {
+          carousel.prev();
+          return false
+        });
+
+        $('#next').bind('click', function () {
+          carousel.next();
+          return false;
+        });
+		$('.lead_form_scroll').on('click', function(e){
+			var scrollTopStoppingPoint = !$("#lead_form").hasClass("come-in") ? 100 : 0;
+            $('html, body').animate({ scrollTop: ($('#lead_form').offset().top - scrollTopStoppingPoint) }, 'slow');
+            return false;
+        });
+	});
+//animation
+	(function($) {
+	  $.fn.visible = function(partial) {
+
+	    var $t = $(this),
+	      	$w = $(window),
+	      	viewTop = $w.scrollTop(),
+	      	viewBottom = viewTop + $w.height(),
+	      	_top = $t.offset().top,
+	      	_bottom = _top + $t.height(),
+	      	compareTop = partial === true ? _bottom : _top,
+	      	compareBottom = partial === true ? _top : _bottom;
+	    	return ((compareBottom <= viewBottom) && (compareTop >= viewTop));
+	  	};
+		})(jQuery);
+		var win = $(window);
+		var allMods = $(".adW_module");
+
+		allMods.each(function(i, el) {
+	  	var el = $(el);
+	  	if (el.visible(true)) {
+	    	el.addClass("already-visible");
+	  	}
+	});
+
+	win.scroll(function(event) {
+	  allMods.each(function(i, el) {
+	    var el = $(el);
+	    if (el.visible(true)) {
+	      el.addClass("come-in");
+	    }
+	  });
+	});
+</script>	
+{% end %}

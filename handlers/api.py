@@ -3668,3 +3668,32 @@ class SocialSigninCredentials(BaseHandler):
                     response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
 
         return self.write_api_response(response_ds)
+
+# Create ticket of Whitelable interested clients
+class WhitelabelSendEnquiry(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        name = data.get("name")
+        email = data.get("email")
+        phone = data.get("phone")
+        ins_name = data.get("ins_name")
+        msg = data.get("msg")
+        if name and email and phone and ins_name and msg:           
+            url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
+            headers = {'Content-Type':'application/json'}
+            ticket = {
+                'subject': 'Whitelabel enquiry by %s' % ins_name,
+                'description': msg,
+                'name': name,
+                'email': email,
+                'phone': phone,
+                'type': 'Whitelabel Enquiry',
+                'priority': 1,
+                'status': 2
+            }
+            # Calling FRESHDESK api to create ticket
+            async with aiohttp.ClientSession() as session:
+                await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+            self.write_api_response("Success")
+        else:
+            self.write_api_response("", False, "Failed")

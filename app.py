@@ -28,6 +28,8 @@ class Application(tornado.web.Application):
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
+            # Route for whitelabel landing page
+            (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
@@ -56,6 +58,8 @@ class Application(tornado.web.Application):
             # User Profile
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
+            # API: Whitelabel Landing Page
+            (r"/api/v1/sendwhitelabelenquiry", handlers.api.WhitelabelSendEnquiry),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
