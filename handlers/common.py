@@ -242,9 +242,9 @@ class RecruitmentTestStatus(BaseHandler):
 class AllOffers(BaseHandler):
     def get(self):
         if self.isMobile():
-            self.render("temp_offers/offer_mega/offers_mobile.html")
+            self.render("temp_offers/offer_mega/offers_mobile.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("temp_offers/offer_mega/offers_desktop.html")
+            self.render("temp_offers/offer_mega/offers_desktop.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
 # Buy exam package

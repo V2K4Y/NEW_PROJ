@@ -2631,3 +2631,7 @@ bottom: 18px;
   border-radius: 10px;
 }
 /*Current aff css end*/
+.remove_cf_padding {
+  padding-right: unset;
+  padding-left: unset;
+}

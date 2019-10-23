@@ -1,729 +1,268 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+{% extends ../../base.html %}
+
+{% block head %}
 	<title>Mega Package - The key to unlock thousands of mocks</title>
-	<base href="/">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="Get access to thousands of mocks on a single portal. The Mega Package has in store more than 450 exams, from Banking to Management, and from Foreign Education to Government jobs"/>
-	<meta name="google-signin-client_id" content="765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com">
-	<meta name="author" content="EduGorilla">
-	<meta name="language" content="English, Hindi">
-	<meta property="og:locale" content="en_US">
-	<meta property="og:type" content="website">
-	<meta property="og:url" content="https://testseries.edugorilla.com/">
-	<meta property="og:site_name" content="EduGorilla Test Series">
 	<meta property="og:title" content="Mega Package - The key to unlock thousands of mocks"/>
 	<meta property="og:description" content="Get access to thousands of mocks on a single portal. The Mega Package has in store more than 450 exams, from Banking to Management, and from Foreign Education to Government jobs"/>
-	<meta property="og:image" content="https://testseries.edugorilla.com/static/images/og_image.png?v=0bbc52f287f65655003a2fde12741eee">
-	<meta property="og:image:secure_url" content="https://testseries.edugorilla.com/static/images/og_image.png?v=0bbc52f287f65655003a2fde12741eee">
-	<meta property="og:image:width" content="1200">
-	<meta property="og:image:height" content="630">
-	<meta property="og:image:alt" content="EduGorilla Test Series">
-	<meta property="fb:app_id" content="1040517959329660">
-	<meta name="twitter:card" content="summary">
-	<meta name="twitter:site" content="@edugorilla">
-	<meta name="twitter:image:src" content="https://testseries.edugorilla.com/static/images/og_image.png?v=0bbc52f287f65655003a2fde12741eee">
-	<meta name="twitter:creator" content="@rohitmanglik">
+	<link rel="stylesheet" href="{{ static_url('temp_offers/offer_mega/css/offers.css') }}">
+	<link rel="stylesheet"  href="{{ static_url('temp_offers/offer_mega/css/lightslider.css') }}"/>
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+	<link rel="stylesheet" href="{{ static_url('css/homepage.css') }}" />
+{% end %}
 
-	<link rel="manifest" href="/manifest.json" />
-	<link rel="canonical" href="https://testseries.edugorilla.com/">
-	<link rel="icon" href="static/media/wl_client_images/381acc4073d8485ebd52962572d8cff6.png">
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
-	<!-- <link href="http://allfont.net/allfont.css?fonts=bebas-neue" rel="stylesheet" type="text/css" /> -->
-	<link rel="stylesheet" href="static/temp_offers/offer_mega/css/offers.css">
-	<link rel="stylesheet"  href="static/temp_offers/offer_mega/css/lightslider.css"/>
-	<link rel="stylesheet" href="static/css/select2.min.css"/>
-	<link rel="stylesheet" href="static/css/test_series_common.css">
-	<link rel="stylesheet" href="static/css/menu_desktop.css">
-	<link rel="stylesheet" href="static/css/footer_desktop.css">
-	<link rel="stylesheet" href="static/css/test_series_menu.css">
-	<link rel="stylesheet" href="static/css/homepage.css" />
-</head>
-<body ng-app="TestSeries" ng-controller="Offer" ng-init="load()" ng-cloak>
-	<header>
-		<div ng-controller="MenuCtrl">
-			<div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
-				<div class="Ts_headerFull_W">
-					<nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
-						<div class="TsH_toolbar">
-							<div class="TsH_logo_image">
-								<a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url('/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png') no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+{% block body %}
+	<div ng-app="TestSeries" ng-controller="Offer" ng-init="load()" ng-cloak>
+		<div class="megaPackage_page">
+			<div ng-if="homeAjaxLoading" class="ajax_loading">
+				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+			</div>
+			<div class="MegaPkg_banner">
+				<img src="{{ static_url('temp_offers/offer_mega/images/Exams_IconLogo.png') }}" class="img-responsive" alt="">
+				<div class="container-fluid Mega_bannerText">
+					<div class="row">
+						<div class="col-xs-12 col-sm-10 col-md-9">
+							<h2 class="MgPkg_TopHeading">Mega Pack Offer</h2>
+							<p class="MgPkg_offText">50% + EXTRA 40% OFF</p>
+							<p class="MgPkg_Exam_no" ng-bind="'Get '+allData.tests_available.toLocaleString('en-IN')+'+ Mocks Covering ' +allData.exams_covered.toLocaleString('en-IN')+'+ Exams for 1 Year!'"></p>
+							<div class="MgPkg_detail">
+								<span class="MgPkg_getText">Get it @</span>
+								<p class="MgPkg_price">
+									<span class="MgP_Disc_price">₹359</span>
+									<span class="MgP_Real_price"><span class="MgP_crossLine"> ₹1,199 </span> </span>
+								</p>
+								<button type="button" class="btn MgPkg_getBtn" ng-click="packClick()">Get Now!</button>
 							</div>
-							<div class="TsH_searchBar">
-								<div class="TsH_searchList">
-									<div class="input-group TsH_searchView">
-										<input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
-										<div class="input-group-btn">
-											<button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
-												<i class="glyphicon glyphicon-search"></i>
-											</button>
-										</div>
-									</div>
-									<div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
-										<ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
-											<li class="TsH_Exam_name_li"><a>No Result Found</a></li>
-										</ul>
-										<ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
-											<li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
-										</ul>
-									</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="with_MegaPackage">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-4 col-md-4">
+							<div class="MgPkg_FeatureTitle">
+								<h3>With Mega Package you'll get</h3>
+								<p>A diverse range of exams and tons of mocks for more and more practice. And that is not all. Free counseling from experts is an added advantage available round the clock.</p>
+								<button type="button" class="btn MgPkg_getBtn" ng-click="packClick()">Get Now!</button>
+							</div>
+						</div>
+						<div class="col-xs-12 col-sm-4 col-md-4">
+							<div class="MgPkg_Feature_list">
+								<div class="MgPkg_listDesc list_floatleft">
+									<img src="{{ static_url('temp_offers/offer_mega/images/icon1.png') }}" class="img-responsive" alt="Decs_icon">
+									<h3 ng-bind="allData.exams_covered.toLocaleString('en-IN')+'+ Exams'"></h3>
+									<p>We cover a diverse range of exams so that nobody lags the chance to practice and excel.</p>
+									<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
+								</div>
+								<div class="MgPkg_listDesc list_floatRight">
+									<img src="{{ static_url('temp_offers/offer_mega/images/icon3.png') }}" class="img-responsive" alt="Decs_icon">
+									<h3 ng-bind="allData.tests_available.toLocaleString('en-IN')+'+ Mock Tests'"></h3>
+									<p>An extensive collection of mock tests to provide an insight into the actual exam papers.</p>
+									<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
 								</div>
 							</div>
-							<div id="more_examModal" class="more_exam_popup">
-								<div class="exam_popup_open">
-									<div class="exam_popup_open_header">
-										<h3 class="more_exm_list_heading">Select Your Exam</h3>
-										<span class="exam_popupclose">&times;</span>
-									</div>
-									<div class="exam_popup_open_body" id="ex3">
-										<ul class="Ts_more_exm_list">
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Banking <span style="float:right;" onclick="window.location.href='/exams/banking/521';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/59/bank-po-clerical">Bank PO/Clerical</a></li><li><a target="_self" href="/ecatalog/164/nabard-assistant-manager-grades-a-and-b">NABARD (Assistant Manager Grades A and B)</a></li><li><a target="_self" href="/ecatalog/608/testd">TestD</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Government Exams <span style="float:right;" onclick="window.location.href='/exams/government-exams/525';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/117/ap-panchayat-secretary">AP Panchayat Secretary</a></li><li><a target="_self" href="/ecatalog/375/ap-polycet">AP Polycet</a></li><li><a target="_self" href="/ecatalog/168/ap-village-revenue-officer">AP Village Revenue Officer</a></li><li><a target="_self" href="/ecatalog/158/appsc-welfare-officer">APPSC (Welfare Officer)</a></li><li><a target="_self" href="/ecatalog/363/cbee-msc-bt-jnu">CBEE - M.Sc. (BT) - JNU</a></li><li><a target="_self" href="/ecatalog/606/central-warehousing-corporation-cwc">Central Warehousing Corporation (CWC)</a></li><li><a target="_self" href="/ecatalog/146/clerk---office-assistant-steno">Clerk / Office Assistant/Steno</a></li><li><a target="_self" href="/ecatalog/123/epfo">EPFO</a></li><li><a target="_self" href="/ecatalog/152/fire-operator">Fire Operator</a></li><li><a target="_self" href="/ecatalog/172/food-corporation-of-india-fci">Food Corporation of India (FCI)</a></li><li><a target="_self" href="/ecatalog/132/forest-service">Forest Service</a></li><li><a target="_self" href="/ecatalog/188/high-court-clerical">High Court - Clerical</a></li><li><a target="_self" href="/ecatalog/337/nactech-nasscom">NAC-TECH (NASSCOM)</a></li><li><a target="_self" href="/ecatalog/184/opsc-assistant-section-officer">OPSC (Assistant Section Officer)</a></li><li><a target="_self" href="/ecatalog/150/punsup-food-inspector">PUNSUP (Food Inspector)</a></li><li><a target="_self" href="/ecatalog/229/panchayath-development-officer-pdo">Panchayath Development Officer (PDO)</a></li><li><a target="_self" href="/ecatalog/144/prasar-bharti">Prasar Bharti</a></li><li><a target="_self" href="/ecatalog/140/section-officer-commercial-audit">Section Officer (Commercial Audit)</a></li><li><a target="_self" href="/ecatalog/543/upsssc">UPSSSC</a></li><li><a target="_self" href="/ecatalog/571/uttar-pradesh-power-corporation-limited-uppcl">Uttar Pradesh Power Corporation Limited (UPPCL)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">SSC <span style="float:right;" onclick="window.location.href='/exams/ssc/531';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/190/bihar-staff-selection-commission">Bihar Staff Selection Commission</a></li><li><a target="_self" href="/ecatalog/73/chsl-combined-higher-secondary-level">CHSL (Combined Higher Secondary Level)</a></li><li><a target="_self" href="/ecatalog/82/ssc-cgl-tier-1-2">SSC (CGL - TIER 1 & 2)</a></li><li><a target="_self" href="/ecatalog/80/ssc-constable-gd">SSC Constable (GD)</a></li><li><a target="_self" href="/ecatalog/88/ssc-mts">SSC MTS</a></li><li><a target="_self" href="/ecatalog/134/ssc-sub-inspector-cpo">SSC Sub Inspector (CPO)</a></li><li><a target="_self" href="/ecatalog/142/stenographer-grades-c-and-d">Stenographer (Grades C and D)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Civil Services <span style="float:right;" onclick="window.location.href='/exams/civil-services/518';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/75/civil-services-upsc-prelims">Civil Services - UPSC (Prelims)</a></li><li><a target="_self" href="/ecatalog/536/state-psc-prelims">State PSC (Prelims)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Engineering Entrance <span style="float:right;" onclick="window.location.href='/exams/engineering-entrance/528';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/539/engineering-all-india">Engineering All India</a></li><li><a target="_self" href="/ecatalog/538/state-engineering-exams">State Engineering Exams</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Medical <span style="float:right;" onclick="window.location.href='/exams/medical/520';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/537/other-medical-exams">Other Medical Exams</a></li><li><a target="_self" href="/ecatalog/297/pg-medical-entrance-mds">PG Medical Entrance (MDS)</a></li><li><a target="_self" href="/ecatalog/299/ug-medical-entrance-neet-aiims-jipmer">UG Medical Entrance (NEET, AIIMS, JIPMER)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Management <span style="float:right;" onclick="window.location.href='/exams/management/519';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/13/bba-entrance">BBA Entrance</a></li><li><a target="_self" href="/ecatalog/21/hotel-management">Hotel Management</a></li><li><a target="_self" href="/ecatalog/25/ignou-openmat">IGNOU (OPENMAT)</a></li><li><a target="_self" href="/ecatalog/19/ipm-iimindore">IPM (IIM-Indore)</a></li><li><a target="_self" href="/ecatalog/371/integral-university-entrance-test-iuet">Integral University Entrance Test (IUET)</a></li><li><a target="_self" href="/ecatalog/1/mba-entrance">MBA Entrance</a></li><li><a target="_self" href="/ecatalog/17/nalsar-management-entrance-test">NALSAR Management Entrance Test</a></li><li><a target="_self" href="/ecatalog/584/shri-ram-college-of-commerce-srcc">Shri Ram College of Commerce (SRCC)</a></li><li><a target="_self" href="/ecatalog/254/tissnet">TISS-NET</a></li><li><a target="_self" href="/ecatalog/29/ugat">UGAT</a></li><li><a target="_self" href="/ecatalog/27/upes-met">UPES (MET)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Computer & Information Technology <span style="float:right;" onclick="window.location.href='/exams/computer-information-technology/524';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/282/android">Android</a></li><li><a target="_self" href="/ecatalog/540/bca-entrance">BCA Entrance</a></li><li><a target="_self" href="/ecatalog/225/computer-basics">Computer Basics</a></li><li><a target="_self" href="/ecatalog/278/it-certificate-programs">IT Certificate Programs</a></li><li><a target="_self" href="/ecatalog/317/mca-entrance">MCA Entrance</a></li><li><a target="_self" href="/ecatalog/329/programming-languages">Programming Languages</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Graduate Engineering <span style="float:right;" onclick="window.location.href='/exams/graduate-engineering/535';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/100/bsnl">BSNL</a></li><li><a target="_self" href="/ecatalog/303/gate">GATE</a></li><li><a target="_self" href="/ecatalog/315/iesese">IES-ESE</a></li><li><a target="_self" href="/ecatalog/217/metro-rail">Metro Rail</a></li><li><a target="_self" href="/ecatalog/563/rrb-je-junior-engineer">RRB  JE (Junior Engineer)</a></li><li><a target="_self" href="/ecatalog/223/ssc-je">SSC JE</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Railway <span style="float:right;" onclick="window.location.href='/exams/railway/527';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/156/railway-apprentice">Railway Apprentice</a></li><li><a target="_self" href="/ecatalog/568/railway-police-rpf">Railway Police (RPF)</a></li><li><a target="_self" href="/ecatalog/68/railways-rrb">Railways (RRB)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Law, Arts, Commerce <span style="float:right;" onclick="window.location.href='/exams/law-arts-commerce/530';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/248/aibe-bar-council">AIBE (Bar Council)</a></li><li><a target="_self" href="/ecatalog/242/ca-foundation">CA Foundation</a></li><li><a target="_self" href="/ecatalog/258/cma-foundation">CMA Foundation</a></li><li><a target="_self" href="/ecatalog/256/cs-foundation">CS - Foundation</a></li><li><a target="_self" href="/ecatalog/244/commerce">Commerce</a></li><li><a target="_self" href="/ecatalog/268/french">French</a></li><li><a target="_self" href="/ecatalog/250/gandhian-studies">Gandhian Studies</a></li><li><a target="_self" href="/ecatalog/246/judicial-services">Judicial Services</a></li><li><a target="_self" href="/ecatalog/233/law-entrance-clat-ailet">Law Entrance (CLAT/AILET)</a></li><li><a target="_self" href="/ecatalog/31/msc-finance-entrance">M.Sc. (Finance) Entrance</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Insurance <span style="float:right;" onclick="window.location.href='/exams/insurance/534';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/182/employees-state-insurance-corporation-esic">Employee's State Insurance Corporation (ESIC)</a></li><li><a target="_self" href="/ecatalog/211/gic-agent-irda">GIC Agent (IRDA)</a></li><li><a target="_self" href="/ecatalog/160/insurance-general">Insurance (General)</a></li><li><a target="_self" href="/ecatalog/215/junior-officer-irda">Junior Officer (IRDA)</a></li><li><a target="_self" href="/ecatalog/121/lic">LIC</a></li><li><a target="_self" href="/ecatalog/209/lic-agent-irda">LIC Agent (IRDA)</a></li><li><a target="_self" href="/ecatalog/227/nism">NISM</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">School Level <span style="float:right;" onclick="window.location.href='/exams/school-level/529';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/452/andhra-pradesh-board">Andhra Pradesh Board</a></li><li><a target="_self" href="/ecatalog/385/cbse-classes-iiiviii">CBSE (Classes III-VIII)</a></li><li><a target="_self" href="/ecatalog/442/cbse-vbq">CBSE - VBQ</a></li><li><a target="_self" href="/ecatalog/444/cbse-aptitude">CBSE Aptitude</a></li><li><a target="_self" href="/ecatalog/401/classes-ix-xii">Classes (IX - XII)</a></li><li><a target="_self" href="/ecatalog/425/english-olympiads">English Olympiads</a></li><li><a target="_self" href="/ecatalog/475/gujarat-board">Gujarat Board</a></li><li><a target="_self" href="/ecatalog/410/hbbvs">HBBVS</a></li><li><a target="_self" href="/ecatalog/394/icse-classes-vx">ICSE (Classes V-X)</a></li><li><a target="_self" href="/ecatalog/484/jammu-and-kashmir-board">Jammu and Kashmir Board</a></li><li><a target="_self" href="/ecatalog/417/jawahar-navodaya-entrance">Jawahar Navodaya Entrance</a></li><li><a target="_self" href="/ecatalog/405/kvpy-kishore-vaigyanik-protsahan-yojana">KVPY (Kishore Vaigyanik Protsahan Yojana)</a></li><li><a target="_self" href="/ecatalog/446/kerala-board">Kerala Board</a></li><li><a target="_self" href="/ecatalog/412/mtse">MTSE</a></li><li><a target="_self" href="/ecatalog/466/madhya-pradesh-board">Madhya Pradesh Board</a></li><li><a target="_self" href="/ecatalog/472/maharashtra-board">Maharashtra Board</a></li><li><a target="_self" href="/ecatalog/408/nco-national-cyber-olympiad">NCO (National Cyber Olympiad)</a></li><li><a target="_self" href="/ecatalog/435/odisha-board">Odisha Board</a></li><li><a target="_self" href="/ecatalog/437/punjab-board">Punjab Board</a></li><li><a target="_self" href="/ecatalog/414/sainik-school-entrance">Sainik School Entrance</a></li><li><a target="_self" href="/ecatalog/502/smart-test">Smart Test</a></li><li><a target="_self" href="/ecatalog/455/tamil-nadu-board">Tamil Nadu Board</a></li><li><a target="_self" href="/ecatalog/478/uttarakhand-board">Uttarakhand Board</a></li><li><a target="_self" href="/ecatalog/422/west-bengal-board">West Bengal Board</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Foreign Education <span style="float:right;" onclick="window.location.href='/exams/foreign-education/532';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/46/act">ACT</a></li><li><a target="_self" href="/ecatalog/48/gmat">GMAT</a></li><li><a target="_self" href="/ecatalog/38/gre">GRE</a></li><li><a target="_self" href="/ecatalog/35/ielts">IELTS</a></li><li><a target="_self" href="/ecatalog/33/pte">PTE</a></li><li><a target="_self" href="/ecatalog/41/sat">SAT</a></li><li><a target="_self" href="/ecatalog/44/sat-subject">SAT (Subject)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Defence & Police <span style="float:right;" onclick="window.location.href='/exams/defence-police/517';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/95/a-p-police">A P Police</a></li><li><a target="_self" href="/ecatalog/138/bsfasi-hc">BSF-ASI/HC</a></li><li><a target="_self" href="/ecatalog/84/cds">CDS</a></li><li><a target="_self" href="/ecatalog/136/coast-guard">Coast Guard</a></li><li><a target="_self" href="/ecatalog/369/ind-maritime-imu-cet-ug">Ind. Maritime - IMU CET (UG)</a></li><li><a target="_self" href="/ecatalog/97/indian-air-force-iaf">Indian Air Force (IAF)</a></li><li><a target="_self" href="/ecatalog/119/intelligence-bureau">Intelligence Bureau</a></li><li><a target="_self" href="/ecatalog/86/nda">NDA</a></li><li><a target="_self" href="/ecatalog/204/police-constable">Police Constable</a></li><li><a target="_self" href="/ecatalog/92/up-police-upp">UP Police (UPP)</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Skill, Aptitude and Language Test <span style="float:right;" onclick="window.location.href='/exams/skill-aptitude-and-language-test/523';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/274/aptitude">Aptitude</a></li><li><a target="_self" href="/ecatalog/263/english">English</a></li><li><a target="_self" href="/ecatalog/260/general-knowledge">General Knowledge</a></li><li><a target="_self" href="/ecatalog/276/iq">IQ</a></li><li><a target="_self" href="/ecatalog/280/microsoft-office">Microsoft Office</a></li><li><a target="_self" href="/ecatalog/286/ncat">NCAT</a></li><li><a target="_self" href="/ecatalog/272/psychometric">Psychometric</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Teaching <span style="float:right;" onclick="window.location.href='/exams/teaching/526';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/192/army-welfare-teachers">Army Welfare (Teachers)</a></li><li><a target="_self" href="/ecatalog/128/bed-med">B.Ed/M.Ed</a></li><li><a target="_self" href="/ecatalog/355/bscagriculturebhu">B.Sc.(Agriculture)(BHU)</a></li><li><a target="_self" href="/ecatalog/154/delhi-subordinate-services-selection-board-dsssb">Delhi Subordinate Services Selection Board (DSSSB)</a></li><li><a target="_self" href="/ecatalog/548/kendriya-vidyalaya-sangathan-kvs">Kendriya Vidyalaya Sangathan (KVS)</a></li><li><a target="_self" href="/ecatalog/125/nta-ugc-net">NTA UGC NET</a></li><li><a target="_self" href="/ecatalog/90/teachers-eligibility-test-ctet-tet">Teachers Eligibility Test (CTET/TET)</a></li><li><a target="_self" href="/ecatalog/561/up-assistant-teacher">UP Assistant Teacher</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Designing <span style="float:right;" onclick="window.location.href='/exams/designing/522';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/591/aieed-all-india-entrance-examination-for-design">AIEED (All India Entrance Examination for Design)</a></li><li><a target="_self" href="/ecatalog/595/ceed-common-entrance-examination-for-design">CEED (Common Entrance Examination for Design)</a></li><li><a target="_self" href="/ecatalog/361/fddi-footwear-design-and-development">FDDI (Footwear Design And Development)</a></li><li><a target="_self" href="/ecatalog/239/fashion-designing">Fashion Designing</a></li><li><a target="_self" href="/ecatalog/593/nata-national-aptitude-test-in-architecture">NATA (National Aptitude Test in Architecture)</a></li><li><a target="_self" href="/ecatalog/590/nid-national-institute-of-design">NID (National Institute of Design)</a></li><li><a target="_self" href="/ecatalog/592/nift-national-institute-of-fashion-design">NIFT (National Institute of Fashion Design)</a></li><li><a target="_self" href="/ecatalog/594/pearl-academy-entrance-exam">Pearl Academy Entrance Exam</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">IT Placement Papers <span style="float:right;" onclick="window.location.href='/exams/it-placement-papers/541';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/166/amcat">AMCAT</a></li><li><a target="_self" href="/ecatalog/105/placement-papers">Placement Papers</a></li><li><a target="_self" href="/ecatalog/170/elitmus">eLitmus</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Others <span style="float:right;" onclick="window.location.href='/exams/others/533';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/365/hsee-iit-madras">HSEE (IIT Madras)</a></li><li><a target="_self" href="/ecatalog/383/iiser-scb">IISER (SCB)</a></li><li><a target="_self" href="/ecatalog/130/informatics-asstt-doitc">Informatics Asstt. (DOITC)</a></li><li><a target="_self" href="/ecatalog/213/jaiib">JAIIB</a></li><li><a target="_self" href="/ecatalog/351/jexpo">JEXPO</a></li><li><a target="_self" href="/ecatalog/367/lpu-nest">LPU (NEST)</a></li><li><a target="_self" href="/ecatalog/353/mass-communication">Mass Communication</a></li><li><a target="_self" href="/ecatalog/440/polytechnic-diploma">Polytechnic Diploma</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">Professional Certification Courses <span style="float:right;" onclick="window.location.href='/exams/professional-certification-courses/558';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/559/sap">SAP</a></li>
-												</ul>
-											</li>
-											<li class="Ts_more_exm_name">
-												<a href="javascript:void(0);">EduGorilla Recruitment Drive <span style="float:right;" onclick="window.location.href='/exams/edugorilla-recruitment-drive/574';"><i class="fa fa-external-link"></i></span></a>
-												<ul class="Ts_more_sublist" style="display: block;">
-													<li><a target="_self" href="/ecatalog/575/recruitment-test">Recruitment Test</a></li>
-												</ul>
-											</li>
-										</ul>
-									</div>
+						</div>
+						<div class="col-xs-12 col-sm-4 col-md-4">
+							<div class="MgPkg_Feature_list MgPkg_Feature_second">
+								<div class="MgPkg_listDesc list_floatleft">
+									<img src="{{ static_url('temp_offers/offer_mega/images/icon2.png') }}" class="img-responsive" alt="Decs_icon">
+									<h3>Unlimited Pratice</h3>
+									<p>You might have practiced much, but we have still more to offer.</p>
+									<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
+								</div>
+								<div class="MgPkg_listDesc list_floatRight">
+									<img src="{{ static_url('temp_offers/offer_mega/images/icon11.pn') }}g" class="img-responsive" alt="Decs_icon">
+									<h3>Available in 9 Languages</h3>
+									<p>Having trouble with English? Our tests are also available in हिन्दी & 7 Other Regional Languages</p>
+									<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
 								</div>
 							</div>
-						<div class="TsH_rightMenu_nav">
-							<ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
-								<li class="TsH_moreEx"><a>Exams <i class="fa fa-angle-down"></i></a>
-									<ul class="TsH_More_examMmenu"><li><a target="_self" href="/exams/banking/521">Banking</a></li><li><a target="_self" href="/exams/government-exams/525">Government Exams</a></li><li><a target="_self" href="/exams/ssc/531">SSC</a></li><li><a target="_self" href="/exams/civil-services/518">Civil Services</a></li><li><button id="more_exam_click" class="TsH_exam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li></ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="MgPkg_testimonial">
+				<div class="container-fluid">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h3 class="testim_heading">What users are saying about us</h3>
+						</div>
+					</div>
+					<div class="stu_cmntSlide">
+						<div class="item">
+							<ul id="Comment_testimonial" class="MgPkg_cmntSlider">
+								<li>
+									<div class="cmntSlider_list">
+										<img src="{{ static_url('temp_offers/offer_mega/images/testimonial_5.png') }}" class="img-responsive" alt="Comment User">
+										<p>Just gave the free test of Edugorilla test series and its worthful because I saw many questions resembles my cmat exam with an affordable price its the best test series.</p>
+									</div>
 								</li>
-								<li><a ng-click="open_redeem_promo()">Activation Key</a></li>
-								<li class="TsH_text_seprator" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a> <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a></li>
-								<li class="TsH_text_seprator TsH_prof" ng-show="isLoggedIn()"><a><img src="static/images/user_profile.png" class="img-responsive"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
-									<ul class="TsH_prof_Mmenu">
-										<li><a target="_self" href="/my_tests"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Tests</a> </li>
-										<li><a target="_self" href="/edit_profile"><i class="fa fa-user-circle" aria-hidden="true"></i>&nbsp;&nbsp; Edit Profile</a> </li>
-										<li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
-										<li><a target="_self" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
-									</ul>
+								<li>
+									<div class="cmntSlider_list">
+										<img src="{{ static_url('temp_offers/offer_mega/images/testimonial_4.png') }}" class="img-responsive" alt="Comment User">
+										<p>Testseries of Edugorilla is awesome. It is very beneficial for me preparing SSC CGL. Before I tried from other sources too but not satisfied but Edugorilla test series met my expectation.</p>
+									</div>
 								</li>
-								<li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-6393216806"><i class="fa fa-phone" aria-hidden="true"></i> +91-6393216806</a></li>
+								<li>
+								<div class="cmntSlider_list">
+										<img src="{{ static_url('temp_offers/offer_mega/images/testimonial_3.png') }}" class="img-responsive" alt="Comment User">
+										<p>Edugorilla's test series provide me atleast more than 70% of same pattern questions of my realtime ARO exam. Thank you EduGorilla.</p>
+									</div>
+								</li>
+								<li>
+									<div class="cmntSlider_list">
+										<img src="{{ static_url('temp_offers/offer_mega/images/testimonial_1.png') }}" class="img-responsive" alt="Comment User">
+										<p>I recently used the test series. Found it to be quite functional. Most importantly, the questions it covered were competent enough to be termed 'exact' for the NCHMCT JEE 2019 exam Keep it up folks!</p>
+									</div>
+								</li>
+								<li>
+									<div class="cmntSlider_list">
+										<img src="{{ static_url('temp_offers/offer_mega/images/testimonial_2.png') }}" class="img-responsive" alt="Comment User">
+										<p>I have visited the free test of many website but the content of Edugorilla for all management test are just upto the mark. Thanks Edugorilla for helping me to prepare at affordable price.</p>
+									</div>
+								</li>
 							</ul>
 						</div>
 					</div>
-				</nav>
-			</div>
-			<div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
-				<div class="TS_PromoMmodal_content">
-					<div class="TS_PromoMmodal_header">
-						<span class="coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-					</div>
-					<div class="TS_PromoMmodal_body">
-						<div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
-							<h2 class="TS_promo_heading">Please enter your 10 digit Activation Key below</h2>
-							<form class="TS_code_enter_form">
-								<div class="form-group">
-									<input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
-								</div>
-									<button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
-							</form>
-							<h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
-						</div>
-						<div class="TS_promoCode_part_2" ng-show="rmodel_sub==2">
-							<h2 class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</h2>
-							<ul class="ts_unlock_test_list style_scroll">
-								<li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-									<input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-									<label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
-										<h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
-									</label>
-								</li>
-							</ul>
-							<div class="ts_unlock_subtest style_scroll" ng-hide="btnStatus">
-								<div class="unlock_subtestName" ng-repeat="y in showCouponData">
-									<h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
-									<p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
-								</div>
-							</div>
-							<button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block Ts_code_submit Ts_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
-						</div>
-
-						<div class="TS_promoCode_part_3" ng-show="rmodel_sub==3">
-							<p class="attentionText">You will not be able to change the package after this!</p>
-							<p class="attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
-							<form ng-if="!isLoggedIn()" method="GET" action="/payment">
-								<input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
-								<input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
-								<div class="Ts_warningBtn">
-									<div class="Ts_warningBtn_left">
-										<button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
-									</div>
-									<div class="Ts_warningBtn_right">
-										<button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-									</div>
-								</div>
-							</form>
-							<form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
-								<input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
-								<input type="hidden" id="pack_id_header" ng-value="packageId">
-								<div class="Ts_warningBtn">
-									<div class="Ts_warningBtn_left">
-										<button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
-									</div>
-									<div class="Ts_warningBtn_right">
-										<button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-									</div>
-								</div>
-							</form>
-							<div id="activation_code_form_div"></div>
-						</div>
-					</div>
 				</div>
 			</div>
-			<div class="alert_container" ng-show="boughtPackageExpired">
-				<div class="alert_cell">
-					<div class="alert_ alert_red alert_add-margin">
-						<div class="alert_content">
-							<p class="alert_type" ng-bind="errorTitle"></p>
-							<p class="alert_message" ng-bind="errorIMsg"></p>
-						</div>
-						<div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
-							<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
-								<path fill-rule="evenodd" d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z"></path>
-							</svg>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div id="fb_go_signup_base" class="test_series_modal">
-				<div class="test_series_modal-content">
-					<div class="test_series_modal-header">
-					</div>
-					<div class="test_series_modal-body">
-						<p ng-show="go_fb_login==1">Enter Your Phone No to verify Yourself</p>
-						<form ng-submit="verify_go_fb_phone(fb_go_phone_no)" ng-show="go_fb_login==1">
-							<div class="form-group">
-								<input type="hidden" id="temp" ng-model="token">
-								<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="fb_go_phone_no" placeholder="Enter your phone no Please">
-							</div>
-							<button ng-disabled="!fb_go_phone_no || phoneVerifyProgress" type="submit" class="btn btn-default">Submit
-								<span class="ro" ng-show="phoneVerifyProgress">
-									<span class="rotate_icon" style="margin-top:-2px;">
-										<i class="fa fa-spinner" aria-hidden="true"></i>
-									</span>
-								</span>
-							</button>
-							<p class="text-danger" ng-if="go_fb_login_error" ng-bind="go_fb_login_error"></p>
-						</form>
-						<p ng-show="go_fb_login==2">We've sent you a message on your phone, please enter the OTP to verify yourself.</p></p>
-						<form ng-submit="otp_verify_fb_go_user(fb_go_otp, fb_go_phone_no_re, token_re)" ng-show="go_fb_login==2">
-							<div class="form-group">
-								<input type="hidden" ng-model="token_re">
-								<input type="hidden" ng-model="fb_go_phone_no_re">	
-								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="fb_go_otp" placeholder="Enter the OTP Please">
-							</div>
-							<button ng-disabled="!fb_go_otp || fb_go_otp_verified" type="submit" class="btn btn-default">Submit
-								<span class="ro" ng-show="fb_go_otp_verified" style="margin-top:-2px;">
-									<span class="rotate_icon">
-										<i class="fa fa-spinner" aria-hidden="true"></i>
-									</span>
-								</span>
-							</button>
-							<button ng-disabled="resent_fb_go" type="button" ng-click="resend_otp_go_fb(fb_go_phone_no_re, token_re)" class="btn btn-default">Resend OTP
-								<span class="ro" ng-show="resent_fb_go">
-									<span class="rotate_icon" style="margin-top:-2px;">
-										<i class="fa fa-spinner" aria-hidden="true"></i>
-									</span>
-								</span>
-							</button>
-							<p ng-bind="go_fb_login_error_otp"></p>
-							<p ng-bind="resend_fb_go_msg"></p>
-						</form>
-						<p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected in a moment.</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</header>
-	<div class="megaPackage_page">
-		<div ng-if="homeAjaxLoading" class="ajax_loading">
-			<center><img src="static/images/gif/loading.gif" /></center>
-		</div>
-		<div class="MegaPkg_banner">
-			<img src="static/temp_offers/offer_mega/images/Exams_IconLogo.png" class="img-responsive" alt="">
-			<div class="container-fluid Mega_bannerText">
-				<div class="row">
-					<div class="col-xs-12 col-sm-10 col-md-9">
-						<h2 class="MgPkg_TopHeading">Mega Pack Offer</h2>
-						<p class="MgPkg_offText">50% + EXTRA 40% OFF</p>
-						<p class="MgPkg_Exam_no" ng-bind="'Get '+(allData.tests_available-1).toLocaleString('en-IN')+'+ Mocks Covering ' +(allData.exams_covered-1).toLocaleString('en-IN')+'+ Exams for 1 Year!'"></p>
-						<div class="MgPkg_detail">
-							<span class="MgPkg_getText">Get it @</span>
-							<p class="MgPkg_price">
-								<span class="MgP_Disc_price">₹359</span>
-								<span class="MgP_Real_price"><span class="MgP_crossLine"> ₹1,199 </span> </span>
-							</p>
-							<button type="button" class="btn MgPkg_getBtn" ng-click="packClick()">Get Now!</button>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="with_MegaPackage">
-			<div class="container">
-				<div class="row">
-					<div class="col-xs-12 col-sm-4 col-md-4">
-						<div class="MgPkg_FeatureTitle">
-							<h3>With Mega Package you'll get</h3>
-							<p>A diverse range of exams and tons of mocks for more and more practice. And that is not all. Free counseling from experts is an added advantage available round the clock.</p>
-							<button type="button" class="btn MgPkg_getBtn" ng-click="packClick()">Get Now!</button>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-4 col-md-4">
-						<div class="MgPkg_Feature_list">
-							<div class="MgPkg_listDesc list_floatleft">
-								<img src="static/temp_offers/offer_mega/images/icon1.png" class="img-responsive" alt="Decs_icon">
-								<h3 ng-bind="(allData.exams_covered-1).toLocaleString('en-IN')+'+ Exams'"></h3>
-								<p>We cover a diverse range of exams so that nobody lags the chance to practice and excel.</p>
-								<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
-							</div>
-							<div class="MgPkg_listDesc list_floatRight">
-								<img src="static/temp_offers/offer_mega/images/icon3.png" class="img-responsive" alt="Decs_icon">
-								<h3 ng-bind="(allData.tests_available-1).toLocaleString('en-IN')+'+ Mock Tests'"></h3>
-								<p>An extensive collection of mock tests to provide an insight into the actual exam papers.</p>
-								<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
-							</div>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-4 col-md-4">
-						<div class="MgPkg_Feature_list MgPkg_Feature_second">
-							<div class="MgPkg_listDesc list_floatleft">
-								<img src="static/temp_offers/offer_mega/images/icon2.png" class="img-responsive" alt="Decs_icon">
-								<h3>Unlimited Pratice</h3>
-								<p>You might have practiced much, but we have still more to offer.</p>
-								<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
-							</div>
-							<div class="MgPkg_listDesc list_floatRight">
-								<img src="static/temp_offers/offer_mega/images/icon11.png" class="img-responsive" alt="Decs_icon">
-								<h3>Available in Hindi & English</h3>
-								<p>Having trouble with English? Our tests are available in हिन्दी</p>
-								<a ng-click="packClick()" class="listGet_now">Get Now <i class="fa fa-angle-right" aria-hidden="true"></i></a>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="MgPkg_testimonial">
-			<div class="container-fluid">
-				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h3 class="testim_heading">What users are saying about us</h3>
-					</div>
-				</div>
-				<div class="stu_cmntSlide">
-					<div class="item">
-			            <ul id="Comment_testimonial" class="MgPkg_cmntSlider">
-			                <li>
-			                    <div class="cmntSlider_list">
-									<img src="static/temp_offers/offer_mega/images/icon6.png" class="img-responsive" alt="Comment User">
-									<p>Just gave the free test of edugorilla test series and its worthful because i saw many questions resembles my cmat exam. with an affordable price its the best test series.</p>
-								</div>
-			                </li>
-			                <li>
-			                    <div class="cmntSlider_list">
-									<img src="static/temp_offers/offer_mega/images/icon7.png" class="img-responsive" alt="Comment User">
-									<p>Testseries of Edugorilla is awesome . It is very beneficial for me preparing SSC CGL . Before i tried from other sources too but not satisfied but Edugorilla test series met my expectation.</p>
-								</div>
-			                </li>
-			                <li>
-			                   <div class="cmntSlider_list">
-									<img src="static/temp_offers/offer_mega/images/icon7.png" class="img-responsive" alt="Comment User">
-									<p>Edugorilla's test series provide me atleast more than 70% of same pattern questions of my realtime ARO exam..thank you EduGorilla.</p>
-								</div>
-			                </li>
-			                <li>
-			                    <div class="cmntSlider_list">
-									<img src="static/temp_offers/offer_mega/images/icon6.png" class="img-responsive" alt="Comment User">
-									<p>I recently used the test series. Found it to be quite functional. Most importantly, the questions it covered were competent enough to be termed 'exact' for the NCHMCT JEE 2019 exam Keep it up folks!</p>
-								</div>
-			                </li>
-			                <li>
-			                    <div class="cmntSlider_list">
-									<img src="static/temp_offers/offer_mega/images/icon8.png" class="img-responsive" alt="Comment User">
-									<p>I have visited the free test of many website but the content of Edugorilla for all management test are just upto the mark..thanks Edugorilla for helping me to prepare at affordable price.</p>
-								</div>
-			                </li>
-			            </ul>
-			        </div>
-			    </div>
-			</div>
-		</div>
-		<div class="MegaPkg_faq">
-			<div class="container">
-				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<div class="accordion-container">
-							<h3 class="Pkg_faqHeading">Frequently Asked Questions (FAQs)</h3>
-						  	<div class="set">
-							    <a href="javascript:void(0)">
-							     	<span>What is Mega Package?</span>
-							      	<i class="fa fa-plus"></i>
-							    </a>
-							    <div class="content">
-							      <p>Mega package is a subscription plan to unlock all the exams available on EduGorilla’s Test Series Platform. In this, students can practice multiple tests of 460+ exams including Banking, SSC, JEE, NEET, CAT, Railways, TGT/PGT, etc.</p>
-							    </div>
-						  	</div>
-						  	<div class="set">
-						    	<a href="javascript:void(0)">
-						      		<span>What is the validity of Mega Package? When will it expire?</span>
-						      		<i class="fa fa-plus"></i>
-						    	</a>
-						    	<div class="content">
-						      	<p>The Mega Package comes with a validity of 365 days. It will expire after 1 year from the date of purchase.</p>
-						    	</div>
-						 	</div>
-							 <div class="set">
-							    <a href="javascript:void(0)">
-							     	<span>What does one time payment mean? </span>
-							     	<i class="fa fa-plus"></i>
-							    </a>
-							    <div class="content">
-							      	<p>The Mega Package is a one-time payment for 460+ exams. Once you have subscribed for the offer, you can practice for any exam, anywhere and anytime. There is no need to buy test series for every exam separately.</p>
-							    </div>
-							 </div>
-							<div class="set">
-							    <a href="javascript:void(0)">
-							     	<span>What is the meaning of Unlimited Tests? How many tests will I get on purchasing Mega Package?</span>
-							      	<i class="fa fa-plus"></i>
-							    </a>
-							    <div class="content">
-							      <p>An enormous collection of tests is available for practice on EduGorilla’s Test Series Platform. Furthermore, we can on adding new and updated questions every day to ensure that you never run out of practice.</p>
-							    </div>
-						  	</div>
-						  	<div class="set">
-						    	<a href="javascript:void(0)">
-						      		<span>Can I use Mega Package in Vernacular?</span>
-						      		<i class="fa fa-plus"></i>
-						    	</a>
-						    	<div class="content">
-						      	<p>All the mocks and tests on our Test Series Portal are available in both English and Hindi. The students can practice in any language they want.</p>
-						    	</div>
-						 	</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="MegaPkg_app">
-			<div class="container">
-				<div class="row">
-					<div class="col-xs-12 col-sm-6 col-md-6 MgPkg_center">
-						<div class="MgPkg_app_desc">
-							<h3 class="MgPkg_app_Heading">Available for your smartphone</h3>
-							<p class="MgPkg_app_Text">Download EduGorilla App for an awesome online test experience. Practice more than 10,000 mock tests and speed up your exam
-							preparation.</p>
-							<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en" target="_blank" class="test_appLink mgdesktop_Link"><img src="static/temp_offers/offer_mega/images/playstore.png" class="img-responsive" alt="Play Store"></a>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-6 MgPkg_center">
-						<div class="MgPkg_app_image">
-							<img src="static/temp_offers/offer_mega/images/icon9.png" class="img-responsive" alt="App view">
-							<!-- <a href="#" class="test_appLink mgMobile_Link"><img src="static/images/playstore.png" class="img-responsive" alt="Play Store"></a> -->
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="testSeies_ExamName">
-		<div class="container">
-			<div class="row">
-				<p id="scroll" style="scroll-behavior:smooth"></p>
-				<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">
-					<h1 class="tst_series_heading">India's best Online Test Series</h1>
-					<img src="static/images/stamp.png" class="img-responsive " alt="stamp">
-					<div class="tst_border_line"></div>
-				</div>
-			</div>
-			<div class="row" ng-show="allData.L0.length>0">
-				<div class="col-sm-12 col-md-12">
-					<ul class="nav nav-tabs Onln_TS_Name">
-						<li ng-repeat="l0First in allL0TopNames" ng-click="getL1Data($index)" ng-class="currentL0Index==$index?'active':''"><a ng-bind="l0First" title="{{!l0First}}"></a></li>
-						<li class="TS_onln_examLink" onclick="TS_onln_more()" ng-class="currentL0Index>6?'active':''" ng-if="allL0LastNames.length>0"><a>more...</a>
-							<div class="TS_onln_more_open" id="TS_onln_more_modal">
-								<ul class="Ts_Onln_exmShow">
-									<li ng-repeat="l0Last in allL0LastNames" ng-click="getL1Data($index+7)" ng-class="currentL0Index==$index+7?'active':''"><a ng-bind="l0Last" title="{{!l0Last}}"></a></li>
-								</ul>
-							</div>
-						</li>
-					</ul>
-				</div>
-				<div class="tab-content">
-					<div id="Onln_engg" class="tab-pane fade in active">
-						<div class="col-sm-3 col-md-3">
-							<div class="series_exam_nametab">
-								<button class="exam_name_tablinks" ng-repeat="l1Name in activeL0.L1" ng-bind="l1Name.name" title="{{!l1Name.name}}" ng-class="currentL1Index==$index?'active':''" ng-click="getL2data($index)"></button>
-							</div>
-						</div>
-						<div class="col-sm-9 col-md-9">
-							<div id="test_engg" class="exam_nametabcontent">
-								<div class="test_series_exam_tab">
-									<a class="tst_series_exam l2_animation" target="_self" ng-repeat="l2Data in activeL1.L2" ng-href="{{!l2Data[1]}}" style="transition-delay: {{!$index*500}}ms;height:{{!l2Data[3]?'190px':''}}">
-										<span>
-											<img ng-src="{{!l2Data[3]}}" class="img-responsive">
-											<h4 ng-bind="l2Data[0]"></h4>
-											<hr>
-											<p><span ng-bind="l2Data[2]"></span> Tests</p>
-										</span>
+			<div class="MegaPkg_faq">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="accordion-container">
+								<h3 class="Pkg_faqHeading">Frequently Asked Questions (FAQs)</h3>
+								<div class="set">
+									<a href="javascript:void(0)">
+										<span>What is Mega Package?</span>
+										<i class="fa fa-plus"></i>
 									</a>
+									<div class="content">
+									<p>Mega package is a subscription plan to unlock all the exams available on EduGorilla’s Test Series Platform. In this, students can practice multiple tests of <span ng-bind="allData.exams_covered.toLocaleString('en-IN')+'+'"></span> exams including Banking, SSC, JEE, NEET, CAT, Railways, TGT/PGT, etc.</p>
+									</div>
+								</div>
+								<div class="set">
+									<a href="javascript:void(0)">
+										<span>What is the validity of Mega Package? When will it expire?</span>
+										<i class="fa fa-plus"></i>
+									</a>
+									<div class="content">
+									<p>The Mega Package comes with a validity of 365 days. It will expire after 1 year from the date of purchase.</p>
+									</div>
+								</div>
+								<div class="set">
+									<a href="javascript:void(0)">
+										<span>What does one time payment mean? </span>
+										<i class="fa fa-plus"></i>
+									</a>
+									<div class="content">
+										<p>The Mega Package is a one-time payment for <span ng-bind="allData.exams_covered.toLocaleString('en-IN')+'+'"></span> exams. Once you have subscribed for the offer, you can practice for any exam, anywhere and anytime. There is no need to buy test series for every exam separately.</p>
+									</div>
+								</div>
+								<div class="set">
+									<a href="javascript:void(0)">
+										<span>What is the meaning of Unlimited Tests? How many tests will I get on purchasing Mega Package?</span>
+										<i class="fa fa-plus"></i>
+									</a>
+									<div class="content">
+									<p>An enormous collection of tests is available for practice on EduGorilla’s Test Series Platform. Furthermore, we can on adding new and updated questions every day to ensure that you never run out of practice.</p>
+									</div>
+								</div>
+								<div class="set">
+									<a href="javascript:void(0)">
+										<span>Can I use Mega Package in Vernacular?</span>
+										<i class="fa fa-plus"></i>
+									</a>
+									<div class="content">
+									<p>All the mocks and tests on our Test Series Portal are available in English, Hindi & 7 Other Regional Languages. The students can practice in any language they want.</p>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-		<br />
-	</div>
-	<footer>
-		<div class="school_footer">
-			<div class="container">
-				<div class="row menu_row">
-					<div class="col-xs-12 col-sm-12 col-md-4">
-						<div class="addrss">
-							<p><a target="_self" itemprop="url" href="/" rel="home"><img src="static/media/wl_client_images/3dccabc15acb4412a9a40dd8826b0670.png" alt="EduGorilla" class="logo1"></a></p>
-							<p class="info"><b>Mail:</b> &nbsp; <a target="_self" href="mailto:hello@edugorilla.com">hello@edugorilla.com</a></p>
-							<div class="eg-footer-social">
-								<ul class="social_link">
-									<li><a itemprop="sameAs" class="facebook_hover" href="https://facebook.com/edugorillacommunity" target="_blank"><i class="fa fa-facebook"></i></a></li>
-									<li><a itemprop="sameAs" class="twitter_hover" href="https://twitter.com/edugorilla" target="_blank"><i class="fa fa-twitter"></i></a></li>	
-									<li><a itemprop="sameAs" class="youtube_hover" href="https://www.youtube.com/channel/UC03sLPdlVDnplAGFQ88NrCA" target="_blank"><i class="fa fa-youtube"></i></a></li>
-									<li><a itemprop="sameAs" class="linkedin_hover" href="https://www.linkedin.com/company/edugorilla-community" target="_blank"><i class="fa fa-linkedin"></i></a></li>			
-								</ul>
+			<div class="MegaPkg_app">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-6 col-md-6 MgPkg_center">
+							<div class="MgPkg_app_desc">
+								<h3 class="MgPkg_app_Heading">Available for your smartphone</h3>
+								<p class="MgPkg_app_Text">Download EduGorilla App for an awesome online test experience. Practice more than <span ng-bind="allData.tests_available.toLocaleString('en-IN')"></span> mock tests and speed up your exam
+								preparation.</p>
+								<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en" target="_blank" class="test_appLink mgdesktop_Link"><img src="static/temp_offers/offer_mega/images/playstore.png" class="img-responsive" alt="Play Store"></a>
 							</div>
-							<span class="test-series-info info">
-								<b>Buy Test Series also on</b>
-							</span>
-							<div class="eg-footer-TstSeries">
-								<ul class="TstSeries_link">
-									<li>
-										<a target="_blank" href="https://www.snapdeal.com/seller/Sec961" rel="nofollow">
-											<img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/snapdeal.png" alt="snapdeal" class="logo1 lazyloaded" data-was-processed="true">
-										</a>
-									</li>
-									<li>
-										<a target="_blank" href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ" rel="nofollow">
-											<img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lazyloaded" data-was-processed="true">
-										</a>
-									</li>
-								</ul>
-							</div>
-							<span class="EgPayment_text">Payment Method</span>
-							<ul class="EgPayment_method">
-								<li><a itemprop="url" href="#"><img src="static/images/Payment_method_Slice.png" alt="Payment_method" class="EgPayment_Image"></a></li>
-							</ul>
 						</div>
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-2">          
-						<p class="footer_heading">ABOUT</p>
-						<ul class="sub_menu">
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/">Impact Stories</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/">Media</a></li>
-							<li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/our_vendors/">Our Partners</a></li>
-						</ul> 
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-2">          
-						<p class="footer_heading">HELP</p>
-						<ul class="sub_menu">
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
-						</ul> 
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-2">          
-						<p class="footer_heading">STUDENT</p>
-						<ul class="sub_menu">
-							<li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
-							<li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
-							<li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-							<li><a target="_blank" itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
-						</ul> 
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-2">          
-						<p class="footer_heading">BUSINESS</p>
-						<ul class="sub_menu">
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
-							<li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lazyloaded" data-was-processed="true"></a></li>
-						</ul>
-					</div>
-				</div>
-				<div class="row copyright_row">
-					<div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
-						<p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd</p>
-					</div>
-					<div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
-						<ul class="copyright_menu">
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
-							<li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
-							<li><a target="_blank" itemprop="url" href="/sitemap.xml">Sitemap</a></li>
-						</ul>
+						<div class="col-xs-12 col-sm-6 col-md-6 MgPkg_center">
+							<div class="MgPkg_app_image">
+								<img src="{{ static_url('temp_offers/offer_mega/images/icon9.png') }}" class="img-responsive" alt="App view">
+								<!-- <a href="#" class="test_appLink mgMobile_Link"><img src="static/images/playstore.png" class="img-responsive" alt="Play Store"></a> -->
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</footer>
-	<div id="fb-root"></div>
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-	<script src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2" async></script>
-	<script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async></script>
-	<script src="/static/js/menu_desktop.js"></script>
-	<script src="static/temp_offers/offer_mega/js/lightslider.js"></script>
-	<script src="static/temp_offers/offer_mega/js/offers_desktop.js"></script>
-	<script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'UA-77283231-2');</script>
-	<script>var OneSignal = window.OneSignal || [];OneSignal.push(function() {OneSignal.init({appId: "c699d5aa-0007-42e2-9f7b-eec0c12571b6",autoRegister: true,});});</script>
-	<script>!function(f,b,e,v,n,t,s) {if(f.fbq)return;n=f.fbq=function(){n.callMethod? n.callMethod.apply(n,arguments):n.queue.push(arguments)}; if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0'; n.queue=[];t=b.createElement(e);t.async=!0; t.src=v;s=b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t,s)}(window, document,'script', 'https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '237726977141137'); fbq('track', 'PageView');</script>
-	<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
-	<script>window.fbAsyncInit = function() { FB.init({ appId : "1040517959329660", autoLogAppEvents : true, xfbml : true, version : "v3.2" }); }; (function(d, s, id){ var js, fjs = d.getElementsByTagName(s)[0]; if (d.getElementById(id)) {return;} js = d.createElement(s); js.id = id; js.src = "https://connect.facebook.net/en_US/sdk.js"; fjs.parentNode.insertBefore(js, fjs); }(document, 'script', 'facebook-jssdk'));</script>
-	<script>jQuery(document).ready(function($) { $(".TS_Search_Modal_head").show(); $(".testS_examSearch_list").show(); $("#admin_li").css('display', 'block'); $(".alert_container").css('display', 'table-cell'); $(".TsH_examSearch_list").show(); $(".TsH_text_seprator").show(); if(location.pathname != '/') { $(".TsH_searchBar").css('visibility', 'visible');} $(window).bind('scroll', function(e) { var navHeight = $( window ).height() - 70; if ($(window).scrollTop() > 100) { $('#Tst_Fixed_navbar').addClass('fixed-header'); if($(window).scrollTop() > 600 && location.pathname == '/') { $(".TsH_searchBar").css('visibility', 'visible'); } else if(location.pathname == '/') { $(".TsH_searchBar").css('visibility', 'hidden'); } } else { $('#Tst_Fixed_navbar').removeClass('fixed-header'); } }); });</script>
-</body>
-</html>
+		<div class="testSeies_ExamName">
+			<div class="container">
+				<div class="row">
+					<p id="scroll" style="scroll-behavior:smooth"></p>
+					<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">
+						<h1 class="tst_series_heading">India's best Online Test Series</h1>
+						<img src="{{ static_url('images/stamp.png') }}" class="img-responsive " alt="stamp">
+						<div class="tst_border_line"></div>
+					</div>
+				</div>
+				<div class="row" ng-show="allData.L0.length>0">
+					<div class="col-sm-12 col-md-12">
+						<ul class="nav nav-tabs Onln_TS_Name">
+							<li ng-repeat="l0First in allL0TopNames" ng-click="getL1Data($index)" ng-class="currentL0Index==$index?'active':''"><a ng-bind="l0First" title="{{!l0First}}"></a></li>
+							<li class="TS_onln_examLink" onclick="TS_onln_more()" ng-class="currentL0Index>6?'active':''" ng-if="allL0LastNames.length>0"><a>more...</a>
+								<div class="TS_onln_more_open" id="TS_onln_more_modal">
+									<ul class="Ts_Onln_exmShow">
+										<li ng-repeat="l0Last in allL0LastNames" ng-click="getL1Data($index+7)" ng-class="currentL0Index==$index+7?'active':''"><a ng-bind="l0Last" title="{{!l0Last}}"></a></li>
+									</ul>
+								</div>
+							</li>
+						</ul>
+					</div>
+					<div class="tab-content">
+						<div id="Onln_engg" class="tab-pane fade in active">
+							<div class="col-sm-3 col-md-3">
+								<div class="series_exam_nametab">
+									<button class="exam_name_tablinks" ng-repeat="l1Name in activeL0.L1" ng-bind="l1Name.name" title="{{!l1Name.name}}" ng-class="currentL1Index==$index?'active':''" ng-click="getL2data($index)"></button>
+								</div>
+							</div>
+							<div class="col-sm-9 col-md-9">
+								<div id="test_engg" class="exam_nametabcontent">
+									<div class="test_series_exam_tab">
+										<a class="tst_series_exam l2_animation" target="_self" ng-repeat="l2Data in activeL1.L2" ng-href="{{!l2Data[1]}}" style="transition-delay: {{!$index*500}}ms;height:{{!l2Data[3]?'190px':''}}">
+											<span>
+												<img ng-src="{{!l2Data[3]}}" class="img-responsive">
+												<h4 ng-bind="l2Data[0]"></h4>
+												<hr>
+												<p><span ng-bind="l2Data[2]"></span> Tests</p>
+											</span>
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<br />
+		</div>
+		<script src="{{ static_url('temp_offers/offer_mega/js/lightslider.js') }}"></script>
+		<script src="{{ static_url('temp_offers/offer_mega/js/offers_desktop.js') }}"></script>
+		<script src="{{ static_url('js/homepage.js') }}"></script>
+		<script>
+			$(window).click(function(e) {
+				if($("#TS_onln_more_modal").hasClass("show") && e.target.innerHTML != 'more...') {
+					$("#TS_onln_more_modal").removeClass("show");
+				}
+			});
+		</script>
+	</div>
+{% end %}
