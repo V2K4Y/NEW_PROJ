@@ -108,17 +108,13 @@ function generateTableHTML(filter_data) {
                     <input style="display:none" value="${da[5]}">
                 </td>
                 <td>
-                    <div class="dropdown">
-                        <button type="button" class="btn btn-square btn-light" data-toggle="dropdown">
+                    <div>
+                        <button type="button" class="btn btn-square btn-light dropdown-toggle" data-toggle="dropdown">
                             <i class="icons cui-options font-xl"></i>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-right">
-                            <button class="dropdown-item btn-dropdown-item" onclick="render(${da[5]})">
-                                Render
-                            </button>
-                            <button class="dropdown-item btn-dropdown-item" style="color:red;" onclick="deleteTest(this, ${da[5]})">
-                                Delete <i class="fa fa-trash-o fa-lg" style="color:red; margin-left: 0.5em;"></i>
-                            </button>
+                        <div class="dropdown-menu">
+                            <button class="btn dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            <button class="btn dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
                 </td>
@@ -233,7 +229,7 @@ function changeTestVisibility(test_visibility, l5_id) {
 
 // ###################################### RENDER TEST #####################################################
 
-function render(l5_id) {
+function renderTest(l5_id) {
     // Render Test in new tab
     var url = `/testapp/${l5_id}?render=test_mode`;
     window.open(url, '_blank');
