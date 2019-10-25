@@ -2972,13 +2972,24 @@ class ajaxContentDelete(BaseHandler):
         return self.write(resp)
 
 class ContentAllTest(BaseHandler):
+    def initialize(self):
+        # Below dictionary does the task of converting incoming values of of visibility from the front-end
+        # to the internally used DB values. This kind of mapping makes sure that no incoming integer directly gets updated
+        # into the database. Primarily its done from security stand-point, and also to keep a single source of truth. Its used by both GET & POST.
+        self.test_visibility_name_value_mapping = {
+            'published': 9,
+            'in_review': 7,
+            'archieved': 5,
+            'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
+        }
+
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_test_details':
+        if action == 'get_table_data_l5_tests':
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             L0_id = self.get_argument('L0', None)
@@ -2989,14 +3000,13 @@ class ContentAllTest(BaseHandler):
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
 
-            if test_visibility == 'all':
-                test_visibility = None
-            elif test_visibility == 'published':
-                test_visibility = 9
-            elif test_visibility == 'in_review':
-                test_visibility = 7
-            elif test_visibility == 'archieved':
-                test_visibility = 5
+            # Validate and convert "test_visibility" for internal use, when its not "None"
+            if test_visibility is not None:
+                if test_visibility not in self.test_visibility_name_value_mapping.keys():
+                    return self.write_api_response("", False, "Invalid test visbility value")
+                else:
+                    test_visibility = self.test_visibility_name_value_mapping[test_visibility]
+
             ###################################################
             optional_q = []
             optional_q_args = []
@@ -3054,13 +3064,12 @@ class ContentAllTest(BaseHandler):
                     %s
                     ''' % q_condition
                 q_data = '''
-                    SELECT
-                        L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, L5.test_name AS L5_name,
-                        L0.id AS L0_id, L1.id AS L1_id, L2.id AS L2_id, L3.id AS L3_id, L4.id AS L4_id, L5.ID AS L5_id,
-                        ETM.visibility::INTEGER, ETM.date_created::text
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
+                           L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
+                           ETM.visibility::INTEGER, ETM.date_created::text
                     FROM eg_tests AS L5
                     %s
-                    ORDER BY L0_name, L1_name, L2_name, L3_name, L4_name, L5_name, ETM.popularity LIMIT %s OFFSET %s;
+                    ORDER BY l0_name, l1_name, l2_name, l3_name, l4_name, l5_name LIMIT %s OFFSET %s;
                     ''' % (q_condition, 50, offset)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
@@ -3073,32 +3082,41 @@ class ContentAllTest(BaseHandler):
     async def post(self):
         action = self.get_argument('action', None)
 
-        if action == 'set_test_visibility':
+        if action == 'update_L5_visibility':
             l5_id = self.get_body_argument('l5_id')
-            test_visibility = int(self.get_body_argument('test_visibility'))
-            updated = None
-            if not l5_id.isdigit():
-                raise HTTPError(403, "ERROR")
+            test_visibility = self.get_body_argument('test_visibility')
 
+            # Validate L5 id for integer
+            if not l5_id.isdigit():
+                return self.write_api_response("", False, "Invalid L5 id")
+            else:
+                l5_id = int(l5_id)
+
+            # Validate and convert "test_visibility" for internal use
+            if test_visibility not in self.test_visibility_name_value_mapping.keys():
+                return self.write_api_response("", False, "Invalid test visbility value")
+            else:
+                test_visibility = self.test_visibility_name_value_mapping[test_visibility]
+
+            # Update visibility in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_test_meta SET visibility=$1 WHERE ID=$2 AND origin_wl_id=$3 RETURNING ID;"
-                    updated = await connection.fetchval(q, test_visibility, int(l5_id), self.eg_hosttable_prefix)
-                    if updated is not None:
-                        return self.write("1")
+                    updated = await connection.fetchval(q, test_visibility, l5_id, self.eg_hosttable_prefix)
+                if updated is None:
+                    return self.write_api_response("", False, "Status not updated. You don't have ownership of the test !")
+                else:
+                    return self.write_api_response("", msg="Status updated")
 
-        elif action == 'delete_test':
+        elif action == 'delete_l5_test':
             l5_id = self.get_body_argument('l5_id')
+            # Validate L5 id for integer
             if not l5_id.isdigit():
-                raise HTTPError(403, "ERROR")
+                return self.write_api_response("", False, "Invalid L5 id")
+            else:
+                l5_id = int(l5_id)
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "DELETE FROM eg_test_meta WHERE ID=$1 AND origin_wl_id=$2"
-                    await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
-                    q = "DELETE FROM eg_tests WHERE ID=$1"
-                    await connection.fetchval(q, int(l5_id))
-                return self.write("1")
+            return self.write_api_response("", False, msg="Test not deleted. This feature will be available soon !")
 
 
 class ajaxPackages(BaseHandler):

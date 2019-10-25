@@ -1,5 +1,5 @@
 var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;   // Separators used for separating level names to show L0 to L2 exams
-var SEARCH_CONFIGURATION_CHANGE = false;                                         // This flag will make sure pagination should not occur if any search field gets changed
+var SEARCH_CONFIGURATION_CHANGED = false;                                        // This flag will make sure pagination should not occur if any search field gets changed
 var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
 
 window.onload = init();
@@ -21,11 +21,12 @@ function init() {
 }
 
 function getTestDetails(page_id=1) {
-    if(SEARCH_CONFIGURATION_CHANGE) {
+    if(SEARCH_CONFIGURATION_CHANGED) {
         generateAlert(false, 'Search fields may have changed, please apply changes or reset all fields');
         return;
     }
-    var url = '/wl_admin/content/all_test?action=get_test_details';
+
+    var url = '/wl_admin/content/all_test?action=get_table_data_l5_tests';
     // #########################################################################
     // Aggregate DS
     var request_ds = generateRequestDS();
@@ -69,6 +70,8 @@ function getTestDetails(page_id=1) {
                 noDataAction();
             }
             $('#card_test_details').fadeIn(500);                                                                   // Fade-in card
+        } else {
+            generateAlert(false, resp.msg);                                                                        // Generate alert for invalid requests
         }
     });
 }
@@ -134,16 +137,20 @@ function generateTableHTML(filter_data) {
 
 function deleteTest(el, l5_id) {
     // This function delete test of given l5_id
-    var url = `/wl_admin/content/all_test?action=delete_test`;
+    var url = `/wl_admin/content/all_test?action=delete_l5_test`;
     var request_ds = {
         'l5_id': l5_id,
     };
-    $.post(url, request_ds).done(function() {
-        generateAlert(true, "Successfully Deleted");
-        if($('table tbody tr:visible').length == 3) {
-            noDataAction();
+    $.post(url, request_ds).done(function(resp) {
+        if(resp.status) {
+            generateAlert(true, resp.msg);
+            if($('table tbody tr:visible').length == 3) {
+                noDataAction();
+            } else {
+                $(el).parent().parent().fadeOut(500);
+            }
         } else {
-            $(el).parent().parent().fadeOut(500);
+            generateAlert(false, resp.msg);
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
@@ -161,8 +168,8 @@ function initializeSelectPicker() {
     $('.selectpicker').on('shown.bs.select', function() {
         $( ".bs-donebutton" ).html(`
             <div class="btn-group btn-block">
-                <button type="button" class="btn btn-sm btn-light btn-bs-apply" onclick="updateSelectDropdown(this);">Apply</button>
-                <button type="button" class="btn btn-sm btn-light btn-bs-cancel" onclick="resetSelectDropdown(this);">Cancel</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-apply" onclick="updateTestVisibility(this);">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-cancel" onclick="resetTestVisibilityDropdown(this);">Cancel</button>
             </div>`
         );
     });
@@ -173,7 +180,7 @@ function initializeSelectPicker() {
     });
 }
 
-function resetSelectDropdown(el) {
+function resetTestVisibilityDropdown(el) {
     // If cancel button is clicked reset previous value in the dropdown
     var dropdown_button = $(el).parent().parent().parent().parent().find('.dropdown-toggle'); 
     var select_element = $(el).parent().parent().parent().parent().find('select');
@@ -187,44 +194,36 @@ function resetSelectDropdown(el) {
     select_element.selectpicker('refresh');
 }
 
-function updateSelectDropdown(el) {
-    // Update Select dropdown field with new selected value
+function updateTestVisibility(el) {
+    // Function to update the visibility status of a test in database
     var select_element = $(el).parent().parent().parent().parent().find('select');
-    var selected_value = select_element.val()[0];
-    if(selected_value) {
+    var test_visibility_value = select_element.val()[0];
+    if(test_visibility_value) {
         // Trigger change only if value is selected
         select_element.triggerNative('change');
-        // change visibility of the test
+
+        // Prepare for API call
         var l5_id = $(select_element).parent().parent().find('input').val();
-        changeTestVisibility(selected_value, l5_id);
+        var url = `/wl_admin/content/all_test?action=update_L5_visibility`;
+        var request_ds = {
+            'l5_id': l5_id,
+            'test_visibility': test_visibility_value,
+        };
+
+        // API call with proper messaging
+        $.post(url, request_ds).done(function(resp) {
+            if(resp.status) {
+                generateAlert(true, resp.msg);
+                if($('table tbody tr:visible').length == 3) {
+                    noDataAction();
+                }
+            } else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
     }
-}
-
-function changeTestVisibility(test_visibility, l5_id) {
-    function getTestStatusKey(test_visibility) {
-        test_visibility = test_visibility.trim();
-        if(test_visibility == 'published') return 9;
-        if(test_visibility == 'in_review') return 7;
-        if(test_visibility == 'archieved') return 5;
-        return null;
-    }
-
-    // This function change state of test from what it was before to what user has changed.
-    // State of test can be ['pending_for_review', 'published', 'archieve'].
-    var url = `/wl_admin/content/all_test?action=set_test_visibility`;
-    var request_ds = {
-        'l5_id': l5_id,
-        'test_visibility': getTestStatusKey(test_visibility),
-    };
-
-    $.post(url, request_ds).done(function() {
-        generateAlert(true, "Successfully Updated");
-        if($('table tbody tr:visible').length == 3) {
-            noDataAction();
-        }
-    }).fail(function() {
-        generateAlert(false, "Something went wrong");
-    });
 }
 
 // ###################################### RENDER TEST #####################################################
@@ -297,7 +296,7 @@ function applyFilters() {
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
         generateAlert(false, "Please choose at-least 1 filter !");
     } else {
-        setSearchConfiguration(false);
+        updateSearchConfigState(false);
         getTestDetails();
     }
 }
@@ -309,13 +308,13 @@ function resetFilters() {
     });
     $(`#test_visibility`)[0].selectedIndex = 0;
     cascadeClear('L0');
-    setSearchConfiguration(false);
+    updateSearchConfigState(false);
     updateDatedaterangepickerValue();
     getTestDetails();
 };
 
 function generateRequestDS() {
-    // Generate the datastructure that will be sent to the server as part of POST request
+    // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for 
     var request_ds = {};
     $.each(SEARCH_FIELDS, function(_, html_id) {
         var cleaned_val = ($(`#${html_id}`).val() || '').trim();
@@ -350,9 +349,9 @@ function getUrlArgument(arg) {
     return "";
 }
 
-function setSearchConfiguration(value) {
-    // Set "SEARCH_CONFIGURATION_CHANGE" flag true if any search fields gets changed, it will be reset to false if apply or reset event occur
-    SEARCH_CONFIGURATION_CHANGE = value;
+function updateSearchConfigState(value) {
+    // Set "SEARCH_CONFIGURATION_CHANGED" flag true if any search fields gets changed, it will be reset to false if apply or reset event occur
+    SEARCH_CONFIGURATION_CHANGED = value;
 }
 
 function populateLevel(id, previous_level_id=null, previous_level_value = null) {
@@ -368,8 +367,8 @@ function populateLevel(id, previous_level_id=null, previous_level_value = null) 
         cascadeClear(id);
         if(id != 'L0') {
             // Populating L0 dropdown doesn't imply any change in search field as it should be filled by default,
-            // hence SEARCH_CONFIGURATION_CHANGE flag should remain false for L0 dropdown
-            setSearchConfiguration(true);
+            // hence SEARCH_CONFIGURATION_CHANGED flag should remain false for L0 dropdown
+            updateSearchConfigState(true);
         }
     });
 }
