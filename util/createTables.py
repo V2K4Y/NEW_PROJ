@@ -596,8 +596,7 @@ CREATE TABLE eg_exam_packages (
     validity NUMERIC(4) NOT NULL,
     level_applicable NUMERIC(1) NOT NULL,
     visibility NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+    PRIMARY KEY (ID)
 );
 '''
 
@@ -1385,6 +1384,7 @@ def hash_pass(x):
 async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
+            await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
             await connection.execute(eg_exams)
@@ -1412,7 +1412,7 @@ async def addMainTables(pool):
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
-            xda_devices = ['android', 'web_desktop', 'web_mobile', 'sso', 'unknown_device']
+            xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
             await connection.executemany(xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
@@ -1514,11 +1514,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 xda_device_id = await connection.fetchval(q, 'web_desktop')
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
                 uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
-                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
-                                                                    ($1, 'state', '_ _ _'), \
-                                                                    ($1, 'qualification', '_ _ _'), \
-                                                                    ($1, 'coi', '[]'), \
-                                                                    ($1, 'profile_pic', '');" % eg_hosttable_prefix
+                q = '''
+                    INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                    VALUES ($1, 'city', '_ _ _'),
+                           ($1, 'state', '_ _ _'),
+                           ($1, 'qualification', '_ _ _'),
+                           ($1, 'coi', '[]'),
+                           ($1, 'profile_pic', '');
+                    ''' % eg_hosttable_prefix
                 await connection.execute(q, uid)
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
