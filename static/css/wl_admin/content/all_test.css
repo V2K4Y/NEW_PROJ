@@ -50,3 +50,12 @@ th, td {
     border-bottom: none;
     cursor:pointer;
 }
+
+.lang_style {
+    background-color: #73818f !important;
+    border-radius: 50%;
+    margin-left: 0.5em;
+    padding: 0px 5px;
+    cursor: default;
+    color: #fff;
+}

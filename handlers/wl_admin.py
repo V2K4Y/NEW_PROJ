@@ -3047,6 +3047,10 @@ class ContentAllTest(BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
 
+            response_ds = {
+                'count': 0,
+                'paged_results': [],
+            }
             async with self.settings['pool'].acquire() as connection:
                 q_condition = '''
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -3066,17 +3070,28 @@ class ContentAllTest(BaseHandler):
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
                            L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
-                           ETM.visibility::INTEGER, ETM.date_created::text
+                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, l3_name, l4_name, l5_name LIMIT %s OFFSET %s;
                     ''' % (q_condition, 50, offset)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
-            DS = dict()
-            DS['paged_results'] = [[_['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['visibility'], _['date_created']] for _ in res]
-            DS['count'] = count
-            self.write_api_response(DS)
+
+            response_ds['count'] = count
+            for _ in res:
+                sect_data = escape.json_decode(_['sect_data'])
+                marks = 0
+                for val in sect_data.values():
+                    marks += val['max_marks']
+
+                response_ds['paged_results'].append([
+                    _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
+                    _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
+                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported']
+                ])
+
+            self.write_api_response(response_ds)
 
     @userLevel6
     async def post(self):
