@@ -112,12 +112,12 @@ function generateTableHTML(filter_data) {
                 </td>
                 <td>
                     <div>
-                        <button type="button" class="btn btn-square btn-light dropdown-toggle" data-toggle="dropdown">
+                        <button type="button" class="btn btn-square btn-light" data-toggle="dropdown">
                             <i class="icons cui-options font-xl"></i>
                         </button>
                         <div class="dropdown-menu">
-                            <button class="btn dropdown-item" onclick="renderTest(${da[5]})">Render</button>
-                            <button class="btn dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
                 </td>
