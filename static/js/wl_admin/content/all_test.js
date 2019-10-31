@@ -22,11 +22,18 @@ function init() {
 
     initializeDateRangePicker();
     populateLevel('L0');
-    updateAllTestTable();
+    updateTestsTable();
 }
 
-function updateAllTestTable(page_id=1) {
-    function getTestDetails(page_id) {
+function updateTestsTable(page_id=1) {
+    if(SEARCH_CONFIGURATION_CHANGED) {
+        generateAlert(false, 'Search fields may have changed, please apply changes or reset all fields');
+        return;
+    }
+
+    // ##################### PROMISES RELEVANT TO CURRENT FUNCTION ###########################
+    function getTestDetailsPromise(page_id) {
+        // Promise to obtain table data for tests on given "page_id" via API call
         var url = '/wl_admin/content/all_test?action=get_table_data_l5_tests';
         var request_ds = generateRequestDS();
         request_ds['page'] = page_id;
@@ -41,20 +48,27 @@ function updateAllTestTable(page_id=1) {
         });
         return promise;
     }
+    function updateGlobalLangMapPromise() {
+        // Promise to obtain languages_map via API call
+        var promise = new Promise(resolve => {
+            $.getJSON('/static/json/languages_map.json', function(json_data) {
+                for(var key in json_data) {
+                    LANG_MAP[key] = json_data[key]['symbol'];
+                }
+                resolve();
+            });
+        });
+        return promise;
+    }
+    // #######################################################################################
 
-    if(SEARCH_CONFIGURATION_CHANGED) {
-        generateAlert(false, 'Search fields may have changed, please apply changes or reset all fields');
-        return;
+    var pending_promises = [getTestDetailsPromise(page_id)];
+    if(Object.keys(LANG_MAP).length == 0) {
+        // Update "LANG_MAP" variable if not already updated, queue its promise
+        pending_promises.push(updateGlobalLangMapPromise());
     }
 
-    var promise_1 = getTestDetails(page_id);
-    var promise_2 = Promise.resolve();
-    if(Object.values(LANG_MAP).length == 0) {
-        // Update "LANG_MAP" variable if not already updated.
-        promise_2 = updateGlobalLangMap();
-    }
-
-    Promise.all([promise_1, promise_2]).then(function() {
+    Promise.all(pending_promises).then(function() {
         if(TEST_DATA['paged_results'].length) {
             // Draw paginated data on table
             var html_table = generateTableHTML(TEST_DATA['paged_results']);
@@ -69,7 +83,7 @@ function updateAllTestTable(page_id=1) {
                         html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                     } else {
                         html_footer += `
-                            <li onclick="updateAllTestTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                            <li onclick="updateTestsTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
                                 <a class="page-link">${data}</a>
                             </li>`;
                     }
@@ -129,8 +143,8 @@ function generateTableHTML(filter_data) {
                 <td style="min-width: 13em;">
                     <div class="text-muted">${lang_html}</div>
                     <div class="text-muted">
-                        <span style="margin-right:0.5em"><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])}</span>
-                        <span><i class="fa fa-trophy"></i> ${da[15]} Marks</span>
+                        <span><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])} </span>
+                        <span><i class="fa fa-trophy"></i> ${da[15]} marks</span>
                     </div>
                 </td>
                 <td>
@@ -290,7 +304,7 @@ function getReadableTestDuration(sec) {
 
     hrs = (hrs < 10)? ("0" + hrs): hrs;
     min = (min < 10)? ("0" + min): min;
-    return `${hrs}:${min}`;
+    return `${hrs}h ${min}m`;
 }
 
 function clearDateFilter() {
@@ -338,7 +352,7 @@ function applyFilters() {
         generateAlert(false, "Please choose at-least 1 filter !");
     } else {
         updateSearchConfigState(false);
-        updateAllTestTable();
+        updateTestsTable();
     }
 }
 
@@ -351,7 +365,7 @@ function resetFilters() {
     cascadeClear('L0');
     updateSearchConfigState(false);
     updateDatedaterangepickerValue();
-    updateAllTestTable();
+    updateTestsTable();
 };
 
 function generateRequestDS() {
@@ -377,20 +391,6 @@ function generateRequestDS() {
     request_ds['to_date'] = to_date;
 
     return request_ds;
-}
-
-function updateGlobalLangMap() {
-    // Two api call for language data and test data are interrelated to each other hence we are using promise here
-    // so that its value will be available while updating "all_test" table.
-    var promise = new Promise(resolve => {
-        $.getJSON('/static/json/languages_map.json', function(json_data) {
-            for(var key in json_data) {
-                LANG_MAP[key] = json_data[key]['symbol'];
-            }
-            resolve();
-        });
-    });
-    return promise;
 }
 
 function getUrlArgument(arg) {
