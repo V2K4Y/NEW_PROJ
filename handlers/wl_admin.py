@@ -89,12 +89,6 @@ class PackagesEditPrice(BaseHandler):
         return self.render("wl_admin/packages/edit_price.html", rdata=self.eg_hosttable_meta)
 
 
-class PublishPending(BaseHandler):
-    @userLevel8
-    def get(self):
-        self.render("wl_admin/content/publish_pending.html", rdata=self.eg_hosttable_meta)
-
-
 class CustomizeHomepage(BaseHandler):
     @userLevel5
     def get(self):
@@ -535,9 +529,10 @@ class TaxonomyCreateL5(BaseHandler):
             '''
             This implies a normal test creation via WL Admin dashboard.
             It will not be visible, until the its explicitly marked by team to be published.
+            By default its in the state of "In Review"
             '''
             origin_source = str(self.current_user)
-            test_visible = False
+            test_visibilty = 7
         else:
             '''
             This belong to API input as "origin_source" argument was explicitly passed.
@@ -552,7 +547,7 @@ class TaxonomyCreateL5(BaseHandler):
             # CHECK 1: L4 id should be numeric
             if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            test_visible = True
+            test_visibilty = 9
 
         # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
         if enable_optional_sec:
@@ -705,8 +700,8 @@ class TaxonomyCreateL5(BaseHandler):
                 L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                 self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
                 # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visible, lang_supported) VALUES($1, $2, $3, $4, $5);"
-                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visible, escape.json_encode(lang_supported))
+                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
                 self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
         # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
         # In case you modify it please update the logic in that place as well.
@@ -2266,7 +2261,7 @@ class ajaxCW_Homepage(BaseHandler):
                                         SELECT ET.section_id, COUNT(*) AS total
                                         FROM eg_tests AS ET
                                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                                        WHERE ETM.visible = true
+                                        WHERE ETM.visibility = 9
                                         GROUP BY ET.section_id
                                     ) AS L5 ON L4.ID = L5.section_id
                                     WHERE L4.exam_id = $1
@@ -3050,6 +3045,168 @@ class ajaxContentDelete(BaseHandler):
                 resp['action'] = 'no_reload'
         return self.write(resp)
 
+class ContentAllTest(BaseHandler):
+    def initialize(self):
+        # Below dictionary does the task of converting incoming values of of visibility from the front-end
+        # to the internally used DB values. This kind of mapping makes sure that no incoming integer directly gets updated
+        # into the database. Primarily its done from security stand-point, and also to keep a single source of truth. Its used by both GET & POST.
+        self.test_visibility_name_value_mapping = {
+            'published': 9,
+            'in_review': 7,
+            'archieved': 5,
+            'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
+        }
+
+    @userLevel8
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_table_data_l5_tests':
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            L0_id = self.get_argument('L0', None)
+            L1_id = self.get_argument('L1', None)
+            L2_id = self.get_argument('L2', None)
+            test_visibility = self.get_argument('test_visibility', None)
+            exam_name = self.get_argument('exam_name', None)
+            page_no = int(self.get_argument('page', 1))
+            offset = (page_no - 1) * 50
+
+            # Validate and convert "test_visibility" for internal use, when its not "None"
+            if test_visibility is not None:
+                if test_visibility not in self.test_visibility_name_value_mapping.keys():
+                    return self.write_api_response("", False, "Invalid test visbility value")
+                else:
+                    test_visibility = self.test_visibility_name_value_mapping[test_visibility]
+
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+
+            # CASE: Date
+            if from_date:
+                q = 'ETM.date_created >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'ETM.date_created <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: L0_Id
+            if L0_id:
+                q = "L0.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L0_id))
+            # CASE: L1_ID
+            if L1_id:
+                q = "L1.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L1_id))
+            # CASE: L2_ID
+            if L2_id:
+                q = "L2.id=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(int(L2_id))
+            # CASE: test_visibility
+            if test_visibility is not None:
+                q = 'ETM.visibility=$%s' % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(test_visibility)
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE $%s OR L1.exam_name ILIKE $%s OR L2.exam_name ILIKE $%s)" % (str(len(optional_q)+2), str(len(optional_q)+2), str(len(optional_q)+2))
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            response_ds = {
+                'count': 0,
+                'paged_results': [],
+            }
+            async with self.settings['pool'].acquire() as connection:
+                q_condition = '''
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
+                    WHERE ETM.origin_wl_id=$1 %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_tests AS L5
+                    %s
+                    ''' % q_condition
+                q_data = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
+                           L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
+                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported
+                    FROM eg_tests AS L5
+                    %s
+                    ORDER BY l0_name, l1_name, l2_name, l3_name, l4_name, l5_name LIMIT %s OFFSET %s;
+                    ''' % (q_condition, 50, offset)
+                res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
+
+            response_ds['count'] = count
+            for _ in res:
+                sect_data = escape.json_decode(_['sect_data'])
+                marks = 0
+                for val in sect_data.values():
+                    marks += val['max_marks']
+
+                response_ds['paged_results'].append([
+                    _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
+                    _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
+                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported']
+                ])
+
+            self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'update_L5_visibility':
+            l5_id = self.get_body_argument('l5_id')
+            test_visibility = self.get_body_argument('test_visibility')
+
+            # Validate L5 id for integer
+            if not l5_id.isdigit():
+                return self.write_api_response("", False, "Invalid L5 id")
+            else:
+                l5_id = int(l5_id)
+
+            # Validate and convert "test_visibility" for internal use
+            if test_visibility not in self.test_visibility_name_value_mapping.keys():
+                return self.write_api_response("", False, "Invalid test visbility value")
+            else:
+                test_visibility = self.test_visibility_name_value_mapping[test_visibility]
+
+            # Update visibility in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_test_meta SET visibility=$1 WHERE ID=$2 AND origin_wl_id=$3 RETURNING ID;"
+                    updated = await connection.fetchval(q, test_visibility, l5_id, self.eg_hosttable_prefix)
+                if updated is None:
+                    return self.write_api_response("", False, "Status not updated. You don't have ownership of the test !")
+                else:
+                    return self.write_api_response("", msg="Status updated")
+
+        elif action == 'delete_l5_test':
+            l5_id = self.get_body_argument('l5_id')
+            # Validate L5 id for integer
+            if not l5_id.isdigit():
+                return self.write_api_response("", False, "Invalid L5 id")
+            else:
+                l5_id = int(l5_id)
+
+            return self.write_api_response("", False, msg="Test not deleted. This feature will be available soon !")
+
 
 class ajaxPackages(BaseHandler):
     @userLevel6
@@ -3451,43 +3608,6 @@ class ajaxAllotActivationKey(BaseHandler):
             return self.write_api_response(True)
         else:
             return self.write_api_response("", False, "Something went wrong")
-
-
-class ajaxPublishPending(BaseHandler):
-    @userLevel8
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name, ET.ID
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
-                    WHERE ETM.origin_wl_id=$1 AND ETM.visible=false
-                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name, L3.section_name, L4.section_name, ETM.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[data['id'], data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name'], data['test_name']] for data in res]
-        self.set_header("Content-Type", "application/json; charset=UTF-8")
-        self.write(escape.json_encode(data))
-
-    @userLevel6
-    async def post(self):
-        l5_id = self.get_body_argument('l5_id')
-        if l5_id.isdigit():
-            updated = None
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visible=true WHERE ID=$1 AND origin_wl_id=$2 RETURNING ID;"
-                    updated = await connection.fetchval(q, int(l5_id), self.eg_hosttable_prefix)
-                    if updated is not None:
-                        return self.write("1")
-        raise HTTPError(403, "ERROR")
 
 
 class PaymentAnalytics(BaseHandler):

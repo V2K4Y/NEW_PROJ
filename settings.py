@@ -319,7 +319,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                 WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
-            AND ETM.visible=true;
+            AND ETM.visibility=9;
             ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else ('parent_id' if level_applicable == 3  else 'id'))
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']

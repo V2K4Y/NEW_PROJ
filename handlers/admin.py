@@ -68,30 +68,6 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
-class TestMetaEdit(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    def get(self):
-        self.render('admin/testmeta_edit.html')
-
-    @privdomainauthenticated
-    @userLevel6
-    async def post(self):
-        L5_id = self.get_body_argument('L5')
-        test_free = self.get_body_argument('test_free', '0')
-        visible = self.get_body_argument('visible', '0')
-        # Converting varibles into required datatype
-        L5_id = int(L5_id)
-        test_free = bool(int(test_free))
-        visible = bool(int(visible))
-        ##########
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_test_meta SET test_free=$1, visible=$2 WHERE ID=$3"
-                await connection.execute(q, test_free, visible, L5_id)
-        return self.redirect("/admin/testmeta_edit")
-
-
 class QuestionDelete(BaseHandler):
     '''
     This class's function needs an update.
@@ -1048,8 +1024,8 @@ class TaxonomyDuplicate(BaseHandler):
                             new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
                             # Update eg_test_meta
                             q = '''
-                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
-                                    SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
+                                    SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
                                     FROM eg_test_meta WHERE ID=$2;
                                 '''
                             await connection.execute(q, new_l5_id, L5['id'])
@@ -1083,8 +1059,8 @@ class TaxonomyDuplicate(BaseHandler):
                     new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
                     # Update eg_test_meta
                     q = '''
-                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
-                            SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
+                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
                             FROM eg_test_meta WHERE ID=$2;
                         '''
                     await connection.execute(q, new_l5_id, source_l5_id)
@@ -1472,20 +1448,6 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
                     break
         else:
             raise HTTPError(403, "Not authenticated by origin source")
-
-
-class UpdateAjaxTestMeta(BaseHandler):
-    @privdomainauthenticated
-    @userLevel8
-    async def get(self):
-        L5_id = self.get_argument('L5_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT test_free, visible FROM eg_test_meta WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
-                self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
-        data = {'test_free': res['test_free'], 'visible': res['visible']}
-        self.write(data)
 
 
 class updateAjaxTaxonomyReorder(BaseHandler):

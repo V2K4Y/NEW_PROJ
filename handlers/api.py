@@ -66,7 +66,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                         SELECT ET.section_id, COUNT(*) AS total
                         FROM eg_tests AS ET
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                        WHERE ETM.visible = true
+                        WHERE ETM.visibility = 9
                         GROUP BY ET.section_id
                     ) AS L5
                     ON L4.ID = L5.section_id
@@ -140,7 +140,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             FROM eg_tests AS ET
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($2::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($2::int[])
             ORDER BY ETM.popularity;
             '''
         L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
@@ -154,7 +154,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 FROM eg_%s_user_report
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = ET.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($3::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($3::int[])
             ORDER BY  ETM.popularity;
             ''' % self.eg_hosttable_prefix
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
@@ -289,7 +289,7 @@ class EC_L3(BaseHandler):
                         INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                         INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                        WHERE ETM.visible=true AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
+                        WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
                     ) AS x1,
                     (
                         SELECT SUM(test_submitted_count) AS tests_taken
