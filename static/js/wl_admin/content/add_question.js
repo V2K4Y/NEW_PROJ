@@ -398,3 +398,10 @@ function allowRange() {
         $('#max_ans').val($('#min_ans').val());
     }
 }
+
+function enableTaxonomyDropdown() {
+    // Enable all taxonomy dropdowns before post request so that their value can be passed on to the server.
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], function(_, html_id) {
+        $(`#${html_id}`).prop('disabled', false);
+    });
+}

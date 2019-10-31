@@ -82,6 +82,7 @@ function generateTableHTML(filter_data) {
 
     $.each(filter_data, function (_, da) {
         var curr_exam_names = da.slice(0, 3).join('|');
+        var level_ids = da.slice(0, 6).join('|');
         if(prev_exam_names != curr_exam_names) {
             html += `
                 <tr>
@@ -117,6 +118,7 @@ function generateTableHTML(filter_data) {
                         </button>
                         <div class="dropdown-menu">
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -155,6 +157,32 @@ function deleteTest(el, l5_id) {
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });
+}
+
+// ###################################### ADD / EDIT QUESTIONS #####################################################
+
+function addEditQuestion(level_ids) {
+    // This function will redirect to `add_edit_question` page, where user can add or edit question of a particular test.
+    // It will first set cookies values for all Taxonomy level so that all levels can be selected before rendering `add_edit_question` page
+
+    function setCookie(name, value) {
+        document.cookie = `${name}=${value};`;
+    }
+    function deleteCookie(name) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    }
+
+    level_ids = level_ids.split('|');
+    // Delete all previously defined cookies
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section', 'max_marks', 'neg_marks', 'lang_code', 'qa_template'], function(idx, cookie_id) {
+        deleteCookie(`qs_${cookie_id}`);
+        if(idx <= 5) {
+            // set cookie for all levels
+            setCookie(`qs_${cookie_id}`, level_ids[idx]);
+        }
+    });
+
+    window.open(`/wl_admin/content/add_question`, '_blank');
 }
 
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
