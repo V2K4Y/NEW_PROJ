@@ -2983,7 +2983,7 @@ class ContentAllTest(BaseHandler):
             'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
         }
 
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:

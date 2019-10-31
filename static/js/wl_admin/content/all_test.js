@@ -201,7 +201,9 @@ function deleteTest(el, l5_id) {
             generateAlert(false, resp.msg);
         }
     }).fail(function() {
-        generateAlert(false, "Something went wrong");
+        // This needs to be updated after the access right changes are merged. Because currently error is
+        // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
+        generateAlert(false, "Access not allowed");
     });
 }
 
@@ -295,7 +297,9 @@ function updateTestVisibility(el) {
                 generateAlert(false, resp.msg);
             }
         }).fail(function() {
-            generateAlert(false, "Something went wrong");
+            // This needs to be updated after the access right changes are merged. Because currently error is
+            // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
+            generateAlert(false, "Access not allowed");
         });
     }
 }
@@ -472,9 +476,9 @@ function cascadeClear(id) {
 
 function noDataAction() {
     var html = `
-        <div class="text-center">
+        <div class="text-center mt-4">
             <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-            <div class="text-muted">No Activity</div>
+            <div class="text-muted">No Data</div>
         </div>`;
     $('#table_data').html(html);                                                                       // Update table
     $("#card_test_details .card-footer").html('');                                                     // Update footer
