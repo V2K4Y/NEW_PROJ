@@ -1,6 +1,11 @@
+"use strict";
+
 var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;   // Separators used for separating level names to show L0 to L2 exams
 var SEARCH_CONFIGURATION_CHANGED = false;                                        // This flag will make sure pagination should not occur if any search field gets changed
 var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
+
+var LANG_MAP = {}                                                                // Store language name mapped by language id
+var TEST_DATA = null;                                                            // Store Test data fron the ajax call.
 
 window.onload = init();
 
@@ -16,64 +21,89 @@ function init() {
     }
 
     initializeDateRangePicker();
-    getTestDetails();
     populateLevel('L0');
+    updateTestsTable();
 }
 
-function getTestDetails(page_id=1) {
+function updateTestsTable(page_id=1) {
     if(SEARCH_CONFIGURATION_CHANGED) {
         generateAlert(false, 'Search fields may have changed, please apply changes or reset all fields');
         return;
     }
 
-    var url = '/wl_admin/content/all_test?action=get_table_data_l5_tests';
-    // #########################################################################
-    // Aggregate DS
-    var request_ds = generateRequestDS();
-    request_ds['page'] = page_id;
-
-    // #########################################################################
-    $.get(url, request_ds, function(resp) {
-        if(resp.status) {
-            json_data = resp.result.data;
-            if(json_data['paged_results'].length) {
-                // Draw paginated data on table
-                var html_table = generateTableHTML(json_data['paged_results']);
-                // Update pagination numbers with correct URLs
-                var html_footer = "";
-                var no_of_pages = Math.ceil(json_data['count'] / 50);
-                if(no_of_pages > 1) {
-                    // Show pagination only if no of pages is more than 1
-                    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                    $.each(pages_with_pagination, function(_, data){
-                        if(isNaN(data)) {
-                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
-                        } else {
-                            html_footer += `
-                                <li onclick="getTestDetails(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
-                                    <a class="page-link">${data}</a>
-                                </li>`;
-                        }
-                    });
-                    html_footer = `
-                        <nav aria-label="..." style="float:right;">
-                            <ul class="pagination flex-wrap">
-                                ${html_footer}
-                            </ul>
-                        </nav>`;
+    // ##################### PROMISES RELEVANT TO CURRENT FUNCTION ###########################
+    function getTestDetailsPromise(page_id) {
+        // Promise to obtain table data for tests on given "page_id" via API call
+        var url = '/wl_admin/content/all_test?action=get_table_data_l5_tests';
+        var request_ds = generateRequestDS();
+        request_ds['page'] = page_id;
+    
+        var promise = new Promise(resolve => {
+            $.get(url, request_ds, function(resp) {
+                if(resp.status) {
+                    TEST_DATA = resp.result.data;
                 }
-                $('#table_data').html(html_table);                                                                 // Update table
-                $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
-                // Initialize each select dropdown of "selectpicker" class to SelectPicker
-                initializeSelectPicker();
-            } else {
-                noDataAction();
+                resolve();
+            });
+        });
+        return promise;
+    }
+    function updateGlobalLangMapPromise() {
+        // Promise to obtain languages_map via API call
+        var promise = new Promise(resolve => {
+            $.getJSON('/static/json/languages_map.json', function(json_data) {
+                for(var key in json_data) {
+                    LANG_MAP[key] = json_data[key]['symbol'];
+                }
+                resolve();
+            });
+        });
+        return promise;
+    }
+    // #######################################################################################
+
+    var pending_promises = [getTestDetailsPromise(page_id)];
+    if(Object.keys(LANG_MAP).length == 0) {
+        // Update "LANG_MAP" variable if not already updated, queue its promise
+        pending_promises.push(updateGlobalLangMapPromise());
+    }
+
+    Promise.all(pending_promises).then(function() {
+        if(TEST_DATA['paged_results'].length) {
+            // Draw paginated data on table
+            var html_table = generateTableHTML(TEST_DATA['paged_results']);
+            // Update pagination numbers with correct URLs
+            var html_footer = "";
+            var no_of_pages = Math.ceil(TEST_DATA['count'] / 50);
+            if(no_of_pages > 1) {
+                // Show pagination only if no of pages is more than 1
+                var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                $.each(pages_with_pagination, function(_, data){
+                    if(isNaN(data)) {
+                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    } else {
+                        html_footer += `
+                            <li onclick="updateTestsTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <a class="page-link">${data}</a>
+                            </li>`;
+                    }
+                });
+                html_footer = `
+                    <nav aria-label="..." style="float:right;">
+                        <ul class="pagination flex-wrap">
+                            ${html_footer}
+                        </ul>
+                    </nav>`;
             }
-            $('#card_test_details').fadeIn(500);                                                                   // Fade-in card
+            $('#table_data').html(html_table);                                                                 // Update table
+            $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
+            // Initialize each select dropdown of "selectpicker" class to SelectPicker
+            initializeSelectPicker();
         } else {
-            generateAlert(false, resp.msg);                                                                        // Generate alert for invalid requests
+            noDataAction();
         }
-    });
+        $('#card_test_details').fadeIn(500);                                                                   // Fade-in card
+    })
 }
 
 function generateTableHTML(filter_data) {
@@ -90,10 +120,19 @@ function generateTableHTML(filter_data) {
                 </tr>
                 <tr class="heading-row">
                     <td colspan="3">${da.slice(6, 8).concat([`${da[8]}`]).join(NAME_SEPARATORS)}</td>
+                    <td>Test Details</td>
                     <td>Test Status</td>
                     <td>Action</td>
                 </tr>`;
         }
+        var lang_list = JSON.parse(da[16]);
+        // Sort languages by key so that ordering of languages remain same for different test
+        lang_list = lang_list.sort();
+        lang_list = lang_list.map(lang_id => LANG_MAP[lang_id]);
+        var lang_html = "";
+        $.each(lang_list, function(_, lang_symbol) {
+            lang_html += `<span class="lang_style">${lang_symbol}</span>`;
+        });
         html += `
             <tr>
                 <td style="min-width:10em;">${da[9]}</td>
@@ -101,6 +140,13 @@ function generateTableHTML(filter_data) {
                 <td style="min-width:11em;">
                     <div>${da[11]}</div>
                     <div class="small text-muted">${localDatetimeString(da[13])}</div>
+                </td>
+                <td style="min-width: 13em;">
+                    <div class="text-muted">${lang_html}</div>
+                    <div class="text-muted">
+                        <span><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])} </span>
+                        <span><i class="fa fa-trophy"></i> ${da[15]} marks</span>
+                    </div>
                 </td>
                 <td>
                     <select class="selectpicker" multiple data-max-options="1" data-done-button="true" data-width="11em">
@@ -280,6 +326,15 @@ $('form').on('keypress', function(e) {
 
 // ################################### UTILITY FUNCTIONS ##############################################
 
+function getReadableTestDuration(sec) {
+    var hrs = Math.floor(sec / 3600);
+    var min = Math.floor((sec % 3600) / 60);
+
+    hrs = (hrs < 10)? ("0" + hrs): hrs;
+    min = (min < 10)? ("0" + min): min;
+    return `${hrs}h ${min}m`;
+}
+
 function clearDateFilter() {
     $('#date_filter').val('');
     applyFilters();
@@ -325,7 +380,7 @@ function applyFilters() {
         generateAlert(false, "Please choose at-least 1 filter !");
     } else {
         updateSearchConfigState(false);
-        getTestDetails();
+        updateTestsTable();
     }
 }
 
@@ -338,7 +393,7 @@ function resetFilters() {
     cascadeClear('L0');
     updateSearchConfigState(false);
     updateDatedaterangepickerValue();
-    getTestDetails();
+    updateTestsTable();
 };
 
 function generateRequestDS() {
