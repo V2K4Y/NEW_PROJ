@@ -1015,7 +1015,11 @@ class QuestionErrorReport(BaseHandler):
                     if not res_count:
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                         # Insert the data into the database
-                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
+                        q = '''
+                            INSERT INTO eg_%s_report_question
+                                (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                            ''' % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         
                         # Fetch user data
@@ -1089,27 +1093,22 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
-                    FROM eg_l3_id_package_map AS EPM
-                    INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                    INNER JOIN (
-                        SELECT EP.ID AS package_id, EP.validity, PT.txnid, PT.date_created
-                        FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
-                        WHERE PT.user_id=$1 AND PT.id = $2
-                    ) AS DD
-                    ON DD.package_id = EPM.package_id;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, self.current_user, int(tid))
-                self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
+            q = '''
+                SELECT EP.validity::INTEGER, PT.txnid, PT.date_created, L2.ID AS l2_id
+                FROM eg_l3_id_package_map AS EPM
+                INNER JOIN eg_exam_packages AS EP ON EP.ID=EPM.package_id
+                INNER JOIN eg_%s_payment_transactions AS PT ON EP.id=PT.package_id
+                INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                WHERE PT.user_id=$1 AND PT.id=$2;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, self.current_user, int(tid))
+            self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
             return self.write_api_response("", False, "Don`t be a smart-ass. You didn`t make this transaction.")
 
         # Transaction / Package details
-        validity = int(res[0]['validity'])
+        validity = res[0]['validity']
         date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
@@ -1162,13 +1161,11 @@ class MyTestsAttempted(BaseHandler):
             async with connection.transaction():
                 # Aggregate tests given by user based on page numnber and offset
                 q = '''
-                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
-                    FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
-                        WHERE user_id=$1
-                    ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
+                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                    WHERE UR.user_id=$1
+                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
                 user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
@@ -1178,11 +1175,10 @@ class MyTestsAttempted(BaseHandler):
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
-                        SELECT COUNT(1) FROM eg_tests AS test
-                        INNER JOIN (
-                            SELECT test_id FROM eg_%s_user_report
-                            WHERE user_id=$1
-                        ) AS report ON report.test_id = test.ID;
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id=$1;
                         ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
