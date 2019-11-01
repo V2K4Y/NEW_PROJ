@@ -110,18 +110,22 @@ function generateTableHTML(filter_data) {
     var html = "";
     var prev_exam_names = null;
 
-    var search_keyword = ($("#exam_name").val() || '').trim();
+    var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
     function serachKeyHighlighter(full_name) {
-        // This function highlights the "search_keyword" in the "full_name" via HTML syntax.
+        // This function highlights the "search_keyword" in the "full_name" via HTML syntax in case in-sensitive way.
         // And if there was no "search_keyword" it returns the original "full_name".
         if(search_keyword) {
-            return full_name.split(search_keyword).join(`<span style="background-color: #fbe54e;">${search_keyword}</span>`)
+            var start_index = full_name.toLowerCase().indexOf(search_keyword);                                  // We turn it to lower case for case-insensitive highlighting
+            if (start_index != -1) {
+                return full_name.substring(0, start_index) + 
+                        `<span style="background-color: #fbe54e;">${full_name.substring(start_index, start_index + search_keyword.length)}</span>` +
+                        full_name.substring(start_index + search_keyword.length, full_name.length);
+            }
         }
         return full_name;
     }
 
     $.each(filter_data, function (_, da) {
-        console.log(da);
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
         if(prev_exam_names != curr_exam_names) {
