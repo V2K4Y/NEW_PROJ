@@ -59,3 +59,15 @@ th, td {
     cursor: default;
     color: #fff;
 }
+
+/*
+Bootstrap-select works perfectly fine with bootstrap but we are using coreui-bootstrap
+which distort some of the functionality of the bootstrap by adding some extra classes
+That's why here, ".dropdown-header" class is overriding to make it show what is expected
+or behave like bootstrap.
+*/
+.dropdown-header {
+    padding: .5rem 1.5rem!important;
+    background: none;
+    border-bottom: none;
+}
