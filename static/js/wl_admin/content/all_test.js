@@ -42,8 +42,10 @@ function updateTestsTable(page_id=1) {
             $.get(url, request_ds, function(resp) {
                 if(resp.status) {
                     TEST_DATA = resp.result.data;
+                    resolve();
+                } else {
+                    generateAlert(false, resp.msg);
                 }
-                resolve();
             });
         });
         return promise;

@@ -3072,6 +3072,12 @@ class ContentAllTest(BaseHandler):
                 else:
                     test_visibility = self.test_visibility_name_value_mapping[test_visibility]
 
+            # Minimum 3 characters are needed for search
+            if exam_name:
+                exam_name = exam_name.strip()
+                if len(exam_name) < 3:
+                    return self.write_api_response("", False, "Please enter minimum 3 characters for searching")
+
             ###################################################
             optional_q = []
             optional_q_args = []
