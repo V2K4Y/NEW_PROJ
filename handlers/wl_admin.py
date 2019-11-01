@@ -3103,7 +3103,7 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE $%s OR L1.exam_name ILIKE $%s OR L2.exam_name ILIKE $%s)" % (str(len(optional_q)+2), str(len(optional_q)+2), str(len(optional_q)+2))
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
 
