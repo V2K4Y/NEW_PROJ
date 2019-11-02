@@ -49,12 +49,6 @@ SETTINGS_META_KEYS = {
 ##################################################################################################################
 
 
-class ContentDelete(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/content_delete.html", rdata=self.eg_hosttable_meta)
-
-
 class PackagesView(BaseHandler):
     @userLevel6
     def get(self):
@@ -2969,11 +2963,15 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
     return parent_recursive_delete_happened
 
 
-class ajaxContentDelete(BaseHandler):
+class ContentUnsubscribe(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/content_unsubscribe.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = '''
