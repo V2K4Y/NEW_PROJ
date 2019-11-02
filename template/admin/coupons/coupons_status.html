@@ -22,7 +22,7 @@
         var xmlhttp = new XMLHttpRequest();
         var serial_start = document.getElementById('serial_start').value;
         var serial_end = document.getElementById('serial_end').value;
-        var url = `/admin/coupons_checkbyrange?serial_start=${serial_start}&serial_end=${serial_end};`
+        var url = `/admin/coupons_home/coupon_status?serial_start=${serial_start}&serial_end=${serial_end};`
         xmlhttp.onreadystatechange = function () {
             if (this.readyState == 4 && this.status == 200) {
                 try {

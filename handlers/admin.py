@@ -1098,13 +1098,13 @@ class CouponsGroupCheck(BaseHandler):
                 'date_created' : datetime.strftime(group['date_created'], "%d %b %Y %I:%M:%S %p"),
                 'description' : group['description']
             })
-        self.render("admin/coupons/group_check.html", groups=_groups)
+        self.render("admin/coupons/coupon_groups.html", groups=_groups)
 
 class CouponCheckBySerialRange(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def get(self):
-        self.render("admin/coupons/checkbyrange.html")
+        self.render("admin/coupons/coupons_status.html")
 
     @privdomainauthenticated
     @userLevel6
