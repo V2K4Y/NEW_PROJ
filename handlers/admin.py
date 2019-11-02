@@ -1601,3 +1601,61 @@ class GetQuestionPDF(BaseHandler):
                     temp[1].append( [ idx+1, "", sec_ques['que'][lang_id]['q_string'], sec_ques['que'][lang_id]['q_option'] ] )
                 data[1].append( temp )
             self.write_api_response(data)
+
+
+class ChangeCouponGroup(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/coupons/change_coupon_group.html")
+
+        if action == 'get_coupon_groups':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, group_name, validity::INTEGER
+                    FROM eg_coupon_groups
+                    WHERE activation_code_only=true AND purchasable=true
+                    ORDER BY group_name, validity;
+                    '''
+                res = await connection.fetch(q)
+            data = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            return self.write_api_response(data)
+
+        if action == 'get_coupon_details':
+            coupon_code = self.get_argument('coupon_code')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECG.ID AS coupon_group_id, EC.ID AS coupon_id, ECG.group_name, ECG.validity::INTEGER, EC.total_issueable::INTEGER, activation_count::INTEGER
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
+                    WHERE EC.coupon_code=$1 OR EC.local_id::TEXT=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, coupon_code)
+
+            if res is None:
+                return self.write_api_response("", False, 'Invalid Coupon Code')
+            elif res['total_issueable'] > 1:
+                # These coupon are promotional coupons, only non promotional coupons are allowed for the group change.
+                return self.write_api_response("", False, 'Group cannot be changed for this coupon')
+            elif res['activation_count'] > 0:
+                # Group cannot be changed for already used coupons because the coupon, which already been consumed cannot be altered.
+                return self.write_api_response("", False, 'Coupon already used, cannot be changed')
+            else:
+                data = [res['coupon_group_id'], res['coupon_id'], res['group_name'], res['validity'], res['total_issueable']]
+                return self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'change_coupon_group':
+            coupon_id = int(self.get_body_argument('coupon_id'))
+            coupon_group_id = int(self.get_body_argument('coupon_group_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coupon_group_id, coupon_id)
+            self.write_api_response(1)
