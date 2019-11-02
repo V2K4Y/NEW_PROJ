@@ -1605,7 +1605,7 @@ class GetQuestionPDF(BaseHandler):
 
 class ChangeCouponGroup(BaseHandler):
     @privdomainauthenticated
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -1647,7 +1647,7 @@ class ChangeCouponGroup(BaseHandler):
                 return self.write_api_response(data)
 
     @privdomainauthenticated
-    @userLevel5
+    @userLevel6
     async def post(self):
         action = self.get_argument('action')
         if action == 'change_coupon_group':
