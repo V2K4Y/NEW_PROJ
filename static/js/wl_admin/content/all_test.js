@@ -310,9 +310,6 @@ function checkAndUpdateTestStatusDropdown(el) {
     var test_visibility_value = select_element.val()[0];
     var test_pricing = select_element.val()[1];
     if(test_visibility && test_pricing) {
-        // Trigger change only if values for each option group is selected
-        select_element.triggerNative('change');
-
         // Prepare for API call
         var l5_id = $(select_element).parent().parent().find('input').val();
         var url = `/wl_admin/content/all_test?action=update_L5_visibility_and_pricing`;
@@ -324,11 +321,18 @@ function checkAndUpdateTestStatusDropdown(el) {
 
         // API call with proper messaging
         $.post(url, request_ds).done(function(resp) {
+            if(resp.status) {
+                // Trigger change only if values get successfully updated in database
+                select_element.triggerNative('change');
+            } else {
+                resetTestStatusDropdown(el);
+            }
             generateAlert(resp.status, resp.msg);
         }).fail(function() {
             // This needs to be updated after the access right changes are merged. Because currently error is
             // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
             generateAlert(false, "Access not allowed");
+            resetTestStatusDropdown(el);
         });
     } else {
         generateAlert(false, 'Invalid Selection');
