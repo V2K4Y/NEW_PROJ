@@ -2261,12 +2261,18 @@ class ajaxCW_Homepage(BaseHandler):
                                 0 )
                             ''' % self.eg_hosttable_prefix
                             tests_count = int(await connection.fetchval(q, exam_id))
+                async with self.settings['pool'].acquire() as connection:
+                    img_q = 'SELECT image_url FROM eg_%s_exam_subscription WHERE id = $1;' % self.eg_hosttable_prefix
+                    image_url = await connection.fetchval(img_q, exam_id)
+                    if not image_url:
+                        image_url = '/static/images/default_exam.png'
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
                 dt = {
                         "name": name,
                         "url": url,
-                        "tests_count": tests_count
+                        "tests_count": tests_count,
+                        "image_url": image_url
                     }
                 return self.write_api_response(dt)
 
@@ -2352,10 +2358,12 @@ class ajaxCW_Homepage(BaseHandler):
                     url = self.get_body_argument("%s_url" % idx)
                     name = self.get_body_argument("%s_name" % idx)
                     tests_count = self.get_body_argument("%s_tests_count" % idx)
+                    image_url = self.get_body_argument("%s_image_url" % idx)
                     dt = {
                         "name": name,
                         "url": url,
-                        "tests_count": tests_count
+                        "tests_count": tests_count,
+                        "image_url": image_url
                     }
                     data.append(dt)
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
