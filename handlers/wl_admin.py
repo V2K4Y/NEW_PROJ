@@ -3149,7 +3149,7 @@ class ContentAllTest(BaseHandler):
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
                            L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
-                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported
+                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, l3_name, l4_name, l5_name LIMIT %s OFFSET %s;
@@ -3167,7 +3167,7 @@ class ContentAllTest(BaseHandler):
                 response_ds['paged_results'].append([
                     _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
                     _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
-                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported']
+                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free']
                 ])
 
             self.write_api_response(response_ds)
@@ -3176,9 +3176,12 @@ class ContentAllTest(BaseHandler):
     async def post(self):
         action = self.get_argument('action', None)
 
-        if action == 'update_L5_visibility':
+        if action == 'update_L5_visibility_and_pricing':
             l5_id = self.get_body_argument('l5_id')
             test_visibility = self.get_body_argument('test_visibility')
+            test_pricing = self.get_body_argument('test_pricing')
+            # There will be only two values for 'test_pricing' "free" and "paid" so if the 'test_pricing' value is not "free" then it will definitely be "paid".
+            test_free = True if test_pricing == 'free' else False
 
             # Validate L5 id for integer
             if not l5_id.isdigit():
@@ -3195,8 +3198,8 @@ class ContentAllTest(BaseHandler):
             # Update visibility in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visibility=$1 WHERE ID=$2 AND origin_wl_id=$3 RETURNING ID;"
-                    updated = await connection.fetchval(q, test_visibility, l5_id, self.eg_hosttable_prefix)
+                    q = "UPDATE eg_test_meta SET visibility=$1, test_free=$2 WHERE ID=$3 AND origin_wl_id=$4 RETURNING ID;"
+                    updated = await connection.fetchval(q, test_visibility, test_free, l5_id, self.eg_hosttable_prefix)
                 if updated is None:
                     return self.write_api_response("", False, "Status not updated. You don't have ownership of the test !")
                 else:
