@@ -1098,38 +1098,44 @@ class CouponsGroupCheck(BaseHandler):
                 'date_created' : datetime.strftime(group['date_created'], "%d %b %Y %I:%M:%S %p"),
                 'description' : group['description']
             })
-        self.render("admin/coupons/group_check.html", groups=_groups)
+        self.render("admin/coupons/coupon_groups.html", groups=_groups)
+
 
 class CouponCheckBySerialRange(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def get(self):
-        self.render("admin/coupons/checkbyrange.html")
+        self.render("admin/coupons/coupons_status.html")
 
     @privdomainauthenticated
     @userLevel6
     async def post(self):
-        serial_start = self.get_argument('serial_start')
-        serial_end = self.get_argument('serial_end')
+        serial_start = self.get_body_argument('serial_start')
+        serial_end = self.get_body_argument('serial_end')
+
         # Check 1
         if not serial_start.isdigit() or not serial_end.isdigit():
-            return self.write("<h1>Invalid Serial values</h1>")
+            return self.write_api_response("", False, "Invalid Serial values")
+
         serial_start, serial_end = int(serial_start), int(serial_end)
         # Check 2
         if serial_start > serial_end:
-            return self.write("<h1>Start ID cannot be more than End ID</h1>")
+            return self.write_api_response("", False, "Start ID cannot be more than End ID")
+        if serial_end - serial_start > 200:
+            return self.write_api_response("", False, "More than 200 coupons cannot be requested")
+
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_1_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
-                res = await connection.fetch(q, serial_start, serial_end)
-        data = []
-        for r in res:
-            # '1' signifies that coupon is used
-            if r['activation_count'] >= r['total_issueable']:
-                data.append([r['local_id'], 1])
-            else:
-                data.append([r['local_id'], 0])
-        self.write(escape.json_encode(data))
+            q = "SELECT * FROM eg_1_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
+            result = await connection.fetch(q, serial_start, serial_end)
+        if len(result) == 0:
+            return self.write_api_response("", False, "No coupon in this serial id range")
+
+        response_ds, coupon_codes_allowed = [], serial_end == serial_start
+        for res in result:
+            response_ds.append([res['local_id'], res['activation_count'] >= res['total_issueable']])
+            if coupon_codes_allowed:
+                response_ds[-1].append(res['coupon_code'])
+        self.write_api_response(response_ds)
 
 
 class GenericHandler(BaseHandler):

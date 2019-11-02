@@ -71,15 +71,16 @@ if not exists("static/sitemaps"):
 '''
 Below L0 exams are currently listed in prestigious
 
- id  |             exam_name              | level
------+------------------------------------+-------
- 518 | Civil Services                     |     0
- 519 | Management                         |     0
- 520 | Medical                            |     0
- 522 | Designing                          |     0
- 528 | Engineering Entrance               |     0
- 535 | Graduate Engineering               |     0
- 541 | IT Placement Papers                |     0
+ id  |             exam_name            | level
+-----+----------------------------------+-------
+ 518  | Civil Services                  |   0
+ 519  | Management                      |   0
+ 520  | Medical                         |   0
+ 522  | Designing                       |   0
+ 528  | Engineering Entrance            |   0
+ 535  | Graduate Engineering            |   0
+ 541  | IT Placement Papers             |   0
+ 1096 | Finance                         |   0
 
 You will find a reference to these IDs in the setting key "prestigious_exam_l0_ids" below.
 '''

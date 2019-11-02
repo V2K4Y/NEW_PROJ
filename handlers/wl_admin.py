@@ -3080,6 +3080,12 @@ class ContentAllTest(BaseHandler):
                 else:
                     test_visibility = self.test_visibility_name_value_mapping[test_visibility]
 
+            # Minimum 3 characters are needed for search
+            if exam_name:
+                exam_name = exam_name.strip()
+                if len(exam_name) < 3:
+                    return self.write_api_response("", False, "Please enter minimum 3 characters for searching")
+
             ###################################################
             optional_q = []
             optional_q_args = []
@@ -3111,7 +3117,7 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE $%s OR L1.exam_name ILIKE $%s OR L2.exam_name ILIKE $%s)" % (str(len(optional_q)+2), str(len(optional_q)+2), str(len(optional_q)+2))
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
 

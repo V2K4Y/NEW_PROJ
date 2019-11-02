@@ -167,8 +167,8 @@ class Application(tornado.web.Application):
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
-            (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
-            (r"/admin/coupons_checkbyrange", handlers.admin.CouponCheckBySerialRange),
+            (r"/admin/coupons_home/coupon_groups", handlers.admin.CouponsGroupCheck),
+            (r"/admin/coupons_home/coupon_status", handlers.admin.CouponCheckBySerialRange),
             # Admin handlers : Add / Rename taxonomy
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),

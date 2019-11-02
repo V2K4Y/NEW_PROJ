@@ -42,8 +42,10 @@ function updateTestsTable(page_id=1) {
             $.get(url, request_ds, function(resp) {
                 if(resp.status) {
                     TEST_DATA = resp.result.data;
+                    resolve();
+                } else {
+                    generateAlert(false, resp.msg);
                 }
-                resolve();
             });
         });
         return promise;
@@ -110,6 +112,21 @@ function generateTableHTML(filter_data) {
     var html = "";
     var prev_exam_names = null;
 
+    var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
+    function serachKeyHighlighter(full_name) {
+        // This function highlights the "search_keyword" in the "full_name" via HTML syntax in case in-sensitive way.
+        // And if there was no "search_keyword" it returns the original "full_name".
+        if(search_keyword) {
+            var start_index = full_name.toLowerCase().indexOf(search_keyword);                                  // We turn it to lower case for case-insensitive highlighting
+            if (start_index != -1) {
+                return full_name.substring(0, start_index) + 
+                        `<span style="background-color: #fbe54e;">${full_name.substring(start_index, start_index + search_keyword.length)}</span>` +
+                        full_name.substring(start_index + search_keyword.length, full_name.length);
+            }
+        }
+        return full_name;
+    }
+
     $.each(filter_data, function (_, da) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
@@ -119,7 +136,7 @@ function generateTableHTML(filter_data) {
                     <td colspan="7" style="border-color: transparent; border-bottom: 1px;"></td>
                 </tr>
                 <tr class="heading-row">
-                    <td colspan="3">${da.slice(6, 8).concat([`${da[8]}`]).join(NAME_SEPARATORS)}</td>
+                    <td colspan="3">${da.slice(6, 9).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                     <td>Test Details</td>
                     <td>Test Status</td>
                     <td>Action</td>
@@ -135,10 +152,10 @@ function generateTableHTML(filter_data) {
         });
         html += `
             <tr>
-                <td style="min-width:10em;">${da[9]}</td>
-                <td style="min-width:10em;">${da[10]}</td>
+                <td style="min-width:10em;">${serachKeyHighlighter(da[9])}</td>
+                <td style="min-width:10em;">${serachKeyHighlighter(da[10])}</td>
                 <td style="min-width:11em;">
-                    <div>${da[11]}</div>
+                    <div>${serachKeyHighlighter(da[11])}</div>
                     <div class="small text-muted">${localDatetimeString(da[13])}</div>
                 </td>
                 <td style="min-width: 13em;">
