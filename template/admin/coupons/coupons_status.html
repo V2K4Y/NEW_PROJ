@@ -19,47 +19,54 @@
 {% block footer %}
 <script>
     function update() {
-        var xmlhttp = new XMLHttpRequest();
-        var serial_start = document.getElementById('serial_start').value;
-        var serial_end = document.getElementById('serial_end').value;
-        var url = `/admin/coupons_home/coupon_status?serial_start=${serial_start}&serial_end=${serial_end};`
-        xmlhttp.onreadystatechange = function () {
-            if (this.readyState == 4 && this.status == 200) {
-                try {
-                    var myArr = JSON.parse(this.responseText);
-                    var html = "";
-                    var used_count = 0;
-                    for (var idx = 0; idx < myArr.length; ++idx) {
-                        // '1' signifies that coupon is used
-                        var child = myArr[idx];
-                        if (child[1]) used_count += 1;
-                        html += `<tr><td>${child[0]}</td><td>${child[1] ? "USED": ""}</td></tr>`;
-                    }
-                    sobj = document.getElementById("view_area");
-                    console.log(">>", sobj);
-                    sobj.innerHTML = `
-                        <table border="1" align="center" width="400">
-                            <tr>
-                                <th style="text-align: center;">S. No.</th>
-                                <th style="text-align: center;">Status</th>
-                            </tr>
-                        ${html}
-                        <tr>
-                            <td>Total Coupons: ${myArr.length}</td>
-                            <td>Total Used: ${used_count}</td>
-                        <tr>
-                        </table>
-                        <br>
-                        <button onClick="window.location.reload()">Try Again</button>
-                        `;
-                } catch(err) {
-                    sobj = document.getElementById("view_area");
-                    sobj.innerHTML = `${this.responseText}<button onClick="window.location.reload()">Try Again</button>`;
-                }
+        var serial_start = $('#serial_start').val();
+        var serial_end   = $('#serial_end').val();
+
+        if(!serial_start && !serial_end) {
+            // Both forms are empty
+            alert("Input at least a start serial number")
+            return;
+        }
+        if(!serial_start || !serial_end) {
+            // At-least 1 form is empty. Below logic is necessary to keep the things simple on server side.
+            if(serial_start) {
+                serial_end = serial_start;
+            } else {
+                serial_start = serial_end;
             }
         }
-        xmlhttp.open("POST", url, true);
-        xmlhttp.send();
+
+        data = {'serial_start': serial_start, 'serial_end': serial_end};
+        var url = `/admin/coupons_home/coupon_status`;
+        $.post(url, data, function(resp) {
+            if(resp.status) {
+                var tr_rows = "";
+                // A length of three indicates that coupon code was received from server
+                var has_coupon_codes = resp.result.data.length && resp.result.data[0].length == 3;
+                $.each(resp.result.data, function(_, node) {
+                    var temp = `<td>${node[0]}</td><td>${node[1] ? "USED": ""}</td>`;
+                    if(has_coupon_codes) {
+                        temp += `<td>${node[2]}</td>`;
+                    }
+                    tr_rows += `<tr>${temp}</tr>`;
+                });
+                var html = `
+                    <table border="1" align="center" width="400">
+                        <tr>
+                            <th style="text-align: center;">S. No.</th>
+                            <th style="text-align: center;">Status</th>
+                            ${has_coupon_codes ? '<th style="text-align: center;">Coupon Code</th>' : ''}
+                        </tr>
+                        ${tr_rows}
+                    </table>
+                    <br>
+                    <button onClick="window.location.reload()">Try Again</button>
+                    `;
+                $('#view_area').html(html);
+            } else {
+                alert(resp.msg);
+            }
+        });
     }
 </script>
 {% end %}
