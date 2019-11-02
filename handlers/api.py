@@ -20,7 +20,7 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo)
 
 from .base import BaseHandler
 
@@ -66,7 +66,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                         SELECT ET.section_id, COUNT(*) AS total
                         FROM eg_tests AS ET
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                        WHERE ETM.visible = true
+                        WHERE ETM.visibility = 9
                         GROUP BY ET.section_id
                     ) AS L5
                     ON L4.ID = L5.section_id
@@ -140,7 +140,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             FROM eg_tests AS ET
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($2::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($2::int[])
             ORDER BY ETM.popularity;
             '''
         L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
@@ -154,7 +154,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 FROM eg_%s_user_report
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = ET.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visible = true AND ETM.origin_wl_id = ANY($3::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($3::int[])
             ORDER BY  ETM.popularity;
             ''' % self.eg_hosttable_prefix
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
@@ -289,7 +289,7 @@ class EC_L3(BaseHandler):
                         INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                         INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
                         INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                        WHERE ETM.visible=true AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
+                        WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
                     ) AS x1,
                     (
                         SELECT SUM(test_submitted_count) AS tests_taken
@@ -355,15 +355,14 @@ class EC_L4(BaseHandler):
 class Offers(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price, EEPWC.l5_test_count, EEPWC.pack_descr
-                    FROM eg_%s_offers AS EO
-                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                results = await connection.fetch(q)
+            q = '''
+                SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                FROM eg_%s_offers AS EO
+                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            results = await connection.fetch(q)
         DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
         decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
         for res in results:
@@ -377,7 +376,7 @@ class Offers(BaseHandler):
                     'packages': []
                 }
             # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
+            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
             DS[offer_id]['packages'].append(pack_info)
         self.write_api_response(DS)
 
@@ -401,19 +400,16 @@ class ClassroomAssistance(BaseHandler):
         date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
         date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start, ETS.sch_end, T.id as test_id, T.test_name
-                    FROM eg_%s_group_user_map AS GUM
-                    INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
-                    INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                    INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
-                    WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                schedules = await connection.fetch(q, self.current_user, date_start, date_end)
-        DS = []
-        if schedules:
-            DS = [ [data['sch_id'], data['sch_name'], data['sch_desp'], str(data['sch_start']), str(data['sch_end']), data['test_id'], data['test_name'] ] for data in schedules ]
+            q = '''
+                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, T.id as test_id, T.test_name
+                FROM eg_%s_group_user_map AS GUM
+                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
+                INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
+                WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            schedules = await connection.fetch(q, self.current_user, date_start, date_end)
+        DS = [ [_['sch_id'], _['sch_name'], _['sch_desp'], _['sch_start'], _['sch_end'], _['test_id'], _['test_name'] ] for _ in schedules ]
         self.write_api_response(DS)
 
 
@@ -438,16 +434,15 @@ class TestLoad(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if a previous test exists in test session of same user
-                token = await connection.fetchval("SELECT test_token FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix,
-                                                  self.current_user, test_id)
+                q = "SELECT test_token FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
+                token = await connection.fetchval(q, self.current_user, test_id)
                 ############################################
                 # If an already started test exists, decide what has to be done.
                 # Currently just removing that token.
                 if token:
                     q = "DELETE FROM eg_%s_test_session WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, test_id)
-                    self.settings['log'].info(
-                        " ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
+                    self.settings['log'].info(" ## DB_CALL: Deleted an existing test session with same user_id and test_id in table eg_test_session")
                 ############################################
 
                 # Set the test session token in eg-test_session
@@ -473,8 +468,7 @@ class TestLoad(BaseHandler):
         data[0]['test_name'] = res['test_name']
         # Setting cookie
         self.auth_data_set(self.current_user, token, mode=3)
-        self.settings['log'].info(
-            " >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
+        self.settings['log'].info(" >> Test session cookie set for user_id = %s and test_id = %s" % (self.current_user, test_id))
         self.write_api_response(data)
 
 
@@ -512,10 +506,9 @@ class TestEvaluation(BaseHandler):
         c_user_id, c_token = auth_data
         ################
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, c_user_id, c_token)
-                self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
+            q = "SELECT test_token, user_id, test_id FROM eg_%s_test_session WHERE user_id=$1 AND test_token=$2;" % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, c_user_id, c_token)
+            self.settings['log'].info(" ## DB_CALL: For test submit authentication, getting test session cookie from database.")
         if res:
             token, user_id, test_id = res['test_token'], res['user_id'], res['test_id']
             if token != c_token or user_id != c_user_id:
@@ -531,10 +524,9 @@ class TestEvaluation(BaseHandler):
         ##########################
         # 1. test evaluation : db call to get qdata & answers
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
-                res = await connection.fetchrow(q, test_id)
-                self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
+            q = 'SELECT qdata, sect_data, answer FROM eg_tests WHERE ID=$1;'
+            res = await connection.fetchrow(q, test_id)
+            self.settings['log'].info(" ## DB_CALL: For test evaluation `qdata` & `answer` queried from database.")
         ##########################
         # 2. test evaluation: date reshaping for quick evaluation
         default_language = str(submitted_data['default_language'])
@@ -545,17 +537,12 @@ class TestEvaluation(BaseHandler):
         sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(qdata_decoded['sec_details'])}
         # This will make the test evaluation easy
         qdata_reformed = {
-                            x['sec_id']: {
-                                        'sec_name': x['sec_name'][default_language],
-                                        'sec_questions': {
-                                            y['qid']: [y['max_marks'], y['neg_marks'], y['qtmpl']]
-                                            for y in x['sec_questions']
-                                        }
-                            }
-                            for x in qdata_decoded['sec_details']
-                        }
-        submitted_data_reformed = {x['sec_id']: {y['qid']: y for y in x['sec_data']}
-                                   for x in submitted_data['user_input']}
+            x['sec_id']: {
+                'sec_name': x['sec_name'][default_language],
+                'sec_questions': { y['qid']: [ y['max_marks'], y['neg_marks'], y['qtmpl'] ] for y in x['sec_questions'] }
+            } for x in qdata_decoded['sec_details']
+        }
+        submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
         insight, marks_scored_total = dict(), 0
@@ -671,9 +658,15 @@ class TestEvaluation(BaseHandler):
                 q = "UPDATE eg_test_meta SET test_submitted_count = test_submitted_count + 1 WHERE ID=$1;"
                 await connection.execute(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
-                q = "INSERT INTO eg_%s_user_report (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted) VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC') RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
+                q = '''
+                    INSERT INTO eg_%s_user_report
+                        (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted)
+                    VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC')
+                    RETURNING ID, date_submitted;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
-                report_id, date_submitted = res['id'], res['date_submitted']        #  The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
+                # The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
+                report_id, date_submitted = res['id'], res['date_submitted']
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
                 #######################################################################
                 # TASK 4
@@ -737,48 +730,43 @@ class TestReport(BaseHandler):
         rid = int(rid)
 
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Get current report insight from eg_user_report
-                q = '''
-                    SELECT T.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
-                    FROM
-                        eg_tests AS T
-                    INNER JOIN (
-                        SELECT * FROM eg_%s_user_report AS R WHERE R.ID=$1
-                    ) AS UR
-                    ON T.ID = UR.test_id;
-                    ''' % self.eg_hosttable_prefix
-                res_user_report = await connection.fetchrow(q, rid)
-                self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
-                '''
-                Calculate rank for current user for the given test.
-                For users with same score, higher rank is given to the one that submitted lastest
-                This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+            # Get current report insight from eg_user_report
+            q = '''
+                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
+                WHERE UR.ID=$1;
+                ''' % self.eg_hosttable_prefix
+            res_user_report = await connection.fetchrow(q, rid)
+            self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
+            '''
+            Calculate rank for current user for the given test.
+            For users with same score, higher rank is given to the one that submitted lastest
+            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
 
-                Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
-                In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
-                '''
-                q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
-                rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
-                self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-                q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
-                total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
+            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
+            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+            '''
+            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
+            rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
+            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
+            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
+            total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
 
-                # Calculating leaderboard data
-                q = '''
-                    SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
-                    FROM eg_%s_users AS EU
-                    INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
-                    WHERE ER.test_id = $1
-                    ORDER BY ER.marks_scored DESC
-                    LIMIT $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            # Calculating leaderboard data
+            q = '''
+                SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
+                FROM eg_%s_users AS EU
+                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
+                WHERE ER.test_id = $1
+                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
-                # Get topperdata from eg_user_report
-                q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
-                topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
-                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
+            # Get topperdata from eg_user_report
+            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
+            topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+            self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
 
         DS = {
             'test_details' : {
@@ -812,8 +800,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in sorted(insight.items(), key=lambda x: x[1]['sec_idx']):
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating leaderboard
         for lead in leaderboard:
@@ -824,8 +811,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in topper_insight.items():
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['comparison']['topper'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'],
-                 attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
             )
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
@@ -836,18 +822,17 @@ class TestReport(BaseHandler):
 class TestReportSubmissionData(BaseHandler):
     @authenticated
     async def get(self):
-        report_id = self.get_argument('rid')
+        report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, int(report_id))
+            q = '''
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE UR.ID = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, report_id)
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
@@ -901,10 +886,12 @@ class TestReportSubmissionData(BaseHandler):
                         orig_ans_arr_mod = orig_ans_arr
                     elif qtmpl in [5]:
                         orig_ans_arr_mod = orig_ans_arr
-                    correct_answer   = orig_ans_arr_mod
+
+                    correct_answer = orig_ans_arr_mod
                     ques_timer = 0
-                    user_input       = None
-                    fname            = que['que'][lang_code].get('fname', None)
+                    user_input = None
+                    fname = que['que'][lang_code].get('fname', None)
+
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
                 # Update DS
@@ -915,17 +902,16 @@ class TestReportSubmissionData(BaseHandler):
 class TestReportDataForPdf(BaseHandler):
     @authenticated
     async def get(self):
-        report_id = self.get_argument('rid')
+        report_id = int(self.get_argument('rid'))
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, int(report_id))
+            q = '''
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                FROM eg_tests AS ET
+                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE UR.ID = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, report_id)
         qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
@@ -1029,7 +1015,11 @@ class QuestionErrorReport(BaseHandler):
                     if not res_count:
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                         # Insert the data into the database
-                        q = "INSERT INTO eg_%s_report_question (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);" % self.eg_hosttable_prefix
+                        q = '''
+                            INSERT INTO eg_%s_report_question
+                                (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                            ''' % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         
                         # Fetch user data
@@ -1103,27 +1093,22 @@ class PackageInfoByTransaction(BaseHandler):
 
         # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT DD.validity, DD.txnid, DD.date_created, L2.ID AS l2_id
-                    FROM eg_l3_id_package_map AS EPM
-                    INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
-                    INNER JOIN (
-                        SELECT EP.ID AS package_id, EP.validity, PT.txnid, PT.date_created
-                        FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
-                        WHERE PT.user_id=$1 AND PT.id = $2
-                    ) AS DD
-                    ON DD.package_id = EPM.package_id;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, self.current_user, int(tid))
-                self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
+            q = '''
+                SELECT EP.validity::INTEGER, PT.txnid, PT.date_created, L2.ID AS l2_id
+                FROM eg_l3_id_package_map AS EPM
+                INNER JOIN eg_exam_packages AS EP ON EP.ID=EPM.package_id
+                INNER JOIN eg_%s_payment_transactions AS PT ON EP.id=PT.package_id
+                INNER JOIN eg_sections AS L3 ON L3.ID = EPM.l3_id
+                INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                WHERE PT.user_id=$1 AND PT.id=$2;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, self.current_user, int(tid))
+            self.settings['log'].info(" ## DB_CALL: Getting transaction information for tid: %s" % tid)
         if not res:
             return self.write_api_response("", False, "Don`t be a smart-ass. You didn`t make this transaction.")
 
         # Transaction / Package details
-        validity = int(res[0]['validity'])
+        validity = res[0]['validity']
         date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
@@ -1176,13 +1161,11 @@ class MyTestsAttempted(BaseHandler):
             async with connection.transaction():
                 # Aggregate tests given by user based on page numnber and offset
                 q = '''
-                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
-                    FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
-                        WHERE user_id=$1
-                    ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
+                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                    WHERE UR.user_id=$1
+                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
                 user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
@@ -1192,11 +1175,10 @@ class MyTestsAttempted(BaseHandler):
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
-                        SELECT COUNT(1) FROM eg_tests AS test
-                        INNER JOIN (
-                            SELECT test_id FROM eg_%s_user_report
-                            WHERE user_id=$1
-                        ) AS report ON report.test_id = test.ID;
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id=$1;
                         ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
@@ -1416,13 +1398,11 @@ class UserProfileHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Aggregate tests given by user based on page numnber and offset
                 q = '''
-                    SELECT test.ID as test_id, test.test_name, test.sect_data, test.duration, report.ID as report_id, report.date_submitted
-                    FROM eg_tests AS test
-                    INNER JOIN (
-                        SELECT ID, test_id, date_submitted FROM eg_%s_user_report
-                        WHERE user_id=$1
-                    ) AS report ON report.test_id = test.ID
-                    ORDER BY report.date_submitted DESC LIMIT 10 OFFSET $2;
+                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                    WHERE UR.user_id=$1
+                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
                 user_attempted_tests = await connection.fetch(q, self.current_user, offset)
                 self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
@@ -1432,11 +1412,10 @@ class UserProfileHandler(BaseHandler):
                 if page_no == 1:
                     # Get total no of tests given by user
                     q = '''
-                        SELECT COUNT(1) FROM eg_tests AS test
-                        INNER JOIN (
-                            SELECT test_id FROM eg_%s_user_report
-                            WHERE user_id=$1
-                        ) AS report ON report.test_id = test.ID;
+                        SELECT COUNT(1)
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id=$1;
                         ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
@@ -1569,9 +1548,7 @@ class UserProfileHandler(BaseHandler):
                     WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
                     '''
                 res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
-            response_ds = dict()
-            if res:
-                response_ds = {_['key_name']: _['key_value'] for _ in res}
+            response_ds = {_['key_name']: _['key_value'] for _ in res}
             self.write_api_response(response_ds)
 
         else:
@@ -1645,17 +1622,16 @@ class LoginHandler(BaseHandler):
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if username.isdigit():
-                    # Login using mobile number
-                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, username, hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
-                else:
-                    # Login using email
-                    q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, username.lower(), hpassword)
-                    self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
+            if username.isdigit():
+                # Login using mobile number
+                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, username, hpassword)
+                self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
+            else:
+                # Login using email
+                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, username.lower(), hpassword)
+                self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             return self.write_api_response(1)
@@ -1742,7 +1718,11 @@ class ForgotPassword_ST1(BaseHandler):
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                         token = uuid4().hex
                         otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            ''' % self.eg_hosttable_prefix
                         await connection.execute(q, token, otp, "", "", "", mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
@@ -1972,100 +1952,202 @@ class Signup_ST2(BaseHandler):
 
 # Login and Sign up through google and facebook
 class LoginSignupGoogleFacebook_ST1(BaseHandler):
-    async def post(self):
-        DS = {
-            'status': False,
-            'token': '',
-            'msg': '',
-            'type':''
-        }
-        from_r = await self.sanitize_input(self.get_body_argument('from'))
-        name_r = await self.sanitize_input(self.get_body_argument('name'))
-        email_r = await self.sanitize_input(self.get_body_argument('email'))
-        idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-        
-        # saving email in lower format
-        email_r = email_r.lower()
+    '''
+        This handler is currentluy used for 2 versions (v1 & v2). Both versions are discussed below:
+        • version 1
+            This version of the handler supports the old social login and signup flow, where you have to enter your phone no and verify it using OTP during the social signup process if your data is not in the database.
+        • version 2
+            This version was designed to bypass the OTP verification step during social signup process.
+    '''
+    async def post(self, version):
+        if version == '1':
+            DS = {
+                'status': False,
+                'token': '',
+                'msg': '',
+                'type':''
+            }
+            from_r = await self.sanitize_input(self.get_body_argument('from'))
+            name_r = await self.sanitize_input(self.get_body_argument('name'))
+            email_r = await self.sanitize_input(self.get_body_argument('email'))
+            idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
+            
+            # saving email in lower format
+            email_r = email_r.lower()
 
-        '''
-        Extract FB client credentials based on request origin device. If the request originates from:
-            1. Andorid  : Get the app package specific version of FB app id and secret from table "eg_android_app_packages"
-            2. Web      : Get the website version of stored FB credentials
-        '''
-        async with self.settings['pool'].acquire() as connection:
-            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-            android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+            '''
+            Extract FB client credentials based on request origin device. If the request originates from:
+                1. Andorid  : Get the app package specific version of FB app id and secret from table "eg_android_app_packages"
+                2. Web      : Get the website version of stored FB credentials
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
-            if android_package_version_id is not None:
-                # FB credentials for android app while registering app
-                q = '''
-                    SELECT social_signin_credentials
-                    FROM eg_android_app_packages AS EAAP
-                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
-                    WHERE EAAPV.ID=$1
-                    '''
-                social_signin_credentials = await connection.fetchval(q, android_package_version_id)
-                social_signin_credentials = escape.json_decode(social_signin_credentials)
-                if social_signin_credentials and social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
-                    FB_ID = social_signin_credentials['fb_app_id']
-                    FB_SECRET = social_signin_credentials['fb_app_secret']
-            else:
-                # FB credentials for web set from wl_admim
-                FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-                FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                if android_package_version_id is not None:
+                    # FB credentials for android app while registering app
+                    q = '''
+                        SELECT social_signin_credentials
+                        FROM eg_android_app_packages AS EAAP
+                        INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                        WHERE EAAPV.ID=$1
+                        '''
+                    social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                    if social_signin_credentials_raw:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+                        if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                            FB_ID = social_signin_credentials['fb_app_id']
+                            FB_SECRET = social_signin_credentials['fb_app_secret']
+                else:
+                    # FB credentials for web set from wl_admim
+                    FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
 
-        # Ensure token authenticity with back-end server
-        params = dict()
-        if from_r == 'google':
-            url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
-            params['id_token'] = idToken_r
-        if from_r == 'fb':
-            url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
-            params['input_token'] = idToken_r
-            params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
-        async with aiohttp.ClientSession() as session:
-            result = await session.get(url, params=params)
-
-        # Signup / Auto-Login user as per the case
-        if result:
+            # Ensure token authenticity with back-end server
+            params = dict()
+            if from_r == 'google':
+                url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+                params['id_token'] = idToken_r
             if from_r == 'fb':
-                result_cnf_data = await result.json()
-            if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
-                # Check if user already exists
+                url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+                params['input_token'] = idToken_r
+                params['access_token'] = '%s|%s' % (FB_ID, FB_SECRET)
+            async with aiohttp.ClientSession() as session:
+                result = await session.get(url, params=params)
+
+            # Signup / Auto-Login user as per the case
+            if result:
+                if from_r == 'fb':
+                    result_cnf_data = await result.json()
+                if (result.status == 200 and from_r == 'google') or (result_cnf_data and result_cnf_data['data']['app_id'] == FB_ID):
+                    # Check if user already exists
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                            user_data = await connection.fetchrow(q, email_r)
+                            if not user_data:
+                                # If user doesn't exist, then we need their phone number. This would require a partial signup flow
+                                hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
+                                token = hpassword[:10]
+                                otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
+                                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())        # Get the device type used for this session
+                                q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                                res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                                if res:
+                                    DS['status'] = True
+                                    DS['token'] = token
+                                    DS['type'] = 'signup'
+                                else:
+                                    DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                            else:
+                                # If the user already exists, then we can login directly
+                                await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                                DS['status'] = True
+                                DS['type'] = 'login'
+                else:
+                    DS['msg'] = "Corrupted data!"
+            else:
+                DS['msg'] = "Something went wrong! Please try again!"
+
+            # Send response
+            if DS['status']:
+                resp = {'token': DS['token'], 'type': DS['type']}
+                self.write_api_response(resp)
+            else:
+                self.write_api_response("", False, DS['msg'])
+
+        elif version == '2':
+            # 'data_verified' variable is used to check the authencity of the request coming from google and facebook.
+            # if the request is not authentic then we use that variable to decide to proceed next or not.
+            data_verified = None
+            social_login_type = self.get_body_argument('from')
+            social_login_idToken = self.get_body_argument('idToken')
+            user_name = await self.sanitize_input(self.get_body_argument('name'))
+            user_email = await self.sanitize_input(self.get_body_argument('email'))
+            # saving email in lower format
+            user_email = user_email.lower()
+
+            '''
+            Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
+                1. Andorid  : Get the app package specific version of GOOGLE client id & FB app id and secret from table "eg_android_app_packages"
+                2. Web      : Get the website version of stored FB & GOOGLE credentials
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
+
+                if android_package_version_id is not None:
+                    # FB credentials for android app while registering app
+                    q = '''
+                        SELECT social_signin_credentials
+                        FROM eg_android_app_packages AS EAAP
+                        INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
+                        WHERE EAAPV.ID=$1
+                        '''
+                    social_signin_credentials_raw = await connection.fetchval(q, android_package_version_id)
+                    if social_signin_credentials_raw:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials_raw)
+
+                        # Get FB credientials
+                        if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
+                            FB_ID = social_signin_credentials['fb_app_id']
+                            FB_SECRET = social_signin_credentials['fb_app_secret']
+                        
+                        # Get GOOGLE credientials
+                        if social_signin_credentials.get('google_client_id'):
+                            GOOGLE_CLIENT_ID = social_signin_credentials['google_client_id']
+                else:
+                    # FB credentials for web set from wl_admim
+                    FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                    GOOGLE_CLIENT_ID = self.eg_hosttable_meta['social_login_google_cl_id']
+
+            # Ensure token authenticity with back-end server
+            if social_login_type == 'google':
+                # GOOGLE token verification process
+                url = os.getenv('GOOGLE_SIGNIN_TOKEN_VERIFY_URL')
+                request_payload = {'id_token': social_login_idToken}
+                async with aiohttp.ClientSession() as session:
+                    token_result = await session.post(url, data=request_payload)
+                    if token_result.status == 200:
+                        token_verified_data = await token_result.json()
+                        google_client_id_full = '%s.apps.googleusercontent.com' % GOOGLE_CLIENT_ID
+                        if token_verified_data['aud'] == google_client_id_full:
+                            data_verified = True
+            elif social_login_type == 'fb':
+                # FB token verification process
+                url = os.getenv('FB_SIGNIN_TOKEN_VERIFY_URL')
+                request_payload = {
+                    'input_token': social_login_idToken,
+                    'access_token': '%s|%s' % (FB_ID, FB_SECRET)
+                }
+                async with aiohttp.ClientSession() as session:
+                    token_result = await session.get(url, params=request_payload)
+                    if token_result.status == 200:
+                        token_verified_data = await token_result.json()
+                        if token_verified_data['data']['is_valid']:
+                            if token_verified_data['data']['app_id'] == FB_ID:
+                                data_verified = True
+
+            if data_verified:
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
-                        user_data = await connection.fetchrow(q, email_r)
+                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
+                        user_data = await connection.fetchrow(q, user_email)
                         if not user_data:
-                            # If user doesn't exist, then we need their phone number. This would require a partial signup flow
-                            hpassword = self.hash_password(email_r + str(random.randint(0,100000)))[:10]
-                            token = hpassword[:10]
-                            otp, phone_no = 0, ''                           # Default values. These will get updated in "ST2"
-                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())        # Get the device type used for this session
-                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                            res = await connection.execute(q, token, otp, name_r, hpassword, email_r, phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                            if res:
-                                DS['status'] = True
-                                DS['token'] = token
-                                DS['type'] = 'signup'
-                            else:
-                                DS['msg'] = "Something went wrong at DB insert! Please try again!"
+                            otp, phone_no, password = 0, '', ''                           # Default values.
+                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password = True)
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
-                            DS['status'] = True
-                            DS['type'] = 'login'
+                if not user_data:
+                    # Login the new user
+                    await self.set_current_user(new_user_data['id'], user_name, new_user_data['access_level'])
+                return self.write_api_response(1)
             else:
-                DS['msg'] = "Corrupted data!"
+                return self.write_api_response("", False, "Corrupted data!")
         else:
-            DS['msg'] = "Something went wrong! Please try again!"
-
-        # Send response
-        if DS['status']:
-            resp = {'token': DS['token'], 'type': DS['type']}
-            self.write_api_response(resp)
-        else:
-            self.write_api_response("", False, DS['msg'])
+            return self.write_api_response("", False, "Invalid request!")
 
 
 class LoginSignupGoogleFacebook_ST2(BaseHandler):
@@ -2140,7 +2222,7 @@ class EC_UnlockAjax(BaseHandler):
                 L2 also having the same validity.
                 '''
                 q = '''
-                    SELECT EP.ID, EPWL.pack_name, EP.pack_type, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
@@ -2154,15 +2236,15 @@ class EC_UnlockAjax(BaseHandler):
             # Otherwise it should be picked from the "meta" key
             DS = {
                 'meta': dict(),     # Following keys are present: name, desc, test_total
-                'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, pack_type, l5_nonfree_tests_allowed],
+                'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }
             max_element = [0, res[0]['pack_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['pack_type'], pack['l5_nonfree_tests_allowed']]
-                # Description is unique to package type. Clubbing it into "pack_type" key to reduce request size
-                if pack['pack_type'] not in DS['meta']:
-                    DS['meta'][pack['pack_type']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
+                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
+                if pack['bundle_id'] not in DS['meta']:
+                    DS['meta'][pack['bundle_id']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
                     max_element = [idx, pack['pack_curr_price']]
@@ -3237,46 +3319,79 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
 class ExamNameAjaxSearch(BaseHandler):
     async def post(self):
         '''
-        IDS_TO_SKIP are the ids which have no exams at L5 level. And thus shouldn't appear in search.
+        This is our serach API which searches for exam names using 2 tables: "eg_exams" and "eg_exams_tag_name"
+        The serach on "eg_exams" is case in-sensitive as its more schema is more content oriented. This aspect can definitely be improved ones it becomes the bottleneck.
+        However the search on "eg_exams_tag_name" is case sensitive as it was designed for setrach improvement from its inception.
+
+        Note: you will also find a variable "IDS_TO_SKIP". These are the ids which have no exams at L5 level. And thus shouldn't appear in search.
         Currently as there is no provision to hide L2's, we are hardcoding their values here.
         TODO: Create a mechanism to efficiently find it dynamically
         '''
         IDS_TO_SKIP = [314]
-        DS = []
+        response_ds = []
         data = escape.json_decode(self.request.body)
-        if 'keyword' in data:
-            keyword = await self.sanitize_input(data['keyword'])
-            keyword = '%'+keyword.lower()+'%'
+        primary_search_keyword = data.get('keyword')
+        if primary_search_keyword:
+            # Sanitize input as it will be directly used in database
+            primary_search_keyword = await self.sanitize_input(primary_search_keyword)
+            # We need to lower the original name because the tags search name are always stored in lower casing for serach optimization.
+            # However we don't necessarily do that for "primary_search_keyword" as its serach is made directly on "eg_exams" which is more
+            # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
+            primary_search_keyword = '%{0}%'.format(primary_search_keyword)
+            tag_search_keyword = primary_search_keyword.lower()
+
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT EE.ID, EE.exam_name, EE.level
-                        FROM eg_exams AS EE
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                        WHERE EE.exam_name ILIKE $1 AND (EE.level <> 1 OR (EE.level=1 AND EE.parent_id IS NOT NULL)) AND EE.ID != ANY($2::int[]);
-                        ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, keyword, IDS_TO_SKIP)
-            if res:
-                for match in res:
-                    url = ""
-                    if match['level'] == 0:
-                        url = '/exams/%s/%s' % (seo_transform(match['exam_name']), str(match['id']))
-                    if match['level'] == 1:
-                        url = '/ecatalog/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
-                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
-                        if find_index != None:
-                            continue
-                    elif match['level'] == 2:
-                        url = '/tests/%s/%s' % (str(match['id']), seo_transform(match['exam_name']))
-                        find_index = next((index for (index, d) in enumerate(DS) if d["name"] == match['exam_name']), None)
-                        if find_index != None:
-                            DS[find_index] = {'name': match['exam_name'],'url': url}
-                            continue
-                    DS.append({
-                        'name': match['exam_name'],
-                        'url': url
-                    })
-        self.write_api_response(DS)
+                # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
+                # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
+                # This property is exploited using the variable "selected_l2_name" also described below.
+                q = '''
+                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
+                    LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
+                    WHERE EE.ID != ANY($1::int[]) AND EE.exam_name ILIKE $2 OR ETN.search_name LIKE $3
+                    ORDER BY EE.level DESC
+                    ''' % self.eg_hosttable_prefix
+                search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
+            '''
+            The utility of some used variables is described below:
+                • selected_l2_name
+                    This variable stores the set of "l2_name" added to "response_ds".
+                    Its utility is to quickly ignore the given "l1_name" when a "l2_name" name exists having the same name.
+                    This happens when an L1 has only 1 L2 child and its created such both have the same name.
+
+            Also "l2_name" repetition is not checked because same L2 name is never allowed to be created within the same L1.
+            Hence if 2 "l2_name" is similar, this implies that they come from different L1 and are thus genuine.
+            '''
+            selected_l2_names = set()
+
+            for row in search_results:
+                exam_name, url = row['exam_name'], ""
+                if row['display_name'] is not None:
+                    # Append search tag display name
+                    exam_name += " (%s)" % row['display_name']
+
+                if row['level'] == 0:
+                    # Generate URL
+                    url = '/exams/%s/%s' % (seo_transform(exam_name), row['id'])
+                elif row['level'] == 1:
+                    # Uniqueness check
+                    if exam_name in selected_l2_names:
+                        continue
+                    # Generate URL
+                    url = '/ecatalog/%s/%s' % (row['id'], seo_transform(exam_name))
+                elif row['level'] == 2:
+                    # Generate URL
+                    url = '/tests/%s/%s' % (row['id'], seo_transform(exam_name))
+                    # Update uniqueness check variables
+                    selected_l2_names.add(exam_name)
+
+                response_ds.append({
+                    'name': exam_name,
+                    'url': url
+                })
+        self.write_api_response(response_ds)
 
 
 # Take Feedback from users
@@ -3433,6 +3548,90 @@ class CurrentAffair(BaseHandler):
         self.write_api_response(data)
 
 
+class UpdatePhoneVerifyOTP(BaseHandler):
+    '''
+    This handler was built to handle add phone no of those users whose were signuped using social login.
+    It does two jobs and those are distinguised using the query string 'action'. Listed below are those operations.
+        • send_otp   : send OTP to the user's new phone no
+        • verify_otp : verify otp and save the new phone no
+    '''
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action')
+        data = escape.json_decode(self.request.body)
+        # Sanitize the phone no
+        phone_no = await sanitizePhoneNo(data['phone_no'])
+        if not phone_no:
+            return self.write_api_response("", False, "Invalide phone number!")
+
+        if action == 'send_otp':
+            # Use to send OTP to the user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, phone_no)
+                    # Check if the phone_no already exists or not in the database
+                    if res == 0:
+                        q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1" % self.eg_hosttable_prefix
+                        res = await connection.fetchrow(q, self.current_user)
+                        q = "SELECT otp, token FROM eg_%s_signup_temp_session WHERE user_phone=$1" % self.eg_hosttable_prefix
+                        user_temp_data = await connection.fetchrow(q, res['user_phone'])
+                        if user_temp_data:
+                            otp = user_temp_data['otp']
+                            token = user_temp_data['token']
+                        else:
+                            token = uuid4().hex
+                            otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                            q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    else:
+                        return self.write_api_response("", False, "Phone number already registered!")
+            # Set token for authentication
+            self.auth_data_set(self.current_user, token, mode=2)
+            # Send OTP
+            await sendOTP(otp, phone_no, m_type=1)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            # Update the new phone no if the OTP is valid
+            otp = int(data['otp'])
+            # Get the token data
+            auth_data = self.auth_data_get(mode=2)
+            if not auth_data:
+                self.settings['log'].info(" >> No cookie data available in the browser.")
+                return self.write_api_response("", False, "No cookie data available in the browser")
+            token = auth_data[1]
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, phone_no)
+                    # Check if the phone_no already exists or not
+                    if res == 0:
+                        q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                        res = await connection.fetchrow(q, token)
+                        if res:
+                            # Check the OTP
+                            if res['otp'] == otp:
+                                # Update phone no
+                                q = "UPDATE eg_%s_users SET user_phone=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
+                                await connection.execute(q, phone_no, res['user_phone'])
+                                # Delete row from eg_signup_temp_session which was used for OTP verification
+                                q = "DELETE FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                                await connection.execute(q, token)
+                                # Delete token data
+                                self.auth_data_delete(mode=2)
+                                return self.write_api_response(1)
+                            else:
+                                return self.write_api_response("", False, "Invalid OTP!")
+                        else:
+                            return self.write_api_response("", False, "Corrupt data!")
+                    else:
+                        return self.write_api_response("", False, "Phone no already registered!")
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+
 class SocialSigninCredentials(BaseHandler):
     '''
     Get social signin credientials to dynamically implement social signin feature in all apps.
@@ -3464,3 +3663,32 @@ class SocialSigninCredentials(BaseHandler):
                     response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
 
         return self.write_api_response(response_ds)
+
+# Create ticket of Whitelable interested clients
+class WhitelabelSendEnquiry(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        name = data.get("name")
+        email = data.get("email")
+        phone = data.get("phone")
+        ins_name = data.get("ins_name")
+        msg = data.get("msg")
+        if name and email and phone and ins_name and msg:           
+            url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
+            headers = {'Content-Type':'application/json'}
+            ticket = {
+                'subject': 'Whitelabel enquiry by %s' % ins_name,
+                'description': msg,
+                'name': name,
+                'email': email,
+                'phone': phone,
+                'type': 'Whitelabel Enquiry',
+                'priority': 1,
+                'status': 2
+            }
+            # Calling FRESHDESK api to create ticket
+            async with aiohttp.ClientSession() as session:
+                await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+            self.write_api_response("Success")
+        else:
+            self.write_api_response("", False, "Failed")

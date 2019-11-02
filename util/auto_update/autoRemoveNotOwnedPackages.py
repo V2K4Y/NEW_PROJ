@@ -57,7 +57,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1164, 1164],                   # Specimen Copy
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
-                    [1556, 2114]                    # Complimentary packages with 4 days validity
+                    [1556, 2114],                   # Complimentary packages with 4 days validity
+                    [2121, 2153],                   # Combo L2 packages
+                    [2157, 2159],                   # Packages for new L0 Finance
+                    [2163, 2183]                    # Combo L2 packages
             ]
         },
         # Shortnotes
@@ -94,6 +97,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
                 [1532, 1541],                       # Teaching  ->  TET -> ...
                 [1542, 1543]                        # IIT JAM
+            ]
+        },
+        # achieverstest.com
+        60: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                np_6_month_package_range
             ]
         },
         # BSC Academy
@@ -292,6 +303,6 @@ async def generatePackageDetailsCSV():
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
     if 1:
-        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=False))
+        loop.run_until_complete(deleteNotOwnedPackagesByConfig(db_commit=True))
     else:
         loop.run_until_complete(generatePackageDetailsCSV())

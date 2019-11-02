@@ -30,6 +30,7 @@ function nextButtonClick(curr_card_id) {
             $(`#${curr_card_id} .taxonomy_band select`).attr('disabled', true);
             // Ids are removed in general from taxonomy bands as we have multiple in the same page. Its documented properly in this function.
             initializeTaxonomyBand('step_select_l5_from_taxonomy');
+            changeStepInProgressBar(curr_card_id, 'step_select_l5_from_taxonomy');
             // Fade in the card
             $('#step_select_l5_from_taxonomy').fadeIn();
         });
@@ -38,6 +39,7 @@ function nextButtonClick(curr_card_id) {
         // Ensure that some L5 is selected before proceeding ahead
         if(!checkTestExistInBucket()) return;
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_selected_l5_overview');
             showSelectedL5OverviewPage();
         });
     }
@@ -55,6 +57,7 @@ function nextButtonClick(curr_card_id) {
             return;
         }
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_final_test_overview');
             showFinalTestOverview();
         });
     }
@@ -66,22 +69,26 @@ function nextButtonClick(curr_card_id) {
 function backButtonClick(curr_card_id) {
     if(curr_card_id == 'step_select_l5_from_taxonomy') {
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_create_test');
             $("#step_create_test").fadeIn();
         });
     }
     else if(curr_card_id == 'step_selected_l5_overview') {
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_select_l5_from_taxonomy');
             $("#step_select_l5_from_taxonomy").fadeIn();
         });
     }
     else if(curr_card_id == 'step_question_selection') {
         // Switch from question Overview page to L5 Overview page
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_selected_l5_overview');
             $("#step_selected_l5_overview").fadeIn();
         });
     }
     else if(curr_card_id == 'step_final_test_overview') {
         $(`#${curr_card_id}`).fadeOut(400, function() {
+            changeStepInProgressBar(curr_card_id, 'step_selected_l5_overview');
             $("#step_selected_l5_overview").fadeIn();
         });
     }
@@ -445,7 +452,7 @@ function submitTestCreation() {
         success: function (resp) {
             // Generate Alert
             if(resp.status) {
-                window.location = `/wl_admin/content/publish_pending?tst=${Date.now()}&msg=${btoa(resp.msg)}`;
+                window.location = `/wl_admin/content/all_test?tst=${Date.now()}&msg=${btoa(resp.msg)}`;
             } else {
                 generateAlert(false, resp.msg);
             }
@@ -752,3 +759,23 @@ function generateAlert(status, msg, neutral_class_name=false) {
 function roundDecimals(x) { 
     return Number(Math.round(x+'e2')+'e-2'); 
 }
+
+function changeStepInProgressBar(curr_card_id, next_card_id) {
+    // change_direction indicates the direction in which we will move
+    // -1 => Move to previous step
+    //  0 => Step won't change
+    //  1 => Move to next step
+    var curr_step_no = $(`#${curr_card_id}`).attr('data-step');
+    var next_step_no = $(`#${next_card_id}`).attr('data-step');
+
+    $(`#step_progress_bar li:eq(${curr_step_no})`).removeClass('is-active');
+    $(`#step_progress_bar li:eq(${next_step_no})`).removeClass('is-complete');
+    $(`#step_progress_bar li:eq(${next_step_no})`).addClass('is-active');
+    if (curr_step_no < next_step_no) {      // next button click
+        // Step will be considered as completed if the next button is clicked.
+        // In case of next button click, curr_step_no will always be less than next_step_no
+        // otherwise the reverse will be true.
+        $(`#step_progress_bar li:eq(${curr_step_no})`).addClass('is-complete');
+    }
+}
+    

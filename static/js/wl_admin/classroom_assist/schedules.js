@@ -36,7 +36,7 @@ function updateCard1() {
 
 function updateCard2() {
     // Updating the existing or Past Schedules
-    var url = "/api/v1/wl_admin/classroom_assist/schedules?action=sch_get"
+    var url = "/wl_admin/classroom_assist/schedules?action=get_all_schedules"
     var html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
@@ -105,7 +105,7 @@ function addL5Tests(obj) {
 
 function deleteSchedule(sch_id) {
     if (confirm("This will delete the schedule ! Are you sure ?")) {
-        var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
+        var url = `/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
         $.getJSON(url, function() {
             generateAlert(true, "Schedule Deleted");
             window.location = window.location.href;
@@ -118,7 +118,7 @@ function scheduleDetails(obj) {
     var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
     $('#schedule_report_page').html('');
     $('#sch_tests_table').html('');
-    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
+    var url = `/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
     $.getJSON(url, function(resp) {
         var html = ``;
         $.each(resp.result.data, function(idx, dt) {
@@ -161,7 +161,7 @@ function scheduleDetails(obj) {
 
 function generateReport(sch_id, test_id, download_pdf=false) {
     // Generate PDF for schedule showing report of different students according to ranks
-    var url = `/api/v1/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
+    var url = `/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
     $.getJSON(url, function(resp) {
         var raw_data = resp.result.data;
         var html = "";

@@ -116,6 +116,19 @@
 				</div>
 			</div>
 		</div>
+		{% if False %}
+		<div class="allExam_Head">
+			<div class="container-fluid remove_cf_padding">
+				<div class="offerSlide_desktop">
+					<div class="row ts_centerDiv">
+						<a href="/instant_offers/mega-pack?ref=homepage_offer_banner_desktop" target="_self">
+							<img src="{{ static_url('images/homepage_offers/diwali_megapackage_offer_desktop.png') }}" class="img-responsive" alt="Diwali mega package offer" />
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% else %}
 		<div class="allExam_Head" ng-show="offerData.length>0">
 			<div class="container-fluid remove_cf_padding">
 				<div class="offerSlide_desktop">
@@ -221,6 +234,7 @@
 				</div>
 			</div>
 		</div>
+		{% end %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="testSeies_head">
 		{% else %}

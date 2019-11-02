@@ -201,7 +201,7 @@
 		document.getElementById("ajaxLoadingSignUp").style.display = 'block';
 		var profile = googleUser.getBasicProfile();
 		var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
-		var url = "/api/v1/auth/loginsignup/fb/go/st1";
+		var url = "/api/v2/auth/loginsignup/fb/go/st1";
 		
 		var xhttp = new XMLHttpRequest();
 		xhttp.onreadystatechange = function() {
@@ -213,18 +213,12 @@
 					console.log('Fired!!');
 				});
 				if(data.status) {
-					if(data.result.data.type == 'signup'){
-						document.getElementById("fb_go_signup_base").style.display = "block";
-						document.getElementById("temp").value = data.result.data.token;
+					next = getUrlArgument("next");
+					if (next) {
+						window.location.href = getUrlArgument("next");
 					}
-					else if (data.result.data.type == 'login') {
-						next = getUrlArgument("next");
-						if (next) {
-							window.location.href = getUrlArgument("next");
-						}
-						else {
-							window.location.href = '/';
-						}
+					else {
+						window.location.href = '/';
 					}
 				}
 			}
@@ -262,24 +256,18 @@
 	function getFbUserData(authToken){
 		FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
 			var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
-			var url = "/api/v1/auth/loginsignup/fb/go/st1";
+			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUp").style.display = 'none';
-					if(data.type == 'signup'){
-						document.getElementById("fb_go_signup_base").style.display = "block";
-						document.getElementById("temp").value = data.result.data.token;
+					next = getUrlArgument("next");
+					if (next) {
+						window.location.href = getUrlArgument("next");
 					}
-					else if (data.result.data.type == 'login') {
-						next = getUrlArgument("next");
-						if (next) {
-							window.location.href = getUrlArgument("next");
-						}
-						else {
-							window.location.href = '/';
-						}
+					else {
+						window.location.href = '/';
 					}
 				}
 			};

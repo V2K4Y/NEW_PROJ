@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/progress_tracker.min.css') }}">
 <style>
     th, td {
         vertical-align: middle !important;
@@ -29,9 +30,39 @@
 
 {% block main %}
 <div class="row justify-content-center">
+    <!-- Step Progress Bar -->
+    <div class="container" id="step_progress_bar">
+        <ul class="progress-tracker progress-tracker--text progress-tracker--center">
+            <li class="progress-step is-active">
+                <div class="progress-marker" data-text="1"></div>
+                <div class="progress-text">
+                    <small class="h6 progress-title">New Test Detail</small>
+                </div>
+            </li>
+            <li class="progress-step">
+                <div class="progress-marker" data-text="2"></div>
+                <div class="progress-text">
+                    <small class="h6 progress-title">Select Test</small>
+                </div>
+            </li>
+            <li class="progress-step">
+                <div class="progress-marker" data-text="3"></div>
+                <div class="progress-text">
+                    <small class="h6 progress-title">Select Questions</small>
+                </div>
+            </li>
+            <li class="progress-step">
+                <div class="progress-marker" data-text="4"></div>
+                <div class="progress-text">
+                    <small class="h6 progress-title">Create Test</small>
+                </div>
+            </li>
+        </ul>
+    </div>
+
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <!-- STEP 1: Create Tests -->
-        <div id="step_create_test">
+        <div id="step_create_test" data-step="0">       <!-- data-step is used to get the current step in progress bar -->
             <form>
                 <div class="card">
                     <div class="card-header card_heading_style">
@@ -92,7 +123,7 @@
         </div>
 
         <!-- STEP 2: SELECT TESTS -->
-        <div class="card" id="step_select_l5_from_taxonomy" style="display: none;">
+        <div class="card" id="step_select_l5_from_taxonomy" data-step="1" style="display: none;">  <!-- data-step is used to get the current step in progress bar -->
             <div class="card-header card_heading_style">
                 <u>STEP 2</u> - CHOOSE TESTS FROM WHICH QUESTIONS WILL BE SELECTED
             </div>
@@ -134,7 +165,7 @@
         </div>
 
         <!-- STEP 3: SELECTED L5 OVERVIEW PAGE -->
-        <div class="card" id="step_selected_l5_overview" style = "display: none;">
+        <div class="card" id="step_selected_l5_overview"  data-step="2" style = "display: none;">  <!-- data-step is used to get the current step in progress bar -->
             <div class="card-header card_heading_style">
                 <u>STEP 3</u> - CHOOSE QUESTIONS FROM SELECTED TESTS
             </div>
@@ -151,7 +182,7 @@
         </div>
 
         <!-- STEP 4: QUESTION SELECTION IN A L5 SECTION -->
-        <div class="card" id="step_question_selection" style = "display: none;">
+        <div class="card" id="step_question_selection" data-step="2" style = "display: none;">  <!-- data-step is used to get the current step in progress bar -->
             <div class="card-header card_heading_style">
             </div>
             <div class="card-body static-header">
@@ -167,7 +198,7 @@
         </div>
 
         <!-- STEP 5: FINAL TEST OVERVIEW PAGE -->
-        <div class="card" id="step_final_test_overview" style = "display: none;">
+        <div class="card" id="step_final_test_overview"  data-step="3" style = "display: none;">
             <div class="card-header card_heading_style">
                 <u>STEP 4</u> - FINAL PREVIEW
             </div>
@@ -189,7 +220,8 @@
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <strong></strong>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>

@@ -260,8 +260,15 @@ async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_updat
                     app_package_id = await connection.fetchval(q, acc_email_id, package_name)
             else:
                 # Retrieve id of the app
-                q = "SELECT ID FROM eg_android_app_packages WHERE package_name=$1;"
-                app_package_id = await connection.fetchval(q, package_name)
+                q = "SELECT ID, google_dev_account_id FROM eg_android_app_packages WHERE package_name=$1;"
+                res = await connection.fetchrow(q, package_name)
+                app_package_id, google_dev_account_id = res['id'], res['google_dev_account_id']
+
+                if google_dev_account_id is None:
+                    # The value of "google_dev_account_id" for a package is null if the entry for the package is created by "getDeviceIdsUsingXDAHeaders()".
+                    async with connection.transaction():
+                        q = "UPDATE eg_android_app_packages SET google_dev_account_id=$1 WHERE ID=$2;"
+                        await connection.execute(q, acc_email_id, app_package_id)
 
             # Update insight from files into table
             db_last_update = db_packages_last_update.get(package_name)

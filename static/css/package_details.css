@@ -848,6 +848,9 @@ body{
     margin: 0 0 10px 25px;
  }
  @media (min-width: 280px) and (max-width: 767px) {
+    #add_phone_no_modal .modal-dialog{
+        margin-top: 25%;
+      }
     .TS_specialOff {
         padding: 0 15px 5px 15px;
         background: #f6f6f6;

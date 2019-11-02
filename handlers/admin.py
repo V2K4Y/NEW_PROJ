@@ -68,30 +68,6 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
-class TestMetaEdit(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    def get(self):
-        self.render('admin/testmeta_edit.html')
-
-    @privdomainauthenticated
-    @userLevel6
-    async def post(self):
-        L5_id = self.get_body_argument('L5')
-        test_free = self.get_body_argument('test_free', '0')
-        visible = self.get_body_argument('visible', '0')
-        # Converting varibles into required datatype
-        L5_id = int(L5_id)
-        test_free = bool(int(test_free))
-        visible = bool(int(visible))
-        ##########
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_test_meta SET test_free=$1, visible=$2 WHERE ID=$3"
-                await connection.execute(q, test_free, visible, L5_id)
-        return self.redirect("/admin/testmeta_edit")
-
-
 class QuestionDelete(BaseHandler):
     '''
     This class's function needs an update.
@@ -1048,8 +1024,8 @@ class TaxonomyDuplicate(BaseHandler):
                             new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
                             # Update eg_test_meta
                             q = '''
-                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
-                                    SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
+                                    SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
                                     FROM eg_test_meta WHERE ID=$2;
                                 '''
                             await connection.execute(q, new_l5_id, L5['id'])
@@ -1083,8 +1059,8 @@ class TaxonomyDuplicate(BaseHandler):
                     new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
                     # Update eg_test_meta
                     q = '''
-                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id)
-                            SELECT $1, 0, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
+                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
                             FROM eg_test_meta WHERE ID=$2;
                         '''
                     await connection.execute(q, new_l5_id, source_l5_id)
@@ -1122,38 +1098,44 @@ class CouponsGroupCheck(BaseHandler):
                 'date_created' : datetime.strftime(group['date_created'], "%d %b %Y %I:%M:%S %p"),
                 'description' : group['description']
             })
-        self.render("admin/coupons/group_check.html", groups=_groups)
+        self.render("admin/coupons/coupon_groups.html", groups=_groups)
+
 
 class CouponCheckBySerialRange(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def get(self):
-        self.render("admin/coupons/checkbyrange.html")
+        self.render("admin/coupons/coupons_status.html")
 
     @privdomainauthenticated
     @userLevel6
     async def post(self):
-        serial_start = self.get_argument('serial_start')
-        serial_end = self.get_argument('serial_end')
+        serial_start = self.get_body_argument('serial_start')
+        serial_end = self.get_body_argument('serial_end')
+
         # Check 1
         if not serial_start.isdigit() or not serial_end.isdigit():
-            return self.write("<h1>Invalid Serial values</h1>")
+            return self.write_api_response("", False, "Invalid Serial values")
+
         serial_start, serial_end = int(serial_start), int(serial_end)
         # Check 2
         if serial_start > serial_end:
-            return self.write("<h1>Start ID cannot be more than End ID</h1>")
+            return self.write_api_response("", False, "Start ID cannot be more than End ID")
+        if serial_end - serial_start > 200:
+            return self.write_api_response("", False, "More than 200 coupons cannot be requested")
+
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_1_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
-                res = await connection.fetch(q, serial_start, serial_end)
-        data = []
-        for r in res:
-            # '1' signifies that coupon is used
-            if r['activation_count'] >= r['total_issueable']:
-                data.append([r['local_id'], 1])
-            else:
-                data.append([r['local_id'], 0])
-        self.write(escape.json_encode(data))
+            q = "SELECT * FROM eg_1_coupons WHERE local_id >= $1 AND local_id <= $2 ORDER BY local_id;"
+            result = await connection.fetch(q, serial_start, serial_end)
+        if len(result) == 0:
+            return self.write_api_response("", False, "No coupon in this serial id range")
+
+        response_ds, coupon_codes_allowed = [], serial_end == serial_start
+        for res in result:
+            response_ds.append([res['local_id'], res['activation_count'] >= res['total_issueable']])
+            if coupon_codes_allowed:
+                response_ds[-1].append(res['coupon_code'])
+        self.write_api_response(response_ds)
 
 
 class GenericHandler(BaseHandler):
@@ -1474,20 +1456,6 @@ class UpdateAjaxL5_SectionQuestion(BaseHandler):
             raise HTTPError(403, "Not authenticated by origin source")
 
 
-class UpdateAjaxTestMeta(BaseHandler):
-    @privdomainauthenticated
-    @userLevel8
-    async def get(self):
-        L5_id = self.get_argument('L5_id')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT test_free, visible FROM eg_test_meta WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
-                self.settings['log'].info(" ## DB_CALL: Admin page test meta edit for L5_id: %s" % L5_id)
-        data = {'test_free': res['test_free'], 'visible': res['visible']}
-        self.write(data)
-
-
 class updateAjaxTaxonomyReorder(BaseHandler):
     @privdomainauthenticated
     @userLevel6
@@ -1633,3 +1601,61 @@ class GetQuestionPDF(BaseHandler):
                     temp[1].append( [ idx+1, "", sec_ques['que'][lang_id]['q_string'], sec_ques['que'][lang_id]['q_option'] ] )
                 data[1].append( temp )
             self.write_api_response(data)
+
+
+class ChangeCouponGroup(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/coupons/change_coupon_group.html")
+
+        if action == 'get_coupon_groups':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, group_name, validity::INTEGER
+                    FROM eg_coupon_groups
+                    WHERE activation_code_only=true AND purchasable=true
+                    ORDER BY group_name, validity;
+                    '''
+                res = await connection.fetch(q)
+            data = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            return self.write_api_response(data)
+
+        if action == 'get_coupon_details':
+            coupon_code = self.get_argument('coupon_code')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECG.ID AS coupon_group_id, EC.ID AS coupon_id, ECG.group_name, ECG.validity::INTEGER, EC.total_issueable::INTEGER, activation_count::INTEGER
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
+                    WHERE EC.coupon_code=$1 OR EC.local_id::TEXT=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, coupon_code)
+
+            if res is None:
+                return self.write_api_response("", False, 'Invalid Coupon Code')
+            elif res['total_issueable'] > 1:
+                # These coupon are promotional coupons, only non promotional coupons are allowed for the group change.
+                return self.write_api_response("", False, 'Group cannot be changed for this coupon')
+            elif res['activation_count'] > 0:
+                # Group cannot be changed for already used coupons because the coupon, which already been consumed cannot be altered.
+                return self.write_api_response("", False, 'Coupon already used, cannot be changed')
+            else:
+                data = [res['coupon_group_id'], res['coupon_id'], res['group_name'], res['validity'], res['total_issueable']]
+                return self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'change_coupon_group':
+            coupon_id = int(self.get_body_argument('coupon_id'))
+            coupon_group_id = int(self.get_body_argument('coupon_group_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coupon_group_id, coupon_id)
+            self.write_api_response(1)

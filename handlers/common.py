@@ -242,9 +242,9 @@ class RecruitmentTestStatus(BaseHandler):
 class AllOffers(BaseHandler):
     def get(self):
         if self.isMobile():
-            self.render("temp_offers/offer_mega/offers_mobile.html")
+            self.render("temp_offers/offer_mega/offers_mobile.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("temp_offers/offer_mega/offers_desktop.html")
+            self.render("temp_offers/offer_mega/offers_desktop.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
 # Buy exam package
@@ -263,7 +263,13 @@ class PackageDetails(BaseHandler):
             self.render("package_details.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
-
+# Handler for whitelabel landing page
+class WhitelabelEnquiryLandingPage(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
 ##############################################
 # Payment
 

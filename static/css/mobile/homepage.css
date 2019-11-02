@@ -253,10 +253,8 @@ h3.mbH_tst_banner_text {
   width: 100%;
 }
 .mbH_item_right_image img {
-  border-radius: 50%;
-  height: 203px;
   margin: 0px auto;
-  width: 211px;
+  width: 100%;
 }
 .mbH_tstDemo_Slider .carousel-indicators li {
   background: #99a2b6;
@@ -2633,3 +2631,7 @@ bottom: 18px;
   border-radius: 10px;
 }
 /*Current aff css end*/
+.remove_cf_padding {
+  padding-right: unset;
+  padding-left: unset;
+}
