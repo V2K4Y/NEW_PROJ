@@ -96,7 +96,7 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
-        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541},
+        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
