@@ -1864,11 +1864,19 @@ class Signup_ST1(BaseHandler):
                     job_profile = await self.sanitize_input(data["job_profile"])
                     emp_type = await self.sanitize_input(data["emp_type"])
                     clg_name = await self.sanitize_input(data["clg_name"])
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);" % self.eg_hosttable_prefix
+                    q = '''
+                        INSERT INTO eg_%s_signup_temp_session
+                            (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device_id, android_app_package_version_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                        ''' % self.eg_hosttable_prefix
                     await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 else:
                     # Normal signups
-                    q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    q = '''
+                        INSERT INTO eg_%s_signup_temp_session
+                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                        ''' % self.eg_hosttable_prefix
                     await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                 self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
@@ -1906,7 +1914,8 @@ class Signup_ST2(BaseHandler):
                     if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         q = '''
-                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            INSERT INTO eg_%s_users
+                                (user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
                             VALUES ($1, $2, $3, $4, $5, $6)
                             RETURNING ID;
                             ''' % self.eg_hosttable_prefix
@@ -2190,14 +2199,25 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     if res:
                         if str(res['otp']) == otp:
-                            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                            q = '''
+                                INSERT INTO eg_%s_users
+                                    (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6)
+                                RETURNING ID;
+                                ''' % self.eg_hosttable_prefix
                             rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'])
-                            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
-                                                                                        ($1, 'state', 'Uttar Pradesh'), \
-                                                                                        ($1, 'qualification', '_ _ _'), \
-                                                                                        ($1, 'coi', '[]'), \
-                                                                                        ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
-                            await connection.execute(q1, rid)
+
+                            q = '''
+                                INSERT INTO eg_%s_usermeta
+                                    (user_id, meta_key, meta_value)
+                                VALUES
+                                    ($1, 'city', 'Lucknow'),
+                                    ($1, 'state', 'Uttar Pradesh'),
+                                    ($1, 'qualification', '_ _ _'),
+                                    ($1, 'coi', '[]'),
+                                    ($1, 'profile_pic', '');
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, rid)
             if str(res['otp']) == otp:
                 await self.set_current_user(rid, res['user_name'], 9)
                 self.write_api_response(1)
@@ -2215,22 +2235,21 @@ class EC_UnlockAjax(BaseHandler):
         L3_id = int(L3_id)
 
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                '''
-                Below order by ensures that the if package exists for both L1 & L2,
-                then all L1 will exist together with sorting based on days, instead of getting mixed with
-                L2 also having the same validity.
-                '''
-                q = '''
-                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price, EPWL.pack_curr_price, EP.validity, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
-                    FROM eg_exam_packages AS EP
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
-                    AND EP.visibility=9
-                    ORDER BY EPWL.pack_name, EP.validity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, L3_id)
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
+            '''
+            Below order by ensures that the if package exists for both L1 & L2,
+            then all L1 will exist together with sorting based on days, instead of getting mixed with
+            L2 also having the same validity.
+            '''
+            q = '''
+                SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                FROM eg_exam_packages AS EP
+                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
+                AND EP.visibility=9
+                ORDER BY EPWL.pack_name, EP.validity;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, L3_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
         if res:
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
@@ -2241,7 +2260,7 @@ class EC_UnlockAjax(BaseHandler):
             }
             max_element = [0, res[0]['pack_curr_price']]
             for idx, pack in enumerate(res):
-                info = [float(pack['pack_curr_price']), float(pack['pack_orig_price']), int(pack['validity']), "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
                 # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
                 if pack['bundle_id'] not in DS['meta']:
                     DS['meta'][pack['bundle_id']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
@@ -2260,16 +2279,15 @@ class EC_UnlockAjax(BaseHandler):
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price, EPWL.pack_orig_price, EP.validity
-                    FROM eg_exam_packages AS EP
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID=$1;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, int(pack_id))
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = [res['pack_name'], res['description'], float(res['pack_curr_price']), float(res['pack_orig_price']), int(res['validity']), pack_id]
+            q = '''
+                SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER
+                FROM eg_exam_packages AS EP
+                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                WHERE EP.ID=$1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, int(pack_id))
+            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id]
         self.write_api_response(DS)
 
 
