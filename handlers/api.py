@@ -191,22 +191,22 @@ async def L5Details(self, connection, L4_ids, package_bought):
 class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT EE.ID, EE.exam_name
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
-                    WHERE EE.level=0
-                    ORDER BY EES.popularity;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q)
-                q = '''
-                    SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                        (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
-                        (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2,
-                        (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                stats = await connection.fetchrow(q)
+            q = '''
+                SELECT EE.ID, EE.exam_name
+                FROM eg_exams AS EE
+                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
+                WHERE EE.level=0
+                ORDER BY EES.popularity;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q)
+
+            q = '''
+                SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
+                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id AND ESS.level=4) AS x2,
+                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
         data = {
             'users_month': '',
@@ -268,21 +268,20 @@ class EC_L3(BaseHandler):
             'L3': []
         }
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Get a general list
-                q = '''
-                    SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
-                    WHERE L2.ID = $1 AND L2.level=2 AND L3.level=3
-                    ORDER BY SS.popularity;
-                    ''' % self.eg_hosttable_prefix
-                L3s = await connection.fetch(q, L2_id)
-                # Getting stats data for tests_available & tests_taken
-                stat = [0, 0, 0] # [tests_available, tests_taken, total users]
-                q = '''
-                SELECT x1.tests_available::INTEGER, x2.tests_taken::INTEGER, x3.total_users::INTEGER FROM
+            # Get a general list
+            q = '''
+                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming
+                FROM eg_exams AS L2
+                INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
+                WHERE L2.ID=$1 AND L3.level=3
+                ORDER BY SS.popularity;
+                ''' % self.eg_hosttable_prefix
+            L3s = await connection.fetch(q, L2_id)
+            # Getting stats data for tests_available & tests_taken
+            stat = [0, 0, 0] # [tests_available, tests_taken, total users]
+            q = '''
+                SELECT x1.tests_available, x2.tests_taken, x3.total_users FROM
                     (
                         SELECT COUNT(1) AS tests_available
                         FROM eg_sections AS L4
@@ -293,28 +292,22 @@ class EC_L3(BaseHandler):
                     ) AS x1,
                     (
                         SELECT SUM(test_submitted_count) AS tests_taken
-                        FROM eg_test_meta
-                        WHERE ID in (
-                            SELECT ET.ID
-                            FROM eg_tests AS ET
-                            INNER JOIN (
-                                SELECT ES.ID
-                                FROM eg_sections AS ES
-                                INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
-                                WHERE ES.exam_id=$1 AND ES.level=4
-                            ) AS ES_x ON ET.section_id = ES_x.ID
-                        )
+                        FROM eg_test_meta AS ETM
+                        INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
+                        INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
+                        INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
+                        WHERE ES.exam_id=$1
                     ) AS x2,
-                    (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
-                if res_stat is None:
-                    # This happens when the L2 is newly created and we don't have any L5s listed in it.
-                    stat = [0, 0, 0]
-                else:
-                    stat[0] = res_stat['tests_available']
-                    stat[1] = res_stat['tests_taken']
-                    stat[2] = res_stat['total_users']
+                    (
+                        SELECT COUNT(1) as total_users FROM eg_%s_users
+                    ) AS x3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
+            if res_stat is None:
+                # This happens when the L2 is newly created and we don't have any L5s listed in it.
+                stat = [0, 0, 0]
+            else:
+                stat = [res_stat['tests_available'], res_stat['tests_taken'], res_stat['total_users']]
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
