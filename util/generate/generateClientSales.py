@@ -57,6 +57,7 @@ async def perClient(connection, wl_client_id, client_domain):
         FROM eg_%s_payment_transactions AS PT
         INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
         INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
+        WHERE PT.amount > 0
         ORDER BY date_created;
         ''' % (wl_client_id, wl_client_id)
     results = await connection.fetch(q)
