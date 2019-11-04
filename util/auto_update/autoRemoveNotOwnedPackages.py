@@ -180,6 +180,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1532, 1541],                       # Teaching  ->  TET -> ...
                 [1542, 1543]                        # IIT JAM
             ]
+        },
+        # test.astral.education
+        119: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018],
+            'package_owned_ranges': None
         }
     }
 
@@ -204,31 +210,30 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             else:
                 print(' ## All packages covered here. Good to proceed next. ##')
             ##############################################################################################################################
-            q = "SELECT ID FROM eg_whitelabel_clients ORDER BY ID;"
-            wl_ids = [_['id'] for _ in await connection.fetch(q)]
-            for wid in wl_ids:
+            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+            for wlc in wl_clients:
                 # Get the allowed packages for the client
-                p_owner = package_owners.get(wid)
+                p_owner = package_owners.get(wlc['id'])
                 if p_owner:
                     if p_owner['allow_only_owned_packs']:
-                        allowed_packages = getRange(package_owners[wid]['package_owned_ranges'])
+                        allowed_packages = getRange(package_owners[wlc['id']]['package_owned_ranges'])
                     else:
-                        allowed_packages = getRange(package_owners[wid]['package_owned_ranges']) + priviledge_client_packages
+                        allowed_packages = getRange(package_owners[wlc['id']]['package_owned_ranges']) + priviledge_client_packages
                         # Remove excluded packages
-                        allowed_packages = list(filter(lambda x: x not in package_owners[wid]['exclude_packages'], allowed_packages))
+                        allowed_packages = list(filter(lambda x: x not in package_owners[wlc['id']]['exclude_packages'], allowed_packages))
                 else:
                     allowed_packages = priviledge_client_packages
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
-                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wid
+                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
-                        print('>> Delete packages for client_id %s: %s packages' % (wid, len(resp)))
+                        print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
                 else:
-                    q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wid
+                    q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
-                        print('\n>> Deletions needed for client id:', wid)
+                        print('\n>> Deletions needed for client id:', wlc['id'])
                         for res in resp:
                             print('  | ', res)
 
