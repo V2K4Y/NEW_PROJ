@@ -82,7 +82,7 @@ function addSection() {
         html += getInputBox(input_name, text_visible, text_placeholder);
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
-            text_placeholder = "Maximum time in seconds";
+            text_placeholder = "Maximum time in minutes";
             input_name = `sec_time_${SEC_COUNT}`;
             text_visible = `Section time`;
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
@@ -147,18 +147,27 @@ jQuery(function ($) {
            Enable them before submit
         2. When sectional timing is enabled, total duration gets hidden and holds a dummy value.
            Summation of individual sectional time, needs to be totalled into "duration"
+        3. Convert minutes into second before submitting to server (main and sectional timing both)
+           Because server expects the time in seconds
     */
     $('form').bind('submit', function () {
         // TASK 1
         $(this).find(':input').prop('disabled', false);
         // TASK 2
         if ($('#enable_sec_timing').prop("checked")) {
-            var total_time = 0;
+            // When sectional timting is enabled, calculate from individual section time
+            var total_time_in_minutes = 0;
             for (var i = 0; i < SEC_COUNT; ++i) {
-                total_time += parseInt($(`#sec_time_${i}`).val());
+                // TASK 3
+                var curr_sec_time_minutes = parseInt($(`#sec_time_${i}`).val());
+                $(`#sec_time_${i}`).val(curr_sec_time_minutes*60);
+                total_time_in_minutes += curr_sec_time_minutes;
             }
-            $('#duration').val(total_time);
+        } else {
+            // When no sectional time enabled, directly convert the total time
+            total_time_in_minutes = parseInt($('#duration').val());
         }
+        $('#duration').val(total_time_in_minutes*60);
     });
 });
 
