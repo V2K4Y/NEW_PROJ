@@ -261,7 +261,7 @@ class TaxonomyCreateHome(BaseHandler):
 
 class FreshDeskGetQuestionDetails(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
