@@ -35,7 +35,7 @@
             var postData = {
                 name: $scope.name,
                 email: $scope.email,
-                phone: $scope.phone,
+                phone: ""+$scope.phone,
                 ins_name: $scope.ins_name,
                 msg: msg_
             };
