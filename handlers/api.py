@@ -1235,7 +1235,7 @@ class MyTestsProfileCard(BaseHandler):
     If no profile pic exists for the user, a default pic is passed on.
     '''
     @authenticated
-    async def get(self):
+    async def get(self, version):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Getting user data and meta data
@@ -1253,16 +1253,27 @@ class MyTestsProfileCard(BaseHandler):
                     q = "SELECT exam_name FROM eg_exams WHERE level=1 AND ID = ANY($1::int[]);"
                     coi = await connection.fetch(q, coi)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
-
+        '''
+        'version' to give support to the old apps.
+            > version 1: if the phone no is not present in database and signed in through old app then a random phone no will be generated with a special format leading with '000'.
+            > version 2: gives the actual data whih is in database.
+        '''
+        if version == '1':
+            phone_no = res[0]['user_phone']
+            if not phone_no:
+                phone_no = '000%s' % random.randint(1000000,9999999)
+        elif version == '2':
+            phone_no = res[0]['user_phone']
         DS = {
-            'user_id': self.current_user,
-            'name': res[0]['user_name'],
-            'qualification': meta['qualification'],
-            'address': "%s, %s" % (meta['city'], meta['state']),
-            'coi': [x['exam_name'] for x in coi],
-            "profile_image": "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
-            'email': res[0]['user_email'],
-            'phone_no': res[0]['user_phone']
+            'user_id'       : self.current_user,
+            'name'          : res[0]['user_name'],
+            'qualification' : meta['qualification'],
+            'address'       : "%s, %s" % (meta['city'], meta['state']),
+            'coi'           : [x['exam_name'] for x in coi],
+            "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
+            'email'         : res[0]['user_email'],
+            'phone_no'      : phone_no,
+            'phone_verified': res[0]['phone_verified']
         }
         self.write_api_response(DS)
 
@@ -1501,7 +1512,7 @@ class UserProfileHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Getting user data and meta data
                 q = '''
-                    SELECT U.user_name, U.user_email, U.user_phone, UM.meta_key, UM.meta_value
+                    SELECT U.user_name, U.user_email, U.user_phone, U.phone_verified, UM.meta_key, UM.meta_value
                     FROM eg_%s_users AS U
                     INNER JOIN eg_%s_usermeta AS UM ON U.ID = UM.user_id
                     WHERE U.ID=$1;
@@ -1529,7 +1540,8 @@ class UserProfileHandler(BaseHandler):
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
-                'phone'         : user_meta[0]['user_phone']
+                'phone'         : user_meta[0]['user_phone'],
+                'phone_verified': user_meta[0]['phone_verified']
             }
             self.write_api_response(response_ds)
 
@@ -1907,12 +1919,11 @@ class Signup_ST2(BaseHandler):
                     if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         q = '''
-                            INSERT INTO eg_%s_users
-                                (user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6)
+                            INSERT INTO eg_%s_users (user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, phone_verified)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7)
                             RETURNING ID;
                             ''' % self.eg_hosttable_prefix
-                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'])
+                        uid = await connection.fetchval(q, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'], True)
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                             q = '''
@@ -2138,7 +2149,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                         user_data = await connection.fetchrow(q, user_email)
                         if not user_data:
                             otp, phone_no, password = 0, '', ''                           # Default values.
-                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password = True)
+                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password=True, phone_verified=False)
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
@@ -2192,27 +2203,10 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     if res:
                         if str(res['otp']) == otp:
-                            q = '''
-                                INSERT INTO eg_%s_users
-                                    (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
-                                VALUES ($1, $2, $3, $4, $5, $6)
-                                RETURNING ID;
-                                ''' % self.eg_hosttable_prefix
-                            rid = await connection.fetchval(q, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], res['xda_device_id'], res['android_app_package_version_id'])
-
-                            q = '''
-                                INSERT INTO eg_%s_usermeta
-                                    (user_id, meta_key, meta_value)
-                                VALUES
-                                    ($1, 'city', 'Lucknow'),
-                                    ($1, 'state', 'Uttar Pradesh'),
-                                    ($1, 'qualification', '_ _ _'),
-                                    ($1, 'coi', '[]'),
-                                    ($1, 'profile_pic', '');
-                                ''' % self.eg_hosttable_prefix
-                            await connection.execute(q, rid)
+                            xda_device_ids_ds = {'xda_device_id': res['xda_device_id'], 'android_app_package_version_id': res['android_app_package_version_id']}
+                            new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, dont_hash_password=True, phone_verified=True)
             if str(res['otp']) == otp:
-                await self.set_current_user(rid, res['user_name'], 9)
+                await self.set_current_user(new_user_data['id'], res['user_name'], 9)
                 self.write_api_response(1)
             else:
                 self.write_api_response("", False)
@@ -3559,12 +3553,13 @@ class CurrentAffair(BaseHandler):
         self.write_api_response(data)
 
 
-class UpdatePhoneVerifyOTP(BaseHandler):
+class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
     '''
     This handler was built to handle add phone no of those users whose were signuped using social login.
-    It does two jobs and those are distinguised using the query string 'action'. Listed below are those operations.
-        • send_otp   : send OTP to the user's new phone no
-        • verify_otp : verify otp and save the new phone no
+    It does three jobs and those are distinguised using the query string 'action'. Listed below are those operations.
+        • send_otp                      : send OTP to the user's new phone no
+        • verify_otp                    : verify OTP and save the new phone no
+        • update_phone_no_without_otp   : update the phone no without verifying the OTP
     '''
     @authenticated
     async def post(self):
@@ -3572,20 +3567,29 @@ class UpdatePhoneVerifyOTP(BaseHandler):
         data = escape.json_decode(self.request.body)
         # Sanitize the phone no
         phone_no = await sanitizePhoneNo(data['phone_no'])
-        if not phone_no:
-            return self.write_api_response("", False, "Invalide phone number!")
+
+        if phone_no:
+            # Check if the account is phone_verified or not
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_users WHERE ID=$1 AND phone_verified;" % self.eg_hosttable_prefix
+                res = await connection.fetchval(q, self.current_user)
+            if res > 0:
+                return self.write_api_response("", False, "You have already added phone no")
+
+        else:
+            return self.write_api_response("", False, "Invalid phone number!")
 
         if action == 'send_otp':
             # Use to send OTP to the user
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                     res = await connection.fetchval(q, phone_no)
                     # Check if the phone_no already exists or not in the database
                     if res == 0:
-                        q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1" % self.eg_hosttable_prefix
+                        q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                         res = await connection.fetchrow(q, self.current_user)
-                        q = "SELECT otp, token FROM eg_%s_signup_temp_session WHERE user_phone=$1" % self.eg_hosttable_prefix
+                        q = "SELECT otp, token FROM eg_%s_signup_temp_session WHERE user_phone=$1;" % self.eg_hosttable_prefix
                         user_temp_data = await connection.fetchrow(q, res['user_phone'])
                         if user_temp_data:
                             otp = user_temp_data['otp']
@@ -3615,20 +3619,20 @@ class UpdatePhoneVerifyOTP(BaseHandler):
             token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1" % self.eg_hosttable_prefix
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                     res = await connection.fetchval(q, phone_no)
                     # Check if the phone_no already exists or not
                     if res == 0:
-                        q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                        q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
                         res = await connection.fetchrow(q, token)
                         if res:
                             # Check the OTP
                             if res['otp'] == otp:
                                 # Update phone no
-                                q = "UPDATE eg_%s_users SET user_phone=$1 WHERE user_phone=$2" % self.eg_hosttable_prefix
-                                await connection.execute(q, phone_no, res['user_phone'])
+                                q = "UPDATE eg_%s_users SET user_phone=$1, phone_verified=$2 WHERE user_phone=$3;" % self.eg_hosttable_prefix
+                                await connection.execute(q, phone_no, True, res['user_phone'])
                                 # Delete row from eg_signup_temp_session which was used for OTP verification
-                                q = "DELETE FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
+                                q = "DELETE FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
                                 await connection.execute(q, token)
                                 # Delete token data
                                 self.auth_data_delete(mode=2)
@@ -3639,6 +3643,21 @@ class UpdatePhoneVerifyOTP(BaseHandler):
                             return self.write_api_response("", False, "Corrupt data!")
                     else:
                         return self.write_api_response("", False, "Phone no already registered!")
+
+        elif action == 'update_phone_no_without_otp':
+            # Update user's phone no without verifying otp
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchval(q, phone_no)
+                    if res == 0:
+                        # Update user's phone no
+                        q = "UPDATE eg_%s_users SET user_phone=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
+                        await connection.execute(q, phone_no, self.current_user)
+                        return self.write_api_response(1)
+                    else:
+                        return self.write_api_response("", False, "Phone no already registered!")
+
         else:
             return self.write_api_response("", False, "Invalid request!")
 

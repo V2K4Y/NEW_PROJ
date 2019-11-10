@@ -54,7 +54,7 @@ class Application(tornado.web.Application):
             # API: Mytests page
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
-            (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            (r"/api/v(\d)/mytests/profilecard", handlers.api.MyTestsProfileCard),
             # User Profile
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
@@ -74,7 +74,7 @@ class Application(tornado.web.Application):
             (r"/api/v(\d)/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
-            (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneVerifyOTP),
+            (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),
             # API: Cart
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment

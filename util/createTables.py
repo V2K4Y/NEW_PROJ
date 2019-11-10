@@ -249,6 +249,8 @@ For user-management
        • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
        • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
        • Level 4: Admin with all access to WL Admin like Payments, etc.
+
+   • "phone_verified" helps to distinguish whether phone number was verified via OTP, or other method
 '''
 eg_users = '''
 CREATE TABLE eg_%s_users (
@@ -256,11 +258,12 @@ CREATE TABLE eg_%s_users (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(10) UNIQUE NOT NULL,
+    user_phone VARCHAR(13),
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)

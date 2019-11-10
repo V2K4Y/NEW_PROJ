@@ -461,10 +461,10 @@
 		$scope.get_user_data = function() {
 			$http({
 				method: 'GET',
-				url: '/api/v1/mytests/profilecard'
+				url: '/api/v2/mytests/profilecard'
 			}).then(function(response) {
 				var phone_no = response.data.result.data.phone_no;
-				if (phone_no.substr(0, 3) == "000") {
+				if (!phone_no) {
 					$scope.invalidPhoneNo = true;
 					angular.element('#add_phone_no_modal').show();
 				}
@@ -512,7 +512,7 @@
 		$scope.addPhoneNo = function(step, new_phone_no, otp=null) {
 			function checkPhoneNoValid(phone_no) {
 				if (phone_no) {
-					if(phone_no.length == 10) {
+					if(phone_no.length > 3 && phone_no.length < 14) {
 						return true;
 					}
 				}
@@ -530,7 +530,7 @@
 				if (checkPhoneNoValid(new_phone_no)) {
 					$http({
 						method: 'POST',
-						url: '/api/v1/add_phone_no?action=send_otp',
+						url: '/api/v1/add_phone_no?action=update_phone_no_without_otp',
 						data: {
 							'phone_no': new_phone_no
 						},
@@ -539,8 +539,8 @@
 						}
 					}).then(function(response) {
 						if(response.data.status) {
-							$scope.add_new_phone_no_steps = 2;
-							resendOTPclock();
+							$scope.add_new_phone_no_steps = 3;
+							location.reload();
 						}
 						else {
 							$scope.add_phone_no_error = response.data.msg;

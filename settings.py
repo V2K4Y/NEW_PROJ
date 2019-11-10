@@ -949,25 +949,36 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
         return 'day'
 
 
-async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, skip_phone_password = False):
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
     '''
     Standard function used to insert a new user in database and return back the newly created entry.
-    Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    Also in situations of social-signin when "user_phone" is not known before-hand.
+
+    User needs to verify his phone no for normal signup and for special signup case like social-signin, OTP verification is not required.
+    "phone_verified" is introduced to detect OTP verified and non verified users.
     '''
     if skip_phone_password:
         '''
         'skip_phone_password' is used to handle special signup cases.
         In these special cases user does not need to enter password and phone no.
-        So we generate random password and a special formated phone no leading with '000'.
+        So we generate random password.
         '''
         password = self.hash_password(user_email + str(random.randint(0,100000)))[:10]
-        user_phone = "000%s" % password[:7]
-    # Hashing the password
-    password_hash = self.hash_password(password)
+        user_phone = None
+    
+    if dont_hash_password:
+        '''
+        We use "eg_signup_temp_session" table to temporally store the user data during signup which also includes password.
+        And for security reason the password is hashed. Hence we don't need to hash it again.
+        '''
+        password_hash = password
+    else:
+        # Hashing the password
+        password_hash = self.hash_password(password)
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID, access_level;" % self.eg_hosttable_prefix
-            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, access_level;" % self.eg_hosttable_prefix
+            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified)
             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
                                                                             ($1, 'state', 'Uttar Pradesh'), \
                                                                             ($1, 'qualification', '_ _ _'), \
@@ -982,11 +993,11 @@ async def sanitizePhoneNo(phone_no):
     Phone number sanitization
         1. keep only numbers
         2. remove beginning 0
-        3. phone length has to be 10
+        3. phone length has to be greter than 3 but less than 14
     '''
     phone_no = ''.join(filter(lambda x: x.isdigit(), phone_no))
     phone_no = phone_no.lstrip('0')
-    if len(phone_no) == 10:
+    if len(phone_no) > 3 and len(phone_no) < 14:
         return phone_no
     else:
         return None
