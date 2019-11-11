@@ -184,8 +184,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # test.astral.education
         119: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018],
-            'package_owned_ranges': None
+            'exclude_packages': [981, 982, 1018],   # Client doesn't want mega package
+            'package_owned_ranges': [
+                [2208, 2223],                       # NP 1 day
+                [2224, 2239],                       # NP 7 days
+                [2240, 2255]                        # NP 15 days
+            ]
         }
     }
 
