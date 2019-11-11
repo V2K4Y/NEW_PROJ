@@ -96,7 +96,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
                 [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
                 [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543]                        # IIT JAM
+                [1542, 1543],                       # IIT JAM
+                [2196, 2207]                        # IIT JAM
             ]
         },
         # achieverstest.com
@@ -166,7 +167,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
                 [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
                 [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543]                        # IIT JAM
+                [1542, 1543],                       # IIT JAM
+                [2196, 2207]                        # IIT JAM
             ]
         },
         # testseries.ugcnetcoaching.in
@@ -178,7 +180,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
                 [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
                 [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543]                        # IIT JAM
+                [1542, 1543],                       # IIT JAM
+                [2196, 2207]                        # IIT JAM
             ]
         },
         # test.astral.education
