@@ -3138,9 +3138,10 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_section_subscription SS ON SS.ID = L4.ID
+                    INNER JOIN eg_%s_section_subscription LL3 ON LL3.ID = L3.ID
+                    INNER JOIN eg_%s_section_subscription LL4 ON LL4.ID = L4.ID
                     WHERE ETM.origin_wl_id=$1 %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
@@ -3152,7 +3153,7 @@ class ContentAllTest(BaseHandler):
                            ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER
                     FROM eg_tests AS L5
                     %s
-                    ORDER BY l0_name, l1_name, l2_name, l3_name, l4_name, l5_name LIMIT %s OFFSET %s;
+                    ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
                     ''' % (q_condition, 50, offset)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
