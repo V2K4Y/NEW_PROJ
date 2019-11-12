@@ -61,7 +61,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1556, 2114],                   # Complimentary packages with 4 days validity
                     [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
-                    [2163, 2183]                    # Combo L2 packages
+                    [2163, 2183],                   # Combo L2 packages
+                    [2257, 2277]                    # Combo L2 packages
             ]
         },
         # Shortnotes
