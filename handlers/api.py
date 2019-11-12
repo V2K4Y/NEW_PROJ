@@ -1653,19 +1653,20 @@ async def sendOTP(code, mobile_no, m_type):
         msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
     else:
         return
-    params = dict()
-    params['loginid'] = os.getenv('MSG_GATEWAY_USERID')
-    params['password'] = os.getenv('MSG_GATEWAY_PASS')
-    params['method'] = "sendMessage"
-    params['send_to'] = "91" + mobile_no
-    params['msg'] = msg
-    # Can be "FLASH”/"UNICODE_TEXT"/”BINARY”
-    params['msg_type'] = "TEXT"
-    params['auth_scheme'] = "PLAIN"
-    params['v'] = "1.1"
-    params['format'] = "text"
+
+    request_headers = {
+        'Content-Type': 'application/json',
+        'apikey'      : os.getenv('MSG_GATEWAY_API_KEY')                # 'apikey' must be into header
+    }
+
+    request_payload = {
+        'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
+        'number'  : [mobile_no],
+        'message' : msg
+    }
+
     async with aiohttp.ClientSession() as session:
-        await session.get(os.getenv('MSG_GATEWAY_URL'), params=params)
+        await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
 
 
 class Signup_ResendOTP(BaseHandler):
