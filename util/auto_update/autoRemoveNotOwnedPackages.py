@@ -54,7 +54,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                     [937, 1005],                    # Normal L0, Mega Packages
                     [1018, 1018],                   # Mega package 90 days
-                    [1164, 1164],                   # Specimen Copy
+                    [1164, 1164],                   # Specimen Copy 365 days
+                    [2256, 2256],                   # Specimen Copy 30 days
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
                     [1556, 2114],                   # Complimentary packages with 4 days validity
