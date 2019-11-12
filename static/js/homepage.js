@@ -98,7 +98,7 @@
         $scope.allVerticalData = {};
         $scope.verticalActiveL2 = [];
         $scope.vCurrentL1Index = [];
-
+        $scope.fLoad = true;
         $scope.goToScroll = function () {
             var t = 100;
             $timeout(function(){
@@ -140,10 +140,13 @@
                                 return element.id == pid;
                             });
            
-                            if(index > 0){
+                            if(index > -1){
                                 $scope.activeL0 = $scope.allData.L0[index];
                                 $scope.getL1Data(index);
-                            }
+                            } else{
+                                $scope.activeL0 = $scope.allData.L0[0];
+                                $scope.getL1Data(0);
+                            } 
                         }
                         else
                             $scope.activeL0 = $scope.allData.L0[0];
@@ -169,8 +172,10 @@
                     else if (type == 'L2') {
                         $scope.allData.L0[$scope.currentL0Index].L1[indexId].L2 = data;
                         $scope.activeL1 = $scope.allData.L0[$scope.currentL0Index].L1[indexId];
-                        if($scope.currentL0Index > 0)
+                        if(!$scope.fLoad){
                             history.pushState(null,"",'?pid='+$scope.activeL0.id+'&id='+$scope.activeL1.id);
+                        }
+                        $scope.fLoad = false;
                     }
                     $scope.homeAjaxLoading = false;
                 }
@@ -182,10 +187,20 @@
         $scope.getL1Data = function (index) {
             l1Clicked = true;
             $scope.currentL0Index = index;
-            $scope.currentL1Index = 0;
+            var l1id = $location.search().id;
+            if(l1id){
+                
+                var i = $scope.allData.L0[index].L1.findIndex(function(element, index, array){
+                    return element.id == l1id;
+                });
+                if( i > -1 ) $scope.currentL1Index = i;
+                else $scope.currentL1Index = 0;
+            } else{
+                $scope.currentL1Index = 0;
+            }
             if ($scope.allData.L0[index].L1.length > 0) {
                 $scope.activeL0 = $scope.allData.L0[index];
-                $scope.getL2data(0);
+                $scope.getL2data($scope.currentL1Index);
             }
             else {
                 $scope.getData("GET", "/api/v1/ecatalog/L1/"+$scope.allData.L0[index].id, "L1", index);
