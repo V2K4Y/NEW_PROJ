@@ -276,7 +276,7 @@ function generateTableHTML(filter_data, page_id = 1) {
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
-                <td>${data[1]}</td>
+                <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
                 <td>${data[3]}</td>
                 <td>${data[4]}</td>
