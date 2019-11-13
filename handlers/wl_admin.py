@@ -118,11 +118,11 @@ class RevenueAnalytics(BaseHandler):
 
 
 class TaxonomyCreateL3L4(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/content/taxonomy_create_L3_L4.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         '''
         As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
