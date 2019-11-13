@@ -3684,14 +3684,15 @@ class SocialSigninCredentials(BaseHandler):
                     WHERE EAAPV.ID=$1
                     '''
                 social_signin_credentials = await connection.fetchval(q, android_package_version_id)
-                social_signin_credentials = escape.json_decode(social_signin_credentials)
+                if social_signin_credentials:
+                    social_signin_credentials = escape.json_decode(social_signin_credentials)
 
-                # The idea of "response_ds" is very critical with following idea and should be ensured.
-                # If the value of the key is "None" / empty, then the key shouldn't be sent to the app
-                if social_signin_credentials and social_signin_credentials.get('google_client_id'):
-                    response_ds['google_client_id'] = social_signin_credentials['google_client_id']
-                if social_signin_credentials and social_signin_credentials.get('fb_app_id'):
-                    response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
+                    # The idea of "response_ds" is very critical with following idea and should be ensured.
+                    # If the value of the key is "None" / empty, then the key shouldn't be sent to the app
+                    if social_signin_credentials and social_signin_credentials.get('google_client_id'):
+                        response_ds['google_client_id'] = social_signin_credentials['google_client_id']
+                    if social_signin_credentials and social_signin_credentials.get('fb_app_id'):
+                        response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
 
         return self.write_api_response(response_ds)
 
