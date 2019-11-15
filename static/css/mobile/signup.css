@@ -911,3 +911,9 @@ width: 19px;
       height: 100%;
   }
 }
+.ts_lgForm input.ng-touched.ng-invalid {
+  border-color:red;
+}
+.remove_margin_top {
+  margin-top: -20px;
+}
