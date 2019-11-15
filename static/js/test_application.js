@@ -448,6 +448,22 @@
 				console.log("Something went wrong! Please try again later!");
 			});
 		}
+
+		$scope.fetchPassageData = function (pid) {
+			if(!pid) {
+				return;
+			}
+			if(!$scope.show_questions.passages) {
+				return;
+			}
+			var passage_index = $scope.show_questions.passages.findIndex(a_key => a_key.pid == pid);
+			if (passage_index > -1) {
+				return $scope.show_questions.passages[passage_index].data[$scope.viewLangInt];
+			}
+			else {
+				return;
+			}
+		}
 		
 		var findIMGfromHTML = function(html, index) {
 			var m, rex = /src="?([^"\s]+)"?\s/g;

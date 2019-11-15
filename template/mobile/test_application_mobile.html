@@ -307,6 +307,9 @@
                                 <p>Your browser does not support iframes.</p>
                             </iframe>
                         </div>
+                        <div ng-if="show_single_question['pid']">
+                            <p ng-bind-html="toTrustedHTML(fetchPassageData(show_single_question['pid']))"></p>
+                        </div>
 		                <p style="margin-top:10px;" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
                         <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
                             <li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
