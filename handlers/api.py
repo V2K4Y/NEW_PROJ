@@ -270,14 +270,24 @@ class EC_L3(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming
+                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
-                WHERE L2.ID=$1 AND L3.level=3
+                LEFT JOIN (
+                    SELECT EPM.l3_id AS l3_id
+                    FROM eg_l3_id_package_map AS EPM
+                    INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
+                    WHERE package_id IN (
+                        SELECT package_id
+                        FROM eg_%s_user_id_package_map
+                        WHERE user_id = $1
+                    )
+                ) AS PB ON PB.l3_id=L3.ID
+                WHERE L2.ID=$2 AND L3.level=3
                 ORDER BY SS.popularity;
-                ''' % self.eg_hosttable_prefix
-            L3s = await connection.fetch(q, L2_id)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            L3s = await connection.fetch(q, self.current_user, L2_id)
             # Getting stats data for tests_available & tests_taken
             stat = [0, 0, 0] # [tests_available, tests_taken, total users]
             q = '''
@@ -327,6 +337,7 @@ class EC_L3(BaseHandler):
                 'id': L3['l3_id'],
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
                 'mt_coming': L3['more_tests_coming'],
+                'package_bought': L3['pack_bought'],
                 'L4': []
             })
         data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
