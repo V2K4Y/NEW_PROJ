@@ -48,6 +48,7 @@ select {
 
 .canvasAreaWrapper {
     position: relative;
+    min-width: 600px;
 }
 
 .bar_chart_arrow {
@@ -63,4 +64,14 @@ select {
           -ms-user-select: none; /* Internet Explorer/Edge */
               user-select: none; /* Non-prefixed version, currently
                                     supported by Chrome and Opera */
-  }
+}
+
+.strike-through-text {
+    text-decoration: line-through;
+}
+
+/* Make span look like select dropdown */
+.select-span {
+    padding: 0.5px 4px;
+    border: 1px solid rgb(169, 169, 169);
+}

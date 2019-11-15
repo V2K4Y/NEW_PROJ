@@ -450,7 +450,7 @@ function showPassageEditor(el) {
     $('#edit_passage_btn').parent().fadeIn(500);
 }
 
-function checkQuestionEditorValidity() {
+function checkQuesEditorValidity() {
     // Question editor and passage editor will not be present both at the same time.
     // If the question editor is hidden by the passage editor then it will raise
     // 'form element is not focusable' error. That's why this extra check is required
@@ -474,4 +474,11 @@ function editDeletePassage(value) {
         $('#editable-passage').trumbowyg('enable');
     }
     $('#edit_delete_passage').val(value);
+}
+
+function enableTaxonomyDropdown() {
+    // Enable all taxonomy dropdowns before post request so that their value can be passed on to the server.
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], function(_, html_id) {
+        $(`#${html_id}`).prop('disabled', false);
+    });
 }

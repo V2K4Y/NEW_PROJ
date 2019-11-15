@@ -11,11 +11,13 @@
     <div class="col-12">
         <div class="card" style="opacity: 0;" id="card_signup_graph">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>Signup Graph</strong>
-                <div class="btn btn-secondary btn-sm pull-right" style="opacity: 0;">
+                <div style="display: inline; vertical-align: middle;">
+                    <i class="fa fa-align-justify"></i>&nbsp;
+                    <strong>Signup Graph</strong>
+                </div>
+                <div class="btn btn-secondary btn-sm pull-right">
                     <label for="signup_trend_checkbox" style="margin-bottom: 0">
-                        <input type="checkbox" id="signup_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries(this.checked)">
+                        <input type="checkbox" id="signup_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries()">
                         <span>Show Trend</span>
                     </label>
                 </div>
@@ -80,11 +82,12 @@
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Device</small><br>
-                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();">
+                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();showAndroidDeviceFilter(this.value);">
                                             <option value="all">All</option>
                                             <option value="android">Android</option>
                                             <option value="desktop">Desktop</option>
                                             <option value="mobile">Mobile</option>
+                                            <option value="sso">SSO</option>
                                         </select>
                                     </div>
                                 </div>
@@ -102,7 +105,7 @@
                         </div>
                     </div>
                 </form>
-                <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="student_table">
+                <div class="col-12 table-responsive" id="student_table">
                 </div>
             </div>
             <div class="card-footer">
@@ -119,7 +122,7 @@
             <h4 class="modal-title" id="myLargeModalLabel">Test Details</h4>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
         </div>
-        <div class="modal-body" id="test_details"></div>
+        <div class="modal-body table-responsive" id="test_details"></div>
     </div>
   </div>
 </div>
@@ -128,7 +131,8 @@
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-dismissible fade show" role="alert">
         <strong></strong>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>

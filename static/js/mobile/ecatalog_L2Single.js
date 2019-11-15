@@ -79,40 +79,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
-	$scope.topPKG = "";
-	$scope.subPKG = [];
-	$scope.normalPack = [];
-	$scope.normalPack2 = [];
-	$scope.normalPack3 = [];
-	$scope.normalPack7 = [];
-	$scope.normalPack8 = [];
-	$scope.normalPack9 = [];
-	$scope.normalPack10 = [];
-	$scope.normalPack11 = [];
-	$scope.normalPack12 = [];
-	$scope.megaPack = [];
-	$scope.normal_package_name = "";
-	$scope.normal_package_name2 = "";
-	$scope.normal_package_name3 = "";
-	$scope.normal_package_name7 = "";
-	$scope.normal_package_name8 = "";
-	$scope.normal_package_name9 = "";
-	$scope.normal_package_name10 = "";
-	$scope.normal_package_name11 = "";
-	$scope.normal_package_name12 = "";
-	$scope.mega_package_name = "";
-	$scope.normal_test_count = 0;
-	$scope.normal_test_count2 = 0;
-	$scope.normal_test_count3 = 0;
-	$scope.normal_test_count7 = 0;
-	$scope.normal_test_count8 = 0;
-	$scope.normal_test_count9 = 0;
-	$scope.normal_test_count10 = 0;
-	$scope.normal_test_count11 = 0;
-	$scope.normal_test_count12 = 0;
-	$scope.mega_test_count = 0;
 	var current_subdata_id = 0;
-	var allPKG = {};
 	$scope.leftSideBar = [];
 	$scope.FirstElement = [];
 	$scope.main_min_height = "";
@@ -124,22 +91,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.quest_paper_tab_clientWidth = "";
 	$scope.quest_paper_tab_button = false;
 	$scope.quest_paper_tab_l_button = false;
-	$scope.quest_paper_tab_r_button = true;
+	$scope.quest_paper_tab_r_button = false;
 	$scope.scrollClickName = "";
 	$scope.ft_allow_package_l5_test_limit = false;
-	$scope.normal_test_count_pack = 0;
-	$scope.mega_test_count_pack = 0;
-	$scope.normal_test_count2_pack = 0;
-	$scope.normal_test_count3_pack = 0;
-	$scope.normal_test_count7_pack = 0;
-	$scope.normal_test_count8_pack = 0;
-	$scope.normal_test_count9_pack = 0;
-	$scope.normal_test_count10_pack = 0;
-	$scope.normal_test_count11_pack = 0;
-	$scope.normal_test_count12_pack = 0;
 	$scope.packMinPrice = '';
 	$scope.schemaGenerated = false;
 	$scope.langObj = {};
+	// Unlock packge data
+	$scope.freshPackageData = [];
+	$scope.currentPackageIndex = 0;
+	$scope.freshSinglePackageData = {};
+	$scope.packPrice = null;
+	$scope.totalTestCount = 0;
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
@@ -253,26 +216,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.pk = true;
 		current_subdata_id = $scope.sub_data.id;
 		if(true) {
-			$scope.normal_package_name = "";
-			$scope.normal_package_name2 = "";
-			$scope.normal_package_name3 = "";
-			$scope.normal_package_name7 = "";
-			$scope.normal_package_name8 = "";
-			$scope.normal_package_name9 = "";
-			$scope.normal_package_name10 = "";
-			$scope.normal_package_name11 = "";
-			$scope.normal_package_name12 = "";
-			$scope.mega_package_name = "";
-			$scope.normalPack = [];
-			$scope.normalPack2 = [];
-			$scope.normalPack3 = [];
-			$scope.normalPack7 = [];
-			$scope.normalPack8 = [];
-			$scope.normalPack9 = [];
-			$scope.normalPack10 = [];
-			$scope.normalPack11 = [];
-			$scope.normalPack12 = [];
-			$scope.megaPack = [];
+			$scope.freshPackageData = [];
+			$scope.currentPackageIndex = 0;
+			$scope.freshSinglePackageData = {};
+			$scope.packPrice = null;
 			$scope.load_packages();
 		}
 	}
@@ -290,105 +237,30 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
 			var data = response.data;
 			if (data.status) {
-				$scope.package_data = data.result.data;
-				$scope.ft_allow_package_l5_test_limit = $scope.package_data.ft_allow_package_l5_test_limit;
-				allPKG[current_subdata_id] = $scope.package_data;
-				$scope.package_data.data.sort((a,b) => a[0] - b[0]);
-				$scope.packMinPrice = $scope.package_data.data[0][0];
-				$.each($scope.package_data.data, function(index, data) {
-					var tempDis = $scope.pack_discount(data[0], data[1]);
-					$scope.maxDiscount = $scope.maxDiscount < tempDis ? tempDis : $scope.maxDiscount;
-					if (data[5] == 'PT_1' || data[5] == 'PT_2') {
-						$scope.normalPack.push(data);
+				var rawPackages = data.result.data.data;
+				var rawPackagesMeta = data.result.data.meta;
+				rawPackages.forEach(function(rawPackage, _) {
+					var packIndexId = $scope.freshPackageData.findIndex(arr => arr.bundle_id == rawPackage[5]);
+					if (packIndexId > -1) {
+						$scope.freshPackageData[packIndexId].varieties.push(rawPackage);
 					}
-					else if (data[5] == 'PT_3') {
-						$scope.megaPack.push(data);
-					}
-					else if (data[5] == 'PT_4') {
-						$scope.normalPack2.push(data);
-					}
-					else if (data[5] == 'PT_5') {
-						$scope.normalPack3.push(data);
-					}
-					else if (data[5] == 'PT_7') {
-						$scope.normalPack7.push(data);
-					}
-					else if (data[5] == 'PT_8') {
-						$scope.normalPack8.push(data);
-					}
-					else if (data[5] == 'PT_9') {
-						$scope.normalPack9.push(data);
-					}
-					else if (data[5] == 'PT_10') {
-						$scope.normalPack10.push(data);
-					}
-					else if (data[5] == 'PT_11') {
-						$scope.normalPack11.push(data);
-					}
-					else if (data[5] == 'PT_12') {
-						$scope.normalPack12.push(data);
-					}
-					if (data[2] == 365) {
-						$scope.setTestNo(data[3]);
+					else {
+						var freshSinglePackage = {
+							'name': rawPackagesMeta[rawPackage[5]].name,
+							'desc': refreshData(rawPackagesMeta[rawPackage[5]].desc),
+							'total_tests': rawPackagesMeta[rawPackage[5]].test_total,
+							'bundle_id': rawPackage[5],
+							'varieties': [rawPackage]
+						};
+						$scope.freshPackageData.push(freshSinglePackage);
 					}
 				});
-				if ('PT_1' in $scope.package_data.meta) {
-					$scope.normal_package_name = $scope.package_data.meta.PT_1.name;
-					$scope.normal_test_count = $scope.package_data.meta.PT_1.test_total;
-					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_1.desc, 'normal');
-				}
-				else if ('PT_2' in $scope.package_data.meta) {
-					 $scope.normal_package_name = $scope.package_data.meta.PT_2.name;
-					 $scope.normal_test_count = $scope.package_data.meta.PT_2.test_total;
-					$scope.subPKG[0] = refreshData($scope.package_data.meta.PT_2.desc, 'normal');
-				}
-
-				if('PT_4' in $scope.package_data.meta) {
-					$scope.normal_package_name2 = $scope.package_data.meta.PT_4.name;
-					$scope.normal_test_count2 = $scope.package_data.meta.PT_4.test_total;
-					$scope.subPKG[2] = refreshData($scope.package_data.meta.PT_4.desc, 'normal');
-				}
-				if('PT_5' in $scope.package_data.meta) {
-					$scope.normal_package_name3 = $scope.package_data.meta.PT_5.name;
-					$scope.normal_test_count3 = $scope.package_data.meta.PT_5.test_total;
-					$scope.subPKG[3] = refreshData($scope.package_data.meta.PT_5.desc, 'normal');
-				}
-				if('PT_7' in $scope.package_data.meta) {
-					$scope.normal_package_name7 = $scope.package_data.meta.PT_7.name;
-					$scope.normal_test_count7 = $scope.package_data.meta.PT_7.test_total;
-					$scope.subPKG[4] = refreshData($scope.package_data.meta.PT_7.desc, 'mega');
-				}
-				if('PT_8' in $scope.package_data.meta) {
-					$scope.normal_package_name8 = $scope.package_data.meta.PT_8.name;
-					$scope.normal_test_count8 = $scope.package_data.meta.PT_8.test_total;
-					$scope.subPKG[5] = refreshData($scope.package_data.meta.PT_8.desc, 'mega');
-				}
-				if('PT_9' in $scope.package_data.meta) {
-					$scope.normal_package_name9 = $scope.package_data.meta.PT_9.name;
-					$scope.normal_test_count9 = $scope.package_data.meta.PT_9.test_total;
-					$scope.subPKG[6] = refreshData($scope.package_data.meta.PT_9.desc, 'mega');
-				}
-				if('PT_10' in $scope.package_data.meta) {
-					$scope.normal_package_name10 = $scope.package_data.meta.PT_10.name;
-					$scope.normal_test_count10 = $scope.package_data.meta.PT_10.test_total;
-					$scope.subPKG[7] = refreshData($scope.package_data.meta.PT_10.desc, 'mega');
-				}
-				if('PT_11' in $scope.package_data.meta) {
-					$scope.normal_package_name11 = $scope.package_data.meta.PT_11.name;
-					$scope.normal_test_count11 = $scope.package_data.meta.PT_11.test_total;
-					$scope.subPKG[8] = refreshData($scope.package_data.meta.PT_11.desc, 'mega');
-				}
-				if('PT_12' in $scope.package_data.meta) {
-					$scope.normal_package_name12 = $scope.package_data.meta.PT_12.name;
-					$scope.normal_test_count12 = $scope.package_data.meta.PT_12.test_total;
-					$scope.subPKG[9] = refreshData($scope.package_data.meta.PT_12.desc, 'mega');
-				}
+				$scope.freshPackageData.sort((a, b) => b.total_tests - a.total_tests);
+				$scope.freshSinglePackageData = $scope.freshPackageData[0];
+				$scope.packPrice = $scope.freshSinglePackageData.varieties[$scope.freshSinglePackageData.varieties.length-1][3];
+				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
+				$scope.setTestNo($scope.packPrice);
 				
-				if ('PT_3' in $scope.package_data.meta) {
-					$scope.mega_package_name= $scope.package_data.meta.PT_3.name;
-					$scope.mega_test_count = $scope.package_data.meta.PT_3.test_total;
-					$scope.subPKG[1] = refreshData($scope.package_data.meta.PT_3.desc, 'mega');
-				}
 				if (location.host == 'testseries.edugorilla.com') {
 					generateStructureData();
 				}
@@ -411,7 +283,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         function(error) {
             console.log("Something went wrong! Please try again later!");
         });
-	}
+	};
+	// Fetch single package data from freshPackageData
+	$scope.fetchSinglePackage = function(index) {
+		$scope.currentPackageIndex = index;
+		$scope.freshSinglePackageData = $scope.freshPackageData[index];
+		$scope.packPrice = $scope.freshSinglePackageData.varieties[$scope.freshSinglePackageData.varieties.length-1][3];
+		$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
+		$scope.setTestNo($scope.packPrice);
+		$timeout(function() {
+			$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
+		}, 500);
+	};
 	$scope.pack_discount = function (price, orig_price) {
 		return Math.round(((orig_price-price)/orig_price)*100);
 	}
@@ -426,69 +309,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.parseYourJSON = function (arg) {
 		return JSON.parse(arg);
 	}
-	$scope.redirectPack = function (arg) {
-		if (arg ==1) {
-			var val1 = $("input:radio[name=radio-group-normal]:checked").val();
-			if(val1){
-				location.href = val1;
-			}
-		}
-		else if (arg == 2) {
-			var val2 = $("input:radio[name=radio-group-mega]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 3) {
-			var val2 = $("input:radio[name=radio-group-normal2]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 4) {
-			var val2 = $("input:radio[name=radio-group-normal3]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 7) {
-			var val2 = $("input:radio[name=radio-group-normal7]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 8) {
-			var val2 = $("input:radio[name=radio-group-normal8]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 9) {
-			var val2 = $("input:radio[name=radio-group-normal9]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 10) {
-			var val2 = $("input:radio[name=radio-group-normal10]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 11) {
-			var val2 = $("input:radio[name=radio-group-normal11]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
-		}
-		else if (arg == 12) {
-			var val2 = $("input:radio[name=radio-group-normal12]:checked").val();
-			if(val2) {
-				location.href = val2;
-			}
+	$scope.redirectPack = function () {
+		var val = $("input:radio[name=radio-group-normal]:checked").val();
+		if(val){
+			location.href = val;
 		}
 	}
-	var refreshData = function(html, pack) {
+	var refreshData = function(html) {
 		if (!html) return;
 		var result_html = "",
 			data = JSON.parse(html),
@@ -543,6 +370,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
 				}
 			});
+			$timeout(function(){
+				$scope.quest_paper_tab_r_button = true;
+			}, 500);
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
@@ -587,38 +417,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(!$scope.ft_allow_package_l5_test_limit) {
 			return;
 		}
-		var index_id = $scope.package_data.data.findIndex(akey => akey[3] == arg);
-		var pt_type = $scope.package_data.data[index_id][5];
-		var count = $scope.package_data.data[index_id][6];
-		if(pt_type == 'PT_1' || pt_type == 'PT_2') {
-			$scope.normal_test_count_pack = count;
-		}
-		else if(pt_type == 'PT_3') {
-			$scope.mega_test_count_pack = count;
-		}
-		else if(pt_type == 'PT_4') {
-			$scope.normal_test_count2_pack = count;
-		}
-		else if(pt_type == 'PT_5') {
-			$scope.normal_test_count3_pack = count;
-		}
-		else if(pt_type == 'PT_7') {
-			$scope.normal_test_count7_pack = count;
-		}
-		else if(pt_type == 'PT_8') {
-			$scope.normal_test_count8_pack = count;
-		}
-		else if(pt_type == 'PT_9') {
-			$scope.normal_test_count9_pack = count;
-		}
-		else if(pt_type == 'PT_10') {
-			$scope.normal_test_count10_pack = count;
-		}
-		else if(pt_type == 'PT_11') {
-			$scope.normal_test_count11_pack = count;
-		}
-		else if(pt_type == 'PT_12') {
-			$scope.normal_test_count12_pack = count;
+		var index = $scope.freshSinglePackageData.varieties.findIndex(arr => arr[3] == arg);
+		if (index > -1) {
+			$scope.totalTestCount = $scope.freshSinglePackageData.varieties[index][6];
 		}
 	};
 	$scope.defaultPackSelect = function (data) {

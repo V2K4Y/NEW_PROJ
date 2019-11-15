@@ -1036,3 +1036,6 @@ ul.mobQS_quest_ans_click {
 .MobN_nob_list::-webkit-scrollbar-thumb {
 	background-color: #b3b3b3;
 }
+.CtxtMenu_MenuFrame{
+	display: none !important;
+  }

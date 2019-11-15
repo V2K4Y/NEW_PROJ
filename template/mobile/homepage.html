@@ -1,16 +1,16 @@
 {% extends base.html %}
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<title>Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more.</title>
-	<meta name="description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
+	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-   <meta name="classification" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
-   
-	<meta property="og:title" content="Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta property="og:description" content="EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
-	<meta name="twitter:title" content=" Best Exam Preparation Site & App for Bank PO, SSC, JEE, CAT,  GATE and more."/>
-	<meta name="twitter:description" content=" EduGorilla’s Test Series contains a great number of tests for you to attempt and polish your preparation. The series is made up of questions and problems from the JEE , NEET, AIIMS MBBS, CLAT, C.A. & others. Practice the sums and problems from Test Series, to practice your chosen profession!"/>
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
@@ -108,6 +108,19 @@
       </div>
    </div>
 </div>
+{% if False %}
+<div class="allExam_Head">
+   <div class="container-fluid remove_cf_padding">
+      <div class="offerSlide_mobile">
+         <div class="mob_TSoff_slide">
+            <a href="/instant_offers/mega-pack?ref=homepage_offer_banner_mobile" target="_self">
+               <img src="{{ static_url('images/homepage_offers/diwali_megapackage_offer_mobile.png') }}" class="img-responsive" alt="Diwali mega package offer" />
+            </a>
+         </div>
+      </div>
+   </div>
+</div>
+{% else %}
 <div class="allExam_Head" ng-show="offerData.length>0">
 	<div class="container-fluid">
       <div class="offerSlide_mobile">
@@ -207,6 +220,7 @@
       </div>
    </div>
 </div>
+{% end %}
 {% if r_data.get('whitelabel_priviledge_client') %}
 <div class="mbH_testSeies_head">
    {% else %}
@@ -306,12 +320,12 @@
          <div class="row mbH_mobile_ts_exam_view">
             <div class="col-xs-12">
                <ul class="mbH_mobts_exam_list">
-                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==0?showL1=true:showL1=false;L0Index=$index">
+                  <li class="mbH_Ts_coupon_exm_name" ng-repeat="x in allData.L0" ng-init="$index==currentL0id?showL1=true:showL1=false;L0Index=$index">
                      <span ng-click="getL1Data($index);showL1=!showL1">
-                     <a href="javascript:void(0);">
-                     <span class="mob_list_open" ng-bind="x.name"></span>
-                     <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
-                     </a>
+                        <a href="javascript:void(0);">
+                           <span class="mob_list_open" ng-bind="x.name"></span>
+                           <i ng-class="showL1 && x.L1.length>0?'fa fa-angle-up':'fa fa-angle-down'"></i>
+                        </a>
                      </span>
                      <ul class="mbH_ts_unlock_test_open" ng-show="showL1">
                         <li ng-repeat="y in x.L1">
@@ -485,12 +499,6 @@
                   </div>
                   {% end %}
                </div>
-               <!-- Left and right controls -->
-               <a class="left carousel-control carousel_control_style" href="#myCarousel" data-slide="prev">
-               <span class="glyphicon glyphicon-chevron-left"></span>
-               </a>
-               <a class="right carousel-control carousel_control_style" href="#myCarousel" data-slide="next">
-               <span class="glyphicon glyphicon-chevron-right"></span>
                </a>
             </div>
          </div>

@@ -62,7 +62,7 @@
                     <!-- Dropdowns for duration and sort -->
                     <div class="col-12">
                         <span style="margin: 0 1em;">
-                            <select class="time_interval" onchange="durationChangeUpdateBarChart(this)" required>
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
                             </select>
                         </span>
                         <span>
@@ -87,6 +87,7 @@
             </div>
         </div>
     </div>
+
     <!-- Signup Device Distribution -->
     <div class="col-md-5 col-sm-12">
         <div class="card" id="signup_distribution">
@@ -198,13 +199,47 @@
             </div>
         </div>
     </div>
+
+    <!-- User Attempted Test -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="user_test_attempted">
+            <div class="card-header text-center">
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <strong> L2 User Attempted Test </strong>
+                    </div>
+                    <div class="col-sm-12 col-md-12 mt-1">
+                        <select class="time_interval" style="margin:0 1em;" onchange="durationChangeUpdateChart(this)">
+                        </select>
+                        <span class="select-span">
+                            <label for="exam_trend_checkbox" style="margin: 0">
+                                <input type="checkbox" class="trend_checkbox" id="exam_trend_checkbox" style="vertical-align: middle;" onclick="toggleTotalLineSeries(this, this.checked)">
+                                <span>Show Trend</span>
+                            </label>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper" style="display: none; height: 300px;">
+                        <canvas class="chartjs-render-monitor"></canvas>
+                    </div>
+                    <div class="text-center chart-legend" style="display: none; min-width: 600px;"></div>
+                    <div class="no_data text-center" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <strong></strong>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
@@ -212,6 +247,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script src="{{ static_url('js/wl_admin/homepage.js') }}"></script>

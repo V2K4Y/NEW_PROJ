@@ -1,0 +1,73 @@
+.dot-pagination {
+    background-color: #d3d3d34f;
+    cursor: default !important;
+}
+
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 1;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+th, td {
+    vertical-align: middle !important;
+}
+
+/* Make background of save icon button transparent and change cursor to pointer */
+.btn-icon {
+    background-color: transparent;
+    background-repeat:no-repeat;
+    border: none;
+    cursor:pointer;
+}
+
+.heading-row {
+    background-color: #e9ecef
+}
+
+.heading-row td {
+    color: #5c6873;
+    font-weight: bold;
+}
+
+.hide-cursor {
+    color: transparent!important;
+    text-shadow: 0 0 0 #5c6873;
+}
+
+.cross {
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    margin-left: -25px; 
+    cursor: pointer;
+    background-color: white;
+}
+
+.btn-dropdown-item {
+    border-bottom: none;
+    cursor:pointer;
+}
+
+.lang_style {
+    background-color: #73818f !important;
+    border-radius: 50%;
+    margin-left: 0.5em;
+    padding: 0px 5px;
+    cursor: default;
+    color: #fff;
+}
+
+/*
+Bootstrap-select works perfectly fine with bootstrap but we are using coreui-bootstrap
+which distort some of the functionality of the bootstrap by adding some extra classes
+That's why here, ".dropdown-header" class is overriding to make it show what is expected
+or behave like bootstrap.
+*/
+.dropdown-header {
+    padding: .5rem 1.5rem!important;
+    background: none;
+    border-bottom: none;
+}

@@ -39,10 +39,39 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 }]);
 (function () {
     jQuery(document).ready(function($) {
+        var OSName = "Unknown OS";
+        if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
         function getCookie(key) {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+        if(OSName == "Android"){
+            if(getCookie('hide_app_button')){
+                $('.mob_app_Div').hide();
+                $('.mob_ts_Phone_modal').css('top', '48%');
+                $('.MobTs_Promo_code').css('top', '48%');
+            }
+            else{
+                $('.mob_app_Div').css('display', "block");
+                $('header').css('margin-bottom', "150px");
+            }
+        }
+        else {
+            $('.mob_ts_Phone_modal').css('top', '48%');
+            $('.MobTs_Promo_code').css('top', '48%');
+        }
+        $('.app_TextClose').click(function (event) {
+            event.preventDefault();
+            $('.mob_app_Div').hide();
+            $('.mob_ts_Phone_modal').css('top', '48%');
+            $('.MobTs_Promo_code').css('top', '48%');
+            $('header').css('margin-bottom', "");
+            var secs = 172800;
+            var now = new Date();
+            var exp = new Date(now.getTime() + secs*1000);
+            document.cookie = 'hide_app_button=1; expires='+exp.toUTCString();
+        });
+            
         if (getCookie('eg_user') !== null) {
             $(".logout_btn").show();
             $(".login_signup").hide();
@@ -78,6 +107,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 $('.menu_overlay').css('display', 'none');
             }
         });
+        
         $("#mobQ_mobSidenav").click(function (e) {
             e.stopPropagation();
         });

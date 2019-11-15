@@ -12,6 +12,25 @@
     select {
         border: none;
     }
+    .trumbowyg-modal {
+        display: none !important;
+    }
+    .mathMlContainer {
+        position: relative;
+        border: 1px dotted;
+        padding: 1px 4px;
+    }
+    .mathMlContainer[inline="false"] {
+        display: block;
+        width: 100%;
+    }
+    .mathMlContainer:hover {
+        pointer-events: none;
+        cursor: pointer;
+    }
+    .wrs_tickContainer {
+        display: none !important;
+    }
 </style>
 {% end %}
 
@@ -31,7 +50,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
                                     <div class="btn btn-sm btn-light taxonomy_body " type="button">
-                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -40,7 +59,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
                                     <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -49,7 +68,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
                                     <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -58,7 +77,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
                                     <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
+                                        <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -67,7 +86,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
                                     <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required>
+                                        <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -76,7 +95,7 @@
                                 <div class="btn-group-vertical">
                                     <button class="btn btn-sm btn-danger" type="button" disabled>Level 5</button>
                                     <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" required>
+                                        <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" disabled required>
                                         </select>
                                     </div>
                                 </div>
@@ -267,7 +286,7 @@
                             </div>
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary" type="submit" onclick="checkQuestionEditorValidity();">
+                            <button class="btn btn-sm btn-primary" type="submit" onclick="checkQuesEditorValidity();enableTaxonomyDropdown();">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
                             <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
@@ -335,19 +354,66 @@
         </div>
     </div>
 </div>
+
+<div id="mathEditorCointainerDiv" class="modal fade docs-example-modal-lg" style="display: none; opacity: unset;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalCenterTitle">Math Equation Editor</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeMathModel()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="mathEditorCointainer" style="height: 300px;"></div>
+                <button type="button" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
+<script src="{{ static_url('node_modules/trumbowyg/trumbowyg.mathml.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=default"></script>
+<script src="https://www.wiris.net/demo/editor/editor"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/edit_question.js') }}"></script>
 <script>
-/*
-Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
-This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
-Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
-*/
+    /*
+    Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+    This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+    Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+    */
+
+    // MathJax inline configuration
+    MathJax.Hub.Config({
+        mml: {
+            parseAs: 'xml',
+            forceReparse: false,
+            parseError: function (node) {
+            this.error(this.adaptor.textContent(node).replace(/\n.*/g, ''));
+            }
+        }
+    });
+    var editor;
+    window.onload = function () {
+        editor = com.wiris.jsEditor.JsEditor.newInstance({
+            'language': 'en'
+        });
+        editor.insertInto(document.getElementById('mathEditorCointainer'));
+    }
+    function insertIntoEditor(arg) {
+        document.getElementsByName("formulas")[0].value = arg;
+        $(".trumbowyg-modal-submit").trigger('click');
+        document.getElementById('mathEditorCointainerDiv').style.display = 'none';
+    }
+    function closeMathModel() {
+        $('.trumbowyg-modal-reset').trigger('click');
+        document.getElementById('mathEditorCointainerDiv').style.display = 'none';
+    }
 </script>
 {% end %}

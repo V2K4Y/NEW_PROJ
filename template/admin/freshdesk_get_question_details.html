@@ -1,0 +1,78 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .heading {
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 1.2em;
+    }
+</style>
+{% end %}
+
+
+{% block body %}
+<div id="main_body" style="display: none">
+    <!-- Test Location -->
+    <div style="text-align: center; font-weight: bold;">
+        <div id="test_location"></div>
+    </div>
+    <br />
+
+    <!-- Language Dropdown -->
+    <div style="text-align: center">
+        <b>Languages:</b>
+        <select id="lang_dropdown" onchange="updateQuestionDetailsOfSelectedLanguage()">
+        </select>
+    </div>
+    <br />
+
+    <!-- Section Name-->
+    <div>
+        <span class="heading">Section:</span>
+        <span id="section_name"></span>
+    </div>
+    <br />
+
+    <!-- Question -->
+    <div>
+        <div>
+            <span class="heading">Question:</span>
+            <span id="que_no"></span>
+        </div>
+        <div id="que_string"></div>
+    </div>
+    <br />
+
+    <!-- Options -->
+    <div>
+        <div class="heading">Options:</div>
+        <div id="option_string"></div>
+    </div>
+    <br />
+
+    <!-- Answer -->
+    <div>
+        <span class="heading">Answer:</span>
+        <span id="answer_string"></span>
+    </div>
+    <br />
+
+    <!-- Explanation -->
+    <div>
+        <div class="heading">Explanation:</div>
+        <div id="explanation_string"></div>
+    </div>
+    <br />
+
+    <!-- Open Test Icon -->
+    <div style="text-align: center">
+        <button id="open_test_button" onclick="">Open Test</button>
+    </div>
+</div>
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('js/admin/freshdesk_get_question_details.js') }}"></script>
+{% end %}

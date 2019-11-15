@@ -43,7 +43,7 @@ with open(payu_exclusive_client_headers_file, 'r') as f:
 
 client_settlements_folder_path = '../generate/client_settlements'
 transaction_validation_filename = 'transaction_validation.txt'
-old_cache_location_filename = 'deleted_payu_sessions/06_August_2019/client_settlements'
+old_cache_location_filename = 'deleted_payu_sessions/02_Nov_2019/client_settlements'
 
 
 def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids, payu_exclusive_credentials=None):
@@ -226,7 +226,7 @@ async def main(db_commit):
                     if idx == 0: continue       # First row in column name
                     if row and row[0]:          # This helps to prevent skipping the empty row & where total was printed
                         # The status is kept "None" in general. "False" would mean that we have explicitly verified that its not true. "True" means we have explicitly verified authenticity.
-                        payment_by_gateways[row[5]][row[6]] = {'resp': None, 'status': None, 'amount': row[3]}
+                        payment_by_gateways[row[4]][row[5]] = {'resp': None, 'status': None, 'amount': row[6]}
                 client_data_dict[os.path.basename(csv_file)] = payment_by_gateways
         overall_data[os.path.basename(client_path)] = client_data_dict
 

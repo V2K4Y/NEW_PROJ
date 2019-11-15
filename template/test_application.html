@@ -19,6 +19,8 @@
 	<script src="{{ static_url('js/test_application.js') }}"></script>
 	<!-- Global site tag (gtag.js) - Google Analytics -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+	<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
@@ -651,6 +653,9 @@
 			}
 		});
 	});
+	setInterval(function() {
+		MathJax.typesetPromise();
+	}, 500);
 </script>	
 </body>
 </html>

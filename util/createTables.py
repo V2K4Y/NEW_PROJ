@@ -95,8 +95,14 @@ To store meta data of tests
     • origin_wl_id
         The whitelabel client id who owns it. This decides the visibility of a test in a domain.
         Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
-    • visible
-        If set to false the test won't be visible to general users.
+    • visibility
+        This column decides the visibility of the tests. Tests can be in the below levels of visibility:
+            1. Published    : Not displayed to user
+                              visibility - 9
+            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
+                              visibility - 7
+            3. Archieve     : Test just kept for historical purpose
+                              visibility - 5
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
@@ -107,7 +113,7 @@ CREATE TABLE eg_test_meta (
     lang_supported VARCHAR(45) NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
-    visible BOOLEAN NOT NULL DEFAULT TRUE,
+    visibility NUMERIC(1) NOT NULL DEFAULT 7,
     origin_source VARCHAR(5),
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
@@ -227,9 +233,12 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
     user_phone VARCHAR(10) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -240,6 +249,8 @@ For user-management
        • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
        • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
        • Level 4: Admin with all access to WL Admin like Payments, etc.
+
+   • "phone_verified" helps to distinguish whether phone number was verified via OTP, or other method
 '''
 eg_users = '''
 CREATE TABLE eg_%s_users (
@@ -247,11 +258,15 @@ CREATE TABLE eg_%s_users (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(10) UNIQUE NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    user_phone VARCHAR(13),
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -560,6 +575,7 @@ For testpackages that will be offered
         • PT_8 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 1) : Client needed to allot different test limit on same
         • PT_9 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 2) : Client needed to allot different test limit on same
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
+        • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".
@@ -589,8 +605,7 @@ CREATE TABLE eg_exam_packages (
     validity NUMERIC(4) NOT NULL,
     level_applicable NUMERIC(1) NOT NULL,
     visibility NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+    PRIMARY KEY (ID)
 );
 '''
 
@@ -731,12 +746,15 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
-    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID)
+    FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -776,12 +794,15 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID)
+    FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -822,10 +843,13 @@ CREATE TABLE eg_%s_report_question (
     dropdown_code INTEGER NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
-    xda_device VARCHAR(255) NOT NULL,
+    xda_device_id INTEGER NOT NULL,
+    android_app_package_version_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
 
@@ -1141,6 +1165,129 @@ CREATE TABLE eg_cached_data_per_portal (
 '''
 
 '''
+The record of this table is already known for sure as we know the account email for which the developer account is linked to.
+Column definitions:
+    • acc_email                     : google play developer accont email
+'''
+eg_googleplay_dev_accounts = '''
+CREATE TABLE eg_googleplay_dev_accounts (
+    ID SERIAL NOT NULL,
+    acc_email VARCHAR(50) NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+This table is populated by either fetching data from google play console when eg_android_app_package_insights is populated
+or when payment or signup is done on the new app and the record of that app is not present in this table.
+
+Column definitions:
+    • google_dev_account_id         : FOREIGN KEY     : Reference to eg_googleplay_dev_accounts. 
+                                      NULL CONSTRAINT : Allow it to update data from the request header where google play developer account email can not be known.
+                                                        Its value will be updated when the entry for the same package will be created in "eg_android_app_package_insights".
+    • package_name                  : Name of android app package
+    • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
+                                      android automation project to push updates to app, as the codes are different for each package type.
+    • origin_wl_id                  : The whitelabel client id who owns android app packages.
+                                      NULL CONSTRAINT : Allow it to update data from the google play console for which the origin_wl_id cannot be known.
+                                                        Its value will be updated when the entry for the android package will be created in any table which are refrencing 
+                                                        the "eg_android_packages" for the package_name.
+    • social_signin_credientials    : Google and Facebook credientials in JSON formate and the structure should be this type
+                                      {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
+Android package are of 3 types:
+    • Whitelabel app    : code 0
+‌    • L2 App            : code 1
+‌    • L3 App            : code 2
+'''
+eg_android_app_packages = '''
+CREATE TABLE eg_android_app_packages (
+    ID SERIAL NOT NULL,
+    google_dev_account_id INTEGER,
+    package_name TEXT UNIQUE NOT NULL,
+    origin_wl_id INTEGER,
+    package_type NUMERIC(1),
+    social_signin_credentials JSONB,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
+);
+'''
+
+'''
+Stores record of app version of each android device.
+Version number of each app is obtained from the xda device header.
+
+Column definitions:
+    • version_number            : Android app package version number
+    • first_use_date            : Date when the app is first use for either install, signup or payment.
+'''
+eg_android_app_package_versions = '''
+CREATE TABLE eg_android_app_package_versions (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    version_number INTEGER NOT NULL,
+    first_use_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, version_number),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Column definitions:
+    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
+                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
+    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
+    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
+    • update_events                 : How many times the app has been updated.
+    • uninstall_events              : How many times the app has been uninstalled.
+    • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
+                                      only their most recent rating of the app is counted.
+    • total_average_rating          : Average star rating this app has received across all ratings submitted.
+'''
+eg_android_app_package_insights = '''
+CREATE TABLE eg_android_app_package_insights (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    daily_user_installs INTEGER,
+    active_device_installations INTEGER,
+    install_events INTEGER,
+    update_events INTEGER,
+    uninstall_events INTEGER,
+    daily_crash_count INTEGER,
+    daily_anr_count INTEGER,
+    daily_average_rating NUMERIC(3, 2),
+    total_average_rating NUMERIC(3, 2),
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Stores record of xda devices
+Right now the table will contain only five rows as there are only five possibilities for device_name:
+    1.  android             : Android app
+    2.  web_desktop         : Desktop Site
+    3.  web_mobile          : Mobile Site
+    4.  sso                 : Single Sign-On
+    5.  unknown_device      : If no device is specified
+eg_xda_devices will be populated at the time of its creation. No device will be inserted from anywhere else in the query
+so as to avoid any issue occur due to this and also to identify the source of this device.
+'''
+eg_xda_devices = '''
+CREATE TABLE eg_xda_devices (
+    ID SERIAL NOT NULL,
+    device_name VARCHAR(255) UNIQUE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+
+'''
 This is a temporary solution to list transactions happening across all wl_clients and plot a corresponding graph in global user dashboard.
 And in this process only the "amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
 for that "origin_wl_id" so that later when we need to get back to the actual details, we can easily do so.
@@ -1158,6 +1305,41 @@ CREATE TABLE all_wl_client_payment_transactions (
 );
 '''
 
+'''
+This table stores the tag names associated with exam names in "eg_exams". It has following main columns:
+    • display_name
+        The display name associated with the tag. This name will be visible to users doing the search
+        operations, or to the SEO / Content team when they will be creating / reusing it.
+        Hence it has to be user-friendly, and might not end up being search friendly.
+
+    • search_name
+        The tag name will be saved in lower case making it more optimal for seraches expressions and indexes.
+'''
+eg_exams_tag_name = '''
+CREATE TABLE eg_exams_tag_name (
+    ID SERIAL NOT NULL,
+    display_name VARCHAR(50) UNIQUE NOT NULL,
+    search_name VARCHAR(50) UNIQUE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Holds mapping between "tag id" & "exam id"
+    • tag_id    : tag id Referenced with eg_exams_tag_name(ID) 
+    • exam_id   : exam id Referenced with eg_exams(ID) 
+'''
+eg_exams_tag_name_mapping = '''
+CREATE TABLE eg_exams_tag_name_mapping (
+    ID SERIAL NOT NULL,
+    tag_id INTEGER NOT NULL,
+    exam_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(tag_id) REFERENCES eg_exams_tag_name(ID),
+    FOREIGN KEY(exam_id) REFERENCES eg_exams(ID),
+    UNIQUE(tag_id, exam_id)
+);
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1211,6 +1393,7 @@ def hash_pass(x):
 async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
+            await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
             await connection.execute(eg_exams)
@@ -1228,6 +1411,18 @@ async def addMainTables(pool):
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_xda_devices)
+            await connection.execute(eg_googleplay_dev_accounts)
+            await connection.execute(eg_android_app_packages)
+            await connection.execute(eg_android_app_package_versions)
+            await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_exams_tag_name)
+            await connection.execute(eg_exams_tag_name_mapping)
+
+            # Insert all possible xda device name to eg_xda_devices
+            q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
+            xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
+            await connection.executemany(xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
@@ -1324,14 +1519,18 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'user_phone': '1234567890',
                     'access_level': 4
                 }
-                fmt_xda_device = 'web_desktop'
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % eg_hosttable_prefix
-                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], fmt_xda_device)
-                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
-                                                                    ($1, 'state', '_ _ _'), \
-                                                                    ($1, 'qualification', '_ _ _'), \
-                                                                    ($1, 'coi', '[]'), \
-                                                                    ($1, 'profile_pic', '');" % eg_hosttable_prefix
+                q = 'SELECT ID FROM eg_xda_devices WHERE device_name=$1;'
+                xda_device_id = await connection.fetchval(q, 'web_desktop')
+                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
+                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
+                q = '''
+                    INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                    VALUES ($1, 'city', '_ _ _'),
+                           ($1, 'state', '_ _ _'),
+                           ($1, 'qualification', '_ _ _'),
+                           ($1, 'coi', '[]'),
+                           ($1, 'profile_pic', '');
+                    ''' % eg_hosttable_prefix
                 await connection.execute(q, uid)
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])

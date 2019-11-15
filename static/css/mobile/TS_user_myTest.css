@@ -1682,3 +1682,172 @@ margin: 0 0 10px 0;
 .ts_MTpkg_table > tbody > tr > td {
   width: 44%;
 }
+.Tmt_bottomFixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 55px;
+  background-color: #ffffff;
+  border-top: solid 0.4px #e4eaef;
+  z-index: 7;
+  box-shadow: 0 0 3px #e6e3e3;
+}
+.TSfb_tabList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: table;
+  width: 100%;
+  height: 100%;
+}
+.TSfb_tabList li {
+display: table-cell;
+text-align: center;
+padding-top: 0;
+position: relative;
+width: 17%;
+vertical-align: middle;
+color: #a5a5a5;
+font-family: roboto;
+font-size: 10px;
+}
+.TSfb_text {
+display: block;
+}		
+.TSfb_tabList .TSfb_icon {
+display: inline-block;
+background: url(../../images/my_test_page/Bottom-Navigations.png) no-repeat;
+overflow: hidden;
+text-indent: -9999px;
+text-align: left;
+vertical-align: middle;
+margin: 0 0px 0 0;
+width: 26px;
+height: 26px;
+}
+.TSfb_tabList li.active {
+color: #323232;
+}
+.TSfb_tabList .TSfbLink_Mtest > .TSfb_icon {
+background-position: -30px -4px;
+}
+.TSfb_tabList .TSfbLink_MAttempted > .TSfb_icon {
+  background-position: -30px -38px;
+}
+.TSfb_tabList .TSfbLink_upExam > .TSfb_icon {
+  background-position: -30px -76px;
+}
+.TSfb_tabList .TSfbLink_Mpackages > .TSfb_icon {
+background-position: -30px -115px;
+}
+.TSfb_tabList .TSfbLink_Maccount > .TSfb_icon {
+background-position: -30px -157px;
+}
+.TSfb_tabList .TSfbLink_Mtest:hover > .TSfb_icon,.TSfb_tabList .TSfbLink_Mtest.active > .TSfb_icon{
+background-position: 0px -4px;
+}
+.TSfb_tabList .TSfbLink_MAttempted:hover > .TSfb_icon,.TSfb_tabList .TSfbLink_MAttempted.active > .TSfb_icon {
+  background-position: 0px -38px;
+}
+.TSfb_tabList .TSfbLink_upExam:hover> .TSfb_icon,.TSfb_tabList .TSfbLink_upExam.active> .TSfb_icon {
+  background-position: 0px -76px;
+}
+.TSfb_tabList .TSfbLink_Mpackages:hover > .TSfb_icon,.TSfb_tabList .TSfbLink_Mpackages.active > .TSfb_icon {
+background-position: 0px -115px;
+}
+.TSfb_tabList .TSfbLink_Maccount:hover > .TSfb_icon,.TSfb_tabList .TSfbLink_Maccount.active > .TSfb_icon {
+background-position: 0px -157px;
+}
+
+.ts_courseIntrList {
+  list-style: none;
+  padding: 0 15px 0 15px;
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+  margin: 0px;
+  max-height: 200px;
+  min-height: 200px;
+  overflow: auto;
+ }
+ .ts_courseIntrList li {
+  color: #3b3b3b;
+  border-bottom: 1px solid #f3f3f3;
+  padding: 12px 0;
+  font-size: 16px;
+ }
+ .courseIntrRemove {
+  color: #888888;
+  font-size: 13px;
+  font-style: oblique;
+  text-decoration: underline;
+  margin-left: 8px;
+  cursor: pointer;
+ }
+ .courseIntr_addLink {
+  color: #066df0;
+  font-size: 18px;
+ }
+ .courseIntr_addLink:hover {
+  color: #066df0;
+ }
+ /* width */
+ .ts_courseIntrList::-webkit-scrollbar {
+  width: 6px;
+ }
+ /* Track */
+ .ts_courseIntrList::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+ }
+ /* Handle */
+ .ts_courseIntrList::-webkit-scrollbar-thumb {
+  background: #646a7a;
+  border-radius: 10px;
+ }
+ /* Handle on hover */
+ .ts_courseIntrList::-webkit-scrollbar-thumb:hover {
+  background: #555;
+ }
+ #btm_navbar{
+  transition: bottom 0.3s;
+}
+.usrMT_modal-header {
+  margin: 0px 0 0 0;
+  box-shadow: 0 0 4px 1px #b7b6b6;
+  padding: 18px 15px 12px;
+}
+.usrMT_close {
+  color: #a4a4a4;
+}
+.TSfb_tabList li.active {
+  color: #323232;
+  border-bottom: 2px solid #e23f38;
+}
+.UpC_no-data {
+  text-align: center;
+  padding: 50px 15px 30px 15px;
+ }
+ .UpC_no-data img {
+  margin: 0px auto 40px;
+ }
+ .no-data-text {
+     color: #858faa;
+     font-size: 24px;
+     width: 87%;
+     line-height: 40px;
+ }
+ @media (min-width: 280px) and (max-width: 767px) {
+  .no-data-text {
+    font-size: 18px;
+    width: 100%;
+    line-height: 28px;
+  }
+  .UpC_no-data img {
+    margin: 0px auto 18px;
+    height: 130px;
+  }
+  .UpC_no-data {
+    padding: 20px 15px 30px 15px;
+  }
+ }

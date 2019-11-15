@@ -82,7 +82,7 @@ function addSection() {
         html += getInputBox(input_name, text_visible, text_placeholder);
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
-            text_placeholder = "Maximum time in seconds";
+            text_placeholder = "Maximum time in minutes";
             input_name = `sec_time_${SEC_COUNT}`;
             text_visible = `Section time`;
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
@@ -147,18 +147,27 @@ jQuery(function ($) {
            Enable them before submit
         2. When sectional timing is enabled, total duration gets hidden and holds a dummy value.
            Summation of individual sectional time, needs to be totalled into "duration"
+        3. Convert minutes into second before submitting to server (main and sectional timing both)
+           Because server expects the time in seconds
     */
     $('form').bind('submit', function () {
         // TASK 1
         $(this).find(':input').prop('disabled', false);
         // TASK 2
         if ($('#enable_sec_timing').prop("checked")) {
-            var total_time = 0;
+            // When sectional timting is enabled, calculate from individual section time
+            var total_time_in_minutes = 0;
             for (var i = 0; i < SEC_COUNT; ++i) {
-                total_time += parseInt($(`#sec_time_${i}`).val());
+                // TASK 3
+                var curr_sec_time_minutes = parseInt($(`#sec_time_${i}`).val());
+                $(`#sec_time_${i}`).val(curr_sec_time_minutes*60);
+                total_time_in_minutes += curr_sec_time_minutes;
             }
-            $('#duration').val(total_time);
+        } else {
+            // When no sectional time enabled, directly convert the total time
+            total_time_in_minutes = parseInt($('#duration').val());
         }
+        $('#duration').val(total_time_in_minutes*60);
     });
 });
 
@@ -170,11 +179,42 @@ function submitCheck() {
     if ($('#enable_optional_sec').prop("checked")) {
         $('#mn_non_comp').prop('required', true);
         $('#mx_non_comp').prop('required', true);
+        var mn_non_comp = parseInt($('#mn_non_comp').val() || 0);
+        var mx_non_comp = parseInt($('#mx_non_comp').val() || 0);
+        if(mn_non_comp > SEC_COUNT) {
+            generateAlert(false, "Minimum non compulsory sections can not exceed total sections");
+            $('#mn_non_comp').focus();
+            return;
+        }
+        if(mx_non_comp > SEC_COUNT) {
+            generateAlert(false, "Maximum non compulsory sections can not exceed total sections");
+            $('#mx_non_comp').focus();
+            return;
+        }
+        if(mn_non_comp > mx_non_comp) {
+            generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
+            $('#mx_non_comp').focus();
+            return;
+        }
     }
+
     if ( !$('form')[0].checkValidity() ) {
         $("form input[type='submit']").click();
         $('html, body').animate({scrollTop: '0px'}, 500);
     } else {
         $('#submitModal').modal("show");
     }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }

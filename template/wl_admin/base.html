@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <base href="./">
+    <base href="/">
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
@@ -77,8 +77,8 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/analytics/transactions">
-                                    <i class="nav-icon fa fa-rupee"></i>Transactions
+                                <a class="nav-link" href="/wl_admin/analytics/payment">
+                                    <i class="nav-icon fa fa-rupee"></i>Payment
                                 </a>
                             </li>
                         </ul>
@@ -86,47 +86,59 @@
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Content</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
-                                    <i class="nav-icon icon-drop"></i>Import from EduGorilla
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/delete">
-                                    <i class="nav-icon cui-circle-x"></i>Remove Exams
-                                </a>
-                            </li>
                             <li class="nav-item nav-dropdown">
-                                <a class="nav-link nav-dropdown-toggle" href="#">
-                                    <i class="nav-icon icon-cloud-upload"></i>Upload Exclusive
+                                <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                                    <i class="nav-icon icon-flag"></i>EduGorilla
                                 </a>
                                 <ul class="nav-dropdown-items">
                                     <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/add_test">
-                                            <i class="nav-icon icon-book-open"></i>Add Test
+                                        <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
+                                            <i class="nav-icon icon-drop"></i>Import
                                         </a>
                                     </li>
+                                    {% if not rdata.get('whitelabel_priviledge_client') %}
+                                    <!-- This feature is not shown for priviledged client to prevent them from un-subscribing when actually the content needs to be deleted -->
                                     <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/add_categories">
-                                            <i class="nav-icon icon-tag icons"></i>Add Categories
+                                        <a class="nav-link" href="/wl_admin/content/delete">
+                                            <i class="nav-icon cui-circle-x"></i>Unsubscribe
                                         </a>
                                     </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/publish_pending">
-                                            <i class="nav-icon icon-feed"></i>Publish Pending Test
+                                    {% end %}
+                                </ul>
+                            </li>
+                            <li class="nav-item nav-dropdown">
+                                <a class="nav-title nav-link nav-dropdown-toggle" href="#">
+                                    <i class="nav-icon icon-user"></i>Personal Content
+                                </a>
+                                <ul class="nav-dropdown-items">
+                                    <li class="nav-item nav-dropdown">
+                                        <a class="nav-link nav-dropdown-toggle" href="#">
+                                            <i class="nav-icon icon-cloud-upload"></i>Add New
                                         </a>
+                                        <ul class="nav-dropdown-items">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="/wl_admin/content/add_test">
+                                                    <i class="nav-icon icon-book-open"></i>Test
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="/wl_admin/content/add_categories">
+                                                    <i class="nav-icon icon-tag icons"></i>Categories
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="/wl_admin/content/dynamic_test_creation">
+                                                    <i class="nav-icon cui-lightbulb"></i>Dynamic Test
+                                                </a>
+                                            </li>
+                                        </ul>
                                     </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/add_question">
-                                            <i class="nav-icon icon-pencil"></i>Edit / Insert Question
+                                    <li class="nav-item nav-dropdown">
+                                        <a class="nav-link" href="/wl_admin/content/all_test">
+                                            <i class="nav-icon fa fa-files-o"></i>All Tests
                                         </a>
                                     </li>
                                 </ul>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/content/dynamic_test_creation">
-                                    <i class="nav-icon cui-lightbulb"></i>Dynamic Test Creation
-                                </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/content/recent_exams">

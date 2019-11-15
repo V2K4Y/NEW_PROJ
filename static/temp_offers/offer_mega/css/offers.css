@@ -139,7 +139,7 @@
 }
 .MgPkg_listDesc h3 {
 	margin: 10px 0 9px 0;
-	font-size: 28px;
+	font-size: 26px;
 }
 .MgPkg_cmntSlider {
 	padding: 20px 0 8px 0 !important;
@@ -560,4 +560,22 @@
 	.megaP_bottomPrice .MgP_crossLine {
 		font-size: 27px;
 	}
+}
+@media (min-width: 340px) and (max-width: 360px) {
+    .MegaPkg_banner img {
+        top: 229px;
+    }    
+}
+@media (min-width: 370px) and (max-width: 385px) {
+    .MegaPkg_banner img {
+        top: 217px;
+    }
+}
+@media (min-width: 386px) and (max-width: 428px) {
+    .MegaPkg_banner img {
+        top: 167px;
+    }
+    .with_MegaPackage {
+        margin: 158px 0 0 0;
+    }
 }

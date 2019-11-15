@@ -14,112 +14,69 @@ window.onload = init();
 function init() {
     initializeDateRangePicker();
     updateFieldsByUrlArguments();
-    getPaymentDetails();
+    drawPaymentGraph();
+    updatePaymentTable();
 }
 
-function getPaymentDetails(page_id=1) {
-    var url = "/wl_admin/analytics/transactions";
-    // #########################################################################
+// ######################################### Transactions Table #########################################
+
+function updatePaymentTable(page_id=1) {
+    var url = "/wl_admin/analytics/payment?action=get_table_data";
     // Aggregate DS
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
 
-    // Validate form
-    var form_handle = $('form');
-    if (!form_handle[0].checkValidity() ) {
-        form_handle.find(':submit').click();
-        generateAlert(false, "Invalid filter data !");
-        return;
-    }
-
-    // #########################################################################
-    if(page_id == 1) {
-        // Update graph only if its page 1
-       $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            var json_data = response.result.data;
-            var dataset = json_data['data'];
-            var unit = json_data['date_unit'], date_format = null;
-            var total_amount = 0, total_volume = 0;
-            var sales_graph_ds = {
-                'total_amount': 0,
-                'total_volume': 0,
-                'amount': [],
-                'volume': [],
-                'date': [],
-            };
-            // ################################################################################
-            if(unit == 'year') {
-                date_format = 'YYYY';
-            } else if(unit == 'month') {
-                date_format = 'MMM YYYY';
-            } else {
-                date_format = 'MMM D';
-            }
-            // Update sales_graph_ds, this will be used by createGraph
-            $.each(dataset, function(_, data) {
-                sales_graph_ds['date'].push(data[0]);
-                sales_graph_ds['amount'].push(data[1]);
-                sales_graph_ds['volume'].push(data[2]);
-                total_amount += data[1];
-                total_volume += data[2];
-            });
-            // Draw graph
-            createGraph(sales_graph_ds, date_format, unit);
-            $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
-            $("#total_volume").html(total_volume.toLocaleString("en-IN"));
-       });
-    }
-
     // Update table data
-    $.post(url+"?action=get_table_data", request_ds, function(response) {
+    $.post(url, request_ds, function(response) {
         var json_data = response.result.data;
+        var html_table = "", html_footer = "";
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            var html_table = generateTableHTML(json_data['paged_results'], page_id);
+            html_table = generateTableHTML(json_data['paged_results'], page_id);
             // Update pagination numbers with correct URLs
-            var html_footer = "";
             var no_of_pages = Math.ceil(json_data['count'] / 50);
-            var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-            $.each(pages_with_pagination, function(_, data){
-                if(isNaN(data)) {
-                    html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
-                } else {
-                    html_footer += `
-                        <li onclick="getPaymentDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
-                            <a class="page-link">${data}</a>
-                        </li>`;
-                }
-            });
-            html_footer = `
-                <nav aria-label="..." style="float:right;">
-                    <ul class="pagination">
-                        ${html_footer}
-                    </ul>
-                </nav>`;
-            $('#table_data').html(html_table);                                              // Update table
-            $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
+            if(no_of_pages > 1) {
+                // Show Pagination only if "no_of_pages" is more than 1
+                var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                $.each(pages_with_pagination, function(_, data){
+                    if(isNaN(data)) {
+                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    } else {
+                        html_footer += `
+                            <li onclick="updatePaymentTable(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                <a class="page-link">${data}</a>
+                            </li>`;
+                    }
+                });
+                html_footer = `
+                    <nav aria-label="..." style="float:right;">
+                        <ul class="pagination flex-wrap">
+                            ${html_footer}
+                        </ul>
+                    </nav>`;
+            }
         } else {
-            var html = `
+            html_table = `
                 <div class="text-center">
                     <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                     <div class="text-muted">No Activity</div>
                 </div>`;
-            $('#table_data').html(html);                                                    // Update table
-            $("#card_transactions_table .card-footer").html('');                            // Update footer
         }
-        $('#card_transactions_table').fadeTo(400, 1);                                       // Fade-in card
+        $('#table_data').html(html_table);                                              // Update table
+        $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
+        $('#card_transactions_table').fadeTo(400, 1);                                   // Fade-in card
     });
 }
 
 // Get last 30 days payment data
 function get30DaysPaymentReport() {
-    $.getJSON('/wl_admin/analytics/transactions?action=30_days_report', function(response) {
+    $.getJSON('/wl_admin/analytics/payment?action=30_days_report', function(response) {
         // Generate last 30 days payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
         var csvData = csvColumnTitle;
         data.forEach(function(row) {
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[4]},${row[5]},"${localDatetimeString(row[6])}","${deviceNameInterpret(row[7])}"\n`;
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[4]},${row[5]},"${localDatetimeString(row[6])}","${deviceNameInterpret(row[7], row[8])}"\n`;
         });
 
         // Check if the element is already in DOM
@@ -140,7 +97,7 @@ function generateTableHTML(filter_data, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
-       var device_name = deviceNameInterpret(da[7]);
+       var device_name = deviceNameInterpret(da[9], da[10]);
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -148,21 +105,24 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
                 <td style="min-width: 8em">
-                    <div>${da[6]}</div>
+                    <div>${da[7]}</div>
                     <div class="small text-muted">Validity: ${da[8]} days</div>
                 </td>
                 <td>${da[3]}</td>
-                <td>${da[4]}</td>
+                <td>
+                    <div>${da[4]}</div>
+                    <div class="small text-muted">${getGateWayNameFromType(da[5])}</div>
+                </td>
                 <td style="min-width: 8em;">
-                    <div>${localDatetimeString(da[5])}</div>
-                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[5])}</div>
+                    <div>${localDatetimeString(da[6])}</div>
+                    <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[6])}</div>
                 </td>
                 <td>${device_name}</td>
             </tr>`;
     });
     html = `
-        <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-            <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
+        <div class="col-12 table-responsive">
+            <table class="table table-bordered animated fadeIn text-center">
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>
@@ -180,6 +140,46 @@ function generateTableHTML(filter_data, page_id = null) {
             </table>
         </div>`;
     return html;
+}
+
+// ######################################### Transactions Graph #########################################
+
+function drawPaymentGraph() {
+    var url = "/wl_admin/analytics/payment?action=get_graph_data";
+    // Aggregate DS
+    var request_ds = generateRequestDS();
+    $.post(url, request_ds, function(resp) {
+        var json_data = resp.result.data;
+        var unit = json_data['date_unit'], date_format = null;
+        var total_amount = 0, total_volume = 0;
+        var sales_graph_ds = {
+            'total_amount': 0,
+            'total_volume': 0,
+            'amount': [],
+            'volume': [],
+            'date': [],
+        };
+
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
+        }
+        // Update sales_graph_ds, this will be used by createGraph
+        $.each(json_data['data'], function(_, data) {
+            sales_graph_ds['date'].push(data[0]);
+            sales_graph_ds['amount'].push(data[1]);
+            sales_graph_ds['volume'].push(data[2]);
+            total_amount += data[1];
+            total_volume += data[2];
+        });
+        // Draw graph
+        createGraph(sales_graph_ds, date_format, unit);
+        $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+        $("#total_volume").html(total_volume.toLocaleString("en-IN"));
+   });
 }
 
 function createGraph(sales_graph_ds, date_format, unit) {
@@ -305,7 +305,8 @@ function clearDateFilter() {
 
 function applyFilters() {
     // If any filter is applied, render graph and table data for that filter
-    getPaymentDetails();
+    drawPaymentGraph();
+    updatePaymentTable();
 }
 
 function resetFilters() {
@@ -319,7 +320,8 @@ function resetFilters() {
     $('#no_money_transaction_checkbox').prop('checked', false);
     // Reset date filter
     updateDatedaterangepickerValue();
-    getPaymentDetails();
+    drawPaymentGraph();
+    updatePaymentTable();
 };
 
 function generateRequestDS() {
@@ -354,27 +356,11 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function deviceNameInterpret(name) {
-    /*
-        This function has following properties:
-            1. If primary name is empty it returns "Unknown Device"
-            2. If secondary name is "-", it returns "unknown_android"
-    */
-    if(!name.trim())
-        return "Unknown Device";
-
-    var device_info_array = name.split('|');
-    var device_name = device_info_array[0].trim();
-    if(device_info_array.length == 1) {
+function deviceNameInterpret(device_name, package_name) {
+    if(package_name == null) {
         return device_name;
     }
-    // Below is needed when we are exclusively interested in secondary name of primary device
-    if (device_info_array.length > 2 && device_info_array[2].trim() != '-') {
-        device_name += " : " + device_info_array[2];
-    } else {
-        device_name += " : unknown_device";
-    }
-    return device_name;
+    return `${device_name} : ${package_name}`;
 }
 
 function updateFieldsByUrlArguments() {
@@ -501,6 +487,14 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function getGateWayNameFromType(gateway_type) {
+    gateway_type = gateway_type.trim();
+    if(gateway_type == 'razor') return 'RazorPay';
+    if(gateway_type == 'paytm') return 'PayTM';
+    if(gateway_type == 'payu')  return 'PayU';
+    return gateway_type.charAt(0).toUpperCase() + gateway_type.slice(1);
 }
 
 // ####################################################################################################

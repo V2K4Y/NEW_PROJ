@@ -22,7 +22,7 @@ var MULTI_LINE_CHART_INSTANCE = {                               // Holds the cha
 window.onload = init();
 
 function init() {
-    var default_days = 7;
+    var default_days = 30;
     updateNoActivityHTML();                                     // Update the no data HTML case
     updateDaysDropdown();                                       // Update the select dropdown values
     $(".time_interval").val(`${default_days}`);                 // Choose defalut value on all graphs
@@ -51,14 +51,14 @@ function updateAndroidGraphs(action, days) {
             } else {
                 var value = $('#signup_install_graph .trend_checkbox').prop('checked');
                 updateGlobalSignupInstallLineDataset(resp_data['signup_install_graph']);       // Update signup-install line chart dataset
-                drawLineChart('signup_install_graph', +!value);                                // Draw signup-install line chart
+                drawLineChart('signup_install_graph', value, true);                            // Draw signup-install line chart
             }
         }
 
         if(resp_data['app_crash_graph'] != null) {
             var value = $('#app_crash_graph .trend_checkbox').prop('checked');
             updateGlobalAppCrashDataset(resp_data['app_crash_graph']);                         // Update line-chart dataset
-            drawLineChart('app_crash_graph', +!value);                                         // Draw App-Crash Graph
+            drawLineChart('app_crash_graph', value);                                           // Draw App-Crash Graph
         }
     });
 }
@@ -394,7 +394,7 @@ function aggregateDataByDevice(dataset) {
     var dataset_clubbed_by_device = {}, total_dataset = {};
     var total_value = 0;
     $.each(dataset, function(_, node) {
-        var device = node[0].trim().split('.')[2];
+        var device = xdaDeviceNameToPackageName(node[0]);
         if(!device) return;
         if(!(device in dataset_clubbed_by_device)) {
             dataset_clubbed_by_device[device] = [];
@@ -414,6 +414,10 @@ function aggregateDataByDevice(dataset) {
 }
 
 function pushDataInGlobalDataset(card_id, index, data, label, total_value) {
+    // Push data to global dataset only if data exist
+    if(!data.length) {
+        return;
+    }
     MULTI_LINE_CHART_DS[card_id]['data'][index].push({
         label: getNiceName(label),
         data: data,
@@ -463,7 +467,7 @@ function updateGlobalSignupInstallLineDataset(api_response) {
                 return;
             }
             var idx = data_index_by_date[obj[0]][0];
-            data[idx].y = roundDecimals(obj[1] / (data_index_by_date[obj[0]][1] || 1));
+            data[idx].y = roundDecimals((obj[1] / (data_index_by_date[obj[0]][1] || 1)) * 100);
             total_app_ratio += data[idx].y;
         });
         // Push to multi-line DS
@@ -476,7 +480,7 @@ function updateGlobalSignupInstallLineDataset(api_response) {
         if(date in signup_dataset_obj.total_dataset) {
             signup_count = signup_dataset_obj.total_dataset[date];
         }
-        var signup_install_ratio = roundDecimals(signup_count / (install_count || 1));
+        var signup_install_ratio = roundDecimals((signup_count / (install_count || 1)) * 100);
         data.push({ x: date, y: signup_install_ratio });
     });
 
@@ -548,10 +552,12 @@ function updateGlobalAppCrashDataset(api_response) {
 
 // ####################### Draw Line Series of App Crash Graph or Signup Install Ratio Graph ##################################
 
-function drawLineChart(card_id, dataset_index) {
+function drawLineChart(card_id, show_trend_graph, percentage_value=false) {
     // This function is used to draw app crash graph. It will draw separate line for each individual app if index is 0 
     // otherwise a single line series for total crash app.
 
+    // Get multi-line chart dataset index from the "show_trend_graph" value
+    var dataset_index = show_trend_graph ? 0: 1;
     // Showing graph initially makes the graph animation visible
     $(`#${card_id}`).fadeTo(500, 1);
 
@@ -598,6 +604,14 @@ function drawLineChart(card_id, dataset_index) {
             tooltips: {
                 // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
                 intersect: false,
+                callbacks: {
+                    label: function(tooltipItem, data) {
+                        var dataset = data.datasets[tooltipItem.datasetIndex];
+                        var label = dataset.label;
+                        var data = dataset.data[tooltipItem.index];
+                        return `${label} : ${data.y}${percentage_value ? '%': ''}`;
+                    },
+                }
             },
             legend: {
                 display: false,
@@ -686,7 +700,8 @@ function toggleLineShow(el, dataset_index) {
 
 function toggleTotalLineSeries(el, value) {
     var card_id = $(el).parents('.card')[0].id;
-    drawLineChart(card_id, +!value);
+    var percentage_value = (card_id == 'signup_install_graph');         // dataset of signup_install_graph is in percentile form, hence show percentage sign in the label for that
+    drawLineChart(card_id, value, percentage_value);
 }
 
 function durationChangeUpdateChart(el) {
