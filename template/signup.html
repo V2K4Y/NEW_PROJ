@@ -55,7 +55,7 @@
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email">Invalid email id</span>
 										</div>
 										<div class="form-group has-error">
-											<input type="text" pattern="[0-9]{10}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
+											<input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern">Invalid phone no</span>
 										</div>
 										<div class="form-group has-error">
