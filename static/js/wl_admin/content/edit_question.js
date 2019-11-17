@@ -27,7 +27,7 @@ function load_body() {
     */
     updateQtemplateDropdown();
 
-    if(already_trumobyw()) {
+    if(alreadyTrumbowyg()) {
         // Destroy
         $('#editable-question').trumbowyg('empty');
         $('#editable-explanation').trumbowyg('empty');
@@ -42,37 +42,37 @@ function load_body() {
     if (hidden_q_obj) {
         console.log('>> Edit case');
         var q_no = parseInt($('#hidden_q_no').val());
-        // Updating Displayed Que No.
-        $('#displayed_q_no').html( q_no + 1 );
+        $('#displayed_q_no').html( q_no + 1 );                          // Updating Displayed Que No.
 
         var cookies = getCookies();
-        var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}${(cookies['qs_lang_code']) ? '&qs_lang_code='+cookies['qs_lang_code']:''}`;
-        $.getJSON(url, function (resp) {
+        var request_ds = {
+            'q_no': q_no,
+            'qs_L5': cookies['qs_L5'],
+            'qs_L5_Section': cookies['qs_L5_Section']
+        };
+        if(cookies['qs_lang_code']) {
+            request_ds['qs_lang_code'] = cookies['qs_lang_code'];
+        }
+
+        var url = `/admin/updateAjaxQuePreload`;
+        $.getJSON(url, request_ds, function (resp) {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
-                add_edit_q(resp.result.data.last_q_no+1);               // Update question number dropdown
-                $('#edit_q select').val(q_no);                          // Update selected question number
-                $('#load_data_from_que').show();                        // Show load data question, as its a very handy function
-                $('.disp_ques_no').hide();                              // Hide the pill which shows currently question number
-                $('#edit_q').css("margin-left","0");                    // Remove the set margin as it was meant for ".disp_ques_no" only
-                $('.ques_button').html(`Question No. ${q_no+1}`)        // Show the question number in question text-box as well
-                // Updating lang_supported in select.
-                update_lang_supp(resp.result.data.lang_supported, resp.result.data.lang_code);
-                // Updating slug_pos in max_marks
-                $('#max_marks').html(update_slug(resp.result.data.slug_pos, resp.result.data.max_marks));
-                // Updating slug_neg in neg_marks
-                $('#neg_marks').html(update_slug(resp.result.data.slug_neg, resp.result.data.neg_marks));
-                // Updating question template
-                set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_string, resp.result.data.ans_arr);
+                var resp_data = resp.result.data;
+                add_edit_q(resp_data.last_q_no+1);                                                              // Update question number dropdown
+                $('#edit_q select').val(q_no);                                                                  // Update selected question number
+                $('#load_data_from_que').show();                                                                // Show load data question, as its a very handy function
+                $('.disp_ques_no').hide();                                                                      // Hide the pill which shows currently question number
+                $('#edit_q').css("margin-left","0");                                                            // Remove the set margin as it was meant for ".disp_ques_no" only
+                $('.ques_button').html(`Question No. ${q_no+1}`)                                                // Show the question number in question text-box as well
+                $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                     // Update slug_pos in max_marks
+                $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                     // Update slug_neg in neg_marks
+                update_lang_supp(resp_data.lang_supported, resp_data.lang_code);                                // Update lang_supported in select.
+                set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_string, resp_data.ans_arr);  // Update question template
                 // Updating Edit Explanation Button if question has explantion part in answer array
-                if (resp.result.data.ans_arr[1]) {
-                    $('#btn_add_exp span').html(`Edit Explanation`)
-                    $('#btn_add_exp').show();
-                } else {
-                    $('#btn_add_exp span').html(`Add Explanation`)
-                    $('#btn_add_exp').show();
-                }
+                $('#btn_add_exp span').html(resp_data.ans_arr[1] ? "Edit Explanation": "Add Explanation");
+                $('#btn_add_exp').show();
             }
         });
         $('#duplicate_into_other').parent().hide();
@@ -82,66 +82,63 @@ function load_body() {
 }
 
 function set_edit_template(qtmpl, q_option, q_string, ans_arr) {
-    $('#qa_template').val(qtmpl)
+    $('#qa_template').val(qtmpl);
+    updateQuestionAndExplanation(q_string, ans_arr);
     if( qtmpl == 1 ) {
-        edit_update_template_1(q_option, q_string, ans_arr);
+        edit_update_template_1(q_option, ans_arr);
     } else if( qtmpl == 2 ) {
-        edit_update_template_2(q_option, q_string, ans_arr);
+        edit_update_template_2(q_option, ans_arr);
     } else if( qtmpl == 3 ) {
-        edit_update_template_3(q_string, ans_arr);
+        edit_update_template_3(ans_arr);
     } else if( qtmpl == 4 ) {
-        edit_update_template_4(q_string, ans_arr);
+        edit_update_template_4(ans_arr);
     } else if( qtmpl == 5 ) {
-        edit_update_template_5(q_string, ans_arr);
+        edit_update_template_5(ans_arr);
     }
+}
+
+function updateQuestionAndExplanation(q_string, q_ans_arr) {
+    $('#editable-question').trumbowyg('html', q_string);            // Update question string
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);     // Update question explanation
 }
 
 function update_slug(slug_arr, marks) {
     var options = "";
-    for (var idx = 0; idx < slug_arr.length; ++idx) {
-        if (marks == slug_arr[idx])
-            options += `<option value="${slug_arr[idx]}" selected>${slug_arr[idx]}</option>`;
-        else
-            options += `<option value="${slug_arr[idx]}">${slug_arr[idx]}</option>`;
-    }
+    $.each(slug_arr, function(_, value) {
+        options += `<option value="${value}" ${marks == value? 'selected': ''}>${value}</option>`
+    });
     return options;
 }
 
 function update_lang_supp(lg_arr, lang_code) {
-    var options = "";
     $.getJSON('/static/json/languages_map.json', function(json_data) {
-        for(var idx = 0; idx<lg_arr.length; ++idx) {
-            if(lang_code == lg_arr[idx])
-                options += `<option value="${lg_arr[idx]}" selected>${json_data[lg_arr[idx]]['fullname']}</option>`;
-            else
-                options += `<option value="${lg_arr[idx]}">${json_data[lg_arr[idx]]['fullname']}</option>`;
-        }
+        var options = "";
+        $.each(lg_arr, function(_, lang) {
+            options += `<option value="${lang}" ${lang_code == lang? 'selected': ''}>${json_data[lang]['fullname']}</option>`;
+        });
         $('#lang_code').html(options);
     });
 }
 
-function edit_update_template_1(options, q_string, q_ans_arr) {
+function edit_update_template_1(options, q_ans_arr) {
     add_template_1();
-    $('#editable-question').trumbowyg('html', q_string);
-    if( options.length == 5) {
+    if(options.length == 5) {
         add5thOption();
     }
     $.each(options, function(idx, opt) {
-        if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
+        if(idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx]) {
             $('#answer').val(idx).attr("selected");
         }
         $(`#editable-option${idx}`).trumbowyg('html', opt);
     });
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_2(options, q_string, q_ans_arr) {
+function edit_update_template_2(options, q_ans_arr) {
     add_template_2();
-    $('#editable-question').trumbowyg('html', q_string);
     if( options.length == 5) {
         add5thOption();
     }
-    var id = []
+    var id = [];
     $.each(options, function(idx, opt) {
         if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
             id.push(idx);
@@ -149,32 +146,25 @@ function edit_update_template_2(options, q_string, q_ans_arr) {
         $(`#editable-option${idx}`).trumbowyg('html', opt);
     });
     $("#answer").val(id);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_3(q_string, q_ans_arr) {
+function edit_update_template_3(q_ans_arr) {
     add_template_3();
-    $('#editable-question').trumbowyg('html', q_string);
     $(`input:radio[class=form-check-input][value=${q_ans_arr[0][0]}]`).prop('checked', true);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_4(q_string, q_ans_arr) {
+function edit_update_template_4(q_ans_arr) {
     add_template_4();
-    $('#editable-question').trumbowyg('html', q_string);
     if( q_ans_arr[0][0] != q_ans_arr[0][1] ) {
         $('#allow_range').click();
     }
     $('#min_ans').val(q_ans_arr[0][0]);
     $('#max_ans').val(q_ans_arr[0][1]);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
-function edit_update_template_5(q_string, q_ans_arr) {
+function edit_update_template_5(q_ans_arr) {
     add_template_5();
-    $('#editable-question').trumbowyg('html', q_string);
     $('#ans').val(q_ans_arr[0][0]);
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);
 }
 
 function updateQtemplateDropdown() {
@@ -188,7 +178,7 @@ function updateQtemplateDropdown() {
     $('#qa_template').html(html);
 }
 
-function already_trumobyw() {
+function alreadyTrumbowyg() {
     return $('#editable-question').parent().hasClass("trumbowyg-box trumbowyg-editor-visible trumbowyg-en trumbowyg");
 }
 
@@ -196,7 +186,7 @@ function add_edit_q(last_q_no) {
     // Update the dropdown which lists the question numbers. User can use this dropdown to move to any other question for editing.
     var html_modal_select = "";
     var html = `<option disabled selected>Edit Question</option>`;
-    for(var q_no=1; q_no < last_q_no;q_no++) {
+    for(var q_no=1; q_no < last_q_no; q_no++) {
         html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
         html_modal_select += `<option value="${q_no-1}">${q_no}</option>`;
     }
