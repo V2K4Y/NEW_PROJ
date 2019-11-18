@@ -171,13 +171,15 @@
 			UNI_phone_no = phone_no.toString();
 			$scope.globalPassword = password.toString();
 			var signup_data = {'full_name':name,'phone':phone_no.toString(),'email':email, 'password': password.toString()};
-			var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+			var req = {method: 'POST',url: "/api/v2/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				if (response.data.status) {
 					$scope.otp_data = response.data.result;
 					if ($scope.otp_data.data == 1) {
-						$scope.signup_process = 1;
-						set_timer(60);
+						$scope.login(UNI_phone_no, $scope.globalPassword);
+						if(location.host == 'testseries.edugorilla.com') {
+							fbq('track', 'CompleteRegistration');
+						}
 					}
 				}
 				else {
