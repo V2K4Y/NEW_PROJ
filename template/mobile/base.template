@@ -58,6 +58,7 @@
         <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_common.css') }}">
         <link rel="stylesheet" href="{{ static_url('css/mobile/footer_desktop.css') }}">
         <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_menu.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/mobile/mobile_header.css') }}">
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}"></script>
         {% block head %}{% end %}
         <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
@@ -128,95 +129,132 @@
                     </div>
                 </div>
                 {% end %}
-            <div class="menu_overlay"></div>
-            <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
-            <div class="mob_ts_main_menu">
-                <a target="_self" itemprop="url" href="/"> <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="lazyloading"></a>
-                <!-- mobile nob css start -->
-                <div class="mob_ts_Phone_modal" {% if r_data['homepage_masthead']['show_actv_key'] != '1' %} style="right: 60px;" {% end %}>
-                {% if r_data.get('contact_no') %}
-                    <a href="" id="mob_ts_mobNob">
-                        <i class="fa fa-phone" aria-hidden="true"></i>
-                    </a>
-                    <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal">
-                        <a href="tel:+91-{{ r_data['contact_no'] }}"><p id="phoneText">+91-{{ r_data['contact_no'] }}</p></a>
-                    </div>
-                {% elif r_data.get('contact_email') %}
-                    <a href="" id="mob_ts_mobNob">
-                        <i class="fa fa-envelope" aria-hidden="true"></i>
-                    </a>
-                    <div class="mob_ts_mob_nob_modal" id="mob_ts_mobNob_modal" style="width: unset !important; right: -16px !important;">
-                        <a href="mailto:{{ r_data['contact_email'] }}"><p id="phoneText">{{ r_data['contact_email'] }}</p></a>
-                    </div>
-                {% end %}
+            <!-- ############################ New Design Starts from here ################################ -->
+            <!-- ######### New Menu Design ############ -->
+            <div id="menu_overlay"></div>
+            <div id="tsN_sidebar" class="tsN_sidenav">
+                <div  onclick="closeNav()">
+                    <a href="javascript:void(0)" class="closebtn" id="close-nav">&times;</a>
                 </div>
-                <!-- mobile nob css start -->
-                {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                <a ng-click="open_redeem_promo()" class="MobTs_Promo_code">Activation Key</a>
-                {% end %}
-                <span class="mobQS_mobbars">&#9776;</span>
-                <div id="mobQ_mobSidenav" class="mobQS_mobsidenav">
-                    <a href="javascript:void(0)" class="mobQS_closebtn"></a>
-                    <ul class="mob_ts_menu_examlist">
-                        <li class="ts_mob_examlist_one">
-                            <div class="tsmob_header">
-                                <div class="tsmob_header_image">
-                                    <img src="{{ static_url('images/user_profile.png') }}" alt="Profileimage" class="img-responsive">
-                                </div>
-                                <div class="tsmob_header_text">
-                                    <span class="eg_welcome_user">Hey there, Goodluck! <span id="eg_user_name" ng-bind="root_user_data.name">!</span></span> 
-                                    <div id="eg_user_links" class="login_signup">
-                                        <a target="_self" id="eg_login_url" ng-href="{{! createLogin() }}">Login</a>  
-                                        <a target="_self" id="eg_register_url" ng-href="{{! createSignup() }}" class="TS_active">Signup</a>
-                                    </div>
-                                    <div id="eg_user_links" class="logout_btn">
-                                        <a target="_self" href="/logout">Logout</a>
-                                    </div>
+                <ul class="tsN_Slide_Menu">
+                    <li>
+                        <div class="eg_user_section">
+                            <img class="img-responsive eg_user_img" src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
+                            <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
+                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
+                                <div class="tsN_user_links" ng-show="!root_user_data.name">
+                                    <a target="_self" ng-href="{{! createLogin() }}">Login</a> &nbsp;| &nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
                                 </div>
                             </div>
-                        </li>
-                        {% if r_data.get('whitelabel_priviledge_client') %}
-                        <li class="ts_mob_examlist_one" id="ex_exams"><a>Exam Menu</a></li>
-                        {% end %}
-                        <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="root_user_data">My Profile</a></li>
-                        <!-- <li class="ts_mob_examlist_one"><a target="_self" href="/my_profile" ng-show="showMyTst">My Test</a></li> -->
-                        <!-- <li class="ts_mob_examlist_one"><a target="_self" href="/edit_profile" ng-show="root_user_data">Edit Profile</a></li> -->
-                        <!-- <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'TS_AttemptTests')">Attempted Tests</a></li>
-                        <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions()">Packages Info</a></li>
-                        <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule()">Upcoming Exams</a></li>
-                        <li class="ts_mob_examlist_one" ng-show="showMyTst"><a target="_self" class="ts_mob_examlist_one" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates()">Account Setting</a></li> -->
-                        <li id="admin_li" class="ts_mob_examlist_one" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin">Admin Panel</a></li>
-                    </ul>
-                </div>
+                        </div>
+                    </li>
+                    <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span>  Home</a> </li>
+                    {% if r_data.get('whitelabel_priviledge_client') %}
+                    <!-- <li><a href="javascript:void(0)" id="more_exam_click"><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a> </li> -->
+                    <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a></li>
+                    {% end %}
+                    <li><a target="_self" href="/my_profile" ng-show="root_user_data"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
+                    <li><a target="_self" href="/edit_profile" ng-show="root_user_data"><span class="tsN_leftIcons tsN_leftIC-2"></span> Edit Profile</a></li>
+                    <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span> Admin Panel</a></li>
+                    <li><a href="" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span> Activation Key</a> </li>
+                    <li><a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a> </li>
+                    <li ng-show="root_user_data.name"><a target="_self" href="/logout"><span class="tsN_leftIcons tsN_leftIC-6"></span> Logout</a> </li>
+                </ul>
             </div>
-        </div>
-        <div class="menu_overlay"></div>
-        {% if r_data.get('whitelabel_priviledge_client') %}
+
+            <!-- ################## New Header ##################### -->
+            {% if r_data.get('whitelabel_priviledge_client') %}
         ##$$%%_mobile
         {% end %}
-        <div class="modal TS_Search_Modal_head">
-            <button type="button" class="close">&times;</button>
-            <div class="modal-dialog">
-                <div class="modal-content headerModalBackground">
-                    <div class="modal-body">
-                        <form class="testS_exam_search">
-                            <div class="input-group add-on">
-                                <input ng-class="examSearchLoadingHead?'loading':''" type="text" ng-model="examSearchTextHead" class="form-control input_border_search" placeholder="e.g. BITSAT, Bank, MBA" ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                <div class="testS_examSearch_list" ng-show="examSearchStatusHead">
-                                    <ul class="TSExam_nameList" ng-if="searchExamResultHead.length == 0">
-                                        <li class="Exam_name_li"><a href="">No Result Found</a></li>
-                                    </ul>
-                                    <ul class="TSExam_nameList">
-                                        <li ng-repeat="x in searchExamResultHead" class="Exam_name_li" title="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
-                                    </ul>
-                                </div>
-                                <div class="input-group-btn">
-                                    <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead)"><img src="{{ static_url('images/Search.png') }}" class="img-responsive " alt="SearchImage"></button>
-                                </div>
-                            </div>
-                        </form>
+            <div id="tsN_main">
+                <div class="tsN_head-one">
+                    <a class="tsN_headLogo" href="#">
+                        <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" alt="logo">
+                    </a>
+                    <div class="tsN_rgt_List">
+                          <div class="tsN_IconNav" ng-init="showSearch = false;">
+                              <!-- <span class="tsN_activKey"><a href="" data-toggle="modal" data-target="#ActivationPopup"><i class="fa fa-key" aria-hidden="true"></i></a></span>
+                              <span class="tsN_call-Icon"><a href="javascript:void(0)" onclick="mob_ts_mobNob()"><i class="fa fa-phone tsH_callicon" aria-hidden="true"></i></a>
+                                  <span class="mob_tsN_nob" id="tsN_nob_modal" style="display: block;">
+                                    <a href="tel:+91-6393216806"><p id="phoneText">+91-6393216806</p></a>
+                                </span>
+                              </span>
+                              <span class="tsN_notify-Icon"><a href=""><i class="fa fa-bell" aria-hidden="true"></i></a>
+                                  <span class="notify_nob">341</span>
+                              </span>
+                               -->
+                                <span class="H_container">
+                                    <div class="TS_search" ng-click="showSearch = true"></div>
+                                </span>
+                                <div class="srch_open" id="Slide_Div" ng-show="showSearch">        
+                                    <form class="mbH_exam_search">
+                                        <div class="input-group add-on">
+                                            <div class="input-group-btn">
+                                                <button class="btn btn-default Ts_Back" ng-click="showSearch = false">
+                                                    <svg class="svg-icon" viewBox="0 0 20 20">
+                                                        <path fill="" d="M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0
+                                                        L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109
+                                                        c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483
+                                                        c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788
+                                                        S18.707,9.212,18.271,9.212z"></path>
+                                                    </svg>
+                                                </button>
+                                              </div>
+                                              <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+                                              <div class="testS_examSearch_list">
+                                                    <div ng-show="examSearchLoadingHead">
+                                                        <img class="searchLoaderImg" ng-src="/static/images/mobile_header/loading.gif" alt="">
+                                                    </div>
+                                                    <ul class="mbH_Exam_nameList">
+                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive">{{!list.name}}</a></li>
+                                                    </ul>
+                                              </div>
+                                              <div class="input-group-btn">
+                                                <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)">
+                                                    <svg class="svg-icon" viewBox="0 0 20 20">
+                                                        <path fill="" d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
+                                                            c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
+                                                            c0.266,0.268,0.699,0.268,0.965,0C19.396,18.863,19.396,18.431,19.129,18.164z M8.567,15.028c-3.568,0-6.461-2.893-6.461-6.461
+                                                            s2.893-6.461,6.461-6.461c3.568,0,6.46,2.893,6.46,6.461S12.135,15.028,8.567,15.028z"></path>
+                                                    </svg>
+                                                </button>
+                                                <button class="btn btn-default srch-close" style="display: none;">
+                                                     &#10005;
+                                                </button>
+                                              </div>
+                                        </div>
+                                    </form>
+                                  </div>
+                              <span class="tsN_lang" style="display: none;">
+                                  <a href="" class="changeLang tsN_eng"></a>
+                                  <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
+                              </span>
+                              <span class="tsN_openTab" onclick="openNav()">&#9776;</span>
+                          </div>
                     </div>
                 </div>
+
+        
+                <!--activation div open -->
+                <div class="modal fade tsN_activtModal" id="ActivationPopup" role="dialog">
+                    <div class="modal-dialog">
+                          <div class="modal-content">
+                            <div class="modal-header">
+                                  <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                  <h4 class="modal-title">Please enter your 10 digit Activation Key below</h4>
+                            </div>
+                            <div class="modal-body tsN_activeForm">
+                                  <form>
+                                      <div class="form-group">
+                                          <input type="text" class="form-control" placeholder="e.g. a65hw6eg43">
+                                    </div>
+                                    <button type="button" class="btn">Submit</button>
+                                  </form>
+                            </div>
+                          </div>
+                    </div>
+                </div>
+                <!--activation div close -->
             </div>
         </div>
         <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
@@ -644,6 +682,79 @@
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
             $("#admin_li").css('display', 'block');
             $(".alert_container").css('display', 'table-cell');
+        });
+    </script>
+
+<script>
+       function openNav() {
+          document.getElementById("tsN_sidebar").style.width = "270px"; 
+          document.getElementById("menu_overlay").style.display = "block";
+          document.getElementById("close-nav").style.display = "block";
+        }
+
+        function closeNav() {
+            document.getElementById("tsN_sidebar").style.width = "0";
+            document.getElementById("menu_overlay").style.display = "none";
+            document.getElementById("close-nav").style.display = "none";
+        }
+        //phone nob
+        function mob_ts_mobNob() {
+            var popup = document.getElementById("tsN_nob_modal");
+             popup.classList.toggle("show");
+        }
+    
+        //more exams
+        var modal = document.getElementById('more_examModal');
+        var btn = document.getElementById("more_exam_click");
+        var span = document.getElementsByClassName("tsN_examSclose")[0];
+        btn.onclick = function() {
+            modal.style.display = "block";
+        }
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+        //exam list	
+        $(".tsN_more_sublist").hide();
+        $(".tsN_more_exm_name").show();
+    
+        $('.tsN_more_exm_name').click(function(){
+            $( this ).find(".tsN_more_sublist").slideToggle();
+            $('.tsN_more_exm_list > li > a').addClass('active');
+        });
+    
+        //input box dropdown
+            $('.mbH_Exam_nameList').hide();
+    
+            $(document).on('click', function(e) {
+                if ( $(e.target).closest('.mbH_examCourseBox').length ) {
+                    $(".mbH_Exam_nameList").show('1000');
+                }else if ( ! $(e.target).closest('.mbH_Exam_nameList').length ) {
+                    $('.mbH_Exam_nameList').hide('1000');
+                }
+            });
+    
+            $(".mbH_Exam_nameList").on("click","a", function(e){
+                e.preventDefault();
+                var $this = $(this).parent();
+                $this.addClass("select").siblings().removeClass("select");
+                $(".mbH_examCourseBox").val($this.data("value"));
+            })
+    
+            $("form[name=size-form]").submit(function(e) {
+                if ($(this).find("li.select").length == 0) {
+                    alert( "Please select exam" );
+                    e.preventDefault();
+                }
+            });
+    
+        //search
+        $(".TS_search").on('click', function () {
+            $('#Slide_Div').fadeToggle('400');
         });
     </script>
 </body>

@@ -350,7 +350,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                     for (var i = 0; i < data.length; i++) {
                         $scope.searchExamResultHead.push({
                             name: data[i].name,
-                            url: data[i].url
+                            url: data[i].url,
+                            image_url: data[i].image_url
                         });
                     }
                     $scope.examSearchLoadingHead = false;
