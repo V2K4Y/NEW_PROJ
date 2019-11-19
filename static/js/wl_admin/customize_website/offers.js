@@ -76,6 +76,7 @@ function updateExistingOffersCard() {
                 // last column for images
                 // ${arrangeOfferImages(offer_img_info)}
                 // <th class="align-middle" colspan="${max_col_spans}">Images</th>
+                var offer_info = JSON.parse(offer[2]);
                 html += `
                     <tr>
                         <td style="display: none;">
@@ -84,10 +85,11 @@ function updateExistingOffersCard() {
                         </td>
                         <td class="align-middle">${idx+1}</td>
                         <td class="align-middle">${offer[1]}</td>
-                        <td class="align-middle">${PACK_TYPE_DEFINITIONS[offer[5]]}</td>
-                        <td class="align-middle">${getBundleIDInfo(offer[4])}</td>
+                        <td class="align-middle"><a href='${offer_info.offer_url}'>${offer_info.bundle_name == null?'Goto Branding Page':offer_info.bundle_name}</a></td>
+                        <td class="align-middle"><img src = "${offer_info.image_url}" style="width: 16%;"></td>
+                        <td class="align-middle">${offer[4] == 1?'Branding':'Packages'}</td>
                         <td class="align-middle">
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this)">Edit</button>
+                           <!-- <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this)">Edit</button>-->
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteOffer(${offer[0]})">Delete</button>
                         </td>
                     </tr>`;
@@ -102,8 +104,9 @@ function updateExistingOffersCard() {
                         <tr>
                             <th class="align-middle">#</th>
                             <th class="align-middle">Offer Name</th>
-                            <th class="align-middle">Offer Pack Category</th>
-                            <th class="align-middle">Target Exams</th>
+                            <th class="align-middle">Package Page</th>
+                            <th class="align-middle">Offer Image</th>
+                            <th class="align-middle">Offer Type</th>
                             <th class="align-middle">Actions</th>
                         </tr>
                     </thead>
@@ -143,17 +146,17 @@ function getPackBundlesUsingPackType(pack_type) {
 function getPacksUsingBundleId(bundle_id, edit_case_callback=null) {
     var pack_type = $('#offer_pack_type').val();
     var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&pack_type=${pack_type}&bundle_id=${bundle_id}`;
+    $('#bundle_name').val($('#offer_bundles').find(":selected").text());
     var html = "";
     $.getJSON(url, function(resp) {
+        html += `<label class="btn btn-light">
+        <select name="package_ids" id="package_ids" class="form-control">`;
         $.each(resp.result.data, function(bundle_id, pack) {
-            html += `
-                <label class="btn btn-light">
-                    <input type="checkbox" name="package_ids" value="${pack[0]}" style="vertical-align: middle;">
-                    <span style="vertical-align: middle;">${pack[1]} days At &#8377 ${pack[2]}</span>
-                </label>`;
+            html += `<option value="${pack[0]}">${pack[1]} days At &#8377 ${pack[2]}</option>`;
             // removed onclick event from every input element formed above due to current design requirements
             // onclick="updateImageBox(this)"
         });
+        html += `</select></label>`;
         $('#fill_offers').html(html);
         $('#fill_offers').parent().show();
         if(edit_case_callback) {
@@ -190,15 +193,18 @@ function editOffer(obj) {
     // Procure the offer data secretly dumped
     var data_handle = $(obj).parent().parent().find('td:eq(0) span');
     var offer_data = JSON.parse(data_handle.html());
+    var offer_info = JSON.parse(offer_data[2]);
     // Update the hidden offer id in form
     $(`#card_1 form input[name='edit_offer_id']`).val(offer_data[0]);
     $(`#card_1 .card-footer button[type='submit'] span`).html('Update');                                    // Udate submit button text
     $(`#card_1 .card-footer button[type='submit']`).addClass('btn-warning').removeClass('btn-primary');     // Update button color
     // Update remaining form fields
     $('#offer_name').val(offer_data[1]);
-    $('#offer_pack_type').val(offer_data[5]).prop('disabled', true);                         // Update and disable
+    $('#offer_pack_type').val(offer_info.offer_pack_type).prop('disabled', true);                         // Update and disable
+    $('#offer_type').val(offer_data[4]).prop('disabled', true);                         // Update and disable
     $('#offer_bundles').parent().parent().fadeIn();
-    $('#offer_bundles').html(`<option>${offer_data[6]}</option>`).prop('disabled', true);    // Update and disable
+    $('#offer_image').attr('src', offer_info.image_url);
+    $('#offer_bundles').html(`<option>${offer_info.offer_bundle}</option>`).prop('disabled', true);    // Update and disable
     // Below callback will be executed after the DOM has been updated with checkboxes
     var edit_case_callback = function() {
         $.each(JSON.parse(offer_data[2]), function(pack_id, img_path) {
@@ -227,15 +233,20 @@ function changeExistingImage(pack_id) {
 }*/
 
 function formSubmitCheck() {
-    // Ensure that at-least 1 package is choosen
-     // Keep submit button visible only if 1 item is selected.
-     // Removed check from images and applied it to only input checkboxes
-     //if($('#offer_images .offer_box_item').length) {
-    if($(`input[name='package_ids']:checked`).length) {
-        return true;
-    } else {
-        alert("Choose at-least 1 package !");
-        return false;
+    var type = $('#offer_type').val();
+    if(type == '1'){
+        if($('#offer_url').val()){
+            return true;
+        } else{
+            alert('Enter the URL of Offer Landing Page !');
+        }
+    } else if(type == '2'){
+        if($('#package_ids').val()) {
+            return true;
+        } else {
+            alert("Choose at-least 1 package !");
+            return false;
+        }
     }
 }
 
@@ -300,3 +311,29 @@ function updateImageBox(input_obj) {
 }*/
 
 // ########################################################################################################
+function showOfferImage(input) {
+    var file;
+    if (file = input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img_handle = $('#offer_img_div');
+            img_handle.attr('src', e.target.result);
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+function offerTypeChange(type){
+    console.log(type);
+    if(type == '1'){
+        $('.type2').css('display', 'none');
+        $('.type1').css('display', '');
+    }else{
+        $('.type1').css('display', 'none');
+        $('.type2').css('display', '');
+    }
+}
+
+function setOfferCoupon(coupon){
+    $('#offer_coupon_code').val(btoa(coupon));
+}

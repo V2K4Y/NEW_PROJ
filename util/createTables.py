@@ -9,7 +9,6 @@ CREATE DATABASE edugorilla_db
     CONNECTION LIMIT=-1;
 '''
 
-
 ################################################################################################################
 # For basic taxonomy & global content
 
@@ -1337,6 +1336,22 @@ CREATE TABLE eg_exams_tag_name_mapping (
     UNIQUE(tag_id, exam_id)
 );
 '''
+'''
+Script to alter eg_offers table. offer_img_info column renamed to offer_info and new column to offer_type added.
+    • offer_info    : JSON structure to hold the information of offers.
+                        {image_url: '', package_id: '', offer_url: '', bundle_name: ''}
+    • offer_type    : Added support to add to different types of offer banner. 1- Branding, 2- offers 
+'''
+alter_eg_offers = '''
+    ALTER TABLE "eg_%s_offers"
+    ALTER "offer_img_info" TYPE text,
+    ALTER "offer_img_info" DROP DEFAULT,
+    ALTER "offer_img_info" SET NOT NULL,
+    ADD "offer_type" smallint NULL;
+    ALTER TABLE "eg_%s_offers" RENAME "offer_img_info" TO "offer_info";
+    COMMENT ON COLUMN "eg_%s_offers"."offer_info" IS '';
+    COMMENT ON TABLE "eg_%s_offers" IS ''; 
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1506,6 +1521,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % eg_hosttable_prefix)
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(alter_eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

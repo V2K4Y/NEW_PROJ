@@ -1,0 +1,694 @@
+@font-face {
+  font-family: 'Raleway-semibold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Regular';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Raleway-Medium';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'RobotoSlab-Bold';
+  font-style: normal;
+  font-weight: 400;
+  src:url(../matt-mcinerney_raleway/RobotoSlab-Bold.ttf) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+body{
+ font-family: 'Raleway-Regular';
+}
+.Ts_offAll_slide {
+  background: url(../../images/slide_Bg.jpg) repeat;
+  margin: 0 -15px 0 -15px;
+  padding: 20px 15px;
+}
+.Ts_offLock_text {
+  display: table;
+  position: relative;
+  width: 240px;
+  background: #fec828;
+  border-radius: 6px;
+  padding: 15px 15px 15px 30px;
+  font-family: Roboto Slab;
+  box-shadow: 0 4px 8px 0 rgba(47, 47, 47, 0.18),0 6px 20px 0 rgba(141, 141, 141, 0.54);
+}
+.offLock_text_center {
+  margin: 0 25px 0 25px;
+  display: table-cell;
+  vertical-align: middle;
+}
+.Ts_offLock_text p {
+  color: #0d5854;
+  font-size: 18px;
+}
+.Ts_offLock_text p span {
+  color: #00322f;
+}
+.offLock_text_center a {
+  display: block;
+  text-align: right;
+  font-family: 'Raleway-Medium';
+  font-size: 12px;
+  margin: -8px 0 0 0;
+}
+.Ts_offLock_text img {
+  position: absolute;
+  top: 58px;
+  left: -16px;
+  height: 37px;
+  width: 32px;
+}
+.Ts_offdays {
+  width: 100%;
+  display: block;
+}
+.Ts_days_card {
+  width: 236px;
+  display: inline-block;
+  border-radius: 6px;
+  padding: 15px 15px;
+  margin: 0 15px 0 15px;
+  box-shadow: 0 4px 8px 0 rgba(69, 69, 69, 0.19),0 6px 20px 0 rgba(72, 72, 72, 0.42);
+}
+.Ts_days_card.card_One {
+  background: url(../../images/blue.png) no-repeat;
+}
+.Ts_days_card.card_two {
+  background: url(../../images/orange.png) no-repeat;
+}
+.Ts_days_card.card_three {
+  background: url(../../images/Purple.png) no-repeat;
+}
+.Ts_days_card.card_four {
+  background: url(../../images/orange2.png) no-repeat;
+}
+.days_Detail {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+.Testdays_left,.Testdays_right {
+  width: 49%;
+  display: inline-block;
+  float: left;
+}
+.Ts_off_percent {
+  width: 54px;
+  height: 54px;
+  background: #fec828;
+  border-radius: 50%;
+  display: block;
+  border: 4px solid #fdecce;
+  float: right;
+}
+.Ts_off_per_Center {
+  text-align: center;
+  position: relative;
+}
+.Ts_percent_Text {
+  font-size: 11px;
+  color: #3f4247;
+  font-family: 'RobotoSlab-Bold';
+  line-height: 16px;
+  margin: 4px 0 4px 0;
+}
+.Ts_percent_Text .Ts_off_font {
+  font-size: 17px;
+  color: #d41c12;
+}
+.Ts_off_per_Center img {
+  position: absolute;
+  bottom: -18px;
+}
+.Testdays_price {
+  color: #fff;
+  font-family: 'Raleway-semibold';
+  font-size: 25px;
+  line-height: 24px;
+}
+.Ts_off_font {
+  font-family: 'Roboto';
+}
+.Ts_getBtn {
+  background: #56d969;
+  color: #fff;
+  font-family: 'Raleway-Medium';
+  padding: 2px 17px;
+}
+.Ts_getBtn:hover{
+  color: #fff;
+  background: #52ce64;
+}
+.ts_centerDiv {
+  width: auto;
+  margin: 0px auto;
+  display: table;
+}
+.Ts_autoWidth_left, .Ts_autoWidth_right {
+  width: auto;
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+/*modal css start*/
+.offM_modal {
+  display: none; 
+  position: fixed; 
+  z-index: 999; 
+  padding-top: 100px;
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%;
+  overflow: auto; 
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0,0.4); 
+}
+.offM_modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 1100px;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s;
+  padding: 20px 15px;
+}
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0} 
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+.offM_close {
+  color: #fff;
+  font-size: 28px;
+  position: absolute;
+  cursor: pointer;
+  right: -23px;
+  top: -30px;
+  background: #e88b2f;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  line-height: 30px;
+}
+.offM_modal-header {
+  position: relative;
+}
+.offM_close:hover, .offM_close:focus {
+  text-decoration: none;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+}
+/*.offM_modal-header {
+  padding: 2px 16px;
+}*/
+.offM_CenterAlign {
+  display: table-cell;
+  vertical-align: middle;
+  float: unset;
+}
+.offM_leftPart {
+  text-align: center;
+  font-family: 'Raleway-Regular';
+}
+.offMdl_unHeading {
+  color: #b5241f;
+  margin: 15px 0 35px 0;
+}
+.offM_leftPart img {
+  margin: 30px auto 40px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 23px;
+  padding: 6px 25px;
+}
+.offM_leftBuy {
+  background: #e88b2f;
+  color: #fff;
+  font-size: 20px;
+  padding: 5px 21px;
+  margin: 23px auto 23px;
+}
+.offM_feature {
+  width: 43%;
+  float: left;
+  max-height: 272px;
+  min-height: 273px;
+  padding: 12px 12px;
+  font-family: roboto;
+  overflow: auto;
+  margin: 0 15px 0 15px;
+}
+.offM_feature .offM_featIcon {
+  background: url(../../images/slice_10.png) no-repeat;
+  display: block;
+  margin: 0px auto 0px;
+  height: 69px;
+  width: 68px;
+}
+.offM_feature .offM_TickIcon {
+  background: url(../../images/slice_h.png) no-repeat;
+  margin: 0px auto 0px;
+  display: inline-block;
+  height: 24px;
+  width: 25px;
+  background-size: contain;
+  transform: translateY(4px);
+}
+.offM_feature .offM_featIcon.offM_MockIcon {
+  background-position: 0px 0px;
+}
+.offM_feature .offM_featIcon.offM_PractiseIcon {
+  background-position: -70px 0px;
+}
+.offM_feature .offM_featIcon.offM_counselingIcon {
+  background-position: 0px -77px; 
+}
+.offM_feature .offM_featIcon.offM_examIcon {
+  background-position: -68px -82px; 
+}
+.offM_feature .offMdl_unHeading {
+  margin: 14px 0 11px 0;
+  font-size: 25px;
+}
+.offMdl_info {
+  color: #979797;
+  font-size: 19px;
+}
+/*modal css end*/
+
+.offerHidden {
+  display: none;
+}
+.offer_listShow {
+  position: absolute;
+  z-index: 99;
+  width: 98%;
+}
+.TsoffHover_open {
+  position: relative;
+  background: rgba(255, 244, 242, 0.96);
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding: 7px 5px 7px 5px;
+}
+.Tsoff_examName {
+  list-style: none;
+  position: relative;
+  overflow: hidden;
+}
+.Tsoff_examName li {
+  width: 30%;
+  float: left;
+  color: #db3839;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 2px 6px 2px 6px;
+  font-family: 'Raleway-Medium';
+}
+.Tsoff_examName > li::before {
+  display: inline-block;
+  content: '';
+  -webkit-border-radius: .375rem;
+  border-radius: .375rem;
+  height: .6rem;
+  width: .6rem;
+  margin-right: .5rem;
+  background-color: #db3839;
+  vertical-align: middle;
+}
+.TsoffHover_open::after {
+  bottom: 100%;
+  left: 5%;
+  border: solid transparent;
+  content: " ";
+  height: 0;
+  width: 0;
+  position: absolute;
+  pointer-events: none;
+  border-color: transparent;
+  border-bottom-color: #faeaea;
+  border-width: 17px;
+  margin-left: -14px;
+}
+.offerSlide_mobile {
+    display: none;
+}
+.Testdays_price {
+  font-size: 23px;
+}
+.t_off_realprice {
+  font-size: 19px;
+}
+.t_off_realprice_line::after {
+  background: #f94f50;
+  content: "";
+  height: 2px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 53%;
+  transform: rotate(-8deg);
+  -webkit-transform: rotate(-8deg);
+}
+.tsP_paper_price .t_off_realprice_line, .Testdays_price .t_off_realprice_line{
+  position: relative;
+}
+.t_off_realprice_line span {
+  color: #fff;
+}
+@media (min-width: 280px) and (max-width: 1024px) {
+  .Ts_offAll_slide {
+    margin: 0 -15px 0 -15px;
+    padding: 17px 6px;
+  }
+  .offerSlide_desktop {
+    display: none;
+  }
+  .offerSlide_mobile {
+    display: block;
+  }
+  .Tsoff_examName {
+    padding: 0;
+  }
+  .Tsoff_examName li {
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+  }
+  .offM_modal-content {
+    width: 90%;
+    padding: 5px 15px;
+    border-radius: 10px;
+  }
+  .offM_CenterAlign {
+    float: left;
+    padding: 0;
+  }
+  .offM_leftPart img {
+    height: 100px;
+    margin: 14px auto 13px;
+  }
+  .offMdl_unHeading {
+    margin: 15px 0 16px 0;
+    white-space: normal;
+    font-size: 20px;
+  }
+  .offM_leftBuy {
+    font-size: 14px;
+    padding: 5px 21px;
+    margin: 7px auto 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 15px;
+    margin: 10px 0 0px 0;
+  }
+  .offM_feature .offM_TickIcon {
+    height: 17px;
+    width: 17px;
+  }
+  .offMdl_info {
+    font-size: 13px;
+    white-space: normal;
+    margin: 0px;
+  }
+  .offM_feature {
+    width: 98%;
+    padding: 9px 8px;
+    margin: 0 0px 0 7px;
+    text-align: center;
+    margin: ;
+    max-height: unset;
+    min-height: unset;
+  }
+  .offM_feature .offM_featIcon {
+    background: url(../../images/sliceMob.png) no-repeat;
+    display: block;
+    margin: 0px auto 0px;
+    height: 40px;
+    width: 36px;
+  }
+  .TsoffHover_open::after {
+    left: 10%;
+  }
+  .offM_close {
+    font-size: 21px;
+    right: -21px;
+    top: -16px;
+    width: 24px;
+    height: 26px;
+    line-height: 26px;
+  }
+  .offM_feature .offM_featIcon.offM_MockIcon {
+    background-position: 3px -49px;
+    width: 43px;
+  }
+  .offM_feature .offM_featIcon.offM_PractiseIcon {
+    background-position: -41px -49px;
+    width: 40px;
+  }
+  .offM_feature .offM_featIcon.offM_counselingIcon {
+    background-position: 5px 0px;
+  }
+  .offM_feature .offM_featIcon.offM_examIcon {
+    background-position: -41px 0px;
+    width: 40px;
+  }
+  .tsOff_paddles {
+    position: relative;
+  }
+  .btn_tsOff_paddle_box {
+    position: absolute;
+    bottom: 76px;
+    background: transparent;
+    display: block;
+  }
+  .tsOff_paddle {
+    min-height: unset;
+    background: #f7f7f7;
+    position: relative;
+    border-radius: 50%;
+    border: 1px solid #e3dede;
+    padding: 0 12px;
+    font-size: 20px;
+    text-align: center;
+    color: #515151;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,.15),0 6px 20px 0 rgba(0,0,0,.14);
+    height: 32px;
+  }
+  .left-tsOff_paddle {
+    left: 0;
+  }
+  .right-tsOff_paddle {
+    right: 0;
+  }
+  .mobTs_Offmenu {
+    position: absolute;
+    z-index: 99;
+  }
+  .Ts_offdays {
+    overflow-x: scroll;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+  .MobTs_days_left, .MobTs_days_right {
+    width: 49%;
+    display: inline-block;
+    float: left;
+  }
+  .Ts_offLock_text {
+    position: relative;
+    border-radius: 0px;
+    padding: 7px 7px 7px 7px;
+    display: block;
+    width: unset;
+    max-height: 106px;
+    min-height: 105px;
+    overflow: auto;
+  }
+  .Ts_offLock_text p {
+    font-size: 11px;
+    white-space: normal;
+    margin: 0;
+  }
+  .mobOff_Tap {
+    display: block;
+    background: #fff;
+    font-size: 11px;
+    border-radius: 50px;
+    color: #565656;
+    padding: 3px 4px;
+    margin: 11px 0 0 0;
+    font-family: 'Raleway-Medium';
+    text-align: center;
+  }
+  .Ts_days_card.card_One,.Ts_days_card.card_two,
+  .Ts_days_card.card_three,.Ts_days_card.card_four {
+    background-size: cover;
+  }
+  .Ts_days_card {
+    padding: 11px 11px;
+    margin: 0 9px 0 9px;
+    box-shadow: unset;
+  }
+  .days_Detail {
+    margin: 8px 7px 0px 12px;
+  }
+  .Ts_off_percent {
+    float: left;
+    width: 40px;
+    height: 40px;
+  }
+  .Ts_percent_Text {
+    font-size: 8px;
+    line-height: 12px;
+    margin: 3px 0 4px 0;
+  }
+  .Ts_percent_Text .Ts_off_font {
+    font-size: 12px;
+  }
+  .Ts_off_per_Center img {
+    bottom: -11px;
+  }
+  .Testdays_price {
+    font-size: 22px;
+    line-height: 20px;
+    float: left;
+    margin: 9px 0 9px 0px;
+  }
+  .Ts_getBtn {
+    margin: 5px 7px 0 9px;
+    border-radius: 0px;
+  }
+}
+/*@media (min-width: 801px) and (max-width: 1100px) {
+  .Ts_offLock_text {
+    width: 180px;
+    padding: 9px 15px 9px 23px;
+  }
+  .Ts_offLock_text p {
+    font-size: 15px;
+  }
+  .Testdays_price {
+    font-size: 18px;
+    line-height: 21px;
+  }
+  .Ts_offdays {
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .ts_centerDiv {
+    width: auto;
+    display: block;
+}
+  .Ts_autoWidth_left, .Ts_autoWidth_right {
+    display: unset;
+    vertical-align: unset;
+    float: left;
+  }
+  .Ts_autoWidth_left{
+  width: 24.33%;
+  }
+  .Ts_autoWidth_right {
+    width: 73.66%;
+    margin-left: 11px;
+  }
+  .offM_modal-content {
+    width: 740px;
+  }
+  .offMdl_info {
+    font-size: 14px;
+  }
+  .offM_feature .offMdl_unHeading {
+    font-size: 18px;
+  }
+  .offMdl_unHeading {
+    font-size: 20px;
+  }
+  .offM_leftPart img {
+    height: 115px;
+  }
+  .offM_leftBuy {
+    font-size: 17px;
+    padding: 4px 17px;
+  }
+  .Ts_days_card {
+    width: 209px;
+    margin: 0 8px 0 10px;
+  }
+}*/
+@media (min-width: 1101px) and (max-width: 1260px) {
+  .Ts_offLock_text {
+    width: 185px;
+    padding: 10px 10px 11px 24px;
+  }
+  .Ts_offLock_text p {
+    font-size: 16px;
+  }
+  .Ts_days_card {
+    width: 181px;
+    padding: 10px 10px;
+    margin: 0 8px 0 8px;
+  }
+  .Testdays_price {
+    font-size: 21px;
+    line-height: 24px;
+  }
+  .offM_modal-content {
+    width: 1038px;
+  }
+}
+@media (min-width: 1261px) and (max-width: 1430px) {
+  .offM_modal-content {
+    width: 936px;
+  }
+  .offMdl_info {
+    font-size: 17px;
+  }
+  .offM_feature .offMdl_unHeading {
+    margin: 14px 0 5px 0;
+    font-size: 22px;
+  }
+  .Ts_days_card {
+    width: 212px;
+    padding: 10px 10px;
+    margin: 0 7px 0 8px;
+  }
+}
+@media (min-width: 280px) and (max-width: 800px) {
+  .days_Detail {
+      margin: 8px -2px 0px 12px;
+  }
+  .Testdays_price {
+    font-size: 18px;
+  }
+  .t_off_realprice {
+    font-size: 17px;
+  }
+}

@@ -1945,15 +1945,17 @@ class ajaxOffers(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         SELECT DISTINCT ON (EO.ID)
-                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EEPWC.pack_name
+                            EO.id AS offer_id, EO.offer_name, EO.offer_info, EO.date_created, EP.bundle_id, EP.pack_type, EEPWC.pack_name
                         FROM eg_%s_offers AS EO
                         INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EOPM.package_id
                         INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
                         ORDER BY EO.ID;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    q = 'SELECT id, offer_name, offer_info, date_created, offer_type FROM eg_%s_offers' % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
-            data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type'], offer['pack_name']] for offer in res]
+                    # return
+            data = [[offer['id'], offer['offer_name'], offer['offer_info'], str(offer['date_created']), offer['offer_type']] for offer in res]
             self.write_api_response(data)
 
         elif action == 'get_bundles_in_pack_type':
@@ -2002,6 +2004,12 @@ class ajaxOffers(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'offer_add_edit':
+            '''
+            Below design is created to support new concept of Offers. Support of adding image to an offer is added.
+            Below given are two different types of offers.
+            Type 1 (Branding) :- This type of offer gives an option to add an url of a Promotional landing page of that particular offer, that can be used in certain scenarios to promote limited period offers.
+            Type 2 (Package) :- This is legacy system of offers where we promote our inbuilt packages.  
+            '''
             ####################################################################
             # Below key check will allow to distinguish whether offer add / edit case
             old_offer_id = self.get_body_argument('edit_offer_id')
@@ -2011,56 +2019,55 @@ class ajaxOffers(BaseHandler):
                 old_offer_id = False
             ####################################################################
 
+            offer_info = OrderedDict()
             offer_name = self.get_body_argument('offer_name')
-            package_ids = [int(_) for _ in self.get_body_arguments('package_ids')]
-            if not package_ids:
-                raise HTTPError(500)
-
-            offer_img_info = OrderedDict()
-            for pid in package_ids:
-                offer_img_info[pid] = None
-                # Removed due to current design requirement
-                '''new_img_file_key = "offer_image_%s" % pid
-                if self.request.files.get(new_img_file_key):
-                    # If new image file is present then associate it with pid
-                    filehandle = self.request.files[new_img_file_key][0]
-                    saved_img_path = saveFileUsingFileHandle(filehandle)
-                    offer_img_info[pid] = saved_img_path
-                else:
-                    # Else update the old image file path
-                    old_img_file_key = "old_image_%s" % pid
-                    old_file_path = self.get_body_argument(old_img_file_key)
-                    if not old_file_path.strip():
-                        # Ensure that old file path is not empty
-                        raise HTTPError(500, "Old file path empty")
-                    else:
-                        offer_img_info[pid] = old_file_path'''
-
-            offer_img_info = escape.json_encode(offer_img_info)
+            offer_type = self.get_body_argument('offer_type', None)
+            filehandle = self.request.files['offer_image'][0]
+            offer_img_path = saveFileUsingFileHandle(filehandle)
+            offer_info['image_url'] = offer_img_path            
+            offer_type = int(offer_type)
+            if offer_type == 2:
+                package_id = int(self.get_body_argument('package_ids'))
+                coupon_code = self.get_body_argument('offer_coupon_code', None)
+                if not package_id:
+                    raise HTTPError(500)
+                offer_info['package_id'] = package_id
+                if coupon_code is not None:
+                    offer_info['offer_url'] = '/cart/exam_package/%s?q=%s' % (package_id, coupon_code)
+                else: 
+                    offer_info['offer_url'] = '/cart/exam_package/%s' % package_id
+                offer_info['bundle_name'] = self.get_body_argument('bundle_name')
+            elif offer_type == 1:
+                offer_info['package_id'] = None
+                offer_info['offer_url'] = self.get_body_argument('offer_url', None)
+                offer_info['bundle_name'] = None
+            
+            offer_info = escape.json_encode(offer_info)
+            
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     if old_offer_id:
                         # Delete old mapping if offer was getting edited
                         q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
                         await connection.execute(q, old_offer_id)
-                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_img_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_img_info, old_offer_id)
+                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_info, old_offer_id)
                     else:
                         # Inert new offer if it wasn't getting edited
-                        q = "INSERT INTO eg_%s_offers(offer_name, offer_img_info) VALUES($1, $2) RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_img_info)
+                        q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type) VALUES($1, $2, $3) RETURNING ID;" % self.eg_hosttable_prefix
+                        offer_id = await connection.fetchval(q, offer_name, offer_info, offer_type)
                     # Update mapping common to both
-                    map_data = [(pid, offer_id) for pid in package_ids]
+                    """  map_data = [(pid, offer_id) for pid in package_ids]
                     q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
-                    await connection.executemany(q, map_data)
+                    await connection.executemany(q, map_data) """
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':
             offer_id = int(self.get_argument('offer_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, offer_id)
+                    """ q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, offer_id) """
                     q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, offer_id)
             self.redirect('/wl_admin/customize_website/offers')
