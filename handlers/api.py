@@ -356,7 +356,7 @@ class Offers(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                SELECT EO.id, EO.offer_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
                 FROM eg_%s_offers AS EO
                 INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
                 INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
@@ -364,11 +364,11 @@ class Offers(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             results = await connection.fetch(q)
         DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
-        decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
+        decoded_offer_info = dict()         # Useful to extract image using offer_id & package_id
         for res in results:
             offer_id = res['id']
             if offer_id not in DS:
-                decoded_offer_img_info[offer_id] = escape.json_decode(res['offer_img_info'])
+                decoded_offer_info[offer_id] = escape.json_decode(res['offer_info'])
                 DS[offer_id] = {
                     'pack_name': res['pack_name'],
                     'desc': res['pack_descr'],
@@ -376,9 +376,20 @@ class Offers(BaseHandler):
                     'packages': []
                 }
             # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
+            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
             DS[offer_id]['packages'].append(pack_info)
         self.write_api_response(DS)
+
+# V2 Offers API
+class GetOfferDetails(BaseHandler):
+    async def get(self):
+        return_ds = []                      # OrderDict is used to later easily integrate offer order desired by user
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT id, offer_info, offer_type FROM eg_%s_offers' % (self.eg_hosttable_prefix)
+            results = await connection.fetch(q)
+        # decoded_offer_info = dict()         # Useful to extract image using offer_id & package_id
+        return_ds = [[res['id'], escape.json_decode(res['offer_info']), res['offer_type']] for res in results]
+        self.write_api_response(return_ds)
 
 ##########################################################################################
 ##########################################################################################
