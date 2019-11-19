@@ -3333,7 +3333,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name
+                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name, EES.image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
@@ -3357,7 +3357,9 @@ class ExamNameAjaxSearch(BaseHandler):
             selected_l2_names = set()
 
             for row in search_results:
-                exam_name, url = row['exam_name'], ""
+                exam_name, url, image_url = row['exam_name'], "", row['image_url']
+                if image_url is None:
+                    image_url = '/static/images/default_exam.png'
                 if row['display_name'] is not None:
                     # Append search tag display name
                     exam_name += " (%s)" % row['display_name']
@@ -3379,7 +3381,8 @@ class ExamNameAjaxSearch(BaseHandler):
 
                 response_ds.append({
                     'name': exam_name,
-                    'url': url
+                    'url': url,
+                    'image_url': image_url
                 })
         self.write_api_response(response_ds)
 
