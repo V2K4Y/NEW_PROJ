@@ -1394,14 +1394,7 @@ class AndroidAnalytics(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get earliest last update time
-                q = '''
-                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
-                        SELECT MAX(date_created) AS last_updated_date
-                        FROM eg_android_app_package_insights
-                        WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
-                        GROUP BY app_package_id
-                    ) AS LAST_UPDATED_TABLE;
-                    '''
+                q = "SELECT MAX(date_created) FROM eg_android_app_package_insights WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
                 # Extract install and signup data based on "earliest last update" of all apps in given timeframe
