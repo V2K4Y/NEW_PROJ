@@ -1545,17 +1545,6 @@ class UserProfileHandler(BaseHandler):
             }
             self.write_api_response(response_ds)
 
-        elif action == 'live_data':
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT key_name, key_value 
-                    FROM eg_cached_data_per_portal 
-                    WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
-                    '''
-                res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
-            response_ds = {_['key_name']: _['key_value'] for _ in res}
-            self.write_api_response(response_ds)
-
         else:
             self.write_api_response("", False, "Invalid request!")
 
@@ -3723,3 +3712,27 @@ class WhitelabelSendEnquiry(BaseHandler):
             self.write_api_response("Success")
         else:
             self.write_api_response("", False, "Failed")
+
+class LiveStatsHandler(BaseHandler):
+    '''
+    API Handler to fetch Live Stats of the site.   
+        page    :  stores the information of the requesting page.
+        keys    :  Array to store the key names to be queried.
+    '''         
+    async def get(self):
+        page = self.get_argument('p', None)
+        keys = [] 
+        q = '''
+            SELECT key_name, key_value 
+            FROM eg_cached_data_per_portal 
+            WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id=$2 
+            '''
+        if page == 'homepage_stats':
+            keys = ['total_exams']
+        elif page == 'user_profile_stats':
+            keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
+        else:
+            return self.write_api_response("", False, "Invalid Query")
+        async with self.settings['pool'].acquire() as connection:
+            response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
+        self.write_api_response(response_ds)
