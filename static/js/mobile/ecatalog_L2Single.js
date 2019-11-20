@@ -255,7 +255,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.freshPackageData.push(freshSinglePackage);
 					}
 				});
-				$scope.freshPackageData.sort((a, b) => b.total_tests - a.total_tests);
+				$scope.freshPackageData.sort((a, b) => a.total_tests - b.total_tests);
 				$scope.freshSinglePackageData = $scope.freshPackageData[0];
 				$scope.packPrice = $scope.freshSinglePackageData.varieties[$scope.freshSinglePackageData.varieties.length-1][3];
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;

@@ -898,3 +898,9 @@ width: 19px;
 .ts_lg_rightPart {
   right: -7px;
 }
+.SignUp_Section_tst input.ng-touched.ng-invalid {
+  border-color:red;
+}
+.remove_margin_top {
+  margin-top: -25px;
+}

@@ -1,0 +1,44 @@
+{% extends ../admin_base.html %}
+
+{% block body %}
+<div>
+    <div id="search_area" style="text-align: center;">
+        <form>
+            <div>Coupon Code / Serial No. <b>:</b> <input type="text" id="coupon_code" required></div> <br />
+            <div><button type="button" onclick="getCouponDetails()">Get Details</button></div>
+            <input type="submit" style="display: none">
+        </form>
+    </div>
+    <br /><hr /><br />
+    <div id="view_area" style="display: none;">
+        <div style="text-align: center;">Select Coupon Group: <select id="coupon_group"></select></div>
+        <br /> <br />
+        <div>
+            <table align="center">
+                <tr>
+                    <td>Current Coupon Group</td>
+                    <td><b>:</b></td>
+                    <td><span name="current_coupon_group"></span></td>
+                </tr>
+                <tr>
+                    <td>Validity</td>
+                    <td><b>:</b></td>
+                    <td><span name="validity"></span></td>
+                </tr>
+                <tr>
+                    <td>Total Issueable</td>
+                    <td><b>:</b></td>
+                    <td><span name="total_issueable"></span></td>
+                </tr>
+            </table>
+        </div>
+        <br />
+        <div style="text-align: center;"><button type="button" onclick="changeCouponGroup()">Change Group</button></div>
+        <input style="display: none;" type="text" name="coupon_id">
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/coupons/change_coupon_group.js') }}"></script>
+{% end %}

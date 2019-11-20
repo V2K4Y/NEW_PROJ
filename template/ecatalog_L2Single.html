@@ -194,10 +194,10 @@
 							<div class="tab-pane fade in active">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
-										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'">One pass. All Exams. <span ng-bind="totalTestCount"></span> Tests </h3>
-										<p class="testSunlock_text" ng-if="freshSinglePackageData.name != 'Mega Package'"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> Mock Tests</p>
+										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'">One stop solution for following exams. </h3>
+										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package'">Master plan for Strategic Preparation. </h3>
+										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> Mock Tests</p>
 										<h4 ng-if="ft_allow_package_l5_test_limit">You will get <span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> tests in this package</h4>
-										<p class="testSunlock_text" ng-if="freshSinglePackageData.name == 'Mega Package'">Buy Packages & Unlock all tests</p>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 									</div>
 									<div class="pkg_bundlePag_Select">

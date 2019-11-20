@@ -193,7 +193,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         $scope.btnStatus = true;
         $scope.selectedPack = [];
         $scope.showCouponData = [];
-
+        $scope.examsCount = "";
         $scope.examSearchStatusHead = false;
         $scope.searchExamResultHead = [];
         var ajaxSerchOngoing = false;
@@ -209,7 +209,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.fb_go_otp_verified = false;
 
         
-    
+        $scope.load = function(){
+            $scope.getLiveStats();
+        }
         $scope.getUserTransactions = function() {
             $rootScope.$emit("getUserTransactions", {});
         }
@@ -525,6 +527,21 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 console.log(response.data);
             },
             function(){
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        $scope.getLiveStats = function (){
+            var req = {method:'GET',url:'/api/v2/live_stats?p=homepage_stats',headers:{'Content-Type':'application/json'}};
+            $http(req).then(function(response){
+                if(response.status){
+                    $scope.examsCount = response.data.result.data.total_exams + ' Exams and Unlimited Tests';
+                }
+                else {
+                    $scope.errorMsg = response.data.msg;
+                }
+            },
+            function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
         }

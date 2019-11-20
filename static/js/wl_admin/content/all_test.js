@@ -166,10 +166,17 @@ function generateTableHTML(filter_data) {
                     </div>
                 </td>
                 <td>
-                    <select class="selectpicker" multiple data-max-options="1" data-done-button="true" data-width="11em">
-                        <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
-                        <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
-                        <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
+                    <!-- Attribute data-container="body" will perfectly show dropdown even on the small height -->
+                    <select class="selectpicker" multiple data-done-button="true" data-width="11em" data-container="body">
+                        <optgroup label="Status" data-max-options="1">
+                            <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
+                            <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
+                            <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
+                        </optgroup>
+                        <optgroup label="Pricing" data-max-options="1">
+                            <option value="free" ${(da[17] == 1)? 'selected': ''}>Free</option>
+                            <option value="paid" ${(da[17] == 0)? 'selected': ''}>Paid</option>
+                        </optgroup>
                     </select>
                     <!-- Store L5_id which is used to update test status in the database -->
                     <input style="display:none" value="${da[5]}">
@@ -261,63 +268,75 @@ function initializeSelectPicker() {
     $('.selectpicker').on('shown.bs.select', function() {
         $( ".bs-donebutton" ).html(`
             <div class="btn-group btn-block">
-                <button type="button" class="btn btn-sm btn-light btn-bs-apply" onclick="updateTestVisibility(this);">Apply</button>
-                <button type="button" class="btn btn-sm btn-light btn-bs-cancel" onclick="resetTestVisibilityDropdown(this);">Cancel</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-apply">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-cancel">Cancel</button>
             </div>`
         );
     });
 
-    // Trigger cancel button on dropdown hide so that unsaved changes made in dropdown can be reset
-    $('.selectpicker').on('hidden.bs.select', function() {
-        $(this).parent().find('.bs-donebutton .btn-bs-cancel').click();
+    $('.selectpicker').on('hide.bs.select', function(e, target_event) {
+        if(target_event.clickEvent != null && $(target_event.clickEvent.target).hasClass('btn-bs-apply')) {
+            // update dropdown and save changes to database if apply button is clicked
+            checkAndUpdateTestStatusDropdown(this);
+        } else {
+            // Trigger cancel button on dropdown hide so that unsaved changes made in dropdown can be reset
+            resetTestStatusDropdown(this);
+        }
     });
 }
 
-function resetTestVisibilityDropdown(el) {
+function resetTestStatusDropdown(el) {
     // If cancel button is clicked reset previous value in the dropdown
-    var dropdown_button = $(el).parent().parent().parent().parent().find('.dropdown-toggle'); 
-    var select_element = $(el).parent().parent().parent().parent().find('select');
+    var select_element = $(el);
+    var dropdown_button = $(el).parent().find('.dropdown-toggle');
     // Get title text from dropdown button
-    var dropdown_title = dropdown_button.attr('title').trim();
-    // Get previous selected option value
-    var previous_selected_value = select_element.find(`option:contains('${dropdown_title}')`).val();
+    var dropdown_title_value_list = dropdown_button.attr('title').split(',');
+
+    // Get previous selected option values
+    var previous_selected_values = [];
+    $.each(dropdown_title_value_list, function(_, data) {
+        var selected_value = select_element.find(`option:contains('${data.trim()}')`).val();
+        previous_selected_values.push(selected_value);
+    });
     // Select option
-    select_element.val(previous_selected_value);
+    select_element.val(previous_selected_values);
     // Refresh selectpicker to update value
     select_element.selectpicker('refresh');
 }
 
-function updateTestVisibility(el) {
-    // Function to update the visibility status of a test in database
-    var select_element = $(el).parent().parent().parent().parent().find('select');
+function checkAndUpdateTestStatusDropdown(el) {
+    // Function to update the visibility and pricing status of a test in database
+    var select_element = $(el);
     var test_visibility_value = select_element.val()[0];
-    if(test_visibility_value) {
-        // Trigger change only if value is selected
-        select_element.triggerNative('change');
-
+    var test_pricing = select_element.val()[1];
+    if(test_visibility && test_pricing) {
         // Prepare for API call
         var l5_id = $(select_element).parent().parent().find('input').val();
-        var url = `/wl_admin/content/all_test?action=update_L5_visibility`;
+        var url = `/wl_admin/content/all_test?action=update_L5_visibility_and_pricing`;
         var request_ds = {
             'l5_id': l5_id,
             'test_visibility': test_visibility_value,
+            'test_pricing': test_pricing
         };
 
         // API call with proper messaging
         $.post(url, request_ds).done(function(resp) {
             if(resp.status) {
-                generateAlert(true, resp.msg);
-                if($('table tbody tr:visible').length == 3) {
-                    noDataAction();
-                }
+                // Trigger change only if values get successfully updated in database
+                select_element.triggerNative('change');
             } else {
-                generateAlert(false, resp.msg);
+                resetTestStatusDropdown(el);
             }
+            generateAlert(resp.status, resp.msg);
         }).fail(function() {
             // This needs to be updated after the access right changes are merged. Because currently error is
             // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
             generateAlert(false, "Access not allowed");
+            resetTestStatusDropdown(el);
         });
+    } else {
+        generateAlert(false, 'Invalid Selection');
+        resetTestStatusDropdown(el);
     }
 }
 

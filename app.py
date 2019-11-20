@@ -56,7 +56,7 @@ class Application(tornado.web.Application):
             # API: Mytests page
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
-            (r"/api/v1/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            (r"/api/v(\d)/mytests/profilecard", handlers.api.MyTestsProfileCard),
             # User Profile
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
@@ -69,14 +69,14 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/forgotpasswordst1", handlers.api.ForgotPassword_ST1),
             (r"/api/v(\d)/auth/forgotpasswordst2", handlers.api.ForgotPassword_ST2),
-            (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
+            (r"/api/v(\d)/auth/signup/st1", handlers.api.Signup_ST1),
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
             (r"/api/v(\d)/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
-            (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneVerifyOTP),
+            (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),
             # API: Cart
             (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
@@ -106,6 +106,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
             # Social Signin Credentials
             (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
+            # Site Live Stats Handler
+            (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
@@ -169,8 +171,9 @@ class Application(tornado.web.Application):
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
-            (r"/admin/coupons_groupcheck", handlers.admin.CouponsGroupCheck),
-            (r"/admin/coupons_checkbyrange", handlers.admin.CouponCheckBySerialRange),
+            (r"/admin/coupons_home/coupon_groups", handlers.admin.CouponsGroupCheck),
+            (r"/admin/coupons_home/coupon_status", handlers.admin.CouponCheckBySerialRange),
+            (r"/admin/coupons_home/change_coupon_group", handlers.admin.ChangeCouponGroup),
             # Admin handlers : Add / Rename taxonomy
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),
@@ -233,7 +236,8 @@ class Application(tornado.web.Application):
             ###########################################################################################
             ##########################################################################################
             # Android specific handlers
-            (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius)
+            (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
+            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
