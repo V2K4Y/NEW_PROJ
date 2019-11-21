@@ -192,19 +192,18 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EE.ID, EE.exam_name
+                SELECT EE.ID, EE.exam_name, EES.image_url
                 FROM eg_exams AS EE
                 INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
                 WHERE EE.level=0
                 ORDER BY EES.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q)
-
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id AND ESS.level=4) AS x2,
-                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x3;
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
+                    (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2,
+                    (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
@@ -226,11 +225,16 @@ class EC_L0(BaseHandler):
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
+            if x['image_url'] is None:
+                image_url = 'static/images/default_exam.png'        # Default image for exams
+            else:
+                image_url = x['image_url']
             data['L0'].append({
                 'name': x['exam_name'],
                 'url': '/api/v1/ecatalog/L1/' + str(x['id']),
                 'L1': [],
                 'id': x['id'],
+                'image_url': image_url
             })
 
         if data['L0']:
@@ -346,43 +350,49 @@ class EC_L4(BaseHandler):
 # OFFERS API
 
 class Offers(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT EO.id, EO.offer_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
-                FROM eg_%s_offers AS EO
-                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            results = await connection.fetch(q)
-        DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
-        decoded_offer_info = dict()         # Useful to extract image using offer_id & package_id
-        for res in results:
-            offer_id = res['id']
-            if offer_id not in DS:
-                decoded_offer_info[offer_id] = escape.json_decode(res['offer_info'])
-                DS[offer_id] = {
-                    'pack_name': res['pack_name'],
-                    'desc': res['pack_descr'],
-                    'l5_test_count': res['l5_test_count'],
-                    'packages': []
-                }
-            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
-            DS[offer_id]['packages'].append(pack_info)
-        self.write_api_response(DS)
+    async def get(self, version):
+        '''
+        'version' will be used for giving support to the previous offers for android old apps.
+            > version 1: Used for old packages.
+            > version 2: Used for new packages. 
+        '''
+        if version == '1':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EO.id, EO.offer_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                    FROM eg_%s_offers AS EO
+                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+            DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
+            decoded_offer_info = dict()             # Useful to extract image using offer_id & package_id
+            for res in results:
+                offer_id = res['id']
+                if offer_id not in DS:
+                    decoded_offer_info[offer_id] = escape.json_decode(res['offer_info'])
+                    DS[offer_id] = {
+                        'pack_name': res['pack_name'],
+                        'desc': res['pack_descr'],
+                        'l5_test_count': res['l5_test_count'],
+                        'packages': []
+                    }
+                # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
+                pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
+                DS[offer_id]['packages'].append(pack_info)
+            self.write_api_response(DS)
+        
+        elif version == '2':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT offer_info, offer_type FROM eg_%s_offers WHERE offer_type!=$1' % (self.eg_hosttable_prefix)
+                res = await connection.fetch(q, 3)
+            return_ds = [[escape.json_decode(_['offer_info']), int(_['offer_type'])] for _ in res]
+            self.write_api_response(return_ds)
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
 
-# V2 Offers API
-class GetOfferDetails(BaseHandler):
-    async def get(self):
-        return_ds = []                      # OrderDict is used to later easily integrate offer order desired by user
-        async with self.settings['pool'].acquire() as connection:
-            q = 'SELECT id, offer_info, offer_type FROM eg_%s_offers' % (self.eg_hosttable_prefix)
-            results = await connection.fetch(q)
-        # decoded_offer_info = dict()         # Useful to extract image using offer_id & package_id
-        return_ds = [[res['id'], escape.json_decode(res['offer_info']), res['offer_type']] for res in results]
-        self.write_api_response(return_ds)
 
 ##########################################################################################
 ##########################################################################################
@@ -3746,6 +3756,8 @@ class LiveStatsHandler(BaseHandler):
             keys = ['total_exams']
         elif page == 'user_profile_stats':
             keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
+        elif page == 'homepage_popular_exams':
+            keys = ['trending_l2s']
         else:
             return self.write_api_response("", False, "Invalid Query")
         async with self.settings['pool'].acquire() as connection:

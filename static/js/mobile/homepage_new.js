@@ -35,6 +35,9 @@
         $scope.currentL0Index = 0;
         $scope.showL2 = false;
         var currentL1Index = 0;
+        $scope.l0AjaxOngoing = false;
+        $scope.l1AjaxOngoing = false;
+        $scope.currentL1OngoingIndex = null;
 
         //############################ EXTERNAL FUNCTIONS ############################
 
@@ -58,6 +61,7 @@
                 $scope.currentL0Data = $scope.allExamsData[l0_index_id];
             }
             else {
+                $scope.l0AjaxOngoing = true;
                 let url = $scope.allExamsData[l0_index_id].url;
                 // Do Ajax GET request to fetch L1 data of that L0
                 $http.get(url).then(
@@ -66,6 +70,7 @@
                             $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
                             $scope.currentL0Data = $scope.allExamsData[l0_index_id];
                         }
+                        $scope.l0AjaxOngoing = false;
                     },
                     function(error) {
                         console.log(error);
@@ -77,11 +82,13 @@
 
         // Fetch single L1 exam data
         $scope.fetchSingleL1ExamData = function(l1_index_id) {
+            $scope.currentL1OngoingIndex = l1_index_id;
             if ($scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2.length > 0) {
                 $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                 $scope.showL2 = true;
             }
             else {
+                $scope.l1AjaxOngoing = true;
                 let url = '/api/v1/ecatalog/L2/'+$scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].id;
                 // Do Ajax GET request to fetch L1 data of that L0
                 $http.get(url).then(
@@ -91,6 +98,7 @@
                             $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                             $scope.showL2 = true;
                         }
+                        $scope.l1AjaxOngoing = false;
                     },
                     function(error) {
                         console.log(error);
@@ -176,7 +184,15 @@
                 }
             }
             return i;
-        }
+        };
+
+        $scope.generateOfferUrl = function(pack_id, coupon_code) {
+            var url = "/cart/exam_package/" + pack_id;
+            if(coupon_code) {
+                url += "?q=" + btoa(coupon_code)
+            }
+            return url;
+        };
 
         //############################################################################
 
@@ -191,18 +207,19 @@
             $http.get(url).then(
                 function(response) {        // Success response
                     if (response.status) {
-                        var json_data = response.data.result.data;
                         $rootScope.root_user_data = response.data.result.user;
                         $scope.offerData = response.data.result.data;
                         $timeout(function(){
-                            $(".NwBanner-Slider").lightSlider({
-                                loop:true,
-                                keyPress:true,
-                                item:1,
-                                controls: true,
-                                auto:true,
-                                speed:500
-                            });
+                            if ($scope.offerData.length > 1) {
+                                $("#NwBanner-Slider-Offer").lightSlider({
+                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000
+                                });
+                            }
+                            else {
+                                $("#NwBanner-Slider-Offer").lightSlider({
+                                    loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false
+                                });
+                            }
                         }, 200);
                     }
                 },
@@ -214,12 +231,13 @@
 
         // Get popular exams data
         function getPopularExamsData() {
-            let url = '/static/json/homepage_black_strip/1.json';
+            let url = '/api/v2/live_stats?p=homepage_popular_exams';
             // Do Ajax GET request
             $http.get(url).then(
                 function(response) {        // Success response
                     if (response.status) {
-                        $scope.popularExamsData = response.data;
+                        $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+                        console.log($scope.popularExamsData);
                     }
                 },
                 function(error) {           // Error response

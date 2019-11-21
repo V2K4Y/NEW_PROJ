@@ -1955,7 +1955,7 @@ class ajaxOffers(BaseHandler):
                     q = 'SELECT id, offer_name, offer_info, date_created, offer_type FROM eg_%s_offers' % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                     # return
-            data = [[offer['id'], offer['offer_name'], offer['offer_info'], str(offer['date_created']), offer['offer_type']] for offer in res]
+            data = [[offer['id'], offer['offer_name'], offer['offer_info'], str(offer['date_created']), int(offer['offer_type'])] for offer in res]
             self.write_api_response(data)
 
         elif action == 'get_bundles_in_pack_type':
@@ -2019,29 +2019,34 @@ class ajaxOffers(BaseHandler):
                 old_offer_id = False
             ####################################################################
 
-            offer_info = OrderedDict()
+            offer_info = dict()
             offer_name = self.get_body_argument('offer_name')
-            offer_type = self.get_body_argument('offer_type', None)
-            filehandle = self.request.files['offer_image'][0]
-            offer_img_path = saveFileUsingFileHandle(filehandle)
-            offer_info['image_url'] = offer_img_path            
+            offer_type = self.get_body_argument('offer_type')
+            offer_image_desktop = self.request.files['offer_image_desktop'][0]
+            offer_image_mobile = self.request.files['offer_image_mobile'][0]
+            target_url = self.get_body_argument('target_url', None)
+            bundle_name = self.get_body_argument('bundle_name', None)
+            coupon_code = self.get_body_argument('offer_coupon_code', None)
+            package_id = self.get_body_argument('package_ids', None)
+            
             offer_type = int(offer_type)
-            if offer_type == 2:
-                package_id = int(self.get_body_argument('package_ids'))
-                coupon_code = self.get_body_argument('offer_coupon_code', None)
+            offer_desktop_img_path = saveFileUsingFileHandle(offer_image_desktop)
+            offer_mobile_img_path = saveFileUsingFileHandle(offer_image_mobile)
+            offer_info['desktop_image_url'] = offer_desktop_img_path
+            offer_info['mobile_image_url'] = offer_mobile_img_path            
+
+            if offer_type == 1:
+                if target_url is not None:
+                    offer_info['target_url'] = target_url
+
+            elif offer_type == 2:
                 if not package_id:
                     raise HTTPError(500)
-                offer_info['package_id'] = package_id
+                offer_info['package_id'] = int(package_id)
                 if coupon_code is not None:
-                    offer_info['offer_url'] = '/cart/exam_package/%s?q=%s' % (package_id, coupon_code)
-                else: 
-                    offer_info['offer_url'] = '/cart/exam_package/%s' % package_id
-                offer_info['bundle_name'] = self.get_body_argument('bundle_name')
-            elif offer_type == 1:
-                offer_info['package_id'] = None
-                offer_info['offer_url'] = self.get_body_argument('offer_url', None)
-                offer_info['bundle_name'] = None
-            
+                    offer_info['coupon_code'] = coupon_code
+                offer_info['bundle_name'] = bundle_name
+
             offer_info = escape.json_encode(offer_info)
             
             async with self.settings['pool'].acquire() as connection:
@@ -2238,9 +2243,13 @@ class ajaxCW_Homepage(BaseHandler):
                 exam_id = int(self.get_argument('exam_id'))
                 level = int(self.get_argument('level'))
                 async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = "SELECT exam_name FROM eg_exams WHERE id=$1"
-                            name = await connection.fetchval(q, exam_id)
+                    q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
+                    name = await connection.fetchval(q, exam_id)
+                    q = "SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$1;" % self.eg_hosttable_prefix
+                    image_url = await connection.fetchval(q, exam_id)
+                if not image_url:
+                    image_url = '/static/images/default_exam.png'       # Set default image
+
                 if level == 1:
                     url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
                     data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
@@ -2248,8 +2257,7 @@ class ajaxCW_Homepage(BaseHandler):
                 elif level == 2:
                     url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
                     async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = '''
+                        q = '''
                             SELECT COALESCE(
                                 (
                                     SELECT SUM(L5.total) AS tests_available
@@ -2267,21 +2275,17 @@ class ajaxCW_Homepage(BaseHandler):
                                 ),
                                 0 )
                             ''' % self.eg_hosttable_prefix
-                            tests_count = int(await connection.fetchval(q, exam_id))
-                async with self.settings['pool'].acquire() as connection:
-                    img_q = 'SELECT image_url FROM eg_%s_exam_subscription WHERE id = $1;' % self.eg_hosttable_prefix
-                    image_url = await connection.fetchval(img_q, exam_id)
-                    if not image_url:
-                        image_url = '/static/images/default_exam.png'
+                        tests_count = int(await connection.fetchval(q, exam_id))
+
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
-                dt = {
-                        "name": name,
-                        "url": url,
-                        "tests_count": tests_count,
-                        "image_url": image_url
-                    }
-                return self.write_api_response(dt)
+                return_ds = {
+                    "name": name,
+                    "url": url,
+                    "tests_count": tests_count,
+                    "image_url": image_url
+                }
+                return self.write_api_response(return_ds)
 
 
     @userLevel5
@@ -2366,13 +2370,13 @@ class ajaxCW_Homepage(BaseHandler):
                     name = self.get_body_argument("%s_name" % idx)
                     tests_count = self.get_body_argument("%s_tests_count" % idx)
                     image_url = self.get_body_argument("%s_image_url" % idx)
-                    dt = {
+                    ds = {
                         "name": name,
                         "url": url,
                         "tests_count": tests_count,
                         "image_url": image_url
                     }
-                    data.append(dt)
+                    data.append(ds)
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                 saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)

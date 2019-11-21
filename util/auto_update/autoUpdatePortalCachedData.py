@@ -26,6 +26,15 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+def seo_transform(x):
+    # Keeping only alphabets, numbers and space
+    t1 = ''.join([i for i in x if i.isalnum() or i == ' ' or i == '/'])
+    # Remove consecutive space
+    t2 = ' '.join(t1.split())
+    # (Converting space and '/' to '-') and (Converting overall to lowercase)
+    t3 = t2.replace(' ', '-').replace('/', '-').lower()
+    return t3
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -63,9 +72,9 @@ async def main():
                     total_questions_in_L5 = sum(map(lambda x: x['q_count'], sect_data.values()))
                     total_attempted_questions += total_questions_in_L5 * L5['attempted_l5_count']
 
-                # Get trending "l2_name", "total_attempted" and "image_url" from attempted L5 insight
+                # Get trending "l2_id", "l2_name", "total_attempted" and "image_url" from attempted L5 insight
                 q = '''
-                    SELECT L2.exam_name AS l2_name, attemped_l2_data.attempted_count, LL2.image_url
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, attemped_l2_data.attempted_count, LL2.image_url
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN (
@@ -90,7 +99,8 @@ async def main():
                     trending_l2 = {
                         'name': L2['l2_name'],
                         'attempted': int(L2['attempted_count']),
-                        'image': L2['image_url'] if L2['image_url'] else 'static/images/default_exam.png'
+                        'image': L2['image_url'] if L2['image_url'] else 'static/images/default_exam.png',
+                        'url': '/tests/%s/%s' % (L2['l2_id'], seo_transform(L2['l2_name']))
                     }
                     trending_l2s_formatted_data.append(trending_l2)
 

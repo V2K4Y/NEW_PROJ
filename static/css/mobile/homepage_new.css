@@ -1,6 +1,6 @@
 .Nw_mbHome_page{
 	font-family: 'Roboto, sans-serif';
-	margin-top: 10%;
+	margin-top: 15%;
 }
 .Nw_offerImage {
     height: 180px;
@@ -46,7 +46,7 @@
 	background: #dd4645;
 	height: 2px;
 	width: 50px;
-	margin: 0px auto 20px;
+	margin: 0px auto 10px;
 }
 .Nw_mbH_explore {
 	text-align: center;
@@ -144,6 +144,9 @@
 	color: #454545;
 	margin: 0 0 0 0;
 }
+.NwH_tsDetails .NwH_tsDetails_img {
+	width: 60%;
+}
 .NwH_featSlide .lSAction {
 	display: none !important;
 }
@@ -227,7 +230,7 @@
 	width: 88%;
 }
 .NwH_arrow {
-	width: 11%;
+	width: 10%;
 	text-align: right;
 	font-size: 19px;
 	color: #838383;
@@ -361,6 +364,7 @@
 	z-index: 999;
 	margin: 0px auto 0px;
 	height: 67px;
+	border-radius: 50%;
 }
 .NwH_partnrImg {
 	display: inline-block;
@@ -418,3 +422,62 @@
 		margin: 0px auto;
 	}
 }
+.exams_data_loader {
+	margin: 0 0 0 45%;
+}
+.TstCo_display {
+	box-shadow: 0 4px 8px 0 rgba(183, 183, 183, 0.14), 0 6px 20px 0 rgba(196, 196, 196, 0.12);
+	border: 1px solid #dfdfdf;
+}
+.TstCo_display a:hover {
+	color: unset !important;
+	text-decoration: unset !important;
+}
+.TstCo_image {
+	color: #fff;
+	position: relative;
+	max-height: 153px;
+	min-height: 153px;
+	overflow: hidden;
+  }
+  .TstCo_details {
+	padding: 8px 10px;
+	background: #fff;
+	font-family: Roboto;
+  }
+  .TstCo_name {
+	margin: 12px 0 12px 0;
+	color: #000326;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+  }
+  .TstCo_subCatg {
+	padding: 0 0 0 16px;
+	color: #494949;
+	margin: 0px;
+	height: 120px;
+	overflow: auto;
+  }
+  .TstCo_subCatg li {
+	padding: 3px 0;
+  }
+  .TstCo_BuyC {
+	box-shadow: 2px -3px 5px #e2ecf0;
+	padding: 10px 0;
+	margin: 8px 0 0 0;
+  }
+  .TstCo_BuyC .btn {
+	background: #36b33e;
+	color: #fff;
+	padding: 5px 25px;
+	font-size: 15px;
+	transition: .5s all ease;
+  }
+  .TstCo_BuyC .btn:hover {
+	background: #309537;
+  }
+  .TstCo_BuyC {
+	margin: 8px -10px -5px -10px;
+   }

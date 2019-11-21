@@ -46,33 +46,37 @@
                         <div class="form-group row justify-content-center">
                             <label class="col-md-3 col-form-label" for="offer_image">Offer Image</label>
                             <div class="col-md-6">
-                                <input class="form-control" type="file" id="offer_image" name="offer_image" onchange="showOfferImage(this)"> 
-                                <span><img src="" id="offer_img_div" alt="" style="width: 25%;"></span>
-                                <span class="small text-muted">Image for this offer</span>
+                                <div class="form-group desktop_slider">
+                                    <label for="offer_image_desktop" class="small text-muted">Desktop image (Recommended ratio: 6.4:1)</label>
+                                    <input class="form-control-file" type="file" id="offer_image_desktop" name="offer_image_desktop" onchange="showOfferImage(this, 'desktop')" required>
+                                </div>
+                                <div class="form-group mobile_slider">
+                                    <label for="offer_image_mobile" class="small text-muted">Mobile image (Recommended ratio: 2:1)</label>
+                                    <input class="form-control-file" type="file" id="offer_image_mobile" name="offer_image_mobile" onchange="showOfferImage(this, 'mobile')" required>
+                                </div>
                             </div>
                         </div>
                         <div class="form-group row justify-content-center">
                             <label class="col-md-3 col-form-label" for="offer_type">Offer Type</label>
                             <div class="col-md-6">
                                 <select class="form-control" id="offer_type" name="offer_type" onchange="offerTypeChange(this.value)" required>
-                                    <option value="1">Type 1(Branding)</option>
-                                    <option value="2">Type 2(Offers)</option>
+                                    <option value="1">Branding</option>
+                                    <option value="2">Offers</option>
                                 </select> 
                                 <span class="small text-muted">This name will be helpful for your internal tracking</span>
                             </div>
                         </div>
                         <div class="form-group row justify-content-center type1">
-                            <label class="col-md-3 col-form-label" for="offer_url">Offer Landing Page</label>
+                            <label class="col-md-3 col-form-label" for="target_url">Landing Page Url</label>
                             <div class="col-md-6">
-                                <input class="form-control" type="url" id="offer_url" name="offer_url" placeholder="https://#">
-                                <span class="small text-muted">Only if Type 1 offer selected</span>
+                                <input class="form-control" type="url" id="target_url" name="target_url">
+                                <span class="small text-muted">For Branding</span>
                             </div>                            
                         </div>
                         <div class="form-group row justify-content-center type2" style="display: none;">
                             <label class="col-md-3 col-form-label" for="offer_pack_type">Coupon Code</label>
                             <div class="col-md-6">
-                                <input type="text" class="form-control" id="offer_coupon" onchange="setOfferCoupon(this.value)">
-                                <input type="hidden" class="form-control" id="offer_coupon_code" name="offer_coupon_code">
+                                <input type="text" class="form-control" id="offer_coupon_code" name="offer_coupon_code">
                                 <span class="small text-muted">Enter coupon code for this offer</span>                                
                             </div>
                         </div>

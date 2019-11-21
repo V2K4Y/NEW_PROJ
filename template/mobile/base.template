@@ -133,9 +133,9 @@
             <!-- ######### New Menu Design ############ -->
             <div id="menu_overlay"></div>
             <div id="tsN_sidebar" class="tsN_sidenav">
-                <div  onclick="closeNav()">
+                <!-- <div  onclick="closeNav()">
                     <a href="javascript:void(0)" class="closebtn" id="close-nav">&times;</a>
-                </div>
+                </div> -->
                 <ul class="tsN_Slide_Menu">
                     <li>
                         <div class="eg_user_section">
@@ -153,12 +153,17 @@
                     <!-- <li><a href="javascript:void(0)" id="more_exam_click"><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a> </li> -->
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a></li>
                     {% end %}
-                    <li><a target="_self" href="/my_profile" ng-show="root_user_data"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
-                    <li><a target="_self" href="/edit_profile" ng-show="root_user_data"><span class="tsN_leftIcons tsN_leftIC-2"></span> Edit Profile</a></li>
+                    <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
                     <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span> Admin Panel</a></li>
-                    <li><a href="" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span> Activation Key</a> </li>
-                    <li><a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a> </li>
-                    <li ng-show="root_user_data.name"><a target="_self" href="/logout"><span class="tsN_leftIcons tsN_leftIC-6"></span> Logout</a> </li>
+                    <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span> Activation Key</a> </li>
+                    <li>
+                        {% if r_data.get('contact_no') %}
+                        <a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        {% elif r_data.get('contact_email') %}
+                        <a href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span> Contact Us</a>
+                        {% end %}
+                    </li>
+                    <li ng-show="root_user_data.name"><a target="_self" href="/logout"><span class="tsN_leftIcons tsN_leftIC-7"></span> Logout</a> </li>
                 </ul>
             </div>
 
@@ -168,21 +173,11 @@
         {% end %}
             <div id="tsN_main">
                 <div class="tsN_head-one">
-                    <a class="tsN_headLogo" href="#">
+                    <a class="tsN_headLogo" href="/">
                         <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">
                           <div class="tsN_IconNav" ng-init="showSearch = false;">
-                              <!-- <span class="tsN_activKey"><a href="" data-toggle="modal" data-target="#ActivationPopup"><i class="fa fa-key" aria-hidden="true"></i></a></span>
-                              <span class="tsN_call-Icon"><a href="javascript:void(0)" onclick="mob_ts_mobNob()"><i class="fa fa-phone tsH_callicon" aria-hidden="true"></i></a>
-                                  <span class="mob_tsN_nob" id="tsN_nob_modal" style="display: block;">
-                                    <a href="tel:+91-6393216806"><p id="phoneText">+91-6393216806</p></a>
-                                </span>
-                              </span>
-                              <span class="tsN_notify-Icon"><a href=""><i class="fa fa-bell" aria-hidden="true"></i></a>
-                                  <span class="notify_nob">341</span>
-                              </span>
-                               -->
                                 <span class="H_container">
                                     <div class="TS_search" ng-click="showSearch = true"></div>
                                 </span>
@@ -205,8 +200,11 @@
                                                     <div ng-show="examSearchLoadingHead">
                                                         <img class="searchLoaderImg" ng-src="/static/images/mobile_header/loading.gif" alt="">
                                                     </div>
-                                                    <ul class="mbH_Exam_nameList">
+                                                    <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
                                                         <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive">{{!list.name}}</a></li>
+                                                    </ul>
+                                                    <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
+                                                        <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
                                                     </ul>
                                               </div>
                                               <div class="input-group-btn">
@@ -682,6 +680,11 @@
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
             $("#admin_li").css('display', 'block');
             $(".alert_container").css('display', 'table-cell');
+            $(window).click(function(event) {
+                if (event.target.id == "menu_overlay") {
+                    closeNav();
+                }
+            });
         });
     </script>
 
@@ -704,20 +707,20 @@
         }
     
         //more exams
-        var modal = document.getElementById('more_examModal');
-        var btn = document.getElementById("more_exam_click");
-        var span = document.getElementsByClassName("tsN_examSclose")[0];
-        btn.onclick = function() {
-            modal.style.display = "block";
-        }
-        span.onclick = function() {
-            modal.style.display = "none";
-        }
-        window.onclick = function(event) {
-            if (event.target == modal) {
-                modal.style.display = "none";
-            }
-        }
+        // var modal = document.getElementById('more_examModal');
+        // var btn = document.getElementById("more_exam_click");
+        // var span = document.getElementsByClassName("tsN_examSclose")[0];
+        // btn.onclick = function() {
+        //     modal.style.display = "block";
+        // }
+        // span.onclick = function() {
+        //     modal.style.display = "none";
+        // }
+        // window.onclick = function(event) {
+        //     if (event.target == modal) {
+        //         modal.style.display = "none";
+        //     }
+        // }
         //exam list	
         $(".tsN_more_sublist").hide();
         $(".tsN_more_exm_name").show();

@@ -207,7 +207,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resent_fb_go = false;
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
-
+        $scope.showNoDataInSearchResult = false;
         
         $scope.load = function(){
             $scope.getLiveStats();
@@ -332,7 +332,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 canceller = $q.defer();
                 ajaxSerchOngoing = false;
             }
-            
+            $scope.examSearchLoadingHead = false;
             $scope.examSearchLoadingHead = true;
             var req = {
                 method: 'POST',
@@ -355,6 +355,12 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                             url: data[i].url,
                             image_url: data[i].image_url
                         });
+                    }
+                    if($scope.searchExamResultHead.length > 0) {
+                        $scope.showNoDataInSearchResult = false;
+                    }
+                    else {
+                        $scope.showNoDataInSearchResult = true;
                     }
                     $scope.examSearchLoadingHead = false;
                 }

@@ -85,8 +85,12 @@ function updateExistingOffersCard() {
                         </td>
                         <td class="align-middle">${idx+1}</td>
                         <td class="align-middle">${offer[1]}</td>
-                        <td class="align-middle"><a href='${offer_info.offer_url}'>${offer_info.bundle_name == null?'Goto Branding Page':offer_info.bundle_name}</a></td>
-                        <td class="align-middle"><img src = "${offer_info.image_url}" style="width: 16%;"></td>
+                        <td class="align-middle"><a href='${getDestinationOfferUrl(offer_info, offer[4])}'>${offer_info.bundle_name == null?'Goto Branding Page':offer_info.bundle_name}</a></td>
+                        <td class="align-middle">
+                            <a href="${offer_info.desktop_image_url}" target="_blank">Desktop</a>
+                            <br />
+                            <a href="${offer_info.mobile_image_url}" target="_blank">Mobile</a>
+                        </td>
                         <td class="align-middle">${offer[4] == 1?'Branding':'Packages'}</td>
                         <td class="align-middle">
                            <!-- <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this)">Edit</button>-->
@@ -124,6 +128,20 @@ function updateExistingOffersCard() {
         $("#my_offers").html(html);
         $('#card_2').fadeIn();
     });
+}
+
+function getDestinationOfferUrl (offer_data, offer_type) {
+    var url = null;
+    if(offer_type == 1) {
+        url = offer_data.target_url;
+    }
+    else if(offer_type == 2) {
+        url = `/cart/exam_package/${offer_data.package_id}`;
+        if(offer_data.coupon_code) {
+            url += `?q=${btoa(offer_data.coupon_code)}`;
+        }
+    }
+    return url;
 }
 
 function getPackBundlesUsingPackType(pack_type) {
@@ -235,7 +253,7 @@ function changeExistingImage(pack_id) {
 function formSubmitCheck() {
     var type = $('#offer_type').val();
     if(type == '1'){
-        if($('#offer_url').val()){
+        if($('#target_url').val()){
             return true;
         } else{
             alert('Enter the URL of Offer Landing Page !');
@@ -310,21 +328,20 @@ function updateImageBox(input_obj) {
     }
 }*/
 
-// ########################################################################################################
-function showOfferImage(input) {
-    var file;
+function showOfferImage(input, device_type) {
+    var file = null, html = null;
     if (file = input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            var img_handle = $('#offer_img_div');
-            img_handle.attr('src', e.target.result);
-        }
+            html = previewUploadedImage(e.target.result, device_type);
+            $(`.${device_type}_slider input`).hide();
+            $(`.${device_type}_slider`).append(html);
+        };
         reader.readAsDataURL(file);
     }
 }
 
 function offerTypeChange(type){
-    console.log(type);
     if(type == '1'){
         $('.type2').css('display', 'none');
         $('.type1').css('display', '');
@@ -334,6 +351,21 @@ function offerTypeChange(type){
     }
 }
 
-function setOfferCoupon(coupon){
-    $('#offer_coupon_code').val(btoa(coupon));
+function resetUploadImage(device_type) {
+    $(`.${device_type}_slider input`).show();
+    $(`.${device_type}_slider_preview`).remove();
 }
+
+function previewUploadedImage(img, device_type) {
+    var html = `
+    <div class="row ${device_type}_slider_preview">
+        <div class="col-md-12">
+            <img class="img-responsive" src="${img}" style="max-height: 80px; max-width: 120px;" />
+            <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadImage('${device_type}')">Change Image</button>
+        </div>
+    </div>
+    `;
+    return html;
+}
+
+// ########################################################################################################
