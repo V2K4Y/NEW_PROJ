@@ -2227,7 +2227,11 @@ class EC_UnlockAjax(BaseHandler):
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
-        if res:
+
+        # Below is a quick fix to make sure that for a given client no packages are shown.
+        # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
+        # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
+        if res and self.eg_hosttable_prefix != 123:
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
             DS = {
