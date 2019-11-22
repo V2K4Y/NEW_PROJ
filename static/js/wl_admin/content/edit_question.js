@@ -73,6 +73,20 @@ function load_body() {
                     $('#btn_add_exp span').html(`Add Explanation`)
                     $('#btn_add_exp').show();
                 }
+                /* Wiris mathml editor */
+                var currentNode = null;
+                $('.mathMlContainer').on('click', function(e){
+                    currentNode = $(this);
+                    $('#mathEditorCointainerDiv').toggle();
+                    editor.setMathML($(this).html());                
+                });
+                $('#insert_formula').on('click', function(arg){
+                    if(currentNode != null){
+                        currentNode.html(editor.getMathML());
+                        $('#editable-question').val($('.trumbowyg-editor').html());
+                        currentNode = null;
+                    }
+                });
             }
         });
         $('#duplicate_into_other').parent().hide();
@@ -203,3 +217,4 @@ function add_edit_q(last_q_no) {
     $('#edit_q select').html(html);                         // Update question edit dropdown
     $('#dangerModal select').html(html_modal_select);       // Update load question modal
 }
+
