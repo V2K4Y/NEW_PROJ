@@ -67,7 +67,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/login", handlers.api.LoginHandler),
             (r"/api/v1/auth/forgotpasswordst1", handlers.api.ForgotPassword_ST1),
             (r"/api/v(\d)/auth/forgotpasswordst2", handlers.api.ForgotPassword_ST2),
-            (r"/api/v1/auth/signup/st1", handlers.api.Signup_ST1),
+            (r"/api/v(\d)/auth/signup/st1", handlers.api.Signup_ST1),
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
@@ -104,6 +104,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
             # Social Signin Credentials
             (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
+            # Site Live Stats Handler
+            (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
