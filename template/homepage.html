@@ -281,6 +281,7 @@
 		</div>
 		<div class="testSeies_ExamName">
 			<div class="container">
+				{% if r_data['id'] != 123 %}
 				<div class="row tst_user_exam">
 					<div class="col-xs-12 col-sm-3 col-md-3  tst_user_exam_nob  tst_user_exam_seprator">
 						<b ng-bind="adjustStudentCount(allData.users_month)"></b>
@@ -299,6 +300,7 @@
 						<p>Questions Attempted</p>
 					</div>
 				</div>
+				{% end %}
 				<div class="row">
 					<p id="scroll" style="scroll-behavior:smooth"></p>
 					<div class="col-xs-12 col-sm-12 col-md-12 ts_stamp_div">

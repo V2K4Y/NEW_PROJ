@@ -25,7 +25,6 @@
         width: 100%;
     }
     .mathMlContainer:hover {
-        pointer-events: none;
         cursor: pointer;
     }
     .wrs_tickContainer {
@@ -366,7 +365,7 @@
             </div>
             <div class="modal-body">
                 <div id="mathEditorCointainer" style="height: 300px;"></div>
-                <button type="button" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
+                <button type="button" id="insert_formula" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
             </div>
         </div>
     </div>
@@ -375,9 +374,9 @@
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
-<script src="{{ static_url('node_modules/trumbowyg/trumbowyg.mathml.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/trumbowyg.mathml.js') }}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=default"></script>
-<script src="https://www.wiris.net/demo/editor/editor"></script>
+<script src="{{ static_url('js/wl_admin/custom_node_modules/wiris.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/add_question.js') }}"></script>
@@ -406,9 +405,30 @@
         });
         editor.insertInto(document.getElementById('mathEditorCointainer'));
     }
+
+    window.addEventListener('load', (event) => {
+        setTimeout(function(){ 
+            var currentNode = null;
+            $('.mathMlContainer').on('click', function(e){
+                currentNode = $(this);
+                $('#mathEditorCointainerDiv').toggle();
+                editor.setMathML($(this).html());                
+            });
+            $('#insert_formula').on('click', function(arg){
+                if(currentNode != null){
+                    currentNode.html(editor.getMathML());
+                    currentNode = null;
+                }
+            });
+        }, 2000);
+    });
+
     function insertIntoEditor(arg) {
-        document.getElementsByName("formulas")[0].value = arg;
-        $(".trumbowyg-modal-submit").trigger('click');
+       var formula_input = document.getElementsByName("formulas");
+       if(formula_input[0]){
+           formula_input[0].value = arg;
+           $(".trumbowyg-modal-submit").trigger('click');
+        }
         document.getElementById('mathEditorCointainerDiv').style.display = 'none';
     }
     function closeMathModel() {

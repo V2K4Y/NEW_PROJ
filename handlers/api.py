@@ -1551,17 +1551,6 @@ class UserProfileHandler(BaseHandler):
             }
             self.write_api_response(response_ds)
 
-        elif action == 'live_data':
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT key_name, key_value 
-                    FROM eg_cached_data_per_portal 
-                    WHERE key_name IN ($1, $2, $3, $4) AND origin_wl_id=$5
-                    '''
-                res = await connection.fetch(q, 'total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s', self.eg_hosttable_prefix)
-            response_ds = {_['key_name']: _['key_value'] for _ in res}
-            self.write_api_response(response_ds)
-
         else:
             self.write_api_response("", False, "Invalid request!")
 
@@ -2244,7 +2233,11 @@ class EC_UnlockAjax(BaseHandler):
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q, L3_id)
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
-        if res:
+
+        # Below is a quick fix to make sure that for a given client no packages are shown.
+        # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
+        # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
+        if res and self.eg_hosttable_prefix != 123:
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
             DS = {
@@ -3730,3 +3723,27 @@ class WhitelabelSendEnquiry(BaseHandler):
             self.write_api_response("Success")
         else:
             self.write_api_response("", False, "Failed")
+
+class LiveStatsHandler(BaseHandler):
+    '''
+    API Handler to fetch Live Stats of the site.   
+        page    :  stores the information of the requesting page.
+        keys    :  Array to store the key names to be queried.
+    '''         
+    async def get(self):
+        page = self.get_argument('p', None)
+        keys = [] 
+        q = '''
+            SELECT key_name, key_value 
+            FROM eg_cached_data_per_portal 
+            WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id=$2 
+            '''
+        if page == 'homepage_stats':
+            keys = ['total_exams']
+        elif page == 'user_profile_stats':
+            keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
+        else:
+            return self.write_api_response("", False, "Invalid Query")
+        async with self.settings['pool'].acquire() as connection:
+            response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
+        self.write_api_response(response_ds)

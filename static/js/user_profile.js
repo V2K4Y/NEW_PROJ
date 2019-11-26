@@ -247,7 +247,7 @@
         $scope.getLiveData = function(){
             var req = {
                 method: 'GET',
-                url: '/api/v2/userprofile?action=live_data',
+                url: '/api/v2/live_stats?p=user_profile_stats',
                 headers: {
                     'Content-Type': 'application/json'
                 }

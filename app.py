@@ -104,6 +104,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
             # Social Signin Credentials
             (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
+            # Site Live Stats Handler
+            (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
