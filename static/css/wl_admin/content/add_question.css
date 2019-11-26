@@ -64,3 +64,8 @@
     background-color: buttonface;
     border-color:buttonface;
 }
+
+.btn-danger-disabled.active {
+    background-color: #f86c6b!important;
+    border-color: #f86c6b!important;
+}

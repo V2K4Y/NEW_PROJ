@@ -92,11 +92,16 @@ function load_body() {
                         currentNode = null;
                     }
                 });
+
+                // total_question is 1 less than the total no. of options we have. This is because we have one more option 'Edit Question' in the dropdown option list.
+                var total_question = $('#edit_q select option').length - 1;
+                if(q_no+1 < total_question) {
+                    // Show `Submit & Edit Next` button only if we have next question to edit
+                    $('#submit_n_edit_next').show();
+                }
             }
         });
         $('#duplicate_into_other').parent().hide();
-        // Updating Submit & Edit next button.
-        $('#submit_n_edit_next').show();
     }
 }
 

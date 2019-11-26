@@ -218,8 +218,8 @@
                         <div class="card-body">
                             <div class="question">
                                 <div class="textbox_heading">
-                                    <button class="ques_button btn btn-sm btn-danger active btn-danger-inactive" type="button" onclick="showQuestionEditor(this)">Question</button>
-                                    <button class="passage_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showPassageEditor(this)" style="margin: -3px;">Passage</button>
+                                    <button class="ques_button btn btn-sm btn-danger btn-danger-disabled active btn-danger-inactive" type="button" onclick="showQuestionEditor(this)">Question</button>
+                                    <button class="passage_button btn btn-sm btn-danger btn-danger-disabled btn-danger-inactive" type="button" onclick="showPassageEditor(this)" style="margin: -3px;">Passage</button>
                                 </div>
                                 <div style="display: none; margin-left:-2.1em;margin-top:1.3em">
                                     <button class="btn btn-sm btn-primary btn-square" id="edit_passage_btn" type="button" onclick="editDeletePassage(1)" title="This will edit passage of all related questions">
@@ -227,7 +227,7 @@
                                     </button>
                                     <br>
                                     <button class="btn btn-sm btn-danger btn-square" style="margin-top:0.1em" id="delete_passage_btn" type="button" onclick="editDeletePassage(2)" title="This will delete passage for all languages and related questions">
-                                        <i class="icons cui-delete"></i>
+                                        <i class="fa fa-trash fa-lg"></i>
                                     </button>
                                 </div>
                                 <!-- Passage and Question area -->
