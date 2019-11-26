@@ -1375,7 +1375,7 @@ class updateAjaxQuePreload(BaseHandler):
             'neg_marks': None,
             'slug_pos': None,
             'slug_neg': None,
-            'follows_previous': 0,
+            'follows_previous': False,
             'q_passage': None,
             'q_string': None,
             'q_option': None,
@@ -1399,42 +1399,33 @@ class updateAjaxQuePreload(BaseHandler):
             # Default cases happen when page is reloaded without any language selection being made.
             if lang_code == 'default':
                 lang_code = lang_supported[0]
+
             # In general ensure key choice is in supported language
             if lang_code in lang_supported:
                 qdata = escape.json_decode(res['qdata'])
                 sect_data = escape.json_decode(res['sect_data'])
                 answer = escape.json_decode(res['answer'])
-                for sec in qdata['sec_details']:
-                    if sec['sec_id'] == L5_Section:
-                        if 0 <= q_no < len(sec['sec_questions']):
-                            que = sec['sec_questions'][q_no]
+                for sec_node in qdata['sec_details']:
+                    if sec_node['sec_id'] == L5_Section:
+                        if 0 <= q_no < len(sec_node['sec_questions']):
+                            que_node = sec_node['sec_questions'][q_no]
                             if q_no > 0:
-                                # Check if the current question belongs to the same group as that of previous
-                                q_data['follows_previous'] = (sec['sec_questions'][q_no - 1]['order_sign'][1] == que['order_sign'][1])
+                                q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
+                            if 'pid' in que_node:
+                                q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
 
                             q_data['lang_supported'] = lang_supported
-                            q_data['last_q_no'] = len(sec['sec_questions']) 
-                            q_data['lang_code'] = lang_code
-                            q_data['max_marks'] = que['max_marks']
-                            q_data['neg_marks'] = que['neg_marks']
-                            q_data['qtmpl'] = que['qtmpl']
-                            q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
-                            q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
-                            q_data['q_string'] = que['que'][lang_code]['q_string']
-                            q_data['q_option'] = que['que'][lang_code]['q_option']
-                            q_data['ans_arr'] = answer[L5_Section][que['qid']][lang_code]
-                            # Get passage data from the first predecessor including itself of the current question which contains passage_id
-                            passage_id = None
-                            for i in range(0, len(sec['sec_questions'])):
-                                if 'pid' in sec['sec_questions'][i] and (sec['sec_questions'][i]['order_sign'][1] == que['order_sign'][1]):
-                                    passage_id = sec['sec_questions'][i]['pid']
-                                    break
+                            q_data['last_q_no']      = len(sec_node['sec_questions']) 
+                            q_data['lang_code']      = lang_code
+                            q_data['max_marks']      = que_node['max_marks']
+                            q_data['neg_marks']      = que_node['neg_marks']
+                            q_data['qtmpl']          = que_node['qtmpl']
+                            q_data['slug_pos']       = sect_data[L5_Section]['slug_pos']
+                            q_data['slug_neg']       = sect_data[L5_Section]['slug_neg']
+                            q_data['q_string']       = que_node['que'][lang_code]['q_string']
+                            q_data['q_option']       = que_node['que'][lang_code]['q_option']
+                            q_data['ans_arr']        = answer[L5_Section][que_node['qid']][lang_code]
 
-                            if 'passages' in sec:
-                                for psg in sec['passages']:
-                                    if passage_id == psg['pid']:
-                                        q_data['q_passage'] = psg['data'][lang_code]
-                                        break
                             break
                         else:
                             return  self.write_api_response("", False, "<h1>Invalid Question</h1>")
