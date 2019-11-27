@@ -207,7 +207,7 @@
 								</div>
 								<div class="NwQs_FormatLeftPart" ng-if="show_single_question['pid']">
 									<h5><b><u>Comprehension:</u></b></h5>
-									<p ng-bind-html="toTrustedHTML(fetchPassageData(show_single_question['pid']))"></p>
+									<p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
 								</div>
 								<div class="NwQs_FormatLeftRight">
 									<h5 class=""><b><u>Question:</u></b></h5>

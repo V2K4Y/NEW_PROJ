@@ -299,14 +299,9 @@ function generateQuestionsHTML() {
         return ``;
     }
     function getPassageHTML(que) {
-        if(que[12] && REFORMED_PASSAGES) {
-            var indexId = REFORMED_PASSAGES.findIndex(function(passage) {
-                return passage.pid == que[12];
-            });
-            if(indexId > -1) {
-                return `
-                <p>${REFORMED_PASSAGES[indexId].data[que[11]]}</p>`;
-            }
+        if(que[12]) {
+            return `
+                <p>${REFORMED_PASSAGES[que[12]][que[11]]}</p>`;
         }
         return ``;
     }

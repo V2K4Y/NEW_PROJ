@@ -307,8 +307,8 @@
                                 <p>Your browser does not support iframes.</p>
                             </iframe>
                         </div>
-                        <div ng-if="show_single_question['pid']">
-                            <p ng-bind-html="toTrustedHTML(fetchPassageData(show_single_question['pid']))"></p>
+                        <div ng-if="show_single_question['pid']" style="margin-top:5px;">
+                            <p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
                         </div>
 		                <p style="margin-top:10px;" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
                         <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">

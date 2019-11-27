@@ -383,21 +383,5 @@
 	            console.log("Something went wrong! Please try again later!");
 	        });
         };
-
-        $scope.fetchPassageData = function (pid) {
-			if(!pid) {
-				return;
-            }
-			if($scope.show_data_passages.length == 0) {
-				return;
-			}
-            var passage_index = $scope.show_data_passages.findIndex(a_key => a_key.pid == pid);
-			if (passage_index > -1) {
-				return $scope.show_data_passages[passage_index].data[$scope.show_single_data[13]];
-			}
-			else {
-				return;
-			}
-		};
     }]);
     })(angular);
