@@ -36,44 +36,76 @@ class LoginHandler(GlobalUser_BaseHandler):
 class Homepage(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            if self.access_level == 9:
-                # AFFILIATE - Get only registered clients
-                q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
-                clients = await connection.fetch(q, self.current_user)
-            elif self.access_level in [0, 7]:
-                # ADMIN & CSM TEAM
-                q = "SELECT ID FROM eg_whitelabel_clients;"
-                clients = await connection.fetch(q)
-            else:
-                return self.write_api_response("", False, "Invalid access level")
+        action = self.get_argument('action')
+        if action == 'get_sales_data':
+            async with self.settings['pool'].acquire() as connection:
+                if self.access_level == 9:
+                    # AFFILIATE - Get only registered clients
+                    q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
+                    clients = await connection.fetch(q, self.current_user)
+                elif self.access_level in [0, 7]:
+                    # ADMIN & CSM TEAM
+                    q = "SELECT ID FROM eg_whitelabel_clients;"
+                    clients = await connection.fetch(q)
+                else:
+                    return self.write_api_response("", False, "Invalid access level")
 
-            # Get clients meta
-            q = '''
-                SELECT client_id, meta_key, meta_value
-                FROM eg_whitelabel_client_meta
-                WHERE client_id = ANY($1::int[])
-                AND meta_key = ANY($2::text[]);
-                '''
-            clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
-            # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
-            qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
-                    for cl in clients]
-            q = " UNION ".join(qp1)
-            res_total_sales_dist = await connection.fetch(q)
-            # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
-            qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
-                    for cl in clients]
-            q = " UNION ".join(qp1)
-            res_recent_sales = await connection.fetch(q)
-            self.settings['log'].info(" ## DB_CALL: Gathering sales data")
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);
+                    '''
+                clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
+                # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
+                qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
+                        for cl in clients]
+                q = " UNION ".join(qp1)
+                res_total_sales_dist = await connection.fetch(q)
+                # Calculate recent sales figures (TODO: Query design highly unoptimized. Design change needed ASAP)
+                qp1 = ["(SELECT %s AS client_id, amount, date_created FROM eg_%s_payment_transactions WHERE coupon_id IS NULL AND date_created > NOW() - INTERVAL '6 HOURS')" % (cl['id'], cl['id'])
+                        for cl in clients]
+                q = " UNION ".join(qp1)
+                res_recent_sales = await connection.fetch(q)
+                self.settings['log'].info(" ## DB_CALL: Gathering sales data")
 
-        clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
-        total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
-        recent_sales = [(row['client_id'], str(row['date_created']), float(row['amount'])) for row in res_recent_sales]
+            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+            total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
+            recent_sales = [(row['client_id'], str(row['date_created']), float(row['amount'])) for row in res_recent_sales]
 
-        data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
-        self.write_api_response(data)
+            data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
+            return self.write_api_response(data)
+
+        if action == 'get_catalogue_data':
+            async with self.settings['pool'].acquire() as connection:
+                whitelabel_priviledge_client_id = self.settings['whitelabel_priviledge_client_id']
+                previous_year_query_filter = ''
+                if self.get_argument('previous_year', None) is not None:
+                    previous_year_query_filter = "AND (L2.exam_name ILIKE '%PREVIOUS%' OR L3.section_name ILIKE '%PREVIOUS%' OR L4.section_name ILIKE '%PREVIOUS%')"
+
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2_INSIGHT.test_count
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN (
+                        SELECT L2.ID, COUNT(1) AS test_count
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                        INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        WHERE L4.level=4 AND L4.origin_wl_id=$1 AND ETM.origin_wl_id=$1 AND ETM.visibility=9 %s
+                        GROUP BY L2.ID
+                    ) AS L2_INSIGHT ON L2_INSIGHT.ID = L2.ID
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
+                    ''' % (whitelabel_priviledge_client_id, previous_year_query_filter)
+                res = await connection.fetch(q, whitelabel_priviledge_client_id)
+
+            data = [(_['l0_name'], _['l1_name'], _['l2_name'], _['test_count']) for _ in res]
+            return self.write_api_response(data)
 
 
 class Clients(GlobalUser_BaseHandler):

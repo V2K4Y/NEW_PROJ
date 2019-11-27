@@ -11,7 +11,7 @@ function init() {
 }
 
 function update() {
-    var url = "/api/v1/global_user/ajax_homepage"
+    var url = "/api/v1/global_user/ajax_homepage?action=get_sales_data"
     $.getJSON(url, function(resp) {
         // Organize client meta by client id as key
         var clients_meta_reformed = {};
@@ -67,7 +67,7 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
     $('#total_sales').html(param_cards.total_sales.toLocaleString("en-IN"));
     $('#client_count').parents('.card').fadeTo(500, 1);
     $('#total_sales').parents('.card').fadeTo(500, 1);
-    $('#total_sales_dist').fadeIn(500);
+    $('#total_sales_dist').fadeTo(500, 1);
 }
 
 function updateRecentSales(clients_meta_reformed, recent_sales) {
@@ -120,9 +120,33 @@ function updateRecentSales(clients_meta_reformed, recent_sales) {
             </div>`;
     }
     $('#recent_sales .card-body').html(html);
-    $('#recent_sales').fadeIn(500);
+    $('#recent_sales').fadeTo(500, 1);
 }
 
+function downloadCatalogue(previous_year = false) {
+    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv': 'all_exams_catalogue.csv';
+    var url = `/api/v1/global_user/ajax_homepage?action=get_catalogue_data${previous_year ? '&previous_year': ''}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            var data = resp.result.data;
+            var csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count\n';
+            var csvData = csvColumnTitle;
+            data.forEach(function(row) {
+                csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]}\n`;
+            });
+
+            // Check if the element is already in DOM
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+            }
+            var hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = catalogue_file_name;                                       // File name
+            hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+        }
+    });
+}
 
 //######## UTILITY FUNCTIONS #################################
 
