@@ -834,12 +834,7 @@ class TestReportSubmissionData(BaseHandler):
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer, qid, lang_code, pid]
         ]
         '''
-        response_ds = {
-            'shuffling': None,                                      # Section specific. Hence not updated here.
-            'default_language': res['default_language'],
-            'passages': None,                                       # Section specific. Hence not updated here.
-            'sec_questions': []
-        }
+        DS = {'shuffling': None, 'sec_questions': []}
         for sec in qdata['sec_details']:
             # Skip non-sections-of-interest
             if sec['sec_id'] != sec_id:
@@ -847,10 +842,10 @@ class TestReportSubmissionData(BaseHandler):
             rep = report_insight[sec_id]['user_input']
             # Keep the default language for questions that were not choosen by user
             lang_code = res['default_language']
-            response_ds['shuffling'] = sec['shuffling']
+            DS['shuffling'] = sec['shuffling']
             # Add passages if available in section
             if 'passages' in sec:
-                response_ds['passages'] = sec['passages']
+                DS['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
                 fid = que.get('fid', None)
                 '''
@@ -895,9 +890,9 @@ class TestReportSubmissionData(BaseHandler):
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update response_ds
-                response_ds['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], que.get('pid')])
-        self.write_api_response(response_ds)
+                # Update DS
+                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], lang_code, que.get('pid')])
+        self.write_api_response(DS)
 
 
 class TestReportDataForPdf(BaseHandler):
@@ -923,20 +918,17 @@ class TestReportDataForPdf(BaseHandler):
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
         ]
         '''
-        response_ds = {
-            'default_language': lang_code,
-            'passages': None,                       # Section specific. Hence not updated here
-            'sec_questions': []
-        }
+        DS = {'sec_questions': []}
         for sec in qdata['sec_details']:
-            response_ds['sec_questions'].append([sec['sec_name'][lang_code], []])
+            
+            DS['sec_questions'].append([sec['sec_name'][lang_code], []])
             sec_id = sec['sec_id']
             rep = report_insight[sec_id]['user_input']
             # Skip non-sections-of-interest
             if sec['sec_id'] != sec_id:
                 continue
             if 'passages' in sec:
-                response_ds['passages'] = sec['passages']
+                DS['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
                 fid = que.get('fid', None)
                 '''
@@ -966,9 +958,9 @@ class TestReportDataForPdf(BaseHandler):
                     fname            = que['que'][lang_code].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update response_ds
-                response_ds['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, que.get('pid')])
-        self.write_api_response(response_ds)
+                # Update DS
+                DS['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, lang_code, que.get('pid')])
+        self.write_api_response(DS)
 
 
 class SubmitReviewData(BaseHandler):
@@ -2322,7 +2314,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             if not coupon:
                 DS['error'] = "Invalid coupon code"
                 return DS
-
+            
             # Check 2
             if coupon['coupon_type'] == 4 and current_user is None:
                 DS['error'] = "User login required"
