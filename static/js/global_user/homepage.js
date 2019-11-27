@@ -124,7 +124,7 @@ function updateRecentSales(clients_meta_reformed, recent_sales) {
 }
 
 function downloadCatalogue(previous_year = false) {
-    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv': 'all_tests_catalogue.csv';
+    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv': 'all_exams_catalogue.csv';
     var url = `/api/v1/global_user/ajax_homepage?action=get_catalogue_data${previous_year ? '&previous_year': ''}`;
     $.get(url, function(resp) {
         if(resp.status) {
