@@ -69,7 +69,7 @@ class HomePage(BaseHandler):
         if self.isMobile():
             return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
-            return self.render('homepage.html', data= data, r_data=self.eg_hosttable_meta)
+            return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L0Single(BaseHandler):

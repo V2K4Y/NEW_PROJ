@@ -1,0 +1,733 @@
+{% extends base.html %}
+
+{% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
+	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	
+	<link rel="canonical" href="https://testseries.edugorilla.com/" />
+	{% else %}
+	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
+	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="author" content="{{ r_data['name_brand'] }}"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<meta name="language" content="English, Hindi"/>
+	<meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta property="og:type" content="image"/>
+	<meta property="og:url" content="{{ r_data['fqdn'] }}"/>
+	<meta property="og:image" content=""/>
+	<meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
+	<meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:site_name" content=""/>
+	<meta name="twitter:card" content="summary"/>
+	<meta name="twitter:site" content=""/>
+	<meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="twitter:image:src" content=""/>
+	{% end %}
+
+	<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Roboto Slab" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=PT+Sans&display=swap" rel="stylesheet">
+	<script src="{{ static_url('js/homepage_new.js') }}"></script>
+
+	<link rel="stylesheet" href="{{ static_url('css/homepage_new.css') }}">
+	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<script type="application/ld+json"> {
+		"@context": "https://schema.org",
+		"@type": "Organization",
+		"name": "EduGorilla",
+		"identifier": "https://edugorilla.com/#organization",
+		"url": "https://edugorilla.com",
+		"logo": "https://testseries.edugorilla.com/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png",
+		"description": "EduGorilla is a one-stop community in Education for students, faculty and Institutes. Students can find answers to their career related queries, download study material, search Coaching, School or College and much more.",
+		"contactPoint": [
+		{
+			"@type": "ContactPoint",
+			"telephone": "+91-9410-007-819",
+			"contactType": "customer service"
+		},
+		{
+			"@type": "ContactPoint",
+			"telephone": "+91-9410-007-819",
+			"contactType": "customer support"
+		}
+		],
+		"sameAs": [
+		"https://www.facebook.com/edugorillacommunity",
+		"https://twitter.com/edugorilla",
+		"https://www.linkedin.com/company/edugorilla-community",
+		"https://www.instagram.com/edugorilla/"
+		],
+		"address": [
+		{
+			"@type": "PostalAddress",
+			"addressCountry": "IN",
+			"addressLocality": "Indira nagar, Lucknow",
+			"addressRegion": "Uttar Pradesh",
+			"postalCode": "226016",
+			"streetAddress": "12/651 First Floor Opp. Arvindo Park, Near Jama Masjid, Indira Nagar, Lucknow"
+		}
+		]
+	}
+	</script>
+	{% end %}
+
+{% end %}
+
+{% block body %}
+	<div class="New_homePage" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()">
+		<div class="NwBannerSlider" ng-show="offerData.length > 0">
+			<div class="item">
+	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
+	                <li ng-repeat="offer in offerData">
+	                    <div class="Nw_offerImage">
+							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!offer[0].target_url}}"><img ng-src="{{!offer[0].desktop_image_url}}" class="img-responsive" alt="offer img" /></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[0].package_id, offer[0].coupon_code)}}"><img ng-src="{{!offer[0].desktop_image_url}}" class="img-responsive" alt="offer img"></a>
+						</div>
+	                </li>
+	            </ul>
+	        </div>
+		</div>
+		<div class="Nhm_TestCounter">
+			<div class="container">
+				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
+					<div class="col-xs-3 col-sm-3 col-md-3">
+						<div class="Nhm_countNob Nhm_rightLine">
+							<span class="countIcon nobs_icon-1"></span>
+							<h3 ng-bind="analyticsData.users"></h3>
+							<p>Users</p>
+						</div>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3">
+						<div class="Nhm_countNob Nhm_rightLine">
+							<span class="countIcon nobs_icon-2"></span>
+							<h3 ng-bind="analyticsData.questions_attempted"></h3>
+							<p>Questions Attempted</p>
+						</div>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3">
+						<div class="Nhm_countNob Nhm_rightLine">
+							<span class="countIcon nobs_icon-3"></span>
+							<h3 ng-bind="analyticsData.exams"></h3>
+							<p>Exams</p>
+						</div>
+					</div>
+					<div class="col-xs-3 col-sm-3 col-md-3">
+						<div class="Nhm_countNob">
+							<span class="countIcon nobs_icon-4"></span>
+							<h3 ng-bind="analyticsData.tests"></h3>
+							<p>Tests</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- <div class="Nhm_tsFeature">
+			<div class="feat_overlay"></div>
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="text-center Nhm_heading-1">Best Online Test Series</h2>
+					</div>
+					<div class="col-xs-6 col-sm-3 col-md-3">
+						<div class="Nhm_explore">
+							<span class="Nw_explore-Icon explore-Icon-1"></span>
+							<h4>Explore Test Series</h4>
+							<p>Find your exam, you're preparing for</p>
+						</div>
+					</div>
+					<div class="col-xs-6 col-sm-3 col-md-3">
+						<div class="Nhm_explore">
+							<span class="Nw_explore-Icon explore-Icon-3"></span>
+							<h4>Quizzes</h4>
+							<p>Boost your brain with <br> quizzes</p>
+						</div>
+					</div>
+					<div class="col-xs-6 col-sm-3 col-md-3">
+						<div class="Nhm_explore">
+							<span class="Nw_explore-Icon explore-Icon-2"></span>
+							<h4>Current Affairs</h4>
+							<p>Get Updated with general knowledge</p>
+						</div>
+					</div>
+					<div class="col-xs-6 col-sm-3 col-md-3">
+						<div class="Nhm_explore">
+							<span class="Nw_explore-Icon explore-Icon-4"></span>
+							<h4>Trending Videos </h4>
+							<p>Get Trending video related to exams</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div> -->
+		<div class="Nhm_popularExam">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Popular Exams</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
+							<a target="self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
+								<span class="Nw_ExmPoprIcon">
+									<img class="img-responsive" ng-src="{{!popularExam.image}}" alt="exam icon"> 
+								</span>
+								<p ng-bind="popularExam.name"></p>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="Nhm_examList">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Explore your Exam</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="Nhm_ExlistSlide">
+							<div class="Nhm_tsleft Nhm_arrowBtn">
+						     	<button id="left-button">
+						        	<i class="fa fa-angle-double-left"></i>
+						      	</button>
+						    </div>
+							<div class="Nhm_Tabscenter">
+								<ul class="nav nav-tabs NwH_ExmTabs" id="Nhm_content">
+									<li ng-repeat="examData in allExamsData" ng-class="currentL0Index == $index?'active':''" ng-click="fetchSingleL0ExamData($index);">
+										<a data-toggle="tab" href="#menu1">
+											<span><img class="img-responsive" ng-src="{{!examData.image_url}}" alt="{{!examData.name}} exam icon"></span> {{!examData.name}}
+										</a>
+									</li>
+								</ul>
+							</div>
+							<div class="Nhm_tsright Nhm_arrowBtn">
+						    	<button id="right-button">
+							        <i class="fa fa-angle-double-right"></i>
+							     </button>
+						    </div>
+						</div>
+						<div class="tab-content NwH_Exm-content" ng-init="lShowl2 = false">
+							<div id="menu1" class="tab-pane fade in active">
+								<div class="NwH_ExmExplore">
+									<div class="Explore_mainList" ng-show="l0AjaxOngoing">
+										<img class="searchLoaderImg exams_data_loader" alt="" src="{{ static_url('images/mobile_header/loading.gif') }}">
+									</div>
+									<ul class="Explore_mainList" ng-show="!l0AjaxOngoing && currentL0Data.L1.length > 0">
+										<li class="parentmenu" ng-repeat="l1Data in currentL0Data.L1">
+											<a href="javascript:void(0);" class="ExamName_NwH" ng-click="fetchSingleL1ExamData($index); lShowl2 = !lShowl2">
+												<span class="NwH_YtName" title="{{!l1Data.name}}" ng-bind="l1Data.name"></span>
+												<span class="NwH_arrow"><i ng-class="lShowl2 ? 'fa fa-caret-up' : 'fa fa-caret-down'" aria-hidden="true"></i></span>
+											</a>
+											<div class="Explore_subExam" ng-show="l1AjaxOngoing && lShowl2 && currentL1OngoingIndex==$index">
+												<img class="searchLoaderImg exams_data_loader" alt="" src="{{ static_url('images/mobile_header/loading.gif') }}">
+											</div>
+											<ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
+												<li ng-repeat="l2Data in currentL1Data[$index].L2"><a ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
+											</ul>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- <div class="quizSection" style="display: none;">
+
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">Quizzes</h2>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="row NwH_ExmExplore NwH_quiz">
+								<div class="col-xs-12 col-sm-3 col-md-3">
+									<div class="DQ_quzBox">
+										<span class="tsDQ_watchImg"></span>
+										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
+										<ul class="tsDQ_quesMark">
+											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
+											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
+										</ul>
+										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
+									</div>
+								</div>
+								<div class="col-xs-12 col-sm-3 col-md-3">
+									<div class="DQ_quzBox">
+										<span class="tsDQ_watchImg"></span>
+										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
+										<ul class="tsDQ_quesMark">
+											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
+											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
+										</ul>
+										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
+									</div>
+								</div>
+								<div class="col-xs-12 col-sm-3 col-md-3">
+									<div class="DQ_quzBox">
+										<span class="tsDQ_watchImg"></span>
+										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
+										<ul class="tsDQ_quesMark">
+											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
+											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
+										</ul>
+										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
+									</div>
+								</div>
+								<div class="col-xs-12 col-sm-3 col-md-3">
+									<div class="DQ_quzBox">
+										<span class="tsDQ_watchImg"></span>
+										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
+										<ul class="tsDQ_quesMark">
+											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
+											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
+										</ul>
+										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">Trending Videos</h2>
+						</div>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12" style="display: none;">
+						<div class="row NwH_ExmExplore NwH_quiz">
+							<div class="item NwH_vdoDiv">
+								<div class="slideControls">
+						            <a class="slidePrev">
+						              <i class="fa fa-angle-left"></i>
+						             </a>
+						            <a class="slideNext">
+						              <i class="fa fa-angle-right"></i>
+						            </a>
+						      	</div>
+					            <ul id="NwVideos" class="NwVideos_Slider">
+					                <li>
+					                    <div class="NwH_VideosList">
+											<div class="NwH_video-img">
+												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
+												<div class="Nw2_overlay">
+												  	<a href="#" class="Nw2_icon">
+												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
+												  	</a>
+												</div>
+											</div>
+											<div class="NwH_videoContent">
+												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
+												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
+											</div>
+										</div>
+					                </li>
+					                <li>
+					                    <div class="NwH_VideosList">
+											<div class="NwH_video-img">
+												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
+												<div class="Nw2_overlay">
+												  	<a href="#" class="Nw2_icon">
+												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
+												  	</a>
+												</div>
+											</div>
+											<div class="NwH_videoContent">
+												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
+												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
+											</div>
+										</div>
+					                </li>
+					                <li>
+					                    <div class="NwH_VideosList">
+											<div class="NwH_video-img">
+												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
+												<div class="Nw2_overlay">
+												  	<a href="#" class="Nw2_icon">
+												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
+												  	</a>
+												</div>
+											</div>
+											<div class="NwH_videoContent">
+												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
+												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
+											</div>
+										</div>
+					                </li>
+					                <li>
+					                    <div class="NwH_VideosList">
+											<div class="NwH_video-img">
+												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
+												<div class="Nw2_overlay">
+												  	<a href="#" class="Nw2_icon">
+												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
+												  	</a>
+												</div>
+											</div>
+											<div class="NwH_videoContent">
+												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
+												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
+											</div>
+										</div>
+					                </li>
+					            </ul>
+					        </div>
+						</div>
+					</div> -->
+				</div>
+			</div>
+		</div>
+		<div class="Nhm_popularExam">
+			<div class="container">
+				{% if r_data['id'] == 69 %}				
+					<div class="row">
+						<div class="col-xs-12 col-sm-12">
+							<h4 class="text-center Nw_mbH-heading">Courses</h4>
+							<div class="NwH-bottomLine"></div>
+						</div>
+						<div class="col-xs-12 col-sm-12">
+							<ul id="NwBanner_offer" class="NwBanner-Slider">
+								{% for idx, node in enumerate(r_data['homepage_slider']) %}
+								<li>
+									<div class="TstCo_display">
+										<div class="TstCo_image">
+											<img src="{{ node['img'] }}" alt="course" class="img-responsive">
+										</div>
+										<div class="TstCo_details">
+											<h4 class="TstCo_name">{% raw node['title'] %}</h4>
+											{% raw node['descr'] %}
+										</div>
+								</li>
+								{% end %}
+							</ul>
+						</div>
+					</div>
+				{% else %}
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">With Collection of Expected Questions</h2>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="item ts_QualitySlide">
+								<ul class="NwBanner-Slider">
+									{% for idx, node in enumerate(r_data['homepage_slider']) %}
+									<li>
+										<div class="row NwH_Quality">
+											<div class="col-xs-12 col-sm-6 col-md-6">
+												<h4>{% raw node['title'] %}</h4>
+												<p>{% raw node['descr'] %}</p>
+											</div>
+											<div class="col-xs-12 col-sm-6 col-md-6">
+												<img class="img-responsive" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
+											</div>
+										</div>
+									</li>
+									{% end %}
+								</ul>
+							</div>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">{% raw r_data['homepage_banner']['title'] %}</h2>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="row NwH_ExmExplore NwH_Ts-about">
+								<!-- <div class="col-xs-12 col-sm-6"> -->
+									<div class="NwH_tsDetails">
+										<!-- <div class="Nhm_aboutLeft">
+											<span class="NwH_featIcon NwH_featIcon-1"></span>
+										</div> -->
+										<div class="col-md-6">
+											<h4></h4>
+											<p>{% raw r_data['homepage_banner']['descr'] %}</p>
+										</div>
+										<div class="col-md-6">
+											<img class="NwH_tsDetails_img" src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
+										</div>
+									</div>
+								<!-- </div> -->
+							</div>
+						</div>
+					</div>
+				{% end %}
+			</div>
+		</div>
+		{% if r_data.get('whitelabel_priviledge_client') %}
+			<div class="Nhm_Media Hm_comment">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">Student Loves Us</h2>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="item Nwh_showPartnr">
+								<ul id="NwH_partner_slider" class="Nhm_commentSlider">
+									<li>
+										<div class="NwH_studentComnt">
+											<img class="img-responsive" src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
+											<h4>Ayushi Agarwal</h4>
+											<p class="stuExam-Name">NCHM JEE 2019 </p>
+											<p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+										</div>
+									</li>
+									<li>
+										<div class="NwH_studentComnt">
+											<img class="img-responsive" src="{{ static_url('images/gaurav.png') }}" alt="student">
+											<h4>Gourav Kumawat</h4>
+											<p class="stuExam-Name">IISER Bhopal </p>
+											<p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
+										</div>
+									</li>
+									<li>
+										<div class="NwH_studentComnt">
+											<img class="img-responsive" src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
+											<h4>Reena Raj</h4>
+											<p class="stuExam-Name">SSC CGL 2017</p>
+											<p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+										</div>
+									</li>
+									<li>
+										<div class="NwH_studentComnt">
+											<img class="img-responsive" src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
+											<h4>Aman Rai</h4>
+											<p class="stuExam-Name">IIT-JEE 2018</p>
+											<p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+										</div>
+									</li>
+									<li>
+										<div class="NwH_studentComnt">
+											<img class="img-responsive" src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
+											<h4>Prerna Yadav</h4>
+											<p class="stuExam-Name">UPSC Aspirant</p>
+											<p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="Nhm_partners">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">Our Partner</h2>
+						</div>
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<div class="item Nwh_showPartnr">
+								<ul id="NwH_partner" class="NwPartnerSlider">
+									<li>
+										<a href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/logo_1.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://market.edugorilla.com/vendors/avanti-store/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/logo_5.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://market.edugorilla.com/vendors/motion-education-private-limited/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/photo.jpg') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://edugorilla.com/partner/acet/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/acet-footer.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/raoiit1.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+									<li>
+										<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
+											<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
+										</a>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="Nhm_Media">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-12 col-sm-12 col-md-12">
+							<h2 class="Nhm_heading-1 Nhm_heading-2">As Seen on</h2>
+						</div>
+						<div class="row Nhm_Mda">
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/2-1.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/3-1.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/4-1.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/5.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/6-1.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+								<a href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/" class="NwH_MediaImg" target="_blank">
+									<img src="{{ static_url('images/mobile_homepage/yourstr-1-300x225-300x225.png') }}" class="img-responsive" alt="image">
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		{% end %}
+	</div>
+<script src="{{ static_url('js/multislider.js') }}"></script>
+<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
+<script type="text/javascript">
+	$(document).ready(function() {
+		$(".NwBanner-Slider").lightSlider({
+            loop:true,
+            keyPress:true,
+            item:1,
+            auto:true,
+            speed:500
+		});
+			// exam list Slide
+			$('#right-button').click(function() {
+	      event.preventDefault();
+	      $('#Nhm_content').animate({
+	        scrollLeft: "+=300px"
+	      }, "slow");
+	   	});
+	   
+	    $('#left-button').click(function() {
+	      event.preventDefault();
+	      $('#Nhm_content').animate({
+	        scrollLeft: "-=300px"
+	      }, "slow");
+	   	});
+ 		//partner slide
+ 		$(".NwPartnerSlider").lightSlider({
+            loop:true,
+            keyPress:true,
+            item:7,
+            auto:true,
+            speed:500
+        });
+        //comment slide
+        $("#NwH_partner_slider").lightSlider({
+            loop:true,
+            keyPress:true,
+            item:3,
+            auto:false,
+            speed:500,
+            responsive : [
+            {
+                breakpoint:480,
+                settings: {
+                    item:1,
+                    slideMove:1
+                  }
+            }
+        ]
+		});
+		
+
+		/* Readmore Testimonials */
+		var showChar = 200;
+		var ellipsestext = "";
+		var moretext = "more";
+		var lesstext = "less";
+		$('.testimonialReadMore').each(function() {
+			var content = $(this).html();
+			if(content.length > showChar) {
+				var c = content.substr(0, showChar);
+				var h = content.substr(showChar, content.length - showChar);
+				var html = c + '<span class="moreellipses">' + ellipsestext+ '&nbsp;</span><span style="display: none;">' + h + '</span>&nbsp;&nbsp;<a class="morelink">' + moretext + '</a>';
+				$(this).html(html);
+				$(this).parent().addClass('lessTestimonial');
+			}
+		});
+		$('.morelink').on('click', function(e){
+			if($(this).html() == 'less'){
+				$(this).prev().css('display', 'none');
+				$(this).parent().parent().addClass('lessTestimonial');
+				$(this).html(moretext);
+			} else{
+				$(this).prev().css('display', '');
+				$(this).parent().parent().removeClass('lessTestimonial');
+				$(this).parent().parent().parent().parent().css('height', '');
+				$(this).html(lesstext);
+			}
+		});
+	});
+	// exam sub list
+	$(document).ready(function(){
+		$(".Explore_subExam").hide();
+		$(".parentmenu").show();
+		$('.parentmenu').click(function(){
+			$( this ).find(".Explore_subExam").slideToggle();
+			$(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');
+		});
+	});
+
+        //video
+        $(document).ready(function() {
+        var slider = $("#NwVideos").lightSlider({
+          controls: false,
+          item:4,
+           auto: true,
+           loop: true,
+            responsive : [
+		         {
+	                breakpoint:800,
+	                settings: {
+	                    item:3,
+	                    slideMove:1,
+	                    slideMargin:6,
+	                  }
+	            },
+            	{
+                breakpoint:480,
+                settings: {
+                    item:1,
+                    slideMove:1
+                  }
+            	}
+       	 	]
+        });
+        $('.slideControls .slidePrev').click(function() {
+            slider.goToPrevSlide();
+        });
+
+        $('.slideControls .slideNext').click(function() {
+            slider.goToNextSlide();
+        });
+    });
+</script>
+{% end %}
