@@ -1,5 +1,5 @@
 .Nw_mbHome_page{
-	font-family: 'Roboto, sans-serif';
+	font-family: 'Roboto';
 	margin-top: 15%;
 }
 .Nw_offerImage {
@@ -20,7 +20,7 @@
 	margin: 0 -13px 0 -13px;
 }
 .Nw_mbH_counter h4 {
-	font-family: Roboto Slab;
+	font-family: 'Roboto Slab';
 	color: #e73f3f;
 	margin: 0 0 9px 0;
 	font-size: 15px;
@@ -37,7 +37,7 @@
 	background: #fff;
 }
 .Nw_mbH-heading {
-	font-family: 'PT Sans, sans-serif;';
+	font-family: 'Roboto';
 	color: #1f1f1f;
 	margin: 20px 0 10px 0;
 	line-height: 25px;
@@ -443,7 +443,7 @@
   .TstCo_details {
 	padding: 8px 10px;
 	background: #fff;
-	font-family: Roboto;
+	font-family: 'Roboto';
   }
   .TstCo_name {
 	margin: 12px 0 12px 0;
