@@ -389,7 +389,7 @@ class Offers(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT offer_info, offer_type::INTEGER FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
-            return_ds = [[_['offer_info'], ['offer_type']] for _ in res]
+            return_ds = [[_['offer_info'], _['offer_type']] for _ in res]
             self.write_api_response(return_ds)
 
         else:

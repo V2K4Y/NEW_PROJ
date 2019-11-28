@@ -95,8 +95,8 @@
 						<ul id="NwBanner-Slider-Offer">
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
-									<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!offer[0].target_url}}"><img ng-src="{{!offer[0].mobile_image_url}}" class="img-responsive" alt="offer img" /></a>
-									<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[0].package_id, offer[0].coupon_code)}}"><img ng-src="{{!offer[0].mobile_image_url}}" class="img-responsive" alt="offer img"></a>
+									<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img" /></a>
+									<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(parseOfferData(offer[0], 'package_id'), parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img"></a>
 								</div>
 							</li>
 						</ul>
