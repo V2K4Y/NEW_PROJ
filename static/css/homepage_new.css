@@ -3,10 +3,10 @@ html {
 }
 
 .New_homePage{
-    font-family: roboto;
+    font-family: 'Roboto';
 }
 .Nw_offerImage {
-    height: 350px;
+    height: 300px;
 }
 .Nw_offerImage img {
     width: 100%;
@@ -48,7 +48,7 @@ html {
   background-color: #dddddd;
 }
 .Nhm_countNob h3 {
-    font-family: Roboto Slab;
+    font-family: 'Roboto Slab';
     color: #e73f3f;
     font-size: 30px;
     margin: 0 0 0 0;
@@ -83,7 +83,7 @@ html {
 .Nhm_heading-1 {
     color: #000000;
     font-size: 37px;
-    font-family: 'Roboto-Medium';
+    font-family: 'Roboto';
     margin: 32px 0 32px 0;
 }
 .Nhm_heading-2 {
@@ -263,7 +263,7 @@ html {
     white-space: nowrap;
     width: 92%;
     font-size: 16px;
-    font-family: 'PT Sans', sans-serif;
+    font-family: 'Roboto';
 }
 .NwH_arrow {
     width: 7%;
@@ -302,7 +302,7 @@ html {
 }
 .Nhm_tsleft, .Nhm_tsright {
     position: absolute;
-    top: 0;
+    top: -6px;
 }
 .Nhm_Tabscenter{
     
@@ -555,8 +555,6 @@ html {
   margin: 0;
 }
 .NwH_tsDetails {
-  padding: 10px 10px;
-  margin: 15px 0px 25px 0;
 }
 .Nhm_aboutLeft, .Nhm_aboutRight {
   display: inline-block;
@@ -602,7 +600,7 @@ html {
 }
 .NwH_tsDetails p {
   color: #707070;
-  margin: 135px 0 18px 0;
+  margin: 115px 0 18px 0;
   font-size: 18px;
   line-height: 32px;
 }
@@ -641,7 +639,7 @@ html {
 }
 @media (min-width: 300px) and (max-width: 767px) {
   .Nw_offerImage {
-      height: 186px;
+      height: 120px;
   }
   .Nhm_countNob {
       margin: 0 -10px 0 -10px;
@@ -717,7 +715,7 @@ html {
 }
 @media (min-width: 768px) and (max-width: 1024px) {
     .Nw_offerImage {
-      height: 259px;
+      height: 160px;
     }
     .Nhm_countNob h3 {
       font-size: 24px;
@@ -781,6 +779,16 @@ html {
       margin: 27px 14px 0 14px;
     }
 }
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .Nw_offerImage {
+    height: 200px;
+  }
+}
+@media (min-width: 1281px) and (max-width: 1440px) {
+  .Nw_offerImage {
+    height: 225px;
+  }
+}
 .NwH_tsDetails_img{
   width: 100%;
 }
@@ -791,3 +799,223 @@ img.searchLoaderImg.exams_data_loader {
   width: 6%;
   margin-left: 45%;
 }
+.tst_series_exam .tst_series_exm_middle {
+  display: table-cell;
+  vertical-align: middle
+}
+
+.tst_series_exam h4 {
+  color: #555;
+  font-size: 18px
+}
+
+.tst_series_exam p {
+  color: #96a4b6;
+  font-size: 16px
+}
+
+.tst_series_exam hr {
+  border-top: 2px solid #f18104;
+  width: 19%;
+  margin-top: 10px;
+  margin-bottom: 10px
+}
+
+.tst_series_exam:hover {
+  background-color: #060913;
+  text-decoration: none;
+}
+
+.tst_series_exam:hover.tst_series_exam h4 {
+  color: #fff
+}
+media(min-width:768px) and (max-width:1024px) {
+  .tst_explore_text {
+    width: 49%!important
+  }
+  .tst_user_exam_nob h2 {
+    font-size: 30px
+  }
+  .tst_user_exam_nob p {
+    font-size: 19px
+  }
+  .tst_series_exam {
+    width: 22%
+  }
+  .tst_join_text {
+    font-size: 43px;
+    line-height: 60px
+  }
+}
+.tst_series_exam {
+  width: 29%;
+  float: left;
+  display: table;
+  text-align: center;
+  box-shadow: 0 4px 8px 0 rgba(95,95,95,.2),0 6px 20px 0 rgba(146,146,146,.2);
+  background-color: #fff;
+  font-family: 'raleway-semibold';
+  border-radius: 6px;
+  padding: 10px;
+  transition: all .3s ease-in;
+  margin: 18px 10px;
+  height: 150px;
+  cursor: pointer;
+}
+.tst_series_exam:focus {
+  text-decoration: none;
+}
+.tst_series_exam img {
+  margin: 6px auto 16px;
+}
+.tst_exam_Center {
+vertical-align: middle;
+display: table-cell;
+}
+.tst_series_exam h4 {
+font-size: 16px;
+}
+.tst_series_exam {
+text-decoration: none !important;
+}
+@media (min-width: 768px) and (max-width: 990px) {
+  .tst_user_exam_nob b {
+    font-size: 32px;
+  }
+  .tst_series_exam {
+    width: 44%;
+  }
+  .item_left_text p, .tst_successApp p {
+    font-size: 20px;
+    line-height: 30px;
+  }
+}
+.vL1_data {
+  margin: 11px 0 0 14px;
+}
+.Vtst_series_exam {
+  width: 18%;
+  height: 110px;
+}
+.Vtst_series_exam h4 {
+  font-size: 14px;
+}
+.jp_margin {
+  margin: 0 0 35px 0;
+}
+.jp_content {
+  padding: 30px 30px;
+  margin: -1px 0px 0 -10px;
+  border: 1px solid #d2d2d4;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #f6fafd;
+}
+.Jp_heading {
+  color: #060817;
+  font-family: 'Raleway-Medium';
+  font-size: 20px;
+  border: 1px solid #d2d2d4;
+  margin: 0 0 0 0;
+  padding: 15px 20px 15px 20px;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  width: fit-content;
+  background: #f6fafd;
+  border-bottom: none;
+  transform: translateY(0px);
+}
+
+.Jp_heading {
+  color: #060817;
+  font-family: 'Raleway-Medium';
+  font-size: 20px;
+  border: 1px solid #d2d2d4;
+  margin: 0 0 0 0;
+  width: 99%;
+  border-bottom: 1px solid #d2d2d4;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ts_Cross_right, .ts_headingLeft {
+  display: inline-block;
+  vertical-align: middle;
+}
+.ts_headingLeft {
+  width: 88%;
+}
+.ts_Cross_right {
+  width: 11%;
+  text-align: right;
+}
+.ts_Cross_right .fa {
+  height: 29px;
+  width: 29px;
+  background: #f0f0f0;
+  border-radius: 50%;
+  color: #060817;
+  text-align: center;
+  cursor: pointer;
+  line-height: 30px;
+}
+.Tab_openHeading {
+  border-bottom: none;
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+.TstCo_display {
+	box-shadow: 0 4px 8px 0 rgba(183, 183, 183, 0.14), 0 6px 20px 0 rgba(196, 196, 196, 0.12);
+	border: 1px solid #dfdfdf;
+}
+.TstCo_display a:hover {
+	color: unset !important;
+	text-decoration: unset !important;
+}
+.TstCo_image {
+	color: #fff;
+	position: relative;
+	max-height: 153px;
+	min-height: 153px;
+	overflow: hidden;
+  }
+  .TstCo_details {
+	padding: 8px 10px;
+	background: #fff;
+	font-family: 'Roboto';
+  }
+  .TstCo_name {
+	margin: 12px 0 12px 0;
+	color: #000326;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+  }
+  .TstCo_subCatg {
+	padding: 0 0 0 16px;
+	color: #494949;
+	margin: 0px;
+	height: 120px;
+	overflow: auto;
+  }
+  .TstCo_subCatg li {
+	padding: 3px 0;
+  }
+  .TstCo_BuyC {
+	box-shadow: 2px -3px 5px #e2ecf0;
+	padding: 10px 0;
+	margin: 8px 0 0 0;
+  }
+  .TstCo_BuyC .btn {
+	background: #36b33e;
+	color: #fff;
+	padding: 5px 25px;
+	font-size: 15px;
+	transition: .5s all ease;
+  }
+  .TstCo_BuyC .btn:hover {
+	background: #309537;
+  }
+  .TstCo_BuyC {
+	margin: 8px -10px -5px -10px;
+   }

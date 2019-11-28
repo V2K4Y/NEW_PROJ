@@ -32,6 +32,7 @@
         $scope.currentL0Data = [];
         $scope.currentL1Data = [];
         $scope.allPacks = [];
+        $scope.allVerticalData = {};
         $scope.currentL0Index = 0;
         $scope.showL2 = false;
         var currentL1Index = 0;
@@ -47,6 +48,9 @@
             getPopularExamsData();
             getAllExamsData();
             // getVideoSliderData();
+            if(location.host == 'testseries.javatpoint.com') {
+                getVerticalData();
+            }
         };
 
         // Check if the Object is empty or not
@@ -107,91 +111,18 @@
             }
         };
 
-
-        $scope.getSliderClass = function(index) {
-            if(index % 4 == 1) {
-                return 'card_One';
-            }
-            else if(index % 4 == 2) {
-                return 'card_two';
-            }
-            else if(index % 4 == 3) {
-                return 'card_three';
-            }
-            else {
-                return 'card_four';
-            }
-        }
-        $scope.getLIfromData = function(html, name, t_type) {
-            if (!html) return;
-            var rHTML = '',
-                sHTML = '',
-                data = JSON.parse(html),
-                rawData = data.descendents;
-                for (var [key, value] of Object.entries(rawData)) {
-                    var i = 1;
-                    for (var [key1, value1] of Object.entries(value)) {
-                        if (value1.length == 0) {
-                            i++;
-                        }
-                        else {
-                            value1.forEach(function(_, index) {
-                                i++;
-                            });
-                        }
-                    }
-                    rHTML += `<li title="${key}">${key}(${i})</li>`;
-                    var s_temp = sHTML + ', ' + key;
-                    if(s_temp.length < 36) {
-                        sHTML += ', ' + key;
-                    }
-                }
-            return t_type ? sHTML.replace(', ', '') : rHTML;
-        }
-
-        $scope.checkIndexNo = function(url) {
-            var index = $scope.offerData.findIndex(function(akey){
-                for (var i=0; i<akey.packages.length; i++) {
-                    if(akey.packages[i][3] == url) {
-                        return true;
-                    }
-                }
-            });
-            if(index > -1) {
-                return index;
-            }
-        }
-
-        $scope.findDiscount = function(data1, data2) {
-            return parseInt(((data2-data1)*100)/data2);
-        }
-
-        $scope.findExamCount = function(html) {
-            if (!html) return 0;
-            var data = JSON.parse(html),
-                rawData = data.descendents,
-                i = 0;
-            for (var [key, value] of Object.entries(rawData)) {
-                for (var [key1, value1] of Object.entries(value)) {
-                    if (value1.length == 0) {
-                        ++i;
-                    }
-                    else {
-                        value1.forEach(function(_, index) {
-                            ++i;
-                        });
-                    }
-                }
-            }
-            return i;
-        };
-
         $scope.generateOfferUrl = function(pack_id, coupon_code) {
             var url = "/cart/exam_package/" + pack_id;
             if(coupon_code) {
                 url += "?q=" + btoa(coupon_code)
             }
             return url;
+        };
+
+        // Get parsed offer data
+        $scope.parseOfferData = function (data, key) {
+            var jsonData = JSON.parse(data);
+            return jsonData[key];
         };
 
         //############################################################################
@@ -212,7 +143,7 @@
                         $timeout(function(){
                             if ($scope.offerData.length > 1) {
                                 $("#NwBanner-Slider-Offer").lightSlider({
-                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000
+                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: false
                                 });
                             }
                             else {
@@ -270,7 +201,6 @@
             );
         }
 
-
         // Convert count into indian number system format
         function convertToIndianNumberSystem(number) {
             if (number > 10000000) {
@@ -283,6 +213,13 @@
                 number = number.toLocaleString('en-IN') + '+';
             }
             return number;
+        }
+        
+        // For javaTpoint
+        function getVerticalData() {
+            $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
+                $scope.allVerticalData = response.data;
+            });
         }
     }]);
 })(angular);

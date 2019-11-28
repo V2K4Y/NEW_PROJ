@@ -93,8 +93,8 @@
 	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
-							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!offer[0].target_url}}"><img ng-src="{{!offer[0].desktop_image_url}}" class="img-responsive" alt="offer img" /></a>
-							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[0].package_id, offer[0].coupon_code)}}"><img ng-src="{{!offer[0].desktop_image_url}}" class="img-responsive" alt="offer img"></a>
+							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img" /></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(parseOfferData(offer[0], 'package_id'), parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img"></a>
 						</div>
 	                </li>
 	            </ul>
@@ -134,6 +134,7 @@
 				</div>
 			</div>
 		</div>
+		<!--To be implemented very soon-->
 		<!-- <div class="Nhm_tsFeature">
 			<div class="feat_overlay"></div>
 			<div class="container">
@@ -172,7 +173,7 @@
 				</div>
 			</div>
 		</div> -->
-		<div class="Nhm_popularExam">
+		<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -191,6 +192,49 @@
 				</div>
 			</div>
 		</div>
+		{% if r_data['id'] == 89 %}
+		<div class="Nhm_examList">				
+			<div class="container">
+				<div class="row" ng-show="allVerticalData.length>0">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Explore your Exam</h2>
+					</div>
+					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index; $index > 0 ? showVerticleData = false : showVerticleData = true" ng-click="showVerticleData = !showVerticleData">
+						<h3 class="Jp_heading" ng-style="{'border-bottom':showVerticleData?'unset':''}">
+							<span class="ts_headingLeft">
+								<b ng-bind="vDataL0.name"></b>
+							</span>
+							<span class="ts_Cross_right">
+								<i class="fa fa-plus TScross_plus" aria-hidden="true" ng-show="!showVerticleData"></i>
+								<i class="fa fa-minus TScross_minus" aria-hidden="true" ng-show="showVerticleData"></i>
+							</span>
+						</h3>
+						<div class="tab-content jp_content" ng-show="showVerticleData">
+							<div class="tab-pane fade in active" ng-repeat="l1Name in vDataL0.L1">
+								<div class="col-sm-12 col-md-12">
+									<h4 class="vL1_data"><b ng-bind="l1Name.name"></b></h4>
+								</div>
+								<div class="col-sm-12 col-md-12">
+									<div id="test_engg" class="exam_nametabcontent">
+										<div class="test_series_exam_tab">
+											<a class="tst_series_exam Vtst_series_exam l2_animation" target="_self" ng-repeat="l2Data in l1Name.L2" ng-href="{{!l2Data[1]}}" style="height:{{!l2Data[3]?'154px':''}}">
+												<span>
+													<img ng-src="{{!l2Data[3]}}" class="img-responsive">
+													<h4 ng-bind="l2Data[0]"></h4>
+													<hr>
+													<!-- <p><span ng-bind="l2Data[2]"></span> Tests</p> -->
+												</span>
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% else %}
 		<div class="Nhm_examList">
 			<div class="container">
 				<div class="row">
@@ -243,6 +287,7 @@
 							</div>
 						</div>
 					</div>
+					<!--To be implemented very soon-->
 					<!-- <div class="quizSection" style="display: none;">
 
 						<div class="col-xs-12 col-sm-12 col-md-12">
@@ -383,253 +428,255 @@
 				</div>
 			</div>
 		</div>
+		{% end %}
 		<div class="Nhm_popularExam">
 			<div class="container">
-				{% if r_data['id'] == 69 %}				
-					<div class="row">
-						<div class="col-xs-12 col-sm-12">
-							<h4 class="text-center Nw_mbH-heading">Courses</h4>
-							<div class="NwH-bottomLine"></div>
-						</div>
-						<div class="col-xs-12 col-sm-12">
-							<ul id="NwBanner_offer" class="NwBanner-Slider">
+				<div class="row">
+					{% if r_data['id'] == 69 %}				
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Courses</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<ul id="NwBanner_offer">
+							{% for idx, node in enumerate(r_data['homepage_slider']) %}
+							<li>
+								<div class="TstCo_display">
+									<div class="TstCo_image">
+										<img src="{{ node['img'] }}" alt="course" class="img-responsive">
+									</div>
+									<div class="TstCo_details">
+										<h4 class="TstCo_name">{% raw node['title'] %}</h4>
+										{% raw node['descr'] %}
+									</div>
+								</div>
+							</li>
+							{% end %}
+						</ul>
+					</div>
+					{% else %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">With Collection of Expected Questions</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item ts_QualitySlide">
+							<ul class="NwBanner-Slider">
 								{% for idx, node in enumerate(r_data['homepage_slider']) %}
 								<li>
-									<div class="TstCo_display">
-										<div class="TstCo_image">
-											<img src="{{ node['img'] }}" alt="course" class="img-responsive">
+									<div class="row NwH_Quality">
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4>{% raw node['title'] %}</h4>
+											<p>{% raw node['descr'] %}</p>
 										</div>
-										<div class="TstCo_details">
-											<h4 class="TstCo_name">{% raw node['title'] %}</h4>
-											{% raw node['descr'] %}
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="img-responsive" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
 										</div>
+									</div>
 								</li>
 								{% end %}
 							</ul>
 						</div>
 					</div>
-				{% else %}
-					<div class="row">
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">With Collection of Expected Questions</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="item ts_QualitySlide">
-								<ul class="NwBanner-Slider">
-									{% for idx, node in enumerate(r_data['homepage_slider']) %}
-									<li>
-										<div class="row NwH_Quality">
-											<div class="col-xs-12 col-sm-6 col-md-6">
-												<h4>{% raw node['title'] %}</h4>
-												<p>{% raw node['descr'] %}</p>
-											</div>
-											<div class="col-xs-12 col-sm-6 col-md-6">
-												<img class="img-responsive" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
-											</div>
-										</div>
-									</li>
-									{% end %}
-								</ul>
-							</div>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">{% raw r_data['homepage_banner']['title'] %}</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="row NwH_ExmExplore NwH_Ts-about">
-								<!-- <div class="col-xs-12 col-sm-6"> -->
-									<div class="NwH_tsDetails">
-										<!-- <div class="Nhm_aboutLeft">
-											<span class="NwH_featIcon NwH_featIcon-1"></span>
-										</div> -->
-										<div class="col-md-6">
-											<h4></h4>
-											<p>{% raw r_data['homepage_banner']['descr'] %}</p>
-										</div>
-										<div class="col-md-6">
-											<img class="NwH_tsDetails_img" src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
-										</div>
-									</div>
-								<!-- </div> -->
+					{% end %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">{% raw r_data['homepage_banner']['title'] %}</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="row NwH_ExmExplore NwH_Ts-about">
+							<div class="NwH_tsDetails">
+								<div class="col-md-7">
+									<p>{% raw r_data['homepage_banner']['descr'] %}</p>
+								</div>
+								<div class="col-md-5">
+									<img class="NwH_tsDetails_img" src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
+								</div>
 							</div>
 						</div>
 					</div>
-				{% end %}
+				</div>
 			</div>
 		</div>
 		{% if r_data.get('whitelabel_priviledge_client') %}
-			<div class="Nhm_Media Hm_comment">
-				<div class="container">
-					<div class="row">
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Student Loves Us</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="item Nwh_showPartnr">
-								<ul id="NwH_partner_slider" class="Nhm_commentSlider">
-									<li>
-										<div class="NwH_studentComnt">
-											<img class="img-responsive" src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
-											<h4>Ayushi Agarwal</h4>
-											<p class="stuExam-Name">NCHM JEE 2019 </p>
-											<p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
-										</div>
-									</li>
-									<li>
-										<div class="NwH_studentComnt">
-											<img class="img-responsive" src="{{ static_url('images/gaurav.png') }}" alt="student">
-											<h4>Gourav Kumawat</h4>
-											<p class="stuExam-Name">IISER Bhopal </p>
-											<p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
-										</div>
-									</li>
-									<li>
-										<div class="NwH_studentComnt">
-											<img class="img-responsive" src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
-											<h4>Reena Raj</h4>
-											<p class="stuExam-Name">SSC CGL 2017</p>
-											<p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
-										</div>
-									</li>
-									<li>
-										<div class="NwH_studentComnt">
-											<img class="img-responsive" src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
-											<h4>Aman Rai</h4>
-											<p class="stuExam-Name">IIT-JEE 2018</p>
-											<p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
-										</div>
-									</li>
-									<li>
-										<div class="NwH_studentComnt">
-											<img class="img-responsive" src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
-											<h4>Prerna Yadav</h4>
-											<p class="stuExam-Name">UPSC Aspirant</p>
-											<p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
-										</div>
-									</li>
-								</ul>
-							</div>
+		<div class="Nhm_Media Hm_comment">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Student Loves Us</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item Nwh_showPartnr">
+							<ul id="NwH_partner_slider" class="Nhm_commentSlider">
+								<li>
+									<div class="NwH_studentComnt">
+										<img class="img-responsive" src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
+										<h4>Ayushi Agarwal</h4>
+										<p class="stuExam-Name">NCHM JEE 2019 </p>
+										<p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+									</div>
+								</li>
+								<li>
+									<div class="NwH_studentComnt">
+										<img class="img-responsive" src="{{ static_url('images/gaurav.png') }}" alt="student">
+										<h4>Gourav Kumawat</h4>
+										<p class="stuExam-Name">IISER Bhopal </p>
+										<p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
+									</div>
+								</li>
+								<li>
+									<div class="NwH_studentComnt">
+										<img class="img-responsive" src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
+										<h4>Reena Raj</h4>
+										<p class="stuExam-Name">SSC CGL 2017</p>
+										<p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+									</div>
+								</li>
+								<li>
+									<div class="NwH_studentComnt">
+										<img class="img-responsive" src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
+										<h4>Aman Rai</h4>
+										<p class="stuExam-Name">IIT-JEE 2018</p>
+										<p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+									</div>
+								</li>
+								<li>
+									<div class="NwH_studentComnt">
+										<img class="img-responsive" src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
+										<h4>Prerna Yadav</h4>
+										<p class="stuExam-Name">UPSC Aspirant</p>
+										<p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+									</div>
+								</li>
+							</ul>
 						</div>
 					</div>
 				</div>
 			</div>
-			<div class="Nhm_partners">
-				<div class="container">
-					<div class="row">
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Our Partner</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="item Nwh_showPartnr">
-								<ul id="NwH_partner" class="NwPartnerSlider">
-									<li>
-										<a href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/logo_1.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://market.edugorilla.com/vendors/avanti-store/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/logo_5.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://market.edugorilla.com/vendors/motion-education-private-limited/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/photo.jpg') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://edugorilla.com/partner/acet/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/acet-footer.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/raoiit1.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-									<li>
-										<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
-											<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
-										</a>
-									</li>
-								</ul>
-							</div>
+		</div>
+		<div class="Nhm_partners">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Our Partner</h2>
+					</div>
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item Nwh_showPartnr">
+							<ul id="NwH_partner" class="NwPartnerSlider">
+								<li>
+									<a href="https://market.edugorilla.com/vendors/i-b-s-pvt-ltd-store/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/logo_1.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://market.edugorilla.com/vendors/avanti-store/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/logo_5.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://market.edugorilla.com/vendors/motion-education-private-limited/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/photo.jpg') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://edugorilla.com/partner/acet/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/acet-footer.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://market.edugorilla.com/vendors/rao-iit-academy-a-division-of-rao-edusolutions-private-ltd/store/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/raoiit1.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+								<li>
+									<a href="https://market.edugorilla.com/vendors/career-point-kota/" class="NwH_partnrImg">
+										<img src="{{ static_url('images/new_desktop_homepage/logo_2.png') }}" class="img-responsive" alt="image">
+									</a>
+								</li>
+							</ul>
 						</div>
 					</div>
 				</div>
 			</div>
-			<div class="Nhm_Media">
-				<div class="container">
-					<div class="row">
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">As Seen on</h2>
+		</div>
+		<div class="Nhm_Media">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1 Nhm_heading-2">As Seen on</h2>
+					</div>
+					<div class="row Nhm_Mda">
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/2-1.png') }}" class="img-responsive" alt="image">
+							</a>
 						</div>
-						<div class="row Nhm_Mda">
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/entrepreneur-com-quotes-rohit-ceo-edugorilla-in-the-article-5-things-to-know-before-you-start-up-oct-17-2017/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/2-1.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/3-1.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/4-1.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/5.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/6-1.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
-							<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
-								<a href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/" class="NwH_MediaImg" target="_blank">
-									<img src="{{ static_url('images/mobile_homepage/yourstr-1-300x225-300x225.png') }}" class="img-responsive" alt="image">
-								</a>
-							</div>
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/tribune-reports-edugorilla-connects-education-seekers-providers/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/3-1.png') }}" class="img-responsive" alt="image">
+							</a>
+						</div>
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/toi-reports-edugorilla-raising-funds-for-business-development-expansion-etc/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/4-1.png') }}" class="img-responsive" alt="image">
+							</a>
+						</div>
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/edugorilla-participated-job-fair-ram-pratap-rang-lal-institute-management-technology/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/5.png') }}" class="img-responsive" alt="image">
+							</a>
+						</div>
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/edugorilla-picks-up-funding-for-business-development-and-expansion-reports-inc42/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/6-1.png') }}" class="img-responsive" alt="image">
+							</a>
+						</div>
+						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
+							<a href="https://edugorilla.com/how-pondering-over-the-educational-system-in-his-hometown-changed-rohits-life-narrates-yourstory/" class="NwH_MediaImg" target="_blank">
+								<img src="{{ static_url('images/mobile_homepage/yourstr-1-300x225-300x225.png') }}" class="img-responsive" alt="image">
+							</a>
 						</div>
 					</div>
 				</div>
 			</div>
+		</div>
 		{% end %}
 	</div>
 <script src="{{ static_url('js/multislider.js') }}"></script>
 <script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
 <script type="text/javascript">
 	$(document).ready(function() {
+		$("#NwBanner_offer").lightSlider({
+            loop:true,
+            keyPress:true,
+            item:4,
+            auto:true,
+			speed:500,
+			pauseOnHover: true,
+			pager: false
+		});
 		$(".NwBanner-Slider").lightSlider({
             loop:true,
             keyPress:true,
             item:1,
             auto:true,
-            speed:500
+			speed:500,
+			pauseOnHover: true
 		});
-			// exam list Slide
-			$('#right-button').click(function() {
-	      event.preventDefault();
-	      $('#Nhm_content').animate({
-	        scrollLeft: "+=300px"
-	      }, "slow");
-	   	});
-	   
+		// exam list Slide
+		$('#right-button').click(function() {
+	    	event.preventDefault();
+	    	$('#Nhm_content').animate({
+	    		scrollLeft: "+=300px"
+	    	}, "slow");
+		});
 	    $('#left-button').click(function() {
-	      event.preventDefault();
-	      $('#Nhm_content').animate({
-	        scrollLeft: "-=300px"
-	      }, "slow");
+	    	event.preventDefault();
+	    	$('#Nhm_content').animate({
+	        	scrollLeft: "-=300px"
+	    	}, "slow");
 	   	});
  		//partner slide
  		$(".NwPartnerSlider").lightSlider({
@@ -637,27 +684,25 @@
             keyPress:true,
             item:7,
             auto:true,
-            speed:500
+			speed:500,
+			pauseOnHover: true
         });
         //comment slide
         $("#NwH_partner_slider").lightSlider({
             loop:true,
             keyPress:true,
             item:3,
-            auto:false,
-            speed:500,
-            responsive : [
-            {
+            auto:true,
+			speed:500,
+			pauseOnHover: true,
+            responsive : [{
                 breakpoint:480,
                 settings: {
                     item:1,
                     slideMove:1
-                  }
-            }
-        ]
+                }
+            }]
 		});
-		
-
 		/* Readmore Testimonials */
 		var showChar = 200;
 		var ellipsestext = "";
@@ -685,49 +730,42 @@
 				$(this).html(lesstext);
 			}
 		});
-	});
-	// exam sub list
-	$(document).ready(function(){
+		// exam sub list
 		$(".Explore_subExam").hide();
 		$(".parentmenu").show();
 		$('.parentmenu').click(function(){
 			$( this ).find(".Explore_subExam").slideToggle();
 			$(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');
 		});
-	});
-
         //video
-        $(document).ready(function() {
-        var slider = $("#NwVideos").lightSlider({
-          controls: false,
-          item:4,
-           auto: true,
-           loop: true,
-            responsive : [
-		         {
-	                breakpoint:800,
-	                settings: {
-	                    item:3,
-	                    slideMove:1,
-	                    slideMargin:6,
-	                  }
-	            },
-            	{
-                breakpoint:480,
-                settings: {
-                    item:1,
-                    slideMove:1
-                  }
-            	}
-       	 	]
-        });
-        $('.slideControls .slidePrev').click(function() {
-            slider.goToPrevSlide();
-        });
-
-        $('.slideControls .slideNext').click(function() {
-            slider.goToNextSlide();
-        });
+		// var slider = $("#NwVideos").lightSlider({
+		// 	controls: false,
+		//  pauseOnHover: true,
+		// 	item:4,
+		// 	auto: true,
+		// 	loop: true,
+		// 	responsive : [{
+		// 		breakpoint:800,
+		// 		settings: {
+		// 			item:3,
+		// 			slideMove:1,
+		// 			slideMargin:6,
+		// 		}
+		// 	},
+		// 	{
+		// 	breakpoint:480,
+		// 	settings: {
+		// 		item:1,
+		// 		slideMove:1
+		// 	}
+		// 	}]
+		// });
+        // $('.slideControls .slidePrev').click(function() {
+        //     slider.goToPrevSlide();
+        // });
+        // $('.slideControls .slideNext').click(function() {
+        //     slider.goToNextSlide();
+        // });
     });
 </script>
 {% end %}
