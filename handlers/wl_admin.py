@@ -11,7 +11,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
 
@@ -1935,146 +1935,133 @@ class ajaxOffers(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'get_existing_offers':
-            '''
-            Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
-            of saving them into "eg_offers", when the offer was getting created.
-            Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
-            Therefore its kept in a way such that, changing in only "eg_exam_packages" will update in all places.
-            '''
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT DISTINCT ON (EO.ID)
-                            EO.id AS offer_id, EO.offer_name, EO.offer_info, EO.date_created, EP.bundle_id, EP.pack_type, EEPWC.pack_name
-                        FROM eg_%s_offers AS EO
-                        INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EOPM.package_id
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
-                        ORDER BY EO.ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    q = 'SELECT id, offer_name, offer_info, date_created, offer_type FROM eg_%s_offers' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q)
-                    # return
-            data = [[offer['id'], offer['offer_name'], offer['offer_info'], str(offer['date_created']), int(offer['offer_type'])] for offer in res]
+                # Currently "offer_type" 3 belongs to the old offers, and we don't allow the editing of it
+                q = '''
+                    SELECT ID, offer_type::INTEGER, offer_name, offer_info, date_created::TEXT
+                    FROM eg_%s_offers
+                    WHERE offer_type != 3
+                    ORDER BY ID;
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q)
+            data = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['date_created']] for offer in results]
             self.write_api_response(data)
 
         elif action == 'get_bundles_in_pack_type':
             pack_type = self.get_argument('pack_type')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT DISTINCT ON (EEP.bundle_id)
-                            EEPWC.pack_name, EEP.bundle_id
-                        FROM eg_exam_packages AS EEP
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                        WHERE EEP.pack_type=$1;
-                        ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, pack_type)
-            data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
+                q = '''
+                    SELECT DISTINCT ON (EEP.bundle_id)
+                        EEPWC.pack_name, EEP.bundle_id
+                    FROM eg_exam_packages AS EEP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                    WHERE EEP.pack_type=$1;
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q, pack_type)
+            data = [[ _['pack_name'], _['bundle_id']] for _ in results]
             self.write_api_response(data)
 
         elif action == 'get_packs_in_bundle':
             bundle_id = self.get_argument('bundle_id')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
-                    la = await connection.fetch(q, int(bundle_id))
-                    if la[0]['level_applicable'] == 3:
-                        q = '''
-                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
-                            FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
-                            ''' % self.eg_hosttable_prefix
-                    else:
-                        q = '''
-                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
-                            FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
-                            ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, int(bundle_id) )
-            data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
+                q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
+                la = await connection.fetch(q, int(bundle_id))
+                if la[0]['level_applicable'] == 3:
+                    q = '''
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE EEP.bundle_id=$1
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                        ''' % self.eg_hosttable_prefix
+                else:
+                    q = '''
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE EEP.bundle_id=$1
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                        ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, int(bundle_id) )
+            data = [[_['id'], _['validity'], _['pack_curr_price']] for _ in res]
             self.write_api_response(data)
 
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
+        media_category = 'offers'
 
-        if action == 'offer_add_edit':
+        if action == 'offer_add':
             '''
-            Below design is created to support new concept of Offers. Support of adding image to an offer is added.
-            Below given are two different types of offers.
-            Type 1 (Branding) :- This type of offer gives an option to add an url of a Promotional landing page of that particular offer, that can be used in certain scenarios to promote limited period offers.
-            Type 2 (Package) :- This is legacy system of offers where we promote our inbuilt packages.  
-            '''
-            ####################################################################
-            # Below key check will allow to distinguish whether offer add / edit case
-            old_offer_id = self.get_body_argument('edit_offer_id')
-            if old_offer_id.isdigit():
-                old_offer_id = int(old_offer_id)
-            else:
-                old_offer_id = False
-            ####################################################################
+            Offers can be of following types:
+                A. Type 1: Branding offers
+                        These are branding offers meant to display a branding image and a target URL associated with that image.
+                        When a user clicks on this image, target URL will be opened. Image has to be uploaded in 2 dimensions: mobile & desktop
+                        Hence while creating them, we need to choose the following:
+                            1. Image Onclick target URL
+                            2. Image (mobile and desktop)
 
-            offer_info = dict()
-            offer_name = self.get_body_argument('offer_name')
-            offer_type = self.get_body_argument('offer_type')
-            offer_image_desktop = self.request.files['offer_image_desktop'][0]
-            offer_image_mobile = self.request.files['offer_image_mobile'][0]
+                B. Type 2: Package Promotional Offers
+                        These offers are used to promote existing packages offerred on testseries website and any coupon that
+                        can be applied on it.
+                        Hence while creating them, we need to choose the following:
+                            1. Target Package
+                            2. Auto apply coupon (optional)
+                            3. Image (mobile and desktop)
+            '''
+            offer_name = await self.sanitize_input(self.get_body_argument('offer_name'))
+            offer_type = int(self.get_body_argument('offer_type'))
+            image_desktop_file_handle = self.request.files['offer_image_desktop'][0]
+            image_mobile_file_handle = self.request.files['offer_image_mobile'][0]
             target_url = self.get_body_argument('target_url', None)
-            bundle_name = self.get_body_argument('bundle_name', None)
+            package_id = self.get_body_argument('packages', None)
             coupon_code = self.get_body_argument('offer_coupon_code', None)
-            package_id = self.get_body_argument('package_ids', None)
-            
-            offer_type = int(offer_type)
-            offer_desktop_img_path = saveFileUsingFileHandle(offer_image_desktop)
-            offer_mobile_img_path = saveFileUsingFileHandle(offer_image_mobile)
-            offer_info['desktop_image_url'] = offer_desktop_img_path
-            offer_info['mobile_image_url'] = offer_mobile_img_path            
+            if target_url:
+                target_url = await self.sanitize_input(target_url)
+            if package_id:
+                package_id = int(package_id)
+            if coupon_code:
+                coupon_code = await self.sanitize_input(coupon_code)
 
+            image_desktop_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_desktop_file_handle)
+            image_mobile_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_mobile_file_handle)
+
+            offer_info_ds = {
+                'image_urls': [image_desktop_abs_path, image_mobile_abs_path]
+            }
             if offer_type == 1:
                 if target_url is not None:
-                    offer_info['target_url'] = target_url
+                    offer_info_ds['target_url'] = target_url
 
             elif offer_type == 2:
-                if not package_id:
-                    raise HTTPError(500)
-                offer_info['package_id'] = int(package_id)
+                offer_info_ds['package_id'] = package_id
                 if coupon_code is not None:
-                    offer_info['coupon_code'] = coupon_code
-                offer_info['bundle_name'] = bundle_name
+                    offer_info_ds['coupon_code'] = coupon_code
 
-            offer_info = escape.json_encode(offer_info)
-            
+            # Convert the DS into JSON
+            offer_info_ds = escape.json_encode(offer_info_ds)
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    if old_offer_id:
-                        # Delete old mapping if offer was getting edited
-                        q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
-                        await connection.execute(q, old_offer_id)
-                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_info, old_offer_id)
-                    else:
-                        # Inert new offer if it wasn't getting edited
-                        q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type) VALUES($1, $2, $3) RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_info, offer_type)
-                    # Update mapping common to both
-                    """  map_data = [(pid, offer_id) for pid in package_ids]
-                    q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
-                    await connection.executemany(q, map_data) """
+                    # Inert new offer if it wasn't getting edited
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':
             offer_id = int(self.get_argument('offer_id'))
+            # Delete offer from database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    """ q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, offer_id) """
-                    q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, offer_id)
+                    q = "DELETE FROM eg_%s_offers WHERE ID=$1 RETURNING offer_info;" % self.eg_hosttable_prefix
+                    offer_info = await connection.fetchval(q, offer_id)
+            # Delete the images associated with this offer
+            if offer_info:
+                offer_info = escape.json_decode(offer_info)
+                image_filenames = list(map(lambda url: os.path.basename(url), offer_info['image_urls']))
+                for fname in image_filenames:
+                    deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, fname)
+
             self.redirect('/wl_admin/customize_website/offers')
 
         else:

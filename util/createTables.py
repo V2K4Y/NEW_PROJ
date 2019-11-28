@@ -855,10 +855,25 @@ CREATE TABLE eg_%s_report_question (
 ############################################ OFFER TABLES #####################################################
 
 '''
-Tis table stores the offer slider data shown in homepage
-    • offer_info    : JSON structure to hold the information of offers.
-                      {image_url: '', package_id: '', offer_url: '', bundle_name: ''}
-    • offer_type    : Added support to add to different types of offer banner. 1- Branding, 2- offers
+Offers can be of following types:
+A. Type 1: Branding offers
+        These are branding offers meant to display a branding image and a target URL associated with that image.
+        When a user clicks on this image, target URL will be opened. Image has to be uploaded in 2 dimensions: mobile & desktop
+        Hence while creating them, we need to choose the following:
+            1. Image Onclick target URL
+            2. Image (mobile and desktop)
+
+        Structure of "offer_info": {"target_url": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+B. Type 2: Package Promotional Offers
+        These offers are used to promote existing packages offerred on testseries website and any coupon that
+        can be applied on it.
+        Hence while creating them, we need to choose the following:
+            1. Target Package
+            2. Auto apply coupon (optional)
+            3. Image (mobile and desktop)
+
+        Structure of "offer_info": {"package_id": 0, "coupon_code": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
 '''
 eg_offers = '''
 CREATE TABLE eg_%s_offers (

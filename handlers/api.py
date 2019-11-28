@@ -201,9 +201,9 @@ class EC_L0(BaseHandler):
             res = await connection.fetch(q)
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
-                    (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2,
-                    (SELECT COUNT(1) as total_users FROM eg_%s_users) AS x3;
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
+                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id AND ESS.level=4) AS x2,
+                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x3;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
@@ -353,8 +353,8 @@ class Offers(BaseHandler):
     async def get(self, version):
         '''
         'version' will be used for giving support to the previous offers for android old apps.
-            > version 1: Used for old packages.
-            > version 2: Used for new packages. 
+            > version 1: Used for old offers (currently saved as Type 3)
+            > version 2: Used for new offers
         '''
         if version == '1':
             async with self.settings['pool'].acquire() as connection:
@@ -382,14 +382,16 @@ class Offers(BaseHandler):
                 pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
                 DS[offer_id]['packages'].append(pack_info)
             self.write_api_response(DS)
-        
+
         elif version == '2':
+            # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
+            # Ones the old offers are moved to Type 2, Type 3 check can be removed.
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT offer_info, offer_type FROM eg_%s_offers WHERE offer_type!=$1' % (self.eg_hosttable_prefix)
-                res = await connection.fetch(q, 3)
-            return_ds = [[escape.json_decode(_['offer_info']), int(_['offer_type'])] for _ in res]
+                q = "SELECT offer_info, offer_type::INTEGER FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+            return_ds = [[_['offer_info'], ['offer_type']] for _ in res]
             self.write_api_response(return_ds)
-        
+
         else:
             return self.write_api_response("", False, "Invalid request!")
 

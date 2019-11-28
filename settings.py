@@ -7,7 +7,7 @@ import traceback
 import random
 from collections import OrderedDict
 from datetime import datetime
-from os import getenv, makedirs, mkdir
+from os import getenv, makedirs, mkdir, remove
 from os.path import dirname, exists, join, splitext
 from uuid import uuid4
 
@@ -38,6 +38,29 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+################################################################################################################################
+
+# The main idea is that all the media elements for a client should be placed in a separate folder owned by it.
+# Inside that folder there has to be various categories defined, and the actual media should be dumped inside these category folders.
+# Together "WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING" and "getWhitelabelClientMediaLocation()" takes care of all the aspects like figuring out the client folder id & category id, as its meant to be a general purpose.
+
+WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
+    'current_affair': 'current_affair_images',
+    'offers': 'offer_images'
+}
+
+def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
+    eg_hosttable_prefix_hashed = eg_hosttable_prefix + 251994        # We add a random number offset to prevent exposing original client id in URL
+    media_folder_name = WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING.get(category)
+    if media_folder_name:
+        directory_location = "%s/%s/%s" % (getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix_hashed, media_folder_name)
+        return directory_location
+    else:
+        return None
+
+################################################################################################################################
+
 
 ################################################################################################################################
 # ENSURE BASIC MEDIA FOLDER STRUCTURE
@@ -122,22 +145,23 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
     11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
     12. saveImageFileUsingFileHandle()    : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
-    13. sendMailNotification()            : Send e-mail notification
-    14. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    15. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
+    13. deleteImageFileUsingIdFilename()  : This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
+    14. sendMailNotification()            : Send e-mail notification
+    15. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
+    16. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
                                             and additional check of test allotment if classroom assistance program is enabled
-    16. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+    17. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
                                             It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
                                             Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
                                             Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-    17. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
-    18. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
+    18. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
+    19. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
                                             Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
-    19. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+    20. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
-    20. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
-    21. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
-    22. sanitizePhoneNo()                 : This function is used to sanitize phone no
+    21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    23. sanitizePhoneNo()                 : This function is used to sanitize phone no
 '''
 
 def seo_transform(x):
@@ -578,22 +602,17 @@ def saveFileUsingFileHandle(filehandle):
     return file_abspath
 
 
-def saveImageFileUsingFileHandle(category, eg_hosttable_prefix, filehandle):
+def saveImageFileUsingFileHandle(media_category, eg_hosttable_prefix, filehandle):
     '''
     This function is meant for an advanced general purpose usage of function "saveFileUsingFileHandle()".
     Eventually "saveFileUsingFileHandle()" will be depreceated and all the existing file save actions have to be moved to this design.
 
     The main idea is that all the media elements for a client should be placed in a separate folder owned by it.
-    Inside that folder there has to be various categories defined, and the actual media should be dumped inside these category folders.
-    This function takes care of all the aspects like figuring out the client folder id & category id, as its meant to be a general purpose.
+    Inside that folder there has to be various categories defined, and the actual media should be dumped inside these media_category folders.
+    This function takes care of all the aspects like figuring out the client folder id & media_category id, as its meant to be a general purpose.
     '''
-    # Never update below dictionary without prior permission from the highest level manager.
-    folder_cat_name_mapping = {
-        'current_affair': 'current_affair_images'
-    }
 
-    # Obtain the directory location, and create intermediate paths if required
-    directory_location = "%s/%s/%s" % (getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix, folder_cat_name_mapping[category])
+    directory_location = getWhitelabelClientMediaLocation(media_category, eg_hosttable_prefix)
     if not exists(directory_location):
         makedirs(directory_location)
 
@@ -608,6 +627,15 @@ def saveImageFileUsingFileHandle(category, eg_hosttable_prefix, filehandle):
     # Below convention will keep the filenames standardized for direct adressing by URL
     file_abspath = "/" + file_abspath
     return file_abspath
+
+
+def deleteImageFileUsingIdFilename(media_category, eg_hosttable_prefix, img_filename):
+    '''
+    This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
+    '''
+    directory_location = getWhitelabelClientMediaLocation(media_category, eg_hosttable_prefix)
+    file_abspath = "%s/%s" % (directory_location, img_filename)
+    remove(file_abspath)
 
 
 async def sendMailNotification(pool, eg_hosttable_prefix, event_name, audience_name, data_id, test_mail=None):
