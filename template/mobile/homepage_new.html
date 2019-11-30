@@ -96,7 +96,7 @@
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
 									<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img" /></a>
-									<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(parseOfferData(offer[0], 'package_id'), parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img"></a>
+									<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[2], parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img"></a>
 								</div>
 							</li>
 						</ul>
@@ -104,6 +104,32 @@
 				</div>
 			</div>
 		</div>
+		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
+		{% if r_data.get('whitelabel_priviledge_client') %}
+		<div class="mbH_testSeies_head">
+		{% else %}
+		<div class="mbH_testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint_mobile.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
+			{% end %}
+			<div class="container">
+				{% if r_data.get('whitelabel_priviledge_client') %}
+				<h3 class="mbH_tst_banner_text">Save your study time upto 40%</h3>
+				{% else %}
+				<h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				{% end %}
+				<div class="row mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+					<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
+						<p>Perform</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator">
+						<p>Analyse</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 mbH_tst_banner_text_seprator1">
+						<p>Improve</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
 				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData)">
@@ -132,7 +158,7 @@
 						</div>
 					</div>
 				</div>
-				<div class="row" style="display: none;">
+				<!-- <div class="row" style="display: none;">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading">Prepare With Best Online Test Series</h4>
 						<div class="NwH-bottomLine"></div>
@@ -165,14 +191,14 @@
 							<p>Get Trending video related to exams</p>
 						</div>
 					</div>
-				</div>
+				</div> -->
 				<div class="row" ng-if="popularExamsData.length > 0">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading">Popular Exams</h4>
 						<div class="NwH-bottomLine"></div>
 					</div>
 					<div class="col-xs-6 col-sm-3" ng-repeat="popularExam in popularExamsData">
-						<a target="self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
+						<a target="_self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
 							<span class="Nw_ExmPoprIcon">
 								<img class="img-responsive" ng-src="{{!popularExam.image}}" alt="exam icon"> 
 							</span>
@@ -212,7 +238,7 @@
 												<img class="searchLoaderImg exams_data_loader" alt="" src="{{ static_url('images/mobile_header/loading.gif') }}">
 											</div>
 											<ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
-												<li ng-repeat="l2Data in currentL1Data[$index].L2"><a target="_blank" ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
+												<li ng-repeat="l2Data in currentL1Data[$index].L2"><a target="_self" ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
 											</ul>
 										</li>
 									</ul>

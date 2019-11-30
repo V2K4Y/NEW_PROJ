@@ -375,7 +375,7 @@
 	margin: 0px auto 0px;
 }
 .Nwh_showPartnr .lSPager.lSpg,.Nwh_showPartnr .lSAction,.NwH_vdoDiv .lSPager.lSpg,
-.NwBannerSlider .lSPager.lSpg,.NwH_testimonial .lSPager.lSpg {
+.NwH_testimonial .lSPager.lSpg {
 	display: none !important;
 }
 .NwH_testimonial .lSAction {
@@ -481,3 +481,131 @@
   .TstCo_BuyC {
 	margin: 8px -10px -5px -10px;
    }
+
+.mbH_testSeies_head {
+	background: linear-gradient(#c92627, #f8693d);
+	padding: 5px 0 14px;
+}
+.mbH_tst_banner_text,
+.mbH_tst_banner_text_seprator,
+.mbH_tst_banner_text_seprator1 p {
+  text-align: center;
+  color: #fff
+}
+h3.mbH_tst_banner_text {
+  font-family: Roboto Slab;
+  font-size: 25px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+.mbH_tst_explore_text {
+  width: 98%;
+  margin: 0 auto
+}
+
+.mbH_tst_banner_text_seprator p,
+.mbH_tst_banner_text_seprator1 p {
+  float: left;
+  font-size: 18px
+}
+
+.mbH_tst_banner_text_seprator::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: -3px;
+  width: 2px;
+  height: 14px;
+  z-index: 3;
+  background-color: #fff
+}
+
+.mbH_tST_Search_bg_new {
+	box-shadow: 0 0 0 10px rgba(230, 230, 230, 0.16);
+	padding: 0 0 0 0;
+  }
+  .mbH_tST_ExamSearch_new {
+	width: 93%;
+	margin: 45px auto 19px;
+  }
+  .mbH_testS_exam_search_new .form-control {
+	  height: 46px;
+	  box-shadow: unset;
+	  border: none;
+  }
+  .mbH_testS_exam_search_new .btn {
+	background: #060814;
+	border: none;
+	height: 46px;
+	color: #fff;
+	border-top-right-radius: 4px;
+	border-bottom-right-radius: 4px;
+	width: 53px;
+  }
+  .mbH_testS_exam_search_new .btn:hover {
+	background: #101536;
+  }
+  .mbH_testS_exam_search_new .form-control::placeholder {
+	color: #b3b3b3;
+	font-family: 'Raleway-Medium';
+	font-size: 14px;
+	letter-spacing: 2px;
+  }
+
+  .testS_examSearch_list_new {
+	max-height: 250px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	background-color: #111627 !important;
+	position: absolute !important;
+	padding: 0;
+	z-index: 100 !important;
+	width: calc(100% - 53px);
+	top: 46px;
+  }
+  .mbH_Exam_nameList_new{
+	list-style-type: none;
+	padding: 0;
+	margin: 0;
+  }
+  .mbH_Exam_nameList_new li{
+	border: 1px solid #ddd;
+	margin-top: -1px;
+	background-color: transparent;
+	padding: 12px;
+	text-decoration: none;
+	font-size: 18px;
+	cursor: pointer;
+	width: 100%;
+	height: auto;
+	min-height: 30px;
+	padding: 3px 5px 3px 10px;
+  }
+  .mbH_Exam_nameList_new li a{
+	color: #ccc;
+	text-decoration: none;
+	display: block;
+	outline: none;
+  }
+  .mbH_Exam_nameList_new li:hover{
+	background-color: #eee;
+  }
+  .mbH_Exam_nameList_new li:hover a{
+   color: #000;
+  }
+  .mbH_testS_exam_search_new .form-control.loading {
+	  background: url(../../images/loadingInput.gif) no-repeat right center;
+	  background-color: #fff !important;
+  }
+  .NwBannerSlider .lSPager.lSpg {
+	margin-top: -18px !important;
+  }
+  .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li a {
+	  background-color: white;
+  }
+  .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li:hover a, .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li.active a {
+    background-color: #428bca;
+}

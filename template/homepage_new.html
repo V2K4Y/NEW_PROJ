@@ -94,12 +94,38 @@
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
 							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img" /></a>
-							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(parseOfferData(offer[0], 'package_id'), parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img"></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[2], parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img"></a>
 						</div>
 	                </li>
 	            </ul>
 	        </div>
 		</div>
+		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
+		{% if r_data.get('whitelabel_priviledge_client') %}
+		<div class="testSeies_head">
+		{% else %}
+		<div class="testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
+		{% end %}
+			<div class="container">
+				{% if r_data.get('whitelabel_priviledge_client') %}
+				<h3 class="tst_banner_text">Save your study time upto 40%</h3>
+				{% else %}
+				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				{% end %}
+				<div class="row tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Perform</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+						<p>Analyse</p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
+						<p>Improve</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% end %}
 		<div class="Nhm_TestCounter">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
@@ -181,7 +207,7 @@
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
-							<a target="self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
+							<a target="_self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
 								<span class="Nw_ExmPoprIcon">
 									<img class="img-responsive" ng-src="{{!popularExam.image}}" alt="exam icon"> 
 								</span>

@@ -155,7 +155,9 @@
                     {% end %}
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
                     <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span> Admin Panel</a></li>
+                    {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                     <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span> Activation Key</a> </li>
+                    {% end %}
                     <li>
                         {% if r_data.get('contact_no') %}
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
@@ -208,7 +210,7 @@
                                                     </ul>
                                               </div>
                                               <div class="input-group-btn">
-                                                <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)">
+                                                <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
                                                     <svg class="svg-icon" viewBox="0 0 20 20">
                                                         <path fill="" d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
                                                             c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
@@ -731,22 +733,6 @@
         });
     
         //input box dropdown
-            $('.mbH_Exam_nameList').hide();
-    
-            $(document).on('click', function(e) {
-                if ( $(e.target).closest('.mbH_examCourseBox').length ) {
-                    $(".mbH_Exam_nameList").show('1000');
-                }else if ( ! $(e.target).closest('.mbH_Exam_nameList').length ) {
-                    $('.mbH_Exam_nameList').hide('1000');
-                }
-            });
-    
-            $(".mbH_Exam_nameList").on("click","a", function(e){
-                e.preventDefault();
-                var $this = $(this).parent();
-                $this.addClass("select").siblings().removeClass("select");
-                $(".mbH_examCourseBox").val($this.data("value"));
-            })
     
             $("form[name=size-form]").submit(function(e) {
                 if ($(this).find("li.select").length == 0) {
@@ -755,10 +741,6 @@
                 }
             });
     
-        //search
-        $(".TS_search").on('click', function () {
-            $('#Slide_Div').fadeToggle('400');
-        });
     </script>
 </body>
 

@@ -3,7 +3,7 @@ Script to alter eg_offers table. This change was proposed after new offer types 
 and the chganges required schema updated like column renaming "offer_img_info" into "offer_info", etc.
 '''
 
-import os, re
+import os, re, json
 from dotenv import load_dotenv
 import asyncpg, asyncio
 
@@ -29,7 +29,7 @@ async def main():
     print('>> Aggregated wl_client IDs')
 
     for wlc in wl_clients:
-        print(">> Started to update eg_offers table for: %s" % wlc['domain'])
+        print(">> Started to update eg_offers and eg_whitelabel_client_meta tables for: %s" % wlc['domain'])
         async with pool.acquire() as connection:
             async with connection.transaction():
                 q = "ALTER TABLE eg_%s_offers RENAME offer_img_info TO offer_info;" % wlc['id']
@@ -45,7 +45,15 @@ async def main():
                     await connection.execute(q, 3, offer['id'])
                 q = "ALTER TABLE eg_%s_offers ALTER COLUMN offer_type SET NOT NULL;" % wlc['id']
                 await connection.execute(q)
-        print(">> Updated eg_offers table for: %s" % wlc['domain'])
+                # Adding 'show_banner' in 'homepage_masthead' to show masthead banner as default for all clients in new homepage.
+                # Client can hide this from wl_admin panel
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key=$1 AND client_id=$2;"
+                meta_data = await connection.fetchval(q, 'homepage_masthead', wlc['id'])
+                meta_data = json.loads(meta_data)
+                meta_data['show_banner'] = '1'
+                q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
+                await connection.execute(q, json.dumps(meta_data), 'homepage_masthead', wlc['id'])
+        print(">> Updated eg_offers and eg_whitelabel_client_meta tables for: %s" % wlc['domain'])
 
 
 if __name__ == '__main__':

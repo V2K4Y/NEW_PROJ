@@ -143,12 +143,12 @@
                         $timeout(function(){
                             if ($scope.offerData.length > 1) {
                                 $("#NwBanner-Slider-Offer").lightSlider({
-                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: false
+                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: true
                                 });
                             }
                             else {
                                 $("#NwBanner-Slider-Offer").lightSlider({
-                                    loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager: false
+                                    loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager: false, enableDrag: false
                                 });
                             }
                         }, 200);

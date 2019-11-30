@@ -27,7 +27,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         # usm_so        : User Metric Show Original,
         # usm_cceg      : User Metric Current Count EduGorilla
         # show_actv_key : Show Activation Key
-        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key'),
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
