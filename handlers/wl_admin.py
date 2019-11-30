@@ -1955,22 +1955,22 @@ class ajaxOffers(BaseHandler):
                 la = await connection.fetch(q, int(bundle_id))
                 if la[0]['level_applicable'] == 3:
                     q = '''
-                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                         WHERE EEP.bundle_id=$1
-                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
                         ''' % self.eg_hosttable_prefix
                 else:
                     q = '''
-                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
                         WHERE EEP.bundle_id=$1
-                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
                         ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(bundle_id) )
-            data = [[_['id'], _['validity'], _['pack_curr_price']] for _ in res]
+            data = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in res]
             self.write_api_response(data)
 
     @userLevel5
