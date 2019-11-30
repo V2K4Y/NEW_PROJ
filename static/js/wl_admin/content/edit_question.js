@@ -124,7 +124,10 @@ function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr) {
 function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
     $('#editable-question').trumbowyg('html', q_string);                // Update question string
     $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);         // Update question explanation
-    $('#editable-passage').trumbowyg('html', (q_passage || ''));        // Update question passage
+    if(q_passage) {
+        $('#editable-passage').trumbowyg('html', q_passage);            // Update question passage
+        $('#delete_passage_btn').fadeTo(500, 1);                        // Show Delete Button if passage exist
+    }
 }
 
 function update_slug(slug_arr, marks) {

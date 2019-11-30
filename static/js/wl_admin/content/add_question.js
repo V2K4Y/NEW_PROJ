@@ -438,15 +438,15 @@ function showQuestionEditor(el) {
     $('.passage_container').hide();                     // Hide passage editor
     $('#delete_passage_btn').parent().hide();
     $('.question_container').show();                    // Show question editor
-    $('.passage_button').removeClass('active');
-    $('.ques_button').addClass('active');
+    $('.ques_button').addClass('active disabled');
+    $('.passage_button').removeClass('active disabled');
 }
 
 function showPassageEditor(el) {
     $('.question_container').hide();                    // Hide question editor
     $('.passage_container').show();                     // Show passage editor
-    $('.ques_button').removeClass('active');
-    $('.passage_button').addClass('active');
+    $('.ques_button').removeClass('active disabled');
+    $('.passage_button').addClass('active disabled');
     $('#edit_passage_btn').parent().fadeIn(500);
 }
 
@@ -468,6 +468,9 @@ function editDeletePassage(value) {
     if(value == 1) {
         // Enable passage editor so the changes can be done
         $('#editable-passage').trumbowyg('enable');
+        $('#edit_passage_btn').removeClass('disabled');
+        // Show Delete passage btn
+        $('#delete_passage_btn').fadeTo(500, 1);
     } else {
         // Enable Passage editor and clear current data of the passage
         $('#editable-passage').trumbowyg('html', '');
