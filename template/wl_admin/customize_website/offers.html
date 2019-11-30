@@ -25,6 +25,10 @@
         color: white;
         font-size: 16px;
     }
+    .manual_upload{
+        color: red !important;
+        cursor: pointer;
+    }
 </style>
 {% end %}
 
@@ -36,7 +40,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Add Offer</b>
             </div>
-            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add" method="POST" enctype="multipart/form-data">
+            <form class="form-horizontal">
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
@@ -99,8 +103,8 @@
                         </div>
                     </div>
                     <!-- Offer Image (this is independant of offer type) -->
-                    <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label">Offer Image</label>
+                    <div class="form-group row justify-content-center offer_type_manual_image">
+                        <label class="col-md-3 col-form-label">Upload Offer Image</label>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <input class="form-control-file" type="file" id="offer_image_desktop" name="offer_image_desktop" onchange="showImagePreview(this)" required>
@@ -112,6 +116,21 @@
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <span class="small text-muted">Offer image for mobile size screen (Recommended ratio: 2:1)</span>
                             </div>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center offer_type_2_image" style="display: none;">
+                        <label class="col-md-3 col-form-label">Offer Image</label>
+                        <div class="col-md-6">
+                            <div id="preview_desktop_image"></div>
+                            <input type="hidden" name="desktop_img_data" id="desktop_img_data">
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center offer_type_2_image" style="display: none;">
+                        <label class="col-md-3 col-form-label"></label>
+                        <div class="col-md-6">
+                            <div id="preview_mobile_image"></div>
+                            <input type="hidden" name="mobile_img_data" id="mobile_img_data">
+                            <canvas id="offer_img_canvas" style="width: 100%; display: none;"></canvas>
                         </div>
                     </div>
                 </div>

@@ -12,6 +12,9 @@ var PACK_TYPE_DEFINITIONS = {
     'PT_10': 'At Level 3: Unlock SBI Mains'
 }
 
+var PACKAGE_INFO = null;
+var MOBILE_MANUAL_UPLOAD = false;
+var DESKTOP_MANUAL_UPLOAD = false;
 window.onload = init();
 
 
@@ -26,6 +29,141 @@ function init() {
 
 function prepareAndShowAddOfferCard() {
     // Prepare pack_type dropdown
+    var html = "";
+    $.each(PACK_TYPE_DEFINITIONS, function(pack_type, pack_def) {
+        html += `<option value="${pack_type}">${pack_def}</option>`
+    });
+    $('#package_category').html(html);
+    $('#package_category').prop('selectedIndex', -1);
+    // Make card visible
+    $('#card_1').fadeIn();
+}
+
+function renderCanvas(pack_id) {
+
+    var original_price, days, final_price, discount, gradient, width, height, imgData;
+    var canvas = document.getElementById('offer_img_canvas'); 
+    var ctx = canvas.getContext('2d');
+    var imageText = {
+        middle: ["Unlock Package", "& practice all", "Exams"],
+    }
+    var packName = $('#package_bundles option:selected').text();
+    packName = packName.replace('-', ' ').replace('&', '').split(' ');
+    packName = (packName.length < 3)?packName[1]:packName[1] + ' ' + packName[2];
+    
+    var index = PACKAGE_INFO.findIndex((e) => { return e[0] == pack_id; });
+    if(index > -1){
+        original_price = PACKAGE_INFO[index][3];
+        days = PACKAGE_INFO[index][1];
+        final_price = PACKAGE_INFO[index][2];
+        discount = Math.round(((original_price-final_price)/original_price) * 100);
+    }
+
+    // Creating Desktop Image object
+    const desktop_img = new Image(60, 60);
+    desktop_img.onload = drawDesktopImage;
+    desktop_img.src = '/static/images/static_images_banner.png';
+
+    // Creating Mobile Image object
+    const mobile_img = new Image(60, 60);
+    mobile_img.onload = drawMobileImage;
+    mobile_img.src = '/static/images/static_images_banner-mobile.png';
+
+    // Function to draw desktop image on canvas
+    function drawDesktopImage(){
+        width = this.naturalWidth;
+        height = this.naturalHeight;
+        canvas.width = width;
+        canvas.height = height;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(this, 0, 0);
+
+        // Right Section
+        ctx.font = "Bolder 30px Calibri";
+        gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        gradient.addColorStop("0", "magenta");
+        gradient.addColorStop("1","blue");
+        ctx.fillStyle = gradient;
+        ctx.fillText(days + " DAYS ₹" + final_price, width - 570, (height/2)  + 16);
+        
+        // Middle Section 
+        ctx.font = "Bolder 48px Calibri";
+        gradient.addColorStop("0","yellow");
+        gradient.addColorStop("0.25", "yellow");
+        gradient.addColorStop("0.5","orange");
+        gradient.addColorStop("0.9", "red");
+        gradient.addColorStop("1.0", "red");
+        ctx.fillStyle = gradient;
+        ctx.fillText(imageText.middle[0], (width/2) - 300, height/2 - 43);
+        ctx.fillStyle = 'white';
+        ctx.fillText(imageText.middle[1], (width/2) - 300, (height/2) + 10);
+        ctx.fillText(packName+" "+imageText.middle[2], (width/2) - 300, (height/2) + 65);
+        
+        // Left Section
+        ctx.font = "Bold 60px Calibri";
+        ctx.fillStyle = "white";
+        ctx.fillText(discount, 290, height/2 - 60);
+        imgData = canvas.toDataURL();
+
+        $('#preview_desktop_image').html(`<img src="${imgData}" style="width: 100%;"><span class="small text-muted">Auto Generated Desktop Offer image; Don't like it? <a class="manual_upload" onclick="uploadImgManually('')">Click to upload manually</a></span>`);
+        $('#desktop_img_data').val(imgData);
+    }
+    
+    // Function to draw mobile image on canvas
+    function drawMobileImage(){
+        width = this.naturalWidth;
+        height = this.naturalHeight;
+        canvas.width = width;
+        canvas.height = height;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(this, 0, 0);
+      
+        // Right Section
+        ctx.font = "Bolder 12px Calibri";
+        gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        gradient.addColorStop("0", "magenta");
+        gradient.addColorStop("1","blue");
+        ctx.fillStyle = gradient;
+        ctx.fillText(days + " DAYS ₹" + final_price, width/2 + 33, (height/2)  + 32);
+
+        // Middle Section
+        ctx.font = "Bolder 17px Calibri"; 
+        gradient.addColorStop("0","yellow");
+        gradient.addColorStop("0.25", "yellow");
+        gradient.addColorStop("0.5","orange");
+        gradient.addColorStop("0.9", "red");
+        gradient.addColorStop("1.0", "red");
+        ctx.fillStyle = gradient;
+        ctx.fillText(imageText.middle[0], (width/2) , 40);
+        ctx.fillStyle = 'white';
+        ctx.fillText(imageText.middle[1], (width/2), 60);
+        ctx.fillText(packName, (width/2), 80);
+        ctx.fillText(imageText.middle[2], (width/2), 100);
+        
+        // Left Section
+        ctx.font = "Bold 30px Calibri";
+        ctx.fillStyle = "white";
+        ctx.fillText(discount, 38, 63);
+        imgData = canvas.toDataURL();
+        $('#preview_mobile_image').html(`<img src="${imgData}" style="width: 100%;">   <span class="small text-muted">Auto Generated Mobile Offer image; Don't like it? <a class="manual_upload" onclick="uploadImgManually('mobile')">Click to upload manually</a></span>`);
+        $('#mobile_img_data').val(imgData);
+    }
+}
+
+function dataURItoBlob(dataURI) {
+    var byteString = atob(dataURI.split(',')[1]);
+    var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
+  
+    var ab = new ArrayBuffer(byteString.length);
+    var ia = new Uint8Array(ab);
+    for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+    }
+    var blob = new Blob([ab], {type: mimeString});
+    return blob;
+  }
+function updateAddOffersCard() {
+    // Update pack_type dropdown
     var html = "";
     $.each(PACK_TYPE_DEFINITIONS, function(pack_type, pack_def) {
         html += `<option value="${pack_type}">${pack_def}</option>`
@@ -93,6 +231,13 @@ function prepareAndShowExistingOfferCard() {
 
 
 function getPackBundlesUsingPackType(pack_type) {
+    $('.offer_type_2_image').fadeOut(400);
+    $('.offer_type_manual_image').fadeOut();
+    $('.offer_type_manual_image input').removeAttr('required');
+    $('.offer_type_manual_image input').val('');
+    $('.preview_image_container').html('');
+    DESKTOP_MANUAL_UPLOAD = false;
+    MOBILE_MANUAL_UPLOAD = false;
     var url = `/api/v1/wl_admin/ajax_offers?action=get_bundles_in_pack_type&pack_type=${pack_type}`;
     $.getJSON(url, function(resp) {
         var html_select = "";
@@ -110,6 +255,7 @@ function getPacksUsingBundleId(bundle_id) {
     var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&bundle_id=${bundle_id}`;
     $.getJSON(url, function(resp) {
         var html_select = "";
+        PACKAGE_INFO = resp.result.data;
         $.each(resp.result.data, function(bundle_id, pack) {
             html_select += `<option value="${pack[0]}">${pack[1]} days At &#8377 ${pack[2]}</option>`;
         });
@@ -122,6 +268,8 @@ function getPacksUsingBundleId(bundle_id) {
 
 function packageSelectionOnchange(pack_id) {
     $('#offer_coupon_code').parent().parent().fadeIn();
+    $('.offer_type_2_image').fadeIn();
+    renderCanvas(pack_id);
 }
 
 
@@ -174,15 +322,27 @@ function offerTypeChange() {
     if (offer_type == '1') {
         // Because there are multiple "offer_type_2", transition is not smooth (even when 1 of the "offer_type_2" becomes invisible instead of all, callback is called)
         // Hence we fadeOut in general, but exlusively keep a check on "offer_type_2_head"
+        $('.offer_type_2_image').fadeOut();
         $('.offer_type_2').fadeOut();
         $('.offer_type_2_head').fadeOut(400, function() {
             $('.offer_type_1').fadeIn();
         });
         // Remove "required" attributed from "offer_type_2" fields as it will create issues on form submission
         $('.offer_type_2 select').removeAttr('required');
+        $('.offer_type_2_image input').removeAttr('required');
         // Add required attribute to "offer_type_1" fields
         $('.offer_type_1 input').prop('required', true);
+        // Added required attribute from "offer_type_manual_image" fields
+        $('.offer_type_manual_image').fadeIn(400);
+        $('.offer_type_manual_image input').prop('required', true);
+        $('.offer_type_manual_image input').css('display', '');
+        $('.offer_type_manual_image input').val('');
+        $('.offer_type_manual_image span').css('display', '');
+        $('.preview_image_container').html('');
+        DESKTOP_MANUAL_UPLOAD = true;
+        MOBILE_MANUAL_UPLOAD = true;
     } else if (offer_type == '2') {
+        $('.offer_type_manual_image').fadeOut(400);
         $('.offer_type_1').fadeOut(400, function() {
             $('.offer_type_2_head').fadeIn();
         });
@@ -190,6 +350,13 @@ function offerTypeChange() {
         $('.offer_type_1 input').removeAttr('required');
         // Add required attribute to "offer_type_2" fields
         $('.offer_type_2 select').prop('required', true);
+        // Remove required attribute from "offer_type_manual_image" fields as images will be auto-generated
+        $('.offer_type_manual_image input').removeAttr('required');
+        $('.offer_type_manual_image input').css('display', 'none');
+        $('.offer_type_manual_image span').css('display', 'none');
+        $('.offer_type_manual_image input').val('');
+        DESKTOP_MANUAL_UPLOAD = false;
+        MOBILE_MANUAL_UPLOAD = false;
     }
 }
 
@@ -201,7 +368,7 @@ function showImagePreview(input_object) {
         var html = `
             <div class="row">
                 <div class="col-md-12">
-                    <img class="img-responsive" src="${img_src}" style="max-height: 80px; max-width: 120px;" />
+                    <img class="img-responsive" src="${img_src}" style="width: 100%;" />
                     <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${html_id}')">Change Image</button>
                 </div>
             </div>`;
@@ -234,4 +401,45 @@ function resetUploadedImage(html_id) {
 }
 
 
+$('#card_1 form').on('submit', function(e){
+    e.preventDefault();
+    var formData = new FormData($(this)[0]);
+
+    if(!DESKTOP_MANUAL_UPLOAD)
+        formData.append('offer_image_desktop', dataURItoBlob($('#desktop_img_data').val()), 'banner.png');
+        
+    if(!MOBILE_MANUAL_UPLOAD)
+        formData.append('offer_image_mobile', dataURItoBlob($('#mobile_img_data').val()), 'banner_mobile.png');
+        
+    $.ajax({
+        type: 'POST',
+        url: '/api/v1/wl_admin/ajax_offers?action=offer_add',
+        data: formData,
+        processData: false,
+        contentType: false
+    }).done(function(response){
+        card_1_resetAction();
+    });
+});
+
+function uploadImgManually(device){
+    $('.offer_type_manual_image').fadeIn(200);
+    if(device == 'mobile'){
+        MOBILE_MANUAL_UPLOAD = true;
+        $('#offer_image_mobile').prop('required', true);
+        $('#offer_image_mobile').css('display', '');
+        $('#offer_image_mobile').next().next('span').css('display', '');
+        $('#preview_mobile_image').html('');
+    }
+    else{
+        DESKTOP_MANUAL_UPLOAD = true;
+        $('#offer_image_desktop').prop('required', true);
+        $('#offer_image_desktop').css('display', '');
+        $('#offer_image_desktop').next().next('span').css('display', '');
+        $('#preview_desktop_image').html('');
+    }
+
+    if(MOBILE_MANUAL_UPLOAD && DESKTOP_MANUAL_UPLOAD)
+        $('.offer_type_2_image').fadeOut(400);
+}
 // ########################################################################################################
