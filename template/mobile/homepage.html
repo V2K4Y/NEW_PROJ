@@ -284,6 +284,7 @@
    <!-- popup end -->
    <div class="mbH_testSeies_ExamName">
       <div class="container">
+         {% if r_data['id'] != 123 %}
          <div class="row mbH_tst_user_exam">
             <div class="col-xs-3 col-sm-3 col-md-3  mbH_tst_user_exam_nob  mbH_tst_user_exam_seprator">
                <b ng-bind="adjustStudentCount(allData.users_month)"></b>
@@ -302,6 +303,7 @@
                <p>Questions Attempted</p>
             </div>
          </div>
+         {% end %}
          <div class="row">
             <div class="col-xs-12 col-sm-12 col-md-12 mbH_ts_stamp_div">
                <div class="mbH_stamp_heading">

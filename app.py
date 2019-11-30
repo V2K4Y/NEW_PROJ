@@ -110,7 +110,7 @@ class Application(tornado.web.Application):
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
-            (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
+            (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
@@ -141,7 +141,6 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
@@ -235,7 +234,8 @@ class Application(tornado.web.Application):
             ##########################################################################################
             # Android specific handlers
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
-            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication)
+            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
+            (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

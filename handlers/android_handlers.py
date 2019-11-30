@@ -115,3 +115,76 @@ class AndroidLandingAfterAuthentication(BaseHandler):
         # [l1_name, l2_ids, l2_names, l5_count]
         return_ds = [[_['l1_name'], _['l2_ids'], _['l2_names'], _['l5_count']] for _ in res]
         self.write_api_response(return_ds)
+
+
+class SingleAppOffers(BaseHandler):
+    '''
+    The idea of this handler is to return offers relvent to a single app based on its L2 id or L3 id.
+    Hence its different from the Offers handler defined in api.py which is used by below audience (because they don't need selective filtering of offers):
+        1. Main app
+        2. Whitelabel app
+        3. Website
+    Therefore current handler is made for exclusive use by Single App as they need app based filtering.
+    '''
+    @authenticated
+    async def post(self):
+        level = self.get_body_argument('level', None)
+        exam_id = self.get_body_argument('exam_id', None)
+
+        if level is None or exam_id is None:
+            return self.write_api_response("", False, "Incomplete POST body")
+
+        if level not in ["2", "3"] or not exam_id.isdigit():
+            return self.write_api_response("", False, "Invalid POST body values")
+        level, exam_id = int(level), int(exam_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            # Get relevant offer ids
+            if level == 2:
+                q = '''
+                    SELECT DISTINCT(EOPM.offer_id) offer_id
+                    FROM eg_%s_offer_package_map AS EOPM
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EOPM.package_id
+                    WHERE LIPM.l3_id IN (
+                        SELECT L3.ID
+                        FROM eg_%s_section_subscription AS LL3
+                        INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
+                        WHERE L3.exam_id = $1 AND L3.level=3
+                    );
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                relevant_offer_ids = [_['offer_id'] for _ in await connection.fetch(q, exam_id)]
+
+            elif level == 3:
+                q = '''
+                    SELECT DISTINCT(EOPM.offer_id) offer_id
+                    FROM eg_%s_offer_package_map AS EOPM
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EOPM.package_id
+                    WHERE LIPM.l3_id = $1
+                    ''' % self.eg_hosttable_prefix
+                relevant_offer_ids = [_['offer_id'] for _ in await connection.fetch(q, exam_id)]
+
+            # Get data of relevant offers (this is same as the one defined in api.py)
+            q = '''
+                SELECT EO.ID, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                FROM eg_%s_offers AS EO
+                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                WHERE EO.ID = ANY($1::int[]);
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            relevant_offers_ds = await connection.fetch(q, relevant_offer_ids)
+
+        response_ds = dict()
+        for res in relevant_offers_ds:
+            offer_id = res['id']
+            if offer_id not in response_ds:
+                response_ds[offer_id] = {
+                    'pack_name': res['pack_name'],
+                    'desc': res['pack_descr'],
+                    'l5_test_count': res['l5_test_count'],
+                    'packages': []
+                }
+            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info, pack_id]
+            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], None, res['pack_id']]
+            response_ds[offer_id]['packages'].append(pack_info)
+        self.write_api_response(response_ds)

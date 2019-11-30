@@ -288,21 +288,23 @@ async def packageAutoAllotFromLastUpdate(db_commit):
                     '''.format(wlc['id'])
                 last_auto_allot_date = await connection.fetchval(q, users_ids_who_bought_original_packages)
 
-                # Allot packages to all concerened users after the last auto-allot
-                extra_q_condition, query_args = "", [original_bought_packages, last_auto_allot_date]
+                extra_q_condition, query_args = ['UIPM.package_id = ANY($1::int[])'], [original_bought_packages]
                 if allowed_app_ids:
-                    extra_q_condition = "AND PT.android_app_package_version_id = ANY($3)"
                     query_args.append(allowed_app_ids)
+                    extra_q_condition.append("PT.android_app_package_version_id = ANY($%s)" % len(query_args))
+                if last_auto_allot_date:
+                    query_args.append(last_auto_allot_date)
+                    extra_q_condition.append("PT.date_created > $%s" % len(query_args))
+
                 q = '''
                     SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, PT.xda_device_id, PT.android_app_package_version_id, U.user_email
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                     INNER JOIN eg_%s_users AS U ON U.ID = PT.user_id
-                    WHERE UIPM.package_id = ANY($1::int[]) AND PT.date_created > $2
-                    %s
+                    WHERE %s
                     ORDER BY PT.user_id;
-                    ''' % (wlc['id'], wlc['id'], wlc['id'], extra_q_condition)
+                    ''' % (wlc['id'], wlc['id'], wlc['id'], ' AND '.join(extra_q_condition))
                 active_package_users = await connection.fetch(q, *query_args)
 
                 if active_package_users:

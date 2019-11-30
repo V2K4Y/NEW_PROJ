@@ -49,12 +49,6 @@ SETTINGS_META_KEYS = {
 ##################################################################################################################
 
 
-class ContentDelete(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/content_delete.html", rdata=self.eg_hosttable_meta)
-
-
 class PackagesView(BaseHandler):
     @userLevel6
     def get(self):
@@ -1011,7 +1005,7 @@ class DynamicTestCreation(BaseHandler):
 
 
 class RecentExams(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -1394,14 +1388,7 @@ class AndroidAnalytics(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get earliest last update time
-                q = '''
-                    SELECT MIN(LAST_UPDATED_TABLE.last_updated_date) FROM (
-                        SELECT MAX(date_created) AS last_updated_date
-                        FROM eg_android_app_package_insights
-                        WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2
-                        GROUP BY app_package_id
-                    ) AS LAST_UPDATED_TABLE;
-                    '''
+                q = "SELECT MAX(date_created) FROM eg_android_app_package_insights WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
                 # Extract install and signup data based on "earliest last update" of all apps in given timeframe
@@ -2968,11 +2955,15 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
     return parent_recursive_delete_happened
 
 
-class ajaxContentDelete(BaseHandler):
+class ContentUnsubscribe(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/content_unsubscribe.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = '''
