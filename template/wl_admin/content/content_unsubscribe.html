@@ -75,7 +75,7 @@
                         all its descendents !</p>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-danger" type="button" onclick="deleteAction();">Delete</button>
+                    <button class="btn btn-danger btn-delete-content" type="button" onclick="deleteAction();">Delete</button>
                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
                 <div id="quantum_hypocrisy_in_parallel_universe" style="display: none;">
@@ -98,5 +98,5 @@
 {% end %}
 
 {% block resources_footer %}
-<script src="{{ static_url('js/wl_admin/content/content_delete.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/content_unsubscribe.js') }}"></script>
 {% end %}
