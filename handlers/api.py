@@ -363,7 +363,8 @@ class Offers(BaseHandler):
                     FROM eg_%s_offers AS EO
                     INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                    WHERE EO.offer_type=3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q)
             DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
@@ -387,9 +388,9 @@ class Offers(BaseHandler):
             # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
             # Ones the old offers are moved to Type 2, Type 3 check can be removed.
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT offer_info, offer_type::INTEGER FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
+                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
-            return_ds = [[_['offer_info'], _['offer_type']] for _ in res]
+            return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
             self.write_api_response(return_ds)
 
         else:

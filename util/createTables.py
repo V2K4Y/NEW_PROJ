@@ -873,7 +873,13 @@ B. Type 2: Package Promotional Offers
             2. Auto apply coupon (optional)
             3. Image (mobile and desktop)
 
-        Structure of "offer_info": {"package_id": 0, "coupon_code": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+        Structure of "offer_info": {"coupon_code": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+Column description:
+    • package_id
+            This column is NULL for "Type 1" offers.
+            Also its kept as a column instead of keeping in "offer_info" so that "Type 2" offers can be filtered
+            at SQL query (this is needed for single apps) without needing to parse JSON.
 '''
 eg_offers = '''
 CREATE TABLE eg_%s_offers (
@@ -881,8 +887,10 @@ CREATE TABLE eg_%s_offers (
     offer_name VARCHAR(255) NOT NULL,
     offer_info TEXT NOT NULL,
     offer_type NUMERIC(1) NOT NULL,
+    package_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
 );
 '''
 
@@ -1529,7 +1537,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_offers % eg_hosttable_prefix)
+            await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 

@@ -2016,6 +2016,8 @@ class ajaxOffers(BaseHandler):
             target_url = self.get_body_argument('target_url', None)
             package_id = self.get_body_argument('packages', None)
             coupon_code = self.get_body_argument('offer_coupon_code', None)
+
+            # Argument sanitization and consistency assurance
             if target_url:
                 target_url = await self.sanitize_input(target_url)
             if package_id:
@@ -2034,18 +2036,17 @@ class ajaxOffers(BaseHandler):
                     offer_info_ds['target_url'] = target_url
 
             elif offer_type == 2:
-                offer_info_ds['package_id'] = package_id
                 if coupon_code is not None:
                     offer_info_ds['coupon_code'] = coupon_code
 
             # Convert the DS into JSON
             offer_info_ds = escape.json_encode(offer_info_ds)
 
+            # Insert newly created offer
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # Inert new offer if it wasn't getting edited
-                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
-                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':

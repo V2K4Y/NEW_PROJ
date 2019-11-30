@@ -34,7 +34,9 @@ async def main():
             async with connection.transaction():
                 q = "ALTER TABLE eg_%s_offers RENAME offer_img_info TO offer_info;" % wlc['id']
                 await connection.execute(q)
-                q = "ALTER TABLE eg_%s_offers ADD offer_type NUMERIC(1);" % wlc['id']
+                q = "ALTER TABLE eg_%s_offers ADD COLUMN offer_type NUMERIC(1);" % wlc['id']
+                await connection.execute(q)
+                q = "ALTER TABLE eg_%s_offers ADD COLUMN package_id INTEGER REFERENCES eg_%s_exam_package_wl_client(ID);" % (wlc['id'], wlc['id'])
                 await connection.execute(q)
                 q = "SELECT ID FROM eg_%s_offers;" % wlc['id']
                 existing_offers = await connection.fetch(q)
