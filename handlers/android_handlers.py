@@ -139,52 +139,31 @@ class SingleAppOffers(BaseHandler):
         level, exam_id = int(level), int(exam_id)
 
         async with self.settings['pool'].acquire() as connection:
-            # Get relevant offer ids
+            # Get filtered offers based on app requirements
             if level == 2:
                 q = '''
-                    SELECT DISTINCT(EOPM.offer_id) offer_id
-                    FROM eg_%s_offer_package_map AS EOPM
-                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EOPM.package_id
-                    WHERE LIPM.l3_id IN (
+                    SELECT DISTINCT ON (EO.ID)
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id
+                    FROM eg_%s_offers AS EO
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                    WHERE EO.package_id IS NULL OR LIPM.l3_id IN (
                         SELECT L3.ID
                         FROM eg_%s_section_subscription AS LL3
                         INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
                         WHERE L3.exam_id = $1 AND L3.level=3
                     );
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                relevant_offer_ids = [_['offer_id'] for _ in await connection.fetch(q, exam_id)]
+                results = await connection.fetch(q, exam_id)
 
             elif level == 3:
                 q = '''
-                    SELECT DISTINCT(EOPM.offer_id) offer_id
-                    FROM eg_%s_offer_package_map AS EOPM
-                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EOPM.package_id
-                    WHERE LIPM.l3_id = $1
+                    SELECT DISTINCT ON (EO.ID)
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id
+                    FROM eg_%s_offers AS EO
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                    WHERE EO.package_id IS NULL OR LIPM.l3_id = $1;
                     ''' % self.eg_hosttable_prefix
-                relevant_offer_ids = [_['offer_id'] for _ in await connection.fetch(q, exam_id)]
+                results = await connection.fetch(q, exam_id)
 
-            # Get data of relevant offers (this is same as the one defined in api.py)
-            q = '''
-                SELECT EO.ID, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
-                FROM eg_%s_offers AS EO
-                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                WHERE EO.ID = ANY($1::int[]);
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            relevant_offers_ds = await connection.fetch(q, relevant_offer_ids)
-
-        response_ds = dict()
-        for res in relevant_offers_ds:
-            offer_id = res['id']
-            if offer_id not in response_ds:
-                response_ds[offer_id] = {
-                    'pack_name': res['pack_name'],
-                    'desc': res['pack_descr'],
-                    'l5_test_count': res['l5_test_count'],
-                    'packages': []
-                }
-            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info, pack_id]
-            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], None, res['pack_id']]
-            response_ds[offer_id]['packages'].append(pack_info)
+        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)

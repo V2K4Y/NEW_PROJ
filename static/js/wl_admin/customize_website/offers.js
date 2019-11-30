@@ -50,7 +50,7 @@ function prepareAndShowExistingOfferCard() {
                         <td>${idx+1}</td>
                         <td>${offer[2]}</td>
                         <td>
-                            <a href='${getDestinationOfferUrl(offer_info, offer[1])}' target="_blank">URL</a>
+                            <a href='${getDestinationOfferUrl(offer_info, offer[1], offer[4])}' target="_blank">URL</a>
                         </td>
                         <td>
                             <a href="${offer_info.image_urls[0]}" target="_blank">Desktop</a>
@@ -155,13 +155,13 @@ function card_1_resetAction() {
 // ######################################### UTILITY FUNCTIONS #########################################################
 
 
-function getDestinationOfferUrl(offer_data, offer_type) {
+function getDestinationOfferUrl(offer_data, offer_type, package_id) {
     var url = null;
     if(offer_type == 1) {
         url = offer_data.target_url;
     }
     else if (offer_type == 2) {
-        url = `/cart/exam_package/${offer_data.package_id}`;
+        url = `/cart/exam_package/${package_id}`;
         if(offer_data.coupon_code) {
             url += `?q=${btoa(offer_data.coupon_code)}`;
         }
