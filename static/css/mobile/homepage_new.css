@@ -609,3 +609,21 @@ h3.mbH_tst_banner_text {
   .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li:hover a, .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li.active a {
     background-color: #428bca;
 }
+.Explore_mainList li {
+    border: none;
+}
+.ExamName_NwH {
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	margin: 8px 0 0px 0;
+	background: transparent;
+	text-decoration: none !important;
+}
+.Explore_subExam {
+	border: 1px solid #D2D2D4;
+	border-radius: 0px 0px 4px 4px;
+	padding: 7px 10px 7px 15px;
+	margin: -2px 3px 0 3px;
+	background: #fff;
+	border-top: none;
+}

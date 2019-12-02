@@ -199,7 +199,7 @@ function card_1_resetAction() {
 
 function renderCanvas(pack_id) {
     let imageText = {
-        middle: ["Unlock Package", "& practice all", "Exams"],
+        middle: ["Unlock Package of"],
     }
 
     // Aggergate the package related information
@@ -216,7 +216,7 @@ function renderCanvas(pack_id) {
     function getManualUploadMessageHTML(imgData, input_object_name) {
         // Generate an HTML message that will be shown below the auto-generated image. It will also have a message to ask user to manually upload image.
         var manual_upload_message = `
-            <img src="${imgData}" style="width: 100%;">
+            <img src="${imgData}" style="max-width: 100%;">
             <div>
                 <span class="small text-muted">Auto Generated image.</span>
                 <span class="small" onclick="resetUploadedImage('${input_object_name}')" style="color: red; cursor: pointer;">Click to upload manually</span>
@@ -249,10 +249,9 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("0.9", "red");
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
-        ctx.fillText(imageText.middle[0], (width/2) - 300, height/2 - 44);
+        ctx.fillText(imageText.middle[0], (width/2) - 300, height/2 - 20);
         ctx.fillStyle = 'white';
-        ctx.fillText(imageText.middle[1], (width/2) - 300, (height/2) + 10);
-        ctx.fillText(packName+" "+imageText.middle[2], (width/2) - 300, (height/2) + 65);
+        ctx.fillText(packName, (width/2) - 308, (height/2) + 38);
 
         // Left Section
         ctx.font = "Italic 58px Arial";
@@ -293,11 +292,9 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("0.9", "red");
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
-        ctx.fillText(imageText.middle[0], (width/2) , 40);
+        ctx.fillText(imageText.middle[0], (width/2) , 59);
         ctx.fillStyle = 'white';
-        ctx.fillText(imageText.middle[1], (width/2), 60);
-        ctx.fillText(packName, (width/2), 80);
-        ctx.fillText(imageText.middle[2], (width/2), 100);
+        ctx.fillText(packName, (width/2 - 2), 83);
         
         // Left Section
         ctx.font = "Italic 28px Arial";
