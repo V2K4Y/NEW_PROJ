@@ -187,7 +187,7 @@
                         let data = response.data.result.data;
                         $scope.analyticsData = {
                             'exams': convertToIndianNumberSystem(data.exams_covered),
-                            'questions_attempted': convertToIndianNumberSystem(data.exams_covered),
+                            'questions_attempted': convertToIndianNumberSystem(data.questions_attempted),
                             'tests': convertToIndianNumberSystem(data.tests_available),
                             'users': convertToIndianNumberSystem(data.users_month)
                         };
