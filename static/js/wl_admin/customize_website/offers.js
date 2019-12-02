@@ -199,7 +199,7 @@ function card_1_resetAction() {
 
 function renderCanvas(pack_id) {
     let imageText = {
-        middle: ["Unlock Package of"],
+        middle: ["Unlock Package for"],
     }
 
     // Aggergate the package related information
@@ -292,9 +292,13 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("0.9", "red");
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
-        ctx.fillText(imageText.middle[0], (width/2) , 59);
+        ctx.fillText(imageText.middle[0], (width/2 - 6) , 59);
+        // Calculate the offset width of the package name
+        let packageFieldWidth = (width/2 - 60);
+        let packTextWidth = ctx.measureText(packName).width;
+        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         ctx.fillStyle = 'white';
-        ctx.fillText(packName, (width/2 - 2), 83);
+        ctx.fillText(packName, (width/2 + packOffsetWidth), 83);
         
         // Left Section
         ctx.font = "Italic 28px Arial";
