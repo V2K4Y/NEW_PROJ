@@ -285,7 +285,6 @@ html {
     font-size: 15px;
     color: #505050;
     padding: 1px 2px;
-    display: inline-block;
 }
 .Explore_subExam > li::before {
     display: inline-block;
