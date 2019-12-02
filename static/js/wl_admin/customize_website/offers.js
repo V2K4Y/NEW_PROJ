@@ -210,7 +210,7 @@ function renderCanvas(pack_id) {
     let discount = Math.round(((original_price-final_price)/original_price) * 100);
 
     // Prepare canvas
-    let canvas = $('#offer_img_canvas'); 
+    let canvas = $('#offer_img_canvas')[0];
     let ctx = canvas.getContext('2d');
 
     function getManualUploadMessageHTML(imgData, input_object_name) {
