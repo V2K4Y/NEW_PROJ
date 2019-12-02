@@ -530,14 +530,12 @@ class TaxonomyCreateL5(BaseHandler):
                 > "origin_source" should be non-numeric
                     Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
                     So API input has to explicitly mention the source name in non_numeric form
-                > These test will be automatically become visible
-                    This is to reduce OPS team effort.
-                    Otherwise, it would have to be explicitly published from "Publish Pending Test" section in WL Admin dashboard.
             '''
             # CHECK 1: L4 id should be numeric
             if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            test_visibilty = 9
+            # Currently the visibility is set to 7 as content team need to evaluate ones and only then imported test should go live
+            test_visibilty = 7
 
         # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
         if enable_optional_sec:
@@ -641,9 +639,9 @@ class TaxonomyCreateL5(BaseHandler):
                 sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
             sec_count += 1
 
-            # Keep a check on max section
-            if sec_count > 10:
-                return self.write("<h1>Total sections cannot be more than 10</h1>")
+            # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
+            if sec_count > 18:
+                return self.write("<h1>Total sections cannot be more than 18</h1>")
 
             # Check if next marks exists
             next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)

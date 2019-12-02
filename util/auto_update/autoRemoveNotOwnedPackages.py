@@ -63,6 +63,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2163, 2183],                   # Combo L2 packages
                     [2257, 2277],                   # Combo L2 packages
+                    [2278, 2301],                   # Combo Tri Packages
                     np_6_month_package_range
             ]
         },
