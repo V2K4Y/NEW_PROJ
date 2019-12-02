@@ -62,6 +62,9 @@
         height: 118px;
         margin-left: -4px;
     }
+    /* #masthead_tagline_div, #masthead_background_div {
+        display: none;
+    } */
 </style>
 {% end %}
 
@@ -76,13 +79,25 @@
             <form class="form-horizontal" action="" method="post" id="form_0">
                 <div class="card-body">
                     <div class="form-group row">
+                        <label class="col-md-3">
+                            <div>Display Masthead Banner</div>
+                        </label>
+                        <div class="col-md-9">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" id="masthead_show_banner" name="masthead_show_banner" value="1" onchange="showHideMastheadBannerDetails(event)">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <div class="help-block text-muted">Show / Hide <u>Masthead</u> Banner</div>
+                        </div>
+                    </div>
+                    <div class="form-group row" id="masthead_tagline_div">
                         <label class="col-md-3 col-form-label" for="masthead_tagline">Tag Line</label>
                         <div class="col-md-9">
                                 <input class="form-control" id="masthead_tagline" type="text" name="masthead_tagline" required>
                             <div class="help-block text-muted">Tagline displayed on homepage</div>
                         </div>
                     </div>
-                    <div class="form-group row">
+                    <div class="form-group row" id="masthead_background_div">
                         <label class="col-md-3 col-form-label" for="masthead_background">Background Color</label>
                         <div class="col-md-9">
                             <div class="row">

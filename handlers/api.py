@@ -192,14 +192,13 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EE.ID, EE.exam_name
+                SELECT EE.ID, EE.exam_name, EES.image_url
                 FROM eg_exams AS EE
                 INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
                 WHERE EE.level=0
                 ORDER BY EES.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q)
-
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
@@ -226,11 +225,16 @@ class EC_L0(BaseHandler):
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
+            if x['image_url'] is None:
+                image_url = 'static/images/default_exam.png'        # Default image for exams
+            else:
+                image_url = x['image_url']
             data['L0'].append({
                 'name': x['exam_name'],
                 'url': '/api/v1/ecatalog/L1/' + str(x['id']),
                 'L1': [],
                 'id': x['id'],
+                'image_url': image_url
             })
 
         if data['L0']:
@@ -346,32 +350,52 @@ class EC_L4(BaseHandler):
 # OFFERS API
 
 class Offers(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
-                FROM eg_%s_offers AS EO
-                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            results = await connection.fetch(q)
-        DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
-        decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
-        for res in results:
-            offer_id = res['id']
-            if offer_id not in DS:
-                decoded_offer_img_info[offer_id] = escape.json_decode(res['offer_img_info'])
-                DS[offer_id] = {
-                    'pack_name': res['pack_name'],
-                    'desc': res['pack_descr'],
-                    'l5_test_count': res['l5_test_count'],
-                    'packages': []
-                }
-            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
-            DS[offer_id]['packages'].append(pack_info)
-        self.write_api_response(DS)
+    async def get(self, version):
+        '''
+        'version' will be used for giving support to the previous offers for android old apps.
+            > version 1: Used for old offers (currently saved as Type 3)
+            > version 2: Used for new offers
+        '''
+        if version == '1':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EO.id, EO.offer_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                    FROM eg_%s_offers AS EO
+                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                    WHERE EO.offer_type=3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+            DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
+            decoded_offer_info = dict()             # Useful to extract image using offer_id & package_id
+            for res in results:
+                offer_id = res['id']
+                if offer_id not in DS:
+                    decoded_offer_info[offer_id] = escape.json_decode(res['offer_info'])
+                    DS[offer_id] = {
+                        'pack_name': res['pack_name'],
+                        'desc': res['pack_descr'],
+                        'l5_test_count': res['l5_test_count'],
+                        'packages': []
+                    }
+                # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
+                pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
+                DS[offer_id]['packages'].append(pack_info)
+            self.write_api_response(DS)
+
+        elif version == '2':
+            # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
+            # Ones the old offers are moved to Type 2, Type 3 check can be removed.
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+            return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
+            self.write_api_response(return_ds)
+
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
 
 ##########################################################################################
 ##########################################################################################
@@ -3344,7 +3368,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name
+                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name, EES.image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
@@ -3366,7 +3390,9 @@ class ExamNameAjaxSearch(BaseHandler):
             selected_l2_names = set()
 
             for row in search_results:
-                exam_name, url = row['exam_name'], ""
+                exam_name, url, image_url = row['exam_name'], "", row['image_url']
+                if image_url is None:
+                    image_url = '/static/images/default_exam.png'
                 if row['display_name'] is not None:
                     # Append search tag display name
                     exam_name += " (%s)" % row['display_name']
@@ -3388,7 +3414,8 @@ class ExamNameAjaxSearch(BaseHandler):
 
                 response_ds.append({
                     'name': exam_name,
-                    'url': url
+                    'url': url,
+                    'image_url': image_url
                 })
         self.write_api_response(response_ds)
 
@@ -3736,6 +3763,8 @@ class LiveStatsHandler(BaseHandler):
             keys = ['total_exams']
         elif page == 'user_profile_stats':
             keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
+        elif page == 'homepage_popular_exams':
+            keys = ['trending_l2s']
         else:
             return self.write_api_response("", False, "Invalid Query")
         async with self.settings['pool'].acquire() as connection:

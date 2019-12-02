@@ -40,7 +40,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
-            (r"/api/v1/offers", handlers.api.Offers),
+            (r"/api/v(\d)/offers", handlers.api.Offers),
             # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
@@ -234,7 +234,8 @@ class Application(tornado.web.Application):
             ##########################################################################################
             # Android specific handlers
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
-            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication)
+            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
+            (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

@@ -9,7 +9,6 @@ CREATE DATABASE edugorilla_db
     CONNECTION LIMIT=-1;
 '''
 
-
 ################################################################################################################
 # For basic taxonomy & global content
 
@@ -855,13 +854,43 @@ CREATE TABLE eg_%s_report_question (
 
 ############################################ OFFER TABLES #####################################################
 
+'''
+Offers can be of following types:
+A. Type 1: Branding offers
+        These are branding offers meant to display a branding image and a target URL associated with that image.
+        When a user clicks on this image, target URL will be opened. Image has to be uploaded in 2 dimensions: mobile & desktop
+        Hence while creating them, we need to choose the following:
+            1. Image Onclick target URL
+            2. Image (mobile and desktop)
+
+        Structure of "offer_info": {"target_url": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+B. Type 2: Package Promotional Offers
+        These offers are used to promote existing packages offerred on testseries website and any coupon that
+        can be applied on it.
+        Hence while creating them, we need to choose the following:
+            1. Target Package
+            2. Auto apply coupon (optional)
+            3. Image (mobile and desktop)
+
+        Structure of "offer_info": {"coupon_code": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+Column description:
+    • package_id
+            This column is NULL for "Type 1" offers.
+            Also its kept as a column instead of keeping in "offer_info" so that "Type 2" offers can be filtered
+            at SQL query (this is needed for single apps) without needing to parse JSON.
+'''
 eg_offers = '''
 CREATE TABLE eg_%s_offers (
     ID SERIAL,
     offer_name VARCHAR(255) NOT NULL,
-    offer_img_info TEXT NOT NULL,
+    offer_info TEXT NOT NULL,
+    offer_type NUMERIC(1) NOT NULL,
+    package_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
 );
 '''
 
@@ -1340,6 +1369,7 @@ CREATE TABLE eg_exams_tag_name_mapping (
     UNIQUE(tag_id, exam_id)
 );
 '''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1507,7 +1537,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_offers % eg_hosttable_prefix)
+            await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
