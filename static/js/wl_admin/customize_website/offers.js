@@ -250,8 +250,13 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
         ctx.fillText(imageText.middle[0], (width/2) - 300, height/2 - 20);
+        // Calculate the offset width of the package name for desktop image
+        let packageFieldWidth = 375;
+        let packTextWidth = ctx.measureText(packName).width;
+        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+        let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
         ctx.fillStyle = 'white';
-        ctx.fillText(packName, (width/2) - 308, (height/2) + 38);
+        ctx.fillText(packName, packNameStartingPoint, (height/2) + 38);
 
         // Left Section
         ctx.font = "Italic 58px Arial";
@@ -293,7 +298,7 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
         ctx.fillText(imageText.middle[0], (width/2 - 6) , 59);
-        // Calculate the offset width of the package name
+        // Calculate the offset width of the package name for mobile image
         let packageFieldWidth = (width/2 - 60);
         let packTextWidth = ctx.measureText(packName).width;
         let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
