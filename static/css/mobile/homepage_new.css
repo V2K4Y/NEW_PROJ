@@ -627,3 +627,44 @@ h3.mbH_tst_banner_text {
 	background: #fff;
 	border-top: none;
 }
+.wht-heading1 {
+	margin: 30px 0 10px 0;
+}
+.whIblDiv-image {
+	margin: 20px auto 20px;
+	max-width: 75%;
+}
+.wht-heading {
+	color: #050914;
+	margin: 10px 0 15px 0;
+	font-size: 19px;
+}
+.whtlbl-point {
+  padding: 0 0 0 0;
+  list-style: none;
+}
+.whtlbl-point li {
+	color: #555555;
+	font-size: 16px;
+	margin: 15px 0 15px 0;
+}
+.whtlb-icon {
+	display: block;
+}
+.whtlb-icon img {
+	margin: 12px auto 12px;
+}
+.wht_moreLink {
+	display: inline-block;
+	background: #FF6A11;
+	padding: 7px 17px 7px 17px;
+	color: #fff;
+	border-radius: 4px;
+	font-size: 16px;
+	text-decoration: none !important;
+	margin: 10px 0 15px 0;
+}
+.wht_moreLink:hover{
+   color: #fff;
+   background: #EA691C;
+}

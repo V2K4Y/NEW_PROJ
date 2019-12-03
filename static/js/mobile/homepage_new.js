@@ -207,7 +207,7 @@
                 number = Math.floor(number/100000) + ' Lakh+'
             }
             else if (number) {
-                number = number.toLocaleString('en-IN') + '+';
+                number = number.toLocaleString('en-IN');
             }
             return number;
         }
