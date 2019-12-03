@@ -175,7 +175,7 @@
         {% end %}
             <div id="tsN_main">
                 <div class="tsN_head-one">
-                    <a class="tsN_headLogo" href="/">
+                    <a class="tsN_headLogo" href="/" target="_self">
                         <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">
@@ -601,6 +601,9 @@
     {% end %}
     {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
+        jQuery(document).ready(function($) {
+            $(".tsN_rgt_List").css('display', 'inline-block');
+        });
         function getUrlArgument(arg) {
             var vars = {};
             var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
@@ -694,13 +697,11 @@
        function openNav() {
           document.getElementById("tsN_sidebar").style.width = "270px"; 
           document.getElementById("menu_overlay").style.display = "block";
-          document.getElementById("close-nav").style.display = "block";
         }
 
         function closeNav() {
             document.getElementById("tsN_sidebar").style.width = "0";
             document.getElementById("menu_overlay").style.display = "none";
-            document.getElementById("close-nav").style.display = "none";
         }
         //phone nob
         function mob_ts_mobNob() {

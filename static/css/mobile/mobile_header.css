@@ -20,6 +20,7 @@
   }
   .tsN_rgt_List{
 	  width: 66%;
+	  display: none;
   }
   .tsN_IconNav {
 	  text-align: right;
@@ -94,7 +95,7 @@
 	  font-family: 'Raleway-Regular';
   }
   .tsN_sidenav a:hover {
-	  color: #4d4b4b;
+	  color: #a7a3a3;
   }
   .closebtn {
 	  width: 30px;
