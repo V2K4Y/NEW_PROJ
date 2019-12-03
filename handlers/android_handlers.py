@@ -146,12 +146,13 @@ class SingleAppOffers(BaseHandler):
                            EO.offer_info, EO.offer_type::INTEGER, EO.package_id
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
-                    WHERE EO.package_id IS NULL OR LIPM.l3_id IN (
+                    WHERE EO.offer_type != 3 AND (
+                        EO.package_id IS NULL OR LIPM.l3_id IN (
                         SELECT L3.ID
                         FROM eg_%s_section_subscription AS LL3
                         INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
                         WHERE L3.exam_id = $1 AND L3.level=3
-                    );
+                    ));
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q, exam_id)
 
@@ -161,7 +162,7 @@ class SingleAppOffers(BaseHandler):
                            EO.offer_info, EO.offer_type::INTEGER, EO.package_id
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
-                    WHERE EO.package_id IS NULL OR LIPM.l3_id = $1;
+                    WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, exam_id)
 
