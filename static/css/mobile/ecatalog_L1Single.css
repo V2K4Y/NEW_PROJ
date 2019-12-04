@@ -130,7 +130,7 @@ body{
  background-color: #495271;
 }
 ul.mobEx_breadcrumb_div {
- padding: 8px 0px 8px 0;
+ padding: 13px 0px 8px 0;
  list-style: none;
  margin: 0;
 }
@@ -142,7 +142,7 @@ ul.mobEx_breadcrumb_div li {
  overflow: hidden;
  text-overflow: ellipsis;
  white-space: nowrap;
- max-width: 67px;
+ max-width: 40%;
 }
 ul.mobEx_breadcrumb_div li a {
  color: #c8c9ce;
