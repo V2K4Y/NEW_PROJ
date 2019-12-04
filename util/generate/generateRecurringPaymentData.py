@@ -1,10 +1,11 @@
-import os, re, pickle, json
+import os, csv
 from dotenv import load_dotenv
 import asyncpg, asyncio
 
 from calendar import monthrange
 from datetime import datetime
 from dateutil import tz
+from collections import OrderedDict
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -21,10 +22,14 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def main():
+async def generalRecurringPayment():
+    '''
+    Estimates how many payments in the current month were made by recurring users
+    '''
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
-    year, start_month, end_month = 2018, 1, 12
+    year = 2019
+    start_month, end_month = 1, 12
     async with pool.acquire() as connection:
         for curr_month in range(start_month, end_month+1):
             cm_end_date = monthrange(year, curr_month)[1]
@@ -61,6 +66,82 @@ async def main():
                 print('   | Recurring Payment % :', round(recurring_payment_count/len(payments)*100, 2))
 
 
+async def currentMonthUsersPaymentInSubsequentMonths():
+    '''
+    Generates recurring payment 2D matrix by tracking users who made payment in current month and their purchase in subsequent months.
+    E.g.: Users who made purchase in January, we will plot their purchases in subsequent months.
+    '''
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+
+    year = 2019
+    monthFormatter = lambda start_datetimestamp: start_datetimestamp.strftime("%B")
+    def getMonthStartEndTimestamp(month, year):
+        # Calculate start date
+        start_date = "{0:0>2}/{1:0>2}/{2} 00:00:00".format(1, month, year)
+        start_date = datetime.strptime(start_date, "%d/%m/%Y %H:%M:%S").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+
+        # Calculate end date
+        end_date = monthrange(year, month)[1]
+        end_date = "{0:0>2}/{1:0>2}/{2} 23:59:59".format(end_date, month, year)
+        end_date = datetime.strptime(end_date, "%d/%m/%Y %H:%M:%S").replace(tzinfo=tz.gettz('Asia/Kolkata'))
+        return start_date, end_date
+
+    start_month, end_month = 1, 12
+    insight = OrderedDict()
+
+    async with pool.acquire() as connection:
+        for start_month in range(start_month, end_month+1):
+            start_month_start_date, start_month_end_date = getMonthStartEndTimestamp(start_month, year)
+            formatted_start_month = monthFormatter(start_month_start_date)
+            insight[formatted_start_month] = OrderedDict()
+
+            # Get user ids who purchased in "start_month"
+            q = '''
+                SELECT DISTINCT ON (user_id)
+                       user_id
+                FROM eg_1_payment_transactions
+                WHERE date_created BETWEEN $1 AND $2
+                      AND amount > 0;
+                '''
+            user_ids_who_bought_in_start_month = [row['user_id'] for row in await connection.fetch(q, start_month_start_date, start_month_end_date)]
+
+            # Check how many of these users made purchases in "curr_month"
+            for curr_month in range(1, end_month+1):
+                curr_month_start_date, curr_month_end_date = getMonthStartEndTimestamp(curr_month, year)
+                formatted_curr_month = monthFormatter(curr_month_start_date)
+                if curr_month < start_month:
+                    insight[formatted_start_month][formatted_curr_month] = 0
+                    continue
+
+                q = '''
+                    SELECT DISTINCT ON (user_id)
+                           user_id
+                    FROM eg_1_payment_transactions
+                    WHERE date_created BETWEEN $1 AND $2
+                          AND amount > 0
+                          AND user_id = ANY($3::int[]);
+                    '''
+                user_ids_who_bought_in_start_and_in_current_month = await connection.fetch(q, curr_month_start_date, curr_month_end_date, user_ids_who_bought_in_start_month)
+                insight[formatted_start_month][formatted_curr_month] = len(user_ids_who_bought_in_start_and_in_current_month)
+
+        # Define DS to hold output
+        csv_rows = []
+
+        # Add 1st row
+        curr_row = [""] + list(insight.keys())
+        csv_rows.append(curr_row)
+
+        # Add subsequent rows
+        for start_month, start_month_data in insight.items():
+            curr_row = [start_month] + list(start_month_data.values())
+            csv_rows.append(curr_row)
+
+        # Print CSV
+        with open('payment_matrix_%s.csv' % year, 'w') as f:
+            writer = csv.writer(f, lineterminator='\n')
+            writer.writerows(csv_rows)
+
+
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    loop.run_until_complete(currentMonthUsersPaymentInSubsequentMonths())
