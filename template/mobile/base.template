@@ -599,11 +599,11 @@
     <!-- Your customer chat code -->
     <!-- <div class="fb-customerchat" attribution=setup_tool page_id="238309496533338" theme_color="#0084ff" logged_in_greeting="Hi! How can we help you today?" logged_out_greeting="Hi! How can we help you today?"></div> -->
     {% end %}
-    {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         jQuery(document).ready(function($) {
             $(".tsN_rgt_List").css('display', 'inline-block');
         });
+        {% if r_data.get('whitelabel_priviledge_client') %}
         function getUrlArgument(arg) {
             var vars = {};
             var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
@@ -678,8 +678,8 @@
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+        {% end %}
     </script>
-    {% end %}
     <script>
         jQuery(document).ready(function($) {
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
