@@ -225,7 +225,7 @@
         }
 
         $scope.updateCOI = function(){
-            var url = '/api/v2/get_update_coi';
+            var url = '/api/v2/get_update_coi?action=update_coi';
             var req = {
                 method: 'POST',
                 url: url,
@@ -425,7 +425,7 @@
             $scope.selectedFilters = [];
            
             $scope.addRemCOI[id] = false;
-            var url = '/api/v2/get_update_coi';
+            var url = '/api/v2/get_update_coi?action=update_coi';
             var req = {
                 method: 'POST',
                 url: url,

@@ -1578,7 +1578,9 @@ class GetUpdateCOI(BaseHandler):
         • It serves L0, L1 and L2 data in get request distinguished by 'action' query string
             1. When 'action' is 'get_l0_l1' then it serves l0_id, l0_name and l1_name
             2. When 'action' is 'get_l1_l2' then it takes 'id' as l0_id and serves l1_name, l2_id and l2_name which are realted to that l0_id
-        • In post request it updates the COI of an user.
+        • In post request it updates the COI of an user distinguished by 'action' query string.
+            1. When 'action' is 'update_coi' then it updates the whole cois
+            2. When 'action' is 'append_coi' then it appends the new coi into the old cois
     '''
     @authenticated
     async def get(self):
@@ -1619,15 +1621,36 @@ class GetUpdateCOI(BaseHandler):
 
     @authenticated
     async def post(self):
+        action = self.get_argument('action')
         data = escape.json_decode(self.request.body)
-        coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2" % self.eg_hosttable_prefix
-                await connection.execute(q, coi, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
-        self.write_api_response(1)
+        if action == 'update_coi':
+            coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coi, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
+            self.write_api_response(1)
+
+        elif action == 'append_coi':
+            coi = data['coi']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key='coi' AND user_id=$1;" % self.eg_hosttable_prefix
+                    old_cois = await connection.fetchval(q, self.current_user)
+                    old_cois = escape.json_decode(old_cois)
+                    # Check if the new coi is already present or not
+                    if coi not in old_cois:
+                        old_cois.append(coi)
+                        updated_cois = escape.json_encode(old_cois)
+                        q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2;" % self.eg_hosttable_prefix
+                        await connection.execute(q, updated_cois, self.current_user)
+            self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid request")
 
 ###########################################################################################
 
