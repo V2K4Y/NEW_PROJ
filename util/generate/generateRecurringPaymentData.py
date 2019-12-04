@@ -66,10 +66,10 @@ async def generalRecurringPayment():
                 print('   | Recurring Payment % :', round(recurring_payment_count/len(payments)*100, 2))
 
 
-async def currentMonthUsersPaymentInSubsequentMonths():
+async def currentMonthFirstTimePaymentAndSameUserPaymentInSubsequentMonths():
     '''
-    Generates recurring payment 2D matrix by tracking users who made payment in current month and their purchase in subsequent months.
-    E.g.: Users who made purchase in January, we will plot their purchases in subsequent months.
+    Generates recurring payment 2D matrix by tracking users who made first time payment in current month and their purchase in subsequent months.
+    E.g.: Users who made made their first purchase in January, we will plot their purchases in subsequent months.
     '''
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -95,15 +95,16 @@ async def currentMonthUsersPaymentInSubsequentMonths():
             formatted_start_month = monthFormatter(start_month_start_date)
             insight[formatted_start_month] = OrderedDict()
 
-            # Get user ids who purchased in "start_month"
+            # Get user ids who made their first purchase in "start_month"
             q = '''
-                SELECT DISTINCT ON (user_id)
-                       user_id
+                SELECT user_id, COUNT(1) AS purchase_count
                 FROM eg_1_payment_transactions
-                WHERE date_created BETWEEN $1 AND $2
-                      AND amount > 0;
+                WHERE date_created <= $2
+                      AND amount > 0
+                GROUP BY user_id
+                HAVING MIN(date_created) >= $1
                 '''
-            user_ids_who_bought_in_start_month = [row['user_id'] for row in await connection.fetch(q, start_month_start_date, start_month_end_date)]
+            user_ids_who_first_bought_in_start_month = [row['user_id'] for row in await connection.fetch(q, start_month_start_date, start_month_end_date)]
 
             # Check how many of these users made purchases in "curr_month"
             for curr_month in range(1, end_month+1):
@@ -121,8 +122,8 @@ async def currentMonthUsersPaymentInSubsequentMonths():
                           AND amount > 0
                           AND user_id = ANY($3::int[]);
                     '''
-                user_ids_who_bought_in_start_and_in_current_month = await connection.fetch(q, curr_month_start_date, curr_month_end_date, user_ids_who_bought_in_start_month)
-                insight[formatted_start_month][formatted_curr_month] = len(user_ids_who_bought_in_start_and_in_current_month)
+                user_ids_who_first_bought_in_start_and_in_current_month = await connection.fetch(q, curr_month_start_date, curr_month_end_date, user_ids_who_first_bought_in_start_month)
+                insight[formatted_start_month][formatted_curr_month] = len(user_ids_who_first_bought_in_start_and_in_current_month)
 
         # Define DS to hold output
         csv_rows = []
@@ -137,7 +138,7 @@ async def currentMonthUsersPaymentInSubsequentMonths():
             csv_rows.append(curr_row)
 
         # Print CSV
-        with open('payment_matrix_%s.csv' % year, 'w') as f:
+        with open('current_month_first_time_payment_and_same_user_payment_in_subsequent_months_%s.csv' % year, 'w') as f:
             writer = csv.writer(f, lineterminator='\n')
             writer.writerows(csv_rows)
 
@@ -207,11 +208,11 @@ async def currentMonthUserSignupAndPaymentInSubsequentMonths():
             csv_rows.append(curr_row)
 
         # Print CSV
-        with open('signup_payment_matrix_%s.csv' % year, 'w') as f:
+        with open('current_month_user_signup_and_same_user_payment_in_subsequent_months_%s.csv' % year, 'w') as f:
             writer = csv.writer(f, lineterminator='\n')
             writer.writerows(csv_rows)
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(currentMonthUserSignupAndPaymentInSubsequentMonths())
+    loop.run_until_complete(currentMonthFirstTimePaymentAndSameUserPaymentInSubsequentMonths())
