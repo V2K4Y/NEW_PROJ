@@ -53,7 +53,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             }
             else{
                 $('.mob_app_Div').css('display', "block");
-                $('header').css('margin-bottom', "150px");
+                if(location.host == 'testseries.edugorilla.com') {
+                    $('header').css('margin-bottom', "150px");
+                }
             }
         }
         else {
