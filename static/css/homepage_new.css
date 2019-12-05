@@ -507,7 +507,7 @@ html {
   display: none !important;
 }
 .Nhm_Media {
-  background: #f4f4f4;
+  background: #f9f9f9;
   padding: 0 0 45px 0;
 }
 .Nhm_Mda {
@@ -1166,4 +1166,54 @@ h3.tst_banner_text {
 .ExamName_NwH {
 	margin: 15px auto 0px;
 	text-decoration: none !important;
+}
+.Nh_whIblDiv {
+  padding: 5px 0px 55px 0px;
+}
+.whIblDiv-right, .whIblDiv-left {
+  padding: 14px 0 14px 0;
+}
+.whtlbl-point {
+  padding: 0 0 0 0;
+  list-style: none;
+}
+.whtlb-icon {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 25px 0 0;
+}
+.wht-heading {
+  color: #050914;
+  margin: 22px 0 18px 0;
+}
+.wht-bottomLine {
+  background: #F76B54;
+  height: 2px;
+  width: 63px;
+  margin: 0 0 25px 0;
+}
+.whtlbl-point li {
+  color: #555555;
+  font-size: 20px;
+  margin: 14px 0 14px 0;
+}
+.whIblDiv-left img {
+  margin: 40px auto 15px;
+}
+.Nhm_Media {
+  background: #F9F9F9;
+}
+.wht_moreLink {
+  display: inline-block;
+  background: #FF6A11;
+  padding: 7px 17px 7px 17px;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 19px;
+  text-decoration: none !important;
+  margin: 15px 0 15px 0;
+}
+.wht_moreLink:hover{
+   color: #fff;
+   background: #EA691C;
 }
