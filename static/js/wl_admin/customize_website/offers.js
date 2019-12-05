@@ -12,8 +12,10 @@ var PACK_TYPE_DEFINITIONS = {
     'PT_10': 'At Level 3: Unlock SBI Mains'
 }
 
-var PACKAGE_INFO = {};                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
-var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
+var PACKAGE_INFO = {};                                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
+var AUTO_GENERATED_IMG_DATA = {};                           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
+var MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = false,  // Works as manual upload indicator for desktop image upload
+    MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;   // Works as manual upload indicator for mobile image upload
 
 window.onload = init();
 
@@ -125,8 +127,14 @@ function getPacksUsingBundleId(bundle_id) {
 
 
 function packageSelectionOnchange(pack_id) {
+    // reset the manual update variables
+    MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;
+    MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;
+    let packName = $('#package_bundles option:selected').text();
     $('#offer_coupon_code').parent().parent().fadeIn();
     $('.offer_type_2_image').fadeIn();
+    $("#package_name").parent().parent().fadeIn();
+    $("#package_name").val(packName);
     renderCanvas(pack_id);
 }
 
@@ -197,13 +205,19 @@ function card_1_resetAction() {
 }
 
 
+function autoChangeCanvas() {
+    let packId = $('#packages option:selected').val(); 
+    renderCanvas(packId);
+}
+
+
 function renderCanvas(pack_id) {
     let imageText = {
-        middle: ["Unlock Package for"],
-    }
+        middle: ["Unlock", "Package"],
+    };
 
     // Aggergate the package related information
-    let packName = $('#package_bundles option:selected').text();
+    let packName = $('#package_name').val();
     let original_price = PACKAGE_INFO[pack_id][3];
     let days = PACKAGE_INFO[pack_id][1];
     let final_price = PACKAGE_INFO[pack_id][2];
@@ -249,14 +263,17 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("0.9", "red");
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
-        ctx.fillText(imageText.middle[0], (width/2) - 300, height/2 - 20);
-        // Calculate the offset width of the package name for desktop image
         let packageFieldWidth = 375;
-        let packTextWidth = ctx.measureText(packName).width;
+        let unlockTextWidth = ctx.measureText(imageText.middle[0]).width;
+        ctx.fillText(imageText.middle[0], (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
+        // Calculate the offset width of the package name for desktop image
+        let packnameWithCustomString = `${packName} Package`;
+        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
         let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
-        let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
+        // let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
+        let packNameStartingPoint = (width/2 - 308) + packOffsetWidth;
         ctx.fillStyle = 'white';
-        ctx.fillText(packName, packNameStartingPoint, (height/2) + 38);
+        ctx.fillText(packnameWithCustomString, packNameStartingPoint, (height/2) + 38);
 
         // Left Section
         ctx.font = "Italic 58px Arial";
@@ -297,13 +314,15 @@ function renderCanvas(pack_id) {
         gradient.addColorStop("0.9", "red");
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
-        ctx.fillText(imageText.middle[0], (width/2 - 6) , 59);
-        // Calculate the offset width of the package name for mobile image
         let packageFieldWidth = (width/2 - 60);
-        let packTextWidth = ctx.measureText(packName).width;
+        let unlockTextWidth = ctx.measureText(imageText.middle[0]).width;
+        ctx.fillText(imageText.middle[0], (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
+        // Calculate the offset width of the package name for mobile image
+        let packnameWithCustomString = `${packName} Package`;
+        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
         let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         ctx.fillStyle = 'white';
-        ctx.fillText(packName, (width/2 + packOffsetWidth), 83);
+        ctx.fillText(packnameWithCustomString, (width/2 + packOffsetWidth), 83);
         
         // Left Section
         ctx.font = "Italic 28px Arial";
@@ -319,17 +338,22 @@ function renderCanvas(pack_id) {
         AUTO_GENERATED_IMG_DATA[this.input_object_name] = imgData;
     }
 
-    // Creating Desktop Image object
-    let desktop_img = new Image(60, 60);
-    desktop_img.src = '/static/images/wl_admin_package_images/static_images_banner.png';
-    desktop_img.input_object_name = 'offer_image_desktop';
-    desktop_img.onload = drawDesktopImage;
+    // Don't update canvas if the user already selected manual upload
+    if (!MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+        // Creating Desktop Image object
+        let desktop_img = new Image(60, 60);
+        desktop_img.src = '/static/images/wl_admin_package_images/static_images_banner.png';
+        desktop_img.input_object_name = 'offer_image_desktop';
+        desktop_img.onload = drawDesktopImage;
+    }
 
-    // Creating Mobile Image object
-    let mobile_img = new Image(60, 60);
-    mobile_img.src = '/static/images/wl_admin_package_images/static_images_banner-mobile.png';
-    mobile_img.input_object_name = 'offer_image_mobile';
-    mobile_img.onload = drawMobileImage;
+    if (!MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+        // Creating Mobile Image object
+        let mobile_img = new Image(60, 60);
+        mobile_img.src = '/static/images/wl_admin_package_images/static_images_banner-mobile.png';
+        mobile_img.input_object_name = 'offer_image_mobile';
+        mobile_img.onload = drawMobileImage;
+    }
 
     // Fade in the "offer_image_upload" section. It could be hidden because when user selects offer type 2,
     // then we hide it in the initial stage, to keep the options as less as possible and also because we are auto generating it.
@@ -421,6 +445,12 @@ function showImagePreview(input_object) {
 
 
 function resetUploadedImage(input_object_name) {
+    if(input_object_name == 'offer_image_desktop') {
+        MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = true
+    }
+    else if(input_object_name == 'offer_image_mobile') {
+        MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = true;
+    }
     var input_object = $(`input[name="${input_object_name}"]`);
     input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
     var preview_container = getInputPreviewContainerByName(input_object_name);
@@ -429,6 +459,9 @@ function resetUploadedImage(input_object_name) {
         input_object.val('');                                       // Delete the original file in input container
         input_object.parent().fadeIn();                             // Fade in input container
     });
+    if (MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER && MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+        $("#package_name").parent().parent().fadeOut(200);
+    }
 }
 
 
