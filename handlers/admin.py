@@ -223,7 +223,6 @@ class RenameTestSection(BaseHandler):
 
 
 class PluggableImportFromJSON(BaseHandler):
-    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('new_import', None):
@@ -233,7 +232,6 @@ class PluggableImportFromJSON(BaseHandler):
         else:
             self.render("admin/pluggable_import/homepage.html")
 
-    @privdomainauthenticated
     @userLevel6
     async def post(self):
         data_map  = self.request.body
