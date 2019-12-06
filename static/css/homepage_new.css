@@ -1217,3 +1217,12 @@ h3.tst_banner_text {
    color: #fff;
    background: #EA691C;
 }
+
+/* Loading animation */
+.update_loading {
+  display: block;
+}
+.update_loading img {
+  width: 4%;
+  vertical-align: middle;
+}

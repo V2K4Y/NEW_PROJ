@@ -151,7 +151,8 @@
                                     loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager: false, enableDrag: false
                                 });
                             }
-                        }, 200);
+                        });
+                        $(".update_loading").fadeOut(1000);
                     }
                 },
                 function(error) {          // Error response

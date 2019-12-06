@@ -668,3 +668,11 @@ h3.mbH_tst_banner_text {
    color: #fff;
    background: #EA691C;
 }
+/* Loading animation */
+.update_loading {
+	display: block;
+  }
+  .update_loading img {
+	width: 10%;
+	vertical-align: middle;
+  }
