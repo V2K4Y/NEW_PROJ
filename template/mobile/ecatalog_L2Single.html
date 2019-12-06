@@ -213,7 +213,8 @@
 										<div class="pkg_bundleName">
 											<div class="pkg_bundleListing">
 												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'">One stop solution for following exams. </h3>
-												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package'">Master plan for Strategic Preparation. </h3>
+												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'">One pass. All exams. </h3>
+												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'">Master plan for Strategic Preparation. </h3>
 												<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> Mock Tests</p>
 												<p ng-if="ft_allow_package_l5_test_limit">You will get <span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> tests in this package</p>
 												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
