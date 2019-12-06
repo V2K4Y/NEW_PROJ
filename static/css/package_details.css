@@ -1,4 +1,4 @@
-@font-face{
+/* @font-face{
     font-family:Raleway-semibold;
     font-style:normal;
     font-weight:400;
@@ -18,7 +18,7 @@
     font-weight:400;
     src:url(../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
     unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD
-}
+} */
 body{
     font-family:Raleway-Regular;
     font-size:16px;
@@ -366,7 +366,7 @@ body{
     margin: 15px -30px 0 -10px;
     padding: 11px 15px;
     box-shadow: 0 0 2px #fff,0 2px 2px #e0dddd;
-    font-family: Raleway-Medium;
+    font-family: Roboto;
 }
 .pay_orderHeading {
     color: #535353;

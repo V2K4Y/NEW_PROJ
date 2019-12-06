@@ -85,13 +85,13 @@
 									{% if r_data['id'] != 72 %}
 									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
 									{% end %}
-									<p class="TS_pkgDesText">Quantity X1</p>
+									<p class="TS_pkgDesText">Quantity x 1</p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_mobile">
-								<span class="TS_desc_Tag">Description <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
+								<span class="TS_desc_Tag">More Detals <i class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span>
 								<div class="tsPay_profSetOpenNext">
 									<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
 									<ul class="pay_ExamLevel_first ts_Bundle payPkg_Info_mobile" ng-bind-html="toTrustedHTML(productDescriptionMobile)">
@@ -140,7 +140,7 @@
 									</tr>
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹ '+totalPrice"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹'+totalPrice"></td>
 									</tr>
 								</tbody>
 							</table>
