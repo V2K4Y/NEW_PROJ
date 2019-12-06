@@ -131,7 +131,8 @@
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],
-                            "data": []
+                            "data": [],
+                            "passages": []
                         };
                         a += $scope.report_data.scorecard[i][1];
                         b += $scope.report_data.scorecard[i][2];
@@ -221,7 +222,9 @@
                     var data = response.data.result.data;
                     shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
+                    $scope.p_analytics_data[index_id].passages = data.passages;
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
+                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
                 }
                 $scope.ajaxLoading = false;
@@ -239,6 +242,7 @@
             $scope.sec_name = $scope.report_data.scorecard[index_id][0];
             if ($scope.p_analytics_data[index_id].data.length > 0) {
                 $scope.show_data = $scope.p_analytics_data[index_id].data;
+                $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                 $scope.show_single_data = $scope.show_data[0];
             }
             else {
@@ -358,7 +362,6 @@
                     dropdownParent: $("#ReportQuesModal")
                 });
             });
-        } 
-        
+        };   
     }]);
 })(angular);

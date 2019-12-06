@@ -200,6 +200,7 @@ class AddQuestion(BaseHandler):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
+        passage = self.get_body_argument('passage')
         qstring = self.get_body_argument('question')
         explanation = self.get_body_argument('explanation')
         L1 = self.get_body_argument('L1')
@@ -212,6 +213,19 @@ class AddQuestion(BaseHandler):
         follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
         qa_template = int(self.get_body_argument('qa_template'))
+        '''
+        "edit_delete_passage" can be in following states:
+            a. None     - No change to passage state
+            b. 1        - Passage is edited
+            c. 2        - Passage is deleted
+        '''
+        edit_delete_passage = self.get_body_argument('edit_delete_passage')
+        if not edit_delete_passage:
+            # When edit_delete_passage is empty, we convert it into None, for logic consistency and preciseness
+            edit_delete_passage = None
+        if edit_delete_passage not in [None, '1', '2']:
+            return self.write("<h1>Incorrect 'edit_delete_passage'</h1>")
+
         options = []
         q_answer_array = []
         '''
@@ -303,12 +317,14 @@ class AddQuestion(BaseHandler):
                     f.write(filehandle['body'])
                 self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
                 ############################
+                passage = replaceImage(passage, filename, new_path)
                 qstring = replaceImage(qstring, filename, new_path)
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
                 ############################
 
         # General superscript / subscript replacements
+        passage = replaceSupSub(passage)
         qstring = replaceSupSub(qstring)
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
@@ -319,7 +335,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -331,7 +347,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -362,19 +378,298 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
         return (0, "<h1>Invalid language</h1>")
     ##########################
 
+    def getNewPassageId(section):
+        # Function to cretae a new passage id in "section" node and return its id
+        # Convention is to create a passage id that is 1 more than the max value of keys existing in "passages"
+        # Also it important to make sure that the "new_passage_id" key is always string
+        passages, new_passage_id = section.get('passages'), None
+        if passages:
+            # Below convention assumes that all "pid" (keys) are integer strings. Whenever this constraint is changed
+            # please update the assumption below.
+            existing_max_pid = sum(map(lambda x: int(x), passages.keys()))
+            new_passage_id = str(existing_max_pid+1)
+        else:
+            # We choose to return from 1 (as the passage id of the first) and not 0 to keep the idea like we have for primary keys in database
+            new_passage_id = '1'
+            section['passages'] = dict()
+        section['passages'][new_passage_id] = {lg:'' for lg in lang_supported}
+        return new_passage_id
+
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
-            print('>>', q_answer_array)
-            if q_no is not None:
-                # For editing a question ('q_no' is not 'None' in these cases)
-                if 0 <= q_no < len(section['sec_questions']):
-                    que = section['sec_questions'][q_no]
-                    que['max_marks'] = max_marks
-                    que['neg_marks'] = neg_marks
-                    que['que'][lang_code]['q_string'] = qstring
-                    que['que'][lang_code]['q_option'] = options
-                    answer[sec_id][que['qid']][lang_code] = [q_answer_array, explanation]
+            # Make sure that "follows_previous" identity is correct, i.e. when it is set to true, it conveys a genuine idea.
+            # This check is important because its assumed so to reduce the complexity of the passage logic written below.
+            if curr_q_no is None:
+                # New question add case
+                if len(section['sec_questions']) == 0:
+                    follows_previous = False
+            else:
+                # Question edit case
+                if curr_q_no == 0:
+                    follows_previous = False
+
+            if curr_q_no is not None:
+                # When "curr_q_no" is not None, it implies that the question is getting edited
+                if 0 <= curr_q_no < len(section['sec_questions']):
+                    curr_que_node = section['sec_questions'][curr_q_no]
+
+                    curr_que_node['max_marks'] = max_marks
+                    curr_que_node['neg_marks'] = neg_marks
+                    curr_que_node['que'][lang_code]['q_string'] = qstring
+                    curr_que_node['que'][lang_code]['q_option'] = options
+                    answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
+
+                    '''
+                    The below algorithm of passage can be understood very easily using the following cases:
+                         I. follows_previous == True
+                                A. curr_group_code == prev_group_code
+                                    During editing, current question which was following previous question is still following it.
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                                B. curr_group_code != prev_group_code
+                                    During editing, current question which wasn't following previous question is made to follow it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                        II. follows_previous == False
+                                A. curr_group_code == prev_group_code
+                                    During editing, current question which was following previous question is made to un-follow it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                                B. curr_group_code != prev_group_code
+                                    During editing, current question which was not following previous question is still not following it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                    '''
+
+                    # There shouldn't be any case when "curr_q_no == 0" and "follows_previous == True" becuase such a situation makes no sense.
+                    # Even if the front-end sends such cases, they are explicitly dealt by making "follows_previous" to "False"
+
+                    if follows_previous:
+                        prev_que_node = section['sec_questions'][curr_q_no-1]
+                        prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+
+                        if curr_group_code == prev_group_code:
+                            ''' During editing, current question which was following previous question is still following it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                pass
+
+                            elif edit_delete_passage == '1':
+                                if curr_group_passage_id is None:
+                                    # If passage didn't exist then we have to create a new passage and add to all the questions of this group.
+                                    new_passage_id = getNewPassageId(section)
+
+                                    # Update "passage" in section node (we don't need to worry about the existence of 'passage' key in section node as its taken care by "getNewPassageId()")
+                                    section['passages'][new_passage_id][lang_code] = passage
+
+                                    # Update "pid" in question node
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+                                else:
+                                    # If passage already existed then we have to just edit it in the current language
+                                    section['passages'][curr_group_passage_id][lang_code] = passage
+
+                            elif edit_delete_passage == '2':
+                                # Only if passage existed in current question we should proceed. Else there is no point of deletion.
+                                if curr_group_passage_id:
+                                    # Remove "pid" from question nodes of current group backwards
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('pid')
+                                    # Remove "pid" from question nodes of current group ahead
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('pid')
+                                    # Remove passage data
+                                    section['passages'].pop(curr_group_passage_id)
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values (no change in group codes)
+                            pass
+                            ################################################################
+
+                        else:
+                            ''' During editing, current question which wasn't following previous question is made to follow it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    # Remove current group "pid" if it existed
+                                    if curr_group_passage_id:
+                                        que_node.pop('pid')
+                                    # Add previous group "pid" if it existed
+                                    if prev_group_passage_id:
+                                        que_node['pid'] = prev_group_passage_id
+                                # In case a passage existed in current group it has to be deleted
+                                if curr_group_passage_id:
+                                    section['passages'].pop(curr_group_passage_id)
+
+                            elif edit_delete_passage == '1':
+                                if prev_group_passage_id:
+                                    # If passage existed in previous question group then it will be inherited in current question group
+                                    # And current group passage will be deleted if it existed
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = prev_group_passage_id
+                                    # Update the edited version of passage obtained
+                                    section['passages'][prev_group_passage_id][lang_code] = passage
+                                    # Remove the actual passage associated with original question group
+                                    if curr_group_passage_id:
+                                        section['passages'].pop(curr_group_passage_id)
+                                else:
+                                    # If passage didn't exist in previous question group, and is being edited in current question group, then there can be 2 situations:
+                                    # CASE A: Passage existed in current group
+                                    #         Edit data in current language, and apply the "pids" backward
+                                    # CASE B: Passage didn't exist in current group
+                                    #         Create a new passage and apply the "pids" to the joint group (backward and forward)
+                                    if curr_group_passage_id:
+                                        # CASE A: Passage existed in current group
+                                        section['passages'][curr_group_passage_id][lang_code] = passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['pid'] = curr_group_passage_id
+                                    else:
+                                        # CASE B: Passage didn't exist in current group
+                                        new_passage_id = getNewPassageId(section)
+                                        section['passages'][new_passage_id][lang_code] = passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['pid'] = new_passage_id
+                                        for que_node in section['sec_questions'][curr_q_no:]:
+                                            if que_node['order_sign'][1] != curr_group_code:
+                                                break
+                                            que_node['pid'] = new_passage_id
+
+                            elif edit_delete_passage == '2':
+                                # Operation not allowed because a user might accidentally delete passage belonging to previous group
+                                pass
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values
+                            for que_node in section['sec_questions'][curr_q_no:]:
+                                if que_node['order_sign'][1] != curr_group_code:
+                                    break
+                                que_node['order_sign'][1] = prev_group_code
+                            ################################################################
+
+                    else:
+                        prev_group_code, prev_group_passage_id = 0, None
+                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+                        if curr_q_no > 0:
+                            prev_que_node = section['sec_questions'][curr_q_no-1]
+                            prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+
+                        if curr_group_code == prev_group_code:
+                            ''' During editing, current question which was following the previous question is made to un-follow it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage in [None, '2']:
+                                # edit_delete_passage == '2' has no meaning in this situation and is almost idenatical to being 'None'.
+                                # Hence we are dealing with them together
+
+                                # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
+                                if curr_group_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "pid"
+                                        que_node.pop('pid')
+
+                            elif edit_delete_passage == '1':
+                                # In this case it doesn't matters whether a passage alreadfy existed or not. New passage will be created anyways.
+
+                                # Update new "passage" in section node
+                                new_passage_id = getNewPassageId(section)
+                                section['passages'][new_passage_id][lang_code] = passage
+
+                                # Update "pid" in question node
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    que_node['pid'] = new_passage_id
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values
+                            for que_node in section['sec_questions'][curr_q_no:]:
+                                if que_node['order_sign'][1] != curr_group_code:
+                                    # Update the group code of all the questions coming after the current group by 1 more than original
+                                    que_node['order_sign'][1] += 1
+                                else:
+                                    # Update new group code for all question belonging to curret question's group (convention is to keep it 1 more than the previous group code)
+                                    que_node['order_sign'][1] = prev_group_code + 1
+                            ################################################################
+
+                        else:
+                            ''' During editing, current question which was not following previous question is still not following it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                pass
+
+                            elif edit_delete_passage == '1':
+                                if curr_group_passage_id:
+                                    # Edit passage in the original location
+                                    section['passages'][curr_group_passage_id][lang_code] = passage
+                                else:
+                                    # If passage didn't exist it has to be attached to all the question that are ahead and belong to the same group
+                                    # We are not looking back as its not the case for "curr_group_code == prev_group_code"
+                                    new_passage_id = getNewPassageId(section)
+                                    section['passages'][new_passage_id][lang_code] = passage
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+
+                            elif edit_delete_passage == '2':
+                                # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
+                                if curr_group_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "pid"
+                                        que_node.pop('pid')
+                                    section['passages'].pop(curr_group_passage_id)
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values (no change in group codes)
+                            pass
+                            ################################################################
+
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
@@ -401,9 +696,82 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                which was used when it was computing and alloting the new key "order_sign"
                 '''
                 # Question ID
-                qid = uuid4().hex
+                new_q_no = len(section['sec_questions'])
+                new_q_id, new_q_passage_id, order_sign = uuid4().hex, None, None
 
-                # While inserting the question, generate DS for all supported languages
+                # There shouldn't be any case when "new_q_no == 0" and "follows_previous == True" becuase such a situation makes no sense.
+                # Even if the front-end sends such cases, they are explicitly dealt by making "follows_previous" to "False"
+
+                # Prepare / Update "passage" and "order_sign" data
+                if follows_previous:
+                    prev_que_node = section['sec_questions'][new_q_no-1]
+                    prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+
+                    ################################################################
+                    # STEP 1: Update for "passage" & "pid" values
+                    if edit_delete_passage is None:
+                        # When "prev_group_passage_id" doesn't exist, "new_q_passage_id" will become None
+                        new_q_passage_id = prev_group_passage_id
+
+                    elif edit_delete_passage == '1':
+                        if prev_group_passage_id:
+                            # Update existing passage
+                            new_q_passage_id = prev_group_passage_id
+                            section['passages'][prev_group_passage_id][lang_code] = passage
+                        else:
+                            # Create new passage and update "pid" in connected question group behind it
+                            new_q_passage_id = getNewPassageId(section)
+                            section['passages'][new_q_passage_id][lang_code] = passage
+                            if duplicate_into_other:
+                                for lg in lang_supported:
+                                    if lg != lang_code:
+                                        section['passages'][new_q_passage_id][lg] = passage
+
+                            for que_node in reversed(section['sec_questions'][:new_q_no]):
+                                if que_node['order_sign'][1] != prev_group_code:
+                                    break
+                                que_node['pid'] = new_q_passage_id
+
+                    elif edit_delete_passage == '2':
+                        # Not allowed as a user might accidentally delete the previous question group passages
+                        pass
+                    ################################################################
+
+                    ################################################################
+                    # STEP 2: Prepare "order_sign"
+                    order_sign = [new_q_no, prev_group_code]
+                    ################################################################
+
+                else:
+                    ################################################################
+                    # STEP 1: Update for "passage" & "pid" values
+                    if edit_delete_passage is None:
+                        pass
+
+                    elif edit_delete_passage == '1':
+                        new_q_passage_id = getNewPassageId(section)
+                        section['passages'][new_q_passage_id][lang_code] = passage
+                        if duplicate_into_other:
+                            for lg in lang_supported:
+                                if lg != lang_code:
+                                    section['passages'][new_q_passage_id][lg] = passage
+
+                    elif edit_delete_passage == '2':
+                        # This condition makes no sense as a passage cannot be deleted if it doesn't exists
+                        pass
+                    ################################################################
+
+                    ################################################################
+                    # STEP 2: Prepare "order_sign"
+                    if new_q_no == 0:
+                        # Default initial case
+                        order_sign = [0, 0]
+                    else:
+                        prev_group_code = section['sec_questions'][new_q_no-1]['order_sign'][1]
+                        order_sign = [new_q_no, prev_group_code+1]
+                    ################################################################
+
+                # Prepare "question" and "answer" DS valid for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
                     if duplicate_into_other:
@@ -421,29 +789,20 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
                             ans_dict[lg] = [[0 for _ in options], ""]
 
-                # Order Signature
-                if len(section['sec_questions']):
-                    # For non-first questions
-                    prev_group_code = section['sec_questions'][-1]['order_sign'][1]
-                    if follows_previous:
-                        order_sign = [len(section['sec_questions']), prev_group_code]
-                    else:
-                        order_sign = [len(section['sec_questions']), prev_group_code+1]
-                else:
-                    # For first question in the section (convention is followed)
-                    order_sign = [0, 0]
-
                 # Update question DS
                 section['sec_questions'].append({
-                    'qid': qid,
+                    'qid': new_q_id,
                     'order_sign': order_sign,
                     'max_marks': max_marks,
                     'neg_marks': neg_marks,
                     'que': que_dict,
                     'qtmpl': qa_template
                 })
+                if new_q_passage_id is not None:
+                    section['sec_questions'][-1]['pid'] = new_q_passage_id
+
                 # Update answer DS
-                answer[sec_id][qid] = ans_dict
+                answer[sec_id][new_q_id] = ans_dict
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
@@ -455,16 +814,16 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
-                    if q_no is None:
+                    if curr_q_no is None:
                         self.settings['log'].info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
                     else:
-                        self.settings['log'].info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                        self.settings['log'].info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (curr_q_no, L5_id))
                     ################################################################################################
                     # EXPERIMENTAL FEATURE TO GENERATE QUESTION INPUT / EDIT ANALYTICS
                     # ALSO THE TABLE ONLY EXISTS FOR PRIVILEDGED CLIENT
                     if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
                         q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing) VALUES($1, $2, $3);"
-                        await connection.execute(q, self.current_user, L5_id, bool(q_no is not None))
+                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None))
                         self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
                     ################################################################################################
             break

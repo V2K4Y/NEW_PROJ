@@ -23,6 +23,7 @@ var FILE_NAME_PREFIX = 'report';
 
 var CURR_PDF_FILE_INDEX = 0;
 var REFORMED_DATA = null;       // Each element of array in this will correspond to 1 pdf file
+var REFORMED_PASSAGES = null;
 var SESSION_STORE_KEY_NAME = 'EDUGORILLA_PDF_DATA'
 var SESSION_STORE_AGE = 4       // In seconds
 var SECTION_CONTINUATION_SKIP_CODE = '%^&%';
@@ -45,7 +46,8 @@ function pdf_init() {
             report_page_updates(json_data.result.data);
             $.getJSON(url_questions_page, function (json_data) {
                 // Reform data before starting the process
-                REFORMED_DATA = splitDataByQueCount(json_data.result.data);
+                REFORMED_DATA = splitDataByQueCount(json_data.result.data.sec_questions);
+                REFORMED_PASSAGES = json_data.result.data.passages;
                 generateQuestionsHTML();
                 MathJax.typesetPromise();
             });
@@ -296,6 +298,13 @@ function generateQuestionsHTML() {
         }
         return ``;
     }
+    function getPassageHTML(que) {
+        if(que[12]) {
+            return `
+                <p>${REFORMED_PASSAGES[que[12]][que[11]]}</p>`;
+        }
+        return ``;
+    }
     function getExplanationHTML(que) {
         if (que[6]) {
             return `
@@ -355,6 +364,9 @@ function generateQuestionsHTML() {
             appendToCurrent(html);
             // Iframe
             html = getIFrameHTML(que);
+            appendToCurrent(html);
+            // Passage
+            html = getPassageHTML(que);
             appendToCurrent(html);
             // qstring
             html = `<div style="font-size: 23px;text-align: justify;">

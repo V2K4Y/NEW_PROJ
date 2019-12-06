@@ -855,20 +855,27 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer, qid, lang_code, pid]
         ]
         '''
-        DS = {'shuffling': None, 'sec_questions': []}
+        response_ds = {
+            'shuffling': None,
+            'passages': None,
+            'sec_questions': []
+        }
         for sec in qdata['sec_details']:
+            # Skip non-sections-of-interest
+            if sec['sec_id'] != sec_id:
+                continue
             rep = report_insight[sec_id]['user_input']
+            # Keep the default language for questions that were not choosen by user
+            default_language = res['default_language']
+            response_ds['shuffling'] = sec['shuffling']
+            # Add passages if available in section
+            if 'passages' in sec:
+                response_ds['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
-                # Skip non-sections-of-interest
-                if sec['sec_id'] != sec_id:
-                    continue
-                DS['shuffling'] = sec['shuffling']
                 fid = que.get('fid', None)
-                # Keep the default language for questions that were not choosen by user
-                lang_code = res['default_language']
                 '''
                 • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
                   because when later in case original answer is rectified, then it would make the current report analysis wrong.
@@ -877,6 +884,7 @@ class TestReportSubmissionData(BaseHandler):
                 • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
+                current_question_language = default_language
                 if rep.get(que['qid']):
                     answer_status  = rep[que['qid']][0]
                     qtmpl = que['qtmpl']
@@ -884,14 +892,14 @@ class TestReportSubmissionData(BaseHandler):
                     orig_user_input = rep[que['qid']][2]
                     correct_answer = orig_ans_arr
                     user_input     = orig_user_input
-                    lang_code      = rep[que['qid']][3]
+                    current_question_language = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
-                    fname          = que['que'][lang_code].get('fname', None)
+                    fname          = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
                     # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
                     qtmpl = que['qtmpl']
                     orig_ans_arr_mod = []
@@ -907,13 +915,13 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = orig_ans_arr_mod
                     ques_timer = 0
                     user_input = None
-                    fname = que['que'][lang_code].get('fname', None)
+                    fname = que['que'][current_question_language].get('fname', None)
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid']])
-        self.write_api_response(DS)
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                # Update response_ds
+                response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')])
+        self.write_api_response(response_ds)
 
 
 class TestReportDataForPdf(BaseHandler):
@@ -933,21 +941,27 @@ class TestReportDataForPdf(BaseHandler):
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
         # Keep the default language for questions that were not choosen by user
-        lang_code = res['default_language']
+        default_language = res['default_language']
         '''
         [
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
         ]
         '''
-        DS = []
+        response_ds = {
+            'passages': None,
+            'sec_questions': []
+            }
         for sec in qdata['sec_details']:
-            DS.append([sec['sec_name'][lang_code], []])
+            
+            response_ds['sec_questions'].append([sec['sec_name'][default_language], []])
             sec_id = sec['sec_id']
             rep = report_insight[sec_id]['user_input']
+            # Skip non-sections-of-interest
+            if sec['sec_id'] != sec_id:
+                continue
+            if 'passages' in sec:
+                response_ds['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
-                # Skip non-sections-of-interest
-                if sec['sec_id'] != sec_id:
-                    continue
                 fid = que.get('fid', None)
                 '''
                 > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
@@ -957,28 +971,29 @@ class TestReportDataForPdf(BaseHandler):
                 > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
+                current_question_language = default_language
                 if rep.get(que['qid']):
-                    answer_status  = rep[que['qid']][0]
-                    correct_answer = rep[que['qid']][1]
-                    user_input     = rep[que['qid']][2]
-                    lang_code      = rep[que['qid']][3]
-                    ques_timer     = rep[que['qid']][4]
-                    fname          = que['que'][lang_code].get('fname', None)
+                    answer_status               = rep[que['qid']][0]
+                    correct_answer              = rep[que['qid']][1]
+                    user_input                  = rep[que['qid']][2]
+                    current_question_language   = rep[que['qid']][3]
+                    ques_timer                  = rep[que['qid']][4]
+                    fname                       = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
                     orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                     correct_answer   = orig_ans_arr_mod
                     ques_timer = 0
                     user_input       = None
-                    fname            = que['que'][lang_code].get('fname', None)
+                    fname            = que['que'][current_question_language].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer])
-        self.write_api_response(DS)
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                # Update response_ds
+                response_ds['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, current_question_language, que.get('pid')])
+        self.write_api_response(response_ds)
 
 
 class SubmitReviewData(BaseHandler):

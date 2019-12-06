@@ -331,7 +331,9 @@
 								  				<p>Your browser does not support iframes.</p>
 											</iframe>
 										</div>
-
+										<div ng-if="show_single_data[14]">
+											<p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])"></p>
+										</div>
 								  		<p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
 								  		<ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
 								  			<li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span> <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b>Your Answer</b></span></li>

@@ -58,3 +58,9 @@
         float: right;
     }
 }
+
+.btn-danger-inactive {
+    color: #fff;
+    background-color: buttonface;
+    border-color:buttonface;
+}
