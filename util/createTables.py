@@ -1413,7 +1413,8 @@ def getHomepageMasthead():
         'background': ["c92627", "f8693d"],
         'usm_so': '1',              # User Metric Show Original
         'usm_cceg': 0,              # User Metric Current Count EduGorilla
-        'show_actv_key': '1'        # Show Activation Key
+        'show_actv_key': '1',       # Show Activation Key
+        'show_banner': '1'          # Show banner (it was given because when offer is not running, then without banner interface looks bad)
     }
     return json.dumps(data)
 
