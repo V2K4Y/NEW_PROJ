@@ -168,7 +168,7 @@
 								</ul>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
 									<li style="border-bottom:unset!important">
-										<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+										<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
 									</li>
 								</ul>
 								<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
@@ -227,7 +227,7 @@
 									</ul>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
 										<li style="border-bottom:unset!important">
-											<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+											<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
 										</li>
 									</ul>
 									<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
