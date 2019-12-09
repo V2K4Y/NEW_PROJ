@@ -275,14 +275,10 @@ class EC_L3(BaseHandler):
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
                 LEFT JOIN (
-                    SELECT EPM.l3_id AS l3_id
-                    FROM eg_l3_id_package_map AS EPM
-                    INNER JOIN eg_exam_packages EP ON EPM.package_id = EP.ID
-                    WHERE package_id IN (
-                        SELECT package_id
-                        FROM eg_%s_user_id_package_map
-                        WHERE user_id = $1
-                    )
+                    SELECT LIPM.l3_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
+                    WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
                 WHERE L2.ID=$2 AND L3.level=3
                 ORDER BY SS.popularity;
