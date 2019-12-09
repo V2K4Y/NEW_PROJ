@@ -1065,12 +1065,12 @@ class AddExamImages(BaseHandler):
         elif action == "get_existing_images":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, LL2.image_url
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
                     FROM eg_%s_exam_subscription AS LL2
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE LL2.image_url IS NOT NULL
+                    WHERE L2.image_url IS NOT NULL
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
@@ -1102,12 +1102,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_%s_exam_subscription
+                        UPDATE eg_exams
                         SET image_url=$1
                         WHERE ID=$2 RETURNING (
-                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$2
+                            SELECT image_url FROM eg_exams WHERE ID=$2
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        '''
                     old_image_url = await connection.fetchval(q, file_abspath, l2_id)
             if old_image_url is not None:
                 # This may happen when the user adds image to an existing image
@@ -1120,12 +1120,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_%s_exam_subscription
+                        UPDATE eg_exams
                         SET image_url=NULL
                         WHERE ID=$1 RETURNING (
-                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$1
+                            SELECT image_url FROM eg_exams WHERE ID=$1
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        '''
                     old_image_url = await connection.fetchval(q, l2_id)
             old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
             os.remove(old_image_url)
@@ -2577,7 +2577,7 @@ class ajaxCW_Homepage(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
                     name = await connection.fetchval(q, exam_id)
-                    q = "SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$1;" % self.eg_hosttable_prefix
+                    q = "SELECT image_url FROM eg_exams WHERE ID=$1;"
                     image_url = await connection.fetchval(q, exam_id)
                 if not image_url:
                     image_url = '/static/images/default_exam.png'       # Set default image

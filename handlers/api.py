@@ -56,7 +56,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
                 L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
-                SELECT L2.ID, L2.exam_name, LL2.image_url, L3.total AS total
+                SELECT L2.ID, L2.exam_name, L2.image_url, L3.total AS total
                 FROM eg_exams AS L2
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN (
@@ -192,7 +192,7 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EE.ID, EE.exam_name, EES.image_url
+                SELECT EE.ID, EE.exam_name, EE.image_url
                 FROM eg_exams AS EE
                 INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
                 WHERE EE.level=0
@@ -3406,7 +3406,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name, EES.image_url
+                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name, EE.image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID

@@ -24,6 +24,8 @@ CREATE DATABASE edugorilla_db
     This stores the global popularity value of the exam.
     So whenever any whitelabel clients imports exams, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
+• image_url
+    This stores the image URL for the exams.
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -34,6 +36,7 @@ CREATE TABLE eg_exams (
     level NUMERIC(1) NOT NULL,
     parent_id INTEGER,
     popularity INTEGER NOT NULL DEFAULT 0,
+    image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
@@ -128,9 +131,6 @@ CREATE TABLE eg_test_meta (
 '''
 For local client subscriptions
 
-• image_url
-    This stores the image URL for the exams uploaded via wl_admin dashboard
-    Its stored in local tables to allow the local clients to take control of the image upload.
 • popularity
     This is local popularity column whose initial value will be inherited from "eg_exams".
     Its used to sort the order of exams and the idea is similar to that of a rank.
@@ -141,7 +141,6 @@ eg_exam_subscription = '''
 CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
-    image_url VARCHAR(255) DEFAULT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)

@@ -74,7 +74,7 @@ async def main():
 
                 # Get trending "l2_id", "l2_name", "total_attempted" and "image_url" from attempted L5 insight
                 q = '''
-                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, attemped_l2_data.attempted_count, LL2.image_url
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, attemped_l2_data.attempted_count, L2.image_url
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN (
