@@ -86,7 +86,7 @@
                     <div class="form-group row justify-content-center offer_type_2" style="display: none;">
                         <label class="col-md-3 col-form-label" for="select_offers">Select Package</label>
                         <div class="col-md-6">
-                            <select class="form-control" name="packages" id="packages" onchange="packageSelectionOnchange(this.value)">
+                            <select class="form-control" name="packages" id="packages" onchange="packageSelectionOnchange()">
                             </select>
                         </div>
                     </div>
@@ -102,7 +102,7 @@
                     <div class="form-group row justify-content-center offer_type_2" style="display: none;">
                         <label class="col-md-3 col-form-label" for="package_name">Package Name</label>
                         <div class="col-md-6">
-                            <input type="text" class="form-control" id="package_name" name="package_name" onkeyup="autoChangeCanvas()">
+                            <input type="text" class="form-control" id="package_name" name="package_name" onkeyup="renderCanvas()">
                             <span class="small text-muted">You can edit the package name</span>
                         </div>
                     </div>

@@ -12,10 +12,8 @@ var PACK_TYPE_DEFINITIONS = {
     'PT_10': 'At Level 3: Unlock SBI Mains'
 }
 
-var PACKAGE_INFO = {};                                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
-var AUTO_GENERATED_IMG_DATA = {};                           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
-var MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = false,  // Works as manual upload indicator for desktop image upload
-    MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;   // Works as manual upload indicator for mobile image upload
+var PACKAGE_INFO = {};                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
+var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
 
 window.onload = init();
 
@@ -126,16 +124,13 @@ function getPacksUsingBundleId(bundle_id) {
 }
 
 
-function packageSelectionOnchange(pack_id) {
-    // reset the manual update variables
-    MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;
-    MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = false;
+function packageSelectionOnchange() {
     let packName = $('#package_bundles option:selected').text();
     $('#offer_coupon_code').parent().parent().fadeIn();
     $('.offer_type_2_image').fadeIn();
     $("#package_name").parent().parent().fadeIn();
     $("#package_name").val(packName);
-    renderCanvas(pack_id);
+    renderCanvas();
 }
 
 
@@ -205,13 +200,8 @@ function card_1_resetAction() {
 }
 
 
-function autoChangeCanvas() {
-    let packId = $('#packages option:selected').val(); 
-    renderCanvas(packId);
-}
-
-
-function renderCanvas(pack_id) {
+function renderCanvas() {
+    let pack_id = $('#packages option:selected').val();
     let imageText = {
         middle: ["Unlock", "Package"],
     };
@@ -339,7 +329,7 @@ function renderCanvas(pack_id) {
     }
 
     // Don't update canvas if the user already selected manual upload
-    if (!MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+    if (!$('input[name="offer_image_desktop"]').val()) {
         // Creating Desktop Image object
         let desktop_img = new Image(60, 60);
         desktop_img.src = '/static/images/wl_admin_package_images/static_images_banner.png';
@@ -347,7 +337,7 @@ function renderCanvas(pack_id) {
         desktop_img.onload = drawDesktopImage;
     }
 
-    if (!MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+    if (!$('input[name="offer_image_mobile"]').val()) {
         // Creating Mobile Image object
         let mobile_img = new Image(60, 60);
         mobile_img.src = '/static/images/wl_admin_package_images/static_images_banner-mobile.png';
@@ -445,12 +435,6 @@ function showImagePreview(input_object) {
 
 
 function resetUploadedImage(input_object_name) {
-    if(input_object_name == 'offer_image_desktop') {
-        MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER = true
-    }
-    else if(input_object_name == 'offer_image_mobile') {
-        MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER = true;
-    }
     var input_object = $(`input[name="${input_object_name}"]`);
     input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
     var preview_container = getInputPreviewContainerByName(input_object_name);
