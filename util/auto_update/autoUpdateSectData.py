@@ -111,6 +111,17 @@ async def main(db_commit, verbose=False):
             return int(xx2)
         return xx2
 
+
+    def preserveSectionTotalMarkDecimal(q_count, total_marks):
+        # There are some exams that have sections having full marks non-integer which need to be preserved.
+        # We identify such sections with the tuple: (question count, total marks). E.g: test id - 30637, 30703
+        ignore_round_cases = [(35, 17.5), (45, 22.5)]
+        for irc in ignore_round_cases:
+            if irc[0] == q_count and irc[1] == total_marks:
+                return True
+        return False
+
+
     batch_size, N = 200, len(L5_ids)
     for st_idx in range(0, len(L5_ids), batch_size):
         # Release connection after every batch so that input data by people isn't lost during its runtime
@@ -178,7 +189,7 @@ async def main(db_commit, verbose=False):
                         if slug_neg is None:
                             slug_neg = [bn[2] for bn in cat_marking_bag_neg]
                         new_section_data[sec['sec_id']] = {
-                            'max_marks': round(total_marks),
+                            'max_marks': float(total_marks) if preserveSectionTotalMarkDecimal(len(sec['sec_questions']), float(total_marks)) else round(total_marks),
                             'q_count': len(sec['sec_questions']),
                             'dist_pos': cat_marking_bag_pos,
                             'dist_neg': cat_marking_bag_neg,
