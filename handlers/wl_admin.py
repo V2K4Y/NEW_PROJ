@@ -1929,8 +1929,35 @@ class ajaxOffers(BaseHandler):
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q)
-            data = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id']] for offer in results]
-            self.write_api_response(data)
+            response_ds = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id']] for offer in results]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_available_pack_types':
+            # Order of below listing is important. Hence we haven't choosed dict.
+            # Neither OrderedDict because anyway we have to iterate on all, as the order is based on meaning.
+            PACK_TYPE_DEFINITIONS = [
+                ['PT_1', 'At Level 0: Unlock 1 Tier-1 Packages'],
+                ['PT_2', 'At Level 0: Unlock 1 Tier-2 Packages'],
+                ['PT_6', 'At Level 0: Unlock all Tier-1 & Tier-2 Package'],
+                ['PT_3', 'At Level 0: Unlock all Tier-2 Packages'],
+                ['PT_4', 'At Level 2: Unlock 1 Package'],
+                ['PT_5', 'At Level 3: Unlock 1 Package'],
+                ['PT_7', 'At Level 3: All the Prelims exam in Banking & Insurance'],
+                ['PT_8', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
+                ['PT_9', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
+                ['PT_10', 'At Level 3: Unlock SBI Mains']
+            ]
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EP.pack_type
+                    FROM eg_%s_exam_package_wl_client AS EPWC
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+                    GROUP BY EP.pack_type
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q)
+            available_pack_types = {_['pack_type'] for _ in results}
+            response_ds = [pt for pt in PACK_TYPE_DEFINITIONS if pt[0] in available_pack_types]
+            self.write_api_response(response_ds)
 
         elif action == 'get_bundles_in_pack_type':
             pack_type = self.get_argument('pack_type')
@@ -1943,8 +1970,8 @@ class ajaxOffers(BaseHandler):
                     WHERE EEP.pack_type=$1;
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, pack_type)
-            data = [[ _['pack_name'], _['bundle_id']] for _ in results]
-            self.write_api_response(data)
+            response_ds = [[ _['pack_name'], _['bundle_id']] for _ in results]
+            self.write_api_response(response_ds)
 
         elif action == 'get_packs_in_bundle':
             bundle_id = self.get_argument('bundle_id')
@@ -1968,8 +1995,8 @@ class ajaxOffers(BaseHandler):
                         GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
                         ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(bundle_id) )
-            data = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in res]
-            self.write_api_response(data)
+            response_ds = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in res]
+            self.write_api_response(response_ds)
 
     @userLevel5
     async def post(self):

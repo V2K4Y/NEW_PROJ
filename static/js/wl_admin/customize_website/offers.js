@@ -1,17 +1,5 @@
 "use strict";
 
-var PACK_TYPE_DEFINITIONS = {
-    'PT_1': 'At Level 0: Unlock 1 Tier-1 Packages',
-    'PT_2': 'At Level 0: Unlock 1 Tier-2 Packages',
-    'PT_3': 'At Level 0: Unlock all Tier-2 Packages',
-    'PT_4': 'At Level 2: Unlock 1 Package',
-    'PT_5': 'At Level 3: Unlock 1 Package',
-    'PT_7': 'At Level 3: All the Prelims exam in Banking & Insurance',
-    'PT_8': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
-    'PT_9': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
-    'PT_10': 'At Level 3: Unlock SBI Mains'
-}
-
 var PACKAGE_INFO = {};                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
 var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
 
@@ -29,21 +17,28 @@ function init() {
 
 function prepareAndShowAddOfferCard() {
     // Prepare pack_type dropdown
-    var html = "";
-    $.each(PACK_TYPE_DEFINITIONS, function(pack_type, pack_def) {
-        html += `<option value="${pack_type}">${pack_def}</option>`
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_available_pack_types";
+    $.getJSON(url, function(resp) {
+        if (resp.status) {
+            let html = "";
+            $.each(resp.result.data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`
+            });
+            $('#package_category').html(html);
+            $('#package_category').prop('selectedIndex', -1);
+            // Make card visible
+            $('#card_1').fadeIn();
+        } else {
+            generateAlert(false, resp.msg);
+        }
     });
-    $('#package_category').html(html);
-    $('#package_category').prop('selectedIndex', -1);
-    // Make card visible
-    $('#card_1').fadeIn();
 }
 
 
 function prepareAndShowExistingOfferCard() {
-    var url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
-    var html = "";
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
     $.getJSON(url, function(resp){
+        let html = "";
         if(resp.result.data.length) {
             var max_col_spans = -1;
             $.each(resp.result.data, function(idx, offer) {
@@ -129,7 +124,7 @@ function packageSelectionOnchange() {
     $('#offer_coupon_code').parent().parent().fadeIn();
     $('.offer_type_2_image').fadeIn();
     $("#package_name").parent().parent().fadeIn();
-    $("#package_name").val(packName);
+    $("#package_name").val(packName + " Package");
     renderCanvas();
 }
 
@@ -203,7 +198,7 @@ function card_1_resetAction() {
 function renderCanvas() {
     let pack_id = $('#packages option:selected').val();
     let imageText = {
-        middle: ["Unlock", "Package"],
+        middle: "Unlock",
     };
 
     // Aggergate the package related information
@@ -254,10 +249,10 @@ function renderCanvas() {
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
         let packageFieldWidth = 375;
-        let unlockTextWidth = ctx.measureText(imageText.middle[0]).width;
-        ctx.fillText(imageText.middle[0], (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
+        let unlockTextWidth = ctx.measureText(imageText.middle).width;
+        ctx.fillText(imageText.middle, (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
         // Calculate the offset width of the package name for desktop image
-        let packnameWithCustomString = `${packName} Package`;
+        let packnameWithCustomString = `${packName}`;
         let packTextWidth = ctx.measureText(packnameWithCustomString).width;
         let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         // let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
@@ -305,15 +300,15 @@ function renderCanvas() {
         gradient.addColorStop("1.0", "red");
         ctx.fillStyle = gradient;
         let packageFieldWidth = (width/2 - 60);
-        let unlockTextWidth = ctx.measureText(imageText.middle[0]).width;
-        ctx.fillText(imageText.middle[0], (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
+        let unlockTextWidth = ctx.measureText(imageText.middle).width;
+        ctx.fillText(imageText.middle, (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
         // Calculate the offset width of the package name for mobile image
-        let packnameWithCustomString = `${packName} Package`;
+        let packnameWithCustomString = `${packName}`;
         let packTextWidth = ctx.measureText(packnameWithCustomString).width;
         let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         ctx.fillStyle = 'white';
         ctx.fillText(packnameWithCustomString, (width/2 + packOffsetWidth), 83);
-        
+
         // Left Section
         ctx.font = "Italic 28px Arial";
         ctx.fillStyle = "white";
@@ -439,7 +434,7 @@ function resetUploadedImage(input_object_name) {
     input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
     var preview_container = getInputPreviewContainerByName(input_object_name);
     preview_container.fadeOut(400, function() {                     // Fade out preview container
-        preview_container.html('');
+        preview_container.html('');                                 // Empty preview container HTML
         input_object.val('');                                       // Delete the original file in input container
         input_object.parent().fadeIn();                             // Fade in input container
     });
