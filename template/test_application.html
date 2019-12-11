@@ -292,7 +292,7 @@
 												<td ng-bind="$index+1"></td>
 												<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 												<td ng-bind="sec['sec_questions'].length"></td>
-												<td ng-bind="sec.sec_set.max_marks | ceil"></td>
+												<td ng-bind="sec.sec_set.max_marks"></td>
 												<td>
 													<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
 													<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
@@ -529,7 +529,7 @@
 										<td ng-bind="$index+1"></td>
 										<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 										<td ng-bind="sec['sec_questions'].length"></td>
-										<td ng-bind="sec.sec_set.max_marks | ceil"></td>
+										<td ng-bind="sec.sec_set.max_marks"></td>
 										<td>
 											<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
 											<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
