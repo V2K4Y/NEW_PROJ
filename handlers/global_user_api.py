@@ -493,3 +493,103 @@ class AddClient(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
         pass
+
+
+class Analytics(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action    = self.get_argument('action')
+        from_date = self.get_body_argument('from_date')
+        to_date   = self.get_body_argument('to_date')
+
+        eg_hosttable_prefix = 1
+        optional_q, optional_q_args = [], []
+
+        # CASE: Date
+        if from_date:
+            q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+        if action == 'payment_transaction_analytics':
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT
+                    %s;
+                    ''' % (eg_hosttable_prefix, mod_optional_q)
+                print(q, optional_q_args)
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    print('>> from_date:', str(result_daterange['from_date']))
+                    print('>> to_date  :', str(result_daterange['to_date']))
+
+                    q = '''
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) recurring_payment_count
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN (
+                            SELECT user_id, COUNT(1) AS purchase_count
+                            FROM eg_%s_payment_transactions
+                            WHERE 
+                                date_created <= $2
+                                AND user_id IN (
+                                    SELECT user_id
+                                    FROM eg_%s_payment_transactions
+                                    WHERE
+                                        date_created BETWEEN $1 AND $2 
+                                        AND amount > 0
+                                )
+                                AND amount > 0
+                            GROUP BY user_id
+                            HAVING COUNT(1) > 1
+                        ) AS purchase_history ON purchase_history.user_id = PT.user_id
+                        WHERE PT.amount > 0
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                    recurring_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+
+                    q = '''
+                        SELECT DATE_TRUNC('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) total_payment_count
+                        FROM eg_%s_payment_transactions
+                        WHERE
+                            date_created BETWEEN $1 AND $2 
+                            AND amount > 0
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, eg_hosttable_prefix)
+                    total_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+
+            # Prepare the datasets to by merging into one
+            recurring_payment_dataset = dict(map(lambda node: (node['truncated_date'], node['recurring_payment_count']), recurring_payment_dataset))
+            total_payment_dataset = list(map(lambda node: (node['truncated_date'], node['total_payment_count']), total_payment_dataset))
+            remodelled_dataset = []
+            for tpd in total_payment_dataset:
+                curr_date_slot = tpd[0]
+                total_pay_count, reccur_pay_count = tpd[1], recurring_payment_dataset.get(curr_date_slot, 0)
+                remodelled_dataset.append((curr_date_slot, total_pay_count, reccur_pay_count))
+
+            # Update "response_ds"
+            response_ds['data'] = remodelled_dataset
+            response_ds['date_unit'] = date_unit
+
+            # Return response
+            return self.write_api_response(response_ds)
