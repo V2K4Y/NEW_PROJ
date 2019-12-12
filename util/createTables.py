@@ -321,7 +321,22 @@ CREATE TABLE eg_%s_test_session (
 );
 '''
 
+'''
+Columns:
+    • test_difficulty
+        Represents the difficulty level marked by the users.
+        It has 3 values:
+            1 - Easy
+            2 - Medium
+            3 - Hard
 
+    • test_rating
+        Represents the user experience of giving the test rated between 1 to 5,
+        1 being worst and 5 being the best.
+
+    • test_comment
+        Any comment left by the user for the test
+'''
 eg_user_report = '''
 CREATE TABLE eg_%s_user_report (
     ID SERIAL NOT NULL,
@@ -330,7 +345,9 @@ CREATE TABLE eg_%s_user_report (
     report_insight TEXT NOT NULL,
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
-    test_rating NUMERIC(1) NOT NULL DEFAULT 0,
+    test_difficulty NUMERIC(1),
+    test_rating NUMERIC(1),
+    test_comment TEXT,
     default_language VARCHAR(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),

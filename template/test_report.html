@@ -91,7 +91,7 @@
 			<div class="row report_analysis">
 				<div class="col-xs-12 col-sm-4 col-md-3">
 					<div style="text-align: center; padding-bottom: 20px;">
-						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;">View Solutions</button>
+						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;" data-toggle="modal" data-target="#reviewModal">View Solutions</button>
 						<button type="button" ng-if="!show_one" ng-click="toogle_div('open')" class="btn btn-success btn-lg" style="width:100%;">Performance Analysis</button>
 					</div>
 					<div class="test_join_student" ng-if="show_one && report_data.overall_performance.air[1] > 10">
@@ -119,28 +119,8 @@
 							</div>
 						</div>
 					</div>
-					<br>
-					<div class="test_series_score test_series_rating">
-						<div class="series_stars">
-							<h5>Please Rate this Test</h5>
-							<form style="direction: rtl;" ng-if="reviewed && !report_data.test_details.rating">
-								<input class="star star-5" id="star-5-2" type="radio" name="star" value="5" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
-								<label class="star star-5" for="star-5-2"></label>
-								<input class="star star-4" id="star-4-2" type="radio" name="star" value="4" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
-								<label class="star star-4" for="star-4-2"></label>
-								<input class="star star-3" id="star-3-2" type="radio" name="star" value="3" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
-								<label class="star star-3" for="star-3-2"></label>
-								<input class="star star-2" id="star-2-2" type="radio" name="star" value="2" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
-								<label class="star star-2" for="star-2-2"></label>
-								<input class="star star-1" id="star-1-2" type="radio" name="star" value="1" ng-model="r_value" ng-change="send_review_data(report_data.test_details.rid, r_value)"/>
-								<label class="star star-1" for="star-1-2"></label>
-							</form>
-							<h6 ng-if="!reviewed && !report_data.test_details.rating">Thanks for reviewing!</h6>
-							<h6 ng-if="report_data.test_details.rating">You have already reviewed!</h6>
-						</div>
-					</div>
 					<div style="text-align: center; padding-top: 20px;">
-						<button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Print PDF</button>
+						<button class="btn btn-lg btn-default" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Print PDF</button>
 					</div>
 				</div>
 				<div class="col-xs-12 col-sm-8 col-md-9">
@@ -387,6 +367,72 @@
 					</div>
 				</div>
 			</div>
+		</div>
+	</div>
+	<div id="reviewModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel" aria-hidden="true" ng-if="reviewed && !report_data.test_details.rating">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+					<div class="tsTop-image">
+						<img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="logo">
+					</div>
+				</div>
+				<div class="modal-body">
+					<form method="POST" name="reviewForm" ng-submit="send_review_data(report_data.test_details.rid, difficulty_value, rating_value, comment_value)">
+						<div class="test_rating">
+							<h3 class="TsRt_heading">Test Rating <span class="theTooltip small" id="rating_required">*Required</span></h3>
+							<div class="ts_stars">
+								<input class="star star-5" id="star-5" type="radio" value="5" name="star" ng-model="rating_value"/>
+								<label class="star star-5" for="star-5"></label>
+								<input class="star star-4" id="star-4" type="radio" value="4" name="star" ng-model="rating_value"/>
+								<label class="star star-4" for="star-4"></label>
+								<input class="star star-3" id="star-3" type="radio" value="3" name="star" ng-model="rating_value"/>
+								<label class="star star-3" for="star-3"></label>
+								<input class="star star-2" id="star-2" type="radio" value="2" name="star" ng-model="rating_value"/>
+								<label class="star star-2" for="star-2"></label>
+								<input class="star star-1" id="star-1" type="radio" value="1" name="star" ng-model="rating_value"/>
+								<label class="star star-1" for="star-1"></label>
+							</div>
+						</div>
+						<div class="que_Label">
+							<h3 class="TsRt_heading">Difficulty Level <span class="theTooltip small" id="difficulty_required">*Required</span></h3>
+							<div class="smileyFace">
+								<label class="smileyF_div">
+									<span class="emoText">Easy</span>
+									<input type="radio" name="face" value="1" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128515;</span>
+								</label>
+								<label class="smileyF_div">
+									<span class="emoText">Medium</span>
+									<input type="radio" name="face" value="2" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128543;</span>
+								</label>
+								<label class="smileyF_div">
+									<span class="emoText">Hard</span>
+									<input type="radio" name="face" value="3" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128560;</span>
+								</label>
+							</div>
+						</div>
+						<div class="tS_suggDiv">
+							<div class="form-group">
+								<textarea class="form-control" rows="4" placeholder="Type your feedback here..." ng-model="comment_value"></textarea>
+							</div>
+						</div>
+						<button type="submit" class="btn feedbk_btn center-block">Send Feedback</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Alert -->
+	<div class="reportPageAlert">
+		<div ng-class="postReview.status ? 'alert-success' : 'alert-danger'" class="alert alert-dismissible show" role="alert">
+			<strong ng-bind="postReview.msg"></strong>
+			<button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().fadeOut(500);">
+				<span aria-hidden="true">&times;</span>
+			</button>
 		</div>
 	</div>
 </div>

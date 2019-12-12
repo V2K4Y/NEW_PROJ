@@ -819,3 +819,249 @@ label.star:before {
 .CtxtMenu_MenuFrame{
 	display: none !important;
 }
+/* Review Popup */
+.ques_rateM{
+	font-family: Roboto;
+}
+.ques_rateM .modal-dialog {
+	margin: 145px auto 30px;
+	width: 520px;
+}
+.ques_rateM .modal-content {
+	border-radius: 12px;
+	padding: 0 7px 0 7px;
+}
+.ques_rateM .modal-body {
+	padding: 0px 15px 15px;
+}
+.rateHeading {
+	text-align: left;
+	font-size: 22px;
+}
+.ques_rateM .modal-header {
+	border-bottom: none;
+	position: relative;
+	padding: 15px 0 22px 0;
+}
+.tsTop-image {
+	position: absolute;
+	top: -22px;
+	left: 45%;
+	border-radius: 50%;
+	background: #fff;
+}
+.ques_rateM .modal-header img {
+	height: 55px;
+	padding: 8px 11px 8px 9px;
+}
+.ques_rateM .close {
+	position: absolute;
+	right: 13px;
+	opacity: 1;
+	cursor: pointer;
+	font-size: 23px;
+	margin: -4px 0 0 0;
+}
+.TsRt_heading {
+	text-align: center;
+	font-size: 20px;
+	color: #282828;
+	margin: 15px 0 15px 0;
+	font-weight: bold;
+}
+
+
+.test_rating {
+	text-align: center;
+	display: block;
+}
+.ts_stars {
+	display: inline-block;
+	margin: -6px auto 9px;
+}
+.ts_stars input.star { 
+	display: none; 
+}
+.ts_stars label.star {
+	float: right;
+	padding: 7px;
+	font-size: 33px;
+	color: #444;
+	transition: all .2s;
+}
+.ts_stars input.star:checked ~ label.star:before {
+  content: '\f005';
+  color: #FD4;
+  transition: all .25s;
+}
+.ts_stars input.star-5:checked ~ label.star:before {
+  color: #FE7;
+  text-shadow: 0 0 20px #952;
+}
+.ts_stars input.star-1:checked ~ label.star:before { 
+	color: #F62; 
+}
+.ts_stars label.star:hover { 
+	color: #F2D241;
+}
+.ts_stars label.star:before {
+  content: '\f006';
+  font-family: FontAwesome;
+}
+.feedbk_btn {
+	background: #515a79;
+	color: #fff;
+	margin: 24px auto 14px;
+	font-size: 16px;
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.28), 0 6px 20px 0 rgba(0, 0, 0, 0.06);
+	transition: .3s all ease;
+}
+.feedbk_btn:hover {
+	color: #fff;
+	background: #353d57;
+}
+.tS_suggDiv .form-control {
+	font-size: 16px;
+}
+.smileyF_div {
+	text-align: center;
+	width: 32%;
+	display: inline-block;
+	vertical-align: middle;
+	position: relative;
+	cursor: pointer;
+	font-size: 16px;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	font-weight: 400;
+	color: #333;
+	margin-top: 60px;
+}
+.emoText {
+	display: block;
+	margin-top: 8px;
+}	
+.smileyF_div input {
+	position: absolute;
+	opacity: 0;
+	cursor: pointer;
+}
+.cnfrm_text_FTs {
+	position: absolute;
+	top: -55px;
+	left: 33%;
+	border-radius: 50%;
+	font-size: 40px;
+}
+.smileyF_div input:checked ~ .cnfrm_text_FTs {
+	border: 1px solid #f7e6b8;
+	background: #f7e6b8;
+}
+.smileyF_div:active .cnfrm_text_FTs{
+	cursor: pointer;
+	animation: animate 1s ease-in-out infinite
+}
+@keyframes animate {
+	0% {
+		transform: translate(0, 0px)
+	}
+
+	50% {
+		transform: translate(0, -8px)
+	}
+
+	100% {
+		transform: translate(0, 0px)
+	}
+}
+.reportPageAlert {
+	display: none;
+	position: absolute;
+	z-index: 99999999;
+	top: 10%;
+	right: 3%;
+}
+@media(min-width:280px) and (max-width:767px) {
+	.ques_rateM .modal-dialog {
+		margin: 51px auto 30px;
+		width: 90%;
+	}
+	.tsTop-image {
+		left: 41%;
+		top: -26px;
+	}
+	.ques_rateM .modal-header img {
+		height: 56px;
+	}
+	.TsRt_heading {
+		font-size: 18px;
+		margin: 6px 0 9px 0;
+	}
+	.emoText,.tS_suggDiv .form-control {
+		font-size: 15px;
+	}
+	.ques_rateM .modal-body {
+		padding: 0 6px 0 6px;
+	}
+	.feedbk_btn {
+		margin: 20px auto 20px;
+	}
+	.ts_stars {
+		margin: -9px auto 2px;
+	}
+	.smileyF_div {
+		margin-top: 44px;
+	}
+	.cnfrm_text_FTs {
+		top: -45px;
+		left: 23%;
+		font-size: 34px;
+	}
+	.ts_stars label.star {
+		font-size: 28px;
+	}
+	#reviewModal {
+		z-index: 9999999999;
+		background-color: #2f2d2d87;
+	}
+}
+.que_Label {
+	margin-bottom: 12px;
+}
+#rating_required, #difficulty_required {
+	display: none;
+	position: absolute;
+	color: white !important;
+}
+
+.theTooltip {
+	backface-visibility: hidden;
+	max-width: 250px;
+	border-radius: 5px;
+	background-color: #d9534f;
+	padding: 2px 5px;
+	color: #fff;
+	box-sizing: border-box;
+	display: inline-block;
+	position: absolute;
+	transform-style: preserve-3d;
+	transform: translate(21%, 31%);
+	left: auto;
+	right: auto;
+	bottom: auto;
+	margin: 0;
+  }
+  .theTooltip:after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    top: 77%;
+    margin-top: -10px;
+    left: -9px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 10px solid #d9534f;
+}

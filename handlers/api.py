@@ -756,7 +756,7 @@ class TestReport(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             # Get current report insight from eg_user_report
             q = '''
-                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
+                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
                 WHERE UR.ID=$1;
@@ -799,7 +799,7 @@ class TestReport(BaseHandler):
                 'L4': '',
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
-                'rating': int(res_user_report['test_rating'])
+                'rating': res_user_report['test_rating']
             },
             'overall_performance': {
                 'air': None,            # [1, 100]
@@ -1007,14 +1007,27 @@ class SubmitReviewData(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        # Check rating value
-        if not isinstance(data['report_id'], int) or not data['rating'].isdigit() or int(data['rating']) > 5:
+        report_id = int(data['report_id'])
+        difficulty = int(data['difficulty'])
+        rating = int(data['rating'])
+        comment = data.get('comment')
+        if comment:
+            comment = await self.sanitize_input(data['comment'])
+            comment = comment.strip()
+
+        if not comment:
+            # When Boolean for "comment" evaluates to False after all the cleaning, we explicitly keep its value "None".
+            # This is to make sure that we don't end with "None" and "" (empty string) cases, when in terms of insight they both represent the same thing.
+            comment = None
+
+        # Check difficulty & rating value
+        if difficulty > 3 or rating > 5:
             return self.write_api_response("", False, "Invalid data value")
         # Update database
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_user_report SET test_rating=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
-                await connection.execute(q, int(data['rating']), int(data['report_id']))
+                q = "UPDATE eg_%s_user_report SET test_difficulty=$1, test_rating=$2, test_comment=$3 WHERE ID=$4;" % self.eg_hosttable_prefix
+                await connection.execute(q, difficulty, rating, comment, report_id)
         return self.write_api_response(1)
 
 
