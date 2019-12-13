@@ -16,7 +16,6 @@ function init() {
 // ######################################### Payment Transactions Graph #########################################
 
 function updatePaymentTransactions() {
-    console.log(19);
     function generateRequestDS() {
         let request_ds = {};
         let from_date = null, to_date = null;       // empty should always be null
@@ -192,9 +191,21 @@ function updatePackageTransactions() {
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result;
 
-        let package_graph_datasets = [], pack_type_idx_map = {};
+        /*
+        Deined variables and its usage:
+            1) package_graph_datasets
+                Dataset that will be passed to chartJS for plotting data
+            2) pack_type_idx_map
+                Used to find the correct index of a package while groupong data
+        */
+        let package_graph_datasets = [], pack_type_idx_map = {}, total_pack_footprint=0;
         // Prepare "package_graph_datasets", this will be used by "updatePackageTransactionsGraphCanvas()"
         $.each(json_data['data'], function(_, data) {
+            // If package name is all numbers, then we append "day" in package name for more redability
+            if (!isNaN(data[1])) {
+                data[1] += " days"
+            }
+
             let pack_type_idx = pack_type_idx_map[data[1]];
             if (pack_type_idx === undefined) {
                 pack_type_idx = package_graph_datasets.length;
@@ -202,10 +213,13 @@ function updatePackageTransactions() {
                 package_graph_datasets.push({
                     'label': data[1],
                     'fill': false,
-                    'borderWidth': 1,
-                    'data': []
+                    'borderWidth': 2,
+                    'data': [],
+                    'pack_footprint': 0                // This is a non-chartJS variable that we will use for sorting
                 });
             }
+            package_graph_datasets[pack_type_idx]['pack_footprint'] += data[2];
+            total_pack_footprint += data[2];
             package_graph_datasets[pack_type_idx]['data'].push({'x': data[0], 'y': data[2]});
         });
 
@@ -218,12 +232,23 @@ function updatePackageTransactions() {
             date_format = 'MMM D';
         }
 
+        // Sort the dataset so that the allowed legends will appear in order
+        package_graph_datasets.sort((first, second) => second['pack_footprint'] - first['pack_footprint']);
+
+        // Allow only top candidates to be shown on legend
+        let max_legend_count = 8;
+        if(package_graph_datasets.length > max_legend_count) {
+            $('#pack_type_trending_legend_text').html(`Only ${max_legend_count} top selling packages are mentioned in legend, but graph is plotted for ${package_graph_datasets.length} packages`);
+        } else {
+            $('#pack_type_trending_legend_text').html('');
+        }
+
         // Draw graph
-        updatePackageTransactionsGraphCanvas(package_graph_datasets, date_format, unit);
+        updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit);
    });
 }
 
-function updatePackageTransactionsGraphCanvas(package_graph_datasets, date_format, unit) {
+function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     $('#card_packages_transaction').fadeTo(400, 1);
 
@@ -242,7 +267,7 @@ function updatePackageTransactionsGraphCanvas(package_graph_datasets, date_forma
     // Showing graph initially makes the graph animation visible
     $('#card_packages_transaction .canvasAreaWrapper').fadeIn();                    // Show canvas
     $('#card_packages_transaction .no_data').hide();                                // Hide no-data message
-    $('#card_packages_transaction .canvasAreaWrapper canvas').prop('height', 250);  // Explicit height setting
+    $('#card_packages_transaction .canvasAreaWrapper canvas').prop('height', 300);  // Explicit height setting
 
     // Prepare chart
     TRANSACTION_GRAPH_PACKAGE = new Chart($('#card_packages_transaction canvas'), {
@@ -263,15 +288,25 @@ function updatePackageTransactionsGraphCanvas(package_graph_datasets, date_forma
                     ticks: {
                         autoSkip: true,
                         autoSkipPadding: 90,
-                        maxRotation: 0                          // We don't trust chart.js for this
+                        maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
             },
             tooltips: {
-                intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
             },
             legend: {
-                display: false,
+                display: true,
+                labels: {
+                    filter: function(item, data) {
+                        // Allow only top trending legends
+                        if (item.datasetIndex < max_legend_count) {
+                            let legend_weight = round2DecimalPlaces((data['datasets'][item.datasetIndex]['pack_footprint']*100)/total_pack_footprint)
+                            item['text'] = `${item['text']} (${legend_weight}%)`;
+                            return item;
+                        }
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
