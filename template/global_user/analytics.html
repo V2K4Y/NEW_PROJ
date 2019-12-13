@@ -1,6 +1,8 @@
 {% extends base.html %}
 
 {% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/global_user/analytics.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 {% end %}
 
 {% block main %}
@@ -13,19 +15,36 @@
                 <strong>Payment Transactions</strong>
             </div>
             <div class="card-body">
-                <!-- This construct allows for scrolling -->
-                <div class="canvasWrapper">
-                    <div class="canvasAreaWrapper">
-                        <canvas class="chartjs-render-monitor">
-                        </canvas>
-                    </div>
-                    <div class="no_data text-center" style="display: none;">
-                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                        <div class="text-muted">No Activity</div>
+                <div class="row">
+                    <div class="col-12">
+                    <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none;">
+                                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                <div class="text-muted">No Activity</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="card-footer">
+                <hr />
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Date</small>
+                            <div class="input-group">
+                                <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                <input class="form-control hide-cursor" id="transactions_date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                    <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -36,5 +55,6 @@
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/global_user/analytics.js') }}"></script>
 {% end %}

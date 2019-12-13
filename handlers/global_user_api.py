@@ -526,22 +526,20 @@ class Analytics(GlobalUser_BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                # Get from_date and to_date from the server and aggregate data according to date_unit
-                # which is calculated from days_gap between from_date and to_date
+                # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between user choosen "from_date" and "to_date"
                 q = '''
                     SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM eg_%s_payment_transactions AS PT
                     %s;
                     ''' % (eg_hosttable_prefix, mod_optional_q)
-                print(q, optional_q_args)
                 result_daterange = await connection.fetchrow(q, *optional_q_args)
 
                 if result_daterange['from_date'] and result_daterange['to_date']:
                     # Get date unit
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
-                    print('>> from_date:', str(result_daterange['from_date']))
-                    print('>> to_date  :', str(result_daterange['to_date']))
 
+                    # Get data
                     q = '''
                         SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) recurring_payment_count
                         FROM eg_%s_payment_transactions AS PT
@@ -577,13 +575,17 @@ class Analytics(GlobalUser_BaseHandler):
                         ORDER BY truncated_date;
                         ''' % (date_unit, eg_hosttable_prefix)
                     total_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                else:
+                    date_unit, total_payment_dataset, recurring_payment_dataset = None , [], []
 
-            # Prepare the datasets to by merging into one
-            recurring_payment_dataset = dict(map(lambda node: (node['truncated_date'], node['recurring_payment_count']), recurring_payment_dataset))
+            # Prepare the remodelled_dataset datasets by merging "recurring_payment_dataset" and "total_payment_dataset" into one
             total_payment_dataset = list(map(lambda node: (node['truncated_date'], node['total_payment_count']), total_payment_dataset))
+            recurring_payment_dataset = dict(map(lambda node: (node['truncated_date'], node['recurring_payment_count']), recurring_payment_dataset))
             remodelled_dataset = []
             for tpd in total_payment_dataset:
                 curr_date_slot = tpd[0]
+                # Note: We have used "get" while dealing with "recurring_payment_dataset" becasue it can happen that for a given
+                #       "curr_date_slot" there was total payment data but no recurring payment data
                 total_pay_count, reccur_pay_count = tpd[1], recurring_payment_dataset.get(curr_date_slot, 0)
                 remodelled_dataset.append((curr_date_slot, total_pay_count, reccur_pay_count))
 

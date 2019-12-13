@@ -3,6 +3,7 @@ var TRANSACTION_GRAPH = null;
 window.onload = init();
 
 function init() {
+    initializeDateRangePicker();
     drawTransactionsGraph();
 }
 
@@ -10,9 +11,22 @@ function init() {
 
 
 function drawTransactionsGraph() {
-    var url = "/api/v1/global_user/analytics?action=payment_transaction_analytics";
-    // Aggregate DS
-    var request_ds = {'from_date': '', 'to_date': ''}
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($("#transactions_date_filter").val() != '') {
+            var date_range = $("#transactions_date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+        return request_ds;
+    }
+
+    let url = "/api/v1/global_user/analytics?action=payment_transaction_analytics";
+    let request_ds = generateRequestDS();
+
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
         let unit = json_data['date_unit'], date_format = null;
@@ -137,6 +151,40 @@ function createGraph(payments_graph_ds, date_format, unit) {
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
+}
+
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#transactions_date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',                         // Date range picker will appear left side of the element it is attached to
+        locale: {
+            "format": "MMMM D, YYYY",           // User friendly format to be used throughout
+        },
+        linkedCalendars: false                  // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+    });
+
+    $('#transactions_date_filter').on('apply.daterangepicker', function(_, picker) {
+        drawTransactionsGraph();                // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+    });
+}
+
+
+function clearDateFilter() {
+    $('#transactions_date_filter').val('');     // Clear value
+    drawTransactionsGraph();                    // Update graph
 }
 
 // ###########################################################################################################
