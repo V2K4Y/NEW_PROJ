@@ -1527,14 +1527,14 @@ class CurrentAffairs(BaseHandler):
 
 
 class ExamReordering(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         if self.eg_hosttable_prefix == 77:
             with open('exampur_log.txt', 'a') as f:
                 f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         data = escape.json_decode(self.request.body)
 
