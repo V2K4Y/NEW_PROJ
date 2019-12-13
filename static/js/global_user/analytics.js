@@ -146,7 +146,19 @@ function createGraph(payments_graph_ds, date_format, unit) {
             },
             tooltips: {
                 mode: 'index',                  // Show information of all datasets on hover
-                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                callbacks: {
+                    label: function(tooltipItem, data) {
+                        if (tooltipItem.datasetIndex == 1) {
+                            // index 1 corresponds to recurring transaction dataset. We want to show percentage with it.
+                            let recurring_percent = round2DecimalPlaces((tooltipItem.yLabel*100) / data.datasets[0].data[tooltipItem.index]);
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel} (${recurring_percent}%)`;
+                        } else {
+                            // index 0 corresponds to total transaction dataset
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel}`;
+                        }
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
@@ -188,3 +200,8 @@ function clearDateFilter() {
 }
 
 // ###########################################################################################################
+
+
+function round2DecimalPlaces(x) { 
+    return Number(Math.round(x+'e2')+'e-2'); 
+}

@@ -539,7 +539,19 @@ class Analytics(GlobalUser_BaseHandler):
                     # Get date unit
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
 
-                    # Get data
+                    # Get total data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) total_payment_count
+                        FROM eg_%s_payment_transactions
+                        WHERE
+                            date_created BETWEEN $1 AND $2 
+                            AND amount > 0
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, eg_hosttable_prefix)
+                    total_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+
+                    # Get recurring data
                     q = '''
                         SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) recurring_payment_count
                         FROM eg_%s_payment_transactions AS PT
@@ -565,16 +577,6 @@ class Analytics(GlobalUser_BaseHandler):
                         ''' % (date_unit, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
                     recurring_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
 
-                    q = '''
-                        SELECT DATE_TRUNC('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) total_payment_count
-                        FROM eg_%s_payment_transactions
-                        WHERE
-                            date_created BETWEEN $1 AND $2 
-                            AND amount > 0
-                        GROUP BY truncated_date
-                        ORDER BY truncated_date;
-                        ''' % (date_unit, eg_hosttable_prefix)
-                    total_payment_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
                 else:
                     date_unit, total_payment_dataset, recurring_payment_dataset = None , [], []
 
