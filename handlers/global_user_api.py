@@ -519,6 +519,7 @@ class Analytics(GlobalUser_BaseHandler):
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
+
         if action == 'payment_transaction_analytics':
             response_ds = {
                 'data': [],
@@ -596,4 +597,49 @@ class Analytics(GlobalUser_BaseHandler):
             response_ds['date_unit'] = date_unit
 
             # Return response
+            return self.write_api_response(response_ds)
+
+        elif action == 'package_transaction_analytics':
+            sub_action = self.get_body_argument('package_type')
+
+            group_by_clause, select_clause = None, None
+            if sub_action == 'bundle_id':
+                group_by_clause, select_clause = "EP.bundle_id, EP.pack_name", "EP.pack_name"
+            elif sub_action == 'pack_validity':
+                group_by_clause, select_clause = "EP.validity", "EP.validity::INTEGER"
+            else:
+                return self.write_api_response("", False, "Invalid sub_action")
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between user choosen "from_date" and "to_date"
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT
+                    %s;
+                    ''' % (eg_hosttable_prefix, mod_optional_q)
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                    # Get data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1), %s
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY truncated_date, %s
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, select_clause, eg_hosttable_prefix, group_by_clause)
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                else:
+                    result_dataset = []
+
+            # Get select column name after removing table alias and type casting information
+            select_clause_col_name = select_clause.split('::')[0].split('.')[1]
+            # Remodel result
+            response_ds = [(res['truncated_date'], res[select_clause_col_name], res['count']) for res in result_dataset]
+
             return self.write_api_response(response_ds)
