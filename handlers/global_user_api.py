@@ -637,7 +637,7 @@ class Analytics(GlobalUser_BaseHandler):
                         ''' % (date_unit, select_clause, eg_hosttable_prefix, group_by_clause)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
                 else:
-                    result_dataset = []
+                    date_unit, result_dataset = None, []
 
             # Get select column name after removing table alias and type casting information
             select_clause_col_name = select_clause.split('::')[0].split('.')[1]

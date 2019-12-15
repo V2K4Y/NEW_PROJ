@@ -4,7 +4,7 @@ window.onload = init();
 
 function init() {
     let graph_ids = [
-        ['transaction_payment_date_filter', updatePaymentTransactions],
+        ['transaction_payment_date_filter', updateRecurringPaymentTransactions],
         ['transaction_package_date_filter', updatePackageTransactions],
     ];
     // // Initialize daterangepicker
@@ -17,7 +17,7 @@ function init() {
 
 // ######################################### Payment Transactions Graph #########################################
 
-function updatePaymentTransactions() {
+function updateRecurringPaymentTransactions() {
     function generateRequestDS() {
         let request_ds = {};
         let from_date = null, to_date = null;       // empty should always be null
@@ -29,6 +29,12 @@ function updatePaymentTransactions() {
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
         return request_ds;
+    }
+
+    let load_animation_node = $('#card_recurring_payment .canvasWrapper');
+    if (TRANSACTION_GRAPH_PACKAGE != null) {
+        // Add loading animation when graph is updated
+        toggleLoadAnimation(load_animation_node, 'on');
     }
 
     let url = "/api/v1/global_user/analytics?action=payment_transaction_analytics";
@@ -50,18 +56,20 @@ function updatePaymentTransactions() {
         } else {
             date_format = 'MMM D';
         }
-        // Prepare "payments_graph_ds", this will be used by "updatePaymentTransactionsGraphCanvas()"
+        // Prepare "payments_graph_ds", this will be used by "updateRecurringGraphCanvas()"
         $.each(json_data['data'], function(_, data) {
             payments_graph_ds['date'].push(data[0]);
             payments_graph_ds['ds_pay_count'].push(data[1]);
             payments_graph_ds['ds_reccur_pay_count'].push(data[2]);
         });
         // Draw graph
-        updatePaymentTransactionsGraphCanvas(payments_graph_ds, date_format, unit);
+        updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
    });
 }
 
-function updatePaymentTransactionsGraphCanvas(payments_graph_ds, date_format, unit) {
+function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     $('#card_recurring_payment').fadeTo(400, 1);
 
@@ -72,6 +80,7 @@ function updatePaymentTransactionsGraphCanvas(payments_graph_ds, date_format, un
 
     if(!payments_graph_ds['date'].length) {
         // Handler No data case
+        removeLoadingAnimationCallback();
         $('#card_recurring_payment .canvasAreaWrapper').hide();
         $('#card_recurring_payment .no_data').fadeIn();
         return;
@@ -165,6 +174,8 @@ function updatePaymentTransactionsGraphCanvas(payments_graph_ds, date_format, un
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
+
+    removeLoadingAnimationCallback();
 }
 
 // ###########################################################################################################
@@ -185,6 +196,12 @@ function updatePackageTransactions() {
         request_ds['to_date'] = to_date;
         request_ds['package_type'] = $('#transaction_package_type').val();
         return request_ds;
+    }
+
+    let load_animation_node = $('#card_packages_transaction .canvasWrapper');
+    if (TRANSACTION_GRAPH_PACKAGE != null) {
+        // Add loading animation when graph is updated
+        toggleLoadAnimation(load_animation_node, 'on');
     }
 
     let url = "/api/v1/global_user/analytics?action=package_transaction_analytics";
@@ -246,11 +263,13 @@ function updatePackageTransactions() {
         }
 
         // Draw graph
-        updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit);
+        updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
    });
 }
 
-function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit) {
+function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit, removeLoadingAnimationCallback) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
     $('#card_packages_transaction').fadeTo(400, 1);
 
@@ -261,6 +280,7 @@ function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend
 
     if(!package_graph_datasets.length) {
         // Handler No data case
+        removeLoadingAnimationCallback();
         $('#card_packages_transaction .canvasAreaWrapper').hide();
         $('#card_packages_transaction .no_data').fadeIn();
         return;
@@ -318,6 +338,8 @@ function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend
             }
         }
     });
+
+    removeLoadingAnimationCallback();
 }
 
 // ###########################################################################################################
@@ -336,6 +358,12 @@ function updateCohortAnalysis() {
         } else {
             return shortened_names.join(" - ");
         }
+    }
+
+    let load_animation_node = $('#cohort_heatmap').parent();
+    if (COHORT_HEATMAP != null) {
+        // Add loading animation when graph is updated
+        toggleLoadAnimation(load_animation_node, 'on');
     }
 
     let url = "/api/v1/global_user/analytics?action=cohort_analytics";
@@ -365,11 +393,13 @@ function updateCohortAnalysis() {
         data_series.reverse();
 
         // Update graph
-        updateCohortHeatmap(data_series, x_labels);
+        updateCohortHeatmap(data_series, x_labels, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
     });
 }
 
-function updateCohortHeatmap(data_series, x_labels) {
+function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallback) {
     function unsetOverflowIfContainerAndGraphWidthDifferenceIsLess() {
         // When the difference between heatmap container and graph becomes very less, remove the "overflow" property from container.
         // This is to overcome the buggy behaviour when side-bars get added even though its not needed.
@@ -395,12 +425,13 @@ function updateCohortHeatmap(data_series, x_labels) {
             },
             events: {
                 mounted: x => {
-                    // Disable the animation. This is to prevent infnite loop of "unsetOverflowIfContainerAndGraphWidthDifferenceIsLess"
-                    // because ones the "overflow" behavious gets un-set, graph redraw will be invoked, which will again introduce the buggy sidebar
-                    // Also we keep animation during first initialization, because it looks goood :)
+                    // Disable the animation. This is to prevent infnite loop of "unsetOverflowIfContainerAndGraphWidthDifferenceIsLess()"
+                    // because ones the "overflow" behaviour gets un-set, graph redraw will be invoked, which will again introduce the buggy sidebar
+                    // Also we could have removed animation by passing this configuration at first initialization itself,
+                    // but choose not to do that as initial animation looks goood :)
                     COHORT_HEATMAP.updateOptions({chart: { animations: {enabled: false }}});
                     unsetOverflowIfContainerAndGraphWidthDifferenceIsLess();
-                }
+                },
             }
         },
         dataLabels: {
@@ -426,6 +457,8 @@ function updateCohortHeatmap(data_series, x_labels) {
         // Update graph, if its instance already existed
         COHORT_HEATMAP.updateOptions(options);
     }
+
+    removeLoadingAnimationCallback();
 }
 
 
@@ -472,12 +505,34 @@ function clearDateFilter(node) {
 
 // #########################################  Utils ##########################################################
 
+
+function toggleLoadAnimation(container_node, state) {
+    /*  Add remove loading animation on the given "container_node" */
+    let cn = $(container_node);
+    if(state == 'off') {
+        // Fade-Out loader and remove from DOM
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => {
+            element.fadeOut(400, function() {
+                element.remove();
+            });
+        });
+    } else if (state == 'on') {
+        // Add loader (the classes used in the nodes below are explicitly defined in "analytics.css"). Later they would be moved to their separate file.
+        let html = `<div class="load-amination-modal" style="display: none;"></div><div class="load-animation" style="display: none;"></div>`;
+        cn.append(html);
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => { element.fadeIn() });
+    }
+}
+
+
 function round2DecimalPlaces(x) { 
     return Number(Math.round(x+'e2')+'e-2'); 
 }
 
-function capitalizeFirstLetter(string) {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+function capitalizeFirstLetter(x) {
+    return x.charAt(0).toUpperCase() + x.slice(1);
 }
 
 // ###########################################################################################################
