@@ -9,7 +9,8 @@
 
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <div class="card" style="opacity: 0;" id="card_transactions_graph">
+        <!-- CARD 1: Recurring Payments -->
+        <div class="card" style="opacity: 0;" id="card_recurring_payment">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Recurring Payments</strong>
@@ -47,6 +48,7 @@
                 </div>
             </div>
         </div>
+        <!-- CARD 2: Purchased Packages -->
         <div class="card" style="opacity: 0;" id="card_packages_transaction">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
@@ -98,15 +100,51 @@
                 </div>
             </div>
         </div>
+        <!-- CARD 3: Cohort Analysis -->
+        <div class="card" style="opacity: 0;" id="card_cohort_analysis">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Cohort Analysis</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <div id="cohort_heatmap">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Cohort Size</small>
+                            <select class="form-control" id="cohort_size" onchange="updateCohortAnalysis();">
+                                <option value="day">Day</option>
+                                <option value="week">Week</option>
+                                <option value="month">Month</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 {% end %}
 
 {% block resources_footer %}
+<!-- ChartJS requirements -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<!-- ApexCharts requirements -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<!-- Native JS -->
 <script src="{{ static_url('js/global_user/analytics.js') }}"></script>
 {% end %}

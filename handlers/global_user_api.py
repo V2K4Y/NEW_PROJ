@@ -2,8 +2,10 @@ from .global_user_base import GlobalUser_BaseHandler
 from .global_user_base import userAccessRoleManager
 from tornado.web import escape, HTTPError
 from tornado.web import escape
-from datetime import datetime
-from settings import getDateUnitUsingDaysgap
+
+from datetime import datetime, timedelta, timezone
+import calendar
+from settings import getDateUnitUsingDaysgap, getCurrentTime
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -507,11 +509,11 @@ class Analytics(GlobalUser_BaseHandler):
 
         # CASE: Date
         if from_date:
-            q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+            q = 'date_created >= $%s' % str(len(optional_q)+1)
             from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(from_date)
         if to_date:
-            q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+            q = 'date_created <= $%s' % str(len(optional_q)+1)
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
 
@@ -530,8 +532,8 @@ class Analytics(GlobalUser_BaseHandler):
                 # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
                 # which is calculated from days_gap between user choosen "from_date" and "to_date"
                 q = '''
-                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
-                    FROM eg_%s_payment_transactions AS PT
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM eg_%s_payment_transactions
                     %s;
                     ''' % (eg_hosttable_prefix, mod_optional_q)
                 result_daterange = await connection.fetchrow(q, *optional_q_args)
@@ -592,11 +594,11 @@ class Analytics(GlobalUser_BaseHandler):
                 total_pay_count, reccur_pay_count = tpd[1], recurring_payment_dataset.get(curr_date_slot, 0)
                 remodelled_dataset.append((curr_date_slot, total_pay_count, reccur_pay_count))
 
-            # Update "response_ds"
-            response_ds['data'] = remodelled_dataset
-            response_ds['date_unit'] = date_unit
-
             # Return response
+            response_ds = {
+                'data': remodelled_dataset,
+                'date_unit': date_unit
+            }
             return self.write_api_response(response_ds)
 
         elif action == 'package_transaction_analytics':
@@ -614,8 +616,8 @@ class Analytics(GlobalUser_BaseHandler):
                 # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
                 # which is calculated from days_gap between user choosen "from_date" and "to_date"
                 q = '''
-                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
-                    FROM eg_%s_payment_transactions AS PT
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM eg_%s_payment_transactions
                     %s;
                     ''' % (eg_hosttable_prefix, mod_optional_q)
                 result_daterange = await connection.fetchrow(q, *optional_q_args)
@@ -640,6 +642,109 @@ class Analytics(GlobalUser_BaseHandler):
             # Get select column name after removing table alias and type casting information
             select_clause_col_name = select_clause.split('::')[0].split('.')[1]
             # Remodel result
-            response_ds = [(res['truncated_date'], res[select_clause_col_name], res['count']) for res in result_dataset]
+            remodelled_dataset = [(res['truncated_date'], res[select_clause_col_name], res['count']) for res in result_dataset]
+
+            # Return response
+            response_ds = {
+                'data': remodelled_dataset,
+                'date_unit': date_unit
+            }
+            return self.write_api_response(response_ds)
+
+
+        elif action == 'cohort_analytics':
+            bucket_size = self.get_body_argument('bucket_size')
+            if bucket_size not in ['day', 'week', 'month']:
+                return self.write_api_response("", False, "Invalid bucket size")
+
+            def getDateRange(curr_date, prev=False):
+                '''
+                Function to get the start & end date of a given "bucket_size" from the current provided date,
+                either in forward direction or backward direction.
+
+                E.g: For a "month" bucket if today is "25-11-2019 12:30:00 PM" , then:
+                    >> Previous slot range
+                        start_date = "01-10-2019 12:00:00 AM"
+                        end_date   = "31-10-2019 12:59:59 PM"
+
+                    >> Next slot range
+                        start_date = "01-12-2019 12:00:00 AM"
+                        end_date   = "31-12-2019 12:59:59 PM"
+                '''
+                if bucket_size == 'day':
+                    if prev:
+                        end_date   = curr_date - timedelta(days=1)
+                        start_date = end_date
+                    else:
+                        start_date = curr_date + timedelta(days=1)
+                        end_date   = start_date
+                elif bucket_size == 'week':
+                    if prev:
+                        end_date   = curr_date - timedelta(days=curr_date.isoweekday())
+                        start_date = end_date - timedelta(days=6)
+                    else:
+                        start_date = curr_date + timedelta(days=8-curr_date.isoweekday())
+                        end_date   = start_date + timedelta(days=6)
+                elif bucket_size == 'month':
+                    if prev:
+                        end_date   = curr_date - timedelta(days=curr_date.day)
+                        start_date = end_date - timedelta(days=end_date.day-1)
+                    else:
+                        curr_month_remaining_days = calendar.monthrange(curr_date.year, curr_date.month)[1] - curr_date.day
+                        start_date = curr_date + timedelta(days=curr_month_remaining_days+1)
+                        end_date   = start_date + timedelta(days=calendar.monthrange(start_date.year, start_date.month)[1]-1)
+
+                # Make sure that the time part of timestamp has proper offset
+                start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
+                end_date   = end_date.replace(hour=23, minute=59, second=59, microsecond=999999)
+
+                return start_date, end_date
+
+            # Number of rows, and columns. Leads to matrix of size: per_page_rows x per_page_rows
+            # Idea behind naming ot per page, was to allow scrolling of heatmap into next pages
+            per_page_rows = 13
+            # Get current localtime
+            curr_timezone = timezone(timedelta(hours=5, minutes=30))
+            curr_local_time = getCurrentTime().astimezone(curr_timezone)
+
+            response_ds = []
+            async with self.settings['pool'].acquire() as connection:
+                for idx_row in range(per_page_rows):
+                    if idx_row == 0:
+                        row_date_range = getDateRange(curr_local_time, prev=True)
+                    else:
+                        row_date_range = getDateRange(row_date_range[0], prev=True)
+
+                    # Get users in the current slot that we will monitor
+                    q = "SELECT ID FROM eg_%s_users WHERE date_created BETWEEN $1 AND $2;" % eg_hosttable_prefix
+                    current_timeperiod_users_ids = [_['id'] for _ in await connection.fetch(q, *row_date_range)]
+
+                    # Prepare the DS that will help to form the dynamic UNION query
+                    agg_q_str, agg_q_args = [], [current_timeperiod_users_ids]
+                    # Any user who gave the test at-least once in the given time-period is considered an active user
+                    base_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_user_report WHERE date_submitted BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]))"
+
+                    # Aggergate all the query string (agg_q_str) and arguments (agg_q_args) that are progression of current time peiord
+                    for idx_col in range(per_page_rows):
+                        # Get date-range
+                        if idx_col == 0:
+                            col_date_range = row_date_range
+                        else:
+                            col_date_range = getDateRange(col_date_range[0])
+
+                        # Prepare "agg_q_str" and "agg_q_args"
+                        agg_q_str.append(base_query % (idx_col, eg_hosttable_prefix, len(agg_q_args)+1, len(agg_q_args)+2, 1))
+                        agg_q_args.extend(col_date_range)
+
+                    # Unionize queries and add ORDER clause, and get the result
+                    # ORDER clause is added to make sure that result is obtained in the expected date-order
+                    q = " UNION ".join(agg_q_str) + " ORDER BY idx_col;"
+                    results = await connection.fetch(q, *agg_q_args)
+
+                    # Append data in "response_ds"
+                    response_ds.append({
+                        'date_range': [str(row_date_range[0]), str(row_date_range[1])],
+                        'data': list(map(lambda x: x['count'], results))
+                    })
 
             return self.write_api_response(response_ds)
