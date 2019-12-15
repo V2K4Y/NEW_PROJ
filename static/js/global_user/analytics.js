@@ -32,10 +32,7 @@ function updateRecurringPaymentTransactions() {
     }
 
     let load_animation_node = $('#card_recurring_payment .canvasWrapper');
-    if (TRANSACTION_GRAPH_PACKAGE != null) {
-        // Add loading animation when graph is updated
-        toggleLoadAnimation(load_animation_node, 'on');
-    }
+    toggleLoadAnimation(load_animation_node, 'on');
 
     let url = "/api/v1/global_user/analytics?action=payment_transaction_analytics";
     let request_ds = generateRequestDS();
@@ -70,9 +67,6 @@ function updateRecurringPaymentTransactions() {
 }
 
 function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
-    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-    $('#card_recurring_payment').fadeTo(400, 1);
-
     if (TRANSACTION_GRAPH_PAYMENT != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH_PAYMENT.destroy();
@@ -199,10 +193,7 @@ function updatePackageTransactions() {
     }
 
     let load_animation_node = $('#card_packages_transaction .canvasWrapper');
-    if (TRANSACTION_GRAPH_PACKAGE != null) {
-        // Add loading animation when graph is updated
-        toggleLoadAnimation(load_animation_node, 'on');
-    }
+    toggleLoadAnimation(load_animation_node, 'on');
 
     let url = "/api/v1/global_user/analytics?action=package_transaction_analytics";
     let request_ds = generateRequestDS();
@@ -270,9 +261,6 @@ function updatePackageTransactions() {
 }
 
 function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend_count, total_pack_footprint, date_format, unit, removeLoadingAnimationCallback) {
-    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-    $('#card_packages_transaction').fadeTo(400, 1);
-
     if (TRANSACTION_GRAPH_PACKAGE != null) {
         // To update the current graph, its important to destroy the original
         TRANSACTION_GRAPH_PACKAGE.destroy();
@@ -289,7 +277,7 @@ function updatePackageTransactionsGraphCanvas(package_graph_datasets, max_legend
     // Showing graph initially makes the graph animation visible
     $('#card_packages_transaction .canvasAreaWrapper').fadeIn();                    // Show canvas
     $('#card_packages_transaction .no_data').hide();                                // Hide no-data message
-    $('#card_packages_transaction .canvasAreaWrapper canvas').prop('height', 300);  // Explicit height setting
+    $('#card_packages_transaction .canvasAreaWrapper canvas').prop('height', 350);  // Explicit height setting
 
     // Prepare chart
     TRANSACTION_GRAPH_PACKAGE = new Chart($('#card_packages_transaction canvas'), {
@@ -361,16 +349,12 @@ function updateCohortAnalysis() {
     }
 
     let load_animation_node = $('#cohort_heatmap').parent();
-    if (COHORT_HEATMAP != null) {
-        // Add loading animation when graph is updated
-        toggleLoadAnimation(load_animation_node, 'on');
-    }
+    toggleLoadAnimation(load_animation_node, 'on');
 
     let url = "/api/v1/global_user/analytics?action=cohort_analytics";
     let request_ds = {'bucket_size': $('#cohort_size').val(), 'from_date':'', 'to_date': ''};
     let x_label_prefix = capitalizeFirstLetter(request_ds['bucket_size']);
     $.post(url, request_ds, function(resp) {
-        $('#card_cohort_analysis').fadeTo(400, 1);
         let json_data = resp.result.data;
         let data_series = [], x_labels = [];
         $.each(json_data, function(idx_row, node_row) {
