@@ -51,3 +51,9 @@ class AddClient(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
         self.render("global_user/add_client.html")
+
+
+class Analytics(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        self.render("global_user/analytics.html")
