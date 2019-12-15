@@ -631,7 +631,7 @@ class Analytics(GlobalUser_BaseHandler):
                         SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1), %s
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
-                        WHERE date_created BETWEEN $1 AND $2
+                        WHERE PT.date_created BETWEEN $1 AND $2 AND PT.amount > 0
                         GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
                         ''' % (date_unit, select_clause, eg_hosttable_prefix, group_by_clause)
