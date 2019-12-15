@@ -89,7 +89,7 @@ function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, remove
     // Showing graph initially makes the graph animation visible
     $('#card_recurring_payment .canvasAreaWrapper').fadeIn();                      // Show canvas
     $('#card_recurring_payment .no_data').hide();                                  // Hide no-data message
-    $('#card_recurring_payment .canvasAreaWrapper canvas').prop('height', 200);    // Explicit height setting
+    $('#card_recurring_payment .canvasAreaWrapper canvas').prop('height', 300);    // Explicit height setting
 
     // Prepare chart
     TRANSACTION_GRAPH_PAYMENT = new Chart($('#card_recurring_payment canvas'), {
@@ -413,12 +413,13 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
         }
     }
 
-    // Variable to scale heatmap based on number of buckets
-    let box_size_constant = 50;
+    // Constant to dynamically scale heatmap based on number of buckets
+    let box_size_constant_height = 50, box_size_constant_width=70;
+    $('#card_cohort_analysis .canvasAreaWrapper').css({'min-width': `${box_size_constant_width*data_series.length}px`});
 
     var options = {
         chart: {
-            height: box_size_constant * data_series.length,
+            height: box_size_constant_height * data_series.length,
             type: 'heatmap',
             toolbar: {
                 show: false
@@ -435,7 +436,10 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
             }
         },
         dataLabels: {
-            enabled: true
+            enabled: true,
+            formatter: function (val, opts) {
+                return `${val} %`
+            }
         },
         colors: ["#008FFB"],
         series: data_series,
