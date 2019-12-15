@@ -702,7 +702,7 @@ class Analytics(GlobalUser_BaseHandler):
 
             # Number of rows, and columns. Leads to matrix of size: per_page_rows x per_page_rows
             # Idea behind naming ot per page, was to allow scrolling of heatmap into next pages
-            per_page_rows = 13
+            per_page_rows = 9
             # Get current localtime
             curr_timezone = timezone(timedelta(hours=5, minutes=30))
             curr_local_time = getCurrentTime().astimezone(curr_timezone)

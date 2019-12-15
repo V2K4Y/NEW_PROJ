@@ -422,7 +422,25 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
         dataLabels: {
             enabled: true,
             formatter: function (val, opts) {
-                return `${val} %`
+                // Add '%' symbol to data values
+                return `${val} %`;
+            },
+            style: {
+                colors: ["black"]
+            }
+        },
+        tooltip: {
+            y: {
+                formatter: function (val) {
+                    // Add '%' symbol to data values
+                    return `${val} %`;
+                },
+                title: {
+                    formatter: function (val, opts) {
+                        // Show x label slot in name as well
+                        return `${val} (${x_labels[opts.dataPointIndex]})`;
+                    }
+                }
             }
         },
         colors: ["#008FFB"],
