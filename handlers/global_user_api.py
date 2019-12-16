@@ -732,9 +732,12 @@ class Analytics(GlobalUser_BaseHandler):
                         else:
                             col_date_range = getDateRange(col_date_range[0])
 
-                        # Prepare "agg_q_str" and "agg_q_args"
-                        agg_q_str.append(base_query % (idx_col, eg_hosttable_prefix, len(agg_q_args)+1, len(agg_q_args)+2, 1))
-                        agg_q_args.extend(col_date_range)
+                        # Aggregate query only when the end-date of given date-range is less than "curr_local_time".
+                        # The front-end code is also written such then when data is not there, then that particular box is not shown on heatmap
+                        if col_date_range[1] < curr_local_time:
+                            # Prepare "agg_q_str" and "agg_q_args"
+                            agg_q_str.append(base_query % (idx_col, eg_hosttable_prefix, len(agg_q_args)+1, len(agg_q_args)+2, 1))
+                            agg_q_args.extend(col_date_range)
 
                     # Unionize queries and add ORDER clause, and get the result
                     # ORDER clause is added to make sure that result is obtained in the expected date-order

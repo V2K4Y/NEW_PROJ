@@ -443,6 +443,19 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
                 }
             }
         },
+        grid: {
+            // Below property is set for situations when no box is drawn and grid lines look bad (Box is not drawn when that box's date is more than current date)
+            xaxis: {
+                lines: {
+                    show: false
+                }
+            },
+            yaxis: {
+                lines: {
+                    show: false
+                }
+            }
+        },
         colors: ["#008FFB"],
         series: data_series,
         xaxis: {
