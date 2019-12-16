@@ -1050,6 +1050,18 @@ CREATE TABLE eg_whitelabel_client_meta (
 )
 '''
 
+eg_whitelabel_client_features = '''
+CREATE TABLE eg_whitelabel_client_features (
+    ID SERIAL NOT NULL,
+    client_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(client_id, meta_key)
+);
+'''
+
 
 '''
 This is meant for following global users:
@@ -1443,6 +1455,7 @@ async def addMainTables(pool):
             await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
+            await connection.execute(eg_whitelabel_client_features)
             await connection.execute(eg_exams)
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)

@@ -41,6 +41,7 @@ function getWCtable() {
             <th>SSO</th>
             <th>L2 Singlepage</th>
             <th>Allow Test Limit</th>
+            <th>Online Pay</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
@@ -48,14 +49,20 @@ function getWCtable() {
             <tr>
                 <td>${dt[0]}</td>
                 <td>${dt[1]}</td>
-                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
-                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this, false)" ${dt[2] ? 'checked':''}></td>
+                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this, false)" ${dt[3] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this, false)" ${dt[4] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this, false)" ${dt[5] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this, false)" ${dt[6] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this, false)" ${dt[7] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this, false)" ${dt[8] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this, false)" ${dt[9] ? 'checked':''}></td>
+                <td style="text-align:left;">
+                    <input type="checkbox" id="disallow_razorpay" name="disallow_razorpay" onchange="submitForm(this, true)" ${dt[10].includes('disallow_razorpay') ? '':'checked'}>
+                    <label for="disallow_razorpay">Razorpay</label>
+                    <input type="checkbox" id="disallow_paytm" name="disallow_paytm" onchange="submitForm(this, true)" ${dt[10].includes('disallow_paytm') ? '':'checked'}>
+                    <label for="disallow_paytm">PayTM</label>
+                </td>
             </tr>`;
         });
         html = `
@@ -66,12 +73,22 @@ function getWCtable() {
     }); 
 }
 
-function submitForm(obj) {
+function submitForm(obj, new_feature) {
     if(confirm("Confirm ?")) {
         var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         var feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
-        $.post(`/admin/ajaxtogglefeature`, data).done(function() {
+        action = 'update_old_feature';
+        if (new_feature) {
+            if ($(obj).prop('checked')) {
+                data.feature_value = '1'
+            }
+            else {
+                data.feature_value = '0'
+            }
+            action = 'update_new_feature';
+        }
+        $.post(`/admin/ajaxtogglefeature?action=${action}`, data).done(function() {
             alert("Successfully Updated ");
         }).fail(function() {
             $(obj).prop("checked", !$(obj).prop("checked"));

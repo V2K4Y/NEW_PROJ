@@ -1508,23 +1508,54 @@ class ajaxToggleFeature(BaseHandler):
         if self.get_argument('render', None) is not None:
             self.render("admin/features_toggle.html")
         if self.get_argument('get_data', None) is not None:
+            response_ds = list()
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
-                    results = await connection.fetch(q)
-            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'], res['ft_allow_package_l5_test_limit'] ] for res in results ]
-            self.write_api_response(data)
+                q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
+                clients_meta = await connection.fetch(q)
+                q = "SELECT * FROM eg_whitelabel_client_features;"
+                client_features_meta = await connection.fetch(q)
+            client_features = [[_['client_id'], _['meta_key'], _['meta_value']] for _ in client_features_meta]
+            for meta in clients_meta:
+                ds = [meta['id'], meta['domain'], meta['payu_exclusive'], meta['show_poweredby'], meta['ft_allow_clap'], meta['ft_allow_offers'], meta['ft_allow_offline_pay'], meta['ft_allow_sso'], meta['ft_allow_l2_single'], meta['ft_allow_package_l5_test_limit']]
+                index = [i for i, x in enumerate(client_features) if x[0] == meta['id']]
+                ds.append([client_features[i][1] for i in index])
+                response_ds.append(ds)
+            self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @userLevel5
     async def post(self):
-        wc_id = int(self.get_body_argument("wc_id"))
-        feature_name = self.get_body_argument("feature")
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
-                await connection.execute(q, wc_id )
-        await broadcastUpdate(self.settings['log'], wc_id)
+        '''
+        This handler does update two tables eg_whitelabel_clients & eg_whitelabel_client_features as per requirement.
+        Previously we are using eg_whitelabel_clients to store the features setting of the whitelabel cilent.
+        eg_whitelabel_client_features is a new table which will store the whitelabel client features setting.
+        To give support both workflow, the action query paremeter is introduced.
+            • update_old_feature: old workflow
+            • update_new_feature: new workflow
+        '''
+        action = self.get_argument("action")
+        if action == 'update_old_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
+                    await connection.execute(q, wc_id )
+            await broadcastUpdate(self.settings['log'], wc_id)
+
+        elif action == 'update_new_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+            feature_value = self.get_body_argument("feature_value")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if feature_value == '0':
+                        q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
+                        await connection.execute(q, feature_name, '1', wc_id)
+                    else:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
+                        await connection.execute(q, feature_name, wc_id )
+                        
 
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated
