@@ -858,6 +858,7 @@ CREATE TABLE eg_%s_report_question (
     dropdown_code INTEGER NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
+    freshdesk_ticket_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     PRIMARY KEY (ID),

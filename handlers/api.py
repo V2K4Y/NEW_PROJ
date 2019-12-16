@@ -1056,73 +1056,78 @@ class QuestionErrorReport(BaseHandler):
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    '''
-                    Check if the same data is in database or not.
-                    If the data is already in database then send error message.
-                    '''
-                    q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
-                    res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
+                '''
+                Check if the same data is in database or not.
+                If the data is already in database then send error message.
+                '''
+                q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
+                res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
-                    if not res_count:
+                # Fetch user data
+                q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                user_result = await connection.fetchrow(q, self.current_user)
+
+                # Fetch L0, L1 and L2 name related to the test id
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L3.ID
+                    WHERE L5.ID = $1;
+                    '''
+                exam_data = await connection.fetchrow(q, data['test_id'])
+
+            if not res_count:
+                '''
+                Create a ticket in Freshdesk
+                To understand the parameters, please read the freshdesk api documentation
+                '''
+                ###################################################
+                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                headers = {'Content-Type':'application/json'}
+                ###################################################
+                # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
+                tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
+                tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
+                ###################################################
+                ticket = {
+                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
+                    'description': comment,
+                    'name': user_result['user_name'],
+                    'email': user_result['user_email'],
+                    'phone': user_result['user_phone'],
+                    'priority': 1,
+                    'status': 2,
+                    # Freshdesk tag length limit is 32 chars max
+                    'tags': tags
+                }
+                # Calling FRESHDESK api to create ticket
+                async with aiohttp.ClientSession() as session:
+                    res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                    response_data = await res.json()                      
+                    if res.status == 201:
+                        freshdesk_ticket_id = response_data['id']
+                    else:
+                        freshdesk_ticket_id = None
+
+                # Sanitizing the comment to save into the database
+                user_comment_in_database = await self.sanitize_input(comment)
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # Get device data
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                         # Insert the data into the database
                         q = '''
                             INSERT INTO eg_%s_report_question
-                                (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                                (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, freshdesk_ticket_id, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                        
-                        # Fetch user data
-                        q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
-                        user_result = await connection.fetchrow(q, self.current_user)
-
-                        # Fetch L0, L1 and L2 name related to the test id
-                        q = '''
-                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
-                            FROM eg_exams AS L0
-                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                            INNER JOIN eg_tests AS L5 ON L5.section_id = L3.ID
-                            WHERE L5.ID = $1;
-                            '''
-                        exam_data = await connection.fetchrow(q, data['test_id'])
-                    else:
-                        DS['status'] = False
-                        DS['msg'] = "You have already reported!"
-            if not res_count:
-                if user_result and exam_data:
-                    '''
-                    Create a ticket in Freshdesk
-                    To understand the parameters, please read the freshdesk api documentation
-                    '''
-                    ###################################################
-                    url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
-                    headers = {'Content-Type':'application/json'}
-                    ###################################################
-                    # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
-                    tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
-                    tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
-                    ###################################################
-                    ticket = {
-                        'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
-                        'description': comment,
-                        'name': user_result['user_name'],
-                        'email': user_result['user_email'],
-                        'phone': user_result['user_phone'],
-                        'priority': 1,
-                        'status': 2,
-                        # Freshdesk tag length limit is 32 chars max
-                        'tags': tags
-                    }
-                    # Calling FRESHDESK api to create ticket
-                    async with aiohttp.ClientSession() as session:
-                        await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-                else:
-                    DS['status'] = False
-                    DS['msg'] = "User or exam data missing!"
+                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), user_comment_in_database, getCurrentTime(), 2, freshdesk_ticket_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            else:
+                DS['status'] = False
+                DS['msg'] = "You have already reported!"
         else:
             DS['status'] = False
             DS['msg'] = "Insufficient Report"
