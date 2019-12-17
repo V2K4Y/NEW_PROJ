@@ -155,13 +155,17 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE CG.activation_code_only = true ORDER BY EE.popularity, ES.popularity;
                     '''
                 coupon_groups_insight = await connection.fetch(q)
-            data = [dict(cgi) for cgi in coupon_groups_insight]
-            return self.write_api_response(data)
+            response_ds = [dict(cgi) for cgi in coupon_groups_insight]
+            return self.write_api_response(response_ds)
 
         elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
             keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name')
             async with self.settings['pool'].acquire() as connection:
+                # Get website URL
+                q = "SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1;"
+                fqdn = await connection.fetchval(q, client_id)
+                # Get client meta details
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_meta
@@ -169,8 +173,9 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 res = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
-            data = {x['meta_key']: x['meta_value'] for x in res}
-            return self.write_api_response(data)
+            response_ds = {x['meta_key']: x['meta_value'] for x in res}
+            response_ds['fqdn'] = fqdn
+            return self.write_api_response(response_ds)
 
         elif action == 'allotted_coupon_detail':
             client_id = int(self.get_argument('client_id'))
@@ -195,8 +200,8 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % (client_id, client_id)
                 insight = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
-            return self.write_api_response(data)
+            response_ds = [[ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity']] for ins in insight]
+            return self.write_api_response(response_ds)
 
         elif action == 'coupon_group_prices':
             client_id = int(self.get_argument('client_id'))
@@ -207,15 +212,15 @@ class Clients(GlobalUser_BaseHandler):
                 # Get the details of these coupon groups
                 q = "SELECT id, group_name, level_applicable::INTEGER, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
                 res = await connection.fetch(q, coupon_groups_price_data.keys())
-            data = [(_['id'], _['group_name'], _['validity'], _['level_applicable'], coupon_groups_price_data[_['id']]) for _ in res]
-            return self.write_api_response(data)
+            response_ds = [(_['id'], _['group_name'], _['validity'], _['level_applicable'], coupon_groups_price_data[_['id']]) for _ in res]
+            return self.write_api_response(response_ds)
 
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
-                data = await connection.fetchval(q, client_id)
-            return self.write_api_response(data)
+                response_ds = await connection.fetchval(q, client_id)
+            return self.write_api_response(response_ds)
 
         elif action == 'payment_details':
             client_id = int(self.get_argument('client_id'))
@@ -701,7 +706,7 @@ class Analytics(GlobalUser_BaseHandler):
                 return start_date, end_date
 
             # Number of rows, and columns. Leads to matrix of size: per_page_rows x per_page_rows
-            # Idea behind naming ot per page, was to allow scrolling of heatmap into next pages
+            # Idea behind naming it "per_page_rows", was to allow scrolling of heatmap into next pages with subsequent daterange
             per_page_rows = 9
             # Get current localtime
             curr_timezone = timezone(timedelta(hours=5, minutes=30))
