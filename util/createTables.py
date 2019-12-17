@@ -1052,6 +1052,46 @@ CREATE TABLE eg_whitelabel_client_meta (
 )
 '''
 
+'''
+The main idea for the table below is to keep those client related information that qualify below criteria:
+    1. Doesn't need to be present in memory all the time
+       As per current design all the data present in table "eg_whitelabel_client_meta" will be present in memory to avoid doing a database call during page load.
+       But there is also a need to store other information of client that can be retrieved at runtime and doesn't need to be in memory all the time.
+       To create a blance for this, we have the current table "eg_whitelabel_client_features"
+
+    2. No need to be defined uniformly for all clients
+       One of the design issues posed by table "eg_whitelabel_client_meta" is that meta keys have to be uniformly defined for all clients.
+       This also leads to getting lots of "meta_keys" getting created for not so important features.
+
+Currently below are the defined feature keys:
+    • pg_no_razorpay
+        Full form of key:
+            Payment gateway (pg) no razorpay
+        Idea:
+            Presence of this key in this table would prevent the gateway from showing in app & website.
+            Value of this key is of no importance.
+    • pg_no_paytm
+        Full form of key:
+            Payment gateway (pg) no razorpay
+        Idea:
+            Presence of this key in this table would prevent the gateway from showing in app & website.
+            Value of this key is of no importance.
+
+        Presence of this key in this table would prevent the gateway from showing in app & website.
+        Value of this key is of no importance.
+'''
+eg_whitelabel_client_features = '''
+CREATE TABLE eg_whitelabel_client_features (
+    ID SERIAL NOT NULL,
+    client_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(client_id, meta_key)
+);
+'''
+
 
 '''
 This is meant for following global users:
@@ -1445,6 +1485,7 @@ async def addMainTables(pool):
             await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
+            await connection.execute(eg_whitelabel_client_features)
             await connection.execute(eg_exams)
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)

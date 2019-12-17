@@ -2351,7 +2351,12 @@ class EC_UnlockAjax(BaseHandler):
 
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
+        payment_gateway_meta_keys = ['pg_no_razorpay', 'pg_no_paytm']
         async with self.settings['pool'].acquire() as connection:
+            # Get active payment gateway info
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
+            payment_gateway_data = await connection.fetch(q, payment_gateway_meta_keys, self.eg_hosttable_prefix)
+            # Get package details
             q = '''
                 SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER
                 FROM eg_exam_packages AS EP
@@ -2360,7 +2365,8 @@ class PackageDetailsAjax(BaseHandler):
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, int(pack_id))
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id]
+        payment_gateway_status = [_['meta_key'] for _ in payment_gateway_data]
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status]
         self.write_api_response(DS)
 
 

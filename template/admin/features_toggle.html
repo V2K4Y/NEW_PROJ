@@ -41,6 +41,7 @@ function getWCtable() {
             <th>SSO</th>
             <th>L2 Singlepage</th>
             <th>Allow Test Limit</th>
+            <th>Online Pay</th>
         </tr>
         `;
         $.each(resp.result.data, function(idx, dt) {
@@ -56,6 +57,12 @@ function getWCtable() {
                 <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                <td style="text-align:left;">
+                    <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
+                    <label for="pg_no_razorpay">Razorpay</label>
+                    <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
+                    <label for="pg_no_paytm">PayTM</label>
+                </td>
             </tr>`;
         });
         html = `
@@ -66,14 +73,32 @@ function getWCtable() {
     }); 
 }
 
-function submitForm(obj) {
+function submitForm(obj, new_feature=false) {
     if(confirm("Confirm ?")) {
         var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         var feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
-        $.post(`/admin/ajaxtogglefeature`, data).done(function() {
-            alert("Successfully Updated ");
+        action = 'update_old_feature';
+        if (new_feature) {
+            if ($(obj).prop('checked')) {
+                data.feature_value = '1'
+            }
+            else {
+                data.feature_value = '0'
+            }
+            action = 'update_new_feature';
+        }
+        $.post(`/admin/ajaxtogglefeature?action=${action}`, data).done(function(resp) {
+            if(!resp.status) {
+                // Request error (show message and undo the change)
+                alert(resp.msg);
+                $(obj).prop("checked", !$(obj).prop("checked"));
+            } else {
+                // Request success
+                alert("Successfully Updated ");
+            }
         }).fail(function() {
+            // Server error
             $(obj).prop("checked", !$(obj).prop("checked"));
             alert("Something went wrong! ");
         })

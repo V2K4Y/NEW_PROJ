@@ -1508,23 +1508,103 @@ class ajaxToggleFeature(BaseHandler):
         if self.get_argument('render', None) is not None:
             self.render("admin/features_toggle.html")
         if self.get_argument('get_data', None) is not None:
+            response_ds = list()
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
-                    results = await connection.fetch(q)
-            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'], res['ft_allow_package_l5_test_limit'] ] for res in results ]
-            self.write_api_response(data)
+                # Below feature are mentiond in the column of "eg_whitelabel_clients" and values will be set for all clients
+                q = "SELECT * FROM eg_whitelabel_clients ORDER BY ID;"
+                clients_features_1 = await connection.fetch(q)
+                # Below features are set as meta and is not necessary that their values will be set for all clients.
+                q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm'])
+
+            # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
+            clients_features_2_remodelled = dict()
+            for row_ft_2 in clients_features_2:
+                cl_id = row_ft_2['client_id']
+                if cl_id not in clients_features_2_remodelled:
+                    clients_features_2_remodelled[cl_id] = dict()
+                clients_features_2_remodelled[cl_id][row_ft_2['meta_key']] = row_ft_2['meta_value']
+
+            # Final data aggregation to prepare "response_ds"
+            for row_ft_1 in clients_features_1:
+                client_ft_row = [
+                    row_ft_1['id'],                                             # Integer
+                    row_ft_1['domain'],                                         # string
+                    row_ft_1['payu_exclusive'],                                 # Boolean
+                    row_ft_1['show_poweredby'],                                 # Boolean
+                    row_ft_1['ft_allow_clap'],                                  # Boolean
+                    row_ft_1['ft_allow_sso'],                                   # Boolean
+                    row_ft_1['ft_allow_offers'],                                # Boolean
+                    row_ft_1['ft_allow_offline_pay'],                           # Boolean
+                    row_ft_1['ft_allow_l2_single'],                             # Boolean
+                    row_ft_1['ft_allow_package_l5_test_limit'],                 # Boolean
+                    clients_features_2_remodelled.get(row_ft_1['id'], dict())   # Dictionary
+                ]
+                response_ds.append(client_ft_row)
+            self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @userLevel5
     async def post(self):
-        wc_id = int(self.get_body_argument("wc_id"))
-        feature_name = self.get_body_argument("feature")
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
-                await connection.execute(q, wc_id )
-        await broadcastUpdate(self.settings['log'], wc_id)
+        '''
+        This handler does update two tables eg_whitelabel_clients & eg_whitelabel_client_features as per requirement.
+        Previously we are using eg_whitelabel_clients to store the features setting of the whitelabel cilent.
+        eg_whitelabel_client_features is a new table which will store the whitelabel client features setting.
+        To give support both workflow, the action query paremeter is introduced.
+            • update_old_feature: old workflow
+                (update is broadcasted to all app servers)
+            • update_new_feature: new workflow
+                (update is not broadcasted as they are not kept in memory. these are random features that can be discovered at runtime)
+        '''
+
+        action = self.get_argument("action")
+
+        # Below feature changes need to be broadcasted as they are kept in memory
+        if action == 'update_old_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+
+            # Verify "feature_name" before updating database
+            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit'}
+            if feature_name not in allowed_feature_keys:
+                return self.write_api_response("", False, "Invalid keys provided")
+
+            # Update key in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
+                    await connection.execute(q, wc_id)
+
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
+
+            # Return response
+            self.write_api_response(1)
+
+        # Below features need nod be broadcasted as they are retrieved at runtime from database
+        elif action == 'update_new_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+            feature_value = self.get_body_argument("feature_value")
+
+            # Verify "feature_name" before updating database
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm'}
+            if feature_name not in allowed_feature_keys:
+                return self.write_api_response("", False, "Invalid keys provided")
+
+            # Update key in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if feature_value == '0':
+                        q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
+                        await connection.execute(q, feature_name, '1', wc_id)
+                    else:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
+                        await connection.execute(q, feature_name, wc_id)
+
+            # Return response
+            self.write_api_response(1)
+
 
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated
