@@ -270,13 +270,13 @@
 										</ul>
 										<div id="payment_form_id"></div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice>0">
-											<li class="payOnline" ng-if="!product[6].includes('disallow_razorpay')">
+											<li class="payOnline" ng-if="!product[6].includes('pg_no_razorpay')">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
 														Online Payment
 												</a>
 											</li>
-											<li class="Pay_paytm" ng-if="!product[6].includes('disallow_paytm')">
+											<li class="Pay_paytm" ng-if="!product[6].includes('pg_no_paytm')">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 														Pay via PayTM

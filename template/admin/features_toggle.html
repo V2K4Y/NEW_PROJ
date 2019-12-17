@@ -49,19 +49,19 @@ function getWCtable() {
             <tr>
                 <td>${dt[0]}</td>
                 <td>${dt[1]}</td>
-                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this, false)" ${dt[2] ? 'checked':''}></td>
-                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this, false)" ${dt[3] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this, false)" ${dt[4] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this, false)" ${dt[5] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this, false)" ${dt[6] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this, false)" ${dt[7] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this, false)" ${dt[8] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this, false)" ${dt[9] ? 'checked':''}></td>
+                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
                 <td style="text-align:left;">
-                    <input type="checkbox" id="disallow_razorpay" name="disallow_razorpay" onchange="submitForm(this, true)" ${dt[10].includes('disallow_razorpay') ? '':'checked'}>
-                    <label for="disallow_razorpay">Razorpay</label>
-                    <input type="checkbox" id="disallow_paytm" name="disallow_paytm" onchange="submitForm(this, true)" ${dt[10].includes('disallow_paytm') ? '':'checked'}>
-                    <label for="disallow_paytm">PayTM</label>
+                    <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
+                    <label for="pg_no_razorpay">Razorpay</label>
+                    <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
+                    <label for="pg_no_paytm">PayTM</label>
                 </td>
             </tr>`;
         });
@@ -73,7 +73,7 @@ function getWCtable() {
     }); 
 }
 
-function submitForm(obj, new_feature) {
+function submitForm(obj, new_feature=false) {
     if(confirm("Confirm ?")) {
         var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         var feature = $(obj).attr('name');
@@ -88,9 +88,17 @@ function submitForm(obj, new_feature) {
             }
             action = 'update_new_feature';
         }
-        $.post(`/admin/ajaxtogglefeature?action=${action}`, data).done(function() {
-            alert("Successfully Updated ");
+        $.post(`/admin/ajaxtogglefeature?action=${action}`, data).done(function(resp) {
+            if(!resp.status) {
+                // Request error (show message and undo the change)
+                alert(resp.msg);
+                $(obj).prop("checked", !$(obj).prop("checked"));
+            } else {
+                // Request success
+                alert("Successfully Updated ");
+            }
         }).fail(function() {
+            // Server error
             $(obj).prop("checked", !$(obj).prop("checked"));
             alert("Something went wrong! ");
         })
