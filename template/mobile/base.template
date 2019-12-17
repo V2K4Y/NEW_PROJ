@@ -516,6 +516,11 @@
                                     <img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lazyloaded" data-was-processed="true">
                                 </a>
                             </li>
+                            <li class="ts_flipkart">
+                                <a target="_blank"href="https://www.flipkart.com/search?q=%20EduGorilla&otracker=search&otracker1=search&marketplace=FLIPKART&as-show=on&as=off" rel="nofollow">
+                                    <img src="{{ static_url('images/shopping_partner_logo/flipkart.png') }}" alt="Flipkart" class="logo1 lazyloaded" data-was-processed="true">
+                                </a>
+                            </li>
                         </ul>
                     </div>
                     <!-- mobile payment start -->

@@ -46,7 +46,7 @@
 							<div class="Wt_details Wt_details_Seprator">
 								<img src="static/images/whitelabel_ad_page/08.png" class="img-responsive" alt="InfoImage">
 								<h3>Technology</h3>
-								<p>Hassle free and innovative test series portal</p>
+								<p>Hassle-free and innovative test series portal</p>
 							</div>
 							<div class="Wt_details">
 								<img src="static/images/whitelabel_ad_page/09.png" class="img-responsive" alt="InfoImage">
@@ -62,7 +62,7 @@
 			<div class="container">
 				<div class="row Wt_lbl_Space">
 					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
-						<h3 class="Wt_lblHeading Wt_lbl_mainHead">No <span class="Wt_lblHeadingRed">setup cost</span>  & No <span class="Wt_lblHeadingRed">AMCs</span> </h3>
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">Free and Fast <span class="Wt_lblHeadingRed">Setup</span> </h3>
 						<img src="static/images/whitelabel_ad_page/wl_2.png" class="img-responsive  Wt_Mobile_Image" alt="WhitelabelImage">
 						<p class="Wt_lblText">Get all the services absolutely free without any annual maintenance charges </p>
 						<a class="btn Wt_lbl_btn lead_form_scroll">Get a Demo</a>
@@ -93,7 +93,7 @@
 			<div class="container">
 				<div class="row Wt_lbl_Space">
 					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
-						<h3 class="Wt_lblHeading Wt_lbl_mainHead">Your Content or use <span class="Wt_lblHeadingRed">Our Content</span></h3>
+						<h3 class="Wt_lblHeading Wt_lbl_mainHead">Complete <span class="Wt_lblHeadingRed">Content Control</span></h3>
 						<img src="static/images/whitelabel_ad_page/wl_1.png" class="img-responsive Wt_Mobile_Image" alt="WhitelabelImage">
 						<p class="Wt_lblText">We give you an option to select the content from EduGorilla or upload your own content. </p>
 						<a class="btn Wt_lbl_btn lead_form_scroll">Get a Demo</a>
@@ -116,14 +116,13 @@
 					<div class="col-xs-12 col-sm-6 col-md-7 Wt_lblCenter">
 						<ul class="Wt_seriesPoint">
 							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text"> Option to select EduGorilla or your Content </span> </li>
-							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Select your own pricing </span> </li>
 							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">5 Star Support </span> </li>
 							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Accept Payment Online </span> </li>
-							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Make free lifetime Updates </span> </li>
-							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Enable or disable anytime </span> </li>
-							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Content update daily </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Free lifetime Updates </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Enable/disable anytime </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">Daily content updates </span> </li>
 							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">High Performance website </span> </li>
-							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">View all registered users with their verified contact details </span> </li>
+							<li><span class="Wt_listIcon_bg"></span><span class="Wt_list_text">View all registered users and their verified contact details </span> </li>
 						</ul>
 					</div>
 					<div class="col-xs-12 col-sm-6 col-md-5 Wt_lblCenter">
@@ -148,7 +147,7 @@
 				<div class="row">
 					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
 						<div class="adW_textverticalalign">
-							<h3 class=" Wt_lblHeading Wt_lbl_mainHead">Join our <span class="Wt_lblHeadingRed Font_roboto">3000+</span> Happy White Label Users </h3>
+							<h3 class=" Wt_lblHeading Wt_lbl_mainHead">Join our <span class="Wt_lblHeadingRed Font_roboto">3,000+</span> Happy Customers </h3>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-6 col-md-6 Wt_lblCenter">
@@ -207,11 +206,11 @@
 								<button type="submit" id="submitBtn" class="btn Wt_lbl_btn" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Submitting..." ng-disabled="!email || !phone || !ins_name || !name">Submit</button>
 							</form>
 						</div>
-						<div class="alert alert-success" ng-show='query_response == "Success!"'>
-							<strong>Success!</strong>
+						<div class="alert alert-success text-center" ng-show="query_response">
+							<strong ng-bind="query_response"></strong>
 						</div>
-						<div class="alert alert-danger" ng-show='query_response == "Failed!"'>
-							<strong>Failed!</strong>
+						<div class="alert alert-danger text-center" ng-show="errorMsg">
+							<strong ng-bind="errorMsg"></strong>
 						</div>
 					</div>
 				</div>
