@@ -1,19 +1,16 @@
-import calendar
-import hmac
-import os, re
-import random
-import urllib
-import imghdr
-import sys
+import os, sys, re, random, calendar, urllib, imghdr, traceback
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
 from collections import OrderedDict
+
 from datetime import datetime, timedelta
+from dateutil import tz
+
 from hashlib import sha256, sha512
+import hmac
 from uuid import uuid4
+from Crypto.Cipher import AES
 
 import aiohttp, asyncio
-from Crypto.Cipher import AES
-from dateutil import tz
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
@@ -1060,8 +1057,8 @@ class QuestionErrorReport(BaseHandler):
                 Check if the same data is in database or not.
                 If the data is already in database then send error message.
                 '''
-                q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
-                res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
+                q = "SELECT COUNT(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
+                ticket_submitted_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
                 # Fetch user data
                 q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
@@ -1079,7 +1076,7 @@ class QuestionErrorReport(BaseHandler):
                     '''
                 exam_data = await connection.fetchrow(q, data['test_id'])
 
-            if not res_count:
+            if ticket_submitted_count == 0:
                 '''
                 Create a ticket in Freshdesk
                 To understand the parameters, please read the freshdesk api documentation
@@ -1103,34 +1100,42 @@ class QuestionErrorReport(BaseHandler):
                     # Freshdesk tag length limit is 32 chars max
                     'tags': tags
                 }
-                # Calling FRESHDESK api to create ticket
-                async with aiohttp.ClientSession() as session:
-                    res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-                    response_data = await res.json()                      
-                    if res.status == 201:
-                        freshdesk_ticket_id = response_data['id']
-                    else:
-                        freshdesk_ticket_id = None
 
-                # Sanitizing the comment to save into the database
-                user_comment_in_database = await self.sanitize_input(comment)
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        # Get device data
-                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-                        # Insert the data into the database
-                        q = '''
-                            INSERT INTO eg_%s_report_question
-                                (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, freshdesk_ticket_id, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), user_comment_in_database, getCurrentTime(), 2, freshdesk_ticket_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                # Call Freshdesk api in a "try-except" block so that even if request fails, at-least the issue recorded in database
+                try:
+                    freshdesk_ticket_id = None
+                    async with aiohttp.ClientSession() as session:
+                        res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                        response_data = await res.json()
+                        if res.status == 201:
+                            freshdesk_ticket_id = response_data['id']
+                except Exception:
+                    error_traceback = traceback.format_exc()                                                # Extract error traceback
+                    signature = "Ticket: %s\nDate: %s" % (escape.json_encode(ticket), getCurrentTime())     # Add a signature containing ticket parameters & timestamp
+                    lines = "%s%s\n%s\n\n" % (error_traceback, signature, '-'*100)                          # Little salt sprinkle for beautification
+                    with open('freshdesk_error.log', 'a') as f:                                             # Write data to file
+                        f.write(lines)
+                finally:
+                    # Sanitizing the comment before saving in database
+                    sanitized_user_comment = await self.sanitize_input(comment)
+                    # Saving report in database
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            # Get device data
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                            # Insert the data into the database
+                            q = '''
+                                INSERT INTO eg_%s_report_question
+                                    (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, freshdesk_ticket_id, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), sanitized_user_comment, getCurrentTime(), 2, freshdesk_ticket_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
             else:
                 DS['status'] = False
                 DS['msg'] = "You have already reported!"
         else:
             DS['status'] = False
-            DS['msg'] = "Insufficient Report"
+            DS['msg'] = "Insufficient keys in the request"
 
         if DS['status']:
             self.write_api_response(1)

@@ -856,6 +856,7 @@ CREATE TABLE eg_%s_report_question (
     q_id VARCHAR(255) NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     dropdown_code INTEGER NOT NULL,
+    user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
     freshdesk_ticket_id INTEGER,
