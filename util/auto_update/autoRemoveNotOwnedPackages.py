@@ -40,7 +40,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1164, 1164],                   # Premium Package 365 days
         [2163, 2183],                   # Combo L2 packages
         [2257, 2277],                   # Combo L2 packages
-        [2278, 2301]                    # Combo Tri Packages
+        [2278, 2301],                   # Combo Tri Packages
+        [2306, 2320]                    # Combo L2 Packages
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
