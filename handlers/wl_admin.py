@@ -4031,7 +4031,7 @@ class PaymentAnalytics(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q)
             DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
-        self.write_api_response(DS)
+            self.write_api_response(DS)
 
     @userLevel5
     async def post(self):
