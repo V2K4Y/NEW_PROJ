@@ -2326,7 +2326,7 @@ class ajaxOffers(BaseHandler):
                         EEPWC.pack_name, EEP.bundle_id
                     FROM eg_exam_packages AS EEP
                     INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                    WHERE EEP.pack_type=$1;
+                    WHERE EEP.pack_type=$1 AND EEP.visibility=9;
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, pack_type)
             response_ds = [[ _['pack_name'], _['bundle_id']] for _ in results]
@@ -2342,7 +2342,7 @@ class ajaxOffers(BaseHandler):
                         SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                        WHERE EEP.bundle_id=$1
+                        WHERE EEP.bundle_id=$1 AND EEP.visibility=9
                         GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
                         ''' % self.eg_hosttable_prefix
                 else:
@@ -2350,7 +2350,7 @@ class ajaxOffers(BaseHandler):
                         SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
                         FROM eg_exam_packages AS EEP
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                        WHERE EEP.bundle_id=$1
+                        WHERE EEP.bundle_id=$1 AND EEP.visibility=9
                         GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
                         ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(bundle_id) )
