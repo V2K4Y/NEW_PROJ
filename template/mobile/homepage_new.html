@@ -132,6 +132,7 @@
 		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
+				{% if r_data['id'] != 123 %}
 				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData)">
 					<div class="col-xs-3 col-sm-3">
 						<div class="Nw_mbH_counter">
@@ -158,6 +159,7 @@
 						</div>
 					</div>
 				</div>
+				{% end %}
 				<!-- <div class="row" style="display: none;">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading">Prepare With Best Online Test Series</h4>

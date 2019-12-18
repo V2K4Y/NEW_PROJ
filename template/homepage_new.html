@@ -126,6 +126,7 @@
 			</div>
 		</div>
 		{% end %}
+		{% if r_data['id'] != 123 %}
 		<div class="Nhm_TestCounter">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
@@ -160,6 +161,7 @@
 				</div>
 			</div>
 		</div>
+		{% end %}
 		<!--To be implemented very soon-->
 		<!-- <div class="Nhm_tsFeature">
 			<div class="feat_overlay"></div>
