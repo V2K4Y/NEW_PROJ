@@ -143,7 +143,7 @@ class SingleAppOffers(BaseHandler):
             if level == 2:
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (
@@ -159,13 +159,14 @@ class SingleAppOffers(BaseHandler):
             elif level == 3:
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, exam_id)
 
+        results = sorted(results, key=lambda x: x['popularity'])
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)
 
@@ -188,7 +189,7 @@ class COIBasedOffers(BaseHandler):
             # Get offers relevant to user's course of interest
             q = '''
                 SELECT DISTINCT ON (EO.ID)
-                       EO.offer_info, EO.offer_type::INTEGER, EO.package_id
+                       EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
                 FROM eg_%s_offers AS EO
                 LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                 WHERE EO.offer_type != 3 AND (
@@ -201,5 +202,6 @@ class COIBasedOffers(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             results = await connection.fetch(q, coi)
 
+        results = sorted(results, key=lambda x: x['popularity'])
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)

@@ -392,7 +392,7 @@ class Offers(BaseHandler):
             # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
             # Ones the old offers are moved to Type 2, Type 3 check can be removed.
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3;" % (self.eg_hosttable_prefix)
+                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3 ORDER BY popularity;" % (self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
             return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
             self.write_api_response(return_ds)

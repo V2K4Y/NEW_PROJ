@@ -898,6 +898,8 @@ Column description:
             This column is NULL for "Type 1" offers.
             Also its kept as a column instead of keeping in "offer_info" so that "Type 2" offers can be filtered
             at SQL query (this is needed for single apps) without needing to parse JSON.
+    • popularity
+        This column is to deside the order of the offers
 '''
 eg_offers = '''
 CREATE TABLE eg_%s_offers (
@@ -906,6 +908,7 @@ CREATE TABLE eg_%s_offers (
     offer_info TEXT NOT NULL,
     offer_type NUMERIC(1) NOT NULL,
     package_id INTEGER,
+    popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)

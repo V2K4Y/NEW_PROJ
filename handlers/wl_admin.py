@@ -2285,7 +2285,7 @@ class ajaxOffers(BaseHandler):
                     SELECT ID, offer_type::INTEGER, offer_name, offer_info, date_created::TEXT, package_id
                     FROM eg_%s_offers
                     WHERE offer_type != 3
-                    ORDER BY ID;
+                    ORDER BY popularity;
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q)
             response_ds = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id']] for offer in results]
@@ -2416,8 +2416,11 @@ class ajaxOffers(BaseHandler):
             # Insert newly created offer
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
-                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id)
+                    # Fetch maximum popularity of the offers
+                    q = "SELECT COALESCE(MAX(popularity), 0)+1 FROM eg_%s_offers" % self.eg_hosttable_prefix
+                    popularity = await connection.fetchval(q)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity) VALUES($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':
@@ -2435,6 +2438,18 @@ class ajaxOffers(BaseHandler):
                     deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, fname)
 
             self.redirect('/wl_admin/customize_website/offers')
+        
+        elif action == 'offer_reorder':
+            data = escape.json_decode(self.request.body)
+            if 'hidden_offer_ids' in data:
+                # Update offer ordering
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = 'UPDATE eg_%s_offers SET popularity=$1 WHERE ID=$2;' % self.eg_hosttable_prefix
+                        await connection.executemany(q, data['hidden_offer_ids'])
+                self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "Insufficient data!")
 
         else:
             raise HTTPError(500, "Invalid action")

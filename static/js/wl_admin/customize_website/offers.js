@@ -59,9 +59,14 @@ function prepareAndShowExistingOfferCard() {
                         <td>
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteOffer(${offer[0]})">Delete</button>
                         </td>
+                        <input type="hidden" class="hidden_package_id" value="${offer[0]}">
                     </tr>`;
             });
             html = `
+                <button class="btn btn-ghost-light active mb-4">
+                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                    Drag and Drop offers in the below table to reorder
+                </button>
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
@@ -76,7 +81,11 @@ function prepareAndShowExistingOfferCard() {
                     <tbody>
                         ${html}
                     </tbody>
-                </table>`;
+                </table>
+                <button id="reorderSubmitBtn" type="button" class="btn btn-sm btn-success" onclick="updateReorderedOfferTable()" style="display:none">
+                    <i class="fa fa-dot-circle-o"></i>
+                    <span style="font-weight: bold;"> Save </span>
+                </button>`;
         } else {
             html = `
             <div class="text-center">
@@ -86,6 +95,13 @@ function prepareAndShowExistingOfferCard() {
         }
         $("#my_offers").html(html);
         $('#card_2').fadeIn();
+        // Allow reordering of rows in table by drag and drop mechanism
+        $("#my_offers .table").tableDnD({
+            onDragStop: function(table, row) {
+                $("#reorderSubmitBtn").fadeIn(500);
+            },
+            onDragClass: "row_hover"
+        });
     });
 }
 
@@ -120,11 +136,17 @@ function getPacksUsingBundleId(bundle_id) {
 
 
 function packageSelectionOnchange() {
-    let packName = $('#package_bundles option:selected').text();
+    let pack_name = $('#package_bundles option:selected').text();
     $('#offer_coupon_code').parent().parent().fadeIn();
     $('.offer_type_2_image').fadeIn();
     $("#package_name").parent().parent().fadeIn();
-    $("#package_name").val(packName + " Package");
+    $("#package_name").val(pack_name + " Package");
+    // Update offer name so that its easier to know offer details
+    // I realize that it can overwrite the initially typed name, but for for now this serves the purpose of signifying that meaning.
+    // Offer name was hypothetical concept to just help user to know about the small detail and our name serves a good purpose for that.
+    // User can over-write our name if needed, and at the same time the work is automatically getting done for the user.
+    let validity = $('#packages option:selected').text().split('At')[0].trim();
+    $('#offer_name').val(`${pack_name} (${validity})`);
     renderCanvas();
 }
 
@@ -346,6 +368,34 @@ function renderCanvas() {
 }
 
 
+function updateReorderedOfferTable() {
+    var hidden_offer_ids_order = []
+    $(".hidden_package_id").each(function(index, node) {
+        hidden_offer_ids_order.push([index, parseInt(node.value)]);
+    });
+
+    // Check if the offer ids array is not empty
+    if (hidden_offer_ids_order.length == 0) {
+        return;
+    }
+
+    var url = '/api/v1/wl_admin/ajax_offers?action=offer_reorder';
+    var DS = {hidden_offer_ids: hidden_offer_ids_order};
+    $.post(url, JSON.stringify(DS), function(response) {
+        if (response.status) {
+            prepareAndShowExistingOfferCard();
+            $("#reorderSubmitBtn").fadeOut(500);
+            generateAlert(true, "Successfully updated the offers order");
+        }
+        else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+
 // ######################################### UTILITY FUNCTIONS #########################################################
 
 
@@ -448,6 +498,20 @@ function getInputPreviewContainerByName(input_object_name) {
     // Function to return the preview container of the input object. This preview container is placed inside the parent of parent where the
     // "input_object_name" resides. In case this convention changes, only this function needs to be modified.
     return $(`input[name="${input_object_name}"]`).parent().parent().find('.preview_image_container');
+}
+
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 
