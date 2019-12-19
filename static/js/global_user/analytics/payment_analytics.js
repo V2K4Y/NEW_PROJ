@@ -11,8 +11,6 @@ function init() {
     graph_ids.map(x => initializeDateRangePicker(x[0], x[1]));
     // // Update Payment & Package graphs
     graph_ids.map(x => x[1]());
-    // Update cohort analysis
-    updateCohortAnalysis();
 }
 
 // ######################################### Payment Transactions Graph #########################################
@@ -202,7 +200,7 @@ function updatePackageTransactions() {
         let json_data = resp.result.data;
 
         /*
-        Deined variables and its usage:
+        Defined variables and its usage:
             1) package_graph_datasets
                 Dataset that will be passed to chartJS for plotting data
             2) pack_type_idx_map

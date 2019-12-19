@@ -763,3 +763,66 @@ class CohortAnalytics(GlobalUser_BaseHandler):
                     })
 
             return self.write_api_response(response_ds)
+
+
+class ExamBasedAnalytics(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action    = self.get_argument('action')
+
+        from_date = self.get_body_argument('from_date')
+        to_date   = self.get_body_argument('to_date')
+
+        eg_hosttable_prefix = 1
+        optional_q, optional_q_args = [], []
+
+        # CASE: Date
+        if from_date:
+            q = 'date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+
+        if action == 'l0_signup_intent':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM eg_%s_payment_transactions
+                    %s;
+                    ''' % (eg_hosttable_prefix, mod_optional_q)
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                    # Get data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', EU.date_created at time zone '-05:30')::TEXT AS truncated_date, L0.ID AS l0_id, COUNT(1), L0.exam_name AS l0_name
+                        FROM eg_%s_users AS EU
+                        INNER JOIN eg_exams AS L2 ON L2.ID = EU.signup_l2_intent
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        WHERE EU.date_created BETWEEN $1 AND $2
+                        GROUP BY truncated_date, L0.ID
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, eg_hosttable_prefix)
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                    result_dataset = list(map(lambda rd: (rd['truncated_date'], rd['l0_id'], rd['count'], rd['l0_name']), result_dataset))
+                else:
+                    date_unit, result_dataset = None, []
+
+        # Return response
+        response_ds = {
+            'data': result_dataset,
+            'date_unit': date_unit
+        }
+        return self.write_api_response(response_ds)

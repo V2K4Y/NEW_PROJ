@@ -63,3 +63,9 @@ class CohortAnalytics(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
         self.render("global_user/analytics/cohort_analytics.html")
+
+
+class ExamBasedAnalytics(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        self.render("global_user/analytics/exam_based_analytics.html")
