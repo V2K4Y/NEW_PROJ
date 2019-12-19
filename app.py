@@ -214,7 +214,8 @@ class Application(tornado.web.Application):
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
             (r"/global_user/transactions", handlers.global_user_common.Transactions),
-            (r"/global_user/analytics", handlers.global_user_common.Analytics),
+            (r"/global_user/analytics/payment", handlers.global_user_common.PaymentAnalytics),
+            (r"/global_user/analytics/cohort", handlers.global_user_common.CohortAnalytics),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
@@ -223,7 +224,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
             (r"/api/v1/global_user/transactions", handlers.global_user_api.Transactions),
-            (r"/api/v1/global_user/analytics", handlers.global_user_api.Analytics),
+            (r"/api/v1/global_user/analytics/payment", handlers.global_user_api.PaymentAnalytics),
+            (r"/api/v1/global_user/analytics/cohort", handlers.global_user_api.CohortAnalytics),
             ##########################################################################################
             # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),

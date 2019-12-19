@@ -42,13 +42,15 @@ USER_ROLES = {
                 'Homepage': {'get'},
                 'Clients': {'get'},
                 'Transactions': {'get'},
-                'Analytics': {'get'}
+                'PaymentAnalytics': {'get'},
+                'CohortAnalytics': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
                 'Transactions': {'post'},
-                'Analytics': {'post'}
+                'PaymentAnalytics': {'post'},
+                'CohortAnalytics': {'post'}
             }
         },
     }

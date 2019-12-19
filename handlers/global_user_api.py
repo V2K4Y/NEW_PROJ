@@ -502,7 +502,7 @@ class AddClient(GlobalUser_BaseHandler):
         pass
 
 
-class Analytics(GlobalUser_BaseHandler):
+class PaymentAnalytics(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
         action    = self.get_argument('action')
@@ -657,7 +657,14 @@ class Analytics(GlobalUser_BaseHandler):
             return self.write_api_response(response_ds)
 
 
-        elif action == 'cohort_analytics':
+class CohortAnalytics(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action    = self.get_argument('action')
+
+        eg_hosttable_prefix = 1
+
+        if action == 'cohort_analytics':
             bucket_size = self.get_body_argument('bucket_size')
             if bucket_size not in ['day', 'week', 'month']:
                 return self.write_api_response("", False, "Invalid bucket size")
