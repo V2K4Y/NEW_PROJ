@@ -4406,6 +4406,7 @@ class SignupsAnalytics(BaseHandler):
             offset = (page_no - 1) * 50
 
             async with self.settings['pool'].acquire() as connection:
+                # Below query is to caculate the total count of users if all pages in the pagination were considered
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_%s_users AS U
@@ -4414,22 +4415,47 @@ class SignupsAnalytics(BaseHandler):
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                # Below query is written to first extract the users in current page of pagination,
+                # so that "GROUP BY" is done on a small subset of users in query "q_data" for calculating "packages purchased" and "test attempted"
+                q_user_ids = '''
+                    SELECT U.id
                     FROM eg_%s_users AS U
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
-                    LEFT JOIN 
-                    (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
-                    LEFT JOIN
-                    (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                     %s
-                    ORDER BY U.id DESC LIMIT %s OFFSET %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ORDER BY U.id DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                q_data = '''
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN (
+                        SELECT user_id, COUNT(1) AS pack_count
+                        FROM eg_%s_payment_transactions
+                        WHERE user_id = ANY($1::int[])
+                        GROUP BY user_id
+                    ) AS purchases ON purchases.user_id = U.ID
+                    LEFT JOIN (
+                        SELECT user_id, COUNT(1) AS test_count
+                        FROM eg_%s_user_report
+                        WHERE user_id = ANY($1::int[])
+                        GROUP BY user_id
+                    ) AS tests ON tests.user_id = U.ID
+                    WHERE U.ID = ANY($1::int[])
+                    ORDER BY U.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
-                res = await connection.fetch(q_data, *optional_q_args)
+                # Get user ids in this page first, so that "GROUP BY" can be done optimally
+                user_ids = await connection.fetch(q_user_ids, *optional_q_args)
+                user_ids = list(map(lambda user: user['id'], user_ids))
+                # Get user data, attempted tests and packages purchased
+                res = await connection.fetch(q_data, user_ids)
+                # Get count of users in this
                 count = await connection.fetchval(q_count, *optional_q_args)
+
             DS = dict()
             DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
             DS['count'] = count
