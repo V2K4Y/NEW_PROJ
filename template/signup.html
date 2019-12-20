@@ -87,29 +87,31 @@
 										<div class="form-group ts_lg_seePass">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
 										</div>
-										<div class="form-group">
-											<input type="text" pattern="[a-zA-Z0-9_\.\- ]{1,40}" name="clg_name" ng-model="clg_name" value="{{!clg_name}}" autocomplete="clg_name" class="form-control" placeholder="College Name*" required>
-										</div>
-										<div class="form-group">
-											<select class="form-control" ng-model="job_profile" required>
-												<option value="" disabled selected hidden>Job Profile*</option>
-												<option value="content-writer">Content Writer</option>
-											</select>
-										</div>
-										<div class="Ins_ModeSelect">
-											<p>Interested in *</p>
-											<div class="Ins_typeSelect_Section">
-												<div class="form-group DirD_form_radio">
-													<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
-													<label for="internship">Internship</label>
-												</div>
-												<div class="form-group DirD_form_radio">
-													<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
-													<label for="fte">FTE (Full Time Employee)</label>
+										<div ng-if="false">
+											<div class="form-group">
+												<input type="text" pattern="[a-zA-Z0-9_\.\- ]{1,40}" name="clg_name" ng-model="clg_name" value="{{!clg_name}}" autocomplete="clg_name" class="form-control" placeholder="College Name*" required>
+											</div>
+											<div class="form-group">
+												<select class="form-control" ng-model="job_profile" required>
+													<option value="" disabled selected hidden>Job Profile*</option>
+													<option value="content-writer">Content Writer</option>
+												</select>
+											</div>
+											<div class="Ins_ModeSelect">
+												<p>Interested in *</p>
+												<div class="Ins_typeSelect_Section">
+													<div class="form-group DirD_form_radio">
+														<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
+														<label for="internship">Internship</label>
+													</div>
+													<div class="form-group DirD_form_radio">
+														<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
+														<label for="fte">FTE (Full Time Employee)</label>
+													</div>
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((!clg_name || !emp_type || !job_profile || signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span class="ts_lg_text ts_lgAccText">Already have an account? <a target="_self" ng-href="{{! createLogin() }}"> Login</a></span>
 								</div>
