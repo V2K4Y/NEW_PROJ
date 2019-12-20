@@ -1375,3 +1375,55 @@ cursor: pointer;
       padding: 5px 10px 0px 19px;
   }
 }
+.tsPkg_selectDiv{
+	position: relative;
+}
+.ts_pkgSlidelist {
+  white-space: nowrap;
+  overflow: hidden;
+  border-bottom: none;
+}
+.ts_pkgSlidelist li {
+  float: unset;
+  display: inline-block;
+  margin-bottom: 0px;
+}
+.ts_pkgSlidelist > li > a {
+  outline: none;
+  color: #060817;
+  font-family: Raleway-Medium;
+  font-size: 19px;
+  background: #F4F4F4;
+  border: 1px solid #D2D2D4;
+  cursor: pointer;
+  padding: 8px 13px;
+}
+.ts_pkgSlidelist > li.active > a, .ts_pkgSlidelist > li.active > a:hover,
+.ts_pkgSlidelist > li.active > a:focus {
+  color: #060817;
+  cursor: pointer;
+}
+.ts_pkgSlidelist > li > a:hover {
+  border: 1px solid #D2D2D4;
+}
+.tsPkg_arrBtn button {
+  background: #fff;
+  border: none;
+  font-size: 25px;
+  color: #818181;
+  box-shadow: 0 1px 6px 0 rgba(9, 8, 8, 0.29);
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+}
+.tsPkg_leftArrow, .tsPkg_rgtArrow {
+  display: none;
+  position: absolute;
+  top: 1px;
+}
+.tsPkg_leftArrow {
+  left: -55px;
+}
+.tsPkg_rgtArrow {
+  right: -55px;
+}

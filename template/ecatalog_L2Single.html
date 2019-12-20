@@ -187,9 +187,26 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="tsUn_pkg_bundle">
-						<ul class="nav nav-tabs tsUn_pkgExamTabs">
+						<div class="tsPkg_selectDiv">
+							<div class="tsPkg_leftArrow tsPkg_arrBtn">
+								<button id="left-button">
+									<i class="fa fa-angle-double-left"></i>
+								</button>
+							</div>
+							<div class="tsPkg-option">
+								<ul class="nav nav-tabs ts_pkgSlidelist" id="Nhm_content">
+									<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
+								</ul>
+							</div>
+							<div class="tsPkg_rgtArrow tsPkg_arrBtn">
+								<button id="right-button">
+									<i class="fa fa-angle-double-right"></i>
+								</button>
+							</div>
+						</div>
+						<!-- <ul class="nav nav-tabs tsUn_pkgExamTabs">
 							<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
-						</ul>
+						</ul> -->
 						<div class="tab-content tsUn_pkg_bundleOpen">
 							<div class="tab-pane fade in active">
 								<div class="pkg_bundleName">
