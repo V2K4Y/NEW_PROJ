@@ -4,12 +4,16 @@ var PREVIOUS_PASSAGE_DATA = null;
 window.onload = init_onload();
 
 function init_onload() {
+    function updateGlobalLangMap() {
+        $.getJSON('/static/json/languages_map.json', function(json_data) {
+            for(var key in json_data)
+                LANG_MAP[key] = json_data[key]['fullname'];
+        });
+    }
+
     updateL0('L5_Section');
     $('.card_001').fadeIn(500);
-    $.getJSON('/static/json/languages_map.json', function(json_data) {
-        for(var key in json_data)
-            LANG_MAP[key] = json_data[key]['fullname'];
-    });
+    updateGlobalLangMap();
 }
 
 // One by one the functionality of updateL5_SectionMarksCallback() is transferred in init_ontrigger()
@@ -21,39 +25,29 @@ $(document).on('add_question_ready', function(data) {
 function init_ontrigger(data) {
     /*
     Tasks:
-        1.Updating follow last question.
-        2.Updating duplicate_into_other.
-        3.Updating load_data_from_que.
+        1.Update follow last question.
+        2.Update duplicate_into_other.
+        3.Update load_data_from_que.
     */
+
     function objUpdate(id, arr) {
         /*
-        Generic functiuon to do the tasks below:
-         1. +ve mark update
-         2. -ve mark update
-         3. Update language choosen
-         4. Updating Add Explanation Button for new questions.
+        Generic function to do the tasks below:
+            1. +ve mark update
+            2. -ve mark update
+            3. Update language choosen
+            4. Updating Add Explanation Button for new questions.
         */
-        var options = "";
-        if(id == 'lang_code') {
-            for(var idx = 0; idx<arr.length; ++idx) {
-                options += `<option value="${arr[idx]}">${LANG_MAP[arr[idx]]}</option>`;
-            }
-            $(`#${id}`).html(options);
-        }
-        else {
-            for (var idx = 0; idx < arr.length; ++idx) {
-                child = arr[idx];
-                options += `<option value="${child}">${child}</option>`;
-            }
-            $(`#${id}`).html(options);
-        }
+        var option_html = "";
+        $.each(arr, function(_, value) {
+            var option_txt = (id == 'lang_code') ? LANG_MAP[value]: value;
+            option_html += `<option value="${value}">${option_txt}</option>`;
+        });
+        $(`#${id}`).html(option_html);
         var c_val = getCookies()["qs_" + id];
-        if (c_val) {
-            $(`#${id}`).val(c_val);
-        } else {
-            $(`#${id}`)[0].selectedIndex = -1;
-        }
+        $(`#${id}`).val(c_val);
     }
+
     // Show the relevant parts for add question
     $('#follows_previous').parent().show();
     $('#duplicate_into_other').parent().show();
@@ -66,22 +60,16 @@ function init_ontrigger(data) {
     }
 
     // Updating slug_pos, slug_neg, lang_supported and displayed_q_no which was lastly done in qs_taxonomy_update.js
-    // +ve mark update
-    objUpdate("max_marks", data.slug_pos);
-    // -ve mark update
-    objUpdate("neg_marks", data.slug_neg);
-    // Update language choosen
-    objUpdate("lang_code", data.lang_supported);
-    // Update displayed question number
-    $('#displayed_q_no').html(data.curr_que);
+    objUpdate("max_marks", data.slug_pos);          // +ve mark update
+    objUpdate("neg_marks", data.slug_neg);          // -ve mark update
+    objUpdate("lang_code", data.lang_supported);    // Update language choosen
+
+    $('#displayed_q_no').html(data.curr_que);       // Update displayed question number
     add_edit_q(data.curr_que); 
-    // Updating Add Explanation Button for new questions.
-    $('#btn_add_exp span').html(`Add Explanation`)
+    $('#btn_add_exp span').html(`Add Explanation`)  // Updating Add Explanation Button for new questions.
     $('#btn_add_exp').show();
     // Updating options for question (default parse add_template_1)
-    var c_val;
-    if(getCookies()["qs_qa_template"])
-        c_val = getCookies()["qs_qa_template"];
+    var c_val = getCookies()["qs_qa_template"];
     if(c_val) {
         $('#qa_template').val(c_val);
         set_template(c_val);
@@ -108,7 +96,8 @@ function checkAllHidden(obj) {
         2. When "Add Images" button gets clicked and and its not the last button, then file upload section needs have more padding for showing,
            for aesthetic reasons.
     */
-    // Task 1
+
+    /********************************* TASK 1 *********************************/
     var btns = $(obj).find('button');
     var hidden_count = 0;
     $.each(btns, function(_, btn) {
@@ -119,7 +108,8 @@ function checkAllHidden(obj) {
     if (hidden_count == btns.length) {
         $(obj).hide();
     }
-    // Task 2
+
+    /********************************* TASK 2 *********************************/
     if ($('#btn_add_img').is(":hidden")) {
         if ($(obj).find('button:visible').length) {
             // If still some buttons are visible, then add extra space
@@ -136,15 +126,18 @@ function showAddedFiles() {
     for (var i = 0; i < $('#file')[0].files.length; ++i) {
         html += `<tr><td style="padding:0 20px;">${$('#file')[0].files.item(i).name}</td></tr>`;
     }
-    $('#fileList').html(`
+    html = `
         <table border="1" align="center">
-            <tr><th style="padding:0 20px;">Files Added</th></tr>
+            <tr>
+                <th style="padding:0 20px;">Files Added</th>
+            </tr>
             ${html}
         </table>
         <br>
-        <button class="btn btn-sm" type="button" onclick="resetImages()">Reset Images</button>
-        `);
+        <button class="btn btn-sm" type="button" onclick="resetImages()">Reset Images</button>`;
+
     $('#file').hide();
+    $('#fileList').html(html);
     $('#fileList').fadeIn(500);
 }
 
@@ -173,16 +166,13 @@ function add5thOption() {
             <div class="option_textarea">
                 <textarea name="option4" id="editable-option4" required></textarea>
             </div>
-        </div>
-        `;
-    $('.card_002 .option:eq(0)').append(html);
-    // Initialize textarea with trumbowyg
-    $('#editable-option4').trumbowyg(createOption('#editable-option4'));
-    // Update answer dropdown
+        </div>`;
+
+    $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
+    $('#editable-option4').trumbowyg(createOption('#editable-option4'));            // Update answer dropdown
     $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
     $('#answer').prop("selectedIndex",-1)
-    // Hide the button
-    $('#add_5th_option').hide();
+    $('#add_5th_option').hide();                                                    // Hide `Add 5th Option` button
 }
 
 function showQuestionLoadModal() {
@@ -195,24 +185,23 @@ function showQuestionLoadModal() {
 }
 
 function modalSubmitAction() {
-    function updateEditor(id, data) {
-        //$(`#${id}`).parent().find('.trumbowyg-editor').html(data);
-        $(`#${id}`).trumbowyg('html', data);
-    }
     var cookies = getCookies();
     var q_no = $('#dangerModal select').find(":selected").val();
-    var lang_code = cookies['qs_lang_code'];
-    if(!lang_code) {
-        lang_code = $("#lang_code").val();
-    }
-    var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
-    $.getJSON(url, function (resp) {
-        // Update question
-        $('#editable-question').trumbowyg('html', resp.result.data.q_string);
-        // Updating question template
-        set_edit_template(resp.result.data.qtmpl, resp.result.data.q_option, resp.result.data.q_passage,  resp.result.data.q_string, resp.result.data.ans_arr);
-        // Update explanation
-        $(`#editable-explanation`).trumbowyg('html', resp.result.data.ans_arr[1]);
+    var lang_code = cookies['qs_lang_code'] || $('#lang_code').val();
+    var request_ds = {
+        'q_no': q_no,
+        'qs_L5': cookies['qs_L5'],
+        'qs_L5_Section': cookies['qs_L5_Section'],
+        'qs_lang_code': lang_code
+    };
+
+    var url = `/admin/updateAjaxQuePreload`;
+    $.getJSON(url, request_ds, function (resp) {
+        if(resp.status) {
+            var data = resp.result.data;
+            // Updating question template
+            set_edit_template(data.qtmpl, data.q_option, data.q_string, data.ans_arr);
+        }
     });
     $('#dangerModal').modal("hide");
 }
@@ -241,42 +230,22 @@ function add_template_1() {
                 <option value="2">OPTION 3</option>
                 <option value="3">OPTION 4</option>
             </select>
-        </div>
-        `;
+        </div>`;
     }
-    var html = `
-    <div>
-        <div class="textbox_heading">
-            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 1
-        </div>
-        <div class="option_textarea">
-            <textarea name="option0" id="editable-option0" required></textarea>
-        </div>
-    </div>
-    <div>
-        <div class="textbox_heading">
-            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 2
-        </div>
-        <div class="option_textarea">
-            <textarea name="option1" id="editable-option1" required></textarea>
-        </div>
-    </div>
-    <div>
-        <div class="textbox_heading">
-            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 3
-        </div>
-        <div class="option_textarea">
-            <textarea name="option2" id="editable-option2" required></textarea>
-        </div>
-    </div>
-    <div>
-        <div class="textbox_heading">
-            <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 4
-        </div>
-        <div class="option_textarea">
-            <textarea name="option3" id="editable-option3" required></textarea>
-        </div>
-    </div>`;
+
+    var html = "";
+    for(var opt=0; opt < 4; opt ++) {
+        html += `
+            <div>
+                <div class="textbox_heading">
+                    <button class="btn btn-sm btn-danger" type="button" disabled>OPTION ${opt + 1}
+                </div>
+                <div class="option_textarea">
+                    <textarea name="option${opt}" id="editable-option${opt}" required></textarea>
+                </div>
+            </div>`;
+    }
+
     $('#add_options').html(html);
     var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
     init_trumbowyg(t_ele);
@@ -384,7 +353,6 @@ function set_template(template_type) {
         add_template_5();
     }
 }
-
 
 function allowRange() {
     var temp = $('#max_ans').val();
