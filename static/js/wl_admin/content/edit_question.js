@@ -61,17 +61,17 @@ function load_body() {
                 $('body').html(resp.msg);
             } else {
                 var resp_data = resp.result.data;
-                add_edit_q(resp_data.last_q_no+1);                                                              // Update question number dropdown
-                $('#edit_q select').val(q_no);                                                                  // Update selected question number
-                $('#load_data_from_que').show();                                                                // Show load data question, as its a very handy function
-                $('.disp_ques_no').hide();                                                                      // Hide the pill which shows currently question number
-                $('#edit_q').css("margin-left","0");                                                            // Remove the set margin as it was meant for ".disp_ques_no" only
-                $('.ques_button').html(`Question No. ${q_no+1}`)                                                // Show the question number in question text-box as well
-                $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                     // Update slug_pos in max_marks
-                $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                     // Update slug_neg in neg_marks
-                $('#follows_previous').prop('checked', resp_data.follows_previous);                             // Updating follows previous checkbox
-                update_lang_supp(resp_data.lang_supported, resp_data.lang_code);                                // Update lang_supported in select.
-                set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_string, resp_data.ans_arr);  // Update question template
+                add_edit_q(resp_data.last_q_no+1);                                                                                  // Update question number dropdown
+                $('#edit_q select').val(q_no);                                                                                      // Update selected question number
+                $('#load_data_from_que').show();                                                                                    // Show load data question, as its a very handy function
+                $('.disp_ques_no').hide();                                                                                          // Hide the pill which shows currently question number
+                $('#edit_q').css("margin-left","0");                                                                                // Remove the set margin as it was meant for ".disp_ques_no" only
+                $('.ques_button').html(`Question No. ${q_no+1}`)                                                                    // Show the question number in question text-box as well
+                $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                                         // Update slug_pos in max_marks
+                $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                                         // Update slug_neg in neg_marks
+                $('#follows_previous').prop('checked', resp_data.follows_previous);                                                 // Updating follows previous checkbox
+                update_lang_supp(resp_data.lang_supported, resp_data.lang_code);
+                set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr); // Update question template
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 $('#btn_add_exp span').html(resp_data.ans_arr[1] ? "Edit Explanation": "Add Explanation");
                 $('#btn_add_exp').show();
@@ -126,11 +126,6 @@ function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
         $('#editable-passage').trumbowyg('html', q_passage);            // Update question passage
         $('#delete_passage_btn').fadeTo(500, 1);                        // Show Delete Button if passage exist
     }
-}
-
-function updateQuestionAndExplanation(q_string, q_ans_arr) {
-    $('#editable-question').trumbowyg('html', q_string);            // Update question string
-    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);     // Update question explanation
 }
 
 function update_slug(slug_arr, marks) {
