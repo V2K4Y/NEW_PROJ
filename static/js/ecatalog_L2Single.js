@@ -248,6 +248,56 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
+				$timeout(function(){
+					if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
+						$('#right-button').parent().show();
+					}
+					$('#right-button').click(function() {
+						event.preventDefault();
+						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
+					});
+				  	$('#left-button').click(function() {
+						event.preventDefault();
+						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
+					});
+					$('#Nhm_content').scroll(function() {
+						if ($('#Nhm_content')[0].scrollLeft > 0) {
+							$('#left-button').parent().show();
+						}
+						else {
+							$('#left-button').parent().hide();
+						}
+
+						if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+							$('#right-button').parent().show();
+						}
+						else {
+							$('#right-button').parent().hide();
+						}
+					});
+					if (document.querySelector('#Nhm_content')) {
+						const slider = document.querySelector('#Nhm_content');
+						let isDown = false, startX, scrollLeft;
+						slider.addEventListener('mousedown', (e) => {
+							isDown = true;
+							startX = e.pageX - slider.offsetLeft;
+							scrollLeft = slider.scrollLeft;
+						});
+						slider.addEventListener('mouseleave', () => {
+							isDown = false;
+						});
+						slider.addEventListener('mouseup', () => {
+							isDown = false;
+						});
+						slider.addEventListener('mousemove', (e) => {
+							if(!isDown) return;
+							e.preventDefault();
+							const x = e.pageX - slider.offsetLeft;
+							const walk = (x - startX);
+							slider.scrollLeft = scrollLeft - walk;
+						});
+					}
+				}, 1000);
 			}
 			else {
 				$scope.noPackMsg = data.msg;

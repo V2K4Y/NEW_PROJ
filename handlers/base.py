@@ -2,6 +2,8 @@ import functools
 from datetime import datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
+import urllib.parse
+from urllib.parse import urlencode
 
 import aiohttp
 import bleach
@@ -333,9 +335,23 @@ level 8: Content Uploaders
 def userLevel8(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if self.current_user and int(self.access_level) <= 8:
-            return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            if int(self.access_level) <= 8:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 
@@ -348,9 +364,23 @@ level 7: Assistant Content Managers
 def userLevel7(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if self.current_user and int(self.access_level) <= 7:
-            return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            if int(self.access_level) <= 7:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 
@@ -378,19 +408,48 @@ Note:
 L1 & L2 should be kept admin authenticaed because, any name chamge at this level would also
 require package name updates, which content team is not aware of.
 '''
+
 def userLevel6(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if self.current_user and int(self.access_level) <= 6:
-            return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            if int(self.access_level) <= 6:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
 
 def userLevel5(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        if self.current_user and int(self.access_level) <= 5:
-            return method(self, *args, **kwargs)
-        raise HTTPError(403, "Not admin authenticated")
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            if int(self.access_level) <= 5:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
     return wrapper

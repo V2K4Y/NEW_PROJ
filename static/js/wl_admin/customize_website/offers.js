@@ -1,116 +1,91 @@
 "use strict";
 
-var PACK_TYPE_DEFINITIONS = {
-    'PT_1': 'At Level 0: Unlock 1 Tier-1 Packages',
-    'PT_2': 'At Level 0: Unlock 1 Tier-2 Packages',
-    'PT_3': 'At Level 0: Unlock all Tier-2 Packages',
-    'PT_4': 'At Level 2: Unlock 1 Package',
-    'PT_5': 'At Level 3: Unlock 1 Package',
-    'PT_7': 'At Level 3: All the Prelims exam in Banking & Insurance',
-    'PT_8': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
-    'PT_9': 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)',
-    'PT_10': 'At Level 3: Unlock SBI Mains'
-}
-var BUNDLE_ID_INFO = null;
+var PACKAGE_INFO = {};                      // Stores the package data with "package id" as key. It is initialized after organizing data from API response of function "getPacksUsingBundleId()"
+var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
 
 window.onload = init();
+
+
 function init() {
-    // For Add Offers Card
-    updateAddOffersCard();
-    // For Existing Offers card
-    var url = "/static/json/package_bundle_info.json"
+    // Prepare "card_1" & "card_2" interface
+    prepareAndShowAddOfferCard();
+    prepareAndShowExistingOfferCard();
+    // We explicitly invoke below function as it will set the required attributes on given offer type fields and also set their visibility
+    offerTypeChange();
+}
+
+
+function prepareAndShowAddOfferCard() {
+    // Prepare pack_type dropdown
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_available_pack_types";
     $.getJSON(url, function(resp) {
-        BUNDLE_ID_INFO = resp;
-        updateExistingOffersCard();
-    })
-}
-
-function updateAddOffersCard() {
-    // Update pack_type dropdown
-    var html = "";
-    $.each(PACK_TYPE_DEFINITIONS, function(pack_type, pack_def) {
-        html += `<option value="${pack_type}">${pack_def}</option>`
+        if (resp.status) {
+            let html = "";
+            $.each(resp.result.data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`
+            });
+            $('#package_category').html(html);
+            $('#package_category').prop('selectedIndex', -1);
+            // Make card visible
+            $('#card_1').fadeIn();
+        } else {
+            generateAlert(false, resp.msg);
+        }
     });
-    $('#offer_pack_type').html(html);
-    $('#offer_pack_type').prop('selectedIndex', -1);
-    $('#card_1').fadeIn();
 }
 
-function updateExistingOffersCard() {
-    // #################### CURRENT FUNCTION SPECIFIC UTILITY ######################################
-    // Removed due to current design requirements
-    /*function arrangeOfferImages(offer_img_info) {
-        var offer_img_info_html = "";
-        $.each(offer_img_info, function(pack_id, img_path) {
-            offer_img_info_html += `
-                <td class="align-middle">
-                    <img class="img-fluid" src="${img_path}" style="max-height: 12em; max-width: 12em;">
-                </td>`
-        })
-        return offer_img_info_html;
-    }*/
-    function getBundleIDInfo(bid) {
-        var offer_bundle_html = "";
-        $.each(BUNDLE_ID_INFO[bid], function(_, location) {
-            offer_bundle_html += `<li>${location.join(' > ')}</li>`;
-        });
-        /*
-        Reasons for the various styles listed below:
-            margin-bottom: 0;
-                Removes extra spacing that makes the "ul" look ugly
-            display: inline-block;
-                This allows to left align the elements of "li" while keeping "ul" enter aligned
-        */
-        offer_bundle_html = `<ul style="margin-bottom: 0; display: inline-block; text-align: left;">${offer_bundle_html}</ul>`;
-        return offer_bundle_html;
-    }
-    // ###############################################################################################
-    var url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
-    var html = "";
+
+function prepareAndShowExistingOfferCard() {
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_existing_offers";
     $.getJSON(url, function(resp){
+        let html = "";
         if(resp.result.data.length) {
             var max_col_spans = -1;
-            $.each(resp.result.data, function(idx, offer){
-                // Removed this due to current design requirements
-                // var offer_img_info = JSON.parse(offer[2]);
-                // last column for images
-                // ${arrangeOfferImages(offer_img_info)}
-                // <th class="align-middle" colspan="${max_col_spans}">Images</th>
+            $.each(resp.result.data, function(idx, offer) {
+                var offer_info = JSON.parse(offer[3]);
                 html += `
                     <tr>
-                        <td style="display: none;">
-                            <!-- Below hidden field will become useful while editing -->
-                            <span>${JSON.stringify(offer)}</span>
+                        <td>${idx+1}</td>
+                        <td>${offer[2]}</td>
+                        <td>
+                            <a href='${getDestinationOfferUrl(offer_info, offer[1], offer[4])}' target="_blank">URL</a>
                         </td>
-                        <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${offer[1]}</td>
-                        <td class="align-middle">${PACK_TYPE_DEFINITIONS[offer[5]]}</td>
-                        <td class="align-middle">${getBundleIDInfo(offer[4])}</td>
-                        <td class="align-middle">
-                            <button class="btn btn-sm btn-warning animated fadeIn mt-1" type="button" value="1" onclick="editOffer(this)">Edit</button>
+                        <td>
+                            <a href="${offer_info.image_urls[0]}" target="_blank">Desktop</a>
+                            <br />
+                            <a href="${offer_info.image_urls[1]}" target="_blank">Mobile</a>
+                        </td>
+                        <td>${offer[1] == 1?'Branding Offer':'Package Based Offer'}</td>
+                        <td>
                             <button class="btn btn-sm btn-danger animated fadeIn mt-1" type="button" value="1" onclick="deleteOffer(${offer[0]})">Delete</button>
                         </td>
+                        <input type="hidden" class="hidden_package_id" value="${offer[0]}">
                     </tr>`;
-                // Removed due to current design requirements
-                // Calculate the max col-spans needed
-                // var curr_image_count = Object.keys(offer_img_info).length
-                // if(curr_image_count > max_col_spans) { max_col_spans = curr_image_count; }
             });
             html = `
+                <button class="btn btn-ghost-light active mb-4">
+                    <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                    Drag and Drop offers in the below table to reorder
+                </button>
                 <table class="table table-responsive-xl table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Offer Name</th>
-                            <th class="align-middle">Offer Pack Category</th>
-                            <th class="align-middle">Target Exams</th>
-                            <th class="align-middle">Actions</th>
+                            <th>#</th>
+                            <th>Offer Name</th>
+                            <th>Image On-Click Open URL</th>
+                            <th>Offer Image</th>
+                            <th>Offer Type</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${html}
                     </tbody>
-                </table>`;
+                </table>
+                <button id="reorderSubmitBtn" type="button" class="btn btn-sm btn-success" onclick="updateReorderedOfferTable()" style="display:none">
+                    <i class="fa fa-dot-circle-o"></i>
+                    <span style="font-weight: bold;"> Save </span>
+                </button>`;
         } else {
             html = `
             <div class="text-center">
@@ -120,50 +95,100 @@ function updateExistingOffersCard() {
         }
         $("#my_offers").html(html);
         $('#card_2').fadeIn();
+        // Allow reordering of rows in table by drag and drop mechanism
+        $("#my_offers .table").tableDnD({
+            onDragStop: function(table, row) {
+                $("#reorderSubmitBtn").fadeIn(500);
+            },
+            onDragClass: "row_hover"
+        });
     });
 }
 
+
 function getPackBundlesUsingPackType(pack_type) {
-    $('#fill_offers').parent().hide();
     var url = `/api/v1/wl_admin/ajax_offers?action=get_bundles_in_pack_type&pack_type=${pack_type}`;
-    var html_select = "";
     $.getJSON(url, function(resp) {
+        var html_select = "";
         $.each(resp.result.data, function(idx, dt){
             html_select += `<option value="${dt[1]}"> ${dt[0]}</option>`;
         });
-        $('#offer_bundles').html(html_select);
-        $('#offer_bundles').prop('selectedIndex', -1);
-        $('#offer_bundles').parent().parent().fadeIn();
+        $('#package_bundles').html(html_select);
+        $('#package_bundles').prop('selectedIndex', -1);
+        $('#package_bundles').parent().parent().fadeIn();
     });
-    // Empty the HTML in case a previous selections exist
-    //  Removed due to current design requirements
-    //$('#offer_images').html('');
 }
 
-function getPacksUsingBundleId(bundle_id, edit_case_callback=null) {
-    var pack_type = $('#offer_pack_type').val();
-    var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&pack_type=${pack_type}&bundle_id=${bundle_id}`;
-    var html = "";
+
+function getPacksUsingBundleId(bundle_id) {
+    var url = `/api/v1/wl_admin/ajax_offers?action=get_packs_in_bundle&bundle_id=${bundle_id}`;
     $.getJSON(url, function(resp) {
+        var html_select = "";
         $.each(resp.result.data, function(bundle_id, pack) {
-            html += `
-                <label class="btn btn-light">
-                    <input type="checkbox" name="package_ids" value="${pack[0]}" style="vertical-align: middle;">
-                    <span style="vertical-align: middle;">${pack[1]} days At &#8377 ${pack[2]}</span>
-                </label>`;
-            // removed onclick event from every input element formed above due to current design requirements
-            // onclick="updateImageBox(this)"
+            html_select += `<option value="${pack[0]}">${pack[1]} days At &#8377 ${pack[2]}</option>`;
+            PACKAGE_INFO[pack[0]] = pack;
         });
-        $('#fill_offers').html(html);
-        $('#fill_offers').parent().show();
-        if(edit_case_callback) {
-            edit_case_callback();
-        }
+        $('#packages').html(html_select);
+        $('#packages').prop('selectedIndex', -1);
+        $('#packages').parent().parent().fadeIn();
     });
-    // Empty the HTML as previous selections may exist
-    //  Removed due to current design requirements
-    //$('#offer_images').html('');
 }
+
+
+function packageSelectionOnchange() {
+    let pack_name = $('#package_bundles option:selected').text();
+    $('#offer_coupon_code').parent().parent().fadeIn();
+    $('.offer_type_2_image').fadeIn();
+    $("#package_name").parent().parent().fadeIn();
+    $("#package_name").val(pack_name + " Package");
+    // Update offer name so that its easier to know offer details
+    // I realize that it can overwrite the initially typed name, but for for now this serves the purpose of signifying that meaning.
+    // Offer name was hypothetical concept to just help user to know about the small detail and our name serves a good purpose for that.
+    // User can over-write our name if needed, and at the same time the work is automatically getting done for the user.
+    let validity = $('#packages option:selected').text().split('At')[0].trim();
+    $('#offer_name').val(`${pack_name} (${validity})`);
+    renderCanvas();
+}
+
+
+$('#card_1 form').on('submit', function(e) {
+    function dataURItoBlob(dataURI) {
+        var byteString = atob(dataURI.split(',')[1]);
+        var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
+      
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+        }
+        var blob = new Blob([ab], {type: mimeString});
+        return blob;
+    }
+    e.preventDefault();
+
+    // Prepare formData from existng elements
+    var formData = new FormData($(this)[0]);
+
+    // If images are not uploaded, and auto-generated ones are used, we can retrieve the dataURI from "AUTO_GENERATED_IMG_DATA"
+    if(!$('input[name="offer_image_desktop"]').val()) {
+        formData.append('offer_image_desktop', dataURItoBlob(AUTO_GENERATED_IMG_DATA['offer_image_desktop']), 'banner.png');
+    }
+    if(!$('input[name="offer_image_mobile"]').val()) {
+        formData.append('offer_image_mobile', dataURItoBlob(AUTO_GENERATED_IMG_DATA['offer_image_mobile']), 'banner_mobile.png');
+    }
+
+    // Submit data to server
+    $.ajax({
+        type: 'POST',
+        url: '/api/v1/wl_admin/ajax_offers?action=offer_add',
+        data: formData,
+        processData: false,
+        contentType: false
+    }).done(function(response) {
+        card_1_resetAction();
+    });
+});
+
 
 function deleteOffer(offer_id) {
     if(!confirm("This will delete the offer ! Are you sure ?")) {
@@ -186,117 +211,308 @@ function deleteOffer(offer_id) {
     window.location = window.location.href;
 }
 
-function editOffer(obj) {
-    // Procure the offer data secretly dumped
-    var data_handle = $(obj).parent().parent().find('td:eq(0) span');
-    var offer_data = JSON.parse(data_handle.html());
-    // Update the hidden offer id in form
-    $(`#card_1 form input[name='edit_offer_id']`).val(offer_data[0]);
-    $(`#card_1 .card-footer button[type='submit'] span`).html('Update');                                    // Udate submit button text
-    $(`#card_1 .card-footer button[type='submit']`).addClass('btn-warning').removeClass('btn-primary');     // Update button color
-    // Update remaining form fields
-    $('#offer_name').val(offer_data[1]);
-    $('#offer_pack_type').val(offer_data[5]).prop('disabled', true);                         // Update and disable
-    $('#offer_bundles').parent().parent().fadeIn();
-    $('#offer_bundles').html(`<option>${offer_data[6]}</option>`).prop('disabled', true);    // Update and disable
-    // Below callback will be executed after the DOM has been updated with checkboxes
-    var edit_case_callback = function() {
-        $.each(JSON.parse(offer_data[2]), function(pack_id, img_path) {
-            $(`input[name='package_ids'][value=${pack_id}]`).click();           // Click on the checkboxes
-            //  Removed due to current design requirements
-            /*$(`input[name='offer_image_${pack_id}'`).hide();                    // Hide previous input fields
-            //$(`input[name='offer_image_${pack_id}'`).prop("disabled", true);    // Disable the file field as it will prevent submisison. It will get enabled if new file needs to be uploaded.
-            //$(`input[name='old_image_${pack_id}'`).val(`${img_path}`);          // Update old image path. It will get re-used at server side if is image not changed
-            //$(`#sample_image_container_${pack_id} img`).prop('src', img_path);  // Update image src
-            //$(`#sample_image_container_${pack_id}`).show();                     // Show the uploaded image area*/
-        });
-    }
-    getPacksUsingBundleId(offer_data[4], edit_case_callback);                   // Send the above call-back to be called after the DOM has been updated with packages
-    $("html, body").animate({ scrollTop: 0 }, 1000);                            // Scroll area into view
-}
 
-// Removed due to current design requirements
-/*
-function changeExistingImage(pack_id) {
-    $(`#sample_image_container_${pack_id} img`).prop('src', '');        // Clean the "src" for "img"
-    $(`#sample_image_container_${pack_id}`).hide();                     // Hide the sample image container
-    $(`input[name='offer_image_${pack_id}'`).val('');                   // Clear the existing value due to previous upload
-    $(`input[name='old_image_${pack_id}'`).val('');                     // Clear old image that might have a stored value, if offer was getting edited
-    $(`input[name='offer_image_${pack_id}'`).prop("disabled", false);   // Enable in-case it got disabled when editing offer was being done, and it got disabled by "edit_case_callback"
-    $(`input[name='offer_image_${pack_id}'`).fadeIn();                  // Show the file upload 
-}*/
-
-function formSubmitCheck() {
-    // Ensure that at-least 1 package is choosen
-     // Keep submit button visible only if 1 item is selected.
-     // Removed check from images and applied it to only input checkboxes
-     //if($('#offer_images .offer_box_item').length) {
-    if($(`input[name='package_ids']:checked`).length) {
-        return true;
-    } else {
-        alert("Choose at-least 1 package !");
-        return false;
-    }
-}
-
-function resetAction() {
-    $('#offer_pack_type').html('');     // If not emptied, the select automatically highlights the first option
+function card_1_resetAction() {
     location.reload();
 }
 
-// ############### UTILITY FUNCTIONS ###################################################################
 
-// Removed due to current design requirements
-/*
-function showAddedImage(input) {
-    // On image upload shows a live display of it
-    var pack_id = $(input).attr("name").split('_')[2];
-    var file;
-    if (file = input.files[0]) {
+function renderCanvas() {
+    let pack_id = $('#packages option:selected').val();
+    let imageText = {
+        middle: "Unlock",
+    };
+
+    // Aggergate the package related information
+    let packName = $('#package_name').val();
+    let original_price = PACKAGE_INFO[pack_id][3];
+    let days = PACKAGE_INFO[pack_id][1];
+    let final_price = PACKAGE_INFO[pack_id][2];
+    let discount = Math.round(((original_price-final_price)/original_price) * 100);
+
+    // Prepare canvas
+    let canvas = $('#offer_img_canvas')[0];
+    let ctx = canvas.getContext('2d');
+
+    function getManualUploadMessageHTML(imgData, input_object_name) {
+        // Generate an HTML message that will be shown below the auto-generated image. It will also have a message to ask user to manually upload image.
+        var manual_upload_message = `
+            <img src="${imgData}" style="max-width: 100%;">
+            <div>
+                <span class="small text-muted">Auto Generated image.</span>
+                <span class="small" onclick="resetUploadedImage('${input_object_name}')" style="color: red; cursor: pointer;">Click to upload manually</span>
+            </div>`;
+        return manual_upload_message;
+    }
+
+    function drawDesktopImage() {
+        // Function to draw desktop image on canvas
+        let width = this.naturalWidth;
+        let height = this.naturalHeight;
+        canvas.width = width;
+        canvas.height = height;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(this, 0, 0);
+
+        // Right Section
+        ctx.font = "Bolder 30px Calibri";
+        let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        gradient.addColorStop("0", "magenta");
+        gradient.addColorStop("1","blue");
+        ctx.fillStyle = gradient;
+        ctx.fillText(days + " DAYS ₹" + final_price, width - 570, (height/2)  + 16);
+
+        // Middle Section 
+        ctx.font = "Bolder 48px Calibri";
+        gradient.addColorStop("0","yellow");
+        gradient.addColorStop("0.25", "yellow");
+        gradient.addColorStop("0.5","orange");
+        gradient.addColorStop("0.9", "red");
+        gradient.addColorStop("1.0", "red");
+        ctx.fillStyle = gradient;
+        let packageFieldWidth = 375;
+        let unlockTextWidth = ctx.measureText(imageText.middle).width;
+        ctx.fillText(imageText.middle, (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
+        // Calculate the offset width of the package name for desktop image
+        let packnameWithCustomString = `${packName}`;
+        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+        // let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
+        let packNameStartingPoint = (width/2 - 308) + packOffsetWidth;
+        ctx.fillStyle = 'white';
+        ctx.fillText(packnameWithCustomString, packNameStartingPoint, (height/2) + 38);
+
+        // Left Section
+        ctx.font = "Italic 58px Arial";
+        ctx.fillStyle = "white";
+        ctx.rotate(6.17847);
+        ctx.fillText(discount, 270, height/2 - 22);
+        
+        let imgData = canvas.toDataURL();
+        let preview_container = getInputPreviewContainerByName(this.input_object_name);
+        let preview_html = getManualUploadMessageHTML(imgData, this.input_object_name);
+        preview_container.html(preview_html);
+        preview_container.fadeIn();
+        AUTO_GENERATED_IMG_DATA[this.input_object_name] = imgData;
+    }
+
+    function drawMobileImage() {
+        // Function to draw mobile image on canvas
+        let width = this.naturalWidth;
+        let height = this.naturalHeight;
+        canvas.width = width;
+        canvas.height = height;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(this, 0, 0);
+        
+        // Right Section
+        ctx.font = "Bolder 12px Calibri";
+        let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        gradient.addColorStop("0", "magenta");
+        gradient.addColorStop("1","blue");
+        ctx.fillStyle = gradient;
+        ctx.fillText(days + " DAYS ₹" + final_price, width/2 + 33, (height/2)  + 32);
+
+        // Middle Section
+        ctx.font = "Bolder 17px Calibri"; 
+        gradient.addColorStop("0","yellow");
+        gradient.addColorStop("0.25", "yellow");
+        gradient.addColorStop("0.5","orange");
+        gradient.addColorStop("0.9", "red");
+        gradient.addColorStop("1.0", "red");
+        ctx.fillStyle = gradient;
+        let packageFieldWidth = (width/2 - 60);
+        let unlockTextWidth = ctx.measureText(imageText.middle).width;
+        ctx.fillText(imageText.middle, (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
+        // Calculate the offset width of the package name for mobile image
+        let packnameWithCustomString = `${packName}`;
+        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+        ctx.fillStyle = 'white';
+        ctx.fillText(packnameWithCustomString, (width/2 + packOffsetWidth), 83);
+
+        // Left Section
+        ctx.font = "Italic 28px Arial";
+        ctx.fillStyle = "white";
+        ctx.rotate(6.17847);
+        ctx.fillText(discount, 28, 68);
+
+        let imgData = canvas.toDataURL();
+        let preview_container = getInputPreviewContainerByName(this.input_object_name);
+        let preview_html = getManualUploadMessageHTML(imgData, this.input_object_name);
+        preview_container.html(preview_html);
+        preview_container.fadeIn();
+        AUTO_GENERATED_IMG_DATA[this.input_object_name] = imgData;
+    }
+
+    // Don't update canvas if the user already selected manual upload
+    if (!$('input[name="offer_image_desktop"]').val()) {
+        // Creating Desktop Image object
+        let desktop_img = new Image(60, 60);
+        desktop_img.src = '/static/images/wl_admin_package_images/static_images_banner.png';
+        desktop_img.input_object_name = 'offer_image_desktop';
+        desktop_img.onload = drawDesktopImage;
+    }
+
+    if (!$('input[name="offer_image_mobile"]').val()) {
+        // Creating Mobile Image object
+        let mobile_img = new Image(60, 60);
+        mobile_img.src = '/static/images/wl_admin_package_images/static_images_banner-mobile.png';
+        mobile_img.input_object_name = 'offer_image_mobile';
+        mobile_img.onload = drawMobileImage;
+    }
+
+    // Fade in the "offer_image_upload" section. It could be hidden because when user selects offer type 2,
+    // then we hide it in the initial stage, to keep the options as less as possible and also because we are auto generating it.
+    $('#offer_image_upload').fadeIn();
+}
+
+
+function updateReorderedOfferTable() {
+    var hidden_offer_ids_order = []
+    $(".hidden_package_id").each(function(index, node) {
+        hidden_offer_ids_order.push([index, parseInt(node.value)]);
+    });
+
+    // Check if the offer ids array is not empty
+    if (hidden_offer_ids_order.length == 0) {
+        return;
+    }
+
+    var url = '/api/v1/wl_admin/ajax_offers?action=offer_reorder';
+    var DS = {hidden_offer_ids: hidden_offer_ids_order};
+    $.post(url, JSON.stringify(DS), function(response) {
+        if (response.status) {
+            prepareAndShowExistingOfferCard();
+            $("#reorderSubmitBtn").fadeOut(500);
+            generateAlert(true, "Successfully updated the offers order");
+        }
+        else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+
+// ######################################### UTILITY FUNCTIONS #########################################################
+
+
+function getDestinationOfferUrl(offer_data, offer_type, package_id) {
+    var url = null;
+    if(offer_type == 1) {
+        url = offer_data.target_url;
+    }
+    else if (offer_type == 2) {
+        url = `/cart/exam_package/${package_id}`;
+        if(offer_data.coupon_code) {
+            url += `?q=${btoa(offer_data.coupon_code)}`;
+        }
+    }
+    return url;
+}
+
+
+function offerTypeChange() {
+    var offer_type = $('#offer_type').val();
+    if (offer_type == '1') {
+        /* UPDATE VISIBILITY */
+        // Because there are multiple "offer_type_2", transition is not smooth (even when 1 of the "offer_type_2" becomes invisible instead of all, callback is called)
+        // Hence we fadeOut in general, but exlusively keep a check on "offer_type_2_head"
+        $('.offer_type_2').fadeOut();
+        $('.offer_type_2_head').fadeOut(400, function() {
+            $('.offer_type_1').fadeIn();
+            $('#offer_image_upload').fadeIn();                  // We also fadeIn the "offer_image_upload" as it was hidden for "offer_type" == 2
+            $('.preview_image_container').fadeIn();
+            $('.input_image_container').fadeIn();
+        });
+        /* UPDATE "required" ATTRIBUTE */
+        $('.offer_type_2 select').removeAttr('required');       // Remove "required" attributed from "offer_type_2" fields as it will create issues on form submission
+        $('.offer_type_1 input').prop('required', true);        // Add required attribute to "offer_type_1" fields
+        $('#offer_image_upload input').prop('required', true);  // Add required attribute to image fields. They might have been removed when offer type 2 is selected as we support auto-image generation
+    } else if (offer_type == '2') {
+        /* UPDATE VISIBILITY */
+        $('#offer_image_upload').fadeOut();                     // We fade out the image container as its not important to trouble the audience for image at this point
+        $('.preview_image_container').fadeOut();
+        $('.input_image_container').fadeOut();
+        $('.offer_type_1').fadeOut(400, function() {
+            $('.offer_type_2_head').fadeIn();
+        });
+        /* UPDATE "required" ATTRIBUTE */
+        $('.offer_type_1 input').removeAttr('required');        // Remove "required" attributed from "offer_type_1" fields as it will create issues on form submission
+        $('.offer_type_2 select').prop('required', true);       // Add required attribute to "offer_type_2" fields
+        $('#offer_image_upload input').removeAttr('required');  // Remove required attribute to image fields. They might have been set when offer type 1 was selected as it needs manual image upload. "required" attribute will be set again when user chooses to set for manual image.
+    }
+    /* CLEAN "input" and "preview" states */
+    $('.preview_image_container').html('');
+    $('#offer_image_upload input').val('');
+}
+
+
+function showImagePreview(input_object) {
+    // This function update the "preview_container" to show the uploaded image
+    function getPreviewImageHTML(img_src) {
+        var html = `
+            <div class="row">
+                <div class="col-md-12">
+                    <img class="img-responsive" src="${img_src}" style="width: 100%;" />
+                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                </div>
+            </div>`;
+        return html;
+    }
+
+    var file = null;
+    if (file = input_object.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            $(`#sample_image_container_${pack_id} img`).attr( 'src', e.target.result);
-            $(input).fadeOut(200);
-            $(`#sample_image_container_${pack_id}`).fadeIn(200);
-        }
+            var html = getPreviewImageHTML(e.target.result);
+            var preview_container = getInputPreviewContainerByName(input_object.name);
+            preview_container.html(html);                           // Update preview container HTML
+            $(input_object).parent().fadeOut(400, function() {      // Fade out upolad input container
+                preview_container.fadeIn();                         // Fade in preview container
+            });
+        };
         reader.readAsDataURL(file);
     }
 }
 
-function updateImageBox(input_obj) {
-    // Add a image upload section when a package is selected from checkbox
-    var html_img = "";
-    var pack_id = input_obj.value;
-    var pack_descr = $(input_obj).parent().find('span').html();
-    if($(`input[name='package_ids'][value='${pack_id}']`).prop('checked')) {
-        // Add on selection
-        html_img = `
-                <div class="offer_box_item" id="image_section_${pack_id}">
-                    <div class="form-group row justify-content-center">
-                        <div class="col-md-4 align-self-center">
-                            Background Image for <span class="btn-light" style="padding: 0.3rem 0.4rem; border-radius: 0.25rem;">${pack_descr}</span></label>
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <input type="file" name="offer_image_${pack_id}" onchange="showAddedImage(this);" required>
-                            <!-- Sample display of image -->
-                            <div class="image_hover_container" id="sample_image_container_${pack_id}" style="display: none;">
-                                <img class="img-fluid" src="" style="max-height: 12em; max-width: 12em; padding: 0.2em">
-                                <div>
-                                    <button class="btn btn-sm btn-warning" type="button" onclick="changeExistingImage(${pack_id})">Change</button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Old file. Its value gets updated, when offer gets edited. -->
-                        <input type="text" name="old_image_${pack_id}" value="" style="display: none">
-                    </div>
-                </div>`;
-        $('#offer_images').append(html_img);
-    } else {
-        // Fadeout & Delete if selection removed
-        $(`#image_section_${pack_id}`).fadeOut(function() {
-            $(`#image_section_${pack_id}`).remove();
-        });
+
+function resetUploadedImage(input_object_name) {
+    var input_object = $(`input[name="${input_object_name}"]`);
+    input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
+    var preview_container = getInputPreviewContainerByName(input_object_name);
+    preview_container.fadeOut(400, function() {                     // Fade out preview container
+        preview_container.html('');                                 // Empty preview container HTML
+        input_object.val('');                                       // Delete the original file in input container
+        input_object.parent().fadeIn();                             // Fade in input container
+    });
+    if (MANUAL_DESKTOP_UPLOAD_FOR_PACKAGE_BASED_OFFER && MANUAL_MOBILE_UPLOAD_FOR_PACKAGE_BASED_OFFER) {
+        $("#package_name").parent().parent().fadeOut(200);
     }
-}*/
+}
+
+
+function getInputPreviewContainerByName(input_object_name) {
+    // Function to return the preview container of the input object. This preview container is placed inside the parent of parent where the
+    // "input_object_name" resides. In case this convention changes, only this function needs to be modified.
+    return $(`input[name="${input_object_name}"]`).parent().parent().find('.preview_image_container');
+}
+
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
 
 // ########################################################################################################

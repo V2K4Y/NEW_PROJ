@@ -127,6 +127,7 @@ function tabDetailsAction(client_id, client_name) {
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
         website_details_html += genFormHTML("envelope", "Email", "contact_email", json_data['contact_email']);
+        website_details_html += genFormHTML("globe", "Website", "fqdn", json_data['fqdn']);
         /* Owner Details */
         // The name of form keys used below are also used at submit to pick up data.
         // If you make any change here, make sure they are reflected there as well.
@@ -146,6 +147,8 @@ function tabDetailsAction(client_id, client_name) {
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
+        // Add a onlcick action to open website in new tab
+        $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
     });
 }
 

@@ -21,24 +21,24 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         q = "SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;"
-        whitelabel_clients = await connection.fetch(q)
+        wl_clients = await connection.fetch(q)
     print('>> Aggregated data of wl_clients')
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            for client in whitelabel_clients:
-                print('>> Alter table structure for:', client['domain'])
-                q = "ALTER TABLE eg_%s_users ADD COLUMN phone_verified BOOLEAN DEFAULT FALSE NOT NULL;" % client['id']
+            for wlc in wl_clients:
+                print('>> Alter table structure for:', wlc['domain'])
+                q = "ALTER TABLE eg_%s_users ADD COLUMN phone_verified BOOLEAN DEFAULT FALSE NOT NULL;" % wlc['id']
                 await connection.execute(q)
-                q = "ALTER TABLE eg_%s_users ALTER COLUMN user_phone TYPE VARCHAR(13);" % client['id']
+                q = "ALTER TABLE eg_%s_users ALTER COLUMN user_phone TYPE VARCHAR(13);" % wlc['id']
                 await connection.execute(q)
-                q = "ALTER TABLE eg_%s_users ALTER COLUMN user_phone DROP NOT NULL;" % client['id']
+                q = "ALTER TABLE eg_%s_users ALTER COLUMN user_phone DROP NOT NULL;" % wlc['id']
                 await connection.execute(q)
 
-    for client in whitelabel_clients:
-        print('>> Updating user data for:', client['domain'])
+    for wlc in wl_clients:
+        print('>> Updating user data for:', wlc['domain'])
         async with pool.acquire() as connection:
-            q = "SELECT ID, user_phone FROM eg_%s_users;" % client['id']
+            q = "SELECT ID, user_phone FROM eg_%s_users;" % wlc['id']
             users = await connection.fetch(q)
 
         batch_size = 100
@@ -48,7 +48,7 @@ async def main():
                 async with connection.transaction():
                     for user in curr_batch_users:
                         if user['user_phone'][:3] != '000':
-                            q = "UPDATE eg_%s_users SET phone_verified=$1 WHERE ID=$2;" % client['id']
+                            q = "UPDATE eg_%s_users SET phone_verified=$1 WHERE ID=$2;" % wlc['id']
                             await connection.execute(q, True, user['id'])
             print('   | Updated for users %s/%s' % (st_idx, len(users)))
 

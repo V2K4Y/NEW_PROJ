@@ -508,6 +508,9 @@
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = q_index;
 				$scope.fix_ng_repeat(sec_id, qid);
 				$scope.showHideInstruction(true);
+				$timeout(function() {
+					$scope.autoResizeTextArea();
+				}, 200);
 			}
 		}
 	
@@ -577,6 +580,9 @@
 				}
 				$scope.fix_ng_repeat(sec_id, $scope.show_single_question['qid']);
 				$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg+2;
+				$timeout(function() {
+					$scope.autoResizeTextArea();
+				}, 200);
 			}
 		}
 	
@@ -1145,6 +1151,11 @@
 			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 				$scope.all_lang_instructions = response.data;
 			});
+		}
+
+		$scope.autoResizeTextArea = function () {
+			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
+			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
 		}
 	}]);
 })(angular);

@@ -177,6 +177,12 @@ function formSubmit() {
 
 function submitCheck() {
     if ($('#enable_optional_sec').prop("checked")) {
+        let non_compulsory_section_count = 0;
+        for (let i=0; i<SEC_COUNT; i++) {
+            if ($(`#non_compulsory_${i}`).prop("checked")) {
+                non_compulsory_section_count++;
+            }
+        }
         $('#mn_non_comp').prop('required', true);
         $('#mx_non_comp').prop('required', true);
         var mn_non_comp = parseInt($('#mn_non_comp').val() || 0);
@@ -194,6 +200,10 @@ function submitCheck() {
         if(mn_non_comp > mx_non_comp) {
             generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
             $('#mx_non_comp').focus();
+            return;
+        }
+        if (non_compulsory_section_count < mn_non_comp) {
+            generateAlert(false, `You have to add minimum ${mn_non_comp} section${mn_non_comp>1?'s':''} as non compulsory`);
             return;
         }
     }

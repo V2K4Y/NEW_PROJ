@@ -67,9 +67,9 @@ class HomePage(BaseHandler):
                 'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
             }
         if self.isMobile():
-            return self.render('mobile/homepage.html', data= data, r_data=self.eg_hosttable_meta)
+            return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
-            return self.render('homepage.html', data= data, r_data=self.eg_hosttable_meta)
+            return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L0Single(BaseHandler):
@@ -297,15 +297,32 @@ class Default404Handler(BaseHandler):
             self.render("404.html", r_data=self.eg_hosttable_meta)
 ##############################################
 
+
 async def testAlreadySubmitted(self, l5_id=None, report_id=None):
+    # For admins allow to open test independant of previous history
+    if self.access_level <= 8:
+        return False
+
+    # Allow to open test or report only of the past given test was 15 days ago
     async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            if l5_id is not None:
-                q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE user_id=$1 AND test_id=$2;" % self.eg_hosttable_prefix
-                if not await connection.fetchval(q, self.current_user, l5_id):
-                    return False
-            elif report_id is not None:
-                q = "SELECT COUNT(1) FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
-                if not await connection.fetchval(q, report_id):
-                    return False
-            return True
+        if l5_id is not None:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_%s_user_report
+                WHERE user_id=$1
+                      AND test_id=$2
+                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
+                ''' % self.eg_hosttable_prefix
+            if not await connection.fetchval(q, self.current_user, l5_id):
+                return False
+
+        elif report_id is not None:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_%s_user_report
+                WHERE ID=$1
+                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
+                ''' % self.eg_hosttable_prefix
+            if not await connection.fetchval(q, report_id):
+                return False
+        return True

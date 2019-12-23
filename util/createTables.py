@@ -9,7 +9,6 @@ CREATE DATABASE edugorilla_db
     CONNECTION LIMIT=-1;
 '''
 
-
 ################################################################################################################
 # For basic taxonomy & global content
 
@@ -25,6 +24,8 @@ CREATE DATABASE edugorilla_db
     This stores the global popularity value of the exam.
     So whenever any whitelabel clients imports exams, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
+• image_url
+    This stores the image URL for the exams.
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -35,6 +36,7 @@ CREATE TABLE eg_exams (
     level NUMERIC(1) NOT NULL,
     parent_id INTEGER,
     popularity INTEGER NOT NULL DEFAULT 0,
+    image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
@@ -129,9 +131,6 @@ CREATE TABLE eg_test_meta (
 '''
 For local client subscriptions
 
-• image_url
-    This stores the image URL for the exams uploaded via wl_admin dashboard
-    Its stored in local tables to allow the local clients to take control of the image upload.
 • popularity
     This is local popularity column whose initial value will be inherited from "eg_exams".
     Its used to sort the order of exams and the idea is similar to that of a rank.
@@ -142,7 +141,6 @@ eg_exam_subscription = '''
 CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
-    image_url VARCHAR(255) DEFAULT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
@@ -244,13 +242,21 @@ CREATE TABLE eg_%s_signup_temp_session (
 
 '''
 For user-management
-   • Access level is for deciding the rights associated with user
+   • access_level
+        Helps to decide the access rights associated with user
        • Level 9: Normal user
        • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
        • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
        • Level 4: Admin with all access to WL Admin like Payments, etc.
 
-   • "phone_verified" helps to distinguish whether phone number was verified via OTP, or other method
+   • phone_verified
+        Helps to distinguish whether phone number was verified via OTP, or other method
+
+   • signup_l2_intent
+        Primary L2 exam for which the user signed up.
+        We need this because a user's intended exam cannot always be figured out directly from source of signup,
+        when the user signs up from Website, Main App. Hence we need a metric in which we can do analysis based on
+        exam given. This column gets updatd by the utility: ""
 '''
 eg_users = '''
 CREATE TABLE eg_%s_users (
@@ -263,10 +269,12 @@ CREATE TABLE eg_%s_users (
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
-    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
+    FOREIGN KEY (signup_l2_intent) REFERENCES eg_exams(ID)
 );
 '''
 
@@ -323,7 +331,22 @@ CREATE TABLE eg_%s_test_session (
 );
 '''
 
+'''
+Columns:
+    • test_difficulty
+        Represents the difficulty level marked by the users.
+        It has 3 values:
+            1 - Easy
+            2 - Medium
+            3 - Hard
 
+    • test_rating
+        Represents the user experience of giving the test rated between 1 to 5,
+        1 being worst and 5 being the best.
+
+    • test_comment
+        Any comment left by the user for the test
+'''
 eg_user_report = '''
 CREATE TABLE eg_%s_user_report (
     ID SERIAL NOT NULL,
@@ -332,7 +355,9 @@ CREATE TABLE eg_%s_user_report (
     report_insight TEXT NOT NULL,
     marks_scored NUMERIC(5, 2) NOT NULL,
     time_taken NUMERIC(5) NOT NULL,
-    test_rating NUMERIC(1) NOT NULL DEFAULT 0,
+    test_difficulty NUMERIC(1),
+    test_rating NUMERIC(1),
+    test_comment TEXT,
     default_language VARCHAR(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
@@ -841,8 +866,10 @@ CREATE TABLE eg_%s_report_question (
     q_id VARCHAR(255) NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     dropdown_code INTEGER NOT NULL,
+    user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
+    freshdesk_ticket_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     PRIMARY KEY (ID),
@@ -855,13 +882,46 @@ CREATE TABLE eg_%s_report_question (
 
 ############################################ OFFER TABLES #####################################################
 
+'''
+Offers can be of following types:
+A. Type 1: Branding offers
+        These are branding offers meant to display a branding image and a target URL associated with that image.
+        When a user clicks on this image, target URL will be opened. Image has to be uploaded in 2 dimensions: mobile & desktop
+        Hence while creating them, we need to choose the following:
+            1. Image Onclick target URL
+            2. Image (mobile and desktop)
+
+        Structure of "offer_info": {"target_url": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+B. Type 2: Package Promotional Offers
+        These offers are used to promote existing packages offerred on testseries website and any coupon that
+        can be applied on it.
+        Hence while creating them, we need to choose the following:
+            1. Target Package
+            2. Auto apply coupon (optional)
+            3. Image (mobile and desktop)
+
+        Structure of "offer_info": {"coupon_code": "", "image_urls": ["<desktop_image>", "<mobile_image>"]}
+
+Column description:
+    • package_id
+            This column is NULL for "Type 1" offers.
+            Also its kept as a column instead of keeping in "offer_info" so that "Type 2" offers can be filtered
+            at SQL query (this is needed for single apps) without needing to parse JSON.
+    • popularity
+        This column is to deside the order of the offers
+'''
 eg_offers = '''
 CREATE TABLE eg_%s_offers (
     ID SERIAL,
     offer_name VARCHAR(255) NOT NULL,
-    offer_img_info TEXT NOT NULL,
+    offer_info TEXT NOT NULL,
+    offer_type NUMERIC(1) NOT NULL,
+    package_id INTEGER,
+    popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
 );
 '''
 
@@ -1003,6 +1063,46 @@ CREATE TABLE eg_whitelabel_client_meta (
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(client_id, meta_key)
 )
+'''
+
+'''
+The main idea for the table below is to keep those client related information that qualify below criteria:
+    1. Doesn't need to be present in memory all the time
+       As per current design all the data present in table "eg_whitelabel_client_meta" will be present in memory to avoid doing a database call during page load.
+       But there is also a need to store other information of client that can be retrieved at runtime and doesn't need to be in memory all the time.
+       To create a blance for this, we have the current table "eg_whitelabel_client_features"
+
+    2. No need to be defined uniformly for all clients
+       One of the design issues posed by table "eg_whitelabel_client_meta" is that meta keys have to be uniformly defined for all clients.
+       This also leads to getting lots of "meta_keys" getting created for not so important features.
+
+Currently below are the defined feature keys:
+    • pg_no_razorpay
+        Full form of key:
+            Payment gateway (pg) no razorpay
+        Idea:
+            Presence of this key in this table would prevent the gateway from showing in app & website.
+            Value of this key is of no importance.
+    • pg_no_paytm
+        Full form of key:
+            Payment gateway (pg) no razorpay
+        Idea:
+            Presence of this key in this table would prevent the gateway from showing in app & website.
+            Value of this key is of no importance.
+
+        Presence of this key in this table would prevent the gateway from showing in app & website.
+        Value of this key is of no importance.
+'''
+eg_whitelabel_client_features = '''
+CREATE TABLE eg_whitelabel_client_features (
+    ID SERIAL NOT NULL,
+    client_id INTEGER NOT NULL,
+    meta_key VARCHAR(25) NOT NULL,
+    meta_value TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(client_id, meta_key)
+);
 '''
 
 
@@ -1340,6 +1440,7 @@ CREATE TABLE eg_exams_tag_name_mapping (
     UNIQUE(tag_id, exam_id)
 );
 '''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1383,7 +1484,8 @@ def getHomepageMasthead():
         'background': ["c92627", "f8693d"],
         'usm_so': '1',              # User Metric Show Original
         'usm_cceg': 0,              # User Metric Current Count EduGorilla
-        'show_actv_key': '1'        # Show Activation Key
+        'show_actv_key': '1',       # Show Activation Key
+        'show_banner': '1'          # Show banner (it was given because when offer is not running, then without banner interface looks bad)
     }
     return json.dumps(data)
 
@@ -1396,6 +1498,7 @@ async def addMainTables(pool):
             await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
+            await connection.execute(eg_whitelabel_client_features)
             await connection.execute(eg_exams)
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)
@@ -1507,7 +1610,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_offers % eg_hosttable_prefix)
+            await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 

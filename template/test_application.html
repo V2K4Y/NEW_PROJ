@@ -151,7 +151,7 @@
 				<div class="row">
 					<div class="col-sm-12 col-md-12 NwQs_show_Ques">
 						<div id="General_Physics" class="NwQs_Content_Open">
-							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname']">
+							<div class="NwQs_QuesFormatFirst" ng-if="!show_single_question['que'][viewLangInt]['fname'] && !show_single_question['pid']">
 								<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 									<li ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><label style="padding-top: 10px; padding-bottom: 9px;"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label></li>
@@ -168,7 +168,7 @@
 								</ul>
 								<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
 									<li style="border-bottom:unset!important">
-										<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+										<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
 									</li>
 								</ul>
 								<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
@@ -198,12 +198,16 @@
 									</center>
 								</div>
 							</div>
-							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname']" >
-								<div class="NwQs_FormatLeftPart">
+							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname'] || show_single_question['pid']" >
+								<div class="NwQs_FormatLeftPart" ng-if="show_single_question['que'][viewLangInt]['fname']">
 									<h5><b><u>Comprehension:</u></b></h5>
 									<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
 										<p>Your browser does not support iframes.</p>
 									</iframe>
+								</div>
+								<div class="NwQs_FormatLeftPart" ng-if="show_single_question['pid']">
+									<h5><b><u>Comprehension:</u></b></h5>
+									<p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
 								</div>
 								<div class="NwQs_FormatLeftRight">
 									<h5 class=""><b><u>Question:</u></b></h5>
@@ -223,7 +227,7 @@
 									</ul>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 5">
 										<li style="border-bottom:unset!important">
-											<input type="text" name="nonNumAnswers" step="any" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" />
+											<textarea ng-keyup="autoResizeTextArea()" name="nonNumAnswers" rows="1" class="autofit form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" ></textarea>
 										</li>
 									</ul>
 									<div class="numaric_key_space" ng-if="show_single_question.qtmpl == 4">
@@ -288,7 +292,7 @@
 												<td ng-bind="$index+1"></td>
 												<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 												<td ng-bind="sec['sec_questions'].length"></td>
-												<td ng-bind="sec.sec_set.max_marks | ceil"></td>
+												<td ng-bind="sec.sec_set.max_marks"></td>
 												<td>
 													<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
 													<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">
@@ -525,7 +529,7 @@
 										<td ng-bind="$index+1"></td>
 										<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 										<td ng-bind="sec['sec_questions'].length"></td>
-										<td ng-bind="sec.sec_set.max_marks | ceil"></td>
+										<td ng-bind="sec.sec_set.max_marks"></td>
 										<td>
 											<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
 											<li ng-if="sec.sec_set.dist_neg.length>1" ng-repeat="x in sec.sec_set.dist_neg">

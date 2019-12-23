@@ -91,6 +91,10 @@
         $scope.commentBox = "";
         $scope.errorMSG = "";
         $scope.reportOn = false;
+        $scope.postReview = {
+            'status': true,
+            'msg': null
+        };
         /* Assigning Default values to remove NaN */
         $scope.your_data['Overall'] = {
             accuracy: 0,
@@ -131,7 +135,8 @@
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],
-                            "data": []
+                            "data": [],
+                            "passages": []
                         };
                         a += $scope.report_data.scorecard[i][1];
                         b += $scope.report_data.scorecard[i][2];
@@ -184,27 +189,60 @@
             else if (str == 'strengths') {return 'green';}
         }
         
-        $scope.send_review_data = function (rid, rate) {
+        $scope.send_review_data = function (rid, difficulty_value, rating_value, comment_value) {
+            if(!checkReviewFormFields(rating_value, difficulty_value)) return;
             var req = {
                 method: 'POST',
                 url: '/api/v1/mytests/submit_review_data',
                 data: {
                     'report_id': rid,
-                    'rating': rate
+                    'difficulty': difficulty_value,
+                    'rating': rating_value,
+                    'comment': comment_value
                 },
                 headers: {
                     'Content-Type': 'application/json'
                 }
             };
             $http(req).then(function(response) {
+                $(".reportPageAlert").fadeIn(500);
                 if (response.data.status) {
-                    $scope.reviewed = false;
+                    $scope.postReview.status = true;
+                    $scope.postReview.msg = "Success";
+                    $('#reviewModal').modal('hide');
+                    $timeout(function() {
+                        $scope.reviewed = false;
+                    }, 1500);
                 }
+                else {
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = response.data.msg;
+                }
+                $timeout(function() {
+                    $(".reportPageAlert").fadeOut(500);
+                }, 1500);
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
-        }
+        };
+
+        var checkReviewFormFields = function(rating_value, difficulty_value) {
+            var response = true;
+            if (!rating_value) {
+                $("#rating_required").fadeIn(200);
+                response = false;
+            }
+            if (!difficulty_value) {
+                $("#difficulty_required").fadeIn(200);
+                response = false;
+            }
+            $timeout(function() {
+                $("#rating_required").fadeOut(200);
+                $("#difficulty_required").fadeOut(200);
+            }, 2000);
+            return response;
+        };
 
         $scope.get_details_analytics = function (sec_id, index_id) {
             $scope.ajaxLoading = true;
@@ -221,7 +259,9 @@
                     var data = response.data.result.data;
                     shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
+                    $scope.p_analytics_data[index_id].passages = data.passages;
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
+                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
                 }
                 $scope.ajaxLoading = false;
@@ -239,6 +279,7 @@
             $scope.sec_name = $scope.report_data.scorecard[index_id][0];
             if ($scope.p_analytics_data[index_id].data.length > 0) {
                 $scope.show_data = $scope.p_analytics_data[index_id].data;
+                $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                 $scope.show_single_data = $scope.show_data[0];
             }
             else {
@@ -358,7 +399,6 @@
                     dropdownParent: $("#ReportQuesModal")
                 });
             });
-        } 
-        
+        };   
     }]);
 })(angular);

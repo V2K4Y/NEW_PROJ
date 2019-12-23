@@ -48,7 +48,7 @@ current_element = ""
 language_id = 0
 create_new_exam = True
 
-def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type ):
+def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type, q_passage ):
 	L0 = str(L0)
 	L1 = str(L1)
 	L2 = str(L2)
@@ -120,6 +120,12 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		data[ "access_code" ] = access_code
 	if first_call == False :
 		data[ "q_no" ] = str( sections_q_num )
+	
+	data["passage"] = q_passage
+	data["edit_delete_passage"] = ""
+	if q_passage != "":
+		data["edit_delete_passage"] = 1
+		
 	global url
 	# print( url )
 	print( json.dumps( data ) )
@@ -367,6 +373,11 @@ def glob_read_question( file_content, new_L4_name, new_test_name ) :
 			options = []
 			first_submit_call = True
 			for lang_id in supported_langs :
+				if "q_passage" in section_questions[ q_index ]["que"][lang_id]:
+					q_passage = section_questions[ q_index ]["que"][lang_id]["q_passage"]
+				else:
+					q_passage = ""
+
 				q_string = section_questions[ q_index ]["que"][lang_id][ "q_string" ]
 				q_options = section_questions[ q_index ]["que"][lang_id][ "q_option" ]
 				q_answer = section_questions[ q_index ]["que"][lang_id][ "q_answer" ]	
@@ -385,7 +396,7 @@ def glob_read_question( file_content, new_L4_name, new_test_name ) :
 				# print( "Question index is " )
 				# print( question_index )
 				# input( "Enter something" )
-				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type )
+				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type, q_passage )
 				first_submit_call = False
 			q_index+=1
 		index+=1

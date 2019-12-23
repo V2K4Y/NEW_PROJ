@@ -40,7 +40,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
-            (r"/api/v1/offers", handlers.api.Offers),
+            (r"/api/v(\d)/offers", handlers.api.Offers),
             # API: Testapp
             (r"/api/v1/testapp/testget/(\d+)", handlers.api.TestLoad),
             (r"/api/v1/testapp/teststart", handlers.api.TestStart),
@@ -110,7 +110,7 @@ class Application(tornado.web.Application):
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
-            (r"/wl_admin/content/delete", handlers.wl_admin.ContentDelete),
+            (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
@@ -141,7 +141,6 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             # WL Admin Ajax Handlers
-            (r"/api/v1/wl_admin/ajax_content_delete", handlers.wl_admin.ajaxContentDelete),
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
             (r"/api/v1/wl_admin/ajax_packages", handlers.wl_admin.ajaxPackages),
@@ -160,7 +159,6 @@ class Application(tornado.web.Application):
             (r"/admin/user_create", handlers.admin.UserCreate),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
-            (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
             (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
@@ -216,6 +214,9 @@ class Application(tornado.web.Application):
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
             (r"/global_user/transactions", handlers.global_user_common.Transactions),
+            (r"/global_user/analytics/payment", handlers.global_user_common.PaymentAnalytics),
+            (r"/global_user/analytics/cohort", handlers.global_user_common.CohortAnalytics),
+            (r"/global_user/analytics/exam_based", handlers.global_user_common.ExamBasedAnalytics),
             # API Handlers
             (r"/api/v1/global_user/login", handlers.global_user_api.LoginHandler),
             (r"/api/v1/global_user/ajax_homepage", handlers.global_user_api.Homepage),
@@ -224,6 +225,9 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
             (r"/api/v1/global_user/transactions", handlers.global_user_api.Transactions),
+            (r"/api/v1/global_user/analytics/payment", handlers.global_user_api.PaymentAnalytics),
+            (r"/api/v1/global_user/analytics/cohort", handlers.global_user_api.CohortAnalytics),
+            (r"/api/v1/global_user/analytics/exam_based", handlers.global_user_api.ExamBasedAnalytics),
             ##########################################################################################
             # SSO Internal use apis
             (r"/sso_client/login_initiate", handlers.openid_client.SSO_Login_Initiate),
@@ -235,7 +239,9 @@ class Application(tornado.web.Application):
             ##########################################################################################
             # Android specific handlers
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
-            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication)
+            (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
+            (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
+            (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

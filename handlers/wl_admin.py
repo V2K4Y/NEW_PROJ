@@ -11,7 +11,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
 
@@ -27,7 +27,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         # usm_so        : User Metric Show Original,
         # usm_cceg      : User Metric Current Count EduGorilla
         # show_actv_key : Show Activation Key
-        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key'),
+        'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
     }
@@ -47,12 +47,6 @@ SETTINGS_META_KEYS = {
 }
 
 ##################################################################################################################
-
-
-class ContentDelete(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/content_delete.html", rdata=self.eg_hosttable_meta)
 
 
 class PackagesView(BaseHandler):
@@ -206,6 +200,7 @@ class AddQuestion(BaseHandler):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
+        passage = self.get_body_argument('passage')
         qstring = self.get_body_argument('question')
         explanation = self.get_body_argument('explanation')
         L1 = self.get_body_argument('L1')
@@ -218,6 +213,19 @@ class AddQuestion(BaseHandler):
         follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
         qa_template = int(self.get_body_argument('qa_template'))
+        '''
+        "edit_delete_passage" can be in following states:
+            a. None     - No change to passage state
+            b. 1        - Passage is edited
+            c. 2        - Passage is deleted
+        '''
+        edit_delete_passage = self.get_body_argument('edit_delete_passage')
+        if not edit_delete_passage:
+            # When edit_delete_passage is empty, we convert it into None, for logic consistency and preciseness
+            edit_delete_passage = None
+        if edit_delete_passage not in [None, '1', '2']:
+            return self.write("<h1>Incorrect 'edit_delete_passage'</h1>")
+
         options = []
         q_answer_array = []
         '''
@@ -309,12 +317,14 @@ class AddQuestion(BaseHandler):
                     f.write(filehandle['body'])
                 self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
                 ############################
+                passage = replaceImage(passage, filename, new_path)
                 qstring = replaceImage(qstring, filename, new_path)
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
                 ############################
 
         # General superscript / subscript replacements
+        passage = replaceSupSub(passage)
         qstring = replaceSupSub(qstring)
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
@@ -325,7 +335,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -337,7 +347,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, duplicate_into_other, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -368,19 +378,298 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
         return (0, "<h1>Invalid language</h1>")
     ##########################
 
+    def getNewPassageId(section):
+        # Function to cretae a new passage id in "section" node and return its id
+        # Convention is to create a passage id that is 1 more than the max value of keys existing in "passages"
+        # Also it important to make sure that the "new_passage_id" key is always string
+        passages, new_passage_id = section.get('passages'), None
+        if passages:
+            # Below convention assumes that all "pid" (keys) are integer strings. Whenever this constraint is changed
+            # please update the assumption below.
+            existing_max_pid = sum(map(lambda x: int(x), passages.keys()))
+            new_passage_id = str(existing_max_pid+1)
+        else:
+            # We choose to return from 1 (as the passage id of the first) and not 0 to keep the idea like we have for primary keys in database
+            new_passage_id = '1'
+            section['passages'] = dict()
+        section['passages'][new_passage_id] = {lg:'' for lg in lang_supported}
+        return new_passage_id
+
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
-            print('>>', q_answer_array)
-            if q_no is not None:
-                # For editing a question ('q_no' is not 'None' in these cases)
-                if 0 <= q_no < len(section['sec_questions']):
-                    que = section['sec_questions'][q_no]
-                    que['max_marks'] = max_marks
-                    que['neg_marks'] = neg_marks
-                    que['que'][lang_code]['q_string'] = qstring
-                    que['que'][lang_code]['q_option'] = options
-                    answer[sec_id][que['qid']][lang_code] = [q_answer_array, explanation]
+            # Make sure that "follows_previous" identity is correct, i.e. when it is set to true, it conveys a genuine idea.
+            # This check is important because its assumed so to reduce the complexity of the passage logic written below.
+            if curr_q_no is None:
+                # New question add case
+                if len(section['sec_questions']) == 0:
+                    follows_previous = False
+            else:
+                # Question edit case
+                if curr_q_no == 0:
+                    follows_previous = False
+
+            if curr_q_no is not None:
+                # When "curr_q_no" is not None, it implies that the question is getting edited
+                if 0 <= curr_q_no < len(section['sec_questions']):
+                    curr_que_node = section['sec_questions'][curr_q_no]
+
+                    curr_que_node['max_marks'] = max_marks
+                    curr_que_node['neg_marks'] = neg_marks
+                    curr_que_node['que'][lang_code]['q_string'] = qstring
+                    curr_que_node['que'][lang_code]['q_option'] = options
+                    answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
+
+                    '''
+                    The below algorithm of passage can be understood very easily using the following cases:
+                         I. follows_previous == True
+                                A. curr_group_code == prev_group_code
+                                    During editing, current question which was following previous question is still following it.
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                                B. curr_group_code != prev_group_code
+                                    During editing, current question which wasn't following previous question is made to follow it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                        II. follows_previous == False
+                                A. curr_group_code == prev_group_code
+                                    During editing, current question which was following previous question is made to un-follow it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+
+                                B. curr_group_code != prev_group_code
+                                    During editing, current question which was not following previous question is still not following it
+                                    1) STEP 1: Update for "passage" & "pid" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                                    2) STEP 2: Update "order_sign" values
+                                        3 subcase variations of variable "edit_delete_passage"
+                    '''
+
+                    # There shouldn't be any case when "curr_q_no == 0" and "follows_previous == True" becuase such a situation makes no sense.
+                    # Even if the front-end sends such cases, they are explicitly dealt by making "follows_previous" to "False"
+
+                    if follows_previous:
+                        prev_que_node = section['sec_questions'][curr_q_no-1]
+                        prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+
+                        if curr_group_code == prev_group_code:
+                            ''' During editing, current question which was following previous question is still following it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                pass
+
+                            elif edit_delete_passage == '1':
+                                if curr_group_passage_id is None:
+                                    # If passage didn't exist then we have to create a new passage and add to all the questions of this group.
+                                    new_passage_id = getNewPassageId(section)
+
+                                    # Update "passage" in section node (we don't need to worry about the existence of 'passage' key in section node as its taken care by "getNewPassageId()")
+                                    section['passages'][new_passage_id][lang_code] = passage
+
+                                    # Update "pid" in question node
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+                                else:
+                                    # If passage already existed then we have to just edit it in the current language
+                                    section['passages'][curr_group_passage_id][lang_code] = passage
+
+                            elif edit_delete_passage == '2':
+                                # Only if passage existed in current question we should proceed. Else there is no point of deletion.
+                                if curr_group_passage_id:
+                                    # Remove "pid" from question nodes of current group backwards
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('pid')
+                                    # Remove "pid" from question nodes of current group ahead
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('pid')
+                                    # Remove passage data
+                                    section['passages'].pop(curr_group_passage_id)
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values (no change in group codes)
+                            pass
+                            ################################################################
+
+                        else:
+                            ''' During editing, current question which wasn't following previous question is made to follow it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    # Remove current group "pid" if it existed
+                                    if curr_group_passage_id:
+                                        que_node.pop('pid')
+                                    # Add previous group "pid" if it existed
+                                    if prev_group_passage_id:
+                                        que_node['pid'] = prev_group_passage_id
+                                # In case a passage existed in current group it has to be deleted
+                                if curr_group_passage_id:
+                                    section['passages'].pop(curr_group_passage_id)
+
+                            elif edit_delete_passage == '1':
+                                if prev_group_passage_id:
+                                    # If passage existed in previous question group then it will be inherited in current question group
+                                    # And current group passage will be deleted if it existed
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = prev_group_passage_id
+                                    # Update the edited version of passage obtained
+                                    section['passages'][prev_group_passage_id][lang_code] = passage
+                                    # Remove the actual passage associated with original question group
+                                    if curr_group_passage_id:
+                                        section['passages'].pop(curr_group_passage_id)
+                                else:
+                                    # If passage didn't exist in previous question group, and is being edited in current question group, then there can be 2 situations:
+                                    # CASE A: Passage existed in current group
+                                    #         Edit data in current language, and apply the "pids" backward
+                                    # CASE B: Passage didn't exist in current group
+                                    #         Create a new passage and apply the "pids" to the joint group (backward and forward)
+                                    if curr_group_passage_id:
+                                        # CASE A: Passage existed in current group
+                                        section['passages'][curr_group_passage_id][lang_code] = passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['pid'] = curr_group_passage_id
+                                    else:
+                                        # CASE B: Passage didn't exist in current group
+                                        new_passage_id = getNewPassageId(section)
+                                        section['passages'][new_passage_id][lang_code] = passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['pid'] = new_passage_id
+                                        for que_node in section['sec_questions'][curr_q_no:]:
+                                            if que_node['order_sign'][1] != curr_group_code:
+                                                break
+                                            que_node['pid'] = new_passage_id
+
+                            elif edit_delete_passage == '2':
+                                # Operation not allowed because a user might accidentally delete passage belonging to previous group
+                                pass
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values
+                            for que_node in section['sec_questions'][curr_q_no:]:
+                                if que_node['order_sign'][1] != curr_group_code:
+                                    break
+                                que_node['order_sign'][1] = prev_group_code
+                            ################################################################
+
+                    else:
+                        prev_group_code, prev_group_passage_id = 0, None
+                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+                        if curr_q_no > 0:
+                            prev_que_node = section['sec_questions'][curr_q_no-1]
+                            prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+
+                        if curr_group_code == prev_group_code:
+                            ''' During editing, current question which was following the previous question is made to un-follow it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage in [None, '2']:
+                                # edit_delete_passage == '2' has no meaning in this situation and is almost idenatical to being 'None'.
+                                # Hence we are dealing with them together
+
+                                # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
+                                if curr_group_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "pid"
+                                        que_node.pop('pid')
+
+                            elif edit_delete_passage == '1':
+                                # In this case it doesn't matters whether a passage alreadfy existed or not. New passage will be created anyways.
+
+                                # Update new "passage" in section node
+                                new_passage_id = getNewPassageId(section)
+                                section['passages'][new_passage_id][lang_code] = passage
+
+                                # Update "pid" in question node
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    que_node['pid'] = new_passage_id
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values
+                            for que_node in section['sec_questions'][curr_q_no:]:
+                                if que_node['order_sign'][1] != curr_group_code:
+                                    # Update the group code of all the questions coming after the current group by 1 more than original
+                                    que_node['order_sign'][1] += 1
+                                else:
+                                    # Update new group code for all question belonging to curret question's group (convention is to keep it 1 more than the previous group code)
+                                    que_node['order_sign'][1] = prev_group_code + 1
+                            ################################################################
+
+                        else:
+                            ''' During editing, current question which was not following previous question is still not following it '''
+
+                            ################################################################
+                            # STEP 1: Update for "passage" & "pid" values
+                            if edit_delete_passage is None:
+                                pass
+
+                            elif edit_delete_passage == '1':
+                                if curr_group_passage_id:
+                                    # Edit passage in the original location
+                                    section['passages'][curr_group_passage_id][lang_code] = passage
+                                else:
+                                    # If passage didn't exist it has to be attached to all the question that are ahead and belong to the same group
+                                    # We are not looking back as its not the case for "curr_group_code == prev_group_code"
+                                    new_passage_id = getNewPassageId(section)
+                                    section['passages'][new_passage_id][lang_code] = passage
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['pid'] = new_passage_id
+
+                            elif edit_delete_passage == '2':
+                                # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
+                                if curr_group_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "pid"
+                                        que_node.pop('pid')
+                                    section['passages'].pop(curr_group_passage_id)
+                            ################################################################
+
+                            ################################################################
+                            # STEP 2: Update group code values (no change in group codes)
+                            pass
+                            ################################################################
+
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
@@ -407,9 +696,82 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                which was used when it was computing and alloting the new key "order_sign"
                 '''
                 # Question ID
-                qid = uuid4().hex
+                new_q_no = len(section['sec_questions'])
+                new_q_id, new_q_passage_id, order_sign = uuid4().hex, None, None
 
-                # While inserting the question, generate DS for all supported languages
+                # There shouldn't be any case when "new_q_no == 0" and "follows_previous == True" becuase such a situation makes no sense.
+                # Even if the front-end sends such cases, they are explicitly dealt by making "follows_previous" to "False"
+
+                # Prepare / Update "passage" and "order_sign" data
+                if follows_previous:
+                    prev_que_node = section['sec_questions'][new_q_no-1]
+                    prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+
+                    ################################################################
+                    # STEP 1: Update for "passage" & "pid" values
+                    if edit_delete_passage is None:
+                        # When "prev_group_passage_id" doesn't exist, "new_q_passage_id" will become None
+                        new_q_passage_id = prev_group_passage_id
+
+                    elif edit_delete_passage == '1':
+                        if prev_group_passage_id:
+                            # Update existing passage
+                            new_q_passage_id = prev_group_passage_id
+                            section['passages'][prev_group_passage_id][lang_code] = passage
+                        else:
+                            # Create new passage and update "pid" in connected question group behind it
+                            new_q_passage_id = getNewPassageId(section)
+                            section['passages'][new_q_passage_id][lang_code] = passage
+                            if duplicate_into_other:
+                                for lg in lang_supported:
+                                    if lg != lang_code:
+                                        section['passages'][new_q_passage_id][lg] = passage
+
+                            for que_node in reversed(section['sec_questions'][:new_q_no]):
+                                if que_node['order_sign'][1] != prev_group_code:
+                                    break
+                                que_node['pid'] = new_q_passage_id
+
+                    elif edit_delete_passage == '2':
+                        # Not allowed as a user might accidentally delete the previous question group passages
+                        pass
+                    ################################################################
+
+                    ################################################################
+                    # STEP 2: Prepare "order_sign"
+                    order_sign = [new_q_no, prev_group_code]
+                    ################################################################
+
+                else:
+                    ################################################################
+                    # STEP 1: Update for "passage" & "pid" values
+                    if edit_delete_passage is None:
+                        pass
+
+                    elif edit_delete_passage == '1':
+                        new_q_passage_id = getNewPassageId(section)
+                        section['passages'][new_q_passage_id][lang_code] = passage
+                        if duplicate_into_other:
+                            for lg in lang_supported:
+                                if lg != lang_code:
+                                    section['passages'][new_q_passage_id][lg] = passage
+
+                    elif edit_delete_passage == '2':
+                        # This condition makes no sense as a passage cannot be deleted if it doesn't exists
+                        pass
+                    ################################################################
+
+                    ################################################################
+                    # STEP 2: Prepare "order_sign"
+                    if new_q_no == 0:
+                        # Default initial case
+                        order_sign = [0, 0]
+                    else:
+                        prev_group_code = section['sec_questions'][new_q_no-1]['order_sign'][1]
+                        order_sign = [new_q_no, prev_group_code+1]
+                    ################################################################
+
+                # Prepare "question" and "answer" DS valid for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
                     if duplicate_into_other:
@@ -427,29 +789,20 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             # Below construct is choosen so that option dropdown renders properly without highlighting any specific option in "question_submit.html"
                             ans_dict[lg] = [[0 for _ in options], ""]
 
-                # Order Signature
-                if len(section['sec_questions']):
-                    # For non-first questions
-                    prev_group_code = section['sec_questions'][-1]['order_sign'][1]
-                    if follows_previous:
-                        order_sign = [len(section['sec_questions']), prev_group_code]
-                    else:
-                        order_sign = [len(section['sec_questions']), prev_group_code+1]
-                else:
-                    # For first question in the section (convention is followed)
-                    order_sign = [0, 0]
-
                 # Update question DS
                 section['sec_questions'].append({
-                    'qid': qid,
+                    'qid': new_q_id,
                     'order_sign': order_sign,
                     'max_marks': max_marks,
                     'neg_marks': neg_marks,
                     'que': que_dict,
                     'qtmpl': qa_template
                 })
+                if new_q_passage_id is not None:
+                    section['sec_questions'][-1]['pid'] = new_q_passage_id
+
                 # Update answer DS
-                answer[sec_id][qid] = ans_dict
+                answer[sec_id][new_q_id] = ans_dict
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
@@ -461,16 +814,16 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
-                    if q_no is None:
+                    if curr_q_no is None:
                         self.settings['log'].info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
                     else:
-                        self.settings['log'].info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (q_no, L5_id))
+                        self.settings['log'].info(" ## DB_CALL: Updated question with qno: %s and L5_id: %s" % (curr_q_no, L5_id))
                     ################################################################################################
                     # EXPERIMENTAL FEATURE TO GENERATE QUESTION INPUT / EDIT ANALYTICS
                     # ALSO THE TABLE ONLY EXISTS FOR PRIVILEDGED CLIENT
                     if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
                         q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing) VALUES($1, $2, $3);"
-                        await connection.execute(q, self.current_user, L5_id, bool(q_no is not None))
+                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None))
                         self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
                     ################################################################################################
             break
@@ -536,14 +889,12 @@ class TaxonomyCreateL5(BaseHandler):
                 > "origin_source" should be non-numeric
                     Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
                     So API input has to explicitly mention the source name in non_numeric form
-                > These test will be automatically become visible
-                    This is to reduce OPS team effort.
-                    Otherwise, it would have to be explicitly published from "Publish Pending Test" section in WL Admin dashboard.
             '''
             # CHECK 1: L4 id should be numeric
             if origin_source.isdigit():
                 return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            test_visibilty = 9
+            # Currently the visibility is set to 7 as content team need to evaluate ones and only then imported test should go live
+            test_visibilty = 7
 
         # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
         if enable_optional_sec:
@@ -647,9 +998,9 @@ class TaxonomyCreateL5(BaseHandler):
                 sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
             sec_count += 1
 
-            # Keep a check on max section
-            if sec_count > 10:
-                return self.write("<h1>Total sections cannot be more than 10</h1>")
+            # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
+            if sec_count > 18:
+                return self.write("<h1>Total sections cannot be more than 18</h1>")
 
             # Check if next marks exists
             next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
@@ -714,12 +1065,12 @@ class AddExamImages(BaseHandler):
         elif action == "get_existing_images":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, LL2.image_url
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
                     FROM eg_%s_exam_subscription AS LL2
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE LL2.image_url IS NOT NULL
+                    WHERE L2.image_url IS NOT NULL
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
                     ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q)
@@ -751,12 +1102,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_%s_exam_subscription
+                        UPDATE eg_exams
                         SET image_url=$1
                         WHERE ID=$2 RETURNING (
-                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$2
+                            SELECT image_url FROM eg_exams WHERE ID=$2
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        '''
                     old_image_url = await connection.fetchval(q, file_abspath, l2_id)
             if old_image_url is not None:
                 # This may happen when the user adds image to an existing image
@@ -769,12 +1120,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_%s_exam_subscription
+                        UPDATE eg_exams
                         SET image_url=NULL
                         WHERE ID=$1 RETURNING (
-                            SELECT image_url FROM eg_%s_exam_subscription WHERE ID=$1
+                            SELECT image_url FROM eg_exams WHERE ID=$1
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        '''
                     old_image_url = await connection.fetchval(q, l2_id)
             old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
             os.remove(old_image_url)
@@ -1176,14 +1527,14 @@ class CurrentAffairs(BaseHandler):
 
 
 class ExamReordering(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         if self.eg_hosttable_prefix == 77:
             with open('exampur_log.txt', 'a') as f:
                 f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         data = escape.json_decode(self.request.body)
 
@@ -1928,135 +2279,177 @@ class ajaxOffers(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'get_existing_offers':
-            '''
-            Below design decision is made to obtain from columns "pack_type" & "bundle_id" from "eg_exam_packages", instead 
-            of saving them into "eg_offers", when the offer was getting created.
-            Its because both the columns value can keep changing, as they are hard-coded values without inheriting meaning through ID of any other table.
-            Therefore its kept in a way such that, changing in only "eg_exam_packages" will update in all places.
-            '''
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT DISTINCT ON (EO.ID)
-                            EO.id AS offer_id, EO.offer_name, EO.offer_img_info, EO.date_created, EP.bundle_id, EP.pack_type, EEPWC.pack_name
-                        FROM eg_%s_offers AS EO
-                        INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.ID
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EOPM.package_id
-                        INNER JOIN eg_exam_packages AS EP ON EP.ID = EOPM.package_id
-                        ORDER BY EO.ID;
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    res = await connection.fetch(q)
-            data = [[offer['offer_id'], offer['offer_name'], offer['offer_img_info'], str(offer['date_created']), offer['bundle_id'], offer['pack_type'], offer['pack_name']] for offer in res]
-            self.write_api_response(data)
+                # Currently "offer_type" 3 belongs to the old offers, and we don't allow the editing of it
+                q = '''
+                    SELECT ID, offer_type::INTEGER, offer_name, offer_info, date_created::TEXT, package_id
+                    FROM eg_%s_offers
+                    WHERE offer_type != 3
+                    ORDER BY popularity;
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q)
+            response_ds = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id']] for offer in results]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_available_pack_types':
+            # Order of below listing is important. Hence we haven't choosed dict.
+            # Neither OrderedDict because anyway we have to iterate on all, as the order is based on meaning.
+            PACK_TYPE_DEFINITIONS = [
+                ['PT_1', 'At Level 0: Unlock 1 Tier-1 Packages'],
+                ['PT_2', 'At Level 0: Unlock 1 Tier-2 Packages'],
+                ['PT_6', 'At Level 0: Unlock all Tier-1 & Tier-2 Package'],
+                ['PT_3', 'At Level 0: Unlock all Tier-2 Packages'],
+                ['PT_4', 'At Level 2: Unlock 1 Package'],
+                ['PT_5', 'At Level 3: Unlock 1 Package'],
+                ['PT_7', 'At Level 3: All the Prelims exam in Banking & Insurance'],
+                ['PT_8', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
+                ['PT_9', 'At Level 0: Unlock Bank-Insurance-SSC-Railway (Type 2)'],
+                ['PT_10', 'At Level 3: Unlock SBI Mains']
+            ]
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EP.pack_type
+                    FROM eg_%s_exam_package_wl_client AS EPWC
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+                    GROUP BY EP.pack_type
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q)
+            available_pack_types = {_['pack_type'] for _ in results}
+            response_ds = [pt for pt in PACK_TYPE_DEFINITIONS if pt[0] in available_pack_types]
+            self.write_api_response(response_ds)
 
         elif action == 'get_bundles_in_pack_type':
             pack_type = self.get_argument('pack_type')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT DISTINCT ON (EEP.bundle_id)
-                            EEPWC.pack_name, EEP.bundle_id
-                        FROM eg_exam_packages AS EEP
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                        WHERE EEP.pack_type=$1;
-                        ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, pack_type)
-            data = [ [ _['pack_name'], _['bundle_id'] ] for _ in res]
-            self.write_api_response(data)
+                q = '''
+                    SELECT DISTINCT ON (EEP.bundle_id)
+                        EEPWC.pack_name, EEP.bundle_id
+                    FROM eg_exam_packages AS EEP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                    WHERE EEP.pack_type=$1 AND EEP.visibility=9;
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q, pack_type)
+            response_ds = [[ _['pack_name'], _['bundle_id']] for _ in results]
+            self.write_api_response(response_ds)
 
         elif action == 'get_packs_in_bundle':
             bundle_id = self.get_argument('bundle_id')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
-                    la = await connection.fetch(q, int(bundle_id))
-                    if la[0]['level_applicable'] == 3:
-                        q = '''
-                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
-                            FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
-                            ''' % self.eg_hosttable_prefix
-                    else:
-                        q = '''
-                            SELECT EEP.id, EEP.validity, EEPWC.pack_curr_price
-                            FROM eg_exam_packages AS EEP
-                            INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
-                            WHERE EEP.bundle_id=$1
-                            GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price;
-                            ''' % self.eg_hosttable_prefix
-                    res = await connection.fetch(q, int(bundle_id) )
-            data = [ [_['id'], int(_['validity']), int(_['pack_curr_price'])] for _ in res ]
-            self.write_api_response(data)
+                q = "SELECT level_applicable FROM eg_exam_packages WHERE bundle_id = $1 GROUP BY level_applicable"
+                la = await connection.fetch(q, int(bundle_id))
+                if la[0]['level_applicable'] == 3:
+                    q = '''
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE EEP.bundle_id=$1 AND EEP.visibility=9
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
+                        ''' % self.eg_hosttable_prefix
+                else:
+                    q = '''
+                        SELECT EEP.id, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT
+                        FROM eg_exam_packages AS EEP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                        WHERE EEP.bundle_id=$1 AND EEP.visibility=9
+                        GROUP BY EEP.id, EEPWC.pack_name, EEP.validity, EEPWC.pack_curr_price, EEPWC.pack_orig_price;
+                        ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, int(bundle_id) )
+            response_ds = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in res]
+            self.write_api_response(response_ds)
 
     @userLevel5
     async def post(self):
         action = self.get_argument('action')
+        media_category = 'offers'
 
-        if action == 'offer_add_edit':
-            ####################################################################
-            # Below key check will allow to distinguish whether offer add / edit case
-            old_offer_id = self.get_body_argument('edit_offer_id')
-            if old_offer_id.isdigit():
-                old_offer_id = int(old_offer_id)
-            else:
-                old_offer_id = False
-            ####################################################################
+        if action == 'offer_add':
+            '''
+            Offers can be of following types:
+                A. Type 1: Branding offers
+                        These are branding offers meant to display a branding image and a target URL associated with that image.
+                        When a user clicks on this image, target URL will be opened. Image has to be uploaded in 2 dimensions: mobile & desktop
+                        Hence while creating them, we need to choose the following:
+                            1. Image Onclick target URL
+                            2. Image (mobile and desktop)
 
-            offer_name = self.get_body_argument('offer_name')
-            package_ids = [int(_) for _ in self.get_body_arguments('package_ids')]
-            if not package_ids:
-                raise HTTPError(500)
+                B. Type 2: Package Promotional Offers
+                        These offers are used to promote existing packages offerred on testseries website and any coupon that
+                        can be applied on it.
+                        Hence while creating them, we need to choose the following:
+                            1. Target Package
+                            2. Auto apply coupon (optional)
+                            3. Image (mobile and desktop)
+            '''
+            offer_name = await self.sanitize_input(self.get_body_argument('offer_name'))
+            offer_type = int(self.get_body_argument('offer_type'))
+            image_desktop_file_handle = self.request.files['offer_image_desktop'][0]
+            image_mobile_file_handle = self.request.files['offer_image_mobile'][0]
+            target_url = self.get_body_argument('target_url', None)
+            package_id = self.get_body_argument('packages', None)
+            coupon_code = self.get_body_argument('offer_coupon_code', None)
 
-            offer_img_info = OrderedDict()
-            for pid in package_ids:
-                offer_img_info[pid] = None
-                # Removed due to current design requirement
-                '''new_img_file_key = "offer_image_%s" % pid
-                if self.request.files.get(new_img_file_key):
-                    # If new image file is present then associate it with pid
-                    filehandle = self.request.files[new_img_file_key][0]
-                    saved_img_path = saveFileUsingFileHandle(filehandle)
-                    offer_img_info[pid] = saved_img_path
-                else:
-                    # Else update the old image file path
-                    old_img_file_key = "old_image_%s" % pid
-                    old_file_path = self.get_body_argument(old_img_file_key)
-                    if not old_file_path.strip():
-                        # Ensure that old file path is not empty
-                        raise HTTPError(500, "Old file path empty")
-                    else:
-                        offer_img_info[pid] = old_file_path'''
+            # Argument sanitization and consistency assurance
+            if target_url:
+                target_url = await self.sanitize_input(target_url)
+            if package_id:
+                package_id = int(package_id)
+            if coupon_code:
+                coupon_code = await self.sanitize_input(coupon_code)
 
-            offer_img_info = escape.json_encode(offer_img_info)
+            image_desktop_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_desktop_file_handle)
+            image_mobile_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_mobile_file_handle)
+
+            offer_info_ds = {
+                'image_urls': [image_desktop_abs_path, image_mobile_abs_path]
+            }
+            if offer_type == 1:
+                if target_url is not None:
+                    offer_info_ds['target_url'] = target_url
+
+            elif offer_type == 2:
+                if coupon_code is not None:
+                    offer_info_ds['coupon_code'] = coupon_code
+
+            # Convert the DS into JSON
+            offer_info_ds = escape.json_encode(offer_info_ds)
+
+            # Insert newly created offer
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    if old_offer_id:
-                        # Delete old mapping if offer was getting edited
-                        q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
-                        await connection.execute(q, old_offer_id)
-                        q = "UPDATE eg_%s_offers SET offer_name=$1, offer_img_info=$2 WHERE ID=$3 RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_img_info, old_offer_id)
-                    else:
-                        # Inert new offer if it wasn't getting edited
-                        q = "INSERT INTO eg_%s_offers(offer_name, offer_img_info) VALUES($1, $2) RETURNING ID;" % self.eg_hosttable_prefix
-                        offer_id = await connection.fetchval(q, offer_name, offer_img_info)
-                    # Update mapping common to both
-                    map_data = [(pid, offer_id) for pid in package_ids]
-                    q = "INSERT INTO eg_%s_offer_package_map(package_id, offer_id) VALUES($1, $2);" % self.eg_hosttable_prefix
-                    await connection.executemany(q, map_data)
+                    # Fetch maximum popularity of the offers
+                    q = "SELECT COALESCE(MAX(popularity), 0)+1 FROM eg_%s_offers" % self.eg_hosttable_prefix
+                    popularity = await connection.fetchval(q)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity) VALUES($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':
             offer_id = int(self.get_argument('offer_id'))
+            # Delete offer from database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "DELETE FROM eg_%s_offer_package_map WHERE offer_id=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, offer_id)
-                    q = "DELETE FROM eg_%s_offers WHERE ID=$1;" % self.eg_hosttable_prefix
-                    await connection.execute(q, offer_id)
+                    q = "DELETE FROM eg_%s_offers WHERE ID=$1 RETURNING offer_info;" % self.eg_hosttable_prefix
+                    offer_info = await connection.fetchval(q, offer_id)
+            # Delete the images associated with this offer
+            if offer_info:
+                offer_info = escape.json_decode(offer_info)
+                image_filenames = list(map(lambda url: os.path.basename(url), offer_info['image_urls']))
+                for fname in image_filenames:
+                    deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, fname)
+
             self.redirect('/wl_admin/customize_website/offers')
+        
+        elif action == 'offer_reorder':
+            data = escape.json_decode(self.request.body)
+            if 'hidden_offer_ids' in data:
+                # Update offer ordering
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = 'UPDATE eg_%s_offers SET popularity=$1 WHERE ID=$2;' % self.eg_hosttable_prefix
+                        await connection.executemany(q, data['hidden_offer_ids'])
+                self.write_api_response(1)
+            else:
+                return self.write_api_response("", False, "Insufficient data!")
 
         else:
             raise HTTPError(500, "Invalid action")
@@ -2224,9 +2617,13 @@ class ajaxCW_Homepage(BaseHandler):
                 exam_id = int(self.get_argument('exam_id'))
                 level = int(self.get_argument('level'))
                 async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = "SELECT exam_name FROM eg_exams WHERE id=$1"
-                            name = await connection.fetchval(q, exam_id)
+                    q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
+                    name = await connection.fetchval(q, exam_id)
+                    q = "SELECT image_url FROM eg_exams WHERE ID=$1;"
+                    image_url = await connection.fetchval(q, exam_id)
+                if not image_url:
+                    image_url = '/static/images/default_exam.png'       # Set default image
+
                 if level == 1:
                     url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
                     data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
@@ -2234,8 +2631,7 @@ class ajaxCW_Homepage(BaseHandler):
                 elif level == 2:
                     url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
                     async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = '''
+                        q = '''
                             SELECT COALESCE(
                                 (
                                     SELECT SUM(L5.total) AS tests_available
@@ -2253,21 +2649,17 @@ class ajaxCW_Homepage(BaseHandler):
                                 ),
                                 0 )
                             ''' % self.eg_hosttable_prefix
-                            tests_count = int(await connection.fetchval(q, exam_id))
-                async with self.settings['pool'].acquire() as connection:
-                    img_q = 'SELECT image_url FROM eg_%s_exam_subscription WHERE id = $1;' % self.eg_hosttable_prefix
-                    image_url = await connection.fetchval(img_q, exam_id)
-                    if not image_url:
-                        image_url = '/static/images/default_exam.png'
+                        tests_count = int(await connection.fetchval(q, exam_id))
+
                 if not tests_count:
                     return self.write_api_response( "", False, "No Tests inside this Level")
-                dt = {
-                        "name": name,
-                        "url": url,
-                        "tests_count": tests_count,
-                        "image_url": image_url
-                    }
-                return self.write_api_response(dt)
+                return_ds = {
+                    "name": name,
+                    "url": url,
+                    "tests_count": tests_count,
+                    "image_url": image_url
+                }
+                return self.write_api_response(return_ds)
 
 
     @userLevel5
@@ -2352,13 +2744,13 @@ class ajaxCW_Homepage(BaseHandler):
                     name = self.get_body_argument("%s_name" % idx)
                     tests_count = self.get_body_argument("%s_tests_count" % idx)
                     image_url = self.get_body_argument("%s_image_url" % idx)
-                    dt = {
+                    ds = {
                         "name": name,
                         "url": url,
                         "tests_count": tests_count,
                         "image_url": image_url
                     }
-                    data.append(dt)
+                    data.append(ds)
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                 saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)
@@ -2962,11 +3354,15 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
     return parent_recursive_delete_happened
 
 
-class ajaxContentDelete(BaseHandler):
+class ContentUnsubscribe(BaseHandler):
     @userLevel6
     async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/content_unsubscribe.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_exam_names':
+            async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = '''
@@ -3635,7 +4031,7 @@ class PaymentAnalytics(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q)
             DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
-        self.write_api_response(DS)
+            self.write_api_response(DS)
 
     @userLevel5
     async def post(self):
@@ -4010,6 +4406,7 @@ class SignupsAnalytics(BaseHandler):
             offset = (page_no - 1) * 50
 
             async with self.settings['pool'].acquire() as connection:
+                # Below query is to caculate the total count of users if all pages in the pagination were considered
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_%s_users AS U
@@ -4018,22 +4415,47 @@ class SignupsAnalytics(BaseHandler):
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(pack_count, 0) AS pack_count, COALESCE(test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                # Below query is written to first extract the users in current page of pagination,
+                # so that "GROUP BY" is done on a small subset of users in query "q_data" for calculating "packages purchased" and "test attempted"
+                q_user_ids = '''
+                    SELECT U.id
                     FROM eg_%s_users AS U
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
-                    LEFT JOIN 
-                    (SELECT user_id, count(package_id) AS pack_count FROM eg_%s_payment_transactions GROUP BY user_id) AS P ON P.user_id = U.id
-                    LEFT JOIN
-                    (SELECT user_id, count(id) AS test_count FROM eg_%s_user_report GROUP BY user_id) AS R ON U.id = R.user_id
                     %s
-                    ORDER BY U.id DESC LIMIT %s OFFSET %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ORDER BY U.id DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                q_data = '''
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                    FROM eg_%s_users AS U
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN (
+                        SELECT user_id, COUNT(1) AS pack_count
+                        FROM eg_%s_payment_transactions
+                        WHERE user_id = ANY($1::int[])
+                        GROUP BY user_id
+                    ) AS purchases ON purchases.user_id = U.ID
+                    LEFT JOIN (
+                        SELECT user_id, COUNT(1) AS test_count
+                        FROM eg_%s_user_report
+                        WHERE user_id = ANY($1::int[])
+                        GROUP BY user_id
+                    ) AS tests ON tests.user_id = U.ID
+                    WHERE U.ID = ANY($1::int[])
+                    ORDER BY U.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
-                res = await connection.fetch(q_data, *optional_q_args)
+                # Get user ids in this page first, so that "GROUP BY" can be done optimally
+                user_ids = await connection.fetch(q_user_ids, *optional_q_args)
+                user_ids = list(map(lambda user: user['id'], user_ids))
+                # Get user data, attempted tests and packages purchased
+                res = await connection.fetch(q_data, user_ids)
+                # Get count of users in this
                 count = await connection.fetchval(q_count, *optional_q_args)
+
             DS = dict()
             DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
             DS['count'] = count

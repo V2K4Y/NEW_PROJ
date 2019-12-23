@@ -29,13 +29,14 @@ function load_body() {
 
     if(alreadyTrumbowyg()) {
         // Destroy
+        $('#editable-passage').trumbowyg('empty');
         $('#editable-question').trumbowyg('empty');
         $('#editable-explanation').trumbowyg('empty');
         $('#add_options').html("");
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-question', '#editable-explanation']);
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;
@@ -68,6 +69,7 @@ function load_body() {
                 $('.ques_button').html(`Question No. ${q_no+1}`)                                                // Show the question number in question text-box as well
                 $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                     // Update slug_pos in max_marks
                 $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                     // Update slug_neg in neg_marks
+                $('#follows_previous').prop('checked', resp_data.follows_previous);                             // Updating follows previous checkbox
                 update_lang_supp(resp_data.lang_supported, resp_data.lang_code);                                // Update lang_supported in select.
                 set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_string, resp_data.ans_arr);  // Update question template
                 // Updating Edit Explanation Button if question has explantion part in answer array
@@ -88,17 +90,22 @@ function load_body() {
                         currentNode = null;
                     }
                 });
+
+                // total_question is 1 less than the total no. of options we have. This is because we have one more option 'Edit Question' in the dropdown option list.
+                var total_question = $('#edit_q select option').length - 1;
+                if(q_no+1 < total_question) {
+                    // Show `Submit & Edit Next` button only if we have next question to edit
+                    $('#submit_n_edit_next').show();
+                }
             }
         });
         $('#duplicate_into_other').parent().hide();
-        // Updating Submit & Edit next button.
-        $('#submit_n_edit_next').show();
     }
 }
 
-function set_edit_template(qtmpl, q_option, q_string, ans_arr) {
+function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr) {
     $('#qa_template').val(qtmpl);
-    updateQuestionAndExplanation(q_string, ans_arr);
+    updateQuestionAndExplanation(q_passage, q_string, ans_arr);
     if( qtmpl == 1 ) {
         edit_update_template_1(q_option, ans_arr);
     } else if( qtmpl == 2 ) {
@@ -109,6 +116,15 @@ function set_edit_template(qtmpl, q_option, q_string, ans_arr) {
         edit_update_template_4(ans_arr);
     } else if( qtmpl == 5 ) {
         edit_update_template_5(ans_arr);
+    }
+}
+
+function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
+    $('#editable-question').trumbowyg('html', q_string);                // Update question string
+    $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);         // Update question explanation
+    if(q_passage) {
+        $('#editable-passage').trumbowyg('html', q_passage);            // Update question passage
+        $('#delete_passage_btn').fadeTo(500, 1);                        // Show Delete Button if passage exist
     }
 }
 

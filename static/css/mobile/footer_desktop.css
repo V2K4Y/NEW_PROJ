@@ -2291,3 +2291,10 @@ div.our-partners > a > span {
 .tst_powered a:hover {
 	color: #fff;
 }
+.TstSeries_link li {
+    margin: 5px 4px 0 4px;
+}
+.TstSeries_link .ts_flipkart img {
+    height: 17px;
+    width: 63px;
+}

@@ -31,6 +31,19 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [1499, 1516]
 
+    # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
+    # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
+    # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
+    exclusive_priviledged_client_package_range = [
+        [2256, 2256],                   # Premium Package 30 days
+        [2305, 2305],                   # Premium Package 90 days
+        [1164, 1164],                   # Premium Package 365 days
+        [2163, 2183],                   # Combo L2 packages
+        [2257, 2277],                   # Combo L2 packages
+        [2278, 2301],                   # Combo Tri Packages
+        [2306, 2320]                    # Combo L2 Packages
+    ]
+    exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
     '''
     The idea of various variable found below is:
@@ -54,15 +67,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                     [937, 1005],                    # Normal L0, Mega Packages
                     [1018, 1018],                   # Mega package 90 days
-                    [1164, 1164],                   # Specimen Copy 365 days
-                    [2256, 2256],                   # Specimen Copy 30 days
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
                     [1556, 2114],                   # Complimentary packages with 4 days validity
                     [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
-                    [2163, 2183],                   # Combo L2 packages
-                    [2257, 2277],                   # Combo L2 packages
                     np_6_month_package_range
             ]
         },
@@ -207,8 +216,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ##############################################################################################################################
             # Make sure that no extra package exists in eg_exam_packages not covered by all ranges defined here
             all_packages = []
-            for po in package_owners.values():
+            for po in package_owners.values():                                          # Add data from package owners
                 all_packages.extend(getRange(po['package_owned_ranges']))
+            all_packages.extend(exclusive_priviledged_client_packages)                  # Add data from "priviledged_client" defined packages
             all_packages = sorted(list(set(all_packages)))
             q = "SELECT ID, pack_name, level_applicable, validity FROM eg_exam_packages WHERE ID != ALL($1::int[]);"
             results = await connection.fetch(q, all_packages)
@@ -233,6 +243,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                         allowed_packages = list(filter(lambda x: x not in package_owners[wlc['id']]['exclude_packages'], allowed_packages))
                 else:
                     allowed_packages = priviledge_client_packages
+
+                # If its the "priviledge_client" then append packages that are exclusively needed by it
+                if wlc['id'] == priviledge_client_id:
+                    allowed_packages.extend(exclusive_priviledged_client_packages)
+
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wlc['id']

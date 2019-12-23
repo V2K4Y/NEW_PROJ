@@ -1,6 +1,6 @@
 "use strict";
-var LANG_MAP = {};
-
+var LANG_MAP = {}
+var PREVIOUS_PASSAGE_DATA = null;
 window.onload = init_onload();
 
 function init_onload() {
@@ -149,8 +149,8 @@ function resetImages() {
 
 function editNext() {
     if($('#hidden_q_no').length) {
-        $('#edit_next').val("1");             // Set edit next to True
-        $('form').find(':submit').click();    // Trigger form submit
+        $('#edit_next').val("1");                   // Set edit next to True
+        $('form').find('button:submit').click();    // Trigger form submit
     } else {
         alert('Invalid Flow');
     }
@@ -247,7 +247,7 @@ function add_template_1() {
     }
 
     $('#add_options').html(html);
-    var t_ele = ['#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
+    var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
     init_trumbowyg(t_ele);
     $(".answer").html(addAnswer());
     $('#answer').parent().show();
@@ -281,7 +281,7 @@ function add_template_3() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     $('#add_5th_option').hide();
 }
 
@@ -317,7 +317,7 @@ function add_template_4() {
             $('#max_ans').val($('#min_ans').val());
         }
     });
-    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     $('#add_5th_option').hide();
 }
 
@@ -335,7 +335,7 @@ function add_template_5() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
-    init_trumbowyg(['#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     $('#add_5th_option').hide();
 }
 
@@ -366,6 +366,85 @@ function allowRange() {
         $('.max_ans').fadeOut(500);
         $('#max_ans').val($('#min_ans').val());
     }
+}
+
+function updatePassageEditorFromPreviousQuestion(value) {
+    var edit_delete_passage = $('#edit_delete_passage').val();
+    if(edit_delete_passage == '1' || edit_delete_passage == '2') {
+        // If passage is neither edited nor deleted then only change the passage data to its initial value
+        return;
+    }
+    if(value) {
+        $('#edit_delete_passage').val('');             // Since the passage is updated by previous question passage hence update input value to its initial value
+        if(PREVIOUS_PASSAGE_DATA != null) {
+            $('#editable-passage').trumbowyg('html', PREVIOUS_PASSAGE_DATA);
+            return;
+        }
+        var cookies = getCookies();
+        var q_no = $('#edit_q select').val();
+        if(!$.isNumeric(q_no)) {
+            q_no = $('#dangerModal select option:last-child').val();
+        } else {
+            q_no = parseInt(q_no) - 1;
+        }
+        var lang_code = cookies['qs_lang_code'];
+        if(!lang_code) {
+            lang_code = $("#lang_code").val();
+        }
+        var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
+        $.getJSON(url, function (resp) {
+            var resp_data = resp.result.data;
+            PREVIOUS_PASSAGE_DATA = resp_data.q_passage;
+            $('#editable-passage').trumbowyg('html', resp_data.q_passage);
+        });
+    } else {
+        $('#editable-passage').trumbowyg('html', '');
+    }
+}
+
+function showQuestionEditor(el) {
+    $('.passage_container').hide();                     // Hide passage editor
+    $('#delete_passage_btn').parent().hide();
+    $('.question_container').show();                    // Show question editor
+    $('.ques_button').addClass('active disabled');
+    $('.passage_button').removeClass('active disabled');
+}
+
+function showPassageEditor(el) {
+    $('.question_container').hide();                    // Hide question editor
+    $('.passage_container').show();                     // Show passage editor
+    $('.ques_button').removeClass('active disabled');
+    $('.passage_button').addClass('active disabled');
+    $('#edit_passage_btn').parent().fadeIn(500);
+}
+
+function checkQuesEditorValidity() {
+    // Question editor and passage editor will not be present both at the same time.
+    // If the question editor is hidden by the passage editor then it will raise
+    // 'form element is not focusable' error. That's why this extra check is required
+    // to explicitly check question editor value.
+    var question_val = $('#editable-question').trumbowyg('html').trim();
+    if (!question_val) {
+        showQuestionEditor();
+        $('form').find('input:submit').click();    // Trigger form submit
+        return;
+    }
+    $('#editable-passage').trumbowyg('enable');
+}
+
+function editDeletePassage(value) {
+    if(value == 1) {
+        // Enable passage editor so the changes can be done
+        $('#editable-passage').trumbowyg('enable');
+        $('#edit_passage_btn').removeClass('disabled');
+        // Show Delete passage btn
+        $('#delete_passage_btn').fadeTo(500, 1);
+    } else {
+        // Enable Passage editor and clear current data of the passage
+        $('#editable-passage').trumbowyg('html', '');
+        $('#editable-passage').trumbowyg('enable');
+    }
+    $('#edit_delete_passage').val(value);
 }
 
 function enableTaxonomyDropdown() {

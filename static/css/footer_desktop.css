@@ -2308,3 +2308,7 @@ div.our-partners > a > span {
 		text-align: center;
 	}
  }
+ .TstSeries_link .ts_flipkart img {
+    height: 18px;
+    width: 67px;
+ }

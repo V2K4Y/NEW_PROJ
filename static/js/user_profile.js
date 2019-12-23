@@ -225,7 +225,7 @@
         }
 
         $scope.updateCOI = function(){
-            var url = '/api/v2/get_update_coi';
+            var url = '/api/v2/get_update_coi?action=update_coi';
             var req = {
                 method: 'POST',
                 url: url,
@@ -425,7 +425,7 @@
             $scope.selectedFilters = [];
            
             $scope.addRemCOI[id] = false;
-            var url = '/api/v2/get_update_coi';
+            var url = '/api/v2/get_update_coi?action=update_coi';
             var req = {
                 method: 'POST',
                 url: url,
@@ -684,6 +684,19 @@
         }
         //upload and show changed profile image
 		$scope.upload_image = function (event) {
+            var fileType = event.target.files[0].type;
+            if (fileType == 'image/jpeg' || fileType == 'image/png') {
+                if (event.target.files[0].size > 500000) {
+                    document.getElementById('file-upload').value='';
+                    alert("File size must be less than 500 kb!");
+                    return false;
+                }
+            }
+            else {
+                document.getElementById('file-upload').value='';
+                alert("Invalid file!");
+                return false;
+            }
             var file = event.target.files[0];
             var reader = new FileReader();
             reader.onload = function (e) {

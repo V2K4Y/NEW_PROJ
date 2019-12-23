@@ -11,12 +11,30 @@ function init() {
     resetExamStrip();
 }
 
+function showHideMastheadBannerDetails (e) {
+    if (e.target.checked) {
+        $('#masthead_tagline_div').fadeIn(400);
+        $('#masthead_background_div').fadeIn(400);
+    }
+    else {
+        $('#masthead_tagline_div').fadeOut(400);
+        $('#masthead_background_div').fadeOut(400);
+    }
+}
+
 function resetMastheadDetails () {
     var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.getJSON(url, function (resp) {
         var json_data = JSON.parse(resp['meta']);
+        
+        if(json_data.show_banner == '1') { $('#masthead_show_banner').prop('checked', true); }
+        // Show or Hide Masthead Banner Details
+        if(json_data.show_banner != '1') { 
+            $('#masthead_tagline_div').hide();
+            $('#masthead_background_div').hide();
+        }
         // Tagline & Background changes
-        $('#masthead_tagline').val(json_data.tagline)
+        $('#masthead_tagline').val(json_data.tagline);
         $('#masthead_background').val(json_data.background.join('-'));
         preview_masthead_color();
         // User metric changes
@@ -49,12 +67,18 @@ function sendMastheadDetails () {
         2. "masthead_show_actv_key"
             When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
             This "0" carries the idea of Boolean.
+        3. "masthead_show_banner"
+            When the switch is toggled to un-checked state, explicitly the default state of "0" is passed.
+            This "0" carries the idea of Boolean.
     */
     if(!formData.has('masthead_usm_cceg')) {
         formData.append('masthead_usm_cceg', '0');
     }
     if(!formData.has('masthead_show_actv_key')) {
         formData.append('masthead_show_actv_key', '0');
+    }
+    if(!formData.has('masthead_show_banner')) {
+        formData.append('masthead_show_banner', '0');
     }
     // ##################################################################################
     // Send data

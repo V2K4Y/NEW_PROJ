@@ -1272,3 +1272,7 @@ img.ins_image {
 .CtxtMenu_MenuFrame{
   display: none !important;
 }
+textarea {
+  min-height: 50px;
+  overflow-y: hidden !important;
+}

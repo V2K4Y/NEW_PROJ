@@ -16,7 +16,7 @@
     margin: 0px 0 25px 0;
 }
 .Wt_lbl_mainHead {
-    font-size: 56px;
+    font-size: 55px;
     line-height: 76px;
 }
 .Wt_lblHeadingRed {
@@ -88,7 +88,7 @@
     text-align: right;
     margin: 18px 0;
     color: #202020;
-    font-family: Raleway-Medium;
+    font-family: Roboto;
     font-size: 21px;
 }
 .Wt_lblSide_text .fa {

@@ -2,6 +2,9 @@
 
 {% block resources_header %}
 <style>
+    th, td {
+        vertical-align: middle !important;
+    }
     .image_hover_container:hover img {
         opacity: 0.3;
     }
@@ -22,6 +25,16 @@
         color: white;
         font-size: 16px;
     }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .row_hover {
+        background-color:#ececf6;
+    }
 </style>
 {% end %}
 
@@ -33,49 +46,106 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Add Offer</b>
             </div>
-            <form class="form-horizontal" action="/api/v1/wl_admin/ajax_offers?action=offer_add_edit" method="POST" enctype="multipart/form-data" onsubmit="return formSubmitCheck();">
+            <form class="form-horizontal">
                 <div class="card-body">
-                    <div id="offers">
-                        <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
-                            <div class="col-md-6">
-                                <input class="form-control" type="text" id="offer_name" name="offer_name" required>
-                                <span class="small text-muted">This name will be helpful for your internal tracking</span>
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label" for="offer_name">Offer Name</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" id="offer_name" name="offer_name" required>
+                            <span class="small text-muted">This name will be helpful for your internal tracking</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type -->
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label" for="offer_type">Offer Type</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="offer_type" name="offer_type" onchange="offerTypeChange()" required>
+                                <option value="1">Branding Offers</option>
+                                <option value="2">Package Based Offers</option>
+                            </select> 
+                            <span class="small text-muted">Select among the various offer types</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type 1: Image on-click URL -->
+                    <div class="form-group row justify-content-center offer_type_1">
+                        <label class="col-md-3 col-form-label" for="target_url">Image On-Click Open URL</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="url" id="target_url" name="target_url">
+                            <span class="small text-muted">User will be redirected to this page after clicking on the offer image</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type 2: Package Category -->
+                    <div class="form-group row justify-content-center offer_type_2 offer_type_2_head" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="package_category">Select Package Category</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="package_category" name="package_category" onchange="getPackBundlesUsingPackType(this.value)">
+                            </select>
+                            <span class="small text-muted">Select primary package cateogry</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type 2: Package Bundle / Sub-Category -->
+                    <div class="form-group row justify-content-center offer_type_2" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="package_bundles">Select Package Sub-Category</label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="package_bundles" name="package_bundles" onchange="getPacksUsingBundleId(this.value)">
+                            </select>
+                            <span class="small text-muted">Choose the package sub-category belonging to the above category</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type 2: Packages -->
+                    <div class="form-group row justify-content-center offer_type_2" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="select_offers">Select Package</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="packages" id="packages" onchange="packageSelectionOnchange()">
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Offer Type 2: Coupon Code -->
+                    <div class="form-group row justify-content-center offer_type_2" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="offer_coupon_code">Coupon Code to Auto Apply <span class="small text-muted">(Optional)</span></label>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" id="offer_coupon_code" name="offer_coupon_code">
+                            <span class="small text-muted">This discount coupon code will be applied automically on payment page ones the user has clicked on offer image</span>
+                        </div>
+                    </div>
+                    <!-- Offer Type 2: Package Name -->
+                    <div class="form-group row justify-content-center offer_type_2" style="display: none;">
+                        <label class="col-md-3 col-form-label" for="package_name">Package Name</label>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" id="package_name" name="package_name" onkeyup="renderCanvas()">
+                            <span class="small text-muted">You can edit the package name</span>
+                        </div>
+                    </div>
+                    <!-- Offer Image (this is independant of offer type) -->
+                    <div class="form-group row justify-content-center mb-0" id="offer_image_upload" style="display: none;">
+                        <label class="col-md-3 col-form-label">Upload Offer Image</label>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container" style="display: none;">
+                                    <input class="form-control-file" type="file" name="offer_image_desktop" onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Offer image for Desktop size screen (Recommended size: 1920 x 300)</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container" style="display: none;">
+                                    <input class="form-control-file" type="file" name="offer_image_mobile" onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Offer image for mobile size screen (Recommended size: 600 x 300)</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label" for="offer_pack_type">Select Package Category</label>
-                            <div class="col-md-6">
-                                <select class="form-control" id="offer_pack_type" name="offer_pack_type" onchange="getPackBundlesUsingPackType(this.value)" required>
-                                </select>
-                                <span class="small text-muted">Select among the various package categories</span>
-                            </div>
-                        </div>
-                        <div class="form-group row justify-content-center" style="display:none;">
-                            <label class="col-md-3 col-form-label" for="offer_bundles">Select Package Bundle</label>
-                            <div class="col-md-6">
-                                <select class="form-control" id="offer_bundles" name="offer_bundles" onchange="getPacksUsingBundleId(this.value)" required>
-                                </select>
-                                <span class="small text-muted">Choose the package bundle belonging to the above category</span>
-                            </div>
-                        </div>
-                        <div class="form-group row justify-content-center" style="display:none;">
-                            <label class="col-md-3 col-form-label" for="select_offers">Select Package</label>
-                            <div class="col-md-6" id="fill_offers">
-                            </div>
-                        </div>
-                        <!-- Images are removed due to current design requirements -->
-                        <!--<div id="offer_images">
-                        </div>-->
+                        <!-- Hidden canvas element for manipulating images -->
+                        <canvas id="offer_img_canvas" style="width: 100%; display: none;"></canvas>
                     </div>
                 </div>
                 <div class="card-footer text-center">
-                    <!-- Below input field will contain the offer id that will be used by the server, when offer gets edited. -->
-                    <input type="text" name="edit_offer_id" value="" style="display: none">
                     <button class="btn btn-sm btn-primary" type="submit">
                         <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
                     </button>
-                    <button class="btn btn-sm btn-danger" type="reset" onclick="resetAction()">
+                    <button class="btn btn-sm btn-danger" type="reset" onclick="card_1_resetAction()">
                         <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
@@ -88,7 +158,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Existing Offers</b>
             </div>
-            <div class="card-body" id="my_offers" style="overflow-x: auto;">
+            <div class="card-body text-center" id="my_offers" style="overflow-x: auto;">
             </div>
         </div>
     </div>
@@ -107,5 +177,6 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
 <script src="{{ static_url('js/wl_admin/customize_website/offers.js') }}"></script>
 {% end %}

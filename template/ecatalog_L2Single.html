@@ -108,7 +108,7 @@
 								</div>
 								<div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
 									<div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;updateCord(1);">
-										<div class="TS_free_ribbon " ng-if="sub.free>0">
+										<div class="TS_free_ribbon " ng-if="sub.free>0 && !sub_data.package_bought">
 											<span class="TS_free_content"><span ng-bind="sub.free"></span> Free Test<span ng-if="sub.free>1">s</span></span>
 										</div>
 										<div class="tst_exam_topic_name_lft">
@@ -187,15 +187,33 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="tsUn_pkg_bundle">
-						<ul class="nav nav-tabs tsUn_pkgExamTabs">
+						<div class="tsPkg_selectDiv">
+							<div class="tsPkg_leftArrow tsPkg_arrBtn">
+								<button id="left-button">
+									<i class="fa fa-angle-double-left"></i>
+								</button>
+							</div>
+							<div class="tsPkg-option">
+								<ul class="nav nav-tabs ts_pkgSlidelist" id="Nhm_content">
+									<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
+								</ul>
+							</div>
+							<div class="tsPkg_rgtArrow tsPkg_arrBtn">
+								<button id="right-button">
+									<i class="fa fa-angle-double-right"></i>
+								</button>
+							</div>
+						</div>
+						<!-- <ul class="nav nav-tabs tsUn_pkgExamTabs">
 							<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
-						</ul>
+						</ul> -->
 						<div class="tab-content tsUn_pkg_bundleOpen">
 							<div class="tab-pane fade in active">
 								<div class="pkg_bundleName">
 									<div class="pkg_bundleListing">
 										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'">One stop solution for following exams. </h3>
-										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package'">Master plan for Strategic Preparation. </h3>
+										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'">One pass, All exams. </h3>
+										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'">Master plan for Strategic Preparation. </h3>
 										<p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> Mock Tests</p>
 										<h4 ng-if="ft_allow_package_l5_test_limit">You will get <span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> tests in this package</h4>
 										<div class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>

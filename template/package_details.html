@@ -86,13 +86,13 @@
 									{% if r_data['id'] != 72 %}
 									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
 									{% end %}
-									<p class="TS_pkgDesText">Quantity X1</p>
+									<p class="TS_pkgDesText">Quantity x 1</p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag">Description</span>
+								<span class="TS_desc_Tag">More Details</span>
 								<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
 								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
 							</div>
@@ -138,7 +138,7 @@
 									</tr>
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹ '+totalPrice"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹'+totalPrice"></td>
 									</tr>
 								</tbody>
 							</table>
@@ -270,20 +270,18 @@
 										</ul>
 										<div id="payment_form_id"></div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice>0">
-											<li class="payOnline">
+											<li class="payOnline" ng-if="!product[6].includes('pg_no_razorpay')">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
 														Online Payment
 												</a>
 											</li>
-											{% if r_data['id'] != 77 %}
-											<li class="Pay_paytm">
+											<li class="Pay_paytm" ng-if="!product[6].includes('pg_no_paytm')">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 														Pay via PayTM
 												</a>
 											</li>
-											{% end %}
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<!-- <li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">

@@ -1,19 +1,16 @@
-import calendar
-import hmac
-import os, re
-import random
-import urllib
-import imghdr
-import sys
+import os, sys, re, random, calendar, urllib, imghdr, traceback
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
 from collections import OrderedDict
+
 from datetime import datetime, timedelta
+from dateutil import tz
+
 from hashlib import sha256, sha512
+import hmac
 from uuid import uuid4
+from Crypto.Cipher import AES
 
 import aiohttp, asyncio
-from Crypto.Cipher import AES
-from dateutil import tz
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
@@ -56,7 +53,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
                 L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
             q = '''
-                SELECT L2.ID, L2.exam_name, LL2.image_url, L3.total AS total
+                SELECT L2.ID, L2.exam_name, L2.image_url, L3.total AS total
                 FROM eg_exams AS L2
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN (
@@ -192,14 +189,13 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EE.ID, EE.exam_name
+                SELECT EE.ID, EE.exam_name, EE.image_url
                 FROM eg_exams AS EE
                 INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
                 WHERE EE.level=0
                 ORDER BY EES.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q)
-
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
@@ -226,11 +222,16 @@ class EC_L0(BaseHandler):
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
+            if x['image_url'] is None:
+                image_url = 'static/images/default_exam.png'        # Default image for exams
+            else:
+                image_url = x['image_url']
             data['L0'].append({
                 'name': x['exam_name'],
                 'url': '/api/v1/ecatalog/L1/' + str(x['id']),
                 'L1': [],
                 'id': x['id'],
+                'image_url': image_url
             })
 
         if data['L0']:
@@ -270,14 +271,20 @@ class EC_L3(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming
+                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
-                WHERE L2.ID=$1 AND L3.level=3
+                LEFT JOIN (
+                    SELECT LIPM.l3_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
+                    WHERE UIPM.user_id=$1
+                ) AS PB ON PB.l3_id=L3.ID
+                WHERE L2.ID=$2 AND L3.level=3
                 ORDER BY SS.popularity;
-                ''' % self.eg_hosttable_prefix
-            L3s = await connection.fetch(q, L2_id)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            L3s = await connection.fetch(q, self.current_user, L2_id)
             # Getting stats data for tests_available & tests_taken
             stat = [0, 0, 0] # [tests_available, tests_taken, total users]
             q = '''
@@ -327,6 +334,7 @@ class EC_L3(BaseHandler):
                 'id': L3['l3_id'],
                 'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
                 'mt_coming': L3['more_tests_coming'],
+                'package_bought': L3['pack_bought'],
                 'L4': []
             })
         data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
@@ -346,32 +354,52 @@ class EC_L4(BaseHandler):
 # OFFERS API
 
 class Offers(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT EO.id, EO.offer_img_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
-                FROM eg_%s_offers AS EO
-                INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
-                INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
-                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            results = await connection.fetch(q)
-        DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
-        decoded_offer_img_info = dict()         # Useful to extract image using offer_id & package_id
-        for res in results:
-            offer_id = res['id']
-            if offer_id not in DS:
-                decoded_offer_img_info[offer_id] = escape.json_decode(res['offer_img_info'])
-                DS[offer_id] = {
-                    'pack_name': res['pack_name'],
-                    'desc': res['pack_descr'],
-                    'l5_test_count': res['l5_test_count'],
-                    'packages': []
-                }
-            # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
-            pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_img_info[offer_id][str(res['pack_id'])], res['pack_id']]
-            DS[offer_id]['packages'].append(pack_info)
-        self.write_api_response(DS)
+    async def get(self, version):
+        '''
+        'version' will be used for giving support to the previous offers for android old apps.
+            > version 1: Used for old offers (currently saved as Type 3)
+            > version 2: Used for new offers
+        '''
+        if version == '1':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EO.id, EO.offer_info, EEP.ID AS pack_id, EEPWC.pack_name, EEP.validity::INTEGER, EEPWC.pack_curr_price::FLOAT, EEPWC.pack_orig_price::FLOAT, EEPWC.l5_test_count, EEPWC.pack_descr
+                    FROM eg_%s_offers AS EO
+                    INNER JOIN eg_%s_offer_package_map AS EOPM ON EOPM.offer_id = EO.id
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = EOPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id = EEP.id
+                    WHERE EO.offer_type=3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q)
+            DS = OrderedDict()                      # OrderDict is used to later easily integrate offer order desired by user
+            decoded_offer_info = dict()             # Useful to extract image using offer_id & package_id
+            for res in results:
+                offer_id = res['id']
+                if offer_id not in DS:
+                    decoded_offer_info[offer_id] = escape.json_decode(res['offer_info'])
+                    DS[offer_id] = {
+                        'pack_name': res['pack_name'],
+                        'desc': res['pack_descr'],
+                        'l5_test_count': res['l5_test_count'],
+                        'packages': []
+                    }
+                # [pack_curr_price, pack_orig_price, validity, purchase_url, background_image_info]
+                pack_info = [res['pack_curr_price'], res['pack_orig_price'], res['validity'], "/cart/exam_package/%s" % res['pack_id'], decoded_offer_info[offer_id][str(res['pack_id'])], res['pack_id']]
+                DS[offer_id]['packages'].append(pack_info)
+            self.write_api_response(DS)
+
+        elif version == '2':
+            # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
+            # Ones the old offers are moved to Type 2, Type 3 check can be removed.
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3 ORDER BY popularity;" % (self.eg_hosttable_prefix)
+                res = await connection.fetch(q)
+            return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
+            self.write_api_response(return_ds)
+
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
 
 ##########################################################################################
 ##########################################################################################
@@ -725,7 +753,7 @@ class TestReport(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             # Get current report insight from eg_user_report
             q = '''
-                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating
+                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
                 WHERE UR.ID=$1;
@@ -768,7 +796,7 @@ class TestReport(BaseHandler):
                 'L4': '',
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
-                'rating': int(res_user_report['test_rating'])
+                'rating': res_user_report['test_rating']
             },
             'overall_performance': {
                 'air': None,            # [1, 100]
@@ -831,20 +859,27 @@ class TestReportSubmissionData(BaseHandler):
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer]
+            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, order_sign, qtmpl, ques_timer, qid, lang_code, pid]
         ]
         '''
-        DS = {'shuffling': None, 'sec_questions': []}
+        response_ds = {
+            'shuffling': None,
+            'passages': None,
+            'sec_questions': []
+        }
         for sec in qdata['sec_details']:
+            # Skip non-sections-of-interest
+            if sec['sec_id'] != sec_id:
+                continue
             rep = report_insight[sec_id]['user_input']
+            # Keep the default language for questions that were not choosen by user
+            default_language = res['default_language']
+            response_ds['shuffling'] = sec['shuffling']
+            # Add passages if available in section
+            if 'passages' in sec:
+                response_ds['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
-                # Skip non-sections-of-interest
-                if sec['sec_id'] != sec_id:
-                    continue
-                DS['shuffling'] = sec['shuffling']
                 fid = que.get('fid', None)
-                # Keep the default language for questions that were not choosen by user
-                lang_code = res['default_language']
                 '''
                 • While choosing to show original answer, its important to give preference to the answer used during test evaluation.
                   because when later in case original answer is rectified, then it would make the current report analysis wrong.
@@ -853,6 +888,7 @@ class TestReportSubmissionData(BaseHandler):
                 • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
+                current_question_language = default_language
                 if rep.get(que['qid']):
                     answer_status  = rep[que['qid']][0]
                     qtmpl = que['qtmpl']
@@ -860,14 +896,14 @@ class TestReportSubmissionData(BaseHandler):
                     orig_user_input = rep[que['qid']][2]
                     correct_answer = orig_ans_arr
                     user_input     = orig_user_input
-                    lang_code      = rep[que['qid']][3]
+                    current_question_language = rep[que['qid']][3]
                     ques_timer     = rep[que['qid']][4]
-                    fname          = que['que'][lang_code].get('fname', None)
+                    fname          = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
                     # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
                     qtmpl = que['qtmpl']
                     orig_ans_arr_mod = []
@@ -883,13 +919,13 @@ class TestReportSubmissionData(BaseHandler):
                     correct_answer = orig_ans_arr_mod
                     ques_timer = 0
                     user_input = None
-                    fname = que['que'][lang_code].get('fname', None)
+                    fname = que['que'][current_question_language].get('fname', None)
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update DS
-                DS['sec_questions'].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid']])
-        self.write_api_response(DS)
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                # Update response_ds
+                response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')])
+        self.write_api_response(response_ds)
 
 
 class TestReportDataForPdf(BaseHandler):
@@ -909,21 +945,27 @@ class TestReportDataForPdf(BaseHandler):
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
         # Keep the default language for questions that were not choosen by user
-        lang_code = res['default_language']
+        default_language = res['default_language']
         '''
         [
             [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
         ]
         '''
-        DS = []
+        response_ds = {
+            'passages': None,
+            'sec_questions': []
+            }
         for sec in qdata['sec_details']:
-            DS.append([sec['sec_name'][lang_code], []])
+            
+            response_ds['sec_questions'].append([sec['sec_name'][default_language], []])
             sec_id = sec['sec_id']
             rep = report_insight[sec_id]['user_input']
+            # Skip non-sections-of-interest
+            if sec['sec_id'] != sec_id:
+                continue
+            if 'passages' in sec:
+                response_ds['passages'] = sec['passages']
             for idx, que in enumerate(sec['sec_questions']):
-                # Skip non-sections-of-interest
-                if sec['sec_id'] != sec_id:
-                    continue
                 fid = que.get('fid', None)
                 '''
                 > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
@@ -933,42 +975,56 @@ class TestReportDataForPdf(BaseHandler):
                 > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
                   Hence get is extensively used with proper return types
                 '''
+                current_question_language = default_language
                 if rep.get(que['qid']):
-                    answer_status  = rep[que['qid']][0]
-                    correct_answer = rep[que['qid']][1]
-                    user_input     = rep[que['qid']][2]
-                    lang_code      = rep[que['qid']][3]
-                    ques_timer     = rep[que['qid']][4]
-                    fname          = que['que'][lang_code].get('fname', None)
+                    answer_status               = rep[que['qid']][0]
+                    correct_answer              = rep[que['qid']][1]
+                    user_input                  = rep[que['qid']][2]
+                    current_question_language   = rep[que['qid']][3]
+                    ques_timer                  = rep[que['qid']][4]
+                    fname                       = que['que'][current_question_language].get('fname', None)
                 else:
                     answer_status  = None
                     correct_answer = None
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[0]
+                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
                     orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
                     correct_answer   = orig_ans_arr_mod
                     ques_timer = 0
                     user_input       = None
-                    fname            = que['que'][lang_code].get('fname', None)
+                    fname            = que['que'][current_question_language].get('fname', None)
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(lang_code, [[], ""])[1]
-                # Update DS
-                DS[-1][1].append([idx+1, answer_status, que['que'][lang_code]['q_string'], que['que'][lang_code]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer])
-        self.write_api_response(DS)
+                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                # Update response_ds
+                response_ds['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, current_question_language, que.get('pid')])
+        self.write_api_response(response_ds)
 
 
 class SubmitReviewData(BaseHandler):
     @authenticated
     async def post(self):
         data = escape.json_decode(self.request.body)
-        # Check rating value
-        if not isinstance(data['report_id'], int) or not data['rating'].isdigit() or int(data['rating']) > 5:
+        report_id = int(data['report_id'])
+        difficulty = int(data['difficulty'])
+        rating = int(data['rating'])
+        comment = data.get('comment')
+        if comment:
+            comment = await self.sanitize_input(data['comment'])
+            comment = comment.strip()
+
+        if not comment:
+            # When Boolean for "comment" evaluates to False after all the cleaning, we explicitly keep its value "None".
+            # This is to make sure that we don't end with "None" and "" (empty string) cases, when in terms of insight they both represent the same thing.
+            comment = None
+
+        # Check difficulty & rating value
+        if difficulty > 3 or rating > 5:
             return self.write_api_response("", False, "Invalid data value")
         # Update database
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_%s_user_report SET test_rating=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
-                await connection.execute(q, int(data['rating']), int(data['report_id']))
+                q = "UPDATE eg_%s_user_report SET test_difficulty=$1, test_rating=$2, test_comment=$3 WHERE ID=$4;" % self.eg_hosttable_prefix
+                await connection.execute(q, difficulty, rating, comment, report_id)
         return self.write_api_response(1)
 
 
@@ -997,76 +1053,89 @@ class QuestionErrorReport(BaseHandler):
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    '''
-                    Check if the same data is in database or not.
-                    If the data is already in database then send error message.
-                    '''
-                    q = "SELECT count(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
-                    res_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
+                '''
+                Check if the same data is in database or not.
+                If the data is already in database then send error message.
+                '''
+                q = "SELECT COUNT(1) FROM eg_%s_report_question WHERE q_id=$1 AND test_id=$2 AND user_id=$3;" % self.eg_hosttable_prefix
+                ticket_submitted_count = await connection.fetchval(q, data['qid'], data['test_id'], self.current_user)
 
-                    if not res_count:
-                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-                        # Insert the data into the database
-                        q = '''
-                            INSERT INTO eg_%s_report_question
-                                (user_id, test_id, q_id, sec_id, dropdown_code, date_submitted, status, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), getCurrentTime(), 2, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                        
-                        # Fetch user data
-                        q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
-                        user_result = await connection.fetchrow(q, self.current_user)
+                # Fetch user data
+                q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE id=$1;" % self.eg_hosttable_prefix
+                user_result = await connection.fetchrow(q, self.current_user)
 
-                        # Fetch L0, L1 and L2 name related to the test id
-                        q = '''
-                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
-                            FROM eg_exams AS L0
-                            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                            INNER JOIN eg_tests AS L5 ON L5.section_id = L3.ID
-                            WHERE L5.ID = $1;
-                            '''
-                        exam_data = await connection.fetchrow(q, data['test_id'])
-                    else:
-                        DS['status'] = False
-                        DS['msg'] = "You have already reported!"
-            if not res_count:
-                if user_result and exam_data:
+                # Fetch L0, L1 and L2 name related to the test id
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L3.ID
+                    WHERE L5.ID = $1;
                     '''
-                    Create a ticket in Freshdesk
-                    To understand the parameters, please read the freshdesk api documentation
-                    '''
-                    ###################################################
-                    url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
-                    headers = {'Content-Type':'application/json'}
-                    ###################################################
-                    # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
-                    tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
-                    tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
-                    ###################################################
-                    ticket = {
-                        'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
-                        'description': comment,
-                        'name': user_result['user_name'],
-                        'email': user_result['user_email'],
-                        'phone': user_result['user_phone'],
-                        'priority': 1,
-                        'status': 2,
-                        # Freshdesk tag length limit is 32 chars max
-                        'tags': tags
-                    }
-                    # Calling FRESHDESK api to create ticket
+                exam_data = await connection.fetchrow(q, data['test_id'])
+
+            if ticket_submitted_count == 0:
+                '''
+                Create a ticket in Freshdesk
+                To understand the parameters, please read the freshdesk api documentation
+                '''
+                ###################################################
+                url = os.getenv('FRESHDESK_URL')+"/api/v2/tickets"
+                headers = {'Content-Type':'application/json'}
+                ###################################################
+                # Prepare freshdesk tags. They should be max 32 characters, and shouldn't contain special characters (based on practical experience of failing API calls)
+                tags = [exam_data['l0_name'], exam_data['l1_name'], exam_data['l2_name'], *freshdesk_dev_name_tags]         # Aggregate tags
+                tags = list(map(lambda x: re.sub(r'\W+', '', x)[:32], tags))                                                # Sanitize tags
+                ###################################################
+                ticket = {
+                    'subject': '%s (Test ID:- %s, Section Name:- %s, Question No:- %s, Site:- %s)' % (error_type[int(data['report_key'])-1], str(data['test_id']), str(data['sec_name']), str(data['q_no']), str(self.eg_hosttable_meta['fqdn'])),
+                    'description': comment,
+                    'name': user_result['user_name'],
+                    'email': user_result['user_email'],
+                    'phone': user_result['user_phone'],
+                    'priority': 1,
+                    'status': 2,
+                    # Freshdesk tag length limit is 32 chars max
+                    'tags': tags
+                }
+
+                # Call Freshdesk api in a "try-except" block so that even if request fails, at-least the issue recorded in database
+                try:
+                    freshdesk_ticket_id = None
                     async with aiohttp.ClientSession() as session:
-                        await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-                else:
-                    DS['status'] = False
-                    DS['msg'] = "User or exam data missing!"
+                        res = await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+                        response_data = await res.json()
+                        if res.status == 201:
+                            freshdesk_ticket_id = response_data['id']
+                except Exception:
+                    error_traceback = traceback.format_exc()                                                # Extract error traceback
+                    signature = "Ticket: %s\nDate: %s" % (escape.json_encode(ticket), getCurrentTime())     # Add a signature containing ticket parameters & timestamp
+                    lines = "%s%s\n%s\n\n" % (error_traceback, signature, '-'*100)                          # Little salt sprinkle for beautification
+                    with open('freshdesk_error.log', 'a') as f:                                             # Write data to file
+                        f.write(lines)
+                finally:
+                    # Sanitizing the comment before saving in database
+                    sanitized_user_comment = await self.sanitize_input(comment)
+                    # Saving report in database
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            # Get device data
+                            xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                            # Insert the data into the database
+                            q = '''
+                                INSERT INTO eg_%s_report_question
+                                    (user_id, test_id, q_id, sec_id, dropdown_code, user_comment, date_submitted, status, freshdesk_ticket_id, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, self.current_user, data['test_id'], data['qid'], data['sec_id'], int(data['report_key']), sanitized_user_comment, getCurrentTime(), 2, freshdesk_ticket_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            else:
+                DS['status'] = False
+                DS['msg'] = "You have already reported!"
         else:
             DS['status'] = False
-            DS['msg'] = "Insufficient Report"
+            DS['msg'] = "Insufficient keys in the request"
 
         if DS['status']:
             self.write_api_response(1)
@@ -1554,7 +1623,9 @@ class GetUpdateCOI(BaseHandler):
         • It serves L0, L1 and L2 data in get request distinguished by 'action' query string
             1. When 'action' is 'get_l0_l1' then it serves l0_id, l0_name and l1_name
             2. When 'action' is 'get_l1_l2' then it takes 'id' as l0_id and serves l1_name, l2_id and l2_name which are realted to that l0_id
-        • In post request it updates the COI of an user.
+        • In post request it updates the COI of an user distinguished by 'action' query string.
+            1. When 'action' is 'update_coi' then it updates the whole cois
+            2. When 'action' is 'append_coi' then it appends the new coi into the old cois
     '''
     @authenticated
     async def get(self):
@@ -1595,15 +1666,36 @@ class GetUpdateCOI(BaseHandler):
 
     @authenticated
     async def post(self):
+        action = self.get_argument('action')
         data = escape.json_decode(self.request.body)
-        coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2" % self.eg_hosttable_prefix
-                await connection.execute(q, coi, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
-        self.write_api_response(1)
+        if action == 'update_coi':
+            coi = escape.json_encode(list(map(lambda x: int(x), data['coi'])))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coi, self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Updating COI in Mytest")
+            self.write_api_response(1)
+
+        elif action == 'append_coi':
+            coi = data['coi']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key='coi' AND user_id=$1;" % self.eg_hosttable_prefix
+                    old_cois = await connection.fetchval(q, self.current_user)
+                    old_cois = escape.json_decode(old_cois)
+                    # Check if the new coi is already present or not
+                    if coi not in old_cois:
+                        old_cois.append(coi)
+                        updated_cois = escape.json_encode(old_cois)
+                        q = "UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key='coi' AND user_id=$2;" % self.eg_hosttable_prefix
+                        await connection.execute(q, updated_cois, self.current_user)
+            self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid request")
 
 ###########################################################################################
 
@@ -2259,7 +2351,12 @@ class EC_UnlockAjax(BaseHandler):
 
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
+        payment_gateway_meta_keys = ['pg_no_razorpay', 'pg_no_paytm']
         async with self.settings['pool'].acquire() as connection:
+            # Get active payment gateway info
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
+            payment_gateway_data = await connection.fetch(q, payment_gateway_meta_keys, self.eg_hosttable_prefix)
+            # Get package details
             q = '''
                 SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER
                 FROM eg_exam_packages AS EP
@@ -2268,7 +2365,8 @@ class PackageDetailsAjax(BaseHandler):
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, int(pack_id))
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id]
+        payment_gateway_status = [_['meta_key'] for _ in payment_gateway_data]
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status]
         self.write_api_response(DS)
 
 
@@ -3344,7 +3442,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name
+                    SELECT EE.ID, EE.exam_name, EE.level, ETN.display_name, EE.image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
@@ -3366,7 +3464,9 @@ class ExamNameAjaxSearch(BaseHandler):
             selected_l2_names = set()
 
             for row in search_results:
-                exam_name, url = row['exam_name'], ""
+                exam_name, url, image_url = row['exam_name'], "", row['image_url']
+                if image_url is None:
+                    image_url = '/static/images/default_exam.png'
                 if row['display_name'] is not None:
                     # Append search tag display name
                     exam_name += " (%s)" % row['display_name']
@@ -3388,7 +3488,8 @@ class ExamNameAjaxSearch(BaseHandler):
 
                 response_ds.append({
                     'name': exam_name,
-                    'url': url
+                    'url': url,
+                    'image_url': image_url
                 })
         self.write_api_response(response_ds)
 
@@ -3736,6 +3837,8 @@ class LiveStatsHandler(BaseHandler):
             keys = ['total_exams']
         elif page == 'user_profile_stats':
             keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
+        elif page == 'homepage_popular_exams':
+            keys = ['trending_l2s']
         else:
             return self.write_api_response("", False, "Invalid Query")
         async with self.settings['pool'].acquire() as connection:

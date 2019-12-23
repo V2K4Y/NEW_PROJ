@@ -115,3 +115,93 @@ class AndroidLandingAfterAuthentication(BaseHandler):
         # [l1_name, l2_ids, l2_names, l5_count]
         return_ds = [[_['l1_name'], _['l2_ids'], _['l2_names'], _['l5_count']] for _ in res]
         self.write_api_response(return_ds)
+
+
+class SingleAppOffers(BaseHandler):
+    '''
+    The idea of this handler is to return offers relvent to a single app based on its L2 id or L3 id.
+    Hence its different from the Offers handler defined in api.py which is used by below audience (because they don't need selective filtering of offers):
+        1. Main app
+        2. Whitelabel app
+        3. Website
+    Therefore current handler is made for exclusive use by Single App as they need app based filtering.
+    '''
+    @authenticated
+    async def post(self):
+        level = self.get_body_argument('level', None)
+        exam_id = self.get_body_argument('exam_id', None)
+
+        if level is None or exam_id is None:
+            return self.write_api_response("", False, "Incomplete POST body")
+
+        if level not in ["2", "3"] or not exam_id.isdigit():
+            return self.write_api_response("", False, "Invalid POST body values")
+        level, exam_id = int(level), int(exam_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            # Get filtered offers based on app requirements
+            if level == 2:
+                q = '''
+                    SELECT DISTINCT ON (EO.ID)
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
+                    FROM eg_%s_offers AS EO
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                    WHERE EO.offer_type != 3 AND (
+                        EO.package_id IS NULL OR LIPM.l3_id IN (
+                        SELECT L3.ID
+                        FROM eg_%s_section_subscription AS LL3
+                        INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
+                        WHERE L3.exam_id = $1 AND L3.level=3
+                    ));
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q, exam_id)
+
+            elif level == 3:
+                q = '''
+                    SELECT DISTINCT ON (EO.ID)
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
+                    FROM eg_%s_offers AS EO
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                    WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
+                    ''' % self.eg_hosttable_prefix
+                results = await connection.fetch(q, exam_id)
+
+        results = sorted(results, key=lambda x: x['popularity'])
+        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
+        self.write_api_response(response_ds)
+
+
+class COIBasedOffers(BaseHandler):
+    '''
+    The idea of this handler is to return offers relvent to a user's COI. Hence its independant of app.
+    COI's can only be L2 ids.
+    '''
+    @authenticated
+    async def get(self):
+        async with self.settings['pool'].acquire() as connection:
+            # Get user's course of interest
+            q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2" % self.eg_hosttable_prefix
+            coi = await connection.fetchval(q, 'coi', self.current_user)
+            if not coi or coi == '[]':      # Future proof against convention changes
+                return self.write_api_response("", False, "Course of interest not updated")
+            coi = json.loads(coi)
+
+            # Get offers relevant to user's course of interest
+            q = '''
+                SELECT DISTINCT ON (EO.ID)
+                       EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
+                FROM eg_%s_offers AS EO
+                LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                WHERE EO.offer_type != 3 AND (
+                    EO.package_id IS NULL OR LIPM.l3_id IN (
+                    SELECT L3.ID
+                    FROM eg_%s_section_subscription AS LL3
+                    INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
+                    WHERE L3.exam_id = ANY($1::int[]) AND L3.level=3
+                ));
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            results = await connection.fetch(q, coi)
+
+        results = sorted(results, key=lambda x: x['popularity'])
+        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
+        self.write_api_response(response_ds)

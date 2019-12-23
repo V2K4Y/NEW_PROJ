@@ -34,9 +34,9 @@ function updateNextCard(caller_level, id) {
     console.log('updateNextCard caller_level', caller_level);
     if (id == null) {
         // This happens only for the first call
-        var url = "/api/v1/wl_admin/ajax_content_delete";
+        var url = "/wl_admin/content/unsubscribe?action=get_exam_names";
     } else {
-        var url = `/api/v1/wl_admin/ajax_content_delete?L${caller_level}_id=` + id;
+        var url = `/wl_admin/content/unsubscribe?action=get_exam_names&L${caller_level}_id=` + id;
     }
     var curr_level = caller_level + 1;
     console.log('updateNextCard curr_level', curr_level);
@@ -64,7 +64,9 @@ function crossAction(obj) {
 }
 
 function deleteAction() {
-    var url = "/api/v1/wl_admin/ajax_content_delete";
+    // Disable delete button till the api call gets finished.
+    $('#dangerModal .btn-delete-content').prop('disabled', true);
+    var url = "/wl_admin/content/unsubscribe";
     $.ajax({
         type: 'POST',
         url: url,
@@ -88,10 +90,14 @@ function deleteAction() {
                 $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
             }
             console.log("Successfully deleted");
+            // Enable delete button if content gets successfully deleted
+            $('#dangerModal .btn-delete-content').prop('disabled', false);
         },
         error: function (xhr, status, err) {
             $('.alert').alert();
             alert('Somethinhg went wrong.');
+            // Enable delete button so that user can try once more.
+            $('#dangerModal .btn-delete-content').prop('disabled', false);
         }
     });
 }

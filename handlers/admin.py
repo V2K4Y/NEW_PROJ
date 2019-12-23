@@ -223,7 +223,6 @@ class RenameTestSection(BaseHandler):
 
 
 class PluggableImportFromJSON(BaseHandler):
-    @privdomainauthenticated
     @userLevel6
     def get(self):
         if self.get_argument('new_import', None):
@@ -233,7 +232,6 @@ class PluggableImportFromJSON(BaseHandler):
         else:
             self.render("admin/pluggable_import/homepage.html")
 
-    @privdomainauthenticated
     @userLevel6
     async def post(self):
         data_map  = self.request.body
@@ -370,46 +368,6 @@ class GetQueShuffleMap(BaseHandler):
                     res = await connection.fetchrow(q, int(l5_id))
             location = [res['l0'], res['l1'], res['l2'], res['l3'], res['l4'], res['l5']]
             return self.write(escape.json_encode(location))
-
-class EditQueContinuityData(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    def get(self):
-        self.render("admin/edit_question_continuity_data.html")
-
-    @privdomainauthenticated
-    @userLevel6
-    async def post(self):
-        testid = int(self.get_body_argument('testid'))
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
-                qdata = escape.json_decode(await connection.fetchval(q, testid))
-                update_needed = False
-                for sec in qdata['sec_details']:
-                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
-                    print(order_sign_input_data)
-                    shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
-                    # Update for order-signature
-                    order_sign_input_data = {int(_) for _ in order_sign_input_data}
-                    group_code = 0
-                    for idx_que, que in enumerate(sec['sec_questions']):
-                        order_sign = [idx_que, group_code]
-                        if order_sign != que['order_sign']:
-                            print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
-                            que['order_sign'] = order_sign
-                            update_needed = True
-                        if idx_que+1 not in order_sign_input_data:
-                            group_code += 1
-                    # Update for shuffling flag
-                    if shuffling != sec['shuffling']:
-                        sec['shuffling'] = shuffling
-                        update_needed = True
-                if update_needed:
-                    qdata = escape.json_encode(qdata)
-                    q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
-                    await connection.execute(q, qdata, testid)
-        self.redirect("/admin/edit_question_continuity_data")
 
 
 class feedbackCallAssistance(BaseHandler):
@@ -1375,6 +1333,8 @@ class updateAjaxQuePreload(BaseHandler):
             'neg_marks': None,
             'slug_pos': None,
             'slug_neg': None,
+            'follows_previous': False,
+            'q_passage': None,
             'q_string': None,
             'q_option': None,
             'qtmpl': None
@@ -1397,26 +1357,33 @@ class updateAjaxQuePreload(BaseHandler):
             # Default cases happen when page is reloaded without any language selection being made.
             if lang_code == 'default':
                 lang_code = lang_supported[0]
+
             # In general ensure key choice is in supported language
             if lang_code in lang_supported:
                 qdata = escape.json_decode(res['qdata'])
                 sect_data = escape.json_decode(res['sect_data'])
                 answer = escape.json_decode(res['answer'])
-                for sec in qdata['sec_details']:
-                    if sec['sec_id'] == L5_Section:
-                        if 0 <= q_no < len(sec['sec_questions']):
-                            que = sec['sec_questions'][q_no]
+                for sec_node in qdata['sec_details']:
+                    if sec_node['sec_id'] == L5_Section:
+                        if 0 <= q_no < len(sec_node['sec_questions']):
+                            que_node = sec_node['sec_questions'][q_no]
+                            if q_no > 0:
+                                q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
+                            if 'pid' in que_node:
+                                q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
+
                             q_data['lang_supported'] = lang_supported
-                            q_data['last_q_no'] = len(sec['sec_questions']) 
-                            q_data['lang_code'] = lang_code
-                            q_data['max_marks'] = que['max_marks']
-                            q_data['neg_marks'] = que['neg_marks']
-                            q_data['qtmpl'] = que['qtmpl']
-                            q_data['slug_pos'] = sect_data[L5_Section]['slug_pos']
-                            q_data['slug_neg'] = sect_data[L5_Section]['slug_neg']
-                            q_data['q_string'] = que['que'][lang_code]['q_string']
-                            q_data['q_option'] = que['que'][lang_code]['q_option']
-                            q_data['ans_arr'] = answer[L5_Section][que['qid']][lang_code]
+                            q_data['last_q_no']      = len(sec_node['sec_questions']) 
+                            q_data['lang_code']      = lang_code
+                            q_data['max_marks']      = que_node['max_marks']
+                            q_data['neg_marks']      = que_node['neg_marks']
+                            q_data['qtmpl']          = que_node['qtmpl']
+                            q_data['slug_pos']       = sect_data[L5_Section]['slug_pos']
+                            q_data['slug_neg']       = sect_data[L5_Section]['slug_neg']
+                            q_data['q_string']       = que_node['que'][lang_code]['q_string']
+                            q_data['q_option']       = que_node['que'][lang_code]['q_option']
+                            q_data['ans_arr']        = answer[L5_Section][que_node['qid']][lang_code]
+
                             break
                         else:
                             return  self.write_api_response("", False, "<h1>Invalid Question</h1>")
@@ -1541,23 +1508,103 @@ class ajaxToggleFeature(BaseHandler):
         if self.get_argument('render', None) is not None:
             self.render("admin/features_toggle.html")
         if self.get_argument('get_data', None) is not None:
+            response_ds = list()
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT * FROM eg_whitelabel_clients ORDER BY id;"
-                    results = await connection.fetch(q)
-            data = [ [res['id'], res['domain'], res['payu_exclusive'], res['show_poweredby'], res['ft_allow_clap'], res['ft_allow_offers'], res['ft_allow_offline_pay'], res['ft_allow_sso'], res['ft_allow_l2_single'], res['ft_allow_package_l5_test_limit'] ] for res in results ]
-            self.write_api_response(data)
+                # Below feature are mentiond in the column of "eg_whitelabel_clients" and values will be set for all clients
+                q = "SELECT * FROM eg_whitelabel_clients ORDER BY ID;"
+                clients_features_1 = await connection.fetch(q)
+                # Below features are set as meta and is not necessary that their values will be set for all clients.
+                q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm'])
+
+            # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
+            clients_features_2_remodelled = dict()
+            for row_ft_2 in clients_features_2:
+                cl_id = row_ft_2['client_id']
+                if cl_id not in clients_features_2_remodelled:
+                    clients_features_2_remodelled[cl_id] = dict()
+                clients_features_2_remodelled[cl_id][row_ft_2['meta_key']] = row_ft_2['meta_value']
+
+            # Final data aggregation to prepare "response_ds"
+            for row_ft_1 in clients_features_1:
+                client_ft_row = [
+                    row_ft_1['id'],                                             # Integer
+                    row_ft_1['domain'],                                         # string
+                    row_ft_1['payu_exclusive'],                                 # Boolean
+                    row_ft_1['show_poweredby'],                                 # Boolean
+                    row_ft_1['ft_allow_clap'],                                  # Boolean
+                    row_ft_1['ft_allow_sso'],                                   # Boolean
+                    row_ft_1['ft_allow_offers'],                                # Boolean
+                    row_ft_1['ft_allow_offline_pay'],                           # Boolean
+                    row_ft_1['ft_allow_l2_single'],                             # Boolean
+                    row_ft_1['ft_allow_package_l5_test_limit'],                 # Boolean
+                    clients_features_2_remodelled.get(row_ft_1['id'], dict())   # Dictionary
+                ]
+                response_ds.append(client_ft_row)
+            self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @userLevel5
     async def post(self):
-        wc_id = int(self.get_body_argument("wc_id"))
-        feature_name = self.get_body_argument("feature")
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
-                await connection.execute(q, wc_id )
-        await broadcastUpdate(self.settings['log'], wc_id)
+        '''
+        This handler does update two tables eg_whitelabel_clients & eg_whitelabel_client_features as per requirement.
+        Previously we are using eg_whitelabel_clients to store the features setting of the whitelabel cilent.
+        eg_whitelabel_client_features is a new table which will store the whitelabel client features setting.
+        To give support both workflow, the action query paremeter is introduced.
+            • update_old_feature: old workflow
+                (update is broadcasted to all app servers)
+            • update_new_feature: new workflow
+                (update is not broadcasted as they are not kept in memory. these are random features that can be discovered at runtime)
+        '''
+
+        action = self.get_argument("action")
+
+        # Below feature changes need to be broadcasted as they are kept in memory
+        if action == 'update_old_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+
+            # Verify "feature_name" before updating database
+            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit'}
+            if feature_name not in allowed_feature_keys:
+                return self.write_api_response("", False, "Invalid keys provided")
+
+            # Update key in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
+                    await connection.execute(q, wc_id)
+
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
+
+            # Return response
+            self.write_api_response(1)
+
+        # Below features need nod be broadcasted as they are retrieved at runtime from database
+        elif action == 'update_new_feature':
+            wc_id = int(self.get_body_argument("wc_id"))
+            feature_name = self.get_body_argument("feature")
+            feature_value = self.get_body_argument("feature_value")
+
+            # Verify "feature_name" before updating database
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm'}
+            if feature_name not in allowed_feature_keys:
+                return self.write_api_response("", False, "Invalid keys provided")
+
+            # Update key in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if feature_value == '0':
+                        q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
+                        await connection.execute(q, feature_name, '1', wc_id)
+                    else:
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
+                        await connection.execute(q, feature_name, wc_id)
+
+            # Return response
+            self.write_api_response(1)
+
 
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated
