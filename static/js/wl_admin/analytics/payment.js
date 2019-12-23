@@ -21,7 +21,7 @@ function init() {
 // ######################################### Transactions Table #########################################
 
 function updatePaymentTable(page_id=1) {
-    var url = "/wl_admin/analytics/transactions?action=get_table_data";
+    var url = "/wl_admin/analytics/payment?action=get_table_data";
     // Aggregate DS
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
@@ -70,7 +70,7 @@ function updatePaymentTable(page_id=1) {
 
 // Get last 30 days payment data
 function get30DaysPaymentReport() {
-    $.getJSON('/wl_admin/analytics/transactions?action=30_days_report', function(response) {
+    $.getJSON('/wl_admin/analytics/payment?action=30_days_report', function(response) {
         // Generate last 30 days payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
@@ -145,7 +145,7 @@ function generateTableHTML(filter_data, page_id = null) {
 // ######################################### Transactions Graph #########################################
 
 function drawPaymentGraph() {
-    var url = "/wl_admin/analytics/transactions?action=get_graph_data";
+    var url = "/wl_admin/analytics/payment?action=get_graph_data";
     // Aggregate DS
     var request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {

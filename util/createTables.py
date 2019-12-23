@@ -113,7 +113,7 @@ CREATE TABLE eg_test_meta (
     lang_supported VARCHAR(45) NOT NULL,
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
-    visibility NUMERIC(1) NOT NULL DEFAULT 9,
+    visibility NUMERIC(1) NOT NULL DEFAULT 7,
     origin_source VARCHAR(5),
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
@@ -249,6 +249,8 @@ For user-management
        • Level 7: Ops team normal user. Basic WL Admin access for Inserting, Editing Questions
        • Level 6: Ops team head user. Basic + Advanced usage like L3, L4 creation
        • Level 4: Admin with all access to WL Admin like Payments, etc.
+
+   • "phone_verified" helps to distinguish whether phone number was verified via OTP, or other method
 '''
 eg_users = '''
 CREATE TABLE eg_%s_users (
@@ -256,11 +258,12 @@ CREATE TABLE eg_%s_users (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(10) UNIQUE NOT NULL,
+    user_phone VARCHAR(13),
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
@@ -572,6 +575,7 @@ For testpackages that will be offered
         • PT_8 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 1) : Client needed to allot different test limit on same
         • PT_9 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 2) : Client needed to allot different test limit on same
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
+        • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".
@@ -601,8 +605,7 @@ CREATE TABLE eg_exam_packages (
     validity NUMERIC(4) NOT NULL,
     level_applicable NUMERIC(1) NOT NULL,
     visibility NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+    PRIMARY KEY (ID)
 );
 '''
 
@@ -1302,7 +1305,41 @@ CREATE TABLE all_wl_client_payment_transactions (
 );
 '''
 
+'''
+This table stores the tag names associated with exam names in "eg_exams". It has following main columns:
+    • display_name
+        The display name associated with the tag. This name will be visible to users doing the search
+        operations, or to the SEO / Content team when they will be creating / reusing it.
+        Hence it has to be user-friendly, and might not end up being search friendly.
 
+    • search_name
+        The tag name will be saved in lower case making it more optimal for seraches expressions and indexes.
+'''
+eg_exams_tag_name = '''
+CREATE TABLE eg_exams_tag_name (
+    ID SERIAL NOT NULL,
+    display_name VARCHAR(50) UNIQUE NOT NULL,
+    search_name VARCHAR(50) UNIQUE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Holds mapping between "tag id" & "exam id"
+    • tag_id    : tag id Referenced with eg_exams_tag_name(ID) 
+    • exam_id   : exam id Referenced with eg_exams(ID) 
+'''
+eg_exams_tag_name_mapping = '''
+CREATE TABLE eg_exams_tag_name_mapping (
+    ID SERIAL NOT NULL,
+    tag_id INTEGER NOT NULL,
+    exam_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(tag_id) REFERENCES eg_exams_tag_name(ID),
+    FOREIGN KEY(exam_id) REFERENCES eg_exams(ID),
+    UNIQUE(tag_id, exam_id)
+);
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1356,6 +1393,7 @@ def hash_pass(x):
 async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
+            await connection.execute(eg_global_users)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
             await connection.execute(eg_exams)
@@ -1378,10 +1416,12 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
             await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_exams_tag_name)
+            await connection.execute(eg_exams_tag_name_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
-            xda_devices = ['android', 'web_desktop', 'web_mobile', 'sso', 'unknown_device']
+            xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
             await connection.executemany(xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
@@ -1483,11 +1523,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 xda_device_id = await connection.fetchval(q, 'web_desktop')
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
                 uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
-                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', '_ _ _'), \
-                                                                    ($1, 'state', '_ _ _'), \
-                                                                    ($1, 'qualification', '_ _ _'), \
-                                                                    ($1, 'coi', '[]'), \
-                                                                    ($1, 'profile_pic', '');" % eg_hosttable_prefix
+                q = '''
+                    INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                    VALUES ($1, 'city', '_ _ _'),
+                           ($1, 'state', '_ _ _'),
+                           ($1, 'qualification', '_ _ _'),
+                           ($1, 'coi', '[]'),
+                           ($1, 'profile_pic', '');
+                    ''' % eg_hosttable_prefix
                 await connection.execute(q, uid)
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])

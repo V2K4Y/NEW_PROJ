@@ -1,3 +1,5 @@
+import json
+from tornado.web import authenticated
 from .base import BaseHandler
 
 
@@ -70,3 +72,46 @@ class CheckIfExamPrestigioius(BaseHandler):
             else:
                 # Return false response as its not in prestigious
                 return self.write_api_response(False)
+
+
+class AndroidLandingAfterAuthentication(BaseHandler):
+    '''
+    This handler is used to fetch L1 and L2 data of a specific L0 according to coi.
+    Currently we are using this in android app landing page after login/signup.
+    '''
+    @authenticated
+    async def get(self, L0_id):
+        if not L0_id:
+            return self.write_api_response("", False, "Invalid L2 Ids.")
+        L0_id = int(L0_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2" % self.eg_hosttable_prefix
+            coi = await connection.fetchval(q, 'coi', self.current_user)
+            if not coi or coi == '[]':      # Future proof against convention changes
+                return self.write_api_response("", False, "Course of interest not updated")
+            coi = json.loads(coi)
+
+            allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+            q = '''
+                SELECT L1.exam_name as l1_name, ARRAY_AGG(L2.ID) AS l2_ids, ARRAY_AGG(L2.exam_name) AS l2_names, ARRAY_AGG(l2_test_count.l5_count::INTEGER) AS l5_count
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                INNER JOIN (
+                    SELECT L4.exam_id, COUNT(1) AS l5_count
+                    FROM eg_sections AS L4
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE ETM.visibility=9 AND ETM.origin_wl_id=ANY($1::int[])
+                    GROUP BY L4.exam_id
+                ) AS l2_test_count ON l2_test_count.exam_id = L2.ID
+                WHERE L1.parent_id=$2 AND L2.ID=ANY($3::int[])
+                GROUP BY L1.ID
+                ORDER BY L1.exam_name
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetch(q, allowed_origin_wl_ids, L0_id, coi)
+
+        # [l1_name, l2_ids, l2_names, l5_count]
+        return_ds = [[_['l1_name'], _['l2_ids'], _['l2_names'], _['l5_count']] for _ in res]
+        self.write_api_response(return_ds)

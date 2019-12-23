@@ -51,14 +51,21 @@
 				signup_data.emp_type = $scope.emp_type;
 			}
 			if ($scope.password == $scope.confirm_password) {
-				var req = {method: 'POST',url: "/api/v1/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+				var req = {method: 'POST',url: "/api/v2/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 				$http(req).then(function(response) {
 					$scope.signup_ = 0;
 					if (response.data.status) {
 						$scope.otp_data = response.data.result;
 						if ($scope.otp_data.data == 1) {
-							$scope.signup_process = 1;
-							set_timer(60);
+							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+							$http(req).then(function(response) {
+								if (response.data.status) {
+									$window.location.href = getUrlArgument("next");
+								}
+							},
+							function(error) {
+								console.log("Something went wrong in auto login after signup! Please try again later!");
+							});
 						}
 					}
 					else {

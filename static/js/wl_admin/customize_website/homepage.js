@@ -594,6 +594,7 @@ function addSingleExamCard(data) {
                 <input class="url" style="display:none;" name="${EXAM_CARD_COUNT}_url" id="${EXAM_CARD_COUNT}_url">
                 <input class="name" style="display:none;" name="${EXAM_CARD_COUNT}_name" id="${EXAM_CARD_COUNT}_name">
                 <input class="tests_count" style="display:none;" name="${EXAM_CARD_COUNT}_tests_count" id="${EXAM_CARD_COUNT}_tests_count">
+                <input class="image_url" style="display:none;" name="${EXAM_CARD_COUNT}_image_url" id="${EXAM_CARD_COUNT}_image_url">
                 <a href="${data['url']}" target="_blank">
                     <h3>
                         ${data['name']}
@@ -606,6 +607,7 @@ function addSingleExamCard(data) {
         $(`#${EXAM_CARD_COUNT}_url`).val(data['url']);
         $(`#${EXAM_CARD_COUNT}_name`).val(data['name']);
         $(`#${EXAM_CARD_COUNT}_tests_count`).val(data['tests_count']);
+        $(`#${EXAM_CARD_COUNT}_image_url`).val(data['image_url']);
         EXAM_CARD_COUNT = EXAM_CARD_COUNT + 1;
         $('#exam_card_count').val(EXAM_CARD_COUNT);
 }

@@ -4,6 +4,7 @@ import logging
 import re
 import sys
 import traceback
+import random
 from collections import OrderedDict
 from datetime import datetime
 from os import getenv, makedirs, mkdir
@@ -70,15 +71,16 @@ if not exists("static/sitemaps"):
 '''
 Below L0 exams are currently listed in prestigious
 
- id  |             exam_name              | level
------+------------------------------------+-------
- 518 | Civil Services                     |     0
- 519 | Management                         |     0
- 520 | Medical                            |     0
- 522 | Designing                          |     0
- 528 | Engineering Entrance               |     0
- 535 | Graduate Engineering               |     0
- 541 | IT Placement Papers                |     0
+ id  |             exam_name            | level
+-----+----------------------------------+-------
+ 518  | Civil Services                  |   0
+ 519  | Management                      |   0
+ 520  | Medical                         |   0
+ 522  | Designing                       |   0
+ 528  | Engineering Entrance            |   0
+ 535  | Graduate Engineering            |   0
+ 541  | IT Placement Papers             |   0
+ 1096 | Finance                         |   0
 
 You will find a reference to these IDs in the setting key "prestigious_exam_l0_ids" below.
 '''
@@ -94,7 +96,7 @@ async def get_config():
         'whitelabel_clientlist': dict(),
         'whitelabel_priviledge_client_id': int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')),
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
-        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541},
+        'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
@@ -134,6 +136,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     19. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
                                             Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
     20. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    21. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    22. sanitizePhoneNo()                 : This function is used to sanitize phone no
 '''
 
 def seo_transform(x):
@@ -943,6 +947,60 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
         return 'month'
     else: 
         return 'day'
+
+
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
+    '''
+    Standard function used to insert a new user in database and return back the newly created entry.
+    Also in situations of social-signin when "user_phone" is not known before-hand.
+
+    User needs to verify his phone no for normal signup and for special signup case like social-signin, OTP verification is not required.
+    "phone_verified" is introduced to detect OTP verified and non verified users.
+    '''
+    if skip_phone_password:
+        '''
+        'skip_phone_password' is used to handle special signup cases.
+        In these special cases user does not need to enter password and phone no.
+        So we generate random password.
+        '''
+        password = self.hash_password(user_email + str(random.randint(0,100000)))[:10]
+        user_phone = None
+    
+    if dont_hash_password:
+        '''
+        We use "eg_signup_temp_session" table to temporally store the user data during signup which also includes password.
+        And for security reason the password is hashed. Hence we don't need to hash it again.
+        '''
+        password_hash = password
+    else:
+        # Hashing the password
+        password_hash = self.hash_password(password)
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, access_level;" % self.eg_hosttable_prefix
+            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified)
+            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
+                                                                            ($1, 'state', 'Uttar Pradesh'), \
+                                                                            ($1, 'qualification', '_ _ _'), \
+                                                                            ($1, 'coi', '[]'), \
+                                                                            ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
+            await connection.execute(q1, new_user_data['id'])
+    return new_user_data
+
+
+async def sanitizePhoneNo(phone_no):
+    '''
+    Phone number sanitization
+        1. keep only numbers
+        2. remove beginning 0
+        3. phone length has to be greter than 3 but less than 14
+    '''
+    phone_no = ''.join(filter(lambda x: x.isdigit(), phone_no))
+    phone_no = phone_no.lstrip('0')
+    if len(phone_no) > 3 and len(phone_no) < 14:
+        return phone_no
+    else:
+        return None
 
 
 ################################################################################################################################

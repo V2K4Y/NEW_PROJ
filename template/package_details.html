@@ -21,6 +21,52 @@
 	{% if not r_data.get('payu_exclusive') %}
 	<div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
 		<input type="hidden" id="hiddenFieldForLogin" ng-model="hiddenFieldForLogin" />
+		<!-- Modal Start-->
+		<div id="add_phone_no_modal" class="modal fade in" ng-show="invalidPhoneNo" style="background-color:#393838a3;">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title">Add your phone no</h4>
+					</div>
+					<form ng-submit="addPhoneNo(1, new_phone_no)" ng-show="add_new_phone_no_steps == 1">
+						<div class="modal-body">
+							<div class="input-group">
+								<span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
+								<input type="text" class="form-control" ng-model="new_phone_no" name="new_phone_no" placeholder="Phone No" required>
+							</div>
+							<div ng-if="add_phone_no_error">
+								<p class="text-danger" ng-bind="add_phone_no_error"></p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success">Submit</button>
+						</div>
+					</form>
+					<form ng-submit="addPhoneNo(2, new_phone_no, new_otp)"  ng-show="add_new_phone_no_steps == 2">
+						<div class="modal-body">
+							<p>The OTP has been sent to your phone no.</p>
+							<div class="input-group">
+								<input type="hidden" class="form-control" ng-model="new_phone_no" name="new_phone_no">
+								<span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
+								<input type="text" class="form-control" ng-model="new_otp" name="new_otp" placeholder="OTP" required>
+							</div>
+							<div ng-if="add_phone_no_error">
+								<p class="text-danger" ng-bind="add_phone_no_error"></p>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button id="verify_otp_btn" ng-disabled="!new_phone_no || !new_otp || add_new_phone_no_ongoing" type="submit" class="btn btn-success">Submit</button>
+							<button ng-click="addPhoneNo(1, new_phone_no)" id="resend_otp_btn" ng-disabled="!new_phone_no || add_new_phone_no_ongoing || resend_otp_time > 0" type="button" class="btn btn-warning">Resend OTP<span ng-if="resend_otp_time > 0" ng-bind="' ('+resend_otp_time+')'"></span></button>
+						</div>
+					</form>
+					<div class="modal-body" ng-show="add_new_phone_no_steps == 3">
+						<p class="text-success">Phone no added successfully.</p>
+					</div>
+					
+				</div>
+			</div>
+		</div>
+		<!-- Modal End-->
 		<div class="TS_pay_heading">
 			<div class="container">
 				<p>Payment mode</p>
@@ -148,12 +194,7 @@
 															</div>
 															<div class="form-group">
 																<label>Contact No</label>
-																<div class="input-group">
-																	<div class="input-group-addon">
-																		<span>91</span> 
-																	</div>
-																	<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" onkeydown="javascript: return event.keyCode === 8 || event.keyCode === 46 ? true : this.value.length > 9 ? false : !isNaN(Number(event.key))" required>
-																</div>
+																<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" onkeydown="javascript: return event.keyCode === 8 || event.keyCode === 46 ? true : this.value.length > 9 ? false : !isNaN(Number(event.key))" required>
 															</div>
 															<label class="Pkg_cnfrm_text">I agree to all statements in <ins>terms of service</ins>
 																<input type="checkbox" required>
@@ -446,7 +487,7 @@
 			$(".signupLoadingPay").show();
 			var profile = googleUser.getBasicProfile();
 			var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
-			var url = "/api/v1/auth/loginsignup/fb/go/st1";
+			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var auth2 = gapi.auth2.getAuthInstance();
 			auth2.signOut();
 
@@ -460,16 +501,11 @@
 					});
 					if(data.status) {
 						$(".signupLoadingPay").hide();
-						if(data.result.data.type == 'signup'){
-							document.getElementById("temp").value = data.result.data.token;
-							$("#fb_go_signup_base").show();
-						}
-						else if (data.result.data.type == 'login') {
-							$("#hiddenFieldForLogin").val(1);
-							$(".loginbtn").hide();
-							$(".signupbtn").hide();
-							$(".myaccountbtn").show();
-						}
+						$("#hiddenFieldForLogin").val(1);
+						$(".loginbtn").hide();
+						$(".signupbtn").hide();
+						$(".myaccountbtn").show();
+						location.reload();
 					}
 				}
 			};
@@ -503,22 +539,17 @@
 		function getFbUserData(authToken){
 			FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
 				var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
-				var url = "/api/v1/auth/loginsignup/fb/go/st1";
+				var url = "/api/v2/auth/loginsignup/fb/go/st1";
 				var xhttp = new XMLHttpRequest();
 				xhttp.onreadystatechange = function() {
 					if (this.readyState == 4 && this.status == 200) {
 						var data = JSON.parse(xhttp.responseText);
 						$(".signupLoadingPay").hide();
-						if(data.type == 'signup'){
-							document.getElementById("temp").value = data.result.data.token;
-							$("#fb_go_signup_base").show();
-						}
-						else if (data.result.data.type == 'login') {
-							$("#hiddenFieldForLogin").val(1);
-							$(".loginbtn").hide();
-							$(".signupbtn").hide();
-							$(".myaccountbtn").show();
-						}
+						$("#hiddenFieldForLogin").val(1);
+						$(".loginbtn").hide();
+						$(".signupbtn").hide();
+						$(".myaccountbtn").show();
+						location.reload();
 					}
 				};
 				xhttp.open("POST", url, true);

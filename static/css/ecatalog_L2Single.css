@@ -981,6 +981,7 @@ font-size: 20px;
 background: #f4f4f4;
 border: 1px solid #d2d2d4;
 transform: translateY(16px);
+cursor: pointer;
 }
 .tsUn_pkgExamTabs > li > a:hover{
 border: 1px solid #d2d2d4;

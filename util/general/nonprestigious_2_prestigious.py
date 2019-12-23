@@ -229,42 +229,91 @@ async def main(db_commit):
 async def packageAutoAllotFromLastUpdate(db_commit):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    '''
+    The idea of below algorithm is to auto-allot packages based on below coindition decided by below 3 variables:
+
+        1. original_bought_packages
+            Only those users will be considered who have bought these packages
+
+        2. last_auto_allot
+            Only those users will be considered who have bought "original_bought_packages" after this date.
+            This date is obtained by carrying the check "EG_PRIV_%" on the payment transactions for given "original_bought_packages".
+            This check is used to get the last run date of this utility, so that we can skip users who have already been allotted
+
+        3. allow_only_for_these_apps
+            Only those users will be allotted who have bought packages from the mentioned app names only
+    '''
+    original_bought_packages = [981, 982, 1018]
+    extra_packages_to_allot = {
+        30: [2157],
+        90: [2158],
+        180: [2159],
+        365: [2159]
+    }
+
+    allow_only_for_these_apps = ['com.edugorilla.otherjaiib']           # When kept None, purchase device check will be skipped
+
     async with pool.acquire() as connection:
         async with connection.transaction():
-            # Get last auto-allot-details
-            q = "SELECT date_created FROM eg_1_payment_transactions WHERE txnid LIKE 'EG_PRIV_%' ORDER BY date_created DESC;"
-            last_update = await connection.fetchval(q)
-
-            # Add packages for students after last_update
-            # Allot all students having currently active mega_package with same validity package of all the 4 moved exams
-            mega_package_variants = [981, 982, 1018]
-            non_prestigious_variants = {
-                30: [978, 949, 953, 971],
-                90: [998, 992, 994, 993],
-                180: [954, 979, 950, 972],
-                365: [954, 979, 950, 972]
-            }
+            # Get wl_clients
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
-            for wlc in wl_clients:
+            # Get app id for 
+            if allow_only_for_these_apps:
                 q = '''
-                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, U.xda_device_id, U.android_app_package_version_id
+                    SELECT APV.ID
+                    FROM eg_android_app_packages AS AAP
+                    INNER JOIN eg_android_app_package_versions AS APV ON APV.app_package_id = AAP.ID
+                    WHERE AAP.package_name = ANY($1::text[]);
+                    '''
+                allowed_app_ids = list(map(lambda x: x['id'], await connection.fetch(q, allow_only_for_these_apps)))
+            else:
+                allowed_app_ids = None
+
+            for wlc in wl_clients:
+                # Find last date of users who had bought "original_bought_packages" and were auto-allotted "EG_PRIV_%" package
+                q = '''
+                    SELECT PT.user_id
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_user_id_package_map AS UIPM ON UIPM.transaction_id = PT.ID
+                    WHERE PT.package_id = ANY($1::int[]);
+                    ''' % (wlc['id'], wlc['id'])
+                users_ids_who_bought_original_packages = [_['user_id'] for _ in await connection.fetch(q, original_bought_packages)]
+
+                q = '''
+                    SELECT date_created
+                    FROM eg_{0}_payment_transactions
+                    WHERE txnid LIKE 'EG_PRIV_%' AND user_id = ANY($1::int[])
+                    ORDER BY date_created DESC;
+                    '''.format(wlc['id'])
+                last_auto_allot_date = await connection.fetchval(q, users_ids_who_bought_original_packages)
+
+                extra_q_condition, query_args = ['UIPM.package_id = ANY($1::int[])'], [original_bought_packages]
+                if allowed_app_ids:
+                    query_args.append(allowed_app_ids)
+                    extra_q_condition.append("PT.android_app_package_version_id = ANY($%s)" % len(query_args))
+                if last_auto_allot_date:
+                    query_args.append(last_auto_allot_date)
+                    extra_q_condition.append("PT.date_created > $%s" % len(query_args))
+
+                q = '''
+                    SELECT PT.user_id, PT.date_created, EP.validity AS pack_validity, PT.xda_device_id, PT.android_app_package_version_id, U.user_email
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.ID = UIPM.transaction_id
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                     INNER JOIN eg_%s_users AS U ON U.ID = PT.user_id
-                    WHERE UIPM.package_id = ANY($1::int[]) AND PT.date_created > $2
+                    WHERE %s
                     ORDER BY PT.user_id;
-                    ''' % (wlc['id'], wlc['id'], wlc['id'])
-                active_mega_users = await connection.fetch(q, mega_package_variants, last_update)
+                    ''' % (wlc['id'], wlc['id'], wlc['id'], ' AND '.join(extra_q_condition))
+                active_package_users = await connection.fetch(q, *query_args)
 
-                if active_mega_users:
+                if active_package_users:
                     print('>> Updating for client:', wlc['domain'])
-                    for amu in active_mega_users:
-                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = amu['user_id'], amu['date_created'], amu['pack_validity'], amu['xda_device_id'], amu['android_app_package_version_id']
-                        print('  | Updating for user_id:', user_id)
+                    for apu in active_package_users:
+                        user_id, date_created, pack_validity, xda_device_id, android_app_package_version_id = apu['user_id'], apu['date_created'], apu['pack_validity'], apu['xda_device_id'], apu['android_app_package_version_id']
+                        print('  | Updating for user_id: %s (%s)' % (user_id, apu['user_email']))
                         print('  | Mega pack_validity:', pack_validity)
-                        for pack_id in non_prestigious_variants[pack_validity]:
+                        for pack_id in extra_packages_to_allot[pack_validity]:
                             txn_id = 'EG_PRIV_%s' % (uuid4().hex[:6])
                             q = "INSERT INTO eg_%s_payment_transactions (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, date_created, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ID;" % wlc['id']
                             if db_commit:

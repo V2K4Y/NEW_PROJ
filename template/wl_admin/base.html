@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <base href="./">
+    <base href="/">
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
@@ -77,8 +77,8 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/analytics/transactions">
-                                    <i class="nav-icon fa fa-rupee"></i>Transactions
+                                <a class="nav-link" href="/wl_admin/analytics/payment">
+                                    <i class="nav-icon fa fa-rupee"></i>Payment
                                 </a>
                             </li>
                         </ul>
@@ -96,11 +96,14 @@
                                             <i class="nav-icon icon-drop"></i>Import
                                         </a>
                                     </li>
+                                    {% if not rdata.get('whitelabel_priviledge_client') %}
+                                    <!-- This feature is not shown for priviledged client to prevent them from un-subscribing when actually the content needs to be deleted -->
                                     <li class="nav-item">
                                         <a class="nav-link" href="/wl_admin/content/delete">
                                             <i class="nav-icon cui-circle-x"></i>Unsubscribe
                                         </a>
                                     </li>
+                                    {% end %}
                                 </ul>
                             </li>
                             <li class="nav-item nav-dropdown">
@@ -132,7 +135,7 @@
                                     </li>
                                     <li class="nav-item nav-dropdown">
                                         <a class="nav-link" href="/wl_admin/content/all_test">
-                                            <i class="nav-icon fa fa-files-o"></i>All Test
+                                            <i class="nav-icon fa fa-files-o"></i>All Tests
                                         </a>
                                     </li>
                                 </ul>

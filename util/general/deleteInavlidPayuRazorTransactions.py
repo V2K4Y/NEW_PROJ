@@ -43,7 +43,7 @@ with open(payu_exclusive_client_headers_file, 'r') as f:
 
 client_settlements_folder_path = '../generate/client_settlements'
 transaction_validation_filename = 'transaction_validation.txt'
-old_cache_location_filename = 'deleted_payu_sessions/10_Oct_2019/client_settlements'
+old_cache_location_filename = 'deleted_payu_sessions/02_Nov_2019/client_settlements'
 
 
 def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids, payu_exclusive_credentials=None):
