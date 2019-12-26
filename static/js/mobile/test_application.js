@@ -862,12 +862,8 @@
 		}
 		$scope.proceedToMyTest = function () {
 			var test_mode_switch = 'render=test_mode';
-			if(location.href.includes(test_mode_switch)) {
-				// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
-				$window.location.href = `/my_report/0/${$scope.rid}?${test_mode_switch}`;
-			} else {
-				$window.location.href = '/my_tests?type=attempted';
-			}
+			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
+			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {
