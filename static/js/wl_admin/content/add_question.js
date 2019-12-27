@@ -298,13 +298,12 @@ function add_template_3() {
     var html = `
     <div class="form-group row">
         <div class="col-md-12 col-form-label">
-            <div class="form-check true_false_div">
+            <div class="form-check">
                 <input id="trueCheck" class="form-check-input" type="radio" value="1" name="radios" required>
                 <label class="form-check-label" for="trueCheck">
                     <button class="btn btn-sm btn-primary disabled" type="button" onclick="trueCheck.click();">True</button>
                 </label>
-            </div>
-            <div class="form-check true_false_div">
+                &nbsp; &nbsp; &nbsp; &nbsp;
                 <input id="falseCheck" class="form-check-input" type="radio" value="0" name="radios" required>
                 <label class="form-check-label" for="falseCheck">
                     <button class="btn btn-sm btn-primary disabled" type="button" onclick="falseCheck.click();">False</button>
