@@ -34,6 +34,18 @@
         outline: none;
         box-shadow: none;;
     }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .cross {
+        cursor: pointer;
+        vertical-align: middle;
+        margin-left: 5px;
+    }
 </style>
 {% end %}
 
@@ -285,8 +297,8 @@
                                 </button>
                                 &nbsp;&nbsp;
                                 <!-- Don't display when we might already have 5 options -->
-                                <button class="btn btn-outline-success" id="add_5th_option" style="display:none" type="button" onclick="add5thOption();">
-                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add 5th Option
+                                <button class="btn btn-outline-success" id="add_another_option" style="display:none" type="button" onclick="addAnotherOption();">
+                                    <i class="fa fa-lightbulb-o"></i>&nbsp;Add Another Option
                                 </button>
                             </div>
                         </div>
@@ -374,6 +386,17 @@
                 <button type="button" id="insert_formula" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
     </div>
 </div>
 {% end %}

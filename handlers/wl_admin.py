@@ -236,13 +236,7 @@ class AddQuestion(BaseHandler):
         5. Subjective Non-Numeric   :   Ans array = [["hello"], ""]                 # Will become useful when we want to test againt a bunch of synonyms
         '''
         if qa_template == 1 or qa_template == 2:
-            options.append(self.get_body_argument('option0'))
-            options.append(self.get_body_argument('option1'))
-            options.append(self.get_body_argument('option2'))
-            options.append(self.get_body_argument('option3'))
-            option4 = self.get_body_argument('option4', None)       # This is for some cases when certain questions can optionally have 5 options
-            if option4 is not None:
-                options.append(option4)
+            options = self.get_body_arguments('options')
             answer_input = self.get_body_arguments('answer')
             # answer reshaping
             q_answer_array = [0] * len(options)
@@ -271,7 +265,6 @@ class AddQuestion(BaseHandler):
             q_answer_array.append(max_ans)
         elif qa_template == 5:
             q_answer_array.append(self.get_body_argument('ans'))
-
         # Determine question signature fate
         if follows_previous == "1": follows_previous = True
         else:                       follows_previous = False

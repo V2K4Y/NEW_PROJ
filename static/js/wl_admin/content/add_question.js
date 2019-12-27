@@ -156,23 +156,45 @@ function editNext() {
     }
 }
 
-function add5thOption() {
+function addAnotherOption() {
+    function getNewOptionID() {
+        // Retrun a unique id for new option
+        function getRandomInt(min=1, max=100000) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min)) + min; //The maximum is exclusive and the minimum is inclusive
+        }
+        return Date.now()+getRandomInt();
+    }
+
+    var existingOptionsLength = $('#answer option').length;
+    if (existingOptionsLength > 7) {
+        generateAlert(false, 'Max 8 options supported!');
+        return;
+    }
+    var newOptionID = getNewOptionID();
     // Update option with new textarea
     var html = `
-        <div>
+        <div class="single_option">
             <div class="textbox_heading">
-                <button class="btn btn-sm btn-danger" type="button" disabled>OPTION 5
+                <button class="btn btn-sm btn-danger" type="button" disabled>OPTION ${existingOptionsLength+1}
+                    <span class="cross" onclick="deleteOption(this);">
+                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                    </span>
+                </button>
             </div>
             <div class="option_textarea">
-                <textarea name="option4" id="editable-option4" required></textarea>
+                <textarea name="options" id="editable-option${newOptionID}" required></textarea>
             </div>
         </div>`;
 
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
-    $('#editable-option4').trumbowyg(createOption('#editable-option4'));            // Update answer dropdown
-    $('.card_002 .answer select').append('<option value="4">OPTION 5</option>');
+    $(`#editable-option${newOptionID}`).trumbowyg(createOption(`#editable-option${newOptionID}`));            // Update answer dropdown
+    $('.card_002 .answer select').append(`<option value="${existingOptionsLength}">OPTION ${existingOptionsLength+1}</option>`);
     $('#answer').prop("selectedIndex",-1)
-    $('#add_5th_option').hide();                                                    // Hide `Add 5th Option` button
+    if (existingOptionsLength >= 7) {
+        $('#add_another_option').hide();                                                    // Hide `Add 5th Option` button
+    }
 }
 
 function showQuestionLoadModal() {
@@ -219,44 +241,53 @@ function getCookies() {
     return cookies;
 }
 
-function add_template_1() {
-    function addAnswer() {
+function add_template_1(options_length=null) {
+    function addAnswer(options_length) {
+        var html = '';
+        for(let i=0; i<options_length; i++) {
+            html += `<option value="${i}">OPTION ${i+1}</option>`;
+        }
         return `
         <div class="btn btn-sm btn-danger" type="button" disabled>
             <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
-            <select name='answer' id='answer' required>
-                <option value="0">OPTION 1</option>
-                <option value="1">OPTION 2</option>
-                <option value="2">OPTION 3</option>
-                <option value="3">OPTION 4</option>
-            </select>
+            <select name='answer' id='answer' required>${html}</select>
         </div>`;
     }
 
+    options_length = options_length ? options_length : 4;
     var html = "";
-    for(var opt=0; opt < 4; opt ++) {
+    for(var opt=0; opt < options_length; opt ++) {
         html += `
-            <div>
+            <div class="single_option">
                 <div class="textbox_heading">
                     <button class="btn btn-sm btn-danger" type="button" disabled>OPTION ${opt + 1}
+                        <span class="cross" onclick="deleteOption(this);">
+                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                        </span>
+                    </button>
                 </div>
                 <div class="option_textarea">
-                    <textarea name="option${opt}" id="editable-option${opt}" required></textarea>
+                    <textarea name="options" id="editable-option${opt}" required></textarea>
                 </div>
             </div>`;
     }
 
     $('#add_options').html(html);
-    var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-explanation'];
+    var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation'];
     init_trumbowyg(t_ele);
-    $(".answer").html(addAnswer());
+    $(".answer").html(addAnswer(options_length));
     $('#answer').parent().show();
     $("#answer").prop("selectedIndex", -1);
-    $('#add_5th_option').show();
+    if (options_length > 7) {
+        $('#add_another_option').hide();
+    }
+    else {
+        $('#add_another_option').show();
+    }
 }
 
-function add_template_2() {
-    add_template_1();
+function add_template_2(option_length=null) {
+    add_template_1(option_length);
     $('#answer').attr('multiple', 'multiple');
 }
 
@@ -282,7 +313,7 @@ function add_template_3() {
     $('#add_options').html("");
     $(".answer").html(html);
     init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
-    $('#add_5th_option').hide();
+    $('#add_another_option').hide();
 }
 
 function add_template_4() {
@@ -318,7 +349,7 @@ function add_template_4() {
         }
     });
     init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
-    $('#add_5th_option').hide();
+    $('#add_another_option').hide();
 }
 
 function add_template_5() {
@@ -336,7 +367,7 @@ function add_template_5() {
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
     init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
-    $('#add_5th_option').hide();
+    $('#add_another_option').hide();
 }
 
 function set_template(template_type) {
@@ -452,4 +483,48 @@ function enableTaxonomyDropdown() {
     $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], function(_, html_id) {
         $(`#${html_id}`).prop('disabled', false);
     });
+}
+
+function deleteOption(e) {
+    // Minimum options should be 4
+    if ($("#add_options .single_option").length > 3) {
+        // Remove current option
+        $(e).parent().parent().parent().fadeOut('slow', function() {
+            $(this).remove();
+            // $(e).parent().parent().parent().remove('slow');
+            let allOptions = $("#add_options .single_option");
+            // Update option number for remaining
+            allOptions.each(function(index, node) {
+                $(node).find('.textbox_heading button').html(`
+                OPTION ${index+1}
+                <span class="cross" onclick="deleteOption(this);">
+                    <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                </span>`);
+                $(node).find('.delete_option').html(`DELETE OPTION ${index+1}`);
+            });
+            // Remove the last option from answer select box
+            $("#answer option:last").remove();
+            $('#answer').prop("selectedIndex",-1);
+            // Show add_another_option button if the total no of options is less than 8
+            if (allOptions.length < 8) {
+                $('#add_another_option').show();
+            }
+        });
+    }
+    else {
+        generateAlert(false, 'Minimum 3 options should be there !');
+    }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }

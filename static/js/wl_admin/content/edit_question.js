@@ -147,10 +147,7 @@ function update_lang_supp(lg_arr, lang_code) {
 }
 
 function edit_update_template_1(options, q_ans_arr) {
-    add_template_1();
-    if(options.length == 5) {
-        add5thOption();
-    }
+    add_template_1(options.length);
     $.each(options, function(idx, opt) {
         if(idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx]) {
             $('#answer').val(idx).attr("selected");
@@ -160,10 +157,7 @@ function edit_update_template_1(options, q_ans_arr) {
 }
 
 function edit_update_template_2(options, q_ans_arr) {
-    add_template_2();
-    if( options.length == 5) {
-        add5thOption();
-    }
+    add_template_2(options.length);
     var id = [];
     $.each(options, function(idx, opt) {
         if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
