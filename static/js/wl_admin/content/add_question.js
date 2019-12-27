@@ -248,8 +248,10 @@ function add_template_1(options_length=null) {
             html += `<option value="${i}">OPTION ${i+1}</option>`;
         }
         return `
-        <div class="btn btn-sm btn-danger" type="button" disabled>
-            <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
+        <div class="btn btn-sm btn-danger" type="button" style="display: inline-table" disabled>
+            <div style="display: table-cell; vertical-align: middle;">
+                <span style="font-size: 1.1em; font-weight: bold">ANSWER</span>&nbsp;
+            </div>
             <select name='answer' id='answer' required>${html}</select>
         </div>`;
     }
@@ -289,23 +291,23 @@ function add_template_1(options_length=null) {
 function add_template_2(option_length=null) {
     add_template_1(option_length);
     $('#answer').attr('multiple', 'multiple');
+    $('.answer').append(`<br><b class="small text-muted">Press <code>ctrl + click</code> for multiselection</b>`);
 }
 
 function add_template_3() {
     var html = `
     <div class="form-group row">
-        <div class="col-md-9 col-form-label">
-            <div class="form-check">
-                <input class="form-check-input" type="radio" value="1" name="radios" required>
-                <label class="form-check-label" for="true">
-                    <button class="btn btn-sm btn-primary" type="button" disabled>True</button>
+        <div class="col-md-12 col-form-label">
+            <div class="form-check true_false_div">
+                <input id="trueCheck" class="form-check-input" type="radio" value="1" name="radios" required>
+                <label class="form-check-label" for="trueCheck">
+                    <button class="btn btn-sm btn-primary check_btn" type="button" onclick="trueCheck.click();">True</button>
                 </label>
             </div>
-            <br>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" value="0" name="radios" required>
-                <label class="form-check-label" for="false">
-                    <button class="btn btn-sm btn-primary" type="button" disabled>False</button>
+            <div class="form-check true_false_div">
+                <input id="falseCheck" class="form-check-input" type="radio" value="0" name="radios" required>
+                <label class="form-check-label" for="falseCheck">
+                    <button class="btn btn-sm btn-primary check_btn" type="button" onclick="falseCheck.click();">False</button>
                 </label>
             </div>
         </div>

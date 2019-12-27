@@ -189,8 +189,8 @@ function edit_update_template_5(q_ans_arr) {
 
 function updateQtemplateDropdown() {
     var html = `
-        <option id="4_option" value="1">4 Option</option>
-        <option id="MCQ" value="2">Multi-Tick</option>
+        <option id="single_choice" value="1">Single Choice</option>
+        <option id="multiple_choice" value="2">Multiple Choice</option>
         <option id="TF" value="3">True/False</option>
         <option id="Sb_numeric" value="4">Subjective Numeric</option>
         <option id="Sb_non_numeric" value="5">Subjective Non-Numeric</option>
