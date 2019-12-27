@@ -301,13 +301,13 @@ function add_template_3() {
             <div class="form-check true_false_div">
                 <input id="trueCheck" class="form-check-input" type="radio" value="1" name="radios" required>
                 <label class="form-check-label" for="trueCheck">
-                    <button class="btn btn-sm btn-primary check_btn" type="button" onclick="trueCheck.click();">True</button>
+                    <button class="btn btn-sm btn-primary disabled" type="button" onclick="trueCheck.click();">True</button>
                 </label>
             </div>
             <div class="form-check true_false_div">
                 <input id="falseCheck" class="form-check-input" type="radio" value="0" name="radios" required>
                 <label class="form-check-label" for="falseCheck">
-                    <button class="btn btn-sm btn-primary check_btn" type="button" onclick="falseCheck.click();">False</button>
+                    <button class="btn btn-sm btn-primary disabled" type="button" onclick="falseCheck.click();">False</button>
                 </label>
             </div>
         </div>
