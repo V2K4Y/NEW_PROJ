@@ -222,7 +222,7 @@ function modalSubmitAction() {
         if(resp.status) {
             var data = resp.result.data;
             // Updating question template
-            set_edit_template(data.qtmpl, data.q_option, data.q_string, data.ans_arr);
+            set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr);
         }
     });
     $('#dangerModal').modal("hide");
