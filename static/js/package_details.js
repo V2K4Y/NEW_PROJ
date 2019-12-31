@@ -252,7 +252,7 @@
 			var coupon_code = $("#coupon_code").val();
 			var req = {
 				method: 'POST',
-				url: '/payment',
+				url: '/payment?version=2',
 				data: {
 					'coupon_code': coupon_code,
 					'pack_id': pack_id,
@@ -295,6 +295,7 @@
 							<input type="hidden" name="INDUSTRY_TYPE_ID" value="${payment_data.INDUSTRY_TYPE_ID}" />
 							<input type="hidden" name="MOBILE_NO" value="${payment_data.MOBILE_NO}" />
 							<input type="hidden" name="EMAIL" value="${payment_data.EMAIL}" />
+							<input type="hidden" name="MERC_UNQ_REF" value="${payment_data.MERC_UNQ_REF}" />
 							<input type="hidden" name="CALLBACK_URL" value="${payment_data.CALLBACK_URL}" />
 							<input type="hidden" name="CHECKSUMHASH" value="${payment_data.CHECKSUMHASH}" />
 						</form>
@@ -341,6 +342,7 @@
 							'email': data.prefil.email,
 							'contact': data.prefil.phone
 						},
+						'notes': data.notes,
 						'handler': razorpay_response
 					}
 					var rzp1 = new Razorpay(options);

@@ -2689,6 +2689,9 @@ class PaymentHandler(BaseHandler):
             3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
         Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
         '''
+        # PayTM requires some data and their Checksum to start payment and those data should be forwored through a form in the front end or it will give Checksum error.
+        # So we are using this type of versing to prevent PayTM Checksum error in old android apps.
+        version = self.get_argument('version', None)
         # Aggregate data
         payment_req = escape.json_decode(self.request.body)
         pack_id = payment_req['pack_id']
@@ -2739,7 +2742,7 @@ class PaymentHandler(BaseHandler):
                 elif gateway_type == 'razor':
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paytm':
-                    gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user)
+                    gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user, version)
                 elif gateway_type == 'paypl':
                     gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
                 if not gateway_txnid:
@@ -2843,7 +2846,7 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
     params["receipt"] = txnid
     params["payment_capture"] = 1
     params["notes"] =  {
-        "package_id": package["id"]
+        "brand_name": self.eg_hosttable_meta['name_brand']
         }
     headers = {'Content-type': 'application/json'}
     create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
@@ -2864,13 +2867,16 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
                     'email': user['user_email'],
                     'phone': user['user_phone']
                 },
-                'order_id': response_data['id']
+                'order_id': response_data['id'],
+                'notes': {
+                    'brand_name': self.eg_hosttable_meta['name_brand']
+                }
             }
             self.write_api_response(data)
             return response_data['id']
 
 
-async def payTmPrePayment(self, txnid, package, final_amount, user):
+async def payTmPrePayment(self, txnid, package, final_amount, user, version):
     def generateChecksumHash(data, mkey):
         IV = "@@@@&&&&####$$$$"
         BLOCK_SIZE = 16
@@ -2904,6 +2910,8 @@ async def payTmPrePayment(self, txnid, package, final_amount, user):
     data['INDUSTRY_TYPE_ID'] = os.getenv('PAYTM_INDUSTRY_TYPE_ID')
     data['MOBILE_NO'] = user['user_phone']
     data['EMAIL'] = user['user_email']
+    if version == '2':
+        data['MERC_UNQ_REF'] = self.eg_hosttable_meta['name_brand'][:50]
     if self.x_device_auth_mech == 'header_based':
         '''
         For Header based Android devices
