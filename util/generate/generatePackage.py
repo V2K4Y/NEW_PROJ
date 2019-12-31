@@ -167,7 +167,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                 WHERE ES.%s=ANY($1::int[]) AND ES.level=4
             )
-            AND ETM.visible=true;
+            AND ETM.visibility = 9;
             ''' % (eg_hosttable_prefix, 'exam_id' if level_applicable in [0, 1, 2] else ('parent_id' if level_applicable == 3  else 'id'))
         test_count = await connection.fetchval(q, set([_['count_param'] for _ in candidates]))
         pack_name = pack['pack_name']
@@ -306,12 +306,12 @@ async def autoSubscribeClients(connection, client_id, pack_level, exam_ids, pack
         if pack_level in [0, 1, 2]:
             q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE ID = ANY($1::int[]);" % eg_hosttable_prefix
             if not await connection.fetchval(q, exam_ids):
-                print('>> Skipping domain as PSU is not present:', wlc['domain'])
+                print('>> Skipping domain as exam is not present:', wlc['domain'])
                 continue
         elif pack_level == 3:
             q = "SELECT COUNT(1) FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]);" % eg_hosttable_prefix
             if not await connection.fetchval(q, exam_ids):
-                print('>> Skipping domain as PSU is not present:', wlc['domain'])
+                print('>> Skipping domain as exam is not present:', wlc['domain'])
                 continue
         else:
             raise Exception("Inavlid level provided")
