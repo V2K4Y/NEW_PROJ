@@ -31,6 +31,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [1499, 1516]
 
+    # Some client opt for L2 packages in exams "NTA UGC NET, CSIR NET, TET, IIT JAM"
+    # For them we have defined a special coupon group containing these packages.
+    type_1_l2_packages = [
+            [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
+            [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
+            [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
+            [1532, 1541],                       # Teaching  ->  TET -> ...
+            [1542, 1543],                       # IIT JAM
+            [2196, 2207]                        # IIT JAM
+    ]
+
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
     # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
@@ -72,6 +83,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1556, 2114],                   # Complimentary packages with 4 days validity
                     [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
+                    [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
                     np_6_month_package_range
             ]
         },
@@ -104,12 +116,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
-                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
-                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
-                [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543],                       # IIT JAM
-                [2196, 2207]                        # IIT JAM
+               *type_1_l2_packages
             ]
         },
         # achieverstest.com
@@ -175,12 +182,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
-                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
-                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
-                [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543],                       # IIT JAM
-                [2196, 2207]                        # IIT JAM
+                *type_1_l2_packages
             ]
         },
         # testseries.ugcnetcoaching.in
@@ -188,12 +190,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                [1019, 1020],                       # Teaching  ->  NTA UGC NET  -> English
-                [1080, 1163],                       # Teaching  ->  NTA UGC NET  -> ...
-                [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
-                [1532, 1541],                       # Teaching  ->  TET -> ...
-                [1542, 1543],                       # IIT JAM
-                [2196, 2207]                        # IIT JAM
+                *type_1_l2_packages
             ]
         },
         # test.astral.education
