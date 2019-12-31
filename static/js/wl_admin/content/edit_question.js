@@ -86,7 +86,8 @@ function load_body() {
                 $('#insert_formula').on('click', function(arg){
                     if(currentNode != null){
                         currentNode.html(editor.getMathML());
-                        $('#editable-question').val($('.trumbowyg-editor').html());
+                        // Used to refresh the current textarea
+                        $(currentNode).closest('.trumbowyg-editor').next().val($(currentNode).closest('.trumbowyg-editor').html());
                         currentNode = null;
                     }
                 });
