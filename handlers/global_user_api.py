@@ -660,109 +660,127 @@ class PaymentAnalytics(GlobalUser_BaseHandler):
 class CohortAnalytics(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
-        action    = self.get_argument('action')
-
         eg_hosttable_prefix = 1
 
-        if action == 'cohort_analytics':
-            bucket_size = self.get_body_argument('bucket_size')
-            if bucket_size not in ['day', 'week', 'month']:
-                return self.write_api_response("", False, "Invalid bucket size")
+        action = self.get_argument('action')
 
-            def getDateRange(curr_date, prev=False):
-                '''
-                Function to get the start & end date of a given "bucket_size" from the current provided date,
-                either in forward direction or backward direction.
+        '''
+        All of the logic in cohort remains un-changed except the "base_tracking_query" part. The core idea of "base_tracking_query" represents the metric on which a group of users are tracked.
+            1. For action: "cohort_l5_activity" we track using "the number of test given in a timeperiod"
+            2. For action: "cohort_payment" we track using "the number of payments made in a timeperiod"
+        That is why we deal with only "base_tracking_query" at action level, and rest of the logic remains unchanged
 
-                E.g: For a "month" bucket if today is "25-11-2019 12:30:00 PM" , then:
-                    >> Previous slot range
-                        start_date = "01-10-2019 12:00:00 AM"
-                        end_date   = "31-10-2019 12:59:59 PM"
+        Note: "idx_col" is later used to sort the result of UNIONIZED query formed using the "base_tracking_query"
+        '''
 
-                    >> Next slot range
-                        start_date = "01-12-2019 12:00:00 AM"
-                        end_date   = "31-12-2019 12:59:59 PM"
-                '''
-                if bucket_size == 'day':
-                    if prev:
-                        end_date   = curr_date - timedelta(days=1)
-                        start_date = end_date
+        if action == 'cohort_l5_activity':
+            # User who gave the test at-least once in the given time-period is considered an active user
+            base_tracking_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_user_report WHERE date_submitted BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]))"
+
+        elif action == 'cohort_payment_activity':
+            # User who made payment at-least once in the given time-period is considered an active user
+            base_tracking_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_payment_transactions WHERE date_created BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]) AND amount > 0)"
+
+        else:
+            return self.write_api_response("", False, "Invalid cohort action")
+
+
+        bucket_size = self.get_body_argument('bucket_size')
+        if bucket_size not in ['day', 'week', 'month']:
+            return self.write_api_response("", False, "Invalid bucket size")
+
+        def getDateRange(curr_date, prev=False):
+            '''
+            Function to get the start & end date of a given "bucket_size" from the current provided date,
+            either in forward direction or backward direction.
+
+            E.g: For a "month" bucket if today is "25-11-2019 12:30:00 PM" , then:
+                >> Previous slot range
+                    start_date = "01-10-2019 12:00:00 AM"
+                    end_date   = "31-10-2019 12:59:59 PM"
+
+                >> Next slot range
+                    start_date = "01-12-2019 12:00:00 AM"
+                    end_date   = "31-12-2019 12:59:59 PM"
+            '''
+            if bucket_size == 'day':
+                if prev:
+                    end_date   = curr_date - timedelta(days=1)
+                    start_date = end_date
+                else:
+                    start_date = curr_date + timedelta(days=1)
+                    end_date   = start_date
+            elif bucket_size == 'week':
+                if prev:
+                    end_date   = curr_date - timedelta(days=curr_date.isoweekday())
+                    start_date = end_date - timedelta(days=6)
+                else:
+                    start_date = curr_date + timedelta(days=8-curr_date.isoweekday())
+                    end_date   = start_date + timedelta(days=6)
+            elif bucket_size == 'month':
+                if prev:
+                    end_date   = curr_date - timedelta(days=curr_date.day)
+                    start_date = end_date - timedelta(days=end_date.day-1)
+                else:
+                    curr_month_remaining_days = calendar.monthrange(curr_date.year, curr_date.month)[1] - curr_date.day
+                    start_date = curr_date + timedelta(days=curr_month_remaining_days+1)
+                    end_date   = start_date + timedelta(days=calendar.monthrange(start_date.year, start_date.month)[1]-1)
+
+            # Make sure that the time part of timestamp has proper offset
+            start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
+            end_date   = end_date.replace(hour=23, minute=59, second=59, microsecond=999999)
+
+            return start_date, end_date
+
+        # Number of rows, and columns. Leads to matrix of size: per_page_rows x per_page_rows
+        # Idea behind naming it "per_page_rows", was to allow scrolling of heatmap into next pages with subsequent daterange
+        per_page_rows = 9
+        # Get current localtime
+        curr_timezone = timezone(timedelta(hours=5, minutes=30))
+        curr_local_time = getCurrentTime().astimezone(curr_timezone)
+
+        response_ds = []
+        async with self.settings['pool'].acquire() as connection:
+            for idx_row in range(per_page_rows):
+                if idx_row == 0:
+                    row_date_range = getDateRange(curr_local_time, prev=True)
+                else:
+                    row_date_range = getDateRange(row_date_range[0], prev=True)
+
+                # Get users in the current slot that we will monitor
+                q = "SELECT ID FROM eg_%s_users WHERE date_created BETWEEN $1 AND $2;" % eg_hosttable_prefix
+                current_timeperiod_users_ids = [_['id'] for _ in await connection.fetch(q, *row_date_range)]
+
+                # Prepare the DS that will help to form the dynamic UNION query
+                agg_q_str, agg_q_args = [], [current_timeperiod_users_ids]
+
+                # Aggergate all the query string (agg_q_str) and arguments (agg_q_args) that are progression of current time peiord
+                for idx_col in range(per_page_rows):
+                    # Get date-range
+                    if idx_col == 0:
+                        col_date_range = row_date_range
                     else:
-                        start_date = curr_date + timedelta(days=1)
-                        end_date   = start_date
-                elif bucket_size == 'week':
-                    if prev:
-                        end_date   = curr_date - timedelta(days=curr_date.isoweekday())
-                        start_date = end_date - timedelta(days=6)
-                    else:
-                        start_date = curr_date + timedelta(days=8-curr_date.isoweekday())
-                        end_date   = start_date + timedelta(days=6)
-                elif bucket_size == 'month':
-                    if prev:
-                        end_date   = curr_date - timedelta(days=curr_date.day)
-                        start_date = end_date - timedelta(days=end_date.day-1)
-                    else:
-                        curr_month_remaining_days = calendar.monthrange(curr_date.year, curr_date.month)[1] - curr_date.day
-                        start_date = curr_date + timedelta(days=curr_month_remaining_days+1)
-                        end_date   = start_date + timedelta(days=calendar.monthrange(start_date.year, start_date.month)[1]-1)
+                        col_date_range = getDateRange(col_date_range[0])
 
-                # Make sure that the time part of timestamp has proper offset
-                start_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
-                end_date   = end_date.replace(hour=23, minute=59, second=59, microsecond=999999)
+                    # Aggregate query only when the end-date of given date-range is less than "curr_local_time".
+                    # The front-end code is also written such then when data is not there, then that particular box is not shown on heatmap
+                    if col_date_range[1] < curr_local_time:
+                        # Prepare "agg_q_str" and "agg_q_args"
+                        agg_q_str.append(base_tracking_query % (idx_col, eg_hosttable_prefix, len(agg_q_args)+1, len(agg_q_args)+2, 1))
+                        agg_q_args.extend(col_date_range)
 
-                return start_date, end_date
+                # Unionize queries and add ORDER clause, and get the result
+                # ORDER clause is added to make sure that result is obtained in the expected date-order
+                q = " UNION ".join(agg_q_str) + " ORDER BY idx_col;"
+                results = await connection.fetch(q, *agg_q_args)
 
-            # Number of rows, and columns. Leads to matrix of size: per_page_rows x per_page_rows
-            # Idea behind naming it "per_page_rows", was to allow scrolling of heatmap into next pages with subsequent daterange
-            per_page_rows = 9
-            # Get current localtime
-            curr_timezone = timezone(timedelta(hours=5, minutes=30))
-            curr_local_time = getCurrentTime().astimezone(curr_timezone)
+                # Append data in "response_ds"
+                response_ds.append({
+                    'date_range': [str(row_date_range[0]), str(row_date_range[1])],
+                    'data': list(map(lambda x: x['count'], results))
+                })
 
-            response_ds = []
-            async with self.settings['pool'].acquire() as connection:
-                for idx_row in range(per_page_rows):
-                    if idx_row == 0:
-                        row_date_range = getDateRange(curr_local_time, prev=True)
-                    else:
-                        row_date_range = getDateRange(row_date_range[0], prev=True)
-
-                    # Get users in the current slot that we will monitor
-                    q = "SELECT ID FROM eg_%s_users WHERE date_created BETWEEN $1 AND $2;" % eg_hosttable_prefix
-                    current_timeperiod_users_ids = [_['id'] for _ in await connection.fetch(q, *row_date_range)]
-
-                    # Prepare the DS that will help to form the dynamic UNION query
-                    agg_q_str, agg_q_args = [], [current_timeperiod_users_ids]
-                    # Any user who gave the test at-least once in the given time-period is considered an active user
-                    base_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_user_report WHERE date_submitted BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]))"
-
-                    # Aggergate all the query string (agg_q_str) and arguments (agg_q_args) that are progression of current time peiord
-                    for idx_col in range(per_page_rows):
-                        # Get date-range
-                        if idx_col == 0:
-                            col_date_range = row_date_range
-                        else:
-                            col_date_range = getDateRange(col_date_range[0])
-
-                        # Aggregate query only when the end-date of given date-range is less than "curr_local_time".
-                        # The front-end code is also written such then when data is not there, then that particular box is not shown on heatmap
-                        if col_date_range[1] < curr_local_time:
-                            # Prepare "agg_q_str" and "agg_q_args"
-                            agg_q_str.append(base_query % (idx_col, eg_hosttable_prefix, len(agg_q_args)+1, len(agg_q_args)+2, 1))
-                            agg_q_args.extend(col_date_range)
-
-                    # Unionize queries and add ORDER clause, and get the result
-                    # ORDER clause is added to make sure that result is obtained in the expected date-order
-                    q = " UNION ".join(agg_q_str) + " ORDER BY idx_col;"
-                    results = await connection.fetch(q, *agg_q_args)
-
-                    # Append data in "response_ds"
-                    response_ds.append({
-                        'date_range': [str(row_date_range[0]), str(row_date_range[1])],
-                        'data': list(map(lambda x: x['count'], results))
-                    })
-
-            return self.write_api_response(response_ds)
+        return self.write_api_response(response_ds)
 
 
 class ExamBasedAnalytics(GlobalUser_BaseHandler):

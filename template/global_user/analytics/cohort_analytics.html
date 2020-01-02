@@ -8,11 +8,11 @@
 
 <div class="row">
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
-        <!-- CARD 1: Cohort Analysis -->
-        <div class="card" id="card_cohort_analysis">
+        <!-- CARD 1: Cohort L5 Activity Analysis -->
+        <div class="card" id="card_cohort_l5_activity_analysis">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Cohort Analysis</strong>
+                <strong>Cohort Signup Engagement</strong>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -20,7 +20,7 @@
                         <div class="canvasWrapper">
                             <div class="canvasAreaWrapper">
                                 <!-- "min-height" is set because when the data is beign fetched from server, then graph should have some height so that loader is visible properly -->
-                                <div id="cohort_heatmap" style="min-height: 300px;">
+                                <div class="cohort_heatmap" style="min-height: 300px;">
                                 </div>
                             </div>
                         </div>
@@ -31,7 +31,40 @@
                     <div class="col-sm-12 col-md-4 offset-md-4">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Cohort Size</small>
-                            <select class="form-control" id="cohort_size" onchange="updateCohortAnalysis();">
+                            <select class="form-control cohort_size" onchange="updateCohortAnalysis('card_cohort_l5_activity_analysis');">
+                                <option value="day">Day</option>
+                                <option value="week">Week</option>
+                                <option value="month">Month</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- CARD 2: Cohort Payment Activity Analysis -->
+        <div class="card" id="card_cohort_payment_activity_analysis">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Cohort Payment</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <!-- "min-height" is set because when the data is beign fetched from server, then graph should have some height so that loader is visible properly -->
+                                <div class="cohort_heatmap" style="min-height: 300px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Cohort Size</small>
+                            <select class="form-control cohort_size" onchange="updateCohortAnalysis('card_cohort_payment_activity_analysis');">
                                 <option value="day">Day</option>
                                 <option value="week">Week</option>
                                 <option value="month">Month</option>

@@ -1,13 +1,22 @@
-var TRANSACTION_GRAPH_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null, COHORT_HEATMAP = null;
+"use strict";
+
+// Below variable is used to hold the references of APEX chart graphs
+var COHORT_HEATMAP = {};
+
+// Below mapping holds the mapping for the "action" string to be associated with the given Cohort graph type
+const CARD_IDS_ACTION_MAP = {
+    'card_cohort_l5_activity_analysis': 'cohort_l5_activity',
+    'card_cohort_payment_activity_analysis': 'cohort_payment_activity'
+}
 
 window.onload = init();
 
 function init() {
-    // Update cohort analysis
-    updateCohortAnalysis();
+    // Update cohort analysis for the cards defined in "CARD_IDS_ACTION_MAP"
+    Object.keys(CARD_IDS_ACTION_MAP).map(updateCohortAnalysis);
 }
 
-function updateCohortAnalysis() {
+function updateCohortAnalysis(card_id) {
     function getShortenedDaterangeName(date_range) {
         // Generate a user friendly name from given daterange
         let options = {month: 'short', day: 'numeric', year: 'numeric'};
@@ -19,11 +28,15 @@ function updateCohortAnalysis() {
         }
     }
 
-    let load_animation_node = $('#cohort_heatmap').parent();
+    // Start the load animation. This will be un-set ones the API response is received
+    let load_animation_node = $(`#${card_id} .canvasAreaWrapper`);
     toggleLoadAnimation(load_animation_node, 'on');
 
-    let url = "/api/v1/global_user/analytics/cohort?action=cohort_analytics";
-    let request_ds = {'bucket_size': $('#cohort_size').val(), 'from_date':'', 'to_date': ''};
+    // Initiate API call
+    let url = `/api/v1/global_user/analytics/cohort?action=${CARD_IDS_ACTION_MAP[card_id]}`;
+    let bucket_size = $(`#${card_id} .cohort_size`).val();
+    let request_ds = {'bucket_size': bucket_size};
+
     let x_label_prefix = capitalizeFirstLetter(request_ds['bucket_size']);
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
@@ -48,18 +61,19 @@ function updateCohortAnalysis() {
         data_series.reverse();
 
         // Update graph
-        updateCohortHeatmap(data_series, x_labels, function() {
+        updateCohortHeatmap(card_id, data_series, x_labels, function() {
             toggleLoadAnimation(load_animation_node, 'off');
         });
     });
 }
 
-function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallback) {
+function updateCohortHeatmap(card_id, data_series, x_labels, removeLoadingAnimationCallback) {
+    let apex_chart_heatmap_node = $(`#${card_id} .cohort_heatmap`)[0];
     function unsetOverflowIfContainerAndGraphWidthDifferenceIsLess() {
         // When the difference between heatmap container and graph becomes very less, remove the "overflow" property from container.
         // This is to overcome the buggy behaviour when side-bars get added even though its not needed.
-        let container_node = $('#cohort_heatmap')[0].parentElement.parentElement;
-        let graph_node = $('#cohort_heatmap')[0].firstElementChild;
+        let container_node = apex_chart_heatmap_node.parentElement.parentElement;
+        let graph_node = apex_chart_heatmap_node.firstElementChild;
         let container_width = container_node.offsetWidth, graph_width = graph_node.offsetWidth;
         if((graph_width >= container_width) && (graph_width - container_width < 20)) {
             container_node.style.overflowX = "unset";
@@ -70,7 +84,7 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
 
     // Constant to dynamically scale heatmap based on number of buckets
     let box_size_constant_height = 50, box_size_constant_width=70;
-    $('#card_cohort_analysis .canvasAreaWrapper').css({'min-width': `${box_size_constant_width*data_series.length}px`});
+    $(`#${card_id} .canvasAreaWrapper`).css({'min-width': `${box_size_constant_width*data_series.length}px`});
 
     var options = {
         chart: {
@@ -85,7 +99,7 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
                     // because ones the "overflow" behaviour gets un-set, graph redraw will be invoked, which will again introduce the buggy sidebar
                     // Also we could have removed animation by passing this configuration at first initialization itself,
                     // but choose not to do that as initial animation looks goood :)
-                    COHORT_HEATMAP.updateOptions({chart: { animations: {enabled: false }}});
+                    COHORT_HEATMAP[card_id].updateOptions({chart: { animations: {enabled: false }}});
                     unsetOverflowIfContainerAndGraphWidthDifferenceIsLess();
                 },
             }
@@ -134,10 +148,10 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
             categories: x_labels,
         }
     }
-    if (COHORT_HEATMAP == null) {
+    if (!(card_id in COHORT_HEATMAP)) {
         // Initialize graph if its getting rendered first time
-        COHORT_HEATMAP = new ApexCharts(document.querySelector("#cohort_heatmap"), options);
-        COHORT_HEATMAP.render();
+        COHORT_HEATMAP[card_id] = new ApexCharts(apex_chart_heatmap_node, options);
+        COHORT_HEATMAP[card_id].render();
         // Add event-listener to remove sidebars that may appear again when window resize event occurs
         window.addEventListener('resize', function(event) {
             // We call it after 200 ms, because graph is not perfectly ready just after window is resized leading to bad calculations
@@ -145,7 +159,7 @@ function updateCohortHeatmap(data_series, x_labels, removeLoadingAnimationCallba
           });
     } else {
         // Update graph, if its instance already existed
-        COHORT_HEATMAP.updateOptions(options);
+        COHORT_HEATMAP[card_id].updateOptions(options);
     }
 
     removeLoadingAnimationCallback();
