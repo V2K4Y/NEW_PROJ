@@ -2349,6 +2349,20 @@ class ajaxOffers(BaseHandler):
                 res = await connection.fetch(q, int(bundle_id) )
             response_ds = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in res]
             self.write_api_response(response_ds)
+        
+        elif action == 'get_packs_using_exam_ids':
+            exam_ids = self.get_argument('exam_ids')
+            exam_ids = list(map(lambda x: int(x), escape.json_decode(exam_ids)))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EP.ID AS pack_id, EP.pack_name AS pack_name, EP.price AS pack_price, EP.orig_price AS pack_orig_price, EP.validity AS pack_validity
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id=EP.ID
+                    WHERE (EP.pack_type='PT_1' OR EP.pack_type='PT_2') AND EP.visibility=9 AND EP.validity=365 AND EPMT.exam_id=ANY($1::INT[]);
+                    '''
+                res = await connection.fetch(q, exam_ids)
+            response_ds = [[_['pack_id'], _['pack_name'], int(_['pack_price']), int(_['pack_orig_price']), int(_['pack_validity'])] for _ in res]
+            self.write_api_response(response_ds)
 
     @userLevel5
     async def post(self):

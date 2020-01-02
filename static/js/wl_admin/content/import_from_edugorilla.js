@@ -212,6 +212,10 @@ function verifySelectionsConfirmSubmit() {
 }
 
 function submitAction() {
+    // Hide the import confirmation modal
+    $('#dangerModal').modal("hide");
+    // Show the import status modal
+    $('#progressModal').modal("show");
     $("#importbtn").attr('disabled', true);
     $("#importbtn").css('cursor', 'not-allowed');
     var url = "/wl_admin/content/import_from_edugorilla";
@@ -222,11 +226,11 @@ function submitAction() {
         contentType: 'application/json',
         dataType: 'json',
         success: function () {
-            // Hide the modal
-            $('#dangerModal').modal("hide");
-            window.location = "/wl_admin";
             // Dump in session to be shown at next page
             sessionStorageDumpData("Successfully imported");
+            $("#importStatusMsg h5").html('Creating offer slider for homepage');
+            // Add offer slider
+            addOfferForL0();
         },
         error: function (xhr, status, err) {
             alert('Somethinhg went wrong.');
@@ -241,4 +245,222 @@ function sessionStorageDumpData(msg) {
             'STORE_AGE': STORE_AGE
         });
     sessionStorage.setItem(SESSION_STORE_KEY_NAME, sess_json);
+}
+
+function addOfferForL0() {
+    $.get('/api/v1/wl_admin/ajax_offers?action=get_existing_offers', function(response) {
+        if (response.status) {
+            // Check if any offer is in database or not
+            if (response.result.data.length == 0) {
+                var allL0Ids = [];
+                // Get selected L0 ids
+                $("#L0_card").find('button.active').each(function(_, node) {
+                    allL0Ids.push(node.id.split('_')[1]);
+                });
+                var randomSelectedL0s = allL0Ids.sort(() => Math.random() - Math.random()).slice(0, 2);
+                // Get package details regarding the selected L0 ids
+                $.get('/api/v1/wl_admin/ajax_offers?action=get_packs_using_exam_ids', {'exam_ids': JSON.stringify(randomSelectedL0s)}, function (response) {
+                    if (response.status) {
+                        var data = response.result.data;
+                        renderCanvas(data[0], 0).then(function(resp) {
+                            addOffer(resp);
+                            if (data.length > 1) {
+                                renderCanvas(data[1], 1).then(function(resp) {
+                                    addOffer(resp);
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+            else {
+                $("#importStatusMsg h5").html('Successfully imported the exams');
+                setTimeout(() => location.href = '/wl_admin', 2000);
+            }
+        }
+        else {
+            console.log(response.msg);
+        }
+    });
+}
+
+function renderCanvas(data, index) {
+    return new Promise((resolve, _) => {
+        // Aggergate the package related information
+        let pack_id = data[0];
+        let pack_name = data[1];
+        let final_price = data[2];
+        let original_price = data[3];
+        let days = data[4];
+        let imageText = {middle: "Unlock"};
+        let discount = Math.round(((original_price-final_price)/original_price) * 100);
+
+
+        // Prepare canvas
+        let canvas = $('#createOfferImages')[0];
+        let ctx = canvas.getContext('2d');
+
+        function drawDesktopImage() {
+            return new Promise((resolve, _) => {
+                // Creating Desktop Image object
+                var desktop_img = new Image(60, 60);
+                desktop_img.src = '/static/images/wl_admin_package_images/static_images_banner.png';
+                desktop_img.input_object_name = 'offer_image_desktop';
+                desktop_img.onload = () => {
+                    let tempImgData = {};
+                    // Function to draw desktop image on canvas
+                    let width = desktop_img.naturalWidth;
+                    let height = desktop_img.naturalHeight;
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                    ctx.drawImage(desktop_img, 0, 0);
+
+                    // Right Section
+                    ctx.font = "Bolder 30px Calibri";
+                    let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                    gradient.addColorStop("0", "magenta");
+                    gradient.addColorStop("1","blue");
+                    ctx.fillStyle = gradient;
+                    ctx.fillText(days + " DAYS ₹" + final_price, width - 570, (height/2)  + 16);
+
+                    // Middle Section 
+                    ctx.font = "Bolder 48px Calibri";
+                    gradient.addColorStop("0","yellow");
+                    gradient.addColorStop("0.25", "yellow");
+                    gradient.addColorStop("0.5","orange");
+                    gradient.addColorStop("0.9", "red");
+                    gradient.addColorStop("1.0", "red");
+                    ctx.fillStyle = gradient;
+                    let packageFieldWidth = 375;
+                    let unlockTextWidth = ctx.measureText(imageText.middle).width;
+                    ctx.fillText(imageText.middle, (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
+                    // Calculate the offset width of the package name for desktop image
+                    let packnameWithCustomString = `${pack_name}`;
+                    let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+                    let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+                    let packNameStartingPoint = (width/2 - 308) + packOffsetWidth;
+                    ctx.fillStyle = 'white';
+                    ctx.fillText(packnameWithCustomString, packNameStartingPoint, (height/2) + 38);
+
+                    // Left Section
+                    ctx.font = "Italic 58px Arial";
+                    ctx.fillStyle = "white";
+                    ctx.rotate(6.17847);
+                    ctx.fillText(discount, 270, height/2 - 22);
+                    
+                    let imgData = canvas.toDataURL();
+                    tempImgData[desktop_img.input_object_name] = imgData;
+                    resolve(tempImgData);
+                };
+            });
+        }
+
+        function drawMobileImage() {
+            return new Promise((resolve, _) => {
+                // Creating Mobile Image object
+                var mobile_img = new Image(60, 60);
+                mobile_img.src = '/static/images/wl_admin_package_images/static_images_banner-mobile.png';
+                mobile_img.input_object_name = 'offer_image_mobile';
+                mobile_img.onload = () => {
+                    let tempImgData = {};
+                    // Function to draw mobile image on canvas
+                    let width = mobile_img.naturalWidth;
+                    let height = mobile_img.naturalHeight;
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                    ctx.drawImage(mobile_img, 0, 0);
+                    
+                    // Right Section
+                    ctx.font = "Bolder 12px Calibri";
+                    let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                    gradient.addColorStop("0", "magenta");
+                    gradient.addColorStop("1","blue");
+                    ctx.fillStyle = gradient;
+                    ctx.fillText(days + " DAYS ₹" + final_price, width/2 + 33, (height/2)  + 32);
+
+                    // Middle Section
+                    ctx.font = "Bolder 17px Calibri"; 
+                    gradient.addColorStop("0","yellow");
+                    gradient.addColorStop("0.25", "yellow");
+                    gradient.addColorStop("0.5","orange");
+                    gradient.addColorStop("0.9", "red");
+                    gradient.addColorStop("1.0", "red");
+                    ctx.fillStyle = gradient;
+                    let packageFieldWidth = (width/2 - 60);
+                    let unlockTextWidth = ctx.measureText(imageText.middle).width;
+                    ctx.fillText(imageText.middle, (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
+                    // Calculate the offset width of the package name for mobile image
+                    let packnameWithCustomString = `${pack_name}`;
+                    let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+                    let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+                    ctx.fillStyle = 'white';
+                    ctx.fillText(packnameWithCustomString, (width/2 + packOffsetWidth), 83);
+
+                    // Left Section
+                    ctx.font = "Italic 28px Arial";
+                    ctx.fillStyle = "white";
+                    ctx.rotate(6.17847);
+                    ctx.fillText(discount, 28, 68);
+
+                    let imgData = canvas.toDataURL();
+                    tempImgData[mobile_img.input_object_name] = imgData;
+                    resolve(tempImgData);
+                };
+            });
+        }
+        var desktopImage = drawDesktopImage().then((x) => x);
+        var mobileImage = drawMobileImage().then((x) => x);
+        Promise.all([desktopImage, mobileImage]).then(function(values) {
+            let offer_images = Object.assign({}, values[0], values[1]);
+            let return_ds = {
+                packages: pack_id,
+                offer_name: `${pack_name} (${days} days)`,
+                offer_type: 2
+            };
+            return_ds = Object.assign({}, return_ds, offer_images)
+            resolve(return_ds);
+        });
+    });
+}
+
+// Add offer slider
+function addOffer(data) {
+    function dataURItoBlob(dataURI) {
+        var byteString = atob(dataURI.split(',')[1]);
+        var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
+      
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+            ia[i] = byteString.charCodeAt(i);
+        }
+        var blob = new Blob([ab], {type: mimeString});
+        return blob;
+    }
+    var formHtml = `
+        <form id="offer">
+            <input type="text" name="offer_name" value="${data.offer_name}">
+            <input type="text" name="offer_type" value="${data.offer_type}">
+            <input type="text" name="packages" value="${data.packages}">
+        </form>`;
+    $('#offers').html(formHtml);
+
+    // Prepare formData from existng elements
+    var formData = new FormData($('#offer')[0]);
+    formData.append('offer_image_desktop', dataURItoBlob(data.offer_image_desktop), 'banner.png');
+    formData.append('offer_image_mobile', dataURItoBlob(data.offer_image_mobile), 'banner_mobile.png');
+
+    // Submit data to server
+    $.ajax({
+        type: 'POST',
+        url: '/api/v1/wl_admin/ajax_offers?action=offer_add',
+        data: formData,
+        processData: false,
+        contentType: false
+    }).done(function(response) {
+        $("#importStatusMsg h5").html('Successfully imported the exams');
+        setTimeout(() => location.href = '/wl_admin', 2000);
+    });
 }
