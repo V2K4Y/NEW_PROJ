@@ -4491,3 +4491,85 @@ class TestSeriesPrintKit(BaseHandler):
     @userLevel6
     def get(self):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
+
+
+class DiscountCoupons(BaseHandler):
+    def initialize(self):
+        # Based on this contant, the value of "min_cart_value" value will be calculated. Currently its random guessed, and can be un-optimal
+        self.min_price_constant = 300
+        # The coupon group which lists the packages on which the current coupon will be applicalble
+        # '1008' is a special coupon group that represents all packages
+        self.all_packages_coupon_group = '1008'
+
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/coupons/discount_coupons.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'existing_discount_coupons':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT coupon_code, min_cart_value::FLOAT, percent_discount::FLOAT, activation_count::INTEGER, date_created::TEXT FROM eg_%s_coupons WHERE coupon_type=1 ORDER BY date_created DESC;" % self.eg_hosttable_prefix
+                results = await connection.fetch(q)
+            resposne_ds = list(map(lambda x: dict(x), results))
+            return self.write_api_response(resposne_ds)
+
+        elif action == 'get_min_price_constant':
+            return self.write_api_response(self.min_price_constant)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'create_coupon':
+            coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
+            percent_discount = float(self.get_body_argument('percent_discount'))
+
+            coupon_type = 1
+            coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
+            total_issueable = 4000                      # Can be used this many times
+            max_discount = 0                            # 0 implies not applicable
+            per_user_count = 1                          # How many times a single user can use it
+            coupon_name = 'Discount'
+            expiry_date = "31/Dec/2026 11:59:59 PM"     # This is a random date from future. Ideally it is to be moved to front-end and must be choose by client. Currently its kept here to keep things simple.
+            min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
+
+            expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Check if given coupon code is unique, otherwise constraint error will make the query fail
+                    q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
+                    coupon_code_count = await connection.fetchval(q, coupon_code)
+                    if coupon_code_count > 0:
+                        return self.write_api_response("", False, "Please use a different coupon code. A coupon already exists with this code.")
+                    # Get coupon group id (ID) from coupon group code (group_code)
+                    q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
+                    coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
+                    if not coupongroup_id:
+                        return self.write_api_response("", False, "All package coupon group missing in database")
+                    q = '''
+                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date)
+            return self.write_api_response(1)
+
+        elif action == 'delete_coupon':
+            coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # As a security check, make sure that its only type 1 coupon before deleting
+                    q = "SELECT ID FROM eg_%s_coupons WHERE coupon_code=$1 AND coupon_type=1;" % self.eg_hosttable_prefix
+                    coupon_id = await connection.fetchval(q, coupon_code)
+                    if not coupon_id:
+                        return self.write_api_response("", False, "Invalid coupon code")
+                    # Remove any coupon refernce from transaction table
+                    q = "UPDATE eg_%s_payment_temp_session SET coupon_id=NULL WHERE coupon_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coupon_id)
+                    q = "UPDATE eg_%s_payment_transactions SET coupon_id=NULL WHERE coupon_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coupon_id)
+                    # Delete the coupon
+                    q = "DELETE FROM eg_%s_coupons WHERE ID=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, coupon_id)
+            return self.write_api_response(1)
