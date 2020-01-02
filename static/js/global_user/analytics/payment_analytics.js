@@ -1,16 +1,19 @@
-var TRANSACTION_GRAPH_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
+var TRANSACTION_GRAPH_RECURRING_PAYMENT = null, TRANSACTION_GRAPH_NEW_USER_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
 
 window.onload = init();
 
 function init() {
-    let graph_ids = [
-        ['transaction_payment_date_filter', updateRecurringPaymentTransactions],
+    // Array containing DS that holds the tuple for a card's "date_filter" id and the card's initialization function
+    // This DS makes easy execution of tasks defined in "init()"
+    let date_filter_card_init_function_mapping = [
+        ['transaction_recurring_payment_date_filter', updateRecurringPaymentTransactions],
+        ['transaction_new_user_payment_date_filter', updateNewUsersPaymentTransactions],
         ['transaction_package_date_filter', updatePackageTransactions],
     ];
-    // // Initialize daterangepicker
-    graph_ids.map(x => initializeDateRangePicker(x[0], x[1]));
-    // // Update Payment & Package graphs
-    graph_ids.map(x => x[1]());
+    // Initialize all daterangepicker
+    date_filter_card_init_function_mapping.map(x => initializeDateRangePicker(x[0], x[1]));
+    // Update all card graphs
+    date_filter_card_init_function_mapping.map(x => x[1]());
 }
 
 // ######################################### Payment Transactions Graph #########################################
@@ -19,8 +22,8 @@ function updateRecurringPaymentTransactions() {
     function generateRequestDS() {
         let request_ds = {};
         let from_date = null, to_date = null;       // empty should always be null
-        if($("#transaction_payment_date_filter").val() != '') {
-            var date_range = $("#transaction_payment_date_filter").data('daterangepicker');
+        if($("#transaction_recurring_payment_date_filter").val() != '') {
+            var date_range = $("#transaction_recurring_payment_date_filter").data('daterangepicker');
             from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
             to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         }
@@ -51,23 +54,23 @@ function updateRecurringPaymentTransactions() {
         } else {
             date_format = 'MMM D';
         }
-        // Prepare "payments_graph_ds", this will be used by "updateRecurringGraphCanvas()"
+        // Prepare "payments_graph_ds", this will be used by "updateRecurringPaymentGraphCanvas()"
         $.each(json_data['data'], function(_, data) {
             payments_graph_ds['date'].push(data[0]);
             payments_graph_ds['ds_pay_count'].push(data[1]);
             payments_graph_ds['ds_reccur_pay_count'].push(data[2]);
         });
         // Draw graph
-        updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, function() {
+        updateRecurringPaymentGraphCanvas(payments_graph_ds, date_format, unit, function() {
             toggleLoadAnimation(load_animation_node, 'off');
         });
    });
 }
 
-function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
-    if (TRANSACTION_GRAPH_PAYMENT != null) {
+function updateRecurringPaymentGraphCanvas(payments_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if (TRANSACTION_GRAPH_RECURRING_PAYMENT != null) {
         // To update the current graph, its important to destroy the original
-        TRANSACTION_GRAPH_PAYMENT.destroy();
+        TRANSACTION_GRAPH_RECURRING_PAYMENT.destroy();
     }
 
     if(!payments_graph_ds['date'].length) {
@@ -84,7 +87,7 @@ function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, remove
     $('#card_recurring_payment .canvasAreaWrapper canvas').prop('height', 300);    // Explicit height setting
 
     // Prepare chart
-    TRANSACTION_GRAPH_PAYMENT = new Chart($('#card_recurring_payment canvas'), {
+    TRANSACTION_GRAPH_RECURRING_PAYMENT = new Chart($('#card_recurring_payment canvas'), {
         responsive: true,
         type: 'line',
         data: {
@@ -171,6 +174,120 @@ function updateRecurringGraphCanvas(payments_graph_ds, date_format, unit, remove
 }
 
 // ###########################################################################################################
+
+
+// ######################################### New Users Payment Graph #########################################
+
+function updateNewUsersPaymentTransactions() {
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($("#transaction_new_user_payment_date_filter").val() != '') {
+            var date_range = $("#transaction_new_user_payment_date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+        return request_ds;
+    }
+
+    let load_animation_node = $('#card_new_users_payment .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
+    let url = "/api/v1/global_user/analytics/payment?action=new_users_payment";
+    let request_ds = generateRequestDS();
+
+    $.post(url, request_ds, function(resp) {
+        let json_data = resp.result.data;
+        let unit = json_data['date_unit'], date_format = null;
+        let payments_graph_ds = {
+            'ds_pay_count': [],
+            'date': [],
+        };
+
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
+        }
+        // Prepare "payments_graph_ds", this will be used by "updateNewUsersPaymentGraphCanvas()"
+        $.each(json_data['data'], function(_, data) {
+            payments_graph_ds['date'].push(data[0]);
+            payments_graph_ds['ds_pay_count'].push(data[1]);
+        });
+        // Draw graph
+        updateNewUsersPaymentGraphCanvas(payments_graph_ds, date_format, unit, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
+   });
+}
+
+function updateNewUsersPaymentGraphCanvas(payments_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if (TRANSACTION_GRAPH_NEW_USER_PAYMENT != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_GRAPH_NEW_USER_PAYMENT.destroy();
+    }
+
+    if(!payments_graph_ds['date'].length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#card_new_users_payment .canvasAreaWrapper').hide();
+        $('#card_new_users_payment .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_new_users_payment .canvasAreaWrapper').fadeIn();                      // Show canvas
+    $('#card_new_users_payment .no_data').hide();                                  // Hide no-data message
+    $('#card_new_users_payment .canvasAreaWrapper canvas').prop('height', 300);    // Explicit height setting
+
+    // Prepare chart
+    TRANSACTION_GRAPH_NEW_USER_PAYMENT = new Chart($('#card_new_users_payment canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: payments_graph_ds['date'],
+            datasets: [
+                {
+                    label: "Total Transactions",
+                    data: payments_graph_ds['ds_pay_count'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                }
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }]
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+
+    removeLoadingAnimationCallback();
+}
+
+// ###########################################################################################################
+
 
 
 // ######################################### Package Transactions Graph #########################################
