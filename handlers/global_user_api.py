@@ -700,19 +700,22 @@ class CohortAnalytics(GlobalUser_BaseHandler):
         action = self.get_argument('action')
 
         '''
-        All of the logic in cohort remains un-changed except the "base_tracking_query" part. The core idea of "base_tracking_query" represents the metric on which a group of users are tracked.
-            1. For action: "cohort_l5_activity" we track using "the number of test given in a timeperiod"
-            2. For action: "cohort_payment" we track using "the number of payments made in a timeperiod"
-        That is why we deal with only "base_tracking_query" at action level, and rest of the logic remains unchanged
+        All of the logic in cohort remains un-changed except the "user_slot_query" and "base_tracking_query" part.
+        The core idea of represents the metric on which a group of users are tracked.
+            1. For action: "cohort_l5_activity" we track using users belonging to "signup_date" and "the tests given by them in subsequent timeperiod"
+            2. For action: "cohort_payment" we track using "the number of users who made payments in a timeperiod" and "the subsequesnt payments made by them"
+        That is why we deal with only ""user_slot_query" and "base_tracking_query" at action level, and rest of the logic remains unchanged
 
         Note: "idx_col" is later used to sort the result of UNIONIZED query formed using the "base_tracking_query"
         '''
 
         if action == 'cohort_l5_activity':
+            user_slot_query = "SELECT ID AS user_id FROM eg_%s_users WHERE date_created BETWEEN $1 AND $2;" % eg_hosttable_prefix
             # User who gave the test at-least once in the given time-period is considered an active user
             base_tracking_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_user_report WHERE date_submitted BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]))"
 
         elif action == 'cohort_payment_activity':
+            user_slot_query = "SELECT DISTINCT ON (user_id) user_id FROM eg_%s_payment_transactions WHERE date_created BETWEEN $1 AND $2 AND amount > 0;" % eg_hosttable_prefix
             # User who made payment at-least once in the given time-period is considered an active user
             base_tracking_query = "(SELECT %s AS idx_col, COUNT(DISTINCT(user_id)) FROM eg_%s_payment_transactions WHERE date_created BETWEEN $%s AND $%s AND user_id = ANY($%s::int[]) AND amount > 0)"
 
@@ -783,8 +786,7 @@ class CohortAnalytics(GlobalUser_BaseHandler):
                     row_date_range = getDateRange(row_date_range[0], prev=True)
 
                 # Get users in the current slot that we will monitor
-                q = "SELECT ID FROM eg_%s_users WHERE date_created BETWEEN $1 AND $2;" % eg_hosttable_prefix
-                current_timeperiod_users_ids = [_['id'] for _ in await connection.fetch(q, *row_date_range)]
+                current_timeperiod_users_ids = list(map(lambda row: row['user_id'], await connection.fetch(user_slot_query, *row_date_range)))
 
                 # Prepare the DS that will help to form the dynamic UNION query
                 agg_q_str, agg_q_args = [], [current_timeperiod_users_ids]
