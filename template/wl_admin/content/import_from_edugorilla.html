@@ -64,7 +64,7 @@
 
 <!-- Modal -->
 <div class="row" style="z-index: 999999;">
-    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
+    <div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
         aria-hidden="true">
         <div class="modal-dialog modal-danger" role="document">
             <div class="modal-content">
@@ -84,6 +84,33 @@
                     <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
                 </div>
                 <div id="quantum_hypocrisy_in_parallel_universe" style="display: none;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 9999999999;">
+    <div class="modal fade" id="progressModal" tabindex="-1" role="dialog" aria-labelledby="progressModal" aria-hidden="true" data-backdrop="static" style="display: none;">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Import Status</h4>
+                </div>
+                <div class="modal-body">
+                    <div hidden>
+                        <div hidden id="offers"></div>
+                        <canvas id="createOfferImages" style="width: 100%;"></canvas>
+                    </div>
+                    <div>
+                        <div class="col-md-12 text-center" id="importStatusMsg">
+                            <h5>Import is in progress</h5>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
