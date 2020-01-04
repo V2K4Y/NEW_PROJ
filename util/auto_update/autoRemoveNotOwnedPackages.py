@@ -39,7 +39,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             [1169, 1188],                       # Teaching  ->  CSIR NET -> ...
             [1532, 1541],                       # Teaching  ->  TET -> ...
             [1542, 1543],                       # IIT JAM
-            [2196, 2207]                        # IIT JAM
+            [2196, 2207],                       # IIT JAM
+            [2338, 2349]                        # Teaching  ->  NTA UGC NET  -> (newly added L2s)
     ]
 
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
