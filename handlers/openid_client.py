@@ -149,7 +149,7 @@ class SSO_ActivatePackage(BaseHandler):
 
         Structure of JSON is expected in POST body:
         {
-            "package_id": <int>
+            "product_id": <int>
             "user_info": {
                 "name"      :   <str>
                 "email"     :   <str>
@@ -164,9 +164,10 @@ class SSO_ActivatePackage(BaseHandler):
         Its execution has following stages:
             STAGE 1: Check request authorization
             STAGE 2: POST body datastructure check
-            STAGE 3: Check if coupons are available to activate this package
-            STAGE 4: Get user id if already exists otherwise create user and get its id
-            STAGE 5: Allot activation key
+            STAGE 3: Get "package_id" FROM "proudct_id" present in JSON
+            STAGE 4: Check if coupons are available to activate this package
+            STAGE 5: Get user id if already exists otherwise create user and get its id
+            STAGE 6: Allot activation key and return response
         '''
 
         # Standard response for this handler
@@ -187,6 +188,7 @@ class SSO_ActivatePackage(BaseHandler):
             handler_response['msg'] = "Unauthorized"
             self.set_status(401)
             return self.write(handler_response)
+        #####################################################################
 
         #####################################################################
         # STAGE 2: POST body datastructure check
@@ -202,8 +204,8 @@ class SSO_ActivatePackage(BaseHandler):
             self.set_status(400)
             return self.write(handler_response) 
 
-        if not (request_json.get('package_id') and isinstance(request_json.get('package_id'), int)):
-            handler_response['msg'] = "Invalid package_id"
+        if not (request_json.get('product_id') and isinstance(request_json.get('product_id'), int)):
+            handler_response['msg'] = "Invalid product_id"
             self.set_status(400)
             return self.write(handler_response)
 
@@ -221,8 +223,17 @@ class SSO_ActivatePackage(BaseHandler):
             return self.write(handler_response)
         #####################################################################
 
+        #####################################################################
+        # STAGE 3: Get "package_id" FROM "proudct_id" present in JSON
+        # Adjust the offset present in the product id. (This offset was added into the actual "package_id" to produce "proudct_id" before sharing the catalog with client)
+        # Its done to prevent leaking the actual primary key to client
+        base_product_id_offset = 25111994
+        package_id = request_json['product_id'] - base_product_id_offset
+        #####################################################################
+
+        #####################################################################
+        # STAGE 4: Check if coupons are available to activate this package
         async with self.settings['pool'].acquire() as connection:
-            # STAGE 3: Check if coupons are available to activate this package
             q = '''
                 SELECT coupongroup_id
                 FROM eg_%s_coupons
@@ -234,19 +245,23 @@ class SSO_ActivatePackage(BaseHandler):
                 AND activation_count < total_issueable
                 AND expiry_date > now() AT TIME ZONE 'UTC';
                 ''' % self.eg_hosttable_prefix
-            coupongroup_id = await connection.fetchval(q, request_json['package_id'])
+            coupongroup_id = await connection.fetchval(q, package_id)
             if not coupongroup_id:
-                handler_response['msg'] = "No coupons available for this package_id"
+                handler_response['msg'] = "No coupons available for this product_id"
                 self.set_status(400)
                 return self.write(handler_response)
+        #####################################################################
 
-        # STAGE 4: Get user id if already exists otherwise create user and get its id
+        #####################################################################
+        # STAGE 5: Get user id if already exists otherwise create user and get its id
         oidc_fmt_user_info = verifiedSSORespToOIDCFmt(wrapped_data)
         user_id = await autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=True)
+        #####################################################################
 
-        # STAGE 5: Allot activation key
+        #####################################################################
+        # STAGE 6: Allot activation key and return response
         try:
-            allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, request_json['package_id'])
+            allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, package_id)
         except Exception:
             # This mostly happens when the requested package is not available in the local table of the client. Hence client error.
             handler_response['msg'] = "Transaction Error 1.1: Package not available"
@@ -262,3 +277,4 @@ class SSO_ActivatePackage(BaseHandler):
             handler_response['msg'] = "Transaction Error 1.2"
             self.set_status(400)
             return self.write(handler_response)
+        #####################################################################
