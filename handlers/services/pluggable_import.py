@@ -92,15 +92,15 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 					options.pop()
 		# squashing five options into four ends
 		opt_ind = 0
+		data[ "qa_template" ] = "1"
+		data[ "answer" ] = correct_option.index( "1" )
 		while opt_ind < len(options) :	
 			current_element = "option"+str(opt_ind + 1)
-			data[ "qa_template" ] = "1"
-			data[ "answer" ] = correct_option.index( "1" )
 			image_files, options[ opt_ind ]=extract_images_from_text_( options[ opt_ind ] )
-			data[ "option"+str(opt_ind) ] = options[ opt_ind ]
 			if len( image_files ) > 0:
 				all_image_files = all_image_files + image_files
 			opt_ind += 1
+		data["options"] = options
 	elif answer_type == "range" :
 		data[ "qa_template" ] = "4"
 		data[ "min_ans" ] = correct_option[ 'min' ]
