@@ -29,7 +29,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
 
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
-    np_6_month_package_range = [1499, 1516]
+    np_6_month_package_range = [
+        [1499, 1516]
+    ]
 
     # Some client opt for L2 packages in exams "NTA UGC NET, CSIR NET, TET, IIT JAM"
     # For them we have defined a special coupon group containing these packages.
@@ -41,6 +43,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             [1542, 1543],                       # IIT JAM
             [2196, 2207],                       # IIT JAM
             [2338, 2349]                        # Teaching  ->  NTA UGC NET  -> (newly added L2s)
+    ]
+
+    # Currently "all_l2_packages" is kept separately for 2 reasons:
+    #   1. Not all clients need it. If its added to all clients then wl_admin package edit will get bloated for now
+    all_l2_packages = [
+        *type_1_l2_packages,
+        [2353, 3785]                            # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
     ]
 
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
@@ -85,7 +94,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
-                    np_6_month_package_range
+                    *np_6_month_package_range
+            ]
+        },
+        # testseries.careerbreeder.com
+        2: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
             ]
         },
         # Shortnotes
@@ -125,7 +142,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                np_6_month_package_range
+                *np_6_month_package_range
             ]
         },
         # BSC Academy
@@ -157,7 +174,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                np_6_month_package_range
+                *np_6_month_package_range
             ]
         },
         # testseries.pfda.in (Vipul)
@@ -165,7 +182,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                np_6_month_package_range
+                *np_6_month_package_range
             ]
         },
         # exam.sarthakias.com
