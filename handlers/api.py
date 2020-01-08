@@ -3506,6 +3506,13 @@ class ExamNameAjaxSearch(BaseHandler):
 class TakeFeedBack_FromUsers(BaseHandler):
     @authenticated
     async def post(self):
+        '''
+        There are 4 query types coming from android app which are used to distinguish the user query in Freshdesk:
+            • Question
+            • Problem
+            • Feedback
+            • Other
+        '''
         DS = dict()
         data = escape.json_decode(self.request.body)
         sub, desc, query_type = data.get('sub'), data.get('desc'), data.get('type')
