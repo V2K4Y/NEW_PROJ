@@ -288,7 +288,7 @@ function renderCanvas() {
         ctx.rotate(6.17847);
         ctx.fillText(discount, 270, height/2 - 22);
         
-        let imgData = canvas.toDataURL();
+        let imgData = canvas.toDataURL('image/jpeg', 0.9);
         let preview_container = getInputPreviewContainerByName(this.input_object_name);
         let preview_html = getManualUploadMessageHTML(imgData, this.input_object_name);
         preview_container.html(preview_html);
@@ -337,7 +337,7 @@ function renderCanvas() {
         ctx.rotate(6.17847);
         ctx.fillText(discount, 28, 68);
 
-        let imgData = canvas.toDataURL();
+        let imgData = canvas.toDataURL('image/jpeg', 0.9);
         let preview_container = getInputPreviewContainerByName(this.input_object_name);
         let preview_html = getManualUploadMessageHTML(imgData, this.input_object_name);
         preview_container.html(preview_html);
