@@ -814,9 +814,16 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     ################################################################################################
                     # EXPERIMENTAL FEATURE TO GENERATE QUESTION INPUT / EDIT ANALYTICS
                     # ALSO THE TABLE ONLY EXISTS FOR PRIVILEDGED CLIENT
+                    if curr_q_no is not None:
+                        # Get the existing question id
+                        curr_q_id = section['sec_questions'][curr_q_no]['qid']
+                    else:
+                        # Get the newly inserted question id (as its newly added it will come on last)
+                        curr_q_id = section['sec_questions'][-1]['qid']
+
                     if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-                        q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing) VALUES($1, $2, $3);"
-                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None))
+                        q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);"
+                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
                         self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
                     ################################################################################################
             break
