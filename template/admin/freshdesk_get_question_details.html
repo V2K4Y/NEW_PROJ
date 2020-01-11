@@ -7,6 +7,14 @@
         text-decoration: underline;
         font-size: 1.2em;
     }
+    #edit_history_tables th, #edit_history_tables td {
+        /* Style to make the native HTML table look less conjusted */
+        padding: 0.2em 0.4em;
+        text-align: center;
+    }
+    .text-faded {
+        color: #5c6873;
+    }
 </style>
 {% end %}
 
@@ -68,6 +76,10 @@
     <!-- Open Test Icon -->
     <div style="text-align: center">
         <button id="open_test_button" onclick="">Open Test</button>
+    </div>
+
+    <!-- Edit History -->
+    <div id="edit_history_tables" style="text-align: center; margin-top: 4em;">
     </div>
 </div>
 {% end %}

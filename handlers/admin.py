@@ -269,13 +269,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
             test_id = int(self.get_argument('test_id'))
             qid = self.get_argument('qid')
             sec_id = self.get_argument('sec_id')
-            response_ds = {
-                'test_location': None,
-                'sec_name': None,
-                'idx_que': None,
-                'q_data': None,
-                'q_ans': None
-            }
+
+            max_edit_history_rows = 10
 
             async with self.settings['pool'].acquire() as connection:
                 # Get test data and location
@@ -290,15 +285,58 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE L5.ID = $1;
                     '''
-                res = await connection.fetchrow(q, test_id)
+                result_test_details = await connection.fetchrow(q, test_id)
 
-            if res:
+                '''
+                "question_edit_history" and "test_edit_history" may not be same for very old questions. Because in the initial days test level tagging
+                was being done and didn't include question level tagging. Hence in such cases whatever edit history is associated with a question it has to be inferred from test level data.
+                '''
+                # Get question edit history
+                q = '''
+                    SELECT EU.user_name, QIA.date_created::TEXT
+                    FROM eg_1_question_input_analytics AS QIA
+                    INNER JOIN eg_1_users AS EU ON EU.ID = QIA.user_id
+                    WHERE QIA.test_id=$1 AND QIA.sec_id=$2 AND QIA.q_id=$3
+                    ORDER BY QIA.date_created DESC LIMIT $4;
+                    '''
+                question_edit_history = await connection.fetch(q, test_id, sec_id, qid, max_edit_history_rows)
+
+                # Get test edit history even after running a query at "question" level as well.
+                # We do so because the concept of storing "q_id" "sec_id" came later. And hence most of the entries in table "eg_1_question_input_analytics" are un-tagged.
+                q = '''
+                    SELECT EU.user_name, QIA.date_created::TEXT
+                    FROM eg_1_question_input_analytics AS QIA
+                    INNER JOIN eg_1_users AS EU ON EU.ID = QIA.user_id
+                    WHERE QIA.test_id=$1
+                    ORDER BY QIA.date_created DESC LIMIT $2;
+                    '''
+                test_edit_history = await connection.fetch(q, test_id, max_edit_history_rows)
+
+            response_ds = {
+                'test_location': None,
+                'test_edit_history': [],
+                'question_edit_history': [],
+                'max_edit_history_rows': max_edit_history_rows,
+                'sec_name': None,
+                'idx_que': None,
+                'q_data': None,
+                'q_ans': None
+            }
+
+            if result_test_details:
                 # Update test location
-                response_ds['test_location'] = [res['l0_name'], res['l1_name'], res['l2_name'], res['l3_name'], res['l4_name'], res['l5_name']]
+                response_ds['test_location'] = [
+                    result_test_details['l0_name'], result_test_details['l1_name'], result_test_details['l2_name'],
+                    result_test_details['l3_name'], result_test_details['l4_name'], result_test_details['l5_name']
+                ]
+
+                # Update edit history data
+                response_ds['test_edit_history'] = list(map(lambda row: [row['user_name'], row['date_created']], test_edit_history))
+                response_ds['question_edit_history'] = list(map(lambda row: [row['user_name'], row['date_created']], question_edit_history))
 
                 # Update question related data
-                qdata = escape.json_decode(res['qdata'])
-                answer = escape.json_decode(res['answer'])
+                qdata = escape.json_decode(result_test_details['qdata'])
+                answer = escape.json_decode(result_test_details['answer'])
                 for section in qdata['sec_details']:
                     if section['sec_id'] == sec_id:
                         for idx_que, question in enumerate(section['sec_questions']):
