@@ -90,6 +90,7 @@
             if ($scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2.length > 0) {
                 $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                 $scope.showL2 = true;
+                modifyAtagForIframe();
             }
             else {
                 $scope.l1AjaxOngoing = true;
@@ -103,6 +104,7 @@
                             $scope.showL2 = true;
                         }
                         $scope.l1AjaxOngoing = false;
+                        modifyAtagForIframe();
                     },
                     function(error) {
                         console.log(error);
@@ -170,6 +172,7 @@
                     if (response.status) {
                         $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
                     }
+                    modifyAtagForIframe();
                 },
                 function(error) {           // Error response
                     console.log(error);
@@ -221,6 +224,22 @@
             $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
                 $scope.allVerticalData = response.data;
             });
+        }
+
+        // Set '_top' in a tag when the site is accessed from iframe
+        function modifyAtagForIframe() {
+            function inIframe() {
+                try {
+                    return window.self !== window.top;
+                } catch (e) {
+                    return true;
+                }
+            }
+            setTimeout(function(){
+                if (inIframe()) {
+                    jQuery("a").attr("target","_top");
+                }
+            }, 500);
         }
     }]);
 })(angular);
