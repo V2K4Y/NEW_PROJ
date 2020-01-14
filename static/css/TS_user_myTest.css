@@ -1760,6 +1760,17 @@ p.tsM_dateT {
   line-height: 34px;
   margin: 0px auto 0px;
 }
+.expired_pack {
+  position: absolute;
+  z-index: 9;
+  top: 42%;
+  text-align: center;
+  width: 100%;
+  color: red;
+  font-size: 4rem;
+  transform: rotateZ(-29deg);
+  opacity: 0.2;
+}
  @media (min-width: 280px) and (max-width: 767px) {
   .no-data-text {
     font-size: 18px;
@@ -1774,3 +1785,4 @@ p.tsM_dateT {
     padding: 20px 15px 30px 15px;
   }
  }
+ 

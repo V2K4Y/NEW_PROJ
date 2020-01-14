@@ -1501,13 +1501,19 @@ class UserProfileHandler(BaseHandler):
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
 
-                    # Get data of packages bought
+                    '''
+                    Get active package details of the user and images of the exam related to that package.
+                    Some packages cover multiple exams. For those packages we use default image to show as package image. 
+                    '''
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id, EEPWC.l5_test_count AS total_tests
+                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
-                        LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
+                        INNER JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
+                        INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id=PT.package_id
+                        INNER JOIN eg_exams AS EE ON EE.ID=EEPMT.exam_id
                         WHERE PT.user_id=$1
+                        GROUP BY (EEPWC.pack_name, PT.id, EUIPM.package_id, EEPWC.l5_test_count)
                         ORDER BY PT.date_created DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     packages_bought = await connection.fetch(q, self.current_user)
@@ -1562,7 +1568,13 @@ class UserProfileHandler(BaseHandler):
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
-                    response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_id'], pack['total_tests']])
+                    # If the package covers single exam then show the exam image as package image
+                    if len(pack['image_url']) == 1:
+                        pack_image_url = pack['image_url'][0]
+                    else:
+                        # Show default image as package image
+                        pack_image_url = '/static/images/default_exam.png'
+                    response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_active'], pack['total_tests'], pack_image_url])
                 # Return final DS
                 self.write_api_response(response_ds_page_1)
             else:

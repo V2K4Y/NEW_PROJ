@@ -25,7 +25,7 @@
 							<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen" ng-click="showFilter = true;"><span class="tabLink_icon"> </span>My Tests</button>
 							<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span class="tabLink_icon"> </span>Attempted Tests</button>
 							<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false"><span class="tabLink_icon"> </span>Upcoming Exams</button>
-							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span>Packages Info</button>
+							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span>Order History</button>
 							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false"><span class="tabLink_icon"> </span>My Account</button>
 						</div>
 						{% if r_data.get('whitelabel_priviledge_client') %}
@@ -73,7 +73,7 @@
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
 									   <li ng-if="__freeMockTests.length > 0" ng-class="__freeMockTests.length > 0?'active':''"><a data-toggle="tab" href="#Free_mock_test">Free Mock Tests ({{!__freeMockTests.length}})</a></li>
-									   <li ng-class="__freeMockTests.length > 0?'':'active'"><a data-toggle="tab" href="#TS_Pack_bought" ng-bind="'Package Bought ('+boughtPackages.length+')'"></a></li>
+									   <li ng-class="__freeMockTests.length > 0?'':'active'"><a data-toggle="tab" href="#TS_Pack_bought" ng-bind="'Active Packages ('+boughtPackages.length+')'"></a></li>
 									</ul>
 									<div class="tab-content">
 										<div id="Free_mock_test" class="tab-pane fade in active" ng-show="__freeMockTests.length > 0">
@@ -99,7 +99,7 @@
 												<div class="tsMt_exam_details tsMt_boughtPkg" ng-repeat="packs in boughtPackages" ng-init="showSubTest[$index] = false"  ng-click="subTestDetails(packs[1], showSubTest, $index)">
 													<div class="tsMt_examLeft_p">
 														<div class="boughtExam_logo">
-															<img ng-src="static/images/my_test_page/{{!packs[0]}}.svg" class="img-responsive" alt="exam_logo">
+															<img ng-src="{{!packs[6]}}" class="img-responsive" alt="exam_logo">
 														</div>
 														<div class="boughtExam_lg_name">
 															<h3 ng-bind="packs[0]"></h3>
@@ -261,12 +261,12 @@
 						<div id="package_info" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">Package Information</h3>
+									<h3 class="ts_MT_textH">Order History</h3>
 									<p class="ts_MT_Ptext">Manage your payment options and check your package</p>
 								</div>
 								<div class="ts_MT_content">
 									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages">
-										<div class="tsMt_exam_details">
+										<div class="tsMt_exam_details" ng-style="{'opacity':(packages[7] < 0)?0.6:1}">
 											<div class="tsMt_examLeft_p">
 												<h3 class="ts_MT_textH" ng-bind="packages[0]"></h3>
 												<p class="ts_MT_Pkgnob" ng-bind="packages[2] + ' Exams'"></p>
@@ -297,6 +297,9 @@
 											        <td ng-bind="packages[5]"></td>
 										      	</tr>
 											</table>
+											<div class="expired_pack" ng-if="(packages[7] < 0)">
+												<b>EXPIRED</b>
+											</div>
 											<!-- <button class="btn btn-default pkgPrint_btn">Print info <i class="fa fa-print" aria-hidden="true"></i></button> -->
 										</div>
 									</div>
