@@ -108,6 +108,9 @@ To store meta data of tests
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
+    • custom_features
+        This column stores the additional features in json format.
+        Ex: {'show_calculator': true}
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -120,6 +123,7 @@ CREATE TABLE eg_test_meta (
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    custom_features JSON,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)

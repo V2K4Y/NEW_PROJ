@@ -129,6 +129,7 @@
 		$scope.all_lang_instructions = {};
 		$scope.test_time_default = 0;
 		$scope.onGoingReport = false;
+		$scope.custom_features = {};
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
@@ -400,6 +401,7 @@
 					$scope.test_data['mn_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mn_non_comp']) ? json_data[0]['mn_non_comp'] : 0;
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
+					$scope.custom_features = json_data[3] ? json_data[3] : {};
 					$scope.sections = $scope.test_data['sec_details'];
 					$scope.show_questions = $scope.sections[0];
 

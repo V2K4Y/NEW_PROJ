@@ -8,16 +8,19 @@
 	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" crossorigin="anonymous">
-	<link rel="stylesheet" href="{{ static_url('css/mobile/m_test_application.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/mobile/m_test_application.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/calculator.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
     <script src="{{ static_url('js/shuffle.js') }}"></script>
     <script src="{{ static_url('js/mobile/test_application.js') }}"></script>
     <script src="{{ static_url('js/mobile/hammer.min.js') }}"></script>
+    <script src="{{ static_url('js/calculator.js') }}"></script>
 	<!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
@@ -251,8 +254,9 @@
         </nav>
 		<div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top">
 			<div class="MobN_ExamName"><span ng-bind="test_name"></span> </div>
-            <div class="MobN_timer" ng-if="!test_data.sec_timing || test_mode"><span>Time {{!display_time}}</span> </div>
+            <div class="MobN_timer" ng-if="!test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}"><span>Time {{!display_time}}</span> </div>
             <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span>Section Time {{!display_time}}</span> </div>
+            <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id=""><i class="fa fa-calculator"></i></div>
 		</div>
 		<div class="MobQs_ins MobQs_part">
 			<div class="MobQsSet_paper">
@@ -568,6 +572,160 @@
             </div>
         </div>
     </div>
+
+    <!-- Calculator Start -->
+	<div id="loadCalc" style="position: fixed; z-index: 9999999; padding-top: 1%; top: 5%; display: none;">
+		<div id="keyPad" class="calc_container">
+			<div id="helptopDiv">
+				<span id="scientificText" style="display:none"><b >Scientific</b> <b>Calculator</b></span>
+				<span id="normalText" style="display:none"><b>Normal</b> <b>Calculator</b></span>
+				<div class="help_back" id="keyPad_Help" href="#nogo"></div>
+				<div class="help_back" id="keyPad_Helpback" href="#nogo" style="display:none;"></div>
+			</div>
+			<div id="closeButton" class="calc_close"></div>
+			<div id="mainContentArea">
+				<input type="text" id="keyPad_UserInput1" class="keyPad_TextBox1" readonly="readonly" onfocus="this.value = this.value;" />
+				<div class="text_container">
+					<input type="text" id="keyPad_UserInput" class="keyPad_TextBox" maxlength="30" readonly="readonly" />
+					<span id="memory" class="memoryhide" style="height:22px;"><font size="2">M</font></span> 
+				</div>
+				<div class="clear"></div>
+				<div class="left_sec">
+					<div class="calc_row clear">
+						<a id="keyPad_btnMod" class="keyPad_btnBinaryOp">mod</a>
+						<div class="degree_radian">
+							<input type="radio" name="degree_or_radian" value="deg" checked="checked">Deg</input>
+							<input type="radio" name="degree_or_radian" value="rad">Rad</input>
+						</div>
+						<a id="keyPad_btnPi" class="keyPad_btnConst" style="visibility:hidden;">&#960;</a>
+						<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
+						<a id="keyPad_btnE" class="keyPad_btnConst" style="visibility:hidden;">e</a>
+                    </div>
+                    <div class="calc_row clear">
+                        <a id="keyPad_MC" class="keyPad_btnMemoryOp">MC</a>
+						<a id="keyPad_MR" class="keyPad_btnMemoryOp">MR</a>
+						<a id="keyPad_MS"	class="keyPad_btnMemoryOp">MS</a>
+						<a id="keyPad_M+"	class="keyPad_btnMemoryOp">M+</a>
+						<a id="keyPad_M-" class="keyPad_btnMemoryOp">M-</a>
+                    </div>
+					<div class="calc_row clear">
+                        <a id="keyPad_btnBack" class="keyPad_btnCommand calc_arrows"><div style="position: relative; top: -3px">&#8592;</div></a>
+                        <a id="keyPad_btnAllClr" class="keyPad_btnCommand">C</a>
+                        <a id="keyPad_btnInverseSign" class="keyPad_btnUnaryOp">+/-</a>
+                        <a id="keyPad_btnSquareRoot" class="keyPad_btnUnaryOp"><div style="position: relative; top: 1px">&#8730;</div></a>
+						<a id="keyPad_btnOpen" class="keyPad_btnBinaryOp ">(</a>
+						<a id="keyPad_btnClose" class="keyPad_btnBinaryOp ">)</a>
+                    </div>
+                    <div class="calc_row clear">
+                        <a id="keyPad_btn7" class="keyPad_btnNumeric">7</a>
+						<a id="keyPad_btn8" class="keyPad_btnNumeric">8</a>
+						<a id="keyPad_btn9" class="keyPad_btnNumeric ">9</a>
+						<a id="keyPad_btnDiv" class="keyPad_btnBinaryOp">/</a>
+                        <a id="keyPad_%" class="keyPad_btnBinaryOp">%</a>
+                        <a id="keyPad_btnInverse" class="keyPad_btnUnaryOp"><span class='baseele'>1/x</span></a>
+                        <a id="keyPad_btn10X" class="keyPad_btnUnaryOp"><span class='baseele'>10</span><span class='superscript'>x</span></a>
+                    </div>
+                    <div class="calc_row clear">
+                        <a id="keyPad_btn4" class="keyPad_btnNumeric">4</a>
+						<a id="keyPad_btn5" class="keyPad_btnNumeric">5</a>
+                        <a id="keyPad_btn6" class="keyPad_btnNumeric ">6</a>
+                        <a id="keyPad_btnMult" class="keyPad_btnBinaryOp"><div style="position: relative; top: 3px; font-size: 20px">*</div></a>
+                        <a id="keyPad_btnCube" class="keyPad_btnUnaryOp"><span	class='baseele'>x</span><span class='superscript'>3</span></a>
+                        <a id="keyPad_btnSquare" class="keyPad_btnUnaryOp"><span class='baseele'>x</span><span class='superscript'>2</span></a>
+                        <a id="keyPad_btnE" class="keyPad_btnConst">e</a>
+                    </div>
+                    <div class="calc_row clear" style="margin-top: 5px;">
+                        <a id="keyPad_btn1" class="keyPad_btnNumeric">1</a>
+						<a id="keyPad_btn2" class="keyPad_btnNumeric">2</a>
+						<a id="keyPad_btn3" class="keyPad_btnNumeric">3</a>
+                        <a id="keyPad_btnMinus" class="keyPad_btnBinaryOp"><div style="position: relative; top: -1px; font-size: 20px">-</div></a>
+                        <a id="keyPad_btnCubeRoot" class="keyPad_btnUnaryOp"><font	size="3">&#8731; </font></a>
+                        <a id="keyPad_btnAbs" class="keyPad_btnUnaryOp"><span class='baseele'>|x|</span></a>
+                        <a id="keyPad_btnExp" class="keyPad_btnUnaryOp"><span class='baseele'>e</span><span class='superscript'>x</span></a>
+					</div>
+					<div class="calc_row clear">
+                        <a  id="keyPad_btn0" class="keyPad_btnNumeric">0</a>
+                        <a  id="keyPad_btnDot" class="keyPad_btnNumeric ">.</a>
+						<a  id="keyPad_btnPlus" class="keyPad_btnBinaryOp">+</a>
+                        <a  id="keyPad_btnPi" class="keyPad_btnConst">&#960;</a>
+                        <a  id="keyPad_btnYpowX" class="keyPad_btnBinaryOp"><span class='baseele'>x</span><span class='superscript'>y</span></a>
+                        <a  id="keyPad_btnYrootX" class="keyPad_btnBinaryOp"><span class='superscript' style='top: -8px;'>y</span><span class='baseele' style='font-size: 1.2em; margin: -6px 0 0 -9px;'>&#8730;x</span></a>
+                    </div>
+					<div class="calc_row clear">
+                        <a  id="keyPad_btnSin" class="keyPad_btnUnaryOp min ">sin</a>
+						<a  id="keyPad_btnCosin" class="keyPad_btnUnaryOp min">cos</a>
+                        <a  id="keyPad_btnTg" class="keyPad_btnUnaryOp min">tan</a>
+                        <a  id="keyPad_btnFact" class="keyPad_btnUnaryOp">n!</a>
+                        <a  id="keyPad_btnLogBase2"	class="keyPad_btnUnaryOp"><span class='baseele'>log</span><span	class='subscript'>2</span><span class='baseele'>x</span></a>
+						<a  id="keyPad_btnLn" class="keyPad_btnUnaryOp">ln</a>
+                        <a  id="keyPad_btnLg" class="keyPad_btnUnaryOp">log</a>
+                    </div>
+					<div class="calc_row clear">
+                        <a id="keyPad_btnAsinH" class="keyPad_btnUnaryOp min "><span class='baseele'>sinh</span><span class='superscript'>-1</span></a>
+						<a  id="keyPad_btnAcosH" class="keyPad_btnUnaryOp min "><span class='baseele'>cosh</span><span class='superscript'>-1</span></a>
+                        <a  id="keyPad_btnAtanH" class="keyPad_btnUnaryOp min "><span class='baseele'>tanh</span><span class='superscript'>-1</span></a>
+                        <a  id="keyPad_btnAsin" class="keyPad_btnUnaryOp min"><span	class='baseele'>sin</span><span class='superscript'>-1</span></a>
+						<a  id="keyPad_btnAcos" class="keyPad_btnUnaryOp min"><span class='baseele'>cos</span><span class='superscript'>-1</span></a>
+						<a  id="keyPad_btnAtan" class="keyPad_btnUnaryOp min"><span class='baseele'>tan</span><span class='superscript'>-1</span></a>
+					</div>
+                    <div class="calc_row clear">	
+						<a id="keyPad_btnSinH" class="keyPad_btnUnaryOp min">sinh</a>
+						<a id="keyPad_btnCosinH" class="keyPad_btnUnaryOp min">cosh</a>
+						<a id="keyPad_btnTgH" class="keyPad_btnUnaryOp min">tanh</a>
+						<a id="keyPad_EXP" class="keyPad_btnBinaryOp">Exp</a>
+						<a  id="keyPad_btnYlogX" class="keyPad_btnBinaryOp "><span class='baseele'>log</span><span class='subscript'>y</span><span class='baseele'>x</span></a>
+						<a  id="keyPad_btnEnter" class="keyPad_btnCommand "><div style="margin-bottom: 2px;">=</div></a>
+					</div>
+				</div>
+				<div id="helpContent" style="display:none;">
+					<span id="English" style="display: none;">
+						<h3 style="text-align: center;">
+							<strong>Calculator Instructions</strong>
+						</h3>
+						Allows you to perform basic and complex mathematical operations such as modulus, square root, cube root, trigonometric, exponential, logarithmic, hyperbolic functions, etc. <br> 
+						You can operate the calculator using the buttons provided on screen with your mouse. <br> <br>
+						<h3 style="text-decoration: underline; color: green">Do's:</h3>
+						<ul>
+							<li>Be sure to press [C] when beginning a new calculation.</li>
+							<li>Simply an equation using parenthesis and other mathematical operators.</li>
+							<li>Use the predefined operations such as p (Pi), log, Exp to save time during calculation.</li>
+							<li>Use memory function for calculating cumulative totals.</li>
+							<strong> [M+]: Will add displayed value to memory. <br>
+								[MR]: Will recall the value stored in memory. <br> 
+								[M-]: Subtracts the displayed value from memory.
+							</strong>
+							<li>Be sure select the angle unit (Deg or Rad) before beginning any calculation.</li>
+							<strong>Note: By default angle unit is set as Degree</strong>
+						</ul>
+						<h3>
+							<span style="text-decoration: underline; color: red">Dont's:</span>
+						</h3>
+						<ul>
+							<li>Perform multiple operations together.</li>
+							<li>Leave parenthesis unbalanced.</li>
+							<li>Change the angle unit (Deg or Rad) while performing a calculation..</li>
+						</ul>
+						<h3>
+							<span style="text-decoration: underline;">Limitations:</span>
+						</h3>
+						<ul>
+							<li>Keyboard operation is disabled.</li>
+							<li>The output for a Factorial calculation is precise up to 14 digits.</li>
+							<li>The output for Logarithmic and Hyperbolic calculations is precise up to 5 digits.</li>
+							<li>4. Modulus (mod) operation performed on decimal numbers with 15 digits would not be precise.</li>
+							<br>
+							<strong> Use mod operation only if the number comprises of less than 15 digits i.e. mod operation provides best results for smaller numbers.</strong>
+							<br>
+							<li>The range of value supported by the calculator is 10(-323) to 10(308).0</li>
+						</ul> 
+						<br> <br>
+					</span>
+				</div> 
+				<div class="clear"></div>
+			</div>
+		</div>
+	</div>
+	<!-- Calculator End -->
     
     <script src="{{ static_url('js/select2.full.min.js') }}"></script>
     <script>
@@ -596,6 +754,41 @@
                 else {
                     $(".right-MobQs_paddle").hide();
                 }
+            });
+            // Calculator
+            $(".calculator_icon_div").click(function() {
+                $('#loadCalc').toggle();
+            });
+            $('#closeButton').click(function(){
+                $('#loadCalc').hide();
+                $('#keyPad_UserInput').val(0);
+                $('#keyPad_UserInput1').val('');
+            });
+            $("#loadCalc").draggable({
+                handle: "#helptopDiv"
+            });
+            $('#scientificText').show();
+            $('#closeButton').click(function(){
+                $('#loadCalc').hide();
+            });
+            $('#keyPad_Help').on('click',function(){
+                $(this).hide();
+                $('#keyPad_Helpback').show();
+                $('.text_container').hide();
+                $('.left_sec').hide();
+                $('#keyPad_UserInput1').hide();
+                $('#helpContent').show();
+                $('#English').show();
+            });
+            $('#keyPad_Helpback').on('click',function(){
+                $(this).hide();
+                $('#keyPad_Help').show();
+                $('.text_container').show();
+                $('.left_sec').show();
+                $('#keyPad_UserInput1').show();
+                $('#helpContent').hide();
+                $('#English').hide();
+                $('#Japanese').hide();
             });
         });
         function closeNav(typpe = false) {

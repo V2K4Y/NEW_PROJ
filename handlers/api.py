@@ -473,12 +473,20 @@ class TestLoad(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Inserted new test tession for user_id = %s and test_id = %s" % (self.current_user, test_id))
 
                 # Get data
-                q = "SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1;"
+                q = '''
+                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1;
+                    '''
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
         # Preparing data for dispatch
         data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
+        # If custom features are present in database for current test then add that data in return payload
+        if res['custom_features']:
+            data.append(escape.json_decode(res['custom_features']))
         '''
         > In tcy_questions this test_id corresponds to the js_filename from where it was picked.
           Its only used for internal purpose and should never be exposed.
