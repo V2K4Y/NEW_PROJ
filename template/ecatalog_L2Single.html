@@ -165,6 +165,7 @@
 		</div>
 		<div id="footer"></div>
 	</div>
+	{% if r_data['id'] != 135 %}
 	<div id="unlockTest">&nbsp;</div>
 	<div class="row testSunlock">
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
@@ -279,6 +280,7 @@
 			</div>
 		</div>
 	</div>
+	{% end %}
 </div>
 <div hidden id="descPath">{{ data['L2Single_desc_path'] }}</div>
 <div hidden id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</div>
