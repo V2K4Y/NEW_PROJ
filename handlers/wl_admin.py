@@ -1060,22 +1060,43 @@ class AddExamImages(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            self.render("wl_admin/customize_website/update_exam_images.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/customize_website/update_exam_images.html", rdata=self.eg_hosttable_meta)
 
-        elif action == "get_existing_images":
+        if action == "get_existing_images":
+            response_ds = {
+                'count': 0,
+                'paged_results': []
+            }
+
+            page = int(self.get_argument('page'))
+            offset = (page - 1) * 25
             async with self.settings['pool'].acquire() as connection:
-                q = '''
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_exam_subscription AS LL2
+                    INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L2.image_url IS NOT NULL
+                    ''' % self.eg_hosttable_prefix
+
+                q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
                     FROM eg_%s_exam_subscription AS LL2
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE L2.image_url IS NOT NULL
-                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q)
-            DS = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in res]
-            self.write_api_response(DS)
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, 25, offset)
+
+                paged_results = await connection.fetch(q_data)
+                count = await connection.fetchval(q_count)
+
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in paged_results]
+            response_ds['count'] = count
+
+            self.write_api_response(response_ds)
 
     @userLevel6
     async def post(self):

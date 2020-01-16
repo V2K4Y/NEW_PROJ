@@ -8,53 +8,81 @@ function init() {
     listAllExistingL2Images();
 }
 
-function listAllExistingL2Images() {
+function listAllExistingL2Images(page_id = 1) {
     // List all existing L2 Single Description Page added till now
-    var html = "";
-    var url = "/wl_admin/customize_website/add_exam_images?action=get_existing_images";
+    var url = `/wl_admin/customize_website/add_exam_images?action=get_existing_images&page=${page_id}`;
     $.getJSON(url, function (resp) {
-        if (resp.result.data.length) {
-            // Separator for l0_name, l1_name & l2_name
-            $.each(resp.result.data, function (idx, l2_info) {
-                html += `
-                    <tr>
-                        <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle">${l2_info.slice(0, l2_info.length-2).join(NAME_SEPARATORS)}</td>
-                        <td class="align-middle">
-                            <form method="POST" enctype="multipart/form-data" style="display: none;">
-                                <input type="file" name="l2_file" onchange="editFileAdded(this)" >
-                            </form>
-                            <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]})" style="display: none;">Save</button>
-                            <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Edit Image</button>
-                            <button class="btn btn-sm btn-danger del_btn" type="button" onclick="deleteExistingImage(this, ${l2_info[3]})">Delete Image</button>
-                        </td>
-                    </tr>`;
-            });
-            html = `
-                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
-                    <thead class="thead-light">
-                        <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Page Location</th>
-                            <th class="align-middle">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>${html}</tbody>
-                </table>`;
-        } else {
-            html = `
-                <div class="text-center">
-                    <div>
-                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                    </div>
-                    <div class="text-muted">No exam image added</div>
-                </div>`;
+        if (resp.status) {
+            var json_data = resp.result.data;
+            var html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                html_table = generateTableHTML(json_data['paged_results'], page_id);
+                var no_of_pages = Math.ceil(json_data['count'] / 25);
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="listAllExistingL2Images(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="..." style="float:right;">
+                            <ul class="pagination flex-wrap">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                }
+            } else {
+                html_table = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No exam image added</div>
+                    </div>`;
+            }
         }
-        $('#existing_l2_images').html(html);
+        $('#existing_l2_images').html(html_table);
+        $('#card_2 .card-footer').html(html_footer);
         $('#card_2').fadeIn(500);
     });
 }
 
+function generateTableHTML(filter_data, current_page) {
+    var html = "";
+    $.each(filter_data, function (idx, l2_info) {
+        html += `
+            <tr>
+                <td class="align-middle">${idx+1 + (current_page - 1) * 25}</td>
+                <td class="align-middle">${l2_info.slice(0, l2_info.length-2).join(NAME_SEPARATORS)}</td>
+                <td class="align-middle">
+                    <form method="POST" enctype="multipart/form-data" style="display: none;">
+                        <input type="file" name="l2_file" onchange="editFileAdded(this)" >
+                    </form>
+                    <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]})" style="display: none;">Save</button>
+                    <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Edit Image</button>
+                    <button class="btn btn-sm btn-danger del_btn" type="button" onclick="deleteExistingImage(this, ${l2_info[3]})">Delete Image</button>
+                </td>
+            </tr>`;
+    });
+    html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th class="align-middle">#</th>
+                    <th class="align-middle">Page Location</th>
+                    <th class="align-middle">Action</th>
+                </tr>
+            </thead>
+            <tbody>${html}</tbody>
+        </table>`;
+
+    return html;
+}
 
 function submitImage() {
     var form_valid = true;
@@ -151,6 +179,21 @@ function deleteExistingImage(btn_obj, l2_id) {
 }
 
 // ####################### UTILITY FUNCTIONS ###########################################
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
 
 function imageChangeHandlerButtonClick(btn_obj) {
     $(btn_obj).parent().find('img').fadeOut(200, function() {
