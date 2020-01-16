@@ -318,10 +318,12 @@
         </main>
     </div>
     <footer class="app-footer">
+        {% if rdata['show_poweredby'] %}
         <div class="ml-auto">
             <span>Powered by</span>
             <a href="https://edugorilla.com">EduGorilla</a>
         </div>
+        {% end %}
     </footer>
     <!-- CoreUI and necessary plugins-->
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
