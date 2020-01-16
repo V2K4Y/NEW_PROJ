@@ -3726,9 +3726,9 @@ class CouponsStatus(BaseHandler):
                         coupon.id NOT IN (
                             SELECT coupon_id
                             FROM eg_%s_payment_transactions AS payment
-                            WHERE coupon_id IS NOT NULL and payment.date_created <= $1
+                            WHERE coupon_id IS NOT NULL and DATE_TRUNC('%s', payment.date_created at time zone '-05:30') <= $1
                         );
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, date_unit)
 
                     for x in res:
                         available_coupon = await connection.fetchval(q, x['truncated_date'])
