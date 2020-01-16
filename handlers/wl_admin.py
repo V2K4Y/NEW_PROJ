@@ -1068,8 +1068,25 @@ class AddExamImages(BaseHandler):
                 'paged_results': []
             }
 
+            exam_name = self.get_argument('exam_name', None)
             page = int(self.get_argument('page'))
             offset = (page - 1) * 25
+
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
             async with self.settings['pool'].acquire() as connection:
                 q_count = '''
                     SELECT COUNT(1)
@@ -1077,8 +1094,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL
-                    ''' % self.eg_hosttable_prefix
+                    WHERE L2.image_url IS NOT NULL %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
@@ -1086,12 +1103,12 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL
+                    WHERE L2.image_url IS NOT NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, 25, offset)
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 25, offset)
 
-                paged_results = await connection.fetch(q_data)
-                count = await connection.fetchval(q_count)
+                paged_results = await connection.fetch(q_data, *optional_q_args)
+                count = await connection.fetchval(q_count, *optional_q_args)
 
             response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['image_url']] for _ in paged_results]
             response_ds['count'] = count
