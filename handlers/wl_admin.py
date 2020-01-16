@@ -3623,24 +3623,37 @@ class ContentAllTest(BaseHandler):
 class ajaxPackages(BaseHandler):
     @userLevel6
     async def get(self):
-        if self.get_argument('view', None) is not None:
-            data = []
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        SELECT EEP.ID AS pack_id, EEP.bundle_id, EEPWL.pack_name, EEP.price AS min_curr_price, EEPWL.pack_orig_price, EEPWL.pack_curr_price, EEP.validity, EEPWL.l5_nonfree_tests_allowed
-                        FROM eg_%s_exam_package_wl_client AS EEPWL
-                        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
-                        ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity;
-                        ''' % self.eg_hosttable_prefix
-                    packages = await connection.fetch(q)
-                    for pack in packages:
-                        data.append([pack['pack_id'], pack['bundle_id'], pack['pack_name'], int(pack['validity']), float(pack['pack_orig_price']), float(pack['pack_curr_price']), float(pack['min_curr_price']), pack['l5_nonfree_tests_allowed']])
-            DS = {
-                'data': data,
+        action = self.get_argument('action')
+        if action == 'view':
+            response_ds = {
+                'count': 0,
+                'paged_results': [],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }
-            self.write_api_response(DS)
+
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_count = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_exam_package_wl_client AS EEPWL
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
+                    WHERE EEP.visibility=9;
+                    ''' % (self.eg_hosttable_prefix)
+
+                q_data = '''
+                    SELECT EEP.ID AS pack_id, EEP.bundle_id, EEPWL.pack_name, EEP.price::FLOAT AS min_curr_price, EEPWL.pack_orig_price::FLOAT, EEPWL.pack_curr_price::FLOAT, EEP.validity::INTEGER, EEPWL.l5_nonfree_tests_allowed
+                    FROM eg_%s_exam_package_wl_client AS EEPWL
+                    INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EEPWL.ID
+                    WHERE EEP.visibility=9
+                    ORDER BY EEP.pack_type, EEP.pack_name, EEP.validity LIMIT $1 OFFSET $2;
+                    ''' % (self.eg_hosttable_prefix)
+
+                paged_results = await connection.fetch(q_data, 50, offset)
+                count = await connection.fetchval(q_count)
+                response_ds['paged_results'] = [[_['pack_id'], _['bundle_id'], _['pack_name'], _['validity'], _['pack_orig_price'], _['pack_curr_price'], _['min_curr_price'], _['l5_nonfree_tests_allowed']] for _ in paged_results]
+                response_ds['count'] = count
+            self.write_api_response(response_ds)
         else:
             raise HTTPError(404)
 
