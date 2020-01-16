@@ -223,6 +223,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         },
         # testseries.edunguru.com (currently we are dealing with edunguru to sell only 3 month and 12 month L2 packages. Rest is nto added to prevent any package confusion for client)
+        # (demo domain for edunguru)
         135: {
             'allow_only_owned_packs': True,
             'exclude_packages': [],
@@ -236,6 +237,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *np_6_month_package_range
+            ]
+        },
+        # tests.edunguru.com
+        # (live domain for edunguru)
+        137: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
             ]
         }
     }
