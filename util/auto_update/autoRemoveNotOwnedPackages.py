@@ -95,7 +95,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
-                    *np_6_month_package_range
+                    *np_6_month_package_range,
+                    [3807, 3807]                    # Mega Pack 6 month
             ]
         },
         # testseries.careerbreeder.com
