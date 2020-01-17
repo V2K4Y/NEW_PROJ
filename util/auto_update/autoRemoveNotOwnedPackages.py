@@ -223,6 +223,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [2240, 2255]                        # NP 15 days
             ]
         },
+        # testseries.guruchemacademy.in (client needed admin access for all exams for personal evaluation as mentioned by Vipul)
+        121: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1164, 1164]
+            ]
+        },
         # testseries.edunguru.com (currently we are dealing with edunguru to sell only 3 month and 12 month L2 packages. Rest is nto added to prevent any package confusion for client)
         # (demo domain for edunguru)
         135: {
