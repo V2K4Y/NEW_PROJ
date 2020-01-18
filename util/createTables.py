@@ -268,7 +268,7 @@ CREATE TABLE eg_%s_users (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(13),
+    user_phone VARCHAR(13) UNIQUE,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
