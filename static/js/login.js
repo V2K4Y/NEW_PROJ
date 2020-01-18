@@ -46,7 +46,12 @@
 			        if (data.status) {
                         if (data.result.data == 1) {
                             $scope.logedin = 1;
-                            $window.location.href = getUrlArgument("next");
+                            if (location.host == 'recruitment.edugorilla.com') {
+                                $window.location.href = '/tests/576/round-1';
+                            }
+                            else {
+                                $window.location.href = getUrlArgument("next");
+                            }
                         }
                         else {
                             $scope.logedin = 2;
