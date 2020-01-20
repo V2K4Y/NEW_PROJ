@@ -22,6 +22,7 @@ import logging
 from os.path import dirname, join, exists
 import os, glob
 import subprocess
+from handlers.services import manage_test_json_data
 
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
@@ -68,11 +69,33 @@ class PluggableImportProcess(RequestHandler):
         return self.write("1")
 
 
+class DumpTestJson(RequestHandler):
+    async def post(self):
+        ##############################################################
+        # current_user = self.get_body_argument('current_user')
+        # eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
+        test_ids = self.get_body_argument('test_id').split(',')
+        test_ids = [int(test_id) for test_id in test_ids]
+        media_target_path = self.get_body_argument('media_target_path')
+        current_user = self.get_body_argument('current_user')
+        ##############################################################
+        zip_file_path = manage_test_json_data.dumpTestJsonData(test_ids, media_target_path, current_user)
+        self.write(zip_file_path)
+
+class RemoveTestJsonZip(RequestHandler):
+    def get(self):
+        print(os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'))
+        manage_test_json_data.deleteZipFiles(os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'))
+        self.write("1")
+
+
 class Application(tornado.web.Application):
     def __init__(self, port):
         routes = [
             (r"/broadcast_update", BroadcaseUpdateToAppServers),
-            (r"/process_queues/pluggable_import", PluggableImportProcess)
+            (r"/process_queues/pluggable_import", PluggableImportProcess),
+            (r"/dump_test_json", DumpTestJson),
+            (r"/remove_test_json", RemoveTestJsonZip)
         ]
         tornado.web.Application.__init__(self, handlers=routes)
         logger.info('Listening on port: %s' % port)

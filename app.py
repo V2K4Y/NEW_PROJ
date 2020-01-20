@@ -241,7 +241,11 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
             (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
-            (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers)
+            (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
+            ##########################################################################################
+            # handlers to manage the Test JSON zip
+            (r"/get_test_json_data", handlers.admin.GetTestJsonData),
+            (r"/remove_test_zip_data", handlers.admin.RemoveTestZipData)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

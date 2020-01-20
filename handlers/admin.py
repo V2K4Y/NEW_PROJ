@@ -1,6 +1,7 @@
 import os
 import random
 import re
+import requests
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
 from hashlib import sha256
@@ -1706,3 +1707,36 @@ class ChangeCouponGroup(BaseHandler):
                     q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, coupon_group_id, coupon_id)
             self.write_api_response(1)
+
+class GetTestJsonData(BaseHandler):
+    @userLevel5
+    def get(self):
+        current_user = self.current_user
+        eg_hosttable_prefix = self.eg_hosttable_prefix
+        media_target_path = "%s/%s/test_data" %( os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), eg_hosttable_prefix)
+        test_id = self.get_argument('test_id')
+        data = {
+                    "current_user" : current_user,
+                    "media_target_path" : media_target_path,
+                    "test_id" : test_id,
+                }
+        agent_url = 'http://localhost:%s/dump_test_json' % os.getenv('BROADCAST_AGENT_PORT')
+        resp = requests.post( agent_url, data=data )
+        zip_file_path = resp.content
+        self.write(zip_file_path)
+
+class RemoveTestZipData(BaseHandler):
+    @userLevel5
+    def get(self):
+        api_key = self.get_argument('API_KEY')
+
+        if api_key == "49c56f64b6285e44b3f7f0cfe6cfdea5":
+            agent_url = 'http://localhost:%s/remove_test_json' % os.getenv('BROADCAST_AGENT_PORT')
+            resp = requests.get( agent_url )
+            print("resp.status_code")
+            if resp.status_code == 200:
+                self.write("1")
+            else:
+                self.write("0")
+        else:
+            self.write("Access denide!")
