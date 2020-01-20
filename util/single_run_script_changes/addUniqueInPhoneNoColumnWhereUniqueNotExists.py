@@ -1,19 +1,18 @@
-from os import getenv
-from os.path import dirname, join, exists, basename
+import os
 from dotenv import load_dotenv
-import asyncpg, asyncio, json
+import asyncpg, asyncio
 
 
-dotenv_path = join(dirname(__file__), '../../.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 
 PG_CONFIG = {
-    'user': getenv('DB_USER'),
-    'pass': getenv('DB_PASS'),
-    'host': getenv('DB_HOST'),
-    'database': getenv('DB_NAME'),
-    'port': getenv('DB_PORT')
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
@@ -31,18 +30,15 @@ async def main(db_commit=False):
         async with pool.acquire() as connection:
             async with connection.transaction():
                 for wlc in curr_batch_wl_clients:
-                    print('>> Checking unique constraint for: %s' % wlc['domain'])
                     q = "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE table_name='eg_%s_users' AND constraint_type='UNIQUE';" % wlc['id']
                     res = await connection.fetch(q)
-                    # There should be 2 unique constraint in eg_users table
+                    # There should be 2 unique constraint in eg_users table (for email & phone)
                     if len(res) != 2:
-                        print('***** Unique constraint missing in: %s' % wlc['domain'])
+                        print('>> Unique constraint missing in: %s' % wlc['domain'])
                         if db_commit:
-                            q = "ALTER TABLE eg_%s_users ADD CONSTRAINT eg_%s_users_user_phone_key UNIQUE (user_phone);" % (wlc['id'], wlc['id'])
+                            q = "ALTER TABLE eg_%s_users ADD UNIQUE (user_phone);" % wlc['id']
                             await connection.execute(q)
-                            print('>> Added unique constraint in: %s' % wlc['domain'])
-                    print('>> Completed')
-
+                            print('   | Added unique constraint in: %s' % wlc['domain'])
 
 
 if __name__ == '__main__':
