@@ -206,6 +206,13 @@
                                     <i class="nav-icon cui-location-pin"></i>Allot Student
                                 </a>
                             </li>
+                            {% if rdata['id'] in [2, 119] %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/coupons/discount_coupons">
+                                    <i class="nav-icon fa fa-percent"></i> Discount Coupons
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
                     <li class="nav-item nav-dropdown">
