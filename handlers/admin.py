@@ -1571,9 +1571,9 @@ class ajaxToggleFeature(BaseHandler):
                     row_ft_1['payu_exclusive'],                                 # Boolean
                     row_ft_1['show_poweredby'],                                 # Boolean
                     row_ft_1['ft_allow_clap'],                                  # Boolean
-                    row_ft_1['ft_allow_sso'],                                   # Boolean
                     row_ft_1['ft_allow_offers'],                                # Boolean
                     row_ft_1['ft_allow_offline_pay'],                           # Boolean
+                    row_ft_1['ft_allow_sso'],                                   # Boolean
                     row_ft_1['ft_allow_l2_single'],                             # Boolean
                     row_ft_1['ft_allow_package_l5_test_limit'],                 # Boolean
                     clients_features_2_remodelled.get(row_ft_1['id'], dict())   # Dictionary
