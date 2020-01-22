@@ -52,6 +52,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2353, 3785]                            # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
     ]
 
+    all_l3_packages = [
+        [1022, 1078],
+        [1230, 1269],
+        [1386, 1487],
+        [3808, 7812]
+    ]
+
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
     # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
@@ -254,7 +261,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *all_l2_packages
+                *all_l2_packages,
+                *all_l3_packages
             ]
         }
     }
