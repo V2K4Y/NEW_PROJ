@@ -16,6 +16,11 @@ from datetime import datetime
 from dateutil import tz
 import asyncio, asyncpg
 from dotenv import load_dotenv
+from base64 import b64encode
+from hashlib import sha256
+from uuid import uuid4
+from Crypto.Cipher import AES
+
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
@@ -171,6 +176,89 @@ def verifyRazor(client, curr_transaction_validation_filename, month, gateway_txn
         f.write('\n   > Invalid Razr: %s / %s' % (failed, passed+failed))
 
 
+def verifyPayTM(client, curr_transaction_validation_filename, month, gateway_txnids):
+    '''
+    Docs:
+        https://developer.paytm.com/docs/transaction-status-api/
+
+    # Example success response
+    --------------------------
+    {'TXNID':'20180926111212800110168766100018551','BANKTXNID':'5583250','ORDERID':'order1','TXNAMOUNT':'100.12','STATUS':'TXN_SUCCESS','TXNTYPE':'SALE','GATEWAYNAME':'WALLET','RESPCODE':'01','RESPMSG':'Txn Success','BANKNAME':'WALLET','MID':'rxazcv89315285244163','PAYMENTMODE':'PPI','REFUNDAMT':'0.00','TXNDATE':'2018-09-26 13:50:57.0'}
+
+    # Example failure response
+    --------------------------
+    {'TXNID':'','BANKTXNID':'','ORDERID':'EG_9c0d126758441','TXNAMOUNT':'','STATUS':'TXN_FAILURE','TXNTYPE':'','GATEWAYNAME':'','RESPCODE':'334','RESPMSG':'Invalid Order Id.','BANKNAME':'','MID':'EduGor39031160856501','PAYMENTMODE':'','REFUNDAMT':'','TXNDATE':''}
+    '''
+    # generate checksumhash
+    def generateChecksumHash(data, mkey):
+        IV = "@@@@&&&&####$$$$"
+        BLOCK_SIZE = 16
+        params_strings = []
+        for key in sorted(data.keys()):
+            value = data[key]
+            params_strings.append('' if value == 'null' else str(value))
+        params_string = '|'.join(params_strings)
+        salt = uuid4().hex[:4]
+        final_string = '%s|%s' % (params_string, salt)
+        hash_string = sha256(final_string.encode('utf-8')).hexdigest()
+        hash_string += salt
+        to_encode = hash_string + (BLOCK_SIZE - len(hash_string) % BLOCK_SIZE) * chr(BLOCK_SIZE - len(hash_string) % BLOCK_SIZE)
+        d = [mkey, IV]
+        paytm_encode = lambda d: AES.new(bytes(d[0].encode('utf-8')), AES.MODE_CBC, bytes(d[1].encode('utf-8')))
+        c = paytm_encode(d)
+        to_encode = c.encrypt(bytes(to_encode.encode('utf-8')))
+        to_encode = b64encode(to_encode)
+        return to_encode.decode("UTF-8")
+
+    global client_settlements_folder_path
+    cache_file_name = "%s/%s/paytm_%s.dat" % (client_settlements_folder_path, client, month)
+    ##################################################################################################
+    cache = dict()
+    if os.path.exists(cache_file_name):
+        # Return from local file if present
+        with open(cache_file_name, 'rb') as f:
+            cache = pickle.load(f)
+
+    # Query PayTM api and save results locally
+    #################################################
+    url = 'https://securegw.paytm.in/order/status'
+    params = dict()
+    params['MID'] = os.getenv('PAYTM_MERCHANT_ID')
+    headers = {'Content-type': 'application/json'}
+    merchant_key = os.getenv('PAYTM_MERCHANT_KEY')
+    #################################################
+    last_update_time = 0
+    for idx, gtxnid in enumerate(gateway_txnids.keys()):
+        if time.time() - last_update_time > 2:
+            print('      Progress:', round(idx/len(gateway_txnids)*100, 2), end='\r')
+        if gtxnid in cache:
+            # Pick from cache if present
+            resp = cache[gtxnid]
+        else:
+            # Update local cache otherwise
+            params['ORDERID'] = gtxnid
+            params['CHECKSUMHASH'] = generateChecksumHash(params, merchant_key)
+            resp = requests.post(url, data=json.dumps(params), headers=headers).json()
+            cache[gtxnid] = resp
+        # Match status message and amount
+        if resp.get('STATUS') == 'TXN_SUCCESS' and float(resp.get('TXNAMOUNT')) == float(gateway_txnids[gtxnid]['amount']) and float(resp.get('REFUNDAMT')) == 0:
+            gateway_txnids[gtxnid]['status'] = True                 # Set true only in this case
+            gateway_txnids[gtxnid]['resp'] = resp
+        else:
+            gateway_txnids[gtxnid]['status'] = False
+            gateway_txnids[gtxnid]['resp'] = resp
+    print('      Progress: 100', ' '*10)
+    # Save cache to file locally
+    with open(cache_file_name, 'wb') as f:
+        pickle.dump(cache, f)
+    ##################################################################################################
+    with open(curr_transaction_validation_filename, 'a') as f:
+        passed, failed = 0, 0
+        for _ in gateway_txnids.values():
+            if _['status']: passed += 1
+            else: failed += 1
+        f.write('\n   > Invalid PayTM: %s / %s' % (failed, passed+failed))
+
 def copyOldCacheFiles(curr_client_path):
     global old_cache_location_filename
     curr_client_domain = os.path.basename(curr_client_path)
@@ -254,7 +342,7 @@ async def main(db_commit):
                 elif pg == 'Razorpay':
                     verifyRazor(client, curr_transaction_validation_filename, month, transactions)
                 elif pg == 'PayTM':
-                    pass
+                    verifyPayTM(client, curr_transaction_validation_filename, month, transactions)
                 elif pg == 'PayPal':
                     pass
                 elif pg == '-':
