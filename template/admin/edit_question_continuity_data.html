@@ -41,11 +41,21 @@
 {% block footer %}
 <script>
     function updateTable(testid, json_data) {
+        function getPassagePresentMessgHTML() {
+            let html = `<h2>Due to passages, "follow previous" option of the questions can not be changed. Please contact Tech Team.`;
+            return html;
+        }
+
         var html = "";
         var lang_code = json_data[2].sort()[0];
         $.each(json_data[0]['sec_details'], function(idx_sec, section) {
             var sec_name = section['sec_name'][lang_code];
             var sec_html = "", input_element="", prev_group_code=null, last_que_no_from_order_sign = null;
+            let passage_present = false;
+            if('passages' in section && Object.keys(section['passages']).length > 0) {
+                passage_present = true;
+            }
+
             $.each(section['sec_questions'], function(_, que) {
                 if(que['order_sign'][0] == 0) {
                     // The fact that 1 element will be less in each section, is used in the getSortingGroupSignature(), for auto-populating.
@@ -78,7 +88,7 @@
                             </label>
                         </p>
                         <div>
-                            <table align="center" border="1">
+                            <table align="center" border="1" ${passage_present ? 'style="display: none"': ''}>
                                 <tr>
                                     <th>Original Q.No</th>
                                     <th>Follows Previous</th>
@@ -87,6 +97,7 @@
                                 </tr>
                                 ${sec_html}
                             </table>
+                            ${passage_present ? getPassagePresentMessgHTML(): ''}
                         </div>
                     </div>`;
         });

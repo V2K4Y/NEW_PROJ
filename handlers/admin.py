@@ -426,6 +426,14 @@ class EditQueContinuityData(BaseHandler):
                     order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
                     print(order_sign_input_data)
                     shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
+                    # Update for shuffling flag
+                    if shuffling != sec['shuffling']:
+                        sec['shuffling'] = shuffling
+                        update_needed = True
+
+                    if 'passages' in sec and len(sec['passages']) > 0:
+                        # If the passage exist in any question of the section then the "follow previous" option cannot be changed from here.
+                        continue
                     # Update for order-signature
                     order_sign_input_data = {int(_) for _ in order_sign_input_data}
                     group_code = 0
@@ -437,10 +445,6 @@ class EditQueContinuityData(BaseHandler):
                             update_needed = True
                         if idx_que+1 not in order_sign_input_data:
                             group_code += 1
-                    # Update for shuffling flag
-                    if shuffling != sec['shuffling']:
-                        sec['shuffling'] = shuffling
-                        update_needed = True
                 if update_needed:
                     qdata = escape.json_encode(qdata)
                     q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
