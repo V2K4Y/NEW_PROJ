@@ -1469,12 +1469,12 @@ class CurrentAffairs(BaseHandler):
         if action == 'get_existing_current_affairs':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, date_created
+                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, CA.date_created
                     FROM eg_current_affairs AS CA
                     INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
                     INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
                     WHERE origin_wl_id=$1
-                    GROUP BY CA.id ORDER BY date_created DESC;
+                    GROUP BY CA.id ORDER BY CA.date_created DESC;
                     '''
                 res = await connection.fetch(q, self.eg_hosttable_prefix)
             data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
