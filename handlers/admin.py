@@ -407,6 +407,46 @@ class GetQueShuffleMap(BaseHandler):
             location = [res['l0'], res['l1'], res['l2'], res['l3'], res['l4'], res['l5']]
             return self.write(escape.json_encode(location))
 
+class EditQueContinuityData(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        self.render("admin/edit_question_continuity_data.html")
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        testid = int(self.get_body_argument('testid'))
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                qdata = escape.json_decode(await connection.fetchval(q, testid))
+                update_needed = False
+                for sec in qdata['sec_details']:
+                    order_sign_input_data = self.get_body_arguments("sec_order_sign_%s" % sec['sec_id'])
+                    print(order_sign_input_data)
+                    shuffling = self.get_body_argument("sec_shuffling_%s" % sec['sec_id'], None) == '1'
+                    # Update for order-signature
+                    order_sign_input_data = {int(_) for _ in order_sign_input_data}
+                    group_code = 0
+                    for idx_que, que in enumerate(sec['sec_questions']):
+                        order_sign = [idx_que, group_code]
+                        if order_sign != que['order_sign']:
+                            print('  | Upadating %s --> %s' % (str(que['order_sign']), str(order_sign)))
+                            que['order_sign'] = order_sign
+                            update_needed = True
+                        if idx_que+1 not in order_sign_input_data:
+                            group_code += 1
+                    # Update for shuffling flag
+                    if shuffling != sec['shuffling']:
+                        sec['shuffling'] = shuffling
+                        update_needed = True
+                if update_needed:
+                    qdata = escape.json_encode(qdata)
+                    q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                    await connection.execute(q, qdata, testid)
+        self.redirect("/admin/edit_question_continuity_data")
+
 
 class feedbackCallAssistance(BaseHandler):
     @privdomainauthenticated
