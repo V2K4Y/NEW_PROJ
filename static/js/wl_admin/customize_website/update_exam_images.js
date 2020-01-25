@@ -1,6 +1,7 @@
 window.onload = init();
 
-NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
+var SEARCH_FIELDS = ['exam_name'];
+var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 
 function init() {
     $('.card_001').fadeIn(500);
@@ -10,8 +11,11 @@ function init() {
 
 function listAllExistingL2Images(page_id = 1) {
     // List all existing L2 Single Description Page added till now
-    var url = `/wl_admin/customize_website/add_exam_images?action=get_existing_images&page=${page_id}`;
-    $.getJSON(url, function (resp) {
+    var url = `/wl_admin/customize_website/add_exam_images?action=get_existing_images`;
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+
+    $.getJSON(url, request_ds, function (resp) {
         if (resp.status) {
             var json_data = resp.result.data;
             var html_table = "", html_footer = "";
@@ -54,11 +58,26 @@ function listAllExistingL2Images(page_id = 1) {
 
 function generateTableHTML(filter_data, current_page) {
     var html = "";
+    var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
+    function serachKeyHighlighter(full_name) {
+        // This function highlights the "search_keyword" in the "full_name" via HTML syntax in case in-sensitive way.
+        // And if there was no "search_keyword" it returns the original "full_name".
+        if(search_keyword) {
+            var start_index = full_name.toLowerCase().indexOf(search_keyword);                                  // We turn it to lower case for case-insensitive highlighting
+            if (start_index != -1) {
+                return full_name.substring(0, start_index) + 
+                        `<span style="background-color: #fbe54e;">${full_name.substring(start_index, start_index + search_keyword.length)}</span>` +
+                        full_name.substring(start_index + search_keyword.length, full_name.length);
+            }
+        }
+        return full_name;
+    }
+
     $.each(filter_data, function (idx, l2_info) {
         html += `
             <tr>
                 <td class="align-middle">${idx+1 + (current_page - 1) * 25}</td>
-                <td class="align-middle">${l2_info.slice(0, l2_info.length-2).join(NAME_SEPARATORS)}</td>
+                <td class="align-middle">${l2_info.slice(0, l2_info.length-2).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                 <td class="align-middle">
                     <form method="POST" enctype="multipart/form-data" style="display: none;">
                         <input type="file" name="l2_file" onchange="editFileAdded(this)" >
@@ -178,7 +197,43 @@ function deleteExistingImage(btn_obj, l2_id) {
     });
 }
 
+// ##################################### EVENT LISTENERS ##############################################
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilter();  // Show all existing images
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
 // ####################### UTILITY FUNCTIONS ###########################################
+
+function resetFilter() {
+    $('#exam_name').val('');
+    $('.cross').fadeOut(400);
+    applyFilter();
+}
+
+function applyFilter() {
+    listAllExistingL2Images();
+}
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for 
+    var request_ds = {};
+    $.each(SEARCH_FIELDS, function(_, html_id) {
+        var cleaned_val = ($(`#${html_id}`).val() || '').trim();
+        if(!cleaned_val) {
+            // empty should always be null
+            cleaned_val = null;
+        }
+        request_ds[html_id] = cleaned_val;
+    });
+    return request_ds;
+}
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
@@ -219,6 +274,14 @@ function showAddedImage(input) {
             reader.readAsDataURL(file);
         }
     })
+}
+
+function showHideCrossBtn() {
+    if($('#exam_name').val().trim() == '') {
+        $('.cross').fadeOut(400);
+    } else {
+        $('.cross').fadeIn(400);
+    }
 }
 
 function editFileAdded(input) {

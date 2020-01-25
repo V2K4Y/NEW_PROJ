@@ -18,6 +18,14 @@
         background-color: #d3d3d34f;
         cursor: default !important;
     }
+    .cross {
+        margin-left: -19px;
+        /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+        reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+        z-index: 3;
+        cursor: pointer;
+        background-color: transparent;
+    }
 </style>
 {% end %}
 
@@ -95,6 +103,22 @@
                     <i class="fa fa-align-justify"></i> <strong>Existing Images</strong>
                 </div>
                 <div class="card-body">
+                    <form>
+                        <div class="row justify-content-center">
+                            <div class="col-sm-12 col-md-5">
+                                <div class="callout callout-info mt-0">
+                                    <small class="text-muted">Search By Exam Name</small>
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" id="exam_name" name="exam_name" onkeyup="showHideCrossBtn();">
+                                        <span class="cross pull-right mt-2 mb-1" onclick="resetFilter();" style="display:none">
+                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                        </span>
+                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter()"><i class="fa fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                     <div id="existing_l2_images">
                     </div>
                 </div>
