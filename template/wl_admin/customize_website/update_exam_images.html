@@ -2,7 +2,6 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
-<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <style>
     .egAlertTop {
         position: fixed;
@@ -31,73 +30,9 @@
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-sm-12 col-md-10">
-        <div class="card card_001" style="display: none;">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i> <strong>Add New Image</strong>
-            </div>
-            <div class="card-body text-center">
-                <!-- TAXONOMY BAND -->
-                <div class="row justify-content-center">
-                    <div class="text-center">
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                <div class="btn btn-sm btn-light taxonomy_body " type="button">
-                                    <form>
-                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
-                                        </select>
-                                        <input type="submit" style="display: none;">
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <form>
-                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
-                                        </select>
-                                        <input type="submit" style="display: none;">
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-group mb-1 animated_long fadeIn">
-                            <div class="btn-group-vertical">
-                                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                    <form>
-                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
-                                        </select>
-                                        <input type="submit" style="display: none;">
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <br>
-                <div class="form-group row text-center">
-                    <label class="col-md-5 col-form-label" for="text-input" style="text-align: right; margin-top: auto; margin-bottom: auto;">Select an image for the exam :</label>
-                    <div class="col-md-5" style="margin-top: auto; margin-bottom: auto;">
-                        <form id="new_image_submit_form" method="POST" enctype="multipart/form-data">
-                            <img class="img-responsive" style="display: none;" src="" />
-                            <input type="file" name="l2_file" onchange="showAddedImage(this);" required>
-                            &nbsp;&nbsp;
-                            <button class="btn btn-sm btn-warning change_btn" style="display: none;" type="button" onclick="imageChangeHandlerButtonClick(this);">Click to change image</button>
-                            <input type="submit" style="display: none;">
-                            <div class="small text-muted mt-2">Image dimension should be 56 x 56</div>
-                        </form>
-                    </div>
-                </div>
-                <!-- SUBMIT BUTTON -->
-                <button class="btn btn-sm btn-primary" type="button" onclick="submitImage()">Submit Image</button>
-            </div>
-        </div>
-        <!-- Card for listing all the L2s that have single pages designed -->
-        <div id="card_2" style="display: none;">
+    <div class="col-sm-12 col-md-12">
+        <!-- Card for listing all existing images -->
+        <div id="card_1" style="opacity: 0;">
             <div class="card">
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i> <strong>Existing Images</strong>
@@ -119,7 +54,22 @@
                             </div>
                         </div>
                     </form>
-                    <div id="existing_l2_images">
+                    <div id="existing_l2_images" class="col-12 table-responsive text-center">
+                    </div>
+                </div>
+                <div class="card-footer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Card for listing all missing images -->
+        <div id="card_2" style="opacity: 0;">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i> <strong>Missing Images</strong>
+                </div>
+                <div class="card-body">
+                    <div id="missing_l2_images" class="col-12 table-responsive text-center">
                     </div>
                 </div>
                 <div class="card-footer">
@@ -144,7 +94,6 @@
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/trumbowyg.min.js"></script>
-<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/trumbowyg_init.js') }}"></script>
 <script src="{{ static_url('js//wl_admin/customize_website/update_exam_images.js') }}"></script>
 {% end %}
