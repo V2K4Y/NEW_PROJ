@@ -49,7 +49,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     #   1. Not all clients need it. If its added to all clients then wl_admin package edit will get bloated for now
     all_l2_packages = [
         *type_1_l2_packages,
-        [2353, 3785]                            # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
+        # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
+        [2353, 3785],
+        [7813, 7906]
     ]
 
     all_l3_packages = [
@@ -263,6 +265,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *all_l2_packages,
                 *all_l3_packages
+            ]
+        },
+        # testseries.navigateinstitute.com
+        139: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages,
+                [7907, 7909]                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
             ]
         }
     }
