@@ -50,6 +50,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     all_l2_packages = [
         *type_1_l2_packages,
         # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
+        [1006, 1017],
+        [1491, 1493],
+        [1495, 1498],
+        [1518, 1519],
+        [1521, 1522],
+        [1524, 1525],
+        [1527, 1528],
+        [1554, 1555],
         [2353, 3785],
         [7813, 7906]
     ]
