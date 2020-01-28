@@ -48,7 +48,7 @@ with open(payu_exclusive_client_headers_file, 'r') as f:
 
 client_settlements_folder_path = '../generate/client_settlements'
 transaction_validation_filename = 'transaction_validation.txt'
-old_cache_location_filename = 'deleted_payu_sessions/02_Nov_2019/client_settlements'
+old_cache_location_filename = 'deleted_payu_sessions/27_Jan_2020/client_settlements'
 
 
 def verifyPayU(client, curr_transaction_validation_filename, month, gateway_txnids, payu_exclusive_credentials=None):
@@ -259,12 +259,19 @@ def verifyPayTM(client, curr_transaction_validation_filename, month, gateway_txn
             else: failed += 1
         f.write('\n   > Invalid PayTM: %s / %s' % (failed, passed+failed))
 
+
 def copyOldCacheFiles(curr_client_path):
+    """
+    Copy old cache files to the current folder.
+    These copied folders in the current directpry will then be updated with API calls made for new entries.
+    Finally ones the program is run, the "*.dat" files can then be archieved for future use.
+    """
     global old_cache_location_filename
     curr_client_domain = os.path.basename(curr_client_path)
     payu_cache_files = glob.glob(old_cache_location_filename+'/%s/payu_*.dat' % curr_client_domain)
     razor_cache_files = glob.glob(old_cache_location_filename+'/%s/razor_*.dat' % curr_client_domain)
-    for _ in payu_cache_files+razor_cache_files:
+    paytm_cache_files = glob.glob(old_cache_location_filename+'/%s/paytm_*.dat' % curr_client_domain)
+    for _ in payu_cache_files + razor_cache_files + paytm_cache_files:
         dst_path = "%s/%s" % (curr_client_path, os.path.basename(_))
         shutil.copyfile(_, dst_path)
 
