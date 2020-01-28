@@ -956,8 +956,13 @@ class TaxonomyCreateL5(BaseHandler):
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
+            sec_topic = self.get_body_argument('sect_topic_%s' % sec_count)
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
             non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
+
+            # Section Topic contains comma separated values hence it is necessary to check if there is no consecutive commas in the topic which may result in empty topic.
+            # While editing a topic, new topic will be inserted by taking id as the max of currently existing id + 1 i.e., topic_new_id = max(existing_topic_ids) + 1
+            sec_topic = {idx: topic.strip() for idx, topic in enumerate(sec_topic.split(',')) if topic.strip() != ''}
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
@@ -993,9 +998,9 @@ class TaxonomyCreateL5(BaseHandler):
                         mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
             # Append
             if enable_optional_sec:
-                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time, non_comp])
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, sec_topic, shuffling, sec_time, non_comp])
             else:
-                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
+                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, sec_topic, shuffling, sec_time])
             sec_count += 1
 
             # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
@@ -1013,14 +1018,17 @@ class TaxonomyCreateL5(BaseHandler):
                 'sec_id': sec_id,
                 'sec_name': sd[0],
                 'sec_questions': [],
-                'shuffling': sd[3]
+                'shuffling': sd[4]
             }
 
+            if len(sec_topic) > 0:
+                per_sect_qdata['sec_topic'] = sd[3]
+
             if enable_optional_sec:
-                per_sect_qdata['non_comp'] = sd[5]
+                per_sect_qdata['non_comp'] = sd[6]
 
             if enable_sec_timing:
-                per_sect_qdata['sec_time'] = sd[4]
+                per_sect_qdata['sec_time'] = sd[5]
             # Update qdata
             L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
             # Update sect_data

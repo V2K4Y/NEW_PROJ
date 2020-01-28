@@ -40,11 +40,13 @@ function addSection() {
     }
     // Geneal section add
     if (SEC_COUNT < 10) {
-        function getInputBox(input_name, text_visible, text_placeholder, type = 'text') {
+        function getInputBox(input_name, text_visible, text_placeholder, type = 'text', text_label = null) {
             var elem = "";
             if (type == 'text') {
                 // Required
                 elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if(type == 'text_not_req') {
+                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}">`;
             } else if (type == 'number') {
                 // Required
                 elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
@@ -57,6 +59,7 @@ function addSection() {
                 <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
                 <div class="col-md-8">
                     ${elem}
+                    ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
                 </div>
                 `;
         }
@@ -70,6 +73,7 @@ function addSection() {
             text_placeholder = "Enter name";
             html += getInputBox(input_name, text_visible, text_placeholder);
         }
+
         // +ve marks
         text_placeholder = "Multiple values should be comma separated";
         input_name = `mark_pos_${SEC_COUNT}`;
@@ -87,6 +91,14 @@ function addSection() {
             text_visible = `Section time`;
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
+
+        // Section Topic
+        text_placeholder = "Multiple values should be comma separated";
+        input_name = `sect_topic_${SEC_COUNT}`;
+        text_visible = "Section Topic";
+        text_label = "Section topic is used to tag each question to a specific topic which will be selected from the dropdown while creating or editing a question.";
+        html += getInputBox(input_name, text_visible, text_placeholder, 'text_not_req', text_label);
+
         // shuffling
         input_name = `disable_shuffling_${SEC_COUNT}`;
         text_visible = `Disable Shuffling`;
