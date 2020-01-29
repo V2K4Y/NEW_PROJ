@@ -203,8 +203,6 @@ function updateQtemplateDropdown() {
 
 function updateSecTopic(sec_topic_data) {
     if(sec_topic_data == null) {
-        // Remove Disabled Attribute from the "topic" dropdown
-        $('#qa_topic_id').prop('required', true);
         return;
     }
 
