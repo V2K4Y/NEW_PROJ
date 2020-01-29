@@ -1432,6 +1432,7 @@ class updateAjaxQuePreload(BaseHandler):
             'qtmpl': None,
             'sec_topic': None,
             'qa_topic_id': None,
+            'qa_difficulty_id': None,
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -1470,6 +1471,8 @@ class updateAjaxQuePreload(BaseHandler):
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
                             if 'qt_id' in que_node:
                                 q_data['qa_topic_id'] = que_node['qt_id']
+                            if 'qd_id' in que_node:
+                                q_data['qa_difficulty_id'] = que_node['qd_id']
 
                             q_data['lang_supported'] = lang_supported
                             q_data['last_q_no']      = len(sec_node['sec_questions']) 

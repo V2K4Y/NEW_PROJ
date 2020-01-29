@@ -74,6 +74,9 @@ function load_body() {
                 set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr); // Update question template
                 updateSecTopic(resp_data.sec_topic);                                                                                // Update Question Topic Dropdown
                 $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                       // Update current question topic
+                if(resp_data.qa_difficulty_id != null) {                                                                            // Update Question Difficulty
+                    $('#qa_difficulty_id').val(resp_data.qa_difficulty_id)
+                }
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 $('#btn_add_exp span').html(resp_data.ans_arr[1] ? "Edit Explanation": "Add Explanation");
                 $('#btn_add_exp').show();

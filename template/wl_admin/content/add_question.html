@@ -203,35 +203,45 @@
                                 <div class="col-sm-12 col-md-4 col-lg-4">
                                     <!-- Pull right for big screens else be in center -->
                                     <div class="mt-2 text-center pull-right-md">
-                                        <span>
-                                            <i class="fa fa-check-circle fa-lg" style="color: green"></i>
-                                            <div class="btn btn-outline-secondary taxonomy_body" type="button">
-                                                <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
+                                        <div class="btn btn-outline-secondary taxonomy_body mb-2" type="button">
+                                            <select name='qa_difficulty_id' id='qa_difficulty_id' onfocus="this.selectedIndex = -1;">
+                                                <option value="" disabled selected>Select Ques. Difficulty</option>
+                                                <option value="0">Easy</option>
+                                                <option value="1">Medium</option>
+                                                <option value="2">Hard</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <span>
+                                                <i class="fa fa-check-circle fa-lg" style="color: green"></i>
+                                                <div class="btn btn-outline-secondary taxonomy_body" type="button">
+                                                    <select name='max_marks' id='max_marks' onchange="Order(this.value, 'qs_max_marks');"
+                                                        onfocus="this.selectedIndex = -1;" required>
+                                                        <!--
+                                                        In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
+                                                        will not be triggered.
+                                                        So this renderd part will not be overwritten.
+                                                        The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                        -->
+                                                    </select>
+                                                </div>
+                                            </span>
+                                            &nbsp;&nbsp;
+                                            <span>
+                                                <i class="fa fa-times-circle fa-lg" style="color:darkred"></i>
+                                                <div class="btn btn-outline-secondary taxonomy_body" type="button">
+                                                    <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
                                                     onfocus="this.selectedIndex = -1;" required>
                                                     <!--
                                                     In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                    will not be triggered.
-                                                    So this renderd part will not be overwritten.
-                                                    The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
-                                                    -->
-                                                </select>
-                                            </div>
-                                        </span>
-                                        &nbsp;&nbsp;
-                                        <span>
-                                            <i class="fa fa-times-circle fa-lg" style="color:darkred"></i>
-                                            <div class="btn btn-outline-secondary taxonomy_body" type="button">
-                                                <select name='neg_marks' id='neg_marks' onchange="Order(this.value, 'qs_neg_marks');"
-                                                   onfocus="this.selectedIndex = -1;" required>
-                                                   <!--
-                                                   In these cases "updateL5_SectionMarks()" as defined in js/admin/question_submit_taxonomy_update.js,
-                                                    will not be triggered.
-                                                    So below renderd part will not be overwritten.
-                                                    The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
-                                                    -->
-                                                </select>
-                                            </div>
-                                        </span>
+                                                        will not be triggered.
+                                                        So below renderd part will not be overwritten.
+                                                        The options will be populated by "load_body()" as defined in js/admin/content/edit_question.js in editing case.
+                                                        -->
+                                                    </select>
+                                                </div>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
