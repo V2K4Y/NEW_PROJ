@@ -964,7 +964,7 @@ class TaxonomyCreateL5(BaseHandler):
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
-            sec_topic = self.get_body_argument('sect_topic_%s' % sec_count)
+            sec_topic = self.get_body_argument('sect_topic_%s' % sec_count, '')
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
             non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
 
