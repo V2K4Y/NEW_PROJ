@@ -59,6 +59,7 @@ function init_ontrigger(data) {
         $('#duplicate_into_other').parent().show();
     }
 
+    updateSecTopic(data.sec_topic);                 // Update Question Topic Dropdown
     // Updating slug_pos, slug_neg, lang_supported and displayed_q_no which was lastly done in qs_taxonomy_update.js
     objUpdate("max_marks", data.slug_pos);          // +ve mark update
     objUpdate("neg_marks", data.slug_neg);          // -ve mark update

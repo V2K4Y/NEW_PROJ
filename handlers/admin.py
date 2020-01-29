@@ -1382,7 +1382,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT ET.sect_data, ETM.lang_supported
+                    SELECT ET.sect_data, ETM.lang_supported, ET.qdata
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
@@ -1391,10 +1391,20 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
         if res:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
+            qdata = escape.json_decode(res['qdata'])
+            sec_topic = None
+            for section in qdata['sec_details']:
+                if section['sec_id'] == L5_Section:
+                    if 'sec_topic' in section:
+                        sec_topic = section['sec_topic']
+                    break
+
+            qdata = escape.json_decode(res['qdata'])
             data = {
                 'slug_pos': sect['slug_pos'],
                 'slug_neg': sect['slug_neg'],
                 'curr_que': sect['q_count']+1,
+                'sec_topic': sec_topic,
                 'lang_supported': escape.json_decode(res['lang_supported'])
             }
             self.write(data)
@@ -1419,7 +1429,9 @@ class updateAjaxQuePreload(BaseHandler):
             'q_passage': None,
             'q_string': None,
             'q_option': None,
-            'qtmpl': None
+            'qtmpl': None,
+            'sec_topic': None,
+            'qa_topic_id': None,
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -1447,12 +1459,17 @@ class updateAjaxQuePreload(BaseHandler):
                 answer = escape.json_decode(res['answer'])
                 for sec_node in qdata['sec_details']:
                     if sec_node['sec_id'] == L5_Section:
+                        if 'sec_topic' in sec_node:
+                            q_data['sec_topic'] = sec_node['sec_topic']
+
                         if 0 <= q_no < len(sec_node['sec_questions']):
                             que_node = sec_node['sec_questions'][q_no]
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
+                            if 'qt_id' in que_node:
+                                q_data['qa_topic_id'] = que_node['qt_id']
 
                             q_data['lang_supported'] = lang_supported
                             q_data['last_q_no']      = len(sec_node['sec_questions']) 

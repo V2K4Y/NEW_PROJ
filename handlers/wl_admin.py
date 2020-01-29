@@ -213,6 +213,7 @@ class AddQuestion(BaseHandler):
         follows_previous = self.get_body_argument('follows_previous', None)
         files = self.request.files.get('attachments')
         qa_template = int(self.get_body_argument('qa_template'))
+        qa_topic_id = self.get_body_argument('qa_topic_id', None)
         '''
         "edit_delete_passage" can be in following states:
             a. None     - No change to passage state
@@ -328,7 +329,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -340,7 +341,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -411,6 +412,9 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     curr_que_node['neg_marks'] = neg_marks
                     curr_que_node['que'][lang_code]['q_string'] = qstring
                     curr_que_node['que'][lang_code]['q_option'] = options
+                    if qa_topic_id is not None:
+                        curr_que_node['qt_id'] = qa_topic_id
+
                     answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
 
                     '''
@@ -791,6 +795,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     'que': que_dict,
                     'qtmpl': qa_template
                 })
+
+                if qa_topic_id is not None:
+                    section['sec_questions'][-1]['qt_id'] = qa_topic_id
+
                 if new_q_passage_id is not None:
                     section['sec_questions'][-1]['pid'] = new_q_passage_id
 
