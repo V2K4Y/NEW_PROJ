@@ -33,6 +33,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1499, 1516]
     ]
 
+    # Below packages unlock all the L0s (Prestigious + Non-Prestigious)
+    premium_packages = [
+        [2256, 2256],                   # Premium Package 30 days
+        [2305, 2305],                   # Premium Package 90 days
+        [7910, 7910],                   # Premium Package 180 days
+        [1164, 1164]                    # Premium Package 365 days
+    ]
+
     # Some client opt for L2 packages in exams "NTA UGC NET, CSIR NET, TET, IIT JAM"
     # For them we have defined a special coupon group containing these packages.
     type_1_l2_packages = [
@@ -73,9 +81,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
-        [2256, 2256],                   # Premium Package 30 days
-        [2305, 2305],                   # Premium Package 90 days
-        [1164, 1164],                   # Premium Package 365 days
+        *premium_packages,
         [2163, 2183],                   # Combo L2 packages
         [2257, 2277],                   # Combo L2 packages
         [2278, 2301],                   # Combo Tri Packages
@@ -282,6 +288,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *all_l2_packages,
                 [7907, 7909]                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
+            ]
+        },
+        # globalagricultureacademy.in
+        140: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
             ]
         }
     }
