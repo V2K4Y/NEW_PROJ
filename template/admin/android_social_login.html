@@ -1,0 +1,133 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+.hiddenfile {
+    width: 0px;
+    height: 0px;
+    overflow: hidden;
+}
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    <ol>
+        <li><a href="javascript:void(0);" onclick="downloadMissingCrdentialAppsData();">Download Apps with Missing Social Login Credentials</a></li>
+        <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1, true);">Upload Google social signin keys</a></li>
+        <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1);">Upload Facebook social signin keys</a></li>
+    </ol>
+    <div class="hiddenfile">
+        <input type="file" id="update_google_social_signin_keys" onchange="updateSocialLoginKeys(step=2, true)"/>
+        <input type="file" id="update_facebook_social_signin_keys" onchange="updateSocialLoginKeys(step=2)"/>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    function downloadMissingCrdentialAppsData() {
+        // Function to get apps with missing social signin keys form server and trigger file download based on the API response data
+        let url = "/admin/android_social_login_credentials?action=download_apps_with_missing_social_signin"
+        $.post(url, function(resp) {
+            resp = resp.result.data;
+            if(resp['apps_count'] == 0) {
+                alert("All social login keys are updated. Nothing to download!");
+            } else {
+                // Trigger file download with contents based on this API response
+                generateFileForDownload(resp['filename'], resp['filedata']);
+            }
+        }).fail(function() {
+            alert("Server side error");
+        });
+    }
+
+    function updateSocialLoginKeys(step, is_google=false) {
+        // Function to update 'Facebook' or 'Google' social signin keys on server using the uploaded file
+        let social_login_type = is_google ? 'google':'facebook';
+        let html_file_handle = $(`#update_${social_login_type}_social_signin_keys`);
+        if(step == 1) {
+            html_file_handle.trigger('click'); 
+        }
+        if(step == 2) {
+            let file_reader = new FileReader();
+            file_reader.onload = function(node_obj) {
+                html_file_handle.val('');                           // Clear the original data, otherwise onchenge will not be triggered if same is uploaded again
+                let filedata = node_obj.target.result;
+                // Validate JSON file
+                try {
+                    let parsed_filedata = JSON.parse(filedata);
+                    // Validate Google key and value formatting (basic check to prevent human error)
+                    if(social_login_type == 'google') {
+                        let err_msg = null;
+                        $.each(parsed_filedata, function(package_name, social_signin_data) {
+                            if(package_name.split(".").length < 3) {
+                                err_msg = `Invalid package name in JSON: '${package_name}'`;
+                                return false;
+                            }
+                            if(typeof social_signin_data !== 'string') {
+                                err_msg = `Invalid 'google_client_id' in JSON: '${package_name}'`;
+                                return false;
+                            }
+                        });
+                        if(err_msg !== null) {
+                            alert(err_msg);
+                            return;
+                        }
+                    }
+                    // Validate Facebook key & value formatting (basic check to prevent human error)
+                    else {
+                        let err_msg = null;
+                        $.each(parsed_filedata, function(package_name, social_signin_data) {
+                            if(package_name.split(".").length < 3) {
+                                err_msg = `Invalid package name in JSON: '${package_name}'`;
+                                return false;
+                            }
+                            if(!('fb_app_id' in social_signin_data && 'fb_app_secret' in social_signin_data)) {
+                                err_msg = `Missing 'fb_app_id' or 'fb_app_secret' for package '${package_name}'`;
+                                return false;
+                            }
+                            if(typeof social_signin_data['fb_app_id'] !== 'string' || typeof social_signin_data['fb_app_secret'] !== 'string') {
+                                err_msg = `Invalid 'fb_app_id' or 'fb_app_secret' in JSON: '${package_name}'`;
+                                return false;
+                            }
+                        });
+                        if(err_msg !== null) {
+                            alert(err_msg);
+                            return;
+                        }
+                    }
+                } catch(err) {
+                    alert("Invalid JSON file");
+                    return
+                }
+
+                // Send to server if file is valid
+                let url = `/admin/android_social_login_credentials?action=update_social_login_credentials`;
+                let data = {'social_login_type': social_login_type, 'filedata': filedata}
+                $.post(url, data, function(resp) {
+                    if(resp.status) {
+                        alert("Successfully updated");
+                    } else {
+                        alert("Something went wrong");
+                    }
+                }).fail(function() {
+                    alert("Server side error");
+                })
+            };
+            file_reader.readAsText(html_file_handle[0].files[0]);
+        }
+    }
+
+    function generateFileForDownload(filename, data) {
+        // Function to trigger file download in browser. File contents and its name are passed via function arguments
+        let element = document.createElement('a');
+        element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(data));
+        element.setAttribute('download', filename);
+        element.style.display = 'none';
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+    }
+</script>
+{% end %}
