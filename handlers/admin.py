@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8)
+                   userLevel5, userLevel6, userLevel8, vaibhav)
 
 
 class HomePage(BaseHandler):
@@ -1808,3 +1808,100 @@ class ChangeCouponGroup(BaseHandler):
                     q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, coupon_group_id, coupon_id)
             self.write_api_response(1)
+
+
+class AndroidSocialLoginCredentials(BaseHandler):
+    @privdomainauthenticated
+    @vaibhav
+    async def get(self):
+        self.render("admin/android_social_login.html")
+
+    @privdomainauthenticated
+    @vaibhav
+    async def post(self):
+        action = self.get_argument("action")
+
+        if action == 'download_apps_with_missing_social_signin':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT package_name, social_signin_credentials FROM eg_android_app_packages;"
+                results = await connection.fetch(q)
+
+            data = dict()
+            for res in results:
+                current_app_status, social_signin_credentials = [], res['social_signin_credentials']
+                if social_signin_credentials is None:
+                    current_app_status.extend(['facebook', 'google'])
+                else:
+                    social_signin_credentials = escape.json_decode(social_signin_credentials)
+                    # Checking whether fb_app_id and fb_app_secret is present and is not empty
+                    if not("fb_app_id" in social_signin_credentials and len(social_signin_credentials["fb_app_id"]) > 0 and "fb_app_secret" in social_signin_credentials and len(social_signin_credentials["fb_app_secret"]) > 0):
+                        current_app_status.append('facebook')
+                    # Checking whether google_client_id is present and is not empty
+                    if not("google_client_id" in social_signin_credentials and len(social_signin_credentials["google_client_id"]) > 0):
+                        current_app_status.append('google')
+
+                if len(current_app_status) > 0:
+                    data[res['package_name']] = current_app_status
+
+            filename = "apps_with_missing_social_credentials.json"
+            filedata = escape.json_encode(data)
+            response_ds = {'filename': filename, 'filedata': filedata, 'apps_count': len(data)}
+            self.write_api_response(response_ds)
+
+        elif action == 'update_social_login_credentials':
+            social_login_type = self.get_body_argument('social_login_type')
+            if social_login_type not in ['facebook', 'google']:
+                return self.write_api_response("", False, "Invalid social_login_type")
+
+            json_package_data_keys = escape.json_decode(self.get_body_argument('filedata'))
+
+            # STEP 1: Add packages if they don't already exist in database
+            async with self.settings['pool'].acquire() as connection:
+                # Get all the packages from DB that are mentioned in JSON
+                q = "SELECT * FROM eg_android_app_packages WHERE package_name = ANY($1);"
+                results = await connection.fetch(q, json_package_data_keys.keys())
+                db_packages_mapping = {row['package_name']: row for row in results}
+
+                # Insert package which don't exist in DB but exists in JSON
+                for pname in json_package_data_keys.keys():
+                    if pname not in db_packages_mapping:
+                        async with connection.transaction():
+                            q = "INSERT INTO eg_android_app_packages(package_name) VALUES($1);"
+                            await connection.execute(q, pname)
+
+            # STEP 2: Update social login keys
+            async with self.settings['pool'].acquire() as connection:
+                # Get latest "db_packages_mapping" data
+                q = "SELECT * FROM eg_android_app_packages WHERE package_name = ANY($1);"
+                results = await connection.fetch(q, json_package_data_keys.keys())
+                db_packages_mapping = {row['package_name']: row for row in results}
+
+                # Update entries based on file
+                data_ds_rows = []
+                for pname, file_json_data in json_package_data_keys.items():
+                    db_social_signin_credentials = db_packages_mapping[pname]['social_signin_credentials']
+
+                    # Verify DB JSON: "social_signin_credentials"
+                    if not db_social_signin_credentials:
+                        db_social_signin_credentials = dict()
+                    else:
+                        db_social_signin_credentials = escape.json_decode(db_social_signin_credentials)
+
+                    if social_login_type == 'facebook':
+                        # Facebook
+                        db_social_signin_credentials['fb_app_id'] = file_json_data['fb_app_id']
+                        db_social_signin_credentials['fb_app_secret'] = file_json_data['fb_app_secret']
+                    elif social_login_type == 'google':
+                        # Google
+                        db_social_signin_credentials['google_client_id'] = file_json_data
+
+                    # Update DS
+                    db_social_signin_credentials = escape.json_encode(db_social_signin_credentials)
+                    data_ds_rows.append([db_social_signin_credentials, pname])
+
+                # Update DB
+                async with connection.transaction():
+                    q = "UPDATE eg_android_app_packages SET social_signin_credentials=$1 WHERE package_name=$2;"
+                    await connection.executemany(q, data_ds_rows)
+
+            return self.write_api_response(1)
