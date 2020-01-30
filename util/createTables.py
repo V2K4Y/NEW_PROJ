@@ -1445,18 +1445,6 @@ CREATE TABLE eg_exams_tag_name_mapping (
 );
 '''
 
-'''
-Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
-    • qdata: updated qdata where passage is combined with q_string
-'''
-eg_temp_test_to_solve_passage_conflict = '''
-CREATE TABLE eg_temp_test_to_solve_passage_conflict (
-    ID INTEGER NOT NULL,
-    qdata TEXT NOT NULL
-    FOREIGN KEY(ID) REFERENCES eg_tests(ID)
-);
-'''
-
 ################################################################################################################
 
 def getRandomPassword():
@@ -1537,7 +1525,6 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_package_insights)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
-            await connection.execute(eg_temp_test_to_solve_passage_conflict)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

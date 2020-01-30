@@ -474,25 +474,16 @@ class TestLoad(BaseHandler):
 
                 # Get data
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage
+                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
                     WHERE ET.ID=$1;
                     '''
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
-        '''
-        Content team has splitted the passage part from q_string in some tests.
-        So we have to give support to the old android apps which updates were rejected.
-        '''
-        if res['updated_qdata_for_passage']:
-            qdata = res['updated_qdata_for_passage']
-        else:
-            qdata = res['qdata']
         # Preparing data for dispatch
-        data = [escape.json_decode(qdata), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
+        data = [escape.json_decode(res['qdata']), escape.json_decode(res['sect_data']), escape.json_decode(res['lang_supported'])]
         # If custom features are present in database for current test then add that data in return payload
         if res['custom_features']:
             data.append(escape.json_decode(res['custom_features']))
