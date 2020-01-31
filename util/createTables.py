@@ -1455,7 +1455,8 @@ Holds the updated test data combined with passage and q_string whose passage was
 eg_temp_test_to_solve_passage_conflict = '''
 CREATE TABLE eg_temp_test_to_solve_passage_conflict (
     ID INTEGER NOT NULL,
-    qdata TEXT NOT NULL
+    qdata TEXT NOT NULL,
+    PRIMARY KEY(ID),
     FOREIGN KEY(ID) REFERENCES eg_tests(ID)
 );
 '''
