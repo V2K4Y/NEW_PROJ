@@ -94,6 +94,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.freshSinglePackageData = {};
 	$scope.packPrice = null;
 	$scope.totalTestCount = 0;
+	$scope.minimumPackPrice = 99999;
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
@@ -223,6 +224,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				var rawPackages = data.result.data.data;
 				var rawPackagesMeta = data.result.data.meta;
 				rawPackages.forEach(function(rawPackage, _) {
+					if ($scope.minimumPackPrice > rawPackage[0]) {
+						$scope.minimumPackPrice = rawPackage[0];
+					}
 					var packIndexId = $scope.freshPackageData.findIndex(arr => arr.bundle_id == rawPackage[5]);
 					if (packIndexId > -1) {
 						$scope.freshPackageData[packIndexId].varieties.push(rawPackage);
@@ -563,7 +567,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					"@type": "Offer",
 					"url": "${location.origin+location.pathname}",
 					"priceCurrency": "INR",
-					"price": "${$scope.packMinPrice}",
+					"price": "${$scope.minimumPackPrice}",
 					"priceValidUntil": "2020-05-29",
 					"availability": "http://schema.org/InStock"
 				}
