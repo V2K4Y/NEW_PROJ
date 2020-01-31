@@ -32,48 +32,60 @@
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-12">
         <!-- Card for listing all existing images -->
-        <div id="card_1" style="opacity: 0;">
-            <div class="card">
-                <div class="card-header">
-                    <i class="fa fa-align-justify"></i> <strong>Existing Images</strong>
-                </div>
-                <div class="card-body">
-                    <form>
-                        <div class="row justify-content-center">
-                            <div class="col-sm-12 col-md-5">
-                                <div class="callout callout-info mt-0">
-                                    <small class="text-muted">Search By Exam Name</small>
-                                    <div class="input-group">
-                                        <input class="form-control" type="text" id="exam_name" name="exam_name" onkeyup="showHideCrossBtn();">
-                                        <span class="cross pull-right mt-2 mb-1" onclick="resetFilter();" style="display:none">
-                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
-                                        </span>
-                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter()"><i class="fa fa-search"></i></button>
-                                    </div>
+        <div class="card" id="existing_images" style="opacity: 0">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Existing Images</strong>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row justify-content-center">
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info mt-0">
+                                <small class="text-muted">Search By Exam Name</small>
+                                <div class="input-group">
+                                    <input class="form-control" type="text" name="exam_name" onkeyup="showHideCrossBtn(this);">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="resetFilter(this);" style="display:none">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter(this)"><i class="fa fa-search"></i></button>
                                 </div>
                             </div>
                         </div>
-                    </form>
-                    <div id="existing_l2_images" class="col-12 table-responsive text-center">
                     </div>
+                </form>
+                <div class="col-12 table-responsive text-center table_area">
                 </div>
-                <div class="card-footer">
-                </div>
+            </div>
+            <div class="card-footer">
             </div>
         </div>
 
         <!-- Card for listing all missing images -->
-        <div id="card_2" style="opacity: 0;">
-            <div class="card">
-                <div class="card-header">
-                    <i class="fa fa-align-justify"></i> <strong>Missing Images</strong>
-                </div>
-                <div class="card-body">
-                    <div id="missing_l2_images" class="col-12 table-responsive text-center">
+        <div class="card" id="missing_images" style="opacity: 0;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Missing Images</strong>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row justify-content-center">
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info mt-0">
+                                <small class="text-muted">Search By Exam Name</small>
+                                <div class="input-group">
+                                    <input class="form-control" type="text" id="exam_name" name="exam_name" onkeyup="showHideCrossBtn(this);">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="resetFilter(this);" style="display:none">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter(this)"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                </form>
+                <div class="col-12 table-responsive text-center table_area">
                 </div>
-                <div class="card-footer">
-                </div>
+            </div>
+            <div class="card-footer">
             </div>
         </div>
     </div>
