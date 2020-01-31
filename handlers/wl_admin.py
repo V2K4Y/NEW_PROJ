@@ -352,7 +352,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                    (this is dealt beautifully by the admin option: "edit_question_continuity_data")
     '''
 
-    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
+    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             res = await connection.fetchrow(q, L5_id)
@@ -362,6 +362,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     answer = escape.json_decode(res['answer'])
     sect_data = escape.json_decode(res['sect_data'])
     lang_supported = escape.json_decode(res['lang_supported'])
+    has_passage = res['has_passage']
     ##########################
 
     ##########################
@@ -813,6 +814,34 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
+            
+            '''
+            Change the passage key data according to passage add or delete.
+            Here we are fetching the existing passage count in current test to determine if we have to update the has_passage key in eg_test_meta or not.
+                • If passage is being added or updated then check if has_package key in eg_test_meta.
+                  If the value of the pacakge key is false then update the has_passage key into true.
+                • If passage is being deleted then check the existing passage count is more than 1 or not.
+                  If passage count more than one then set has_passage key as true in eg_test_meta
+            '''
+            # Determinate to update eg_test_meta
+            update_passage_key_in_test_meta = False
+            if edit_delete_passage == '1':
+                if not has_passage:
+                    update_passage_key_in_test_meta = True
+                has_passage = True
+            
+            elif edit_delete_passage == '2':
+                update_passage_key_in_test_meta = True
+                # Calculate existing packages count
+                existing_passages_count = 0
+                for single_section in qdata['sec_details']:
+                    # Counting total no of passages in this test
+                    if single_section.get('passages'):
+                        existing_passages_count += len(single_section['passages'])
+                if existing_passages_count > 1:
+                    has_passage = True
+                else:
+                    has_passage = False
 
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
@@ -839,6 +868,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);"
                         await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
                         self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
+                    
+                    # Update test meta
+                    if update_passage_key_in_test_meta:
+                        q = 'UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;'
+                        await connection.execute(q, has_passage, L5_id)
+                        self.settings['log'].info(" ## DB_CALL: UPDATED TEST META")
                     ################################################################################################
             break
     return (1, "<h1>Updated</h1>")

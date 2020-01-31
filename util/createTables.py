@@ -111,6 +111,8 @@ To store meta data of tests
     • custom_features
         This column stores the additional features in json format.
         Ex: {'show_calculator': true}
+    • has_passage
+        if the qdata holds passage in any section then it should be true
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -124,6 +126,7 @@ CREATE TABLE eg_test_meta (
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     custom_features JSON,
+    has_passage BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -1445,6 +1448,18 @@ CREATE TABLE eg_exams_tag_name_mapping (
 );
 '''
 
+'''
+Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
+    • qdata: updated qdata where passage is combined with q_string
+'''
+eg_temp_test_to_solve_passage_conflict = '''
+CREATE TABLE eg_temp_test_to_solve_passage_conflict (
+    ID INTEGER NOT NULL,
+    qdata TEXT NOT NULL
+    FOREIGN KEY(ID) REFERENCES eg_tests(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1525,6 +1540,7 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_package_insights)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
+            await connection.execute(eg_temp_test_to_solve_passage_conflict)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
