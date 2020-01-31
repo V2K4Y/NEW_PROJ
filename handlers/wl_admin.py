@@ -1112,6 +1112,103 @@ class TaxonomyCreateL5(BaseHandler):
         self.redirect("/wl_admin/content/add_test")
 
 
+class ContentEditTestProperties(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/edit_test_properties.html", rdata=self.eg_hosttable_meta)
+
+        if action == "get_taxonomy_exam_name":
+            l5_id = int(self.get_argument('l5_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
+                        L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE L5.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, l5_id)
+            response_ds = [(res['l0_id'], res['l0_name']), (res['l1_id'], res['l1_name']), (res['l2_id'], res['l2_name']), (res['l3_id'], res['l3_name']), (res['l4_id'], res['l4_name']), (res['l5_id'], res['l5_name'])]
+            return self.write_api_response(response_ds)
+
+        if action == 'get_l5_test_details':
+            l5_id = int(self.get_argument('l5_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ET.test_name, ET.qdata, ET.duration, ET.sect_data
+                    FROM eg_tests AS ET 
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.id=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, l5_id, self.eg_hosttable_prefix)
+            data = []
+            if res:
+                data = [res['test_name'], res['qdata'], res['duration'], res['sect_data']]
+            self.write_api_response(data)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'edit_test_properties':
+            l5_id = int(self.get_body_argument('l5_id'))
+            test_name = self.get_body_argument('test_name')
+            duration = self.get_body_argument('duration')
+            sec_ids = self.get_body_arguments('sec_id')
+            enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ET.qdata, ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, l5_id, self.eg_hosttable_prefix)
+            # Get l5 test data
+            qdata = escape.json_decode(res['qdata'])
+            sect_data = escape.json_decode(res['sect_data'])
+            lang_supported = escape.json_decode(res['lang_supported'])
+
+            user_aggregated_sec_dataset = dict()
+            for sec_id in sec_ids:
+                sec_name = {ls: self.get_body_argument('sec_name_%s_%s' % (ls, sec_id)) for ls in lang_supported}
+                sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
+                shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
+                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time]
+
+            # Update sec_timing
+            qdata['sec_timing'] = enable_sec_timing
+            # Update Test duration
+            qdata['test_time'] = duration
+            # Update Section name and section timing in qdata
+            for sec_data in qdata['sec_details']:
+                if sec_data['sec_id'] in user_aggregated_sec_dataset:
+                    sec_data['sec_name'] = user_aggregated_sec_dataset[sec_data['sec_id']][0]
+                    sec_data['shuffling'] = user_aggregated_sec_dataset[sec_data['sec_id']][1]
+                    if enable_sec_timing:
+                        sec_data['sec_time'] = user_aggregated_sec_dataset[sec_data['sec_id']][2]
+                    else:
+                        if 'sec_time' in sec_data:
+                            # Delete sec_time varaible if present before
+                            del sec_data['sec_time']
+
+            # Encode data so as to store in the database
+            qdata = escape.json_encode(qdata)
+            sect_data = escape.json_encode(sect_data)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_tests SET test_name=$1, qdata=$2, sect_data=$3, duration=$4 WHERE ID=$5;"
+                    await connection.execute(q, test_name, qdata, sect_data, duration, l5_id)
+            self.write_api_response(1)
+
+
 class AddExamImages(BaseHandler):
     @userLevel6
     async def get(self):

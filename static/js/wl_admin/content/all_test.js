@@ -188,6 +188,7 @@ function generateTableHTML(filter_data) {
                         </button>
                         <div class="dropdown-menu">
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
@@ -203,6 +204,13 @@ function generateTableHTML(filter_data) {
             </table>
         </div>`;
     return html;
+}
+
+// ###################################### EDIT TEST PROPERTIES #####################################################
+
+function editTestProperties(l5_id) {
+    // This function will redirect to `edit_test_properties` page
+    window.open(`/wl_admin/content/edit_test_properties?l5_id=${l5_id}`, '_blank');
 }
 
 // ###################################### DELETE TEST #####################################################
