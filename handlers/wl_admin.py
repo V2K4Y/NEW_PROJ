@@ -3194,7 +3194,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                                         SELECT ID
                                         FROM eg_%s_section_subscription
                                         WHERE level=$1
-                                    ) AND origin_wl_id = ANY($3::int[])
+                                    ) AND curr_table.origin_wl_id = ANY($3::int[]) AND prev_table.origin_wl_id = ANY($3::int[])
                                 RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix)
                             backtrack_id = await connection.fetchval(q, curr_level-1, backtrack_id, allowed_origin_wl_ids)
                         if not backtrack_id:
