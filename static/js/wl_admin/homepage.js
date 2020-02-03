@@ -44,10 +44,10 @@ function updateHomepageElements(days) {
         // Prepare dataset for bar-chart, line-chart & pie-charts
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data);
-        updateGlobalLineChartDataset(resp_data['user_test_attempted']);
+        // updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
         drawSignupPaymentBarChart();                                                      // Bar-chart
-        drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
+        // drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
         directDrawPieChart('payment_distribution');                                       // Pie-Chart

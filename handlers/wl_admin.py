@@ -3138,7 +3138,7 @@ class HomePage(BaseHandler):
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['free_tests_attempted_distribution'] = [(_['exam_name'], _['device_name'], _['count']) for _ in resp]
 
-        if action in ['user_test_attempted', 'all']:
+        if action in ['user_test_attempted']:
             local_resp_ds = {
                 'date_unit': None,
                 'data': []
