@@ -24,68 +24,51 @@ from .base import BaseHandler
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = '''
-                SELECT EE.ID, EE.exam_name
-                FROM eg_exams AS EE
-                INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
-                WHERE EE.level=1
-                AND EE.parent_id=$1
-                ORDER BY EES.popularity, EE.exam_name;
-                ''' % eg_hosttable_prefix
-            L1_res = await connection.fetch(q, L0_id)
-    L1 = []
-    for x in L1_res:
-        url = '/ecatalog/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))
-        L1.append({
-            'name': x['exam_name'],
-            'url': url,
-            'L2': [],
-            'id': x['id']
-        })
+        q = '''
+            SELECT EE.ID, EE.exam_name
+            FROM eg_exams AS EE
+            INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+            WHERE EE.level=1 AND EE.parent_id=$1
+            ORDER BY EES.popularity, EE.exam_name;
+            ''' % eg_hosttable_prefix
+        L1_res = await connection.fetch(q, L0_id)
+
+    L1 = [{
+        'name': x['exam_name'],
+        'url': '/ecatalog/%s/%s' % (x['id'], seo_transform( x['exam_name'])),
+        'L2': [],
+        'id': x['id']
+    } for x in L1_res ]
     return L1
 
 
 async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
     async with pool.acquire() as connection:
-        async with connection.transaction():
-            if L2_ids is None:
-                q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
-                L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
-            q = '''
-                SELECT L2.ID, L2.exam_name, L2.image_url, L3.total AS total
-                FROM eg_exams AS L2
-                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                INNER JOIN (
-                    SELECT L4.exam_id, SUM(L5.total) AS total
-                    FROM eg_sections AS L4
-                    INNER JOIN(
-                        SELECT ET.section_id, COUNT(*) AS total
-                        FROM eg_tests AS ET
-                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                        WHERE ETM.visibility = 9
-                        GROUP BY ET.section_id
-                    ) AS L5
-                    ON L4.ID = L5.section_id
-                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                    WHERE L4.exam_id = ANY($1::int[])
-                    GROUP BY L4.exam_id
-                ) AS L3
-                ON L2.ID = L3.exam_id
-                ORDER BY LL2.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-            res = await connection.fetch(q, L2_ids)
+        if L2_ids is None:
+            q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
+            L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
+
+        q = '''
+            SELECT L2.ID, L2.exam_name, LL2.image_url, COUNT(1) AS total
+            FROM eg_exams AS L2
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
+            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L4.ID
+            INNER JOIN eg_tests AS ET ON ET.section_ID=L4.ID
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+            WHERE ETM.visibility=9 AND L4.exam_id=ANY($1::int[])
+            GROUP BY L2.ID, LL2.ID
+            ORDER BY LL2.popularity;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+        res = await connection.fetch(q, L2_ids)
 
     # Preparing data in standard L2 format
-    L2 = []
-    for x in res:
-        # [name, url, total]
-        L2.append([
-            x['exam_name'],
-            '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
-            int(x['total']),
-            x['image_url']
-        ])
+    L2 = [[
+        x['exam_name'],
+        '/tests/%s/%s' % (x['id'],  seo_transform(x['exam_name'])),
+        x['total'],
+        x['image_url']
+    ] for x in res ]
     return L2
 
 
