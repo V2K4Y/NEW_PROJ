@@ -3121,7 +3121,7 @@ class HomePage(BaseHandler):
                     response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['amount']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
 
-        if action in ['free_tests_attempted_distribution', 'all']:
+        if action in ['free_tests_attempted_distribution']:
             async with self.settings['pool'].acquire() as connection:
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = '''

@@ -51,7 +51,7 @@ function updateHomepageElements(days) {
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
-        directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
+        // directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
         $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));              // Single-card
         $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
@@ -759,9 +759,9 @@ function updateGlobalPieChartDataset(api_response) {
     }
 
     // Free Test Dataset
-    if(api_response['free_tests_attempted_distribution'] != null) {
-        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
-    }
+    // if(api_response['free_tests_attempted_distribution'] != null) {
+    //     PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
+    // }
 }
 
 function directDrawPieChart(card_id) {
