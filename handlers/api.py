@@ -199,8 +199,8 @@ class EC_L0(BaseHandler):
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
-                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id AND ESS.level=4) AS x2,
-                    (SELECT COUNT(1) AS total_users FROM eg_%s_users) AS x3;
+                    (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
+                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
         # Preparing data from standard L1 format
@@ -864,25 +864,14 @@ class TestReportSubmissionData(BaseHandler):
         sec_id = self.get_argument('sid')
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
-        
-        '''
-        Content team has splitted the passage part from q_string in some tests.
-        So we have to give support to the old android apps which updates were rejected.
-        '''
-        if res['updated_qdata_for_passage'] and self.x_device_auth_mech == 'header_based':
-            qdata = res['updated_qdata_for_passage']
-        else:
-            qdata = res['qdata']
-        
-        qdata = escape.json_decode(qdata)
+        qdata = escape.json_decode(res['qdata'])
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
         '''
