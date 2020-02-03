@@ -3064,8 +3064,7 @@ class HomePage(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L1.parent_id=L0.ID
                     INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID=ESS.ID
                     WHERE ETM.origin_wl_id = ANY($1::int[])
-                    GROUP BY L0.ID
-                    ORDER BY L0.popularity;
+                    GROUP BY L0.ID;
                     ''' % self.eg_hosttable_prefix
                 resp = await connection.fetch(q, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
@@ -3159,8 +3158,7 @@ class HomePage(BaseHandler):
                         FROM eg_%s_user_report AS UR
                         INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
                         INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                        INNER JOIN eg_sections AS L3 ON L3.ID=L4.parent_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                         INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                         WHERE UR.date_submitted BETWEEN $1 AND $2
                         GROUP BY L1.ID, L2.ID, truncated_date
