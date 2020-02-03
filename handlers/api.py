@@ -49,7 +49,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
 
         q = '''
-            SELECT L2.ID, L2.exam_name, LL2.image_url, COUNT(1) AS total
+            SELECT L2.ID, L2.exam_name, L2.image_url, COUNT(1) AS total
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
