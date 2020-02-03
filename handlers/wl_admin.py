@@ -3052,7 +3052,7 @@ class HomePage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4);" % self.eg_hosttable_prefix
                 exam_count = await connection.fetchval(q)
-                q = "SELECT COUNT(1) FROM eg_%s_users;" % self.eg_hosttable_prefix
+                q = "SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'" % self.eg_hosttable_prefix
                 user_count = await connection.fetchval(q)
                 q = '''
                     SELECT L0.exam_name, COUNT(1) AS total
