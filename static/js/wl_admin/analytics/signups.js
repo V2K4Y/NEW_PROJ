@@ -11,18 +11,57 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 //#########################################
+
 var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device'];
-var MULTI_LINE_CHART_DS = {};
-var MULTI_LINE_CHART_INSTANCE = null;
+var MULTI_LINE_CHART_DS = {};                   // Store dataset for multi-line series graph
+var MULTI_LINE_CHART_INSTANCE = null;           // Store chart_js instance for the multi-line series graph
+var ANDROID_DEVICE_ID = null;                   // Store id of "android", which will be used to identify whether selected device is android or not.
 
 window.onload = init();
 
 function init() {
-    initializeDateRangePicker();
-    updateFieldsByUrlArguments();
-    loadGraphData();
-    loadTableData();
+    /*
+    Promise 1: XDA Device Call
+    The value of "xda_device" is used to decide for which device data is needed. Since the option for this dropdown is
+    updated from ajax call and it is necessary to update this field from the url arguement. That's why it gets necessary to
+    use "promise" for the api call.
+    */
+    var promise_1 = new Promise(resolve => {
+        var url = '/wl_admin/analytics/signups?action=get_xda_devices';
+        $.get(url, function(resp) {
+            var data = resp.result.data;
+
+            // Update "xda_device" dropdown
+            var html = '<option value="" selected>All</option>';
+            $.each(data, function(_, node) {
+                html += `<option value="${node[0]}">${getNiceName(node[1])}</option>`;
+                if(node[1] == 'android') {
+                    ANDROID_DEVICE_ID = node[0];
+                }
+            });
+            $('#xda_device').html(html);
+            resolve();
+        });
+    });
+
+    var pending_promises = [promise_1];
+    // Promise 2: Anroid Package Call
+    if(getUrlArgument('device')) {
+        pending_promises.push(updateAndroidDeviceDropdown());
+    }
+
+    initializeDateRangePicker();        // Initialize daterangepicker
+    initializeSelectPicker();           // Initialize selectpicker
+
+    // Update UI if all promises succeed
+    Promise.all(pending_promises).then(function() {
+        updateFieldsByUrlArguments();
+        loadGraphData();
+        loadTableData();
+    });
 }
+
+//################################ SINGUP ANALYTICS GRAPH ########################################
 
 function loadGraphData() {
     /*
@@ -36,17 +75,23 @@ function loadGraphData() {
     var request_ds = generateRequestDS();
     // Post request won't have "show_overall_graph" if we are explicitly interested in "trend_graph"
     var show_trend_graph = $('#signup_trend_checkbox').prop('checked');
+    var only_primary_name = true;
     if(!show_trend_graph) request_ds['show_overall_graph'] = true;
+    if(request_ds['xda_device'] == ANDROID_DEVICE_ID) {
+        request_ds['only_android_package'] = true
+        only_primary_name = false;
+    }
 
     // STEP 2: API call to draw / update graph
     $.post(url, request_ds, function(response) {
         var json_data = response.result.data;
-        var only_primary_name = (request_ds['xda_device'] != 'android');
         prepareGraphDataset(json_data, show_trend_graph, only_primary_name);                    // Prepare graph dataset
         createGraph();
         $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // Update total signup value
     });
 }
+
+//################################ USER SIGNUP TABLE ########################################
 
 function loadTableData(page_id = 1) {
     /*
@@ -117,38 +162,34 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
     function aggregateDateByDate(dataset) {
         // Aggregate user signup data according to date
         var data = [];
-        var total_signup = 0;
         $.each(dataset, function(_, node) {
             data.push({ x: node[0], y: node[1] });
-            total_signup += node[1];
+            MULTI_LINE_CHART_DS['total_value'] += node[1];
         });
-        pushDataInMultiLineDataset(data, 'Total Signup', total_signup);
-        MULTI_LINE_CHART_DS['total_value'] = total_signup;
+        pushDataInMultiLineDataset(data, 'Total Signup', MULTI_LINE_CHART_DS['total_value']);
     }
 
     function aggregateDateByDevice(dataset, only_primary_name) {
         // Aggregate user signup data according to device name and date
         var dataset_clubbed_by_device = {};
-        var total_signup = 0;
         $.each(dataset, function(_, node) {
             var device = deviceNameInterpret(node[0], only_primary_name);
             if(!(device in dataset_clubbed_by_device)) {
-                dataset_clubbed_by_device[device] = [];
+                dataset_clubbed_by_device[device] = {
+                    'data': [],
+                    'total_value': 0
+                };
             }
-            dataset_clubbed_by_device[device].push([node[1], node[2]]);
-            total_signup += node[2];
+            dataset_clubbed_by_device[device]['data'].push({ x: node[1], y: node[2] });
+            dataset_clubbed_by_device[device]['total_value'] += node[2];
         });
 
         $.each(dataset_clubbed_by_device, function(device, node) {
-            var total_value = 0, data = [];
-            $.each(node, function (_, obj) {
-                data.push({ x: obj[0], y: obj[1] });
-                total_value += obj[1];
-            });
-            // Push to multi-line chartjs DS
-            pushDataInMultiLineDataset(data, device, total_value);
+            // Push device data to multi-line chart DS
+            pushDataInMultiLineDataset(node['data'], device, node['total_value']);
+            // Accumulating "total_signup" value here, will make sure there is no mismatch in the values plotted in graph and the actual total signup value
+            MULTI_LINE_CHART_DS['total_value'] += node['total_value'];
         });
-        MULTI_LINE_CHART_DS['total_value'] = total_signup;
         // sort line series by total signup value. It will help to draw legends with some sense of ordering
         MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
             return b.total_value - a.total_value;
@@ -171,7 +212,7 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
         'data': [],
         'unit': unit,
         'date_format': date_format,
-        'total_value': total_signup,
+        'total_value': 0,
     };
 
     if(show_trend_graph) {
@@ -267,6 +308,7 @@ function toggleLineShow(dataset_index) {
 
 function generateTableHTML(filter_data, page_id = 1) {
     function getXDADeviceName(device_name, package_name) {
+        if(package_name == '-') package_name = "unknown_android";
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
@@ -361,14 +403,8 @@ function getStudentTestReprtsById(user_id, user_name) {
 }
 
 function applyFilters() {
-    var request_ds = generateRequestDS();
-    // Make sure that at-least 1 filter is filled before initiating API call
-    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
-        generateAlert(false, "Please choose at-least 1 filter !");
-    } else {
-        loadTableData();
-        loadGraphData();
-    }
+    loadTableData();
+    loadGraphData();
 }
 
 function resetFilters() {
@@ -378,9 +414,15 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+
     // Reset date filter
     updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = 0;
+
+    // Clear "android_device" dropdown
+    $("#android_device")[0].selectedIndex = -1;
+    refreshSelectPicker();
+
     loadTableData();
     loadGraphData();
 };
@@ -448,12 +490,55 @@ $('form').on('keypress', function(e) {
 //##################################### UTILITY FUNCTIONS #################################
 
 
+function initializeSelectPicker() {
+    $('.selectpicker').selectpicker({
+        noneSelectedText: '',               // Remove default "None Selected" placeholder
+        style: '',                          // Remove "btn-light" theme from select dropdown
+        styleBase: 'form-control'           // Add "form-control" class
+    });
+}
+
+function refreshSelectPicker() {
+    $('#android_device').selectpicker('refresh');
+}
+
+function updateAndroidDeviceDropdown() {
+    if($('#android_device > option').length) {
+        // If "android_devie" is already up-to-date, just show "android_device" dropdown
+        $("#android_device").parents('.android_device_filter_col').fadeIn(400);
+        return;
+    }
+
+    // It gets necessary to use "promise" for this api call because we are selecting the option from here and based on this selection
+    // the result is asked for the graph data and signup table data. This is needed only when the url contains the value for this field.
+
+    var url = '/wl_admin/analytics/signups?action=get_android_packages';
+    var promise = new Promise(resolve => {
+        $.get(url, function(resp) {
+            var data = resp.result.data;
+            var html = "";
+            $.each(data, function(_, node) {
+                var device = deviceNameInterpret(node[1], false);
+                html += `<option value="${node[0]}">${getNiceName(device)}</option>`;
+            });
+            $('#android_device').html(html);
+            $('#android_device')[0].selectedIndex = -1;
+            refreshSelectPicker();
+            $("#android_device").parents('.android_device_filter_col').fadeIn(400);
+            resolve();
+        });
+    });
+
+    return promise;
+}
+
 function showAndroidDeviceFilter(value) {
-    if(value == 'android') {
-        $("#android_device").parent().parent().fadeIn();
+    if(value == ANDROID_DEVICE_ID) {
+        updateAndroidDeviceDropdown();
     } else {
-        $("#android_device").val('');
-        $("#android_device").parent().parent().fadeOut();
+        $("#android_device")[0].selectedIndex = -1;
+        refreshSelectPicker();
+        $("#android_device").parents('.android_device_filter_col').fadeOut(400);
     }
 }
 
@@ -466,7 +551,7 @@ function deviceNameInterpret(device_name, only_primary_name) {
     if(only_primary_name) {
         return device_name;
     }
-    return (device_name == '-') ? 'Unknown Android' : device_name.split('.')[2];
+    return (device_name == '-') ? 'Unknown Android' : device_name.split('.').splice(-1)[0];
 }
 
 function getDaysGapBetweenDate(from_date, to_date) {
@@ -529,24 +614,23 @@ function getUrlArgument(arg) {
 
 function updateFieldsByUrlArguments() {
     // Update search field from url argument
-    var search_field_url_value_ds = {
-        'user_info': getUrlArgument('user'),
-        'xda_device': getUrlArgument('primary_device'),
-        'android_device': getUrlArgument('device'),
-    }
-    $.each(search_field_url_value_ds, function(html_id, value) {
-        if(value) {
-            $(`#${html_id}`).val(value);
-        }
-    });
-    // Update date range picker value
     var days = getUrlArgument('days');
+    var user_info = getUrlArgument('user');
+    var xda_device = getUrlArgument('primary_device');
+    var android_device = getUrlArgument('device');
+
     if(days) {
         updateDatedaterangepickerValue(days);
     }
-    // Show android_device filter if url contains a value for it
-    if($("#android_device").val()) {
-        $("#android_device").parent().parent().fadeIn();
+    if(user_info) {
+        $('#user_info').val(user_info);
+    }
+    if(xda_device) {
+        $(`#xda_device option:contains(${getNiceName(xda_device)})`).attr('selected', 'selected');
+    }
+    if(android_device) {
+        $(`#android_device option:contains(${getNiceName(android_device)})`).attr('selected', 'selected');
+        refreshSelectPicker();
     }
 }
 
@@ -585,14 +669,17 @@ function generateAlert(status, msg) {
 }
 
 function getNiceName(word) {
-    if(word == "web_mobile") {
-        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
-    } else if(word == "web_desktop") {
-        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
-    } else if(word == "sso") {
-        return "SSO";                                               // Change "sso" to "SSO"
-    }
-    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
+    if(word == 'sso')         return 'SSO';                         // Change "sso" to "SSO"
+    if(word == 'web_mobile')  return 'Mobile Site';                 // Change "web_mobile" to "Mobile Site"
+    if(word == 'web_desktop') return 'Desktop Site';                // Change "web_desktop" to "Desktop Site"
+
+    // Convert word of format like "abc_def_ghi" to "abc def ghi"
+    word = word.split('_').join(' ');
+    word = word.replace(/\w\S*/g, function(txt) {
+        // Capitalize first letter of each word separated by space
+        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+    });
+    return word;
 }
 
 //#######################################################################################

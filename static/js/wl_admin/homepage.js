@@ -258,7 +258,7 @@ function updateGlobalBarChartDataset(api_response) {
         }
         var device = device_name;
         if(package_name != null) {
-            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name.split('.')[2];
+            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name.split('.').splice(-1)[0];
         }
         return device;
     }
@@ -688,7 +688,7 @@ function updateGlobalPieChartDataset(api_response) {
             if(node[1] == null || node[1] == '-') {
                 return;
             }
-            var android_package = getNiceName(node[1].split('.')[2].trim());
+            var android_package = getNiceName(node[1].split('.').splice(-1)[0].trim());
             // Device label grouping
             if(!(device in data_grouped_by_label)) {
                 data_grouped_by_label[device] = {};
@@ -1020,12 +1020,15 @@ function sessionStorageDataCheckAndRestore() {
 }
 
 function getNiceName(word) {
-    if(word == "web_mobile") {
-        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
-    } else if(word == "web_desktop") {
-        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
-    } else if(word == "sso") {
-        return "SSO";                                               // Change "sso" to "SSO"
-    }
-    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
+    if(word == 'sso')         return 'SSO';                         // Change "sso" to "SSO"
+    if(word == 'web_mobile')  return 'Mobile Site';                 // Change "web_mobile" to "Mobile Site"
+    if(word == 'web_desktop') return 'Desktop Site';                // Change "web_desktop" to "Desktop Site"
+
+    // Convert word of format like "abc_def_ghi" to "abc def ghi"
+    word = word.split('_').join(' ');
+    word = word.replace(/\w\S*/g, function(txt) {
+        // Capitalize first letter of each word separated by space
+        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+    });
+    return word;
 }

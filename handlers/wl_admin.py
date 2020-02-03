@@ -4540,8 +4540,7 @@ class SignupsAnalytics(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
-                           EGT.test_name AS test_name, UR.marks_scored AS marks_scored, UR.date_submitted AS date_submitted, UR.id as id, UR.user_id as user_id,
-                           TP_UR.topper_score AS topper_score
+                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, TP_UR.topper_score::FLOAT
                     FROM eg_%s_user_report AS UR
                     LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
@@ -4554,11 +4553,25 @@ class SignupsAnalytics(BaseHandler):
                         FROM eg_%s_user_report AS topper_score
                         GROUP BY test_id
                     ) AS TP_UR ON TP_UR.test_id = UR.test_id
-                    WHERE UR.user_id = $1 ORDER BY UR.date_submitted DESC
+                    WHERE UR.user_id = $1
+                    ORDER BY UR.date_submitted DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, user_id)
-            DS = [[data['test_name'], str(data['marks_scored']), str(data['topper_score']), str(data['date_submitted']), str(data['id']), str(data['user_id']), data['l0_name'], data['l1_name'], data['l2_name'], data['l3_name'], data['l4_name']] for data in res]
-        self.write_api_response(DS)
+            response_ds = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
+
+        if action == 'get_xda_devices':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, device_name FROM eg_xda_devices ORDER BY device_name;"
+                res = await connection.fetch(q)
+            response_ds = [(_['id'], _['device_name']) for _ in res]
+
+        if action == 'get_android_packages':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, package_name FROM eg_android_app_packages WHERE origin_wl_id=$1 ORDER BY package_name;"
+                res = await connection.fetch(q, self.eg_hosttable_prefix)
+            response_ds = [(_['id'], _['package_name']) for _ in res]
+
+        self.write_api_response(response_ds)
 
     @userLevel6
     async def post(self):
@@ -4570,13 +4583,7 @@ class SignupsAnalytics(BaseHandler):
         xda_device = self.get_body_argument('xda_device')
         android_device = self.get_body_argument('android_device')
         show_overall_graph = self.get_body_argument('show_overall_graph', None)
-        # "only_android_package" allows to get data according to package name.
-        #  The package name will be return only if trend graph of android apps is going to draw instead of overall graph
-        only_android_package = False
-        if xda_device == 'all':
-            xda_device = None               # If no filter is applied on xda_device then all device will be selected
-        if xda_device == 'android':
-            only_android_package = True
+        only_android_package = self.get_body_argument('only_android_package', None)
         ###################################################
         optional_q = []
         optional_q_args = []
@@ -4599,13 +4606,13 @@ class SignupsAnalytics(BaseHandler):
             optional_q.append(q); optional_q_args.append(user_info)
         # CASE: XDA Device
         if xda_device:
-            xda_device = '%'+xda_device+'%'
-            q = 'XDA.device_name ILIKE $%s' % str(len(optional_q) + 1)
+            xda_device = int(xda_device)
+            q = 'U.xda_device_id=$%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(xda_device)
         # CASE: Android Device
         if android_device:
-            android_device = '%' + android_device + '%'
-            q = 'APP.package_name ILIKE $%s' % str(len(optional_q) + 1)
+            android_device = int(android_device)
+            q = 'APV.app_package_id=$%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(android_device)
 
         # Merge the cases
@@ -4624,9 +4631,7 @@ class SignupsAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(U.date_created) as from_date, MAX(U.date_created) AS to_date
                     FROM eg_%s_users AS U
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
@@ -4638,20 +4643,17 @@ class SignupsAnalytics(BaseHandler):
                         q = '''
                             SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
                             FROM eg_%s_users AS U
-                            INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                             LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                            LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                             %s
                             GROUP BY truncated_date ORDER BY truncated_date;
                             ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
                         results = await connection.fetch(q, *optional_q_args)
                         response_ds['data'] = [[_['truncated_date'], _['count']] for _ in results]
                     else:
-                        if only_android_package:
+                        if only_android_package is not None:
                             q = '''
                                 SELECT APP.package_name AS device_name, date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, count(1)
                                 FROM eg_%s_users AS U
-                                INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                                 INNER JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
                                 INNER JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                                 %s
@@ -4663,7 +4665,6 @@ class SignupsAnalytics(BaseHandler):
                                 FROM eg_%s_users AS U
                                 INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                                 LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                                LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                                 %s
                                 GROUP BY (XDA.ID, truncated_date) ORDER BY truncated_date;
                                 ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
@@ -4682,9 +4683,7 @@ class SignupsAnalytics(BaseHandler):
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_%s_users AS U
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     %s
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 # Below query is written to first extract the users in current page of pagination,
