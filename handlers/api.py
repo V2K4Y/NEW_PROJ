@@ -306,7 +306,7 @@ class EC_L3(BaseHandler):
                         WHERE ES.exam_id=$1
                     ) AS x2,
                     (
-                        SELECT COUNT(1) as total_users FROM eg_%s_users
+                        SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'
                     ) AS x3;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
