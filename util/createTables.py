@@ -1301,6 +1301,7 @@ Column definitions:
                                                         the "eg_android_packages" for the package_name.
     • social_signin_credientials    : Google and Facebook credientials in JSON formate and the structure should be this type
                                       {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
+    • l2_id                         : FOREIGN KEY     : Reference to eg_exams.
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -1312,10 +1313,12 @@ CREATE TABLE eg_android_app_packages (
     google_dev_account_id INTEGER,
     package_name TEXT UNIQUE NOT NULL,
     origin_wl_id INTEGER,
+    l2_id INTEGER,
     package_type NUMERIC(1),
     social_signin_credentials JSONB,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
 );
 '''

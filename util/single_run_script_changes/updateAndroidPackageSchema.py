@@ -24,21 +24,36 @@ async def main():
     l2_id_package_map = json.loads(JSON_DATA)
 
     async with pool.acquire() as connection:
+        # l2_ids is used to verify the l2_id for the app package.
+        q = "SELECT ID FROM eg_exams WHERE level=2;"
+        l2_ids = await connection.fetch(q)
+        l2_id_set = {_['id'] for _ in l2_ids}
+
         q = "SELECT ID, package_name FROM eg_android_app_packages;"
         res = await connection.fetch(q)
         app_package_id_map = {_['package_name']: _['id'] for _ in res}
 
-        update_app_package_l2_id = []
+        update_app_package_l2_id, l2_id_not_found_package_list = [], []
         for package_name, data in l2_id_package_map.items():
             package_name = "com.edugorilla.%s" % package_name
             if package_name in app_package_id_map:
-                update_app_package_l2_id.append([int(data['L2_id']), app_package_id_map[package_name]])
+                data['L2_id'] = int(data['L2_id'])
+                if data['L2_id'] in l2_id_set:
+                    update_app_package_l2_id.append([data['L2_id'], app_package_id_map[package_name]])
+                else:
+                    l2_id_not_found_package_list.append(package_name)
 
-        async with connection.transaction():
-            q = "ALTER TABLE eg_android_app_packages ADD COLUMN l2_id INTEGER, ADD FOREIGN KEY(l2_id) REFERENCES eg_exams(ID);"
-            await connection.execute(q)
-            q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
-            await connection.executemany(q, update_app_package_l2_id)
+        if len(l2_id_not_found_package_list) > 0:
+            print("Total app packages for which L2 ID is not present in eg_exams : %s\n" % len(l2_id_not_found_package_list))
+            for idx, package in enumerate(l2_id_not_found_package_list):
+                print("{:3d})   {}".format(idx + 1, package))
+
+        else:
+            async with connection.transaction():
+                q = "ALTER TABLE eg_android_app_packages ADD COLUMN l2_id INTEGER, ADD FOREIGN KEY(l2_id) REFERENCES eg_exams(ID);"
+                await connection.execute(q)
+                q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
+                await connection.executemany(q, update_app_package_l2_id)
 
 
 if __name__ == '__main__':
