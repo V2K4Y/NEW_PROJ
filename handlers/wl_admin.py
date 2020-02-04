@@ -4679,17 +4679,11 @@ class SignupsAnalytics(BaseHandler):
             offset = (page_no - 1) * 50
 
             async with self.settings['pool'].acquire() as connection:
-                # Below query is to caculate the total count of users if all pages in the pagination were considered
-                q_count = '''
-                    SELECT COUNT(1)
-                    FROM eg_%s_users AS U
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 # Below query is written to first extract the users in current page of pagination,
-                # so that "GROUP BY" is done on a small subset of users in query "q_data" for calculating "packages purchased" and "test attempted"
+                # so that "GROUP BY" is done on a small subset of users in query "q_data" for calculating "packages purchased" and "test attempted".
+                # Here we are using Window function of postgresql to calculate total number of rows in a single query
                 q_user_ids = '''
-                    SELECT U.id
+                    SELECT U.id, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_users AS U
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
@@ -4720,12 +4714,11 @@ class SignupsAnalytics(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
                 # Get user ids in this page first, so that "GROUP BY" can be done optimally
-                user_ids = await connection.fetch(q_user_ids, *optional_q_args)
-                user_ids = list(map(lambda user: user['id'], user_ids))
+                res = await connection.fetch(q_user_ids, *optional_q_args)
+                count = res[0]['total_row_count'] if res else 0
+                user_ids = list(map(lambda user: user['id'], res))
                 # Get user data, attempted tests and packages purchased
                 res = await connection.fetch(q_data, user_ids)
-                # Get count of users in this
-                count = await connection.fetchval(q_count, *optional_q_args)
 
             DS = dict()
             DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
