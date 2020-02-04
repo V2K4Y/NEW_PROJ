@@ -272,14 +272,62 @@ class Clients(GlobalUser_BaseHandler):
                     # Get graph data according to date_unit
                     date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
                     q = '''
-                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                        SELECT DATE_TRUNC('%s', PT.date_created at time zone '-05:30') AS truncated_date, COUNT(1) AS coupon_count
                         FROM eg_%s_payment_transactions AS PT
                         WHERE PT.coupon_id IS NOT NULL
                         GROUP BY truncated_date
                         ORDER BY truncated_date DESC;
                         ''' % (date_unit, client_id)
                     res = await connection.fetch(q)
-                    response_ds['data'] = [(_['truncated_date'], _['count']) for _ in res]
+
+                    # Get available coupon data according to coupon_usage data
+                    q = '''
+                        SELECT COUNT(coupon.id)
+                        FROM eg_%s_coupons AS coupon
+                        WHERE coupon.date_created <= $1 AND coupon.expiry_date > $1 AND
+                        coupon.id NOT IN (
+                            SELECT coupon_id
+                            FROM eg_%s_payment_transactions AS payment
+                            WHERE coupon_id IS NOT NULL and payment.date_created <= $1
+                        );
+                        ''' % (client_id, client_id)
+
+                    for x in res:
+                        available_coupon = await connection.fetchval(q, x['truncated_date'])
+                        response_ds['data'].append((str(x['truncated_date']), x['coupon_count'], available_coupon))
+
+                    response_ds['date_unit'] = date_unit
+            self.write_api_response(response_ds)
+
+        elif action == 'recurring_payment_graph':
+            client_id = int(self.get_argument('client_id'))
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT;
+                    ''' % client_id
+                results = await connection.fetchrow(q)
+
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT DATE_TRUNC('%s', U.last_payment_date AT time zone '-05:30')::TEXT AS truncated_date, SUM(CASE WHEN U.payment_count > 1 THEN U.payment_count ELSE 0 END)::INTEGER AS total_recurrent_user, SUM(U.payment_count)::INTEGER AS total_user
+                        FROM (
+                            SELECT PT.user_id, MAX(PT.date_created) AS last_payment_date, COUNT(1) AS payment_count
+                            FROM eg_%s_payment_transactions AS PT
+                            GROUP BY PT.user_id
+                        ) AS U
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, client_id)
+                    res = await connection.fetch(q)
+                    response_ds['data'] = [(_['truncated_date'], _['total_recurrent_user'], _['total_user']) for _ in res]
                     response_ds['date_unit'] = date_unit
             self.write_api_response(response_ds)
 
@@ -314,28 +362,6 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, json_data, 'coupon_group_prices', client_id)
             self.write_api_response(1)
 
-        elif action == 'available_coupon':
-            dates = escape.json_decode(self.request.body)
-            date_format = 'YYYY-MM-DD'
-            available_coupon = []
-
-            q = '''
-                SELECT COUNT(Coupon.id)
-                FROM eg_%s_coupons AS coupon 
-                WHERE coupon.date_created <= TO_TIMESTAMP($1, $2) AND coupon.expiry_date > TO_TIMESTAMP($1, $2) AND
-                coupon.id NOT IN (
-                    SELECT coupon_id 
-                    FROM eg_%s_payment_transactions AS payment
-                    WHERE coupon_id IS NOT NULL and payment.date_created <= TO_TIMESTAMP($1, $2)
-                );
-            ''' % (client_id, client_id)
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    for date in dates:
-                        res = await connection.fetchval(q, date, date_format)
-                        available_coupon.append(res or 0)
-            data = {'available_coupon': available_coupon}
-            self.write_api_response(data)
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager

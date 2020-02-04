@@ -325,26 +325,67 @@ function tabGraphAction() {
     var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         var api_response = response.result.data;
-        var unit = api_response['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
+        var unit = api_response['date_unit'];
+        var date_format = getDateFormatFromDateUnit(unit);
 
-        var sales_graph_ds = {
+        var graph_ds = {
             'data': [],
-            'date': [],
+            'unit': unit,
+            'date_format': date_format,
+            'yAxis': []
         };
-        // Update sales_graph_ds, this will be used by createGraph
-        $.each(api_response['data'], function(_, data) {
-            sales_graph_ds['date'].push(data[0]);
-            sales_graph_ds['data'].push(data[1]);
-        });
+
+        if(api_response['data'].length) {
+            var data = [];
+            $.each(api_response['data'], function(_, node) {
+                data.push({x: node[0], y: node[1]});
+            });
+            graph_ds['data'].push({
+                label: 'Amount',
+                data: data,
+                borderColor: "#36a2eb",
+                fill: false,
+            });
+        }
         // Draw graph
-        createGraph(sales_graph_ds, date_format, unit, tab_id);
+        drawLineGraph(graph_ds, tab_id);
+    });
+}
+
+function tabRecurrentPaymentGraph() {
+    function roundDecimals(x) {
+        return Number(Math.round(x+'e2')+'e-2');
+    }
+
+    var tab_id = 'tab_recurrent_payment_graph';
+    $(`#${tab_id} .no_data`).hide();
+    var url = `/api/v1/global_user/ajax_clients?action=recurring_payment_graph&client_id=${getCurrentClientId()}`
+    $.get(url, function(resp) {
+        var api_response = resp.result.data;
+        var unit = api_response['date_unit'];
+        var date_format = getDateFormatFromDateUnit(unit);
+
+        var graph_ds = {
+            'data': [],
+            'unit': unit,
+            'date_format': date_format,
+            'yAxis': []
+        };
+
+        if(api_response['data'].length) {
+            var data = [];
+            $.each(api_response['data'], function(_, node) {
+                var percentage_value = roundDecimals((node[1] / node[2]) * 100);
+                data.push({x: node[0], y: node[1], z: percentage_value});
+            });
+            graph_ds['data'].push({
+                label: 'Recurring Payment',
+                data: data,
+                borderColor: "#ff6384",
+                fill: false,
+            });
+        }
+        drawLineGraph(graph_ds, tab_id, true);
     });
 }
 
@@ -352,47 +393,83 @@ function tabCouponUsage() {
     var tab_id = 'tab_coupon_usage';
     $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
     var url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(resp) {
+    $.get(url, function(resp) {
         var api_response = resp.result.data;
-        var unit = api_response['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
+        var unit = api_response['date_unit'];
+        var date_format = getDateFormatFromDateUnit(unit);
 
         var graph_ds = {
-            'coupon_usage': [],
-            'availabel_coupon': [],
-            'date': [],
+            'data': [],
+            'unit': unit,
+            'date_format': date_format,
+            'yAxis': [],
         };
 
-        $.each(api_response['data'], function(_, node) {
-            graph_ds['coupon_usage'].push(node[1]);
-            graph_ds['date'].push(node[0]);
-        });
+        if(api_response['data'].length) {
+            var coupon_usage_data = [];
+            var availabel_coupon_data = [];
+            $.each(api_response['data'], function(_, node) {
+                coupon_usage_data.push({x: node[0], y:node[1]});
+                availabel_coupon_data.push({x: node[0], y: node[2]});
+            });
+            
+            // Push coupon_usage_data
+            graph_ds['data'].push({
+                label: 'Coupon Usage',
+                data: coupon_usage_data,
+                fill: false,
+                borderColor: "#ff6384",
+                yAxisID: 'y-axis-1',
+            });
 
-        // Getting data for available coupon for each date of coupon usage
-        url = `/api/v1/global_user/ajax_clients?action=available_coupon&client_id=${getCurrentClientId()}`;
-        $.post(url, JSON.stringify(graph_ds['date']), function(resp) {
-            if(resp.status) {
-                graph_ds['available_coupon'] = resp.result.data.available_coupon;
-                createGraph(graph_ds, date_format, unit, tab_id, false);
-            }
-        });
+            // Push availabel_coupon_data
+            graph_ds['data'].push({
+                label: 'Available Coupons',
+                data: availabel_coupon_data,
+                fill: false,
+                borderColor: "#36a2eb",
+                yAxisID: 'y-axis-2',
+            });
+
+            // Configuration for y-axis
+            graph_ds['yAxis'] = [
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    id: 'y-axis-1',
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Coupon Usage',
+                    }
+                },
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    id: 'y-axis-2',
+                    gridLines: {
+                        drawOnChartArea: false,     // only want the grid lines for one axis to show up
+                    },
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Available Coupons',
+                    }
+                }
+            ];
+        }
+        drawLineGraph(graph_ds, tab_id);
     });
 }
 
-function createGraph(dataset, date_format, unit, tab_id, transaction_graph = true) {
+function drawLineGraph(graph_ds, tab_id, tooltip_callback=false) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
 
     if (GRAPH[tab_id] != null) {
         GRAPH[tab_id].destroy();                            // Destroy graph if already exist
     }
 
-    if(!dataset['date'].length) {
+    if(!graph_ds['data'].length) {
         $(`#${tab_id} .canvasAreaWrapper`).hide();          // Hide canvas
         $(`#${tab_id} .no_data`).fadeIn();                  // Show no-data message
         return;
@@ -403,63 +480,12 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
     $(`#${tab_id} .no_data`).hide();                       // Hide no-data message
     $(`#${tab_id} canvas`).prop('height', 300);            // Explicit height setting
 
-    var datasets = [], y_axes = [], labels = dataset['date'];
-    if(transaction_graph) {
-        datasets = [{
-            "label": 'Transaction Amount',
-            "data": dataset['data'],
-            "fill" : false,
-            "borderColor": "#36a2eb",
-        }];
-    } else {
-        datasets =  [{
-            "label": "Coupon Usage",
-            "data": dataset['coupon_usage'],
-            "fill": false,
-            "borderColor": "#ff6384",
-            'yAxisID': 'y-axis-1',
-        }, 
-        {
-            "label": "Available Coupons",
-            "data":  dataset['available_coupon'],
-            "fill": false,
-            "borderColor": "#36a2eb",
-            'yAxisID': 'y-axis-2',
-        }];
-        y_axes = [
-            {
-                type: 'linear',
-                display: true,
-                position: 'left',
-                id: 'y-axis-1',
-                scaleLabel: {
-                    display: true,
-                    labelString: 'Coupon Usage',
-                }
-            },
-            {
-                type: 'linear',
-                display: true,
-                position: 'right',
-                id: 'y-axis-2',
-                gridLines: {
-                    drawOnChartArea: false,     // only want the grid lines for one axis to show up
-                },
-                scaleLabel: {
-                    display: true,
-                    labelString: 'Available Coupons',
-                }
-            }
-        ];
-    }
-
     // Prepare chart
     GRAPH[tab_id] = new Chart($(`#${tab_id} canvas`), {
         responsive: true,
         type: 'line',
         data: {
-            labels: labels,
-            datasets: datasets,
+            datasets: graph_ds['data']
         },
         options: {
             scales: {
@@ -467,8 +493,8 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
                     type: 'time',
                     distribution: 'series',
                     time: {
-                        tooltipFormat: date_format,
-                        unit: unit,
+                        tooltipFormat: graph_ds['date_format'],
+                        unit: graph_ds['unit'],
                     },
                     ticks: {
                         autoSkip: true,
@@ -476,12 +502,22 @@ function createGraph(dataset, date_format, unit, tab_id, transaction_graph = tru
                         maxRotation: 0          // We don't trust chart.js for this
                     }
                 }],
-                yAxes: y_axes,
+                yAxes: graph_ds['yAxis'],
             },
             tooltips: {
                 mode: 'index',                  // Show information of all datasets on hover
                 // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
-                intersect: false
+                intersect: false,
+                callbacks: {
+                    footer: function(tooltipItems, data) {
+                        if(tooltip_callback) {
+                            var idx = tooltipItems[0].index;
+                            var dataset_index = tooltipItems[0].datasetIndex;
+                            var recurrent_user_percent = data.datasets[dataset_index].data[idx].z;
+                            return [`Percentage: ${recurrent_user_percent}%`];
+                        }
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
@@ -611,6 +647,12 @@ function submitCouponGroupPriceEdit() {
 
 
 //######## UTILITY FUNCTIONS #################################
+
+function getDateFormatFromDateUnit(date_unit) {
+    if(date_unit == 'year')  return 'YYYY';
+    if(date_unit == 'month') return 'MMM YYYY';
+    if(date_unit == 'day')   return 'MMM D';
+}
 
 function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'

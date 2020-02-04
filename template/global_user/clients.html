@@ -84,6 +84,9 @@ th, td {
                             <li class="nav-item" onclick="tabGraphAction()">
                                 <a class="nav-link" id="nav_transaction" href="#tab_transaction" aria-controls="tab_transaction" role="tab" data-toggle="tab" aria-selected="true">Transactions Graph</a>
                             </li>
+                            <li class="nav-item" onclick="tabRecurrentPaymentGraph()">
+                                <a class="nav-link" id="nav_coupon_usage" href="#tab_recurrent_payment_graph" aria-controls="tab_recurrent_payment_graph" role="tab" data-toggle="tab" aria-selected="true">Recurring Payment Graph</a>
+                            </li>
                             <li class="nav-item" onclick="tabCouponUsage()">
                                 <a class="nav-link" id="nav_coupon_usage" href="#tab_coupon_usage" aria-controls="tab_coupon_usage" role="tab" data-toggle="tab" aria-selected="true">Coupon Usage</a>
                             </li>
@@ -151,6 +154,22 @@ th, td {
                             </div>
                             <!-- Transactions tab -->
                             <div role="tabpanel" class="tab-pane" id="tab_transaction" aria-labelledby="nav_transaction">
+                                <!-- This construct allows for scrolling -->
+                                <div class="canvasWrapper">
+                                    <div class="canvasAreaWrapper">
+                                        <canvas class="chartjs-render-monitor">
+                                        </canvas>
+                                    </div>
+                                    <div style="display: none;" class="no_data text-center">
+                                        <div class="text-center">
+                                            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                            <div class="text-muted">No Payment Activity</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Recurring Payment tab -->
+                            <div role="tabpanel" class="tab-pane" id="tab_recurrent_payment_graph" aria-labelledby="nav_recurring_payment">
                                 <!-- This construct allows for scrolling -->
                                 <div class="canvasWrapper">
                                     <div class="canvasAreaWrapper">
