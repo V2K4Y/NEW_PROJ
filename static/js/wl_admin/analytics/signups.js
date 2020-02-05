@@ -83,10 +83,15 @@ function loadGraphData() {
     }
 
     // STEP 2: API call to draw / update graph
+    let load_animation_node = $('#card_signup_graph .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
     $.post(url, request_ds, function(response) {
         var json_data = response.result.data;
         prepareGraphDataset(json_data, show_trend_graph, only_primary_name);                    // Prepare graph dataset
-        createGraph();
+        createGraph(function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
         $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // Update total signup value
     });
 }
@@ -222,19 +227,18 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
     }
 }
 
-function createGraph() {
+function createGraph(removeLoadingAnimationCallback) {
     if(MULTI_LINE_CHART_INSTANCE != null) {
         MULTI_LINE_CHART_INSTANCE.destroy();
     }
     if(!MULTI_LINE_CHART_DS['data'].length) {
+        removeLoadingAnimationCallback();
         $("#card_signup_graph .canvasAreaWrapper").hide();
         $("#card_signup_graph .chart-legend").hide();
         $("#card_signup_graph .no_data").fadeIn(500);
-        $('#card_signup_graph').fadeTo(500, 1);
         return;
     }
     // Showing graph initially makes the graph animation visible
-    $('#card_signup_graph').fadeTo(500, 1);                     // Show card
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);     // Show Canvas
     $('#card_signup_graph .no_data').hide();                    // Hide no-data message
     $('#card_signup_graph .chart-legend').css('height', "");    // Reset Height of legend div
@@ -297,6 +301,7 @@ function createGraph() {
         }
     });
     $('#card_signup_graph .chart-legend').html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+    removeLoadingAnimationCallback();
 }
 
 function toggleLineShow(dataset_index) {
@@ -489,6 +494,26 @@ $('form').on('keypress', function(e) {
 
 //##################################### UTILITY FUNCTIONS #################################
 
+
+function toggleLoadAnimation(container_node, state) {
+    /*  Add remove loading animation on the given "container_node" */
+    let cn = $(container_node);
+    if(state == 'off') {
+        // Fade-Out loader and remove from DOM
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => {
+            element.fadeOut(400, function() {
+                element.remove();
+            });
+        });
+    } else if (state == 'on') {
+        // Add loader (the classes used in the nodes below are explicitly defined in "signups.css")
+        let html = `<div class="load-amination-modal" style="display: none;"></div><div class="load-animation" style="display: none;"></div>`;
+        cn.append(html);
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => { element.fadeIn() });
+    }
+}
 
 function initializeSelectPicker() {
     $('.selectpicker').selectpicker({
