@@ -474,7 +474,10 @@ def vaibhav(method):
             self.redirect(url)
         else:
             # Check access level for the logged in user
-            if self.current_user in [1, 1938]:
+            # 1    - Shashwat
+            # 182  - Alendra
+            # 1938 - Vaibhav
+            if self.current_user in [1, 182, 1938]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
