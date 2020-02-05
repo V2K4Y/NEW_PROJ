@@ -1480,7 +1480,7 @@ class SocialLogin_SSO(BaseHandler):
 
 
 class DynamicTestCreation(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -1493,7 +1493,7 @@ class DynamicTestCreation(BaseHandler):
                 res = await connection.fetchval(q, l5_id)
             self.write_api_response(res)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         action = self.get_argument('action')
 
