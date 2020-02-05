@@ -95,8 +95,8 @@ function addSection() {
         // Section Topic
         text_placeholder = "Multiple values should be comma separated";
         input_name = `sect_topic_${SEC_COUNT}`;
-        text_visible = "Section Topic";
-        text_label = "Section topic is used to tag each question to a specific topic which will be selected from the dropdown while creating or editing a question.";
+        text_visible = "Question Tags";
+        text_label = "Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.";
         html += getInputBox(input_name, text_visible, text_placeholder, 'text_not_req', text_label);
 
         // shuffling
