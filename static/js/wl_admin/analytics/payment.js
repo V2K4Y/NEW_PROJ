@@ -70,7 +70,10 @@ function updatePaymentTable(page_id=1) {
 
 // Get last 30 days payment data
 function get30DaysPaymentReport() {
-    $.getJSON('/wl_admin/analytics/payment?action=30_days_report', function(response) {
+    let show_zero_transaction = $('#no_money_transaction_checkbox').prop('checked') == true? 1: 0;
+    let url = `/wl_admin/analytics/payment?action=30_days_report&show_zero_transaction=${show_zero_transaction}`;
+
+    $.getJSON(url, function(response) {
         // Generate last 30 days payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';

@@ -4341,6 +4341,19 @@ class PaymentAnalytics(BaseHandler):
 
         if action == '30_days_report':
             # Fetch last 30 days payment details
+            show_zero_transaction = int(self.get_argument('show_zero_transaction'))
+            ###################################################
+            optional_q, optional_q_args = [], []
+
+            # CASE: Zero Transaction
+            if not show_zero_transaction:
+                q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+                optional_q.append(q); optional_q_args.append(0)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, XDA.device_name, APP.package_name AS android_package_name
@@ -4350,10 +4363,10 @@ class PaymentAnalytics(BaseHandler):
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
-                    WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day'
+                    WHERE PT.coupon_id IS NULL AND PT.date_created > current_date - interval '30 day' %s
                     ORDER BY PT.date_created DESC
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                results = await connection.fetch(q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetch(q, *optional_q_args)
             DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
             self.write_api_response(DS)
 
