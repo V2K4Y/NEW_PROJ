@@ -89,14 +89,14 @@ function createTestSectionCards(qdata, sect_data) {
         }
         html += `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label">Section Topic</label>
+                <label class="col-md-3 col-form-label">Question Tags</label>
                 <div class="col-md-9">
                     <div class="input-group">
                         <select class="form-control question_topic_input" multiple="true" name="sec_topic_${node.sec_id}">
                             ${option_html}
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Create new section topic and delete existing ones. If a topic will be deleted, topic tag from each associated question will be deleted.</div>
+                    <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>
                 </div>
             </div>`;
 
