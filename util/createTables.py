@@ -1464,6 +1464,23 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 );
 '''
 
+'''
+This table is used to monitor which user has downloaded config file for which l5_ids. Downloaded files are used to generated docx files.
+    • l5_ids      : Store list of Level 5 ids
+    • l5_count    : Store length of l5_ids
+    • user_id     : Store id of users who have downloaded the test config files.
+'''
+eg_test_config_download_docx_data = '''
+CREATE TABLE eg_test_config_download_docx_data (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    l5_ids JSON,
+    l5_count INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():

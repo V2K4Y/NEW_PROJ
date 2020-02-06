@@ -1,11 +1,11 @@
-import os
-import random
-import re
+import os, random, re
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
 from hashlib import sha256
 from uuid import uuid4
+from zipfile import ZipFile, ZIP_DEFLATED
 
+import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
 
@@ -1808,6 +1808,75 @@ class ChangeCouponGroup(BaseHandler):
                     q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, coupon_group_id, coupon_id)
             self.write_api_response(1)
+
+
+class LocalServiceDownloadTestConfigData(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'get_exam_data':
+            l2_id = int(self.get_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name, L5.ID as l5_id
+                    FROM eg_sections AS L3
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID=L3.ID
+                    INNER JOIN eg_sections AS L4 ON L3.ID=L4.parent_id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L3.exam_id=$1 AND ETM.visibility=9
+                    ORDER BY l3_name, l4_name, l5_name;
+                    ''' % self.eg_hosttable_prefix
+
+                res = await connection.fetch(q, l2_id)
+            data = [(_['l3_name'], _['l4_name'], _['l5_name'], _['l5_id']) for _ in res]
+            return self.write_api_response(data)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'generate_zip_file':
+            def zipFileUtil(src_file, out_file):
+                # Function responsible for zipping
+                with ZipFile(out_file, 'w', compression=ZIP_DEFLATED) as zip:
+                    zip.write(src_file) 
+
+            l5_ids = escape.json_decode(self.request.body)
+
+            session_name = uuid4().hex[:10]
+            current_session_path = os.path.join(os.getenv('TEMP_DUMP_FOLDER'), session_name)
+            zip_file_path = current_session_path + '.zip'
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
+                           L5.ID AS l5_id, L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    WHERE L5.ID = ANY($1::int[]);
+                    '''
+                l5_nodes_data = await connection.fetch(q, l5_ids)
+
+                # Create a record of user who has downloaded the file.
+                q = "INSERT INTO eg_test_config_download_docx_data (user_id, l5_ids, l5_count) VALUES($1, $2, $3);"
+                await connection.execute(q, self.current_user, escape.json_encode(l5_ids), len(l5_ids))
+
+            json_data_str = escape.json_encode(list(map(lambda row: dict(row), l5_nodes_data)))
+            with open(current_session_path, 'w') as f:
+                f.write(json_data_str)
+
+            await IOLoop.current().run_in_executor(None, zipFileUtil, current_session_path, zip_file_path)
+
+            # Delete source directory
+            os.remove(current_session_path)
+            # Get zip file path with 'zip' extension
+            self.write_api_response(zip_file_path)
 
 
 class AndroidSocialLoginCredentials(BaseHandler):
