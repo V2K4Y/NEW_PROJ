@@ -597,7 +597,8 @@ class TestEvaluation(BaseHandler):
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
                 'total_questions': sec_meta_data[sec_id]['q_count'],
                 'user_input': dict(),                       # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
-                'sec_idx': sec_id_order_idx_map[sec_id]     # This key will be later to sort the sections in correct order for rendering
+                'sec_idx': sec_id_order_idx_map[sec_id],    # This key will be later to sort the sections in correct order for rendering
+                'time_taken': 0
             }
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
@@ -673,6 +674,7 @@ class TestEvaluation(BaseHandler):
                             insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
+                    insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
             marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
@@ -836,7 +838,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in sorted(insight.items(), key=lambda x: x[1]['sec_idx']):
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['scorecard'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id, sec_data.get('time_taken')]
             )
         # Updating leaderboard
         for lead in leaderboard:
@@ -847,7 +849,7 @@ class TestReport(BaseHandler):
         for sec_id, sec_data in topper_insight.items():
             attempted = sec_data['correct'] + sec_data['wrong']
             DS['comparison']['topper'].append(
-                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id]
+                [sec_data['sec_name'], sec_data['marks_scored'], sec_data['total_marks'], sec_data['total_questions'], attempted, sec_data['correct'], sec_data['not_visited'], sec_id, sec_data.get('time_taken')]
             )
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]

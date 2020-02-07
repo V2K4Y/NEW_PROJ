@@ -80,6 +80,7 @@
         $scope.show_single_data = [];
         $scope.topper_data = [];
         var a = b = c = d = e = f = g = h = hh = hhh = 0;
+        var student_time_taken_per_section = 0, topper_time_taken_per_section = 0;
         $scope.comparison_data = {};
         $scope.active_class = "Overall";
         $scope.current_index = 0;
@@ -145,18 +146,20 @@
                         d += $scope.report_data.scorecard[i][4];
                         e += $scope.report_data.scorecard[i][5];
                         f += $scope.report_data.scorecard[i][6];
-    
+                        student_time_taken_per_section += $scope.report_data.scorecard[i][8];
+                        
                         g += $scope.report_data.comparison.topper[i][1];
                         h += $scope.report_data.comparison.topper[i][4];
                         hh += $scope.report_data.comparison.topper[i][5];
                         hhh += $scope.report_data.comparison.topper[i][2];
+                        topper_time_taken_per_section += $scope.report_data.comparison.topper[i][8];
 
-                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
-                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
+                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5],"time_taken":$scope.report_data.scorecard[i][8]};
+                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5],"time_taken":$scope.report_data.comparison.topper[i][8]};
                     }
 
-                    $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":$scope.nu_ex((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":$scope.nu_ex((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
-                    $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
+                    $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":$scope.nu_ex((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":$scope.nu_ex((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2)),"time_taken":student_time_taken_per_section};
+                    $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh,"time_taken":topper_time_taken_per_section};
                     
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     
