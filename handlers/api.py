@@ -242,6 +242,21 @@ class EC_L3(BaseHandler):
         if not L2_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L2_id = int(L2_id)
+
+        '''
+        We have changed some L2 ids as the part of the restructuring process.
+        Some apps have been effected by this change because their updates were rejected.
+        Now we are routing those old L2 ids to the new L2 ids for giving temporary support to those effected apps.
+
+        TODO: Remove this temporary solutions when the substitute apps of those effected apps will be published and ranked good.
+        '''
+        app_package_name = self.request.headers.get('X-Device-App-package-name')
+        if app_package_name is not None:
+            if app_package_name == 'com.edugorilla.sbiclerk':
+                L2_id = 1121
+            elif app_package_name == 'com.edugorilla.rbiasstpre':
+                L2_id = 1122
+
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
 
         data = {
