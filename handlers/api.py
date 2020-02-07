@@ -1047,9 +1047,10 @@ class QuestionErrorReport(BaseHandler):
         # Check if comment is null or not
         if 'comment' in data:
             comment = data['comment']
-            if sec_id is not None and qid is not None:
-                # Show url at the end of the comment which is used to redirect to admin panel for question details
-                comment += '<br /><br /><a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">Open Question</a>' % (data['test_id'], sec_id, qid)
+
+        if sec_id is not None and qid is not None:
+            # Show url at the end of the comment which is used to redirect to admin panel for question details
+            comment += '<br /><br /><a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">Open Question</a>' % (data['test_id'], sec_id, qid)
         # Check question id, test id and report key null or not
         if all(key in data for key in ('qid', 'test_id', 'report_key', 'sec_id', 'q_no', 'sec_name')):
             async with self.settings['pool'].acquire() as connection:
