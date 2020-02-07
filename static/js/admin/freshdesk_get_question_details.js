@@ -65,6 +65,9 @@ function init() {
 
         // Fade in body
         $('#main_body').fadeIn();
+
+        // Initialize MathJax
+        MathJax.typesetPromise();
     });
 }
 
