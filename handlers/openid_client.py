@@ -1,13 +1,13 @@
 from authlib.client.client import OAuthClient
 from authlib.client.errors import MismatchingStateError
 
-from tornado.web import escape, authenticated
-from tornado.ioloop import IOLoop
+from tornado.web import escape
 
-from .sso_utils import (
-    autoLoginSignupSSO, allotActivationKeyFunc,
-    validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt)
+from .sso_utils import (autoLoginSignupSSO, validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt)
 from .base import BaseHandler
+
+from uuid import uuid4
+import random
 
 state_cookie_expire_time = 0.000694             # 1 min
 _state_tpl = '_authlib_state_{}'
@@ -165,9 +165,14 @@ class SSO_ActivatePackage(BaseHandler):
             STAGE 1: Check request authorization
             STAGE 2: POST body datastructure check
             STAGE 3: Get "package_id" FROM "proudct_id" present in JSON
-            STAGE 4: Check if coupons are available to activate this package
+            STAGE 4: Check if package is valid and coupons are available to activate this package
             STAGE 5: Get user id if already exists otherwise create user and get its id
             STAGE 6: Allot activation key and return response
+
+        Note: Earlier "STAGE 6" was happening over a network request call by function "allotActivationKeyFunc" defined in "sso_utils.py"
+              However it was having some un-predicatble behaviour like network request getting stuck and ending in timed out state.
+              Hence to keep the process faster and robust we are directly updating in database from here. This has dis-adavatages like logic being repeated,
+              but has to be done for now due to time and developer constraints.
         '''
 
         # Standard response for this handler
@@ -232,20 +237,32 @@ class SSO_ActivatePackage(BaseHandler):
         #####################################################################
 
         #####################################################################
-        # STAGE 4: Check if coupons are available to activate this package
+        # STAGE 4: Check if package is valid and coupons are available to activate this package
         async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_%s_exam_package_wl_client WHERE ID=$1;" % self.eg_hosttable_prefix
+            package_available = await connection.fetchval(q, package_id)
+            if not package_available:
+                handler_response['msg'] = "Invalid product_id"
+                self.set_status(400)
+                return self.write(handler_response)
+
+            '''
+            We use group "1008" as it has 2 properties:
+                1. This is a special coupon group that is never used for activation key (the column value "activation_code_only" in table "eg_coupon_groups" is false).
+                   Hence we can safely manage the coupons for these situations without actually affecting other coupon groups.
+                2. All packages are mapped to this coupon group. Hence the client will only be bothered about the package that needs to be activated,
+                   and not the coupon group that neess to be used. There will only be 1 currency for SSO based package activations, i.e. number of coupons in group "1008".
+            '''
+            coupon_group_code = '1008'
             q = '''
                 SELECT coupongroup_id
-                FROM eg_%s_coupons
-                WHERE coupongroup_id IN (
-                    SELECT coupongroup_id
-                    FROM eg_coupongroup_package_map
-                    WHERE package_id=$1
-                )
-                AND activation_count < total_issueable
-                AND expiry_date > now() AT TIME ZONE 'UTC';
+                FROM eg_%s_coupons AS EC
+                INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                WHERE CG.group_code = $1
+                      AND EC.activation_count < EC.total_issueable
+                      AND EC.expiry_date > now() AT TIME ZONE 'UTC';
                 ''' % self.eg_hosttable_prefix
-            coupongroup_id = await connection.fetchval(q, package_id)
+            coupongroup_id = await connection.fetchval(q, coupon_group_code)
             if not coupongroup_id:
                 handler_response['msg'] = "No coupons available for this product_id"
                 self.set_status(400)
@@ -260,21 +277,50 @@ class SSO_ActivatePackage(BaseHandler):
 
         #####################################################################
         # STAGE 6: Allot activation key and return response
-        try:
-            allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, package_id)
-        except Exception:
-            # This mostly happens when the requested package is not available in the local table of the client. Hence client error.
-            handler_response['msg'] = "Transaction Error 1.1: Package not available"
-            self.set_status(400)
-            return self.write(handler_response)
+        txnid         = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+        gateway_type  = '-'
+        xda_device    = 'sso'
+        amount        = 0
 
-        if allotment_status:
-            handler_response['status'] = True
-            handler_response['msg'] = "Coupon allotted successfully"
-            self.set_status(200)
-            return self.write(handler_response)
-        else:
-            handler_response['msg'] = "Transaction Error 1.2"
-            self.set_status(400)
-            return self.write(handler_response)
-        #####################################################################
+        # To reduce the latency of an API call we are currently replicating the service provided in "api.py" for payment
+        async with self.settings['pool'].acquire() as connection:
+            # Get xda_device_id from eg_xda_devices
+            q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+            xda_device_id = await connection.fetchval(q, xda_device)
+
+            # Get coupon code for this coupon group
+            q = '''
+                SELECT ID
+                FROM eg_%s_coupons
+                WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+                ORDER BY ID DESC LIMIT 1;
+                ''' % self.eg_hosttable_prefix
+            coupon_id = await connection.fetchval(q, coupongroup_id)
+
+            '''
+            TODO: It should be noted that the below logic will have a concurrency problem, where the same coupon might get activated twice
+                  and needs to to be fixed
+            '''
+            async with connection.transaction():
+                # Update transactions table
+                q = '''
+                    INSERT INTO eg_%s_payment_transactions
+                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                    RETURNING ID;
+                    ''' % self.eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, user_id, package_id, coupon_id, txnid, txnid, gateway_type, amount, xda_device_id, None)
+
+                # Update coupon used count
+                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
+                await connection.execute(q, coupon_id)
+
+                # Updating eg_user_id_package_map
+                # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id, package_id, transaction_id)
+
+        handler_response['status'] = True
+        handler_response['msg'] = "Coupon allotted successfully"
+        self.set_status(200)
+        return self.write(handler_response)
