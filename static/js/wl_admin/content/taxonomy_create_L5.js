@@ -56,10 +56,12 @@ function addSection() {
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
-                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                <div class="col-md-8">
-                    ${elem}
-                    ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
+                <div class="form-group row">
+                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <div class="col-md-8">
+                        ${elem}
+                        ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
+                    </div>
                 </div>
                 `;
         }
@@ -69,7 +71,7 @@ function addSection() {
         var input_name = ""; var text_visible = ""; var text_placeholder = "";
         for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
             input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
-            text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+            text_visible = `Section Name (${LANG_MAP[selected_languages[idx_lang]]})`;
             text_placeholder = "Enter name";
             html += getInputBox(input_name, text_visible, text_placeholder);
         }
@@ -92,12 +94,17 @@ function addSection() {
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
 
-        // Section Topic
-        text_placeholder = "Multiple values should be comma separated";
-        input_name = `sect_topic_${SEC_COUNT}`;
-        text_visible = "Question Tags";
-        text_label = "Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.";
-        html += getInputBox(input_name, text_visible, text_placeholder, 'text_not_req', text_label);
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Question Tags</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_tags" multiple="true" name="sect_topic_${SEC_COUNT}">
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>
+                </div>
+            </div>`;
 
         // shuffling
         input_name = `disable_shuffling_${SEC_COUNT}`;
@@ -109,10 +116,13 @@ function addSection() {
             text_visible = `Mark as Non-Compulsory`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
         }
-        // append html
-        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
-        $('.test_detail').append(html);
-        
+
+        $('.test_detail').append(html);          // Append HTML
+        $('.question_tags').select2({            // Initialize select2
+            tags: true,
+            tokenSeparators: [','],
+            multiple:true,
+        });
     } else {
         alert("Max allowed section is 10");
     }

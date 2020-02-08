@@ -2,9 +2,10 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     html [type="button"] {
-    -webkit-appearance: none;
+        -webkit-appearance: none;
     }
 
     select {
@@ -18,7 +19,8 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    li {
+
+    .modal-body li {
         margin-bottom: 10px;
     }
 
@@ -268,4 +270,5 @@
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/taxonomy_create_L5.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 {% end %}

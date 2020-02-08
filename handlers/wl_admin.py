@@ -1011,13 +1011,12 @@ class TaxonomyCreateL5(BaseHandler):
             mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
             mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
-            sec_topic = self.get_body_argument('sect_topic_%s' % sec_count, '')
+            sec_topic = self.get_body_arguments('sect_topic_%s' % sec_count)
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
             non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
 
-            # Section Topic contains comma separated values hence it is necessary to check if there is no consecutive commas in the topic which may result in empty topic.
             # While editing a topic, new topic will be inserted by taking id as the max of currently existing id + 1 i.e., topic_new_id = max(existing_topic_ids) + 1
-            sec_topic = {idx: topic.strip() for idx, topic in enumerate(sec_topic.split(',')) if topic.strip() != ''}
+            sec_topic = {idx: topic.strip() for idx, topic in enumerate(sec_topic)}
 
             # Conversions 2.
             #   > First convert to float. (This will preserve any default decimals)
