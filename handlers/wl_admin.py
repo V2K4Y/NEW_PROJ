@@ -1008,8 +1008,8 @@ class TaxonomyCreateL5(BaseHandler):
         sec_details, sec_count = [], 0
         while True:
             sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
-            mark_pos = self.get_body_argument('mark_pos_%s' % sec_count)
-            mark_neg = self.get_body_argument('mark_neg_%s' % sec_count)
+            mark_pos = self.get_body_arguments('mark_pos_%s' % sec_count)
+            mark_neg = self.get_body_arguments('mark_neg_%s' % sec_count)
             shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
             sec_topic = self.get_body_arguments('sect_topic_%s' % sec_count)
             sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
@@ -1024,8 +1024,8 @@ class TaxonomyCreateL5(BaseHandler):
             #       > If integer, then convert to integer
             #       > Else, round the float to 2 decimal places
             try:
-                mark_pos_variations = [float(mp) for mp in mark_pos.split(',')]
-                mark_neg_variations = [float(mp) for mp in mark_neg.split(',')]
+                mark_pos_variations = [float(mp) for mp in mark_pos]
+                mark_neg_variations = [float(mp) for mp in mark_neg]
             except:
                 return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
             # Pos Marks check

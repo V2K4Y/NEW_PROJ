@@ -77,16 +77,32 @@ function addSection() {
         }
 
         // +ve marks
-        text_placeholder = "Multiple values should be comma separated";
-        input_name = `mark_pos_${SEC_COUNT}`;
-        text_visible = `+ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Positive Marks</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_marks" multiple="true" name="mark_pos_${SEC_COUNT}" required>
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Marks for correct answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                </div>
+            </div>`;
+
         // -ve marks
-        text_placeholder = "Multiple values should be comma separated";
-        input_name = `mark_neg_${SEC_COUNT}`;
-        text_visible = `-ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
-        // Section time (optional)
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Negative Marks</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_marks" multiple="true" name="mark_neg_${SEC_COUNT}" required>
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                </div>
+            </div>`;
+
+            // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
             input_name = `sec_time_${SEC_COUNT}`;
@@ -117,16 +133,48 @@ function addSection() {
             html += getInputBox(input_name, text_visible, '', 'checkbox');
         }
 
-        $('.test_detail').append(html);          // Append HTML
-        $('.question_tags').select2({            // Initialize select2
-            tags: true,
-            tokenSeparators: [','],
-            multiple:true,
-        });
+        $('.test_detail').append(html);         // Append html
+        initializeSelect2();
     } else {
         alert("Max allowed section is 10");
     }
     SEC_COUNT += 1;
+}
+
+function initializeSelect2() {
+    $('.question_tags').select2({
+        tags: true,
+        tokenSeparators: [','],
+        multiple:true,
+        language: {
+            noResults: function(){
+                return "Create question Tags";
+            }
+        },
+    });
+
+
+    $('.question_marks').select2({               // Initialize Select2
+        tags: true,
+        tokenSeparators: [','],
+        multiple:true,
+        language: {
+            noResults: function(){
+                return "Enter positive decimal numbers only.";
+            }
+        },
+    });
+
+    $(document).on('keypress', '.select2-search__field', function () {
+        if($(this).closest('.input-group').find('select').hasClass('question_marks')) {
+            // Allow only integer and period.
+            $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
+            if((event.which < 48 || event.which > 57) && event.which != 46) {
+                generateAlert(false, "Please enter positive decimal number only.");
+                event.preventDefault();
+            }
+        }
+    });
 }
 
 function getSelectLanguages() {
