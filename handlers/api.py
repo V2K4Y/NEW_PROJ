@@ -864,14 +864,25 @@ class TestReportSubmissionData(BaseHandler):
         sec_id = self.get_argument('sid')
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
-        qdata = escape.json_decode(res['qdata'])
+        
+        '''
+        Content team has splitted the passage part from q_string in some tests.
+        So we have to give support to the old android apps which updates were rejected.
+        '''
+        if res['updated_qdata_for_passage'] and self.x_device_auth_mech == 'header_based':
+            qdata = res['updated_qdata_for_passage']
+        else:
+            qdata = res['qdata']
+        
+        qdata = escape.json_decode(qdata)
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
         '''
