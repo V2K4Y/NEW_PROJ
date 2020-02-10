@@ -654,7 +654,13 @@ function updateFieldsByUrlArguments() {
         $(`#xda_device option:contains(${getNiceName(xda_device)})`).attr('selected', 'selected');
     }
     if(android_device) {
-        $(`#android_device option:contains(${getNiceName(android_device)})`).attr('selected', 'selected');
+        $(`#android_device option:contains(${getNiceName(android_device)})`).each(function(idx, option) {
+            let option_text = $(option).text();
+            if(option_text.trim() == getNiceName(android_device)) {
+                $(option).attr('selected', 'selected');
+                return false;
+            }
+        });
         refreshSelectPicker();
     }
 }
