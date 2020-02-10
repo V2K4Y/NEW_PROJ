@@ -322,5 +322,7 @@ class SSO_ActivatePackage(BaseHandler):
 
         handler_response['status'] = True
         handler_response['msg'] = "Coupon allotted successfully"
+        handler_response['transaction_id'] = txnid
+
         self.set_status(200)
         return self.write(handler_response)
