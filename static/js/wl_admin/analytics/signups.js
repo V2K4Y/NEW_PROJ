@@ -239,6 +239,7 @@ function createGraph(removeLoadingAnimationCallback) {
         return;
     }
     // Showing graph initially makes the graph animation visible
+    $('#card_signup_graph').fadeTo(500, 1);                     // Show Card
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);     // Show Canvas
     $('#card_signup_graph .no_data').hide();                    // Hide no-data message
     $('#card_signup_graph .chart-legend').css('height', "");    // Reset Height of legend div
@@ -520,8 +521,18 @@ function initializeSelectPicker() {
     });
 }
 
-function refreshSelectPicker(value = '') {
-    $('#android_device').val(value).trigger('change')
+function refreshSelectPicker(value = null) {
+    /*
+    After updating the selected option in select2 dropdown, new values will be displayed by three ways :-
+        1. Trigger change event -> This will call "applyFilter()", which will update signup graph and table everytime which is completely unnecessary.
+        2. Trigger change.select2 event -> This event will trigger change event at the end, hence it won't work for the same reason.
+        3. Destroy select2 and initialize again -> Doing this will not trigger any event hence it is a completely viable solution.
+    */
+
+    $('#android_device').select2('destroy');            // Destroy Select2
+    $('#android_device').val(value).select2({           // Initialize Select2 again
+        'theme': 'bootstrap'
+    });
 }
 
 function updateAndroidDeviceDropdown() {
