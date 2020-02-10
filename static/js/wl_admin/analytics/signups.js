@@ -425,7 +425,6 @@ function resetFilters() {
     $("#xda_device")[0].selectedIndex = 0;
 
     // Clear "android_device" dropdown
-    $("#android_device")[0].selectedIndex = -1;
     refreshSelectPicker();
 
     loadTableData();
@@ -516,15 +515,13 @@ function toggleLoadAnimation(container_node, state) {
 }
 
 function initializeSelectPicker() {
-    $('.selectpicker').selectpicker({
-        noneSelectedText: '',               // Remove default "None Selected" placeholder
-        style: '',                          // Remove "btn-light" theme from select dropdown
-        styleBase: 'form-control'           // Add "form-control" class
+    $('#android_device').select2({
+        'theme': 'bootstrap'
     });
 }
 
-function refreshSelectPicker() {
-    $('#android_device').selectpicker('refresh');
+function refreshSelectPicker(value = '') {
+    $('#android_device').val(value).trigger('change')
 }
 
 function updateAndroidDeviceDropdown() {
@@ -547,7 +544,6 @@ function updateAndroidDeviceDropdown() {
                 html += `<option value="${node[0]}">${getNiceName(device)}</option>`;
             });
             $('#android_device').html(html);
-            $('#android_device')[0].selectedIndex = -1;
             refreshSelectPicker();
             $("#android_device").parents('.android_device_filter_col').fadeIn(400);
             resolve();
@@ -561,7 +557,6 @@ function showAndroidDeviceFilter(value) {
     if(value == ANDROID_DEVICE_ID) {
         updateAndroidDeviceDropdown();
     } else {
-        $("#android_device")[0].selectedIndex = -1;
         refreshSelectPicker();
         $("#android_device").parents('.android_device_filter_col').fadeOut(400);
     }
@@ -657,11 +652,11 @@ function updateFieldsByUrlArguments() {
         $(`#android_device option:contains(${getNiceName(android_device)})`).each(function(idx, option) {
             let option_text = $(option).text();
             if(option_text.trim() == getNiceName(android_device)) {
-                $(option).attr('selected', 'selected');
+                let option_value = $(option)[0].value;
+                refreshSelectPicker(option_value);
                 return false;
             }
         });
-        refreshSelectPicker();
     }
 }
 
