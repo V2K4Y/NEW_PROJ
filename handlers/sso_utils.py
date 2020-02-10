@@ -75,8 +75,14 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
     In such cases no cookie will be set and only "user_id" will be returened by this function.
     """
     ######################################################
+    # Email should always be in lower case because that is how they are stored in database and makes sure for quickj checks.
+    # This is assumption very integral and used throughout the project. And as we can't trust external SSO API clients to ensure it, we do it ourselves.
+    if oidc_fmt_user_info['user_email']:
+        oidc_fmt_user_info['user_email'] = oidc_fmt_user_info['user_email'].lower()
+
     # Check if user already exists
     user_data = None
+
     async with self.settings['pool'].acquire() as connection:
         if oidc_fmt_user_info['user_email']:
             # Check with user_email first
