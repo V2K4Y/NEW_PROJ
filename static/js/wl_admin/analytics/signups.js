@@ -372,7 +372,7 @@ function getStudentTestReprtsById(user_id, user_name) {
                         <tr>
                             <td>${index + 1}</td>
                             <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
-                            <td>${data[1] ? data[1]: '-'}</td>
+                            <td>${data[1]}</td>
                             <td>${data[2]}</td>
                             <td style="min-width: 8em;">
                                 <div>${localDatetimeString(data[3])}</div>
