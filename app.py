@@ -240,9 +240,11 @@ class Application(tornado.web.Application):
             (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
             # SSO Public use apis
             (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage),
-            ###########################################################################################
             ##########################################################################################
-            # Android specific handlers
+            # YouTube Project API
+            (r"/api/youtube_project/general", handlers.youtube_project_api.General),
+            ##########################################################################################
+            # Android API
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
             (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),

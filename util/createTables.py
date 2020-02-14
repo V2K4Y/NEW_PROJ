@@ -1504,6 +1504,35 @@ CREATE TABLE eg_test_config_download_docx_data (
 );
 '''
 
+######################################### YOUTUBE PROJECT TABLES ################################################
+
+'''
+eg_yt_used_quiz table Holds the L5 id and the question ids used in the quizes according to L2 id.
+We saves all question ids used for generating previous quizes.
+where l2_id holds L2_id of quiz wich is foreign key for the eg_exam(id)
+and last release date store date of last release quiz to generate previous frame for intro end frame
+So that that questions will not be used in next quizes.
+    • l2_id                   : L2 id
+    • used_questions          : json formatted data
+                                {l5 id: [question ids]}
+    • yt_playlist_id          : plalist id
+    • last_quiz_release_date  : date of previous released quiz
+    • no_of_dumped_videos     : total number of videos that has been dumped
+'''
+
+eg_yt_used_quiz = '''
+CREATE TABLE eg_yt_used_quiz (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER UNIQUE NOT NULL,
+    used_questions TEXT NOT NULL,
+    yt_playlist_id TEXT,
+    no_of_dumped_videos INT NOT NULL,
+    last_quiz_release_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
