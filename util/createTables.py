@@ -1254,10 +1254,33 @@ CREATE TABLE eg_current_affair_tags (
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
 The keys cannot be repeated for a give "origin_wl_id" and currently reserved ones are listed below:
-    • total_tests              : L5 count
-    • total_exams              : L2 count
-    • total_question_attempted : Total count of questions derived from eg_tests and eg_user_report table
-    • trending_l2s             : Top 10 L2s with name, attempted no and image derived from eg_user_report
+    • total_tests                           : L5 count
+    • total_exams                           : L2 count
+    • total_question_attempted              : Total count of questions derived from eg_tests and eg_user_report table
+    • trending_l2s                          : Top 10 L2s with name, attempted no and image derived from eg_user_report
+    • analytics_free_test_attempted_x_days  : Store data for which the free_test_attempted graph will be drawn in wl_admin_homepage for x number of days.
+                                              Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_free_test_attempted_x_days" will have following variations
+                                                • analytics_free_test_attempted_1_days
+                                                • analytics_free_test_attempted_3_days
+                                                • analytics_free_test_attempted_7_days
+                                                • analytics_free_test_attempted_14_days
+                                                • analytics_free_test_attempted_30_days
+                                                • analytics_free_test_attempted_60_days
+                                                • analytics_free_test_attempted_90_days
+                                                • analytics_free_test_attempted_180_days
+                                                • analytics_free_test_attempted_365_days
+
+    • analytics_user_test_attempted_x_days  : Store data for which the user_test_attempted graph will be drawn in wl_admin_homepage for x number of days.
+                                              Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_user_test_attempted_x_days" will have following variations
+                                                • analytics_free_test_attempted_1_days
+                                                • analytics_user_test_attempted_3_days
+                                                • analytics_user_test_attempted_7_days
+                                                • analytics_user_test_attempted_14_days
+                                                • analytics_user_test_attempted_30_days
+                                                • analytics_user_test_attempted_60_days
+                                                • analytics_user_test_attempted_90_days
+                                                • analytics_user_test_attempted_180_days
+                                                • analytics_user_test_attempted_365_days
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (

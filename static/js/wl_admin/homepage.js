@@ -44,14 +44,14 @@ function updateHomepageElements(days) {
         // Prepare dataset for bar-chart, line-chart & pie-charts
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data);
-        // updateGlobalLineChartDataset(resp_data['user_test_attempted']);
+        updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
         drawSignupPaymentBarChart();                                                      // Bar-chart
-        // drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
+        drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
-        // directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
+        directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
         $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));              // Single-card
         $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
@@ -759,9 +759,9 @@ function updateGlobalPieChartDataset(api_response) {
     }
 
     // Free Test Dataset
-    // if(api_response['free_tests_attempted_distribution'] != null) {
-    //     PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
-    // }
+    if(api_response['free_tests_attempted_distribution'] != null) {
+        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
+    }
 }
 
 function directDrawPieChart(card_id) {
@@ -971,6 +971,8 @@ function toggleNodes(curr_wrapper_node, next_wrapper_node) {
 }
 
 function updateDaysDropdown() {
+    // The data for the free_test_attempted and user_test_attempted graphs will be fetched according to the "no of days" mentioned here.
+    // Any change in "no of days" here, will require an update in logic of "autoUpdatePortalCachedData.py"
     var html = `
         <option value="0"> Today </option>
         <option value="1"> Yesterday </option>
@@ -984,6 +986,10 @@ function updateDaysDropdown() {
         <option value="365"> 1 Year </option>
     `;
     $('.time_interval').html(html);
+
+    // Remove Today from days dropdown for "free_test_attempted graph" and "user_test_attempted" graph because data for "today" for these two graph cannot be fetched directly due to higher response time.
+    $('#free_tests_attempted_distribution .time_interval option[value="0"]').remove();
+    $('#user_test_attempted .time_interval option[value="0"]').remove();
 }
 
 function updateNoActivityHTML() {

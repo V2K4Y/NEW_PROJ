@@ -1,15 +1,19 @@
 '''
 This utility is used to update below keys saved for all the clients:
-    • total_tests                 : Total no of l5s are in each portal
-    • total_exams                 : Total no of l2s are in each portal
-    • total_question_attempted    : Total no of total_attempted_questions attempted by users in each portal
-    • trending_l2s                : JSON stringify data of tranding l2s.
+    • total_tests                               : Total no of l5s are in each portal
+    • total_exams                               : Total no of l2s are in each portal
+    • total_question_attempted                  : Total no of total_attempted_questions attempted by users in each portal
+    • trending_l2s                              : JSON stringify data of tranding l2s.
+    • analytics_free_test_attempted_x_days      : JSON stringify data for "free test attempted" graph for x days
+    • analytics_user_test_attempted_x_days      : JSON stringify data for "user test attempted" graph for x days
 '''
 
 from dotenv import load_dotenv
 import asyncpg, asyncio
 import os, json
-
+from datetime import datetime, timedelta
+from dateutil import tz
+from tornado.web import escape
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -26,6 +30,34 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+# Number of days listed here is represented in days dropdown of wl_admin homepage graph.
+WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS = [1, 3, 7, 14, 30, 60, 90, 180, 365]
+# Path to default "L2_exam" image which will be used if the "L2_exam_image_url" is not defined
+DEFAULT_L2_IMAGE_PATH = 'static/images/default_exam.png'
+
+
+def getCurrentTime():
+    return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+
+def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
+    '''
+    Function to calculate nearest unit of date from days_gap.
+    If days_gap is not explicitly passed it will be calculated from daterange_timestamp.
+    daterange_timestamp is an array object that contains start_date at index 0 and end_date at index 1
+    Unit of date, return by this function, is acceptable by date_trunc of postgresql. In other words date unit corresponds to postgresql standard format.
+    '''
+    if days_gap is None:
+        days_gap = (daterange_timestamp[1] - daterange_timestamp[0]).days + 1
+
+    if days_gap > 365:
+        return 'year'
+    elif days_gap > 31:
+        return 'month'
+    else: 
+        return 'day'
+
+
 def seo_transform(x):
     # Keeping only alphabets, numbers and space
     t1 = ''.join([i for i in x if i.isalnum() or i == ' ' or i == '/'])
@@ -40,26 +72,20 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False):
     # Get "l2_id", "l2_name", "total_attempted" and "image_url"
     optional_query = ''
     if for_last_four_days:
-        optional_query = "WHERE EUR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+        optional_query = "WHERE UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+
     async with pool.acquire() as connection:
         q = '''
-            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, attemped_l2_data.attempted_count, L2.image_url
-            FROM eg_exams AS L2
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-            INNER JOIN (
-                SELECT L4.exam_id AS l2_id, SUM(attemped_l5_data.attempted_count) AS attempted_count
-                FROM eg_sections AS L4
-                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-                INNER JOIN (
-                    SELECT L5.section_id AS l4_id, COUNT(L5.ID) AS attempted_count
-                    FROM eg_%s_user_report AS EUR
-                    INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
-                    %s
-                    GROUP BY L5.ID
-                ) AS attemped_l5_data ON attemped_l5_data.l4_id = L4.ID
-                GROUP BY L4.exam_id
-            ) AS attemped_l2_data ON attemped_l2_data.l2_id = L2.ID
-            ORDER BY attemped_l2_data.attempted_count DESC LIMIT $1
+            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url, COUNT(1) AS attempted_count
+            FROM eg_%s_user_report AS UR
+            INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+            INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+            INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+            %s
+            GROUP BY L2.ID
+            ORDER BY attempted_count DESC LIMIT $1
             ''' % (wlc['id'], wlc['id'], wlc['id'], optional_query)
         l2s_data = await connection.fetch(q, limit)
 
@@ -67,8 +93,8 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False):
     for L2 in l2s_data:
         single_l2 = {
             'name': L2['l2_name'],
-            'attempted': int(L2['attempted_count']),
-            'image': L2['image_url'] if L2['image_url'] else 'static/images/default_exam.png',
+            'attempted': L2['attempted_count'],
+            'image': L2['image_url'] if L2['image_url'] else DEFAULT_L2_IMAGE_PATH,
             'url': '/tests/%s/%s' % (L2['l2_id'], seo_transform(L2['l2_name']))
         }
         l2s_formatted_data.append(single_l2)
@@ -92,6 +118,7 @@ async def main():
                 for wlc in curr_batch_wl_clients:
                     print('Updating for client:', wlc['domain'])
 
+                    ######################################################################
                     # Metric 1: Get total L2 and L5 count for the client
                     q = '''
                         SELECT x1.total_exams, x2.total_tests FROM
@@ -100,6 +127,7 @@ async def main():
                         ''' % (wlc['id'], wlc['id'])
                     total_exam_tests = await connection.fetchrow(q)
 
+                    ######################################################################
                     # Metric 2: Calculate total_attempted_questions from attempted L5 insight
                     q = '''
                         SELECT L5.ID, L5.sect_data, COUNT(L5.ID) AS attempted_l5_count
@@ -114,20 +142,87 @@ async def main():
                         total_questions_in_L5 = sum(map(lambda x: x['q_count'], sect_data.values()))
                         total_attempted_questions += total_questions_in_L5 * L5['attempted_l5_count']
 
+                    ######################################################################
                     # Metric 3: Get trending "l2_id", "l2_name", "total_attempted" and "image_url"
                     l2_limit = 10
                     trending_l2s_in_last_four_days = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
                     remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days)
                     remaining_trending_l2s = await fetchL2Details(pool, wlc, remaining_l2_limit)
                     trending_l2s_formatted_data = [*trending_l2s_in_last_four_days, *remaining_trending_l2s]
-                    # Aggregate all keys in a single place to prepare for DB INSERT / UPDATE
+
+                    ######################################################################
+                    # Aggregate keys for which data has been calculated, keys for homepage graph will be created dynamically according to `WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS`
                     db_keys_data = {
                         'total_exams': str(total_exam_tests['total_exams']),
                         'total_tests': str(total_exam_tests['total_tests']),
                         'total_question_attempted': str(total_attempted_questions),
-                        'trending_l2s': json.dumps(trending_l2s_formatted_data)
+                        'trending_l2s': escape.json_encode(trending_l2s_formatted_data)
                     }
 
+                    for days in WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS:
+                        # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+                        datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+                        if days == 1:                                 # CASE: Yesterday
+                            datetime_end = datetime_start               # Today 12 am at local timezone
+                            datetime_start -= timedelta(days=1)         # Yestartday 12 am at local timezone
+                        else:
+                            datetime_end = getCurrentTime()             # Now at UTC timezone
+                            datetime_start -= timedelta(days=days)      # Any previous date at 12 am
+
+                        ######################################################################
+                        # Metric 4: Get free_test_attempted graph data for all dropdown days.
+                        q = '''
+                            SELECT L2.exam_name, XDA.device_name, COUNT(L2.ID) AS count
+                            FROM eg_%s_user_report AS UR
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
+                            INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                            INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                            WHERE UR.date_submitted BETWEEN $1 AND $2 AND ETM.test_free=true
+                            GROUP BY(L2.ID, XDA.ID);
+                            ''' % (wlc['id'], wlc['id'])
+
+                        resp = await connection.fetch(q, datetime_start, datetime_end)
+                        free_test_attempted_graph_data = [(_['exam_name'], _['device_name'], _['count']) for _ in resp]
+
+                        ######################################################################
+                        # Metric 5: Get user_test_attempted graph data for all dropdown days.
+                        user_test_attempted_graph_data = dict()
+
+                        q = '''
+                            SELECT MIN(date_submitted) AS from_date, MAX(date_submitted) AS to_date
+                            FROM eg_%s_user_report
+                            WHERE date_submitted BETWEEN $1 AND $2;
+                            ''' % wlc['id']
+                        res = await connection.fetchrow(q, datetime_start, datetime_end)
+                        if res['from_date'] and res['to_date']:
+                            # Get data in required timeframe
+                            date_unit = getDateUnitUsingDaysgap(None, [res['from_date'], res['to_date']])
+                            q = '''
+                                SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                                FROM eg_%s_user_report AS UR
+                                INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                                INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                                INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                                INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                                WHERE UR.date_submitted BETWEEN $1 AND $2
+                                GROUP BY L1.ID, L2.ID, truncated_date
+                                ORDER BY truncated_date;
+                                ''' % (date_unit, wlc['id'])
+
+                            resp = await connection.fetch(q, res['from_date'], res['to_date'])
+                            user_test_attempted_graph_data['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count']) for _ in resp]
+                            user_test_attempted_graph_data['date_unit'] = date_unit
+
+                        ######################################################################
+                        # Aggregate data of free_test_attempted and user_test_attempted
+                        db_keys_data['analytics_free_test_attempted_%s_days' % days] = escape.json_encode(free_test_attempted_graph_data)
+                        db_keys_data['analytics_user_test_attempted_%s_days' % days] = escape.json_encode(user_test_attempted_graph_data)
+
+
+                    ######################################################################
                     # INSERT / UPDATE values in database
                     db_insert_update_data = [(wlc['id'], key_name, key_value) for key_name, key_value in db_keys_data.items()]
                     q = '''
