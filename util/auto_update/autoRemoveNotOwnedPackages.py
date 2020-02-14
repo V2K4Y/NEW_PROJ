@@ -298,6 +298,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # testseries.theeverestacademy.in
+        145: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018],   # Client doesn't want mega package
+            'package_owned_ranges': None
         }
     }
 
