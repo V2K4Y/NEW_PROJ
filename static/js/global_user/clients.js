@@ -20,11 +20,11 @@ function init() {
 }
 
 function getClientsDetails() {
-    var html = "";
-    var url = "/api/v1/global_user/ajax_clients?action=all_clients_list";
+    let html = "";
+    let url = "/api/v1/global_user/ajax_clients?action=all_clients_list";
     $.getJSON ( url, function(resp) {
         // Organize client meta by client id as key
-        var clients_meta_reformed = {};
+        let clients_meta_reformed = {};
         $.each(resp.result.data.clients_meta, function(_, node) {
             if (!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
@@ -100,20 +100,20 @@ function tabDetailsAction(client_id, client_name) {
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
-    var url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
+    let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(resp) {
-        var json_data = resp.result.data;
+        let json_data = resp.result.data;
         function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
             // This is areally awesome function
-            var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
-            var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
-            var html_body = '';
+            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
+            let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
+            let html_body = '';
             if(fontawesome_class) {
                 html_body = `<i class="fa fa-${fontawesome_class} fa-lg"></i><div class="small text-muted">${form_name}</div>`;
             } else {
                 html_body = `<div><b>${form_name}</b></div>`;
             }
-            var html = `
+            let html = `
             <div class="form-group row">
                 <label class="col-md-3 col-form-label text-center">
                     ${html_body}
@@ -122,7 +122,7 @@ function tabDetailsAction(client_id, client_name) {
             </div>`;
             return html;
         }
-        var website_details_html="", owner_details_html = "", account_details_html = "";
+        let website_details_html="", owner_details_html = "", account_details_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -131,7 +131,7 @@ function tabDetailsAction(client_id, client_name) {
         /* Owner Details */
         // The name of form keys used below are also used at submit to pick up data.
         // If you make any change here, make sure they are reflected there as well.
-        var owner_details = JSON.parse(json_data['json_owner_details']);
+        let owner_details = JSON.parse(json_data['json_owner_details']);
         owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
         owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
         owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
@@ -153,11 +153,11 @@ function tabDetailsAction(client_id, client_name) {
 }
 
 function tabAllottedCouponAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var html = "", data = response.result.data;
+        let html = "", data = response.result.data;
         if(data.length) {
-            var html = "", exams_covered=null;
+            let exams_covered=null;
             $.each(data, function(_, row) {
                 if(row[0] in PURCHASABLE_COUPON_GROUP_DETAILS) {
                     exams_covered = PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ');
@@ -209,11 +209,10 @@ function tabAllottedCouponAction() {
 }
 
 function tabCouponGroupPricesAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var html = "", data = response.result.data;
+        let html = "", data = response.result.data;
         if(data.length) {
-            var html = "";
             $.each(data, function(_, row) {
                 html += `
                     <tr>
@@ -268,15 +267,15 @@ function tabCouponGroupPricesAction() {
 }
 
 function tabClientRelationshipAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(resp) {
-        var data = JSON.parse(resp.result.data);
+        let data = JSON.parse(resp.result.data);
         if (data['model_code'] == 1) {
-            var html = "";
+            let html = "";
             // For each table
             $.each(data['model_breakdown'], function(pack_type, packs) {
                 // For each pack type
-                var temp = "";
+                let temp = "";
                 $.each(packs, function(duration, base_val) {
                     temp += `
                         <tr>
@@ -304,7 +303,7 @@ function tabClientRelationshipAction() {
             });
             $('#tab_client_relationship').html(html);
         } else if(data['model_code'] == 2) {
-            var html = `
+            let html = `
                 <form class="form-horizontal">
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label">Revenue Share %</label>
@@ -319,16 +318,16 @@ function tabClientRelationshipAction() {
 }
 
 function tabGraphAction() {
-    var tab_id = 'tab_transaction';
+    let tab_id = 'tab_transaction';
     $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
 
-    var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var api_response = response.result.data;
-        var unit = api_response['date_unit'];
-        var date_format = getDateFormatFromDateUnit(unit);
+        let api_response = response.result.data;
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
 
-        var graph_ds = {
+        let graph_ds = {
             'data': [],
             'unit': unit,
             'date_format': date_format,
@@ -336,7 +335,7 @@ function tabGraphAction() {
         };
 
         if(api_response['data'].length) {
-            var data = [];
+            let data = [];
             $.each(api_response['data'], function(_, node) {
                 data.push({x: node[0], y: node[1]});
             });
@@ -357,15 +356,15 @@ function tabRecurrentPaymentGraph() {
         return Number(Math.round(x+'e2')+'e-2');
     }
 
-    var tab_id = 'tab_recurrent_payment_graph';
+    let tab_id = 'tab_recurrent_payment_graph';
     $(`#${tab_id} .no_data`).hide();
-    var url = `/api/v1/global_user/ajax_clients?action=recurring_payment_graph&client_id=${getCurrentClientId()}`
+    let url = `/api/v1/global_user/ajax_clients?action=recurring_payment_graph&client_id=${getCurrentClientId()}`
     $.get(url, function(resp) {
-        var api_response = resp.result.data;
-        var unit = api_response['date_unit'];
-        var date_format = getDateFormatFromDateUnit(unit);
+        let api_response = resp.result.data;
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
 
-        var graph_ds = {
+        let graph_ds = {
             'data': [],
             'unit': unit,
             'date_format': date_format,
@@ -373,9 +372,9 @@ function tabRecurrentPaymentGraph() {
         };
 
         if(api_response['data'].length) {
-            var data = [];
+            let data = [];
             $.each(api_response['data'], function(_, node) {
-                var percentage_value = roundDecimals((node[1] / node[2]) * 100);
+                let percentage_value = roundDecimals((node[1] / node[2]) * 100);
                 data.push({x: node[0], y: node[1], z: percentage_value});
             });
             graph_ds['data'].push({
@@ -390,15 +389,15 @@ function tabRecurrentPaymentGraph() {
 }
 
 function tabCouponUsage() {
-    var tab_id = 'tab_coupon_usage';
+    let tab_id = 'tab_coupon_usage';
     $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
     $.get(url, function(resp) {
-        var api_response = resp.result.data;
-        var unit = api_response['date_unit'];
-        var date_format = getDateFormatFromDateUnit(unit);
+        let api_response = resp.result.data;
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
 
-        var graph_ds = {
+        let graph_ds = {
             'data': [],
             'unit': unit,
             'date_format': date_format,
@@ -406,8 +405,8 @@ function tabCouponUsage() {
         };
 
         if(api_response['data'].length) {
-            var coupon_usage_data = [];
-            var availabel_coupon_data = [];
+            let coupon_usage_data = [];
+            let availabel_coupon_data = [];
             $.each(api_response['data'], function(_, node) {
                 coupon_usage_data.push({x: node[0], y:node[1]});
                 availabel_coupon_data.push({x: node[0], y: node[2]});
@@ -511,9 +510,9 @@ function drawLineGraph(graph_ds, tab_id, tooltip_callback=false) {
                 callbacks: {
                     footer: function(tooltipItems, data) {
                         if(tooltip_callback) {
-                            var idx = tooltipItems[0].index;
-                            var dataset_index = tooltipItems[0].datasetIndex;
-                            var recurrent_user_percent = data.datasets[dataset_index].data[idx].z;
+                            let idx = tooltipItems[0].index;
+                            let dataset_index = tooltipItems[0].datasetIndex;
+                            let recurrent_user_percent = data.datasets[dataset_index].data[idx].z;
                             return [`Percentage: ${recurrent_user_percent}%`];
                         }
                     }
@@ -557,14 +556,14 @@ function couponGroupPriceEdit() {
 
 function submitOwnerDetails() {
     // Check form validity
-    var form_handle = $('#owner_details').parent();
+    let form_handle = $('#owner_details').parent();
     if(!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;
     }
     // The names used for form keys were also written in update function.
     // If you make any change here, make sure they are reflected there as well.
-    var data = {
+    let data = {
         'name': $('#owner_details').find('[name="owner_name"]').val(),
         'numbers': [
             $('#owner_details').find('[name="owner_number_0"]').val(),
@@ -577,7 +576,7 @@ function submitOwnerDetails() {
         'address': $('#owner_details').find('[name="owner_address"]').val(),
         'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
     };
-    var url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
             // Disable the input form fields
@@ -598,11 +597,11 @@ function submitOwnerDetails() {
 }
 
 function submitBankAccountDetails() {
-    var data = {};
+    let data = {};
     $.each($('#bank_account_details input'), function(_, node) {
         data[node.name] = node.value;
     });
-    var url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
             // Disable the input form fields
@@ -622,11 +621,11 @@ function submitBankAccountDetails() {
 }
 
 function submitCouponGroupPriceEdit() {
-    var data = {};
+    let data = {};
     $.each($('#tab_coupon_group_prices input'), function(_, node) {
         data[node.name] = parseFloat(node.value);
     });
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
             // Disable the input form fields
@@ -658,7 +657,7 @@ function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
+    let url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -696,14 +695,14 @@ function getStandardDate(date) {
 function showFormattedDate(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     date = getStandardDate(date);
-    var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
     date = getStandardDate(date);
-    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
-    var unit_val = 0;
+    let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    let unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
         return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
