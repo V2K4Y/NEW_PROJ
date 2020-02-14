@@ -285,7 +285,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.navigateinstitute.com
         139: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [],
+            'exclude_packages': [981, 982, 3807, 1018, 953, 954, 994, 1512],      # Mega & Gate packages
             'package_owned_ranges': [
                 *all_l2_packages,
                 [7907, 7909]                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
