@@ -48,12 +48,11 @@ async def main():
             for idx, package in enumerate(l2_id_not_found_package_list):
                 print("{:3d})   {}".format(idx + 1, package))
 
-        else:
-            async with connection.transaction():
-                q = "ALTER TABLE eg_android_app_packages ADD COLUMN l2_id INTEGER, ADD FOREIGN KEY(l2_id) REFERENCES eg_exams(ID);"
-                await connection.execute(q)
-                q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
-                await connection.executemany(q, update_app_package_l2_id)
+        async with connection.transaction():
+            q = "ALTER TABLE eg_android_app_packages ADD COLUMN l2_id INTEGER, ADD FOREIGN KEY(l2_id) REFERENCES eg_exams(ID);"
+            await connection.execute(q)
+            q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
+            await connection.executemany(q, update_app_package_l2_id)
 
 
 if __name__ == '__main__':
