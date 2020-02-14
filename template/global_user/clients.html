@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block resources_header %}
-
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <style>
 .egAlertTop {
     position: fixed;
@@ -31,6 +31,14 @@ th, td {
     max-width: 80%;
 }
 
+.cross {
+    margin-left: -25px; 
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    cursor: pointer;
+    background-color: white;
+ }
 </style>
 
 {% end %}
@@ -44,6 +52,33 @@ th, td {
                 <strong>Clients</strong>
             </div>
             <div class="card-body">
+                <!-- Filters -->
+                <form>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="callout callout-info">
+                                <small class="text-muted">Search By Date</small><br>
+                                <div class="input-group">
+                                    <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="callout callout-info">
+                                <small class="text-muted">Search By Name</small><br>
+                                <input class="form-control" id="brand_name" name="brand_name">
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
+                            <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
+                            <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+                        </div>
+                    </div>
+                </form>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="client_table"></div>
             </div>
             <div class="card-footer">
@@ -225,6 +260,7 @@ th, td {
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/global_user/clients.js') }}"></script>
 {% end %}

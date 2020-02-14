@@ -14,25 +14,23 @@ var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various 
 window.onload = init();
 
 function init() {
+    initializeDateRangePicker();
     initializePurchasableCouponGroupsDetails();     // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
     getClientsDetails();
     $('[data-toggle="tooltip"]').tooltip();
 }
 
-function getClientsDetails() {
-    let html = "";
-    let url = "/api/v1/global_user/ajax_clients?action=all_clients_list";
-    $.getJSON ( url, function(resp) {
-        // Organize client meta by client id as key
+function getClientsDetails(page_id = 1) {
+    function generateTableHTML(api_response) {
+        let html = "";
         let clients_meta_reformed = {};
-        $.each(resp.result.data.clients_meta, function(_, node) {
-            if (!(node[0] in clients_meta_reformed)) {
+        $.each(api_response['clients_meta'], function(idx, node) {
+            if(!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
             }
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
-        // Clients are already sorted by date of joining
-        $.each(resp.result.data.clients, function(index, node){
+        $.each(api_response['clients'], function(idx, node){
             html += `
                 <tr>
                     <td>
@@ -64,7 +62,49 @@ function getClientsDetails() {
                 </thead>
                 <tbody>${html}</tbody>
             </table>`;
-        $("#client_table").html(html);
+        return html;
+    }
+
+    var url = `/api/v1/global_user/ajax_clients?action=all_clients_list`;
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+
+    $.post(url, request_ds, function(resp) {
+        var json_data = resp.result.data;
+        var html_table = "", html_footer = "";
+        if(json_data['count']) {
+            // Draw paginated data on table
+            html_table = generateTableHTML(json_data, page_id);
+            // Update pagination numbers with correct URLs
+            var no_of_pages = Math.ceil(json_data['count'] / 50);
+            if(no_of_pages > 1) {
+                var pages_with_pagination = pagination(page_id, no_of_pages);
+                $.each(pages_with_pagination, function(_, data){
+                    if(isNaN(data)) {
+                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    } else {
+                        html_footer += `
+                            <li onclick="getClientsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                <a class="page-link">${data}</a>
+                            </li>`;
+                    }
+                });
+                html_footer = `
+                    <nav aria-label="..." style="float:right;">
+                        <ul class="pagination flex-wrap">
+                            ${html_footer}
+                        </ul>
+                    </nav>`;
+            }
+        } else {
+            html_table = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Students</div>
+                </div>`;
+        }
+        $("#client_table").html(html_table);
+        $('#client_table').parent().parent().find('.card-footer').html(html_footer);
         $("#client_table").parent().parent().fadeIn();
     });
 }
@@ -644,7 +684,57 @@ function submitCouponGroupPriceEdit() {
     })
 }
 
+function applyFilters() {
+    // If any filter is appliled, render graph and table data for that filter
+    getClientsDetails();
+}
 
+function resetFilters() {
+    $('#brand_name').val('');
+    // Reset date filter
+    updateDatedaterangepickerValue();
+    getClientsDetails();
+};
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    var brand_name = ($('#brand_name').val() || '').trim();
+    if(!brand_name) {
+        brand_name = null;
+    }
+    request_ds['brand_name'] = brand_name;
+    var from_date = null, to_date = null;
+    if($("#date_filter").val()) {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+    return request_ds;
+}
+
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
 //######## UTILITY FUNCTIONS #################################
 
 function getDateFormatFromDateUnit(date_unit) {
@@ -677,6 +767,39 @@ function initializePurchasableCouponGroupsDetails() {
             }
         });
     });
+}
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(365, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
+}
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 365;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
 function getCurrentClientId() {
@@ -716,6 +839,21 @@ function getTimeDifference(date) {
         unit_val = Math.round(difference_ms / CONST_DAY);
         return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
     }
+}
+
+function pagination(current, last) {
+    // pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }
 
 function generateAlert(status, msg) {
