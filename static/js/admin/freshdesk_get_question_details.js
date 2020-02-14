@@ -170,6 +170,25 @@ function renderEditHistoryTables() {
 
 }
 
+function redirectToEditQuestion() {
+    function setCookie(name, value) {
+        document.cookie = `${name}=${value}; path=/wl_admin/content`;
+    }
+    function deleteCookie(name) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/wl_admin/content';
+    }
+
+    // Add section_id into test_hierarchy_ids to set cookies
+    QUESTION_DATA.test_hierarchy_ids.push(getUrlArgument('sec_id'));
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'], function(idx, cookie_id) {
+        deleteCookie(`qs_${cookie_id}`);
+        // set cookie for all levels
+        setCookie(`qs_${cookie_id}`, QUESTION_DATA.test_hierarchy_ids[idx]);
+    });
+    let edit_question_url = `/wl_admin/content/add_question?q_no=${QUESTION_DATA.idx_que+1}`;
+    window.open(edit_question_url, '_blank');
+}
+
 
 // ################################# UTILITY FUNCTIONS #################################
 

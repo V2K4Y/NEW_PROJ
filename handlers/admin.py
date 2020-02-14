@@ -276,7 +276,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 # Get test data and location
                 q = '''
                     SELECT L5.qdata, L5.answer,
-                           L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name
+                           L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L4.ID AS l4_id, L4.section_name AS l4_name, L5.ID AS l5_id, L5.test_name AS l5_name
                     FROM eg_tests AS L5
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -313,6 +313,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 test_edit_history = await connection.fetch(q, test_id, max_edit_history_rows)
 
             response_ds = {
+                'test_hierarchy_ids': None,
                 'test_location': None,
                 'test_edit_history': [],
                 'question_edit_history': [],
@@ -324,6 +325,12 @@ class FreshDeskGetQuestionDetails(BaseHandler):
             }
 
             if result_test_details:
+                # Update test hierarchy ids
+                response_ds['test_hierarchy_ids'] = [
+                    result_test_details['l0_id'], result_test_details['l1_id'], result_test_details['l2_id'],
+                    result_test_details['l3_id'], result_test_details['l4_id'], result_test_details['l5_id']
+                ]
+
                 # Update test location
                 response_ds['test_location'] = [
                     result_test_details['l0_name'], result_test_details['l1_name'], result_test_details['l2_name'],
