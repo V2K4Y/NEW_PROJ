@@ -4743,7 +4743,7 @@ class SignupsAnalytics(BaseHandler):
                         GROUP BY user_id
                     ) AS tests ON tests.user_id = U.ID
                     WHERE U.ID = ANY($1::int[])
-                    ORDER BY U.ID;
+                    ORDER BY U.ID DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
                 # Get user ids in this page first, so that "GROUP BY" can be done optimally
