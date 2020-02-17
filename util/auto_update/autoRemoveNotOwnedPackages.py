@@ -68,7 +68,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1554, 1555],
         [2353, 3785],
         [7813, 7906],
-        [7911, 7912]
+        [7911, 9219]
     ]
 
     all_l3_packages = [
