@@ -4,6 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tornado.web import escape
 from tornado.ioloop import IOLoop
 
+
 async def dumpTestJsonData(connection, test_ids, target_path, current_user):
     def zipFileUtil(src_file, out_file):
         # Function responsible for zipping
@@ -11,9 +12,6 @@ async def dumpTestJsonData(connection, test_ids, target_path, current_user):
             zip.write(src_file) 
 
     # Function is used to create the dump of test json data and archieve that data file in zip format
-    if not os.path.exists(target_path):
-        os.makedirs(target_path)
-
     test_json_data = dict()
     for test_id in test_ids:
         sql = "SELECT qdata, answer, sect_data FROM eg_tests WHERE id = $1"
@@ -32,7 +30,6 @@ async def dumpTestJsonData(connection, test_ids, target_path, current_user):
             test_json_data[test_id]['answer'] = answer_in_json
 
             test_name = qdata_in_json['test_name']
-            print("Test Name: %s" %(test_name))
 
             test_insight_data = await dumpTestInsightData(connection, [test_id])
             if test_id in test_insight_data:
@@ -60,6 +57,7 @@ async def dumpTestJsonData(connection, test_ids, target_path, current_user):
 
     return zip_file_path
 
+
 async def getTestScoreData(connection, test_id):
     score_arr = []
     q = '''
@@ -80,11 +78,12 @@ async def getTestScoreData(connection, test_id):
                         }
     return test_score_data
 
+
 async def dumpTestInsightData(connection, test_ids):
     test_insight_data = dict()
     overall_l5_insight = dict()
 
-    q = "SELECT ID, test_name, qdata FROM eg_tests WHERE ID = ANY ($1) ORDER BY ID;"
+    q = "SELECT ID, test_name, qdata FROM eg_tests WHERE ID = ANY($1::int[]) ORDER BY ID;"
     l5_data_array = await connection.fetch(q, test_ids)
 
     for l5_data in l5_data_array:
@@ -126,7 +125,6 @@ async def dumpTestInsightData(connection, test_ids):
         # Ignore the reports when no section question is attempted
         user_inputs = map(lambda x: len(x['user_input']) != 0, report_insight.values())
         if not any(user_inputs):
-            print('>> Skipped report:', list(map(lambda x: len(x['user_input']), report_insight.values())))
             continue
 
         # Get insight from report
