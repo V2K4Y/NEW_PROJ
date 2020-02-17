@@ -1817,6 +1817,23 @@ class ChangeCouponGroup(BaseHandler):
             self.write_api_response(1)
 
 
+class CreateBookTestDataZip(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'get_test_json_data':
+            '''
+            This action is used to get the JSON Data of any test id in zip format.
+            '''
+            test_ids = escape.json_decode(self.get_argument('test_id'))
+            async with self.settings['pool'].acquire() as connection:
+                zip_file_path = await services.manage_test_json_data.dumpTestJsonData(connection, test_ids, os.getenv('TEMP_DUMP_FOLDER'), self.current_user)
+
+            return self.write_api_response(zip_file_path)
+        else:
+            return self.write_api_response("Access denied!")
+
+
 class LocalServiceDownloadTestConfigData(BaseHandler):
     @privdomainauthenticated
     @userLevel6
