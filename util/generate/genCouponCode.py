@@ -142,19 +142,23 @@ async def insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type,
 
     async with pool.acquire() as connection:
         async with connection.transaction():
+            # Get batch_id which is length of table eg_coupons+1
+            q = "SELECT COUNT(1) FROM eg_%s_coupons;" % WL_CLIENT_ID
+            coupon_table_length = await connection.fetchval(q)
+            batch_id = coupon_table_length + 1
+
             for group_code, coupons in CODES.items():
                 if group_code not in GROUP_META.keys():
                     print('ERROR: Invalid coupon code')
                     sys.exit()
                 for coupon_code in coupons:
                     coupongroup_id = group_code_id_map[group_code]
-                    coupon_name = name_prefix + '_' + group_code
                     max_discount = GROUP_META[group_code][0]
                     # Insert into 'eg_coupons'
                     if db_commit:
-                        q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE)
+                        q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE, batch_id)
                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ID;''' % WL_CLIENT_ID
-                        await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE)
+                        await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, EXPIRY_DATE, batch_id)
                 print('Added %s GROUP %s COUPONS. GID: %s  |  WL_CLIENT: %s' % (len(coupons), group_code, group_code_id_map[group_code], WL_CLIENT_ID))
 
 

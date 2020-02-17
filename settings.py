@@ -16,6 +16,7 @@ import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
 from tornado.web import escape, HTTPError
+from tornado.ioloop import IOLoop
 
 from handlers.services.notifications.main import Mail_Notification
 from handlers import common
@@ -164,6 +165,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
     22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
     23. sanitizePhoneNo()                 : This function is used to sanitize phone no
+    24. generateType3Coupons()          : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
 '''
 
 def seo_transform(x):
@@ -1031,6 +1033,44 @@ async def sanitizePhoneNo(phone_no):
         return phone_no
     else:
         return None
+
+
+async def generateType3Coupons(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity, batch_id):
+    '''
+    This function is strictly used for generating type 3 coupons only.
+    To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`.
+    This fact has to be kept in mind, as our requirements evolve.
+    '''
+    def generateCouponCodes(quantity):
+        # Quick random coupon code generator
+        coupon_codes = [uuid4().hex[:10] for _ in range(quantity)]
+        return coupon_codes
+
+    #################################################################################
+
+    # Below values are taken from the convention as defined in `genCouponCode.py`
+    coupon_type, coupon_price = 3, 0
+    min_cart_value, max_discount = 0, 0
+    total_issueable, per_user_count = 1, 1
+    percent_discount = None
+    expiry_date  = "31/Dec/2026 11:59:59 PM"
+    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    date_created = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    #################################################################################
+
+    # Generate Coupon codes
+    coupon_codes = await IOLoop.current().run_in_executor(None, generateCouponCodes, quantity)
+
+    # Generate db_rows to execute many transactions.
+    db_rows = [[coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id] for coupon_code in coupon_codes]
+    q = '''
+        INSERT INTO eg_%s_coupons
+            (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+        ''' % eg_hosttable_prefix
+    await connection.executemany(q, db_rows)
+    return date_created
 
 
 ################################################################################################################################

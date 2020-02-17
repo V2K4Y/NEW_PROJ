@@ -125,6 +125,9 @@ th, td {
                             <li class="nav-item" onclick="tabCouponUsage()">
                                 <a class="nav-link" id="nav_coupon_usage" href="#tab_coupon_usage" aria-controls="tab_coupon_usage" role="tab" data-toggle="tab" aria-selected="true">Coupon Usage</a>
                             </li>
+                            <li class="nav-item" onclick="tabAllotNewCouponAction()">
+                                <a class="nav-link" id="nav_allot_coupon" href="#tab_allot_coupon" aria-controls="tab_allot_coupon" role="tab" data-toggle="tab" aria-selected="true">Allot New Coupons</a>
+                            </li>
                         </ul>
                         <!-- Tab panes -->
                         <div class="tab-content">
@@ -234,6 +237,31 @@ th, td {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="tab_allot_coupon" aria-labelledby="nav_allot_coupon">
+                                <form>
+                                    <!-- Coupon Group -->
+                                    <div class="form-group row justify-content-center">
+                                        <label class="col-md-3 col-form-label">Coupon Group</label>
+                                        <div class="col-md-6">
+                                            <select class="form-control" name="coupon_group" required>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <!-- Coupon Group -->
+                                    <div class="form-group row justify-content-center">
+                                        <label class="col-md-3 col-form-label">Coupon Quantity</label>
+                                        <div class="col-md-6">
+                                            <input class="form-control" type="number" min="1" name="coupon_quantity" required>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="createCoupons();">
+                                            <i class="fa fa-dot-circle-o"></i> Allot
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
                             </div>
                         </div>
                     </div>

@@ -684,6 +684,92 @@ function submitCouponGroupPriceEdit() {
     })
 }
 
+// ############################################## Allot Coupon #############################################
+
+function tabAllotNewCouponAction() {
+    // Update Coupon Group Dropdown
+    let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let resp_data = resp.result.data;
+            let html = "";
+            $.each(resp_data, function(_, node) {
+                html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
+            });
+            $(`#tab_allot_coupon select[name="coupon_group"]`).html(html);
+            $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+        }
+    });
+}
+
+function createCoupons() {
+    let form_handle = $('#tab_allot_coupon form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+
+    let coupon_group_name = $(`#tab_allot_coupon select[name="coupon_group"] option:selected`).text();
+    let coupon_group_id = $(`#tab_allot_coupon select[name="coupon_group"]`).val();
+    let coupon_quantity = $('#tab_allot_coupon input[name="coupon_quantity"]').val();
+
+    let request_ds = {
+        'coupon_group': coupon_group_id,
+        'coupon_quantity': coupon_quantity
+    };
+
+    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            let data = resp.result.data;
+            let csvColumnTitle = 'S. No,Coupon Code,Validity(Days)\n';
+            let csvData = csvColumnTitle;
+
+            $.each(data, function(idx, row) {
+                csvData += `${idx+1},"${row[0]}",${row[1]}\n`;
+            });
+
+            // Check if the element is already in DOM
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+            }
+            let hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}.csv`;             // File name
+            hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+            generateAlert(true, 'Successfully Alloted');
+        } else {
+            generateAlert(false, 'Something went wrong');
+        }
+    }).fail(function() {
+        generateAlert(false, 'Something went wrong');
+    });
+}
+
+// ####################################################################################################
+
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    let keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
+// ####################################################################################################
+
+//################################### UTILITY FUNCTIONS ###############################################
+
+
 function applyFilters() {
     // If any filter is appliled, render graph and table data for that filter
     getClientsDetails();
@@ -719,23 +805,6 @@ function generateRequestDS() {
     request_ds['to_date'] = to_date;
     return request_ds;
 }
-
-// ##################################### EVENT LISTENERS ##############################################
-
-$('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
-});
-
-// Make filter form enter button to prevent default submit and choose get
-$('form').on('keypress', function(e) {
-    var keyCode = e.keyCode || e.which;
-    if (keyCode === 13) { 
-        applyFilters();             // Call the custom filter handler
-        e.preventDefault();         // Prevent default behaviour
-        return false;               // Prevent default behaviour
-    }
-});
-//######## UTILITY FUNCTIONS #################################
 
 function getDateFormatFromDateUnit(date_unit) {
     if(date_unit == 'year')  return 'YYYY';

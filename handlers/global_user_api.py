@@ -3,9 +3,10 @@ from .global_user_base import userAccessRoleManager
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
+from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 import calendar
-from settings import getDateUnitUsingDaysgap, getCurrentTime
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -302,7 +303,23 @@ class Clients(GlobalUser_BaseHandler):
                     res = await connection.fetch(q)
                     response_ds['data'] = [(_['truncated_date'], _['total_recurrent_user'], _['total_user']) for _ in res]
                     response_ds['date_unit'] = date_unit
-            self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_coupon_group_names':
+            client_id = self.get_argument('client_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECG.ID, ECG.group_name, ECG.validity::INTEGER
+                    FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_%s_exam_package_wl_client AS PWC ON PWC.ID=CPM.package_id
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=CPM.coupongroup_id
+                    WHERE ECG.activation_code_only=true AND ECG.purchasable=true
+                    GROUP BY ECG.ID
+                    ORDER BY ECG.group_name;
+                    ''' % client_id
+                res = await connection.fetch(q)
+            response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
+            return self.write_api_response(response_ds)
 
     @userAccessRoleManager
     async def post(self):
@@ -336,6 +353,38 @@ class Clients(GlobalUser_BaseHandler):
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                     await connection.execute(q, json_data, 'coupon_group_prices', client_id)
             self.write_api_response(1)
+
+        elif action == 'create_coupons':
+            coupon_group_id = int(self.get_body_argument('coupon_group'))
+            coupon_quantity = int(self.get_body_argument('coupon_quantity'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Get batch_id which is length of table eg_coupons+1
+                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % client_id
+                    coupon_table_length = await connection.fetchval(q)
+                    batch_id = coupon_table_length + 1
+                    # Get Coupon Code
+                    q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
+                    group_code = await connection.fetchval(q, coupon_group_id)
+                    # Creat Coupons of selected coupon group and client
+                    date_created = await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
+
+                    # Record which user has created new coupons for which client
+                    q = "INSERT INTO eg_tracking_allot_new_coupons (user_id, origin_wl_id, batch_id) VALUES ($1, $2, $3);"
+                    await connection.execute(q, self.current_user, client_id, batch_id)
+
+                    # Get all created coupons, we are using date_created to get new coupons since date_created for each new coupons is same
+                    # and differ from already existing ones.
+                    q = '''
+                        SELECT EC.coupon_code, ECG.validity::INTEGER
+                        FROM eg_%s_coupons AS EC
+                        INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                        WHERE EC.date_created=$1;
+                        ''' % client_id
+                    res = await connection.fetch(q, date_created)
+                data = [(_['coupon_code'], _['validity']) for _ in res]
+            self.write_api_response(data)
 
         elif action == 'all_clients_list':
             from_date = self.get_body_argument('from_date')
@@ -397,6 +446,7 @@ class Clients(GlobalUser_BaseHandler):
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
             return self.write_api_response(data)
+
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager

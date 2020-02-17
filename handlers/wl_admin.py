@@ -11,7 +11,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
 
@@ -4201,7 +4201,7 @@ class CouponsStatus(BaseHandler):
 
 async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
     '''
-    Post success handler for coupon paymnet. Also responsible for alloting coupons via `allotCouponGroupPostPurchase()`
+    Post success handler for coupon paymnet. Also responsible for alloting coupons via `generateType3Coupons()`
     '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
@@ -4215,8 +4215,12 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
                 # Get the coupon group code to be used in coupon name
                 q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
                 group_code = await connection.fetchval(q, result['coupongroup_id'])
+                # Get batch_id which is length of table eg_coupons+1
+                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                coupon_table_length = await connection.fetchval(q)
+                batch_id = coupon_table_length + 1
                 # Allocate new coupons
-                date_created = await allotCouponGroupPostPurchase(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'])
+                date_created = await generateType3Coupons(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'], batch_id)
             else:
                 raise Exception
 
@@ -4228,42 +4232,6 @@ async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
-
-async def allotCouponGroupPostPurchase(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity):
-    '''
-    This function is strictly for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled
-    in table `eg_coupon_group`.
-    This fact has to be kept in mind, as our requirements evolve.
-    '''
-    def get_code(idx):
-        # Quick random coupon code generator
-        code = "{0}_{1}".format(uuid4().hex, idx).strip()
-        code = sha256(code.encode()).hexdigest().strip()[:10]
-        return code
-    #################################################################################
-    # Below values are taken from the convention as defined in `genCouponCode.py`
-    coupon_type = 3
-    coupon_price = 0
-    min_cart_value = 0
-    max_discount = 0
-    total_issueable = 1
-    per_user_count = 1
-    name_prefix = datetime.now().strftime("%B")
-    coupon_name = name_prefix + '_' + group_code
-    percent_discount = None
-    expiry_date  = "31/Dec/2026 11:59:59 PM"
-    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
-    date_created = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
-    #################################################################################
-    # generate db rows to call executemany
-    db_rows = []
-    for idx in range(quantity):
-        coupon_code = get_code(idx)
-        db_rows.append([coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date])
-    q = '''INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)''' % eg_hosttable_prefix
-    await connection.executemany(q, db_rows)
-    return date_created
 
 
 class ajaxAllotActivationKey(BaseHandler):
@@ -4836,7 +4804,6 @@ class DiscountCoupons(BaseHandler):
             total_issueable = 4000                      # Can be used this many times
             max_discount = 0                            # 0 implies not applicable
             per_user_count = 1                          # How many times a single user can use it
-            coupon_name = 'Discount'
             expiry_date = "31/Dec/2026 11:59:59 PM"     # This is a random date from future. Ideally it is to be moved to front-end and must be choose by client. Currently its kept here to keep things simple.
             min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
 
@@ -4852,13 +4819,18 @@ class DiscountCoupons(BaseHandler):
                     # Get coupon group id (ID) from coupon group code (group_code)
                     q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
                     coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
+                    # Get batch_id which is length of table eg_coupons+1
+                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                    coupon_table_length = await connection.fetchval(q)
+                    batch_id = coupon_table_length + 1
+
                     if not coupongroup_id:
                         return self.write_api_response("", False, "All package coupon group missing in database")
                     q = '''
-                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE)
+                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id)
                         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, coupongroup_id, coupon_type, coupon_name, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date)
+                    await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id)
             return self.write_api_response(1)
 
         elif action == 'delete_coupon':

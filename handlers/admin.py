@@ -1888,7 +1888,7 @@ class LocalServiceDownloadTestConfigData(BaseHandler):
                 l5_nodes_data = await connection.fetch(q, l5_ids)
 
                 # Create a record of user who has downloaded the file.
-                q = "INSERT INTO eg_test_config_download_docx_data (user_id, l5_ids, l5_count) VALUES($1, $2, $3);"
+                q = "INSERT INTO eg_tracking_download_test_docx_data (user_id, l5_ids, l5_count) VALUES($1, $2, $3);"
                 await connection.execute(q, self.current_user, escape.json_encode(l5_ids), len(l5_ids))
 
             json_data_str = escape.json_encode(list(map(lambda row: dict(row), l5_nodes_data)))

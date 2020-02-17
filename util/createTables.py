@@ -556,6 +556,7 @@ Column details:
     • local_id: This is the number printed in the Coupon hardcopy.
                 It assists the operatins team to know the coupons used in a range of loacl_id.
                 It starts with a larger offset, and hence not in sync with primary key
+    • batch_id: "batch_id" is used to group all newly created coupons.
 
 Coupon Specific details
     ctype 3
@@ -570,7 +571,6 @@ CREATE TABLE eg_%s_coupons (
     ID SERIAL NOT NULL,
     coupongroup_id INTEGER NOT NULL,
     coupon_type NUMERIC(1) NOT NULL,
-    coupon_name VARCHAR(255) NOT NULL,
     coupon_code VARCHAR(10) NOT NULL UNIQUE,
     coupon_price NUMERIC(7, 2) NOT NULL,
     max_discount NUMERIC(7, 2) NOT NULL,
@@ -582,6 +582,7 @@ CREATE TABLE eg_%s_coupons (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
     local_id INTEGER,
+    batch_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID)
 );
@@ -1487,19 +1488,43 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 );
 '''
 
+########################################## DATA TRACKING TABLES #######################################################
+
 '''
 This table is used to monitor which user has downloaded config file for which l5_ids. Downloaded files are used to generated docx files.
     • l5_ids      : Store list of Level 5 ids
     • l5_count    : Store length of l5_ids
     • user_id     : Store id of users who have downloaded the test config files.
 '''
-eg_test_config_download_docx_data = '''
-CREATE TABLE eg_test_config_download_docx_data (
+eg_tracking_download_test_docx_data = '''
+CREATE TABLE eg_tracking_download_test_docx_data (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     l5_ids JSON,
     l5_count INTEGER NOT NULL,
     PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+);
+'''
+
+'''
+This table is used to monitor which user has alloted coupons to which client
+    • user_id       : Store id of users who have alloted new coupons to the client
+    • origin_wl_id  : Store id of client to which the coupon has been alloted
+    • date_created  : Date at which coupons are alloted to the client
+    • batch_id      : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+
+TODO: ADD FOREIGN KEY constraint on batch_id which will reference to the column "batch_id" of table "eg_coupons"
+'''
+eg_tracking_allot_new_coupons = '''
+CREATE TABLE eg_tracking_allot_new_coupons (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    batch_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
 '''
