@@ -687,6 +687,8 @@ function submitCouponGroupPriceEdit() {
 // ############################################## Allot Coupon #############################################
 
 function tabAllotNewCouponAction() {
+    $('#tab_allot_coupon input[name="coupon_quantity"]').val('');
+    $('#tab_allot_coupon input[name="coupon_creation_reason"]').val('');
     // Update Coupon Group Dropdown
     let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
     $.get(url, function(resp) {
@@ -712,12 +714,15 @@ function createCoupons() {
     let coupon_group_name = $(`#tab_allot_coupon select[name="coupon_group"] option:selected`).text();
     let coupon_group_id = $(`#tab_allot_coupon select[name="coupon_group"]`).val();
     let coupon_quantity = $('#tab_allot_coupon input[name="coupon_quantity"]').val();
+    let coupon_creation_reason = $('#tab_allot_coupon input[name="coupon_creation_reason"]').val();
 
     let request_ds = {
         'coupon_group': coupon_group_id,
-        'coupon_quantity': coupon_quantity
+        'coupon_quantity': coupon_quantity,
+        'coupon_creation_reason': coupon_creation_reason
     };
 
+    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
     let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
@@ -739,11 +744,14 @@ function createCoupons() {
             hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}.csv`;             // File name
             hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
             generateAlert(true, 'Successfully Alloted');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
         } else {
             generateAlert(false, 'Something went wrong');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
         }
     }).fail(function() {
         generateAlert(false, 'Something went wrong');
+        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
     });
 }
 

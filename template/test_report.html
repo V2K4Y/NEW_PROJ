@@ -302,6 +302,7 @@
                     </div>
                 </div>
 
+                {% if r_data.get('whitelabel_priviledge_client') %}
                 <div class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
                 background: -moz-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
                 background: -webkit-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
@@ -317,11 +318,12 @@
                         </h1>
                     </div>
                     <div class="col-sm-4">
-                        <h2 class="text-white font-weight-light font-weight-bold" style="font-size: 2rem;">Buy now to save 50% on your purchase! Limited time offer exclusively for you</h2>
-                        <a target="blank" href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 100%; height: auto;" alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' /></a>
+                        <h2 class="text-white font-weight-light font-weight-bold mb-4" style="font-size: 2rem;">Buy now to save 50% on your purchase! Limited time offer exclusively for you</h2>
+                        <a target="blank" href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 90%; height: auto;" alt='Get it on Google Play' src="{{ static_url('images/gplay_banner.png') }}" /></a>
                     </div>
 
                 </div>
+                {% end %}
             </div>
 
             <!-- NO SHOW -->
@@ -374,16 +376,14 @@
                                                 </h3>
                                             </div>
                                             <div style="" class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
-                                                <div class="row">
-                                                    <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
+                                                <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
                                                     class="fas fa-hourglass-half"></i> <span
                                                                 ng-bind="convert_to_timer(show_single_data[11])"></span></span>
-                                                    </h4>
-                                                    <div style="margin-top: 4px;" class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null">
-                                                        <span class="icon_nob_cirle"><img
+                                                </h4>
+                                                <div style="margin-top: 4px;" class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null">
+                                                    <span class="icon_nob_cirle"><img
                                                                 src="{{ static_url('images/report-Icon.png') }}"
-                                                                alt="report"></span>Report</div>
-                                                </div>
+                                                                alt="report"></span><span>Report</span></div>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
                                                     <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">

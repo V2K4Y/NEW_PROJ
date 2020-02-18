@@ -248,15 +248,22 @@ th, td {
                                             </select>
                                         </div>
                                     </div>
-                                    <!-- Coupon Group -->
+                                    <!-- Coupon Quantity -->
                                     <div class="form-group row justify-content-center">
                                         <label class="col-md-3 col-form-label">Coupon Quantity</label>
                                         <div class="col-md-6">
                                             <input class="form-control" type="number" min="1" name="coupon_quantity" required>
                                         </div>
                                     </div>
+                                    <!-- Reason for creating coupons -->
+                                    <div class="form-group row justify-content-center">
+                                        <label class="col-md-3 col-form-label">Reason</label>
+                                        <div class="col-md-6">
+                                            <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
+                                        </div>
+                                    </div>
                                     <div class="text-center">
-                                        <button class="btn btn-sm btn-primary" type="button" onclick="createCoupons();">
+                                        <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="createCoupons();">
                                             <i class="fa fa-dot-circle-o"></i> Allot
                                         </button>
                                     </div>

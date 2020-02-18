@@ -357,6 +357,7 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'create_coupons':
             coupon_group_id = int(self.get_body_argument('coupon_group'))
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
+            coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -368,21 +369,20 @@ class Clients(GlobalUser_BaseHandler):
                     q = "SELECT group_code FROM eg_coupon_groups WHERE ID=$1;"
                     group_code = await connection.fetchval(q, coupon_group_id)
                     # Creat Coupons of selected coupon group and client
-                    date_created = await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
+                    await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
                     # Record which user has created new coupons for which client
-                    q = "INSERT INTO eg_tracking_allot_new_coupons (user_id, origin_wl_id, batch_id) VALUES ($1, $2, $3);"
-                    await connection.execute(q, self.current_user, client_id, batch_id)
+                    q = "INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, user_id, creation_reason, batch_id) VALUES ($1, $2, $3, $4);"
+                    await connection.execute(q, client_id, self.current_user, coupon_creation_reason, batch_id)
 
-                    # Get all created coupons, we are using date_created to get new coupons since date_created for each new coupons is same
-                    # and differ from already existing ones.
+                    # Get all created coupons, we use batch_id to download newly created coupons since each newly created coupons will belongs to the same batch.
                     q = '''
                         SELECT EC.coupon_code, ECG.validity::INTEGER
                         FROM eg_%s_coupons AS EC
                         INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
-                        WHERE EC.date_created=$1;
+                        WHERE EC.batch_id=$1;
                         ''' % client_id
-                    res = await connection.fetch(q, date_created)
+                    res = await connection.fetch(q, batch_id)
                 data = [(_['coupon_code'], _['validity']) for _ in res]
             self.write_api_response(data)
 
@@ -936,28 +936,27 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
     async def post(self):
         action    = self.get_argument('action')
 
-        from_date = self.get_body_argument('from_date')
-        to_date   = self.get_body_argument('to_date')
-
-        eg_hosttable_prefix = 1
-        optional_q, optional_q_args = [], []
-
-        # CASE: Date
-        if from_date:
-            q = 'date_created >= $%s' % str(len(optional_q)+1)
-            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-            optional_q.append(q); optional_q_args.append(from_date)
-        if to_date:
-            q = 'date_created <= $%s' % str(len(optional_q)+1)
-            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            optional_q.append(q); optional_q_args.append(to_date)
-
-        # Merge the cases
-        optional_q = ' AND '.join(optional_q)
-        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-
-
         if action == 'l0_signup_intent':
+            from_date = self.get_body_argument('from_date')
+            to_date   = self.get_body_argument('to_date')
+
+            eg_hosttable_prefix = 1
+            optional_q, optional_q_args = [], []
+
+            # CASE: Date
+            if from_date:
+                q = 'date_created >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'date_created <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
@@ -982,13 +981,71 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
                         ORDER BY truncated_date;
                         ''' % (date_unit, eg_hosttable_prefix)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
-                    result_dataset = list(map(lambda rd: (rd['truncated_date'], rd['l0_id'], rd['count'], rd['l0_name']), result_dataset))
+                    result_dataset = [(_['truncated_date'], _['l0_id'], _['count'], _['l0_name']) for _ in result_dataset]
                 else:
                     date_unit, result_dataset = None, []
 
-        # Return response
-        response_ds = {
-            'data': result_dataset,
-            'date_unit': date_unit
-        }
-        return self.write_api_response(response_ds)
+            # Return response
+            response_ds = {
+                'data': result_dataset,
+                'date_unit': date_unit
+            }
+            return self.write_api_response(response_ds)
+
+        if action == 'get_l2_exam_rating_data':
+            min_rating = float(self.get_body_argument('min_rating'))
+            max_rating = float(self.get_body_argument('max_rating'))
+            from_date = self.get_body_argument('from_date')
+            to_date   = self.get_body_argument('to_date')
+
+            eg_hosttable_prefix = 1
+            optional_q, optional_q_args = [], []
+
+            # CASE: Date
+            if from_date:
+                q = 'date_created >= $%s' % str(len(optional_q)+3)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'date_created <= $%s' % str(len(optional_q)+3)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+ 
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM eg_analytics_l2_exam_rating
+                    WHERE user_rating BETWEEN $1 AND $2 %s;
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, min_rating, max_rating, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                    # Get data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', EALER.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(EALER.user_rating)::FLOAT AS avg_rating, L2.ID AS l2_id, L2.exam_name AS l2_name, L1.exam_name AS l1_name
+                        FROM eg_analytics_l2_exam_rating AS EALER
+                        INNER JOIN eg_exams AS L2 ON L2.ID = EALER.l2_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4
+                        GROUP BY truncated_date, L2.ID, L1.ID
+                        ORDER BY truncated_date;
+                        ''' % date_unit
+                    result_dataset = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'])
+                    result_dataset = [(_['truncated_date'], _['l2_id'], _['avg_rating'], _['l2_name'], _['l1_name']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+            # Return response
+            response_ds = {
+                'data': result_dataset,
+                'date_unit': date_unit
+            }
+            return self.write_api_response(response_ds)
+

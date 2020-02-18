@@ -340,19 +340,14 @@ CREATE TABLE eg_%s_test_session (
 
 '''
 Columns:
-    • test_difficulty
-        Represents the difficulty level marked by the users.
-        It has 3 values:
-            1 - Easy
-            2 - Medium
-            3 - Hard
+    • test_difficulty    : Represents the difficulty level marked by the users.
+                           It has 3 values:
+                            1 - Easy
+                            2 - Medium
+                            3 - Hard
 
-    • test_rating
-        Represents the user experience of giving the test rated between 1 to 5,
-        1 being worst and 5 being the best.
-
-    • test_comment
-        Any comment left by the user for the test
+    • test_rating        : Represents the user experience of giving the test rated between 1 to 5, 1 being worst and 5 being the best.
+    • test_comment       : Any comment left by the user for the test
 '''
 eg_user_report = '''
 CREATE TABLE eg_%s_user_report (
@@ -1509,23 +1504,26 @@ CREATE TABLE eg_tracking_download_test_docx_data (
 
 '''
 This table is used to monitor which user has alloted coupons to which client
-    • user_id       : Store id of users who have alloted new coupons to the client
-    • origin_wl_id  : Store id of client to which the coupon has been alloted
-    • date_created  : Date at which coupons are alloted to the client
-    • batch_id      : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+    • origin_wl_id    : Store id of client to which the coupon has been alloted
+    • user_id         : Store id of users who have alloted new coupons to the client
+    • creation_reason : Store reason for creating new coupons
+    • date_created    : Date at which coupons are alloted to the client
+    • batch_id        : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+                        Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
 
 TODO: ADD FOREIGN KEY constraint on batch_id which will reference to the column "batch_id" of table "eg_coupons"
 '''
-eg_tracking_allot_new_coupons = '''
-CREATE TABLE eg_tracking_allot_new_coupons (
+eg_global_tracking_allot_new_coupons = '''
+CREATE TABLE eg_global_tracking_allot_new_coupons (
     ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    user_id INTEGER NOT NULL,
+    creation_reason TEXT NOT NULL,
     batch_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
 '''
 
@@ -1555,6 +1553,32 @@ CREATE TABLE eg_yt_used_quiz (
     last_quiz_release_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+######################################### DATA ANALYTICS TABLES ################################################
+
+'''
+Holds record of l2 exams rating
+    • l2_id              : ID of Level 2 exams
+    • user_rating        : Rating of L2 exams
+    • recheck_rating     : It is used to update "user_rating" column if the rating in eg_user_report for the particular date is NULL, it is done so as to update rating which is updated by the user after sometime
+    • date_created       : Time at which rating is recorded
+
+NOTE: Data for this table is calculated from eg_1_user_report. "user_rating" is calculated by taking the average of "test_rating" of "user_report" table by aggregating it on the basis of "date_submitted"
+      on hourly basis. This is done by running the script "autoUpdateEgAnalyticsL2ExamRating.py". UNIQUE constraint on (L2_id, date_created) is required to update the "user_rating" for the "time" on which the script
+      is running because while the script is running, there may be the case that new record is created in the "eg_user_report" and that data will not be captured in the current record.
+'''
+eg_analytics_l2_exam_rating = '''
+CREATE TABLE eg_analytics_l2_exam_rating (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    user_rating INTEGER NOT NULL,
+    recheck_rating BOOLEAN DEFAULT FALSE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (l2_id, date_created),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
 );
 '''
 
@@ -1639,11 +1663,13 @@ async def addMainTables(pool):
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
+            await connection.execute(eg_global_tracking_allot_new_coupons)
+            await connection.execute(eg_analytics_l2_exam_rating)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
             xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
-            await connection.executemany(xda_devices)
+            await connection.executemany(q, xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:

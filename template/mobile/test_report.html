@@ -261,6 +261,7 @@
                     </div>
                 </div>
 
+                {% if r_data.get('whitelabel_priviledge_client') %}
                 <div class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
                 background: -moz-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
                 background: -webkit-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
@@ -277,9 +278,10 @@
                     </div>
                     <div class="col-sm-4">
                         <h2 class="text-white font-weight-light" style="font-size: 2rem;">Buy now to save 50% on your purchase! Limited time offer exclusively for you</h2>
-                        <a target='blank' href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 100%; height: auto;" alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' /></a>
+                        <a target='blank' href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 100%; height: auto;" alt='Get it on Google Play' src="{{ static_url('images/gplay_banner.png') }}" /></a>
                     </div>
                 </div>
+                {% end %}
             </div>
         </div>
     </div>
@@ -300,7 +302,7 @@
                 </div>
 
                 <div style="width: 100%; margin-bottom: 10px;" class="btn btn-sm btn-secondary">
-                    <a ng-click="toogle_div('open')"> <i class="fas fa-caret-left"></i> Performance Analysis</a>
+                    <a ng-click="toogle_div('open');"> <i class="fas fa-caret-left"></i> Performance Analysis</a>
                 </div>
 
                 <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">

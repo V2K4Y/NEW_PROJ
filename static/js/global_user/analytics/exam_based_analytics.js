@@ -1,13 +1,17 @@
 var TRANSACTION_GRAPH_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
+var L2_EXAM_RATING_GRAPH = null;
 
 window.onload = init();
 
 function init() {
     let graph_ids = [
         ['signup_intent_date_filter', updateSignupIntent],
+        ['exam_rating_date_filter', updateL2ExamRatingGraph]
     ];
     // // Initialize daterangepicker
     graph_ids.map(x => initializeDateRangePicker(x[0], x[1]));
+    // // Initialize Range Slider
+    initializeRangeSlider(updateL2ExamRatingGraph);
     // // Update Payment & Package graphs
     graph_ids.map(x => x[1]());
 }
@@ -156,6 +160,180 @@ function updateSignupIntentGraphCanvas(l0_graph_datasets, max_legend_count, tota
 
 // ###########################################################################################################
 
+// ########################################## EXAM RATING ANALYTICS ##########################################
+
+function updateL2ExamRatingGraph() {
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($("#exam_rating_date_filter").val() != '') {
+            var date_range = $("#exam_rating_date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+
+        // Rating Range
+        let rating_range = $('input[name="rating_range"]').val().split(',');
+        request_ds['min_rating'] = rating_range[0];
+        request_ds['max_rating'] = rating_range[1];
+        return request_ds;
+    }
+
+    function createDatasetOfUniqueLabels(dataset) {
+        // Dataset may contain L2 exams of same name but they belongs to different L1 exam. That's why it gets necessary to make
+        // each L2 exam name unique by appending L1 exam name next to it enclosed in brackets, for e.g., L2_exam (L1_exam)
+        var label_cnt_ds = {};
+        $.each(dataset, function(_, node) {
+            if(!(node[3] in label_cnt_ds)) {
+                label_cnt_ds[node[3]] = [];
+            }
+            if($.inArray(node[4], label_cnt_ds[node[3]]) == -1) {
+                // Know how many L1 exam are there for the same L2 exam name
+                label_cnt_ds[node[3]].push(node[4]);
+            }
+        });
+        // Create a dataset for unique label of structure, similar to [ [new_unique_label, date, count] ]
+        var unique_label_dataset = [];
+        $.each(dataset, function(_, node) {
+            var new_label = node[3];
+            if(label_cnt_ds[node[3]].length > 1) {
+                // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                new_label += ` (${node[4]})`;
+            }
+            unique_label_dataset.push([node[0], node[1], node[2], new_label]);
+        });
+        return unique_label_dataset;
+    }
+
+    let load_animation_node = $('#card_l2_exam_rating_graph .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
+    let url = "/api/v1/global_user/analytics/exam_based?action=get_l2_exam_rating_data";
+    let request_ds = generateRequestDS();
+    $.post(url, request_ds, function(resp) {
+        let json_data = resp.result.data;
+        json_data['data'] = createDatasetOfUniqueLabels(json_data['data']);
+        let l2_rating_graph_datasets = [], l2_rating_graph_dataset_idx_map = {};
+        // Prepare "l2_rating_graph_datasets", this will be used by "updateL2ExamRatingGraphCanvas()"
+
+        $.each(json_data['data'], function(_, data) {
+            let curr_l2_idx = l2_rating_graph_dataset_idx_map[data[1]];
+            if (curr_l2_idx === undefined) {
+                curr_l2_idx = l2_rating_graph_datasets.length;
+                l2_rating_graph_dataset_idx_map[data[1]] = curr_l2_idx;
+                l2_rating_graph_datasets.push({
+                    'label': data[3],
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': [],
+                    'total_rating': 0,                // This is a non-chartJS variable that we is used to store total_rating for calculating average rating
+                });
+            }
+            l2_rating_graph_datasets[curr_l2_idx]['total_rating'] += data[2];
+            l2_rating_graph_datasets[curr_l2_idx]['data'].push({'x': data[0], 'y': round2DecimalPlaces(data[2])});
+        });
+
+        let unit = json_data['date_unit'], date_format = null;
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
+        }
+
+        // Sort the dataset so that the allowed legends will appear in order
+        l2_rating_graph_datasets.sort((first, second) => (second['total_rating']* first['data'].length) - (first['total_rating'] * second['data'].length));
+
+        // Allow only top candidates to be shown on legend
+        let max_legend_count = 10;
+        if(l2_rating_graph_datasets.length > max_legend_count) {
+            $('#trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_rating_graph_datasets.length}`);
+        } else {
+            $('#trending_legend_text').html('');
+        }
+
+        // Draw graph
+        updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_count, date_format, unit, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
+   });
+}
+
+function updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_count, date_format, unit, removeLoadingAnimationCallback) {
+    if (L2_EXAM_RATING_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        L2_EXAM_RATING_GRAPH.destroy();
+    }
+
+    if(!l2_rating_graph_datasets.length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#card_l2_exam_rating_graph .canvasAreaWrapper').hide();
+        $('#card_l2_exam_rating_graph .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_l2_exam_rating_graph .canvasAreaWrapper').fadeIn();                    // Show canvas
+    $('#card_l2_exam_rating_graph .no_data').hide();                                // Hide no-data message
+    $('#card_l2_exam_rating_graph .canvasAreaWrapper canvas').prop('height', 450);  // Explicit height setting
+
+    // Prepare chart
+    L2_EXAM_RATING_GRAPH = new Chart($('#card_l2_exam_rating_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: l2_rating_graph_datasets
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            legend: {
+                display: true,
+                labels: {
+                    filter: function(item, data) {
+                        // Allow only top trending legends
+                        if (item.datasetIndex < max_legend_count) {
+                            var dataset_length = data['datasets'][item.datasetIndex]['data'].length;
+                            let legend_weight = round2DecimalPlaces(data['datasets'][item.datasetIndex]['total_rating'] / dataset_length);
+                            item['text'] = `${item['text']} (${legend_weight})`;
+                            return item;
+                        }
+                    }
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+
+    removeLoadingAnimationCallback();
+}
+
+// ###########################################################################################################
 
 // ######################################### Date Range Util #################################################
 
@@ -194,6 +372,28 @@ function clearDateFilter(node) {
 
 // ###########################################################################################################
 
+// ######################################### Range Slider Util ###############################################
+
+function initializeRangeSlider(callback) {
+    $('input[name="rating_range"]').jRange({
+        from: 0,
+        to: 5,
+        step: 0.5,
+        scale: [1,2,3,4,5],
+        width: "100%",
+        showLabels: false,
+        isRange : true,
+        theme: 'theme-blue',
+        onbarclicked: function() {
+            callback();
+        },
+        ondragend: function() {
+            callback();
+        }
+    });
+}
+
+// ###########################################################################################################
 
 // #########################################  Utils ##########################################################
 

@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/global_user/analytics/exam_based_analytics.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/global_user/analytics/jquery.range.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 {% end %}
 
@@ -53,6 +54,60 @@
             </div>
         </div>
     </div>
+
+    <!-- Exam Rating Analytics -->
+    <div class="col-12">
+        <div class="card" id="card_l2_exam_rating_graph">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Level 2 User Report Test Rating </strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                    <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none;">
+                                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                <div class="text-muted">No Activity</div>
+                            </div>
+                        </div>
+                        <!-- Below gets filled when we show only the top trending legends -->
+                        <div class="text-center">
+                            <span class="small text-muted" id="trending_legend_text"></span>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-2">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Date</small>
+                            <div class="input-group">
+                                <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                <input class="form-control hide-cursor" id="exam_rating_date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter(this);">
+                                    <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info mb-0 mt-0 margin-top-sm">
+                            <span class="small text-muted">Rating Scale Filter (can be adjusted from both sides)</span>
+                            <div style="padding: 1em 1em">
+                                <input type="hidden" class="slider-input range-slider" name="rating_range" value="5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 {% end %}
@@ -63,6 +118,7 @@
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/global_user/analytics/jquery.range-min.js') }}"></script>
 <!-- Native JS -->
 <script src="{{ static_url('js/global_user/analytics/exam_based_analytics.js') }}"></script>
 {% end %}

@@ -71,3 +71,10 @@
 }
 
 /*******************************************************************************/
+
+/* Small devices  (767px and low) */
+@media (max-width: 767px) {
+    .margin-top-sm {
+        margin-top: 0.3rem!important;
+    }
+}
