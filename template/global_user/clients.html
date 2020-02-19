@@ -239,36 +239,46 @@ th, td {
                                 </div>
                             </div>
                             <div role="tabpanel" class="tab-pane" id="tab_allot_coupon" aria-labelledby="nav_allot_coupon">
-                                <form>
-                                    <!-- Coupon Group -->
-                                    <div class="form-group row justify-content-center">
-                                        <label class="col-md-3 col-form-label">Coupon Group</label>
-                                        <div class="col-md-6">
-                                            <select class="form-control" name="coupon_group" required>
-                                            </select>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <form>
+                                            <!-- Coupon Group -->
+                                            <div class="form-group row justify-content-center">
+                                                <label class="col-md-3 col-form-label">Coupon Group</label>
+                                                <div class="col-md-6">
+                                                    <select class="form-control" name="coupon_group" required>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <!-- Coupon Quantity -->
+                                            <div class="form-group row justify-content-center">
+                                                <label class="col-md-3 col-form-label">Coupon Quantity</label>
+                                                <div class="col-md-6">
+                                                    <input class="form-control" type="number" min="1" name="coupon_quantity" required>
+                                                </div>
+                                            </div>
+                                            <!-- Reason for creating coupons -->
+                                            <div class="form-group row justify-content-center">
+                                                <label class="col-md-3 col-form-label">Reason</label>
+                                                <div class="col-md-6">
+                                                    <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
+                                                </div>
+                                            </div>
+                                            <div class="text-center">
+                                                <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="selectionsConfirmSubmit();">
+                                                    <i class="fa fa-dot-circle-o"></i> Allot
+                                                </button>
+                                            </div>
+                                            <input type="submit" style="display: none;">
+                                        </form>
+                                    </div>
+                                    <div class="col-12">
+                                        <div id="created_coupons_table">
+                                        </div>
+                                        <div id="created_coupons_pagination" class="row justify-content-center">
                                         </div>
                                     </div>
-                                    <!-- Coupon Quantity -->
-                                    <div class="form-group row justify-content-center">
-                                        <label class="col-md-3 col-form-label">Coupon Quantity</label>
-                                        <div class="col-md-6">
-                                            <input class="form-control" type="number" min="1" name="coupon_quantity" required>
-                                        </div>
-                                    </div>
-                                    <!-- Reason for creating coupons -->
-                                    <div class="form-group row justify-content-center">
-                                        <label class="col-md-3 col-form-label">Reason</label>
-                                        <div class="col-md-6">
-                                            <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
-                                        </div>
-                                    </div>
-                                    <div class="text-center">
-                                        <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="createCoupons();">
-                                            <i class="fa fa-dot-circle-o"></i> Allot
-                                        </button>
-                                    </div>
-                                    <input type="submit" style="display: none;">
-                                </form>
+                                <div>
                             </div>
                         </div>
                     </div>
@@ -276,6 +286,28 @@ th, td {
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;z-index: 999999;" aria-hidden="true">
+    <div class="modal-dialog modal-danger" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Confirm Allot Coupons</h4>
+                <button class="close" type="button" onclick="hideConfirmationModal();" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>This will create coupons for the client &nbsp;<span id="allot_coupon_client_name" style="font-weight: bold; text-decoration: underline;"></span>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id = "importbtn" type="button" onclick="createCoupons();">Allot</button>
+                <button class="btn btn-secondary" type="button" onclick="hideConfirmationModal();">Cancel</button>
             </div>
         </div>
     </div>

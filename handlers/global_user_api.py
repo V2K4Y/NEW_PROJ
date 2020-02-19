@@ -321,6 +321,43 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_created_coupons_data':
+            client_id = self.get_argument('client_id')
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 10
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, COUNT(1) AS total_coupons, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
+                    WHERE EC.batch_id IS NOT NULL
+                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created
+                    ORDER BY EC.date_created DESC LIMIT $1 OFFSET $2;
+                    ''' % client_id
+                res = await connection.fetch(q, 10, offset)
+            count = res[0]['total_row_count'] if res else 0
+            paged_results = [(_['batch_id'], _['group_name'], _['date_created'], _['total_coupons']) for _ in res]
+            response_ds = {
+                'count': count,
+                'paged_results': paged_results
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'download_coupons_code':
+            client_id = self.get_argument('client_id')
+            batch_id = int(self.get_argument('batch_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EC.coupon_code, ECG.validity::INTEGER
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                    WHERE EC.batch_id=$1;
+                    ''' % client_id
+                res = await connection.fetch(q, batch_id)
+            response_ds = [(_['coupon_code'], _['validity']) for _ in res]
+            return self.write_api_response(response_ds)
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
@@ -374,17 +411,7 @@ class Clients(GlobalUser_BaseHandler):
                     # Record which user has created new coupons for which client
                     q = "INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, user_id, creation_reason, batch_id) VALUES ($1, $2, $3, $4);"
                     await connection.execute(q, client_id, self.current_user, coupon_creation_reason, batch_id)
-
-                    # Get all created coupons, we use batch_id to download newly created coupons since each newly created coupons will belongs to the same batch.
-                    q = '''
-                        SELECT EC.coupon_code, ECG.validity::INTEGER
-                        FROM eg_%s_coupons AS EC
-                        INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
-                        WHERE EC.batch_id=$1;
-                        ''' % client_id
-                    res = await connection.fetch(q, batch_id)
-                data = [(_['coupon_code'], _['validity']) for _ in res]
-            self.write_api_response(data)
+            self.write_api_response(1)
 
         elif action == 'all_clients_list':
             from_date = self.get_body_argument('from_date')
@@ -997,17 +1024,19 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             max_rating = float(self.get_body_argument('max_rating'))
             from_date = self.get_body_argument('from_date')
             to_date   = self.get_body_argument('to_date')
+            total_l2_exams_to_plot = int(self.get_body_argument('total_l2_exams_to_plot'))
+            exam_rating_sort_order = self.get_body_argument('exam_rating_sort_order')
 
             eg_hosttable_prefix = 1
             optional_q, optional_q_args = [], []
 
             # CASE: Date
             if from_date:
-                q = 'date_created >= $%s' % str(len(optional_q)+3)
+                q = 'EALER.date_created >= $%s' % str(len(optional_q)+3)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'date_created <= $%s' % str(len(optional_q)+3)
+                q = 'EALER.date_created <= $%s' % str(len(optional_q)+3)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
@@ -1017,8 +1046,8 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
  
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
-                    FROM eg_analytics_l2_exam_rating
+                    SELECT MIN(EALER.date_created) as from_date, MAX(EALER.date_created) AS to_date
+                    FROM eg_analytics_l2_exam_rating AS EALER
                     WHERE user_rating BETWEEN $1 AND $2 %s;
                     ''' % mod_optional_q
                 result_daterange = await connection.fetchrow(q, min_rating, max_rating, *optional_q_args)
@@ -1029,15 +1058,30 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
 
                     # Get data
                     q = '''
+                        SELECT LATEST_DATE_TABLE.l2_id
+                        FROM (
+                            SELECT L2.ID AS l2_id, MAX(EALER.date_created) AS latest_date
+                            FROM eg_analytics_l2_exam_rating AS EALER
+                            INNER JOIN eg_exams AS L2 ON L2.ID = EALER.l2_id
+                            WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4
+                            GROUP BY L2.ID
+                        ) AS LATEST_DATE_TABLE
+                        INNER JOIN eg_analytics_l2_exam_rating AS EALER ON EALER.l2_ID = LATEST_DATE_TABLE.l2_ID AND EALER.date_created = LATEST_DATE_TABLE.latest_date
+                        ORDER BY EALER.user_rating %s LIMIT $5;
+                        ''' % exam_rating_sort_order
+                    res = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'], total_l2_exams_to_plot)
+                    l2_ids = [_['l2_id'] for _ in res]
+
+                    q = '''
                         SELECT DATE_TRUNC('%s', EALER.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(EALER.user_rating)::FLOAT AS avg_rating, L2.ID AS l2_id, L2.exam_name AS l2_name, L1.exam_name AS l1_name
                         FROM eg_analytics_l2_exam_rating AS EALER
                         INNER JOIN eg_exams AS L2 ON L2.ID = EALER.l2_id
                         INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4
+                        WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4 AND L2.ID = ANY($5::int[])
                         GROUP BY truncated_date, L2.ID, L1.ID
                         ORDER BY truncated_date;
                         ''' % date_unit
-                    result_dataset = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'])
+                    result_dataset = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'], l2_ids)
                     result_dataset = [(_['truncated_date'], _['l2_id'], _['avg_rating'], _['l2_name'], _['l1_name']) for _ in result_dataset]
                 else:
                     date_unit, result_dataset = None, []
