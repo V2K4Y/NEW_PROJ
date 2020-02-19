@@ -178,6 +178,12 @@ function updateL2ExamRatingGraph() {
         let rating_range = $('input[name="rating_range"]').val().split(',');
         request_ds['min_rating'] = rating_range[0];
         request_ds['max_rating'] = rating_range[1];
+
+        // App Range
+        request_ds['total_l2_exams_to_plot'] = $('input[name="total_l2_exams_to_plot"]').val();
+
+        // Exam rating sort order
+        request_ds['exam_rating_sort_order'] = $('#card_l2_exam_rating_graph .l2_exam_rating_sort_order').val();
         return request_ds;
     }
 
@@ -309,6 +315,7 @@ function updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_coun
             },
             legend: {
                 display: true,
+                position: 'bottom',
                 labels: {
                     filter: function(item, data) {
                         // Allow only top trending legends
@@ -376,7 +383,7 @@ function clearDateFilter(node) {
 
 function initializeRangeSlider(callback) {
     $('input[name="rating_range"]').jRange({
-        from: 0,
+        from: 1,
         to: 5,
         step: 0.5,
         scale: [1,2,3,4,5],
@@ -391,6 +398,23 @@ function initializeRangeSlider(callback) {
             callback();
         }
     });
+
+    $('input[name="total_l2_exams_to_plot"]').jRange({
+        from: 1,
+        to: 100,
+        step: 1,
+        scale: [1,25,50,75,100],
+        width: "100%",
+        showLabels: false,
+        isRange:false,
+        theme: 'theme-blue',
+        onbarclicked: function() {
+            callback();
+        },
+        ondragend: function() {
+            callback();
+        }
+    })
 }
 
 // ###########################################################################################################
