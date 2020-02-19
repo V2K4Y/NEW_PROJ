@@ -321,6 +321,7 @@
 						background_timer();
 					}
 					ckeckRightButton();
+					$scope.user_input_arr[0].sec_data[0].ques_timer = 0;
 					per_question_timer();
 
 					//download rest images
