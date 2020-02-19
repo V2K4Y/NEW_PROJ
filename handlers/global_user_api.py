@@ -321,6 +321,43 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = [(_['id'], _['group_name'], _['validity']) for _ in res]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_created_coupons_data':
+            client_id = self.get_argument('client_id')
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 10
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, COUNT(1) AS total_coupons, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
+                    WHERE EC.batch_id IS NOT NULL
+                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created
+                    ORDER BY EC.date_created DESC LIMIT $1 OFFSET $2;
+                    ''' % client_id
+                res = await connection.fetch(q, 10, offset)
+            count = res[0]['total_row_count'] if res else 0
+            paged_results = [(_['batch_id'], _['group_name'], _['date_created'], _['total_coupons']) for _ in res]
+            response_ds = {
+                'count': count,
+                'paged_results': paged_results
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'download_coupons_code':
+            client_id = self.get_argument('client_id')
+            batch_id = int(self.get_argument('batch_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EC.coupon_code, ECG.validity::INTEGER
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                    WHERE EC.batch_id=$1;
+                    ''' % client_id
+                res = await connection.fetch(q, batch_id)
+            response_ds = [(_['coupon_code'], _['validity']) for _ in res]
+            return self.write_api_response(response_ds)
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
@@ -374,17 +411,7 @@ class Clients(GlobalUser_BaseHandler):
                     # Record which user has created new coupons for which client
                     q = "INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, user_id, creation_reason, batch_id) VALUES ($1, $2, $3, $4);"
                     await connection.execute(q, client_id, self.current_user, coupon_creation_reason, batch_id)
-
-                    # Get all created coupons, we use batch_id to download newly created coupons since each newly created coupons will belongs to the same batch.
-                    q = '''
-                        SELECT EC.coupon_code, ECG.validity::INTEGER
-                        FROM eg_%s_coupons AS EC
-                        INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
-                        WHERE EC.batch_id=$1;
-                        ''' % client_id
-                    res = await connection.fetch(q, batch_id)
-                data = [(_['coupon_code'], _['validity']) for _ in res]
-            self.write_api_response(data)
+            self.write_api_response(1)
 
         elif action == 'all_clients_list':
             from_date = self.get_body_argument('from_date')

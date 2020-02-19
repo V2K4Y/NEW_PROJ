@@ -686,32 +686,107 @@ function submitCouponGroupPriceEdit() {
 
 // ############################################## Allot Coupon #############################################
 
-function tabAllotNewCouponAction() {
-    $('#tab_allot_coupon input[name="coupon_quantity"]').val('');
-    $('#tab_allot_coupon input[name="coupon_creation_reason"]').val('');
-    // Update Coupon Group Dropdown
-    let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
+function updateCreatedCouponsTable(page_id = 1) {
+    function generateCouponsHistoryTableHTML(data) {
+        let html = "";
+        if(data.length) {
+            $.each(data, function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${node[1]}</td>
+                        <td>${node[3]}</td>
+                        <td style="min-width: 17em">
+                            <div>${showFormattedDate(node[2])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[2])}</div>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="downloadCoupons(${node[0]}, '${node[1]}')">Download</button>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Coupon Group</th>
+                                <th>Coupon Count</th>
+                                <th>Date Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>`;
+        }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=get_created_coupons_data&client_id=${getCurrentClientId()}&page=${page_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
-            let resp_data = resp.result.data;
-            let html = "";
-            $.each(resp_data, function(_, node) {
-                html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
-            });
-            $(`#tab_allot_coupon select[name="coupon_group"]`).html(html);
-            $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+            let json_data = resp.result.data;
+            let html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                html_table = generateCouponsHistoryTableHTML(json_data['paged_results']);
+                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="updateCreatedCouponsTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="...">
+                            <ul class="pagination flex-wrap">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                }
+            }
+            $('#created_coupons_table').html(html_table);
+            $('#created_coupons_pagination').html(html_footer);
         }
     });
+
+}
+
+function tabAllotNewCouponAction() {
+    function updateCouponGroupDropdown() {
+        let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
+        $.get(url, function(resp) {
+            if(resp.status) {
+                let resp_data = resp.result.data;
+                let html = "";
+                $.each(resp_data, function(_, node) {
+                    html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
+                });
+                $(`#tab_allot_coupon select[name="coupon_group"]`).html(html);
+                $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+            }
+        });
+    }
+
+    $('#created_coupons_table').html('');
+    $('#tab_allot_coupon input[name="coupon_quantity"]').val('');
+    $('#tab_allot_coupon input[name="coupon_creation_reason"]').val('');
+    updateCreatedCouponsTable();                                            // Update Created Coupons Table
+    updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
 }
 
 function createCoupons() {
-    let form_handle = $('#tab_allot_coupon form');
-    if (!form_handle[0].checkValidity()) {
-        form_handle.find(':submit').click();
-        return false;
-    }
+    // Hide the confirmation modal
+    $('#confirmationModal').modal("hide");
 
-    let coupon_group_name = $(`#tab_allot_coupon select[name="coupon_group"] option:selected`).text();
     let coupon_group_id = $(`#tab_allot_coupon select[name="coupon_group"]`).val();
     let coupon_quantity = $('#tab_allot_coupon input[name="coupon_quantity"]').val();
     let coupon_creation_reason = $('#tab_allot_coupon input[name="coupon_creation_reason"]').val();
@@ -726,25 +801,11 @@ function createCoupons() {
     let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            let data = resp.result.data;
-            let csvColumnTitle = 'S. No,Coupon Code,Validity(Days)\n';
-            let csvData = csvColumnTitle;
-
-            $.each(data, function(idx, row) {
-                csvData += `${idx+1},"${row[0]}",${row[1]}\n`;
-            });
-
-            // Check if the element is already in DOM
-            if (!document.getElementById("csvHiddenLink")) {
-                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
-            }
-            let hiddenElement = document.getElementById("csvHiddenLink");
-            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
-            hiddenElement.target = '_blank';
-            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}.csv`;             // File name
-            hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
             generateAlert(true, 'Successfully Alloted');
             $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;               // Reset coupon_group dropdown
+            $(`#tab_allot_coupon input[name="coupon_quantity"]`).val('');                           // Reset coupon_quantity dropdown
         } else {
             generateAlert(false, 'Something went wrong');
             $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
@@ -754,6 +815,57 @@ function createCoupons() {
         $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
     });
 }
+
+function downloadCoupons(batch_id, coupon_group_name) {
+    let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let csvColumnTitle = 'S. No,Coupon Code,Validity(Days)\n';
+            let csvData = csvColumnTitle;
+
+            $.each(json_data, function(idx, row) {
+                csvData += `${idx+1},"${row[0]}",${row[1]}\n`;
+            });
+
+            // Check if the element is already in DOM
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                        // Need to append a hidden link in present DOM
+            }
+            let hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);               // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}.csv`;                 // File name
+            hiddenElement.click();                                                                  // Auto click the hidden link to generate the CSV file
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function selectionsConfirmSubmit() {
+    let form_handle = $('#tab_allot_coupon form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+
+    let client = $('#clients_detail_modal_label').html();
+    $('#allot_coupon_client_name').html(client);
+    // Activate the modal
+    $('#confirmationModal').modal("show");
+}
+
+function hideConfirmationModal() {
+    $('#confirmationModal').modal("hide");
+}
+
+// If the second modal closes, then the scrolling on first modal does not work, to enable scrolling we have to add "modal-open" class to the existing modal
+$('.modal').on('hidden.bs.modal', function () {
+    $('.modal:visible').length && $(document.body).addClass('modal-open');
+});
 
 // ####################################################################################################
 
