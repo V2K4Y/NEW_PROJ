@@ -201,6 +201,7 @@
 				</div>
 			</div>
 		</div> -->
+		{% if r_data['id'] not in [109, 140] %}
 		<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">
 			<div class="container">
 				<div class="row">
@@ -220,6 +221,7 @@
 				</div>
 			</div>
 		</div>
+		{% end %}
 		{% if r_data['id'] == 89 %}
 		<div class="Nhm_examList">				
 			<div class="container">

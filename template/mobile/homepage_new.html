@@ -194,6 +194,7 @@
 						</div>
 					</div>
 				</div> -->
+				{% if r_data['id'] not in [109, 140] %}
 				<div class="row" ng-if="popularExamsData.length > 0">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading">Popular Exams</h4>
@@ -210,7 +211,8 @@
 						</a>
 					</div>
 				</div>
-				
+				{% end %}
+
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 scrollTstSeries">
 						<h4 class="text-center Nw_mbH-heading">Explore your Exam</h4>
