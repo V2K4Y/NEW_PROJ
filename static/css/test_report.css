@@ -447,12 +447,13 @@ label.star:before {
 
 .ques_analysis_tab button {
     background-color: #a1a0a0;
-    border: none;
+    border-top: none;
+    border-right: none;
+    border-left: none;
+    border-bottom: 3px solid transparent;
     border-radius: 6px !important;
     outline: none;
     cursor: pointer;
-    /* padding: 5px 13px; */
-    transition: 0.3s;
     font-size: 17px;
     margin-right: 7px !important;
     color: #fffdfd;

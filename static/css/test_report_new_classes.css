@@ -6,6 +6,13 @@ details summary::-webkit-details-marker {
     background-color: #36b9cc !important;
 }
 
+.top-bar-title {
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 62%;
+    text-overflow: ellipsis;
+}
+
 .qsec .card-body {
     padding-left: 0px !important;
     padding-top: 0px !important;
@@ -2335,6 +2342,10 @@ details summary::-webkit-details-marker {
     color: #fff;
     background-color: #4e73df;
     border-color: #4e73df;
+}
+.edith .btn-white {
+    background-color:white;
+    border-color: white;
 }
 
 .edith .btn-primary:hover {
@@ -6691,7 +6702,12 @@ details summary::-webkit-details-marker {
 }
 
 .edith .d-flex {
+    display: -webkit-flex !important;
+    display: -ms-flexbox !important;
     display: flex !important;
+    -webkit-flex-wrap: wrap !important;
+    flex-wrap: wrap !important;
+    -ms-flex-wrap: wrap !important;
 }
 
 .edith .d-inline-flex {
