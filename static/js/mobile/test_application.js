@@ -615,11 +615,11 @@
 			}
 			$scope.temp_ans_arr = [];
 			if ($scope.answer_key === "none" || $scope.answer_key === "ch_none" || !$scope.answer_key) {
-				var save_data = {'qid': question_id, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+				var save_data = {'qid': question_id, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 				typeAns = 'NA';
 			}
 			else if ($scope.answer_key === "none_sl" || $scope.answer_key === "ch_none_sl") {
-				var save_data = {'qid': question_id, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+				var save_data = {'qid': question_id, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 				typeAns = 'SL';
 			}
 			else {
@@ -630,11 +630,11 @@
 					$scope.temp_ans_arr.push($scope.answer_key);
 				}
 				if (ans_type == 'MRA') {
-					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 					typeAns = 'SLA';
 				}
 				else {
-					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 					typeAns = 'AT';
 				}
 			}
