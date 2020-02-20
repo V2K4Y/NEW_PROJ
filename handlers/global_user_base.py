@@ -21,6 +21,22 @@ from urllib.parse import urlencode
 
 
 USER_ROLES = {
+    # Only analytics access
+    8: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'PaymentAnalytics': {'get'},
+                'CohortAnalytics': {'get'},
+                'ExamBasedAnalytics': {'get'}
+            },
+            'handlers.global_user_api': {
+                'PaymentAnalytics': {'post'},
+                'CohortAnalytics': {'post'},
+                'ExamBasedAnalytics': {'post'}
+            }
+        },
+    },
     # CSM TEAM
     7: {
         'allowed_modules': {
@@ -249,5 +265,6 @@ def userAccessRoleManager(method):
                 get(self.__class__.__name__, set()):
             return method(self, *args, **kwargs)
         else:
-            self.write_api_response("", False, "Access not allowed")
+            # Returning Access Denied template
+            return self.render('global_user/HTTP403.html')
     return wrapper
