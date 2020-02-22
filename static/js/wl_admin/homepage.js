@@ -466,12 +466,8 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                     "data": [],
                     'backgroundColor': []
                 },
-                {
-                    "label": "Difference Volume",
-                    "data": [],
-                    'backgroundColor': [],
-                },
             ],
+            'difference': []
         };
 
         var start_idx = (next_page_number-1)*MAX_BAR_CHART_PER_PAGE;
@@ -491,8 +487,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             graph_ds['datasets'][1]['backgroundColor'].push("#ff6384");
 
             // Difference Value
-            graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][2]);
-            graph_ds['datasets'][2]['backgroundColor'].push("rgba(255,255,255,0)");
+            graph_ds['difference'].push(BAR_CHART_DATASETS[idx]['value'][2]);
         }
 
         /* STEP 4 - Draw bar-chart */
@@ -541,6 +536,10 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                 tooltips: {
                     mode: 'label',
                     callbacks: {
+                        footer: function(tooltipItem, data) {
+                            let difference = data.difference[tooltipItem[0]['index']];
+                            return `Difference: ${difference}%`;
+                        },
                         label: function(tooltipItem, data) {
                             // We are re-arranging the tool-tip information to make the "difference paramter" goto-bottom for more user-friendly experience
                             // This is done here because we cannot change the data stack order in "graph_ds"
