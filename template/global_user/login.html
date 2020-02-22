@@ -23,7 +23,7 @@
         <input type="submit" style="display: none;">
         <button class="btn btn-lg btn-primary btn-block" type="button" onclick="loginCheck();">Login</button>
         <br>
-        <p class="text-muted">© 2019 EduGorilla Community Pvt. Ltd.</p>
+        <p class="text-muted">&copy; <span id="current_year"></span> EduGorilla Community Pvt. Ltd.</p>
     </form>
 </body>
 
@@ -82,6 +82,10 @@
             loginCheck();
         }
     });
+
+    // Update current year
+    let current_year = new Date().getFullYear();
+    $('#current_year').html(current_year);
 </script>
 
 </html>

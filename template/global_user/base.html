@@ -114,7 +114,7 @@
     </div>
     <footer class="app-footer">
         <div>
-            <span>&copy; 2019 EduGorilla Community Pvt. Ltd.</span>
+            <span>&copy; <span id="current_year"></span> EduGorilla Community Pvt. Ltd.</span>
         </div>
         <div class="ml-auto">
             <span>Powered by</span>
@@ -128,6 +128,11 @@
     <script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/@coreui/coreui/js/coreui.min.js') }}"></script>
+    <script>
+        // Update Current Year
+        let current_year = new Date().getFullYear();
+        $('#current_year').html(current_year);
+    </script>
     <!-- Plugins and scripts required by this view-->
     {% block resources_footer %}
     {% end %}
