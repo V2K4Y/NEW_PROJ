@@ -286,7 +286,7 @@ class EC_L3(BaseHandler):
             # Getting stats data for tests_available & tests_taken
             stat = [0, 0, 0] # [tests_available, tests_taken, total users]
             q = '''
-                SELECT x1.tests_available, x2.tests_taken, x3.total_users FROM
+                SELECT x1.tests_available, x2.tests_taken FROM
                     (
                         SELECT COUNT(1) AS tests_available
                         FROM eg_sections AS L4
@@ -302,29 +302,24 @@ class EC_L3(BaseHandler):
                         INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
                         INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
                         WHERE ES.exam_id=$1
-                    ) AS x2,
-                    (
-                        SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users'
-                    ) AS x3;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ) AS x2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
             if res_stat is None:
                 # This happens when the L2 is newly created and we don't have any L5s listed in it.
                 stat = [0, 0, 0]
             else:
-                stat = [res_stat['tests_available'], res_stat['tests_taken'], res_stat['total_users']]
+                # Increase the test count & students count
+                # The count should be realistic
+                calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+                calculated_total_users = calculated_tests_taken - (calculated_tests_taken//(calculated_tests_taken/10))
+                stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
         data['tests_available'] = stat[0]
-        data['tests_taken'] = (5000+7*stat[1]) if stat[1] != 0 else 5028
-        ##############################################################
-        # Calculate total users based on wl_admin choice
-        if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
-            data['students'] = stat[2]
-        elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
-            count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
-            data['students'] = count
+        data['tests_taken'] = stat[1]
+        data['students'] = stat[2]
         ##############################################################
         for L3 in L3s:
             data['L3'].append({
