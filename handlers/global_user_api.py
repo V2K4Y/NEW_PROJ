@@ -960,6 +960,18 @@ class CohortAnalytics(GlobalUser_BaseHandler):
 
 class ExamBasedAnalytics(GlobalUser_BaseHandler):
     @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'freshdesk_question_error_types':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, question_error_type FROM eg_freshdesk_l5_question_error_types;"
+                res = await connection.fetch(q)
+            response_ds = [(_['id'], _['question_error_type']) for _ in res]
+            self.write_api_response(response_ds)
+
+
+    @userAccessRoleManager
     async def post(self):
         action    = self.get_argument('action')
 
@@ -972,11 +984,11 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
 
             # CASE: Date
             if from_date:
-                q = 'date_created >= $%s' % str(len(optional_q)+1)
+                q = 'date_created >= $%s' % (len(optional_q)+1)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'date_created <= $%s' % str(len(optional_q)+1)
+                q = 'date_created <= $%s' % (len(optional_q)+1)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
@@ -1027,16 +1039,15 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             total_l2_exams_to_plot = int(self.get_body_argument('total_l2_exams_to_plot'))
             exam_rating_sort_order = self.get_body_argument('exam_rating_sort_order')
 
-            eg_hosttable_prefix = 1
             optional_q, optional_q_args = [], []
 
             # CASE: Date
             if from_date:
-                q = 'EALER.date_created >= $%s' % str(len(optional_q)+3)
+                q = 'EALER.date_created >= $%s' % (len(optional_q)+3)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EALER.date_created <= $%s' % str(len(optional_q)+3)
+                q = 'EALER.date_created <= $%s' % (len(optional_q)+3)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
@@ -1093,3 +1104,111 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        if action == 'l2_freshdesk_ticket_insight':
+            '''
+            Ticket status are stored in the form of integer keys in the table, which maps to the following values
+                2 -> open
+                3 -> pending
+                4 -> resolved
+                5 -> closed
+            '''
+            ticket_status = int(self.get_body_argument('ticket_status'))
+            from_date = self.get_body_argument('from_date')
+            to_date   = self.get_body_argument('to_date')
+            question_error_type = self.get_argument('question_error_type')
+            l2_id = self.get_argument('l2_id', None)
+            chart = self.get_argument('chart')
+
+            optional_q, optional_q_args = [], []
+
+            # CASE: Date
+            if from_date:
+                q = 'EFTI.date_created >= $%s' % (len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EFTI.date_created <= $%s' % (len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # CASE: Qusetion_error_type
+            if question_error_type:
+                question_error_type = int(question_error_type)
+                q = 'EFTI.l5_question_error_type_id = $%s' % (len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(question_error_type)
+
+            # CASE: L2 ID
+            if l2_id is not None:
+                l2_id = int(l2_id)
+                q = 'L2.ID = $%s' % (len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(l2_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            if chart == 'pie':
+                async with self.settings['pool'].acquire() as connection:
+                    # Get last update date
+                    q = "SELECT last_update_date::TEXT FROM eg_freshdesk_ticket_insight ORDER BY ID DESC LIMIT 1;"
+                    earliest_last_update = await connection.fetchval(q)
+
+                    # Get data
+                    q = '''
+                        SELECT L2.ID AS l2_id, L1.exam_name AS l1_name, L2.exam_name AS l2_name, COUNT(1) AS total_ticket
+                        FROM eg_freshdesk_ticket_insight AS EFTI
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EFTI.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        WHERE EFTI.freshdesk_ticket_status = $1 %s
+                        GROUP BY L2.ID, L1.ID
+                        ORDER BY total_ticket DESC;
+                        ''' % mod_optional_q
+                    result_dataset = await connection.fetch(q, ticket_status, *optional_q_args)
+                    result_dataset = [(_['total_ticket'], _['l1_name'], _['l2_name'], _['l2_id']) for _ in result_dataset]
+                # Return response
+                response_ds = {
+                    'data': result_dataset,
+                    'earliest_last_update': earliest_last_update
+                }
+                return self.write_api_response(response_ds)
+
+            if chart == 'line':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT MIN(EFTI.date_created) as from_date, MAX(EFTI.date_created) AS to_date
+                        FROM eg_freshdesk_ticket_insight AS EFTI
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EFTI.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        WHERE EFTI.freshdesk_ticket_status = $1 %s;
+                        ''' % mod_optional_q
+                    result_daterange = await connection.fetchrow(q, ticket_status, *optional_q_args)
+
+                    if result_daterange['from_date'] and result_daterange['to_date']:
+                        # Get date unit
+                        date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                        # Get data
+                        q = '''
+                            SELECT DATE_TRUNC('%s', EFTI.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS total_ticket
+                            FROM eg_freshdesk_ticket_insight AS EFTI
+                            INNER JOIN eg_tests AS L5 ON L5.ID = EFTI.l5_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                            WHERE EFTI.freshdesk_ticket_status = $1 %s
+                            GROUP BY truncated_date
+                            ORDER BY truncated_date;
+                            ''' % (date_unit, mod_optional_q)
+                        result_dataset = await connection.fetch(q, ticket_status, *optional_q_args)
+                        result_dataset = [(_['truncated_date'], _['total_ticket']) for _ in result_dataset]
+                    else:
+                        date_unit, result_dataset = None, []
+
+                # Return response
+                response_ds = {
+                    'data': result_dataset,
+                    'date_unit': date_unit
+                }
+                return self.write_api_response(response_ds)

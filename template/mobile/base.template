@@ -482,19 +482,19 @@
                         <b>Follow us at:</b>
                         <ul class="eg-footer-social">
                             {% if r_data['url_facebook'] %}
-                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><i class="fa fa-facebook"></i></a></li>
+                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><i class="fab fa-facebook-f"></i></a></li>
                             {% end %}
                             {% if r_data['url_twitter'] %}
-                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><i class="fa fa-twitter"></i></a></li>
+                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><i class="fab fa-twitter"></i></a></li>
                             {% end %}
                             {% if r_data['url_youtube'] %}
-                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><i class="fa fa-youtube"></i></a></li>
+                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><i class="fab fa-youtube"></i></a></li>
                             {% end %}
                             {% if r_data['url_linkedin'] %}
-                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><i class="fa fa-linkedin"></i></a></li>
+                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><i class="fab fa-linkedin"></i></a></li>
                             {% end %}
                             {% if r_data['url_instagram'] %}
-                            <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><i class="fa fa-instagram"></i></a></li>
+                            <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><i class="fab fa-instagram"></i></a></li>
                             {% end %}
                         </ul>
                     </div>
