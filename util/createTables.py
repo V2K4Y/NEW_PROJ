@@ -858,9 +858,8 @@ CREATE TABLE eg_%s_revenue_settlement (
 ############################
 
 '''
-For report question
+Issues raised by users are dumped in database and a ticket is created on Freshdesk for those.
 '''
-
 eg_report_question = '''
 CREATE TABLE eg_%s_report_question (
     ID SERIAL,
@@ -872,9 +871,9 @@ CREATE TABLE eg_%s_report_question (
     user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
-    freshdesk_ticket_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
+    freshdesk_ticket_id UNIQUE INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
@@ -882,6 +881,103 @@ CREATE TABLE eg_%s_report_question (
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
+
+'''
+Below table holds the various ticket types specified in Freshdesk. E.g.: L5 Data Issue, Whitelabel Enquiry, Feature Request, etc.
+NOTE: The column "ticket_type" allows NULL values to accept tickets that might be created in future without having any issues.
+'''
+eg_freshdesk_ticket_types = '''
+CREATE TABLE eg_freshdesk_ticket_types (
+    ID SERIAL NOT NULL,
+    ticket_type VARCHAR(255) UNIQUE,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Below table holds the question error type that is associated with a L5 raised ticket. E.g. Wrong Question, Wrong Options, Incomplete Question, etc.
+NOTE: The column "question_error_type" allows NULL values to accept tickets that might be created in future for a question without a type.
+      In these situations it better to accept and later when sanitization is taken up, we can figure out the nuances.
+'''
+eg_freshdesk_l5_question_error_types = '''
+CREATE TABLE eg_freshdesk_l5_question_error_types (
+    ID SERIAL NOT NULL,
+    question_error_type VARCHAR(255) UNIQUE,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Below table is updated only via Freshdesk webhooks, and never by local operations.
+Its created so that local analytics can be done to answer questions like:
+    >> How many tickets are currently open for a given exam ?
+    >> How many of the enquiries are for whitelabel ?
+
+So the main idea is that local tables ("eg_report_question") are good from a storage point of view.
+But from an analytics stand-point, they pose a challenge as all local table union might be needed to draw actionable insights.
+
+Columns description:
+    • l5_id
+        Refernce to the L5 test against which the issue was created.
+        By creating this, we are just duplicating the data present in local table, but as mentioned in the beginning,
+        it is currently done to extract analytics on a higher level such as ability to figure out which exam level has the most issues.
+
+        NOTE: This column is not having "NOT NULL" constraint.
+        It is so because many tickets are raised independant of test ids. These can be feedback tickets or whitelabel enquiry.
+        It helps in those cases to capture the tickets.
+
+    • l5_id_deleted
+        These are the tickets on freshdesk that were raised against a Test (they have Test ID in their title, but the local test was deleted from "eg_tests" table)
+        When these cases are figured out in the system then this column is explicitly set as TRUE for later analytics.
+
+        NOTE: This column is not having "NOT NULL" constraint.
+        It is so because there can be freshdesk tickets which are not for any test.
+        Therefore in those cases setting it to False, would imply that local test id exists. We set it to NULL in those cases.
+
+    • date_created
+        UTC time when ticket was created on freshdesk. This value is directly taken from data present in freshdesk ticket.
+
+    • last_update_date
+        UTC time when the current row was last updated. Its used so that later we can verify whether all the tickets are getting
+        updated by the freshdesk insight update utility.
+
+    • freshdesk_ticket_source
+        The channel through which the ticket was created. The following are the sources with their integer keys
+            1. Email           : 1
+            2. Portal          : 2
+            3. Phone           : 3
+            4. Chat            : 7
+            5. Mobihelp        : 8
+            6. Feedback Widget : 9
+            7. Outbound Email  : 10
+
+    • freshdesk_ticket_status
+        Status of the ticket created. Status can be
+            1. Open            : 2
+            2. Pending         : 3
+            3. Resolved        : 4
+            4. Closed          : 5
+
+'''
+eg_freshdesk_ticket_insight = '''
+CREATE TABLE eg_freshdesk_ticket_insight (
+    ID SERIAL NOT NULL,
+    freshdesk_ticket_id INTEGER UNIQUE NOT NULL,
+    freshdesk_ticket_type_id INTEGER NOT NULL,
+    l5_id INTEGER,
+    l5_id_deleted BOOLEAN,
+    l5_question_error_type_id INTEGER,
+    freshdesk_ticket_source NUMERIC(2) NOT NULL,
+    freshdesk_ticket_status NUMERIC(1) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (freshdesk_ticket_type_id) REFERENCES eg_freshdesk_ticket_types(ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (l5_question_error_type_id) REFERENCES eg_freshdesk_l5_question_error_types(ID)
+);
+'''
+
 
 ############################################ OFFER TABLES #####################################################
 

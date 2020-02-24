@@ -1,19 +1,35 @@
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 var TRANSACTION_GRAPH_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
 var L2_EXAM_RATING_GRAPH = null;
+var L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH = null;
+var L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH = null;
 
 window.onload = init();
 
 function init() {
+    // // Update freshdesk question error type dropdown
+    let promise = updateFreshdeskQuestionErrorTypeDropdown();
+
     let graph_ids = [
         ['signup_intent_date_filter', updateSignupIntent],
-        ['exam_rating_date_filter', updateL2ExamRatingGraph]
+        ['exam_rating_date_filter', updateL2ExamRatingGraph],
+        ['l2_ticket_insight_date_filter', updateL5FreshdeskTicketInsight]
     ];
     // // Initialize daterangepicker
     graph_ids.map(x => initializeDateRangePicker(x[0], x[1]));
     // // Initialize Range Slider
     initializeRangeSlider(updateL2ExamRatingGraph);
-    // // Update Payment & Package graphs
-    graph_ids.map(x => x[1]());
+    // // Update all graphs
+    updateSignupIntent();
+    updateL2ExamRatingGraph();
+    promise.then(function() {
+        updateL5FreshdeskTicketInsight();
+    });
 }
 
 // ######################################### Package Transactions Graph #########################################
@@ -183,7 +199,7 @@ function updateL2ExamRatingGraph() {
         request_ds['total_l2_exams_to_plot'] = $('input[name="total_l2_exams_to_plot"]').val();
 
         // Exam rating sort order
-        request_ds['exam_rating_sort_order'] = $('#card_l2_exam_rating_graph .l2_exam_rating_sort_order').val();
+        request_ds['exam_rating_sort_order'] = 'desc';
         return request_ds;
     }
 
@@ -256,9 +272,9 @@ function updateL2ExamRatingGraph() {
         // Allow only top candidates to be shown on legend
         let max_legend_count = 10;
         if(l2_rating_graph_datasets.length > max_legend_count) {
-            $('#trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_rating_graph_datasets.length}`);
+            $('#card_l2_exam_rating_graph .trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_rating_graph_datasets.length}`);
         } else {
-            $('#trending_legend_text').html('');
+            $('#card_l2_exam_rating_graph .trending_legend_text').html('');
         }
 
         // Draw graph
@@ -338,6 +354,341 @@ function updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_coun
     });
 
     removeLoadingAnimationCallback();
+}
+
+// ###########################################################################################################
+
+// ############################# L5 FRESHDESK TICKET STATUS ##################################################
+
+function updateL5FreshdeskTicketInsight() {
+    // We use "toggle_pie_chart_btn" to identify which graph is visible. We use this because this button will be visible only for the "Line chart" and hidden for "Pie chart"
+    if($('#card_l2_freshdesk_ticket_insight button[name="toggle_pie_chart_btn"]').css('opacity') == '1') {
+        updateFreshDeskTicketInsightLineChart();
+    } else {
+        updateL5FreshdeskTicketInsightPieChart();
+    }
+}
+
+function updateL5FreshdeskTicketInsightPieChart() {
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($("#l2_ticket_insight_date_filter").val() != '') {
+            var date_range = $("#l2_ticket_insight_date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+
+        // Freshdesk Ticket Status
+        request_ds['ticket_status'] = $('#freshdesk_ticket_status').val();
+
+        // Question Error Type
+        let question_error_type = null;
+        if($('#freshdesk_question_error_types').val() != '') {
+            question_error_type = $('#freshdesk_question_error_types').val();
+        }
+        request_ds['question_error_type'] = question_error_type;
+        return request_ds;
+    }
+
+    function createDatasetOfUniqueLabels(dataset) {
+        // Dataset may contain L2 exams of same name but they belongs to different L1 exam. That's why it gets necessary to make
+        // each L2 exam name unique by appending L1 exam name next to it enclosed in brackets, for e.g., L2_exam (L1_exam)
+        var label_cnt_ds = {};
+        $.each(dataset, function(_, node) {
+            if(!(node[2] in label_cnt_ds)) {
+                label_cnt_ds[node[2]] = [];
+            }
+            if($.inArray(node[1], label_cnt_ds[node[2]]) == -1) {
+                // Know how many L1 exam are there for the same L2 exam name
+                label_cnt_ds[node[2]].push(node[1]);
+            }
+        });
+        // Create a dataset for unique label of structure, similar to [ [new_unique_label, date, count] ]
+        var unique_label_dataset = [];
+        $.each(dataset, function(_, node) {
+            var new_label = node[2];
+            if(label_cnt_ds[node[2]].length > 1) {
+                // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                new_label += ` (${node[1]})`;
+            }
+            unique_label_dataset.push([node[0], new_label, node[3]]);
+        });
+        return unique_label_dataset;
+    }
+
+    let load_animation_node = $('#card_l2_freshdesk_ticket_insight .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
+    let url = "/api/v1/global_user/analytics/exam_based?action=l2_freshdesk_ticket_insight&chart=pie";
+    let request_ds = generateRequestDS();
+    $.post(url, request_ds, function(resp) {
+        let json_data = resp.result.data;
+        json_data['data'] = createDatasetOfUniqueLabels(json_data['data']);
+        let l2_ticket_status_pie_graph_ds = {
+            'data_names': [],
+            'data_values': [],
+            'l2_ids': [],
+        };
+
+        $.each(json_data['data'], function(_, data) {
+            l2_ticket_status_pie_graph_ds['data_names'].push(data[1]);
+            l2_ticket_status_pie_graph_ds['data_values'].push(data[0]);
+            l2_ticket_status_pie_graph_ds['l2_ids'].push(data[2]);
+        });
+
+        // Allow only top candidates to be shown on legend
+        let max_legend_count = 10;
+        if(l2_ticket_status_pie_graph_ds['data_names'].length > max_legend_count) {
+            $('#card_l2_freshdesk_ticket_insight .trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_ticket_status_pie_graph_ds['data_names'].length}`);
+        } else {
+            $('#card_l2_freshdesk_ticket_insight .trending_legend_text').html('');
+        }
+
+        // Last update Date
+        let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        let earliest_last_update = convertToTimestamp(json_data['earliest_last_update']);
+        let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(earliest_last_update)} ago)`;
+        $('#card_l2_freshdesk_ticket_insight .data_last_fetch').html(message);
+
+        toggleTicketInsightGraphCanvas();
+        // Draw graph
+        updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
+   });
+}
+
+function updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, removeLoadingAnimationCallback) {
+    if (L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH.destroy();
+    }
+
+    if(!l2_ticket_status_pie_graph_ds.data_values.length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper').hide();
+        $('#card_l2_freshdesk_ticket_insight .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper').fadeIn();                    // Show canvas
+    $('#card_l2_freshdesk_ticket_insight .no_data').hide();                                // Hide no-data message
+    $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper canvas').prop('height', 450);  // Explicit height setting
+
+    // Prepare chart
+    L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH = new Chart($('#card_l2_freshdesk_ticket_insight .pie_chart_canvas'), {
+        responsive: true,
+        type: 'pie',
+        data: {
+            labels: l2_ticket_status_pie_graph_ds.data_names,
+            datasets: [{
+                data: l2_ticket_status_pie_graph_ds.data_values,
+                l2_ids: l2_ticket_status_pie_graph_ds.l2_ids
+            }],
+        },
+        options: {
+            legend: {
+                display: true,
+                position: 'bottom',
+                labels: {
+                    filter: function(item, data) {
+                        // Allow only top trending legends
+                        if (item.index < max_legend_count) {
+                            let legend_weight = data.datasets[0]['data'][item.index];
+                            item['text'] = `${item['text']} (${legend_weight})`;
+                            return item;
+                        }
+                    }
+                }
+            },
+            hover: {
+                onHover: function(e, el) {
+                    $('#card_l2_freshdesk_ticket_insight .pie_chart_canvas').css("cursor", el[0] ? "pointer" : "default");
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+    removeLoadingAnimationCallback();
+}
+
+//  ############################## FRESHDESK TICKET INSIGHT LINE CHART ######################################
+
+function clickEventDrawTicketInsightLineChart(evt) {
+    let activePoints = L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH.getElementsAtEvent(evt);
+    let dataset_idx = activePoints[0]["_datasetIndex"];
+    let label_idx = activePoints[0]["_index"];
+    let label_l2_id = L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH.data.datasets[dataset_idx]['l2_ids'][label_idx];
+    let l2_exam_name = L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH.data.labels[label_idx];
+    // Store l2_exam_name and l2_data which will later be used as to draw line graph. The format of data which is going to store is "l2_id:l2_exam_name"
+    let l2_data = `${label_l2_id}:${l2_exam_name}`;
+    $('#card_l2_freshdesk_ticket_insight input[name="ticket_status_l2_data"]').val(l2_data);
+    updateFreshDeskTicketInsightLineChart();
+}
+
+function updateFreshDeskTicketInsightLineChart() {
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($("#l2_ticket_insight_date_filter").val() != '') {
+            var date_range = $("#l2_ticket_insight_date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+
+        // Freshdesk Ticket Status
+        request_ds['ticket_status'] = $('#freshdesk_ticket_status').val();
+
+        // Question Error Type
+        let question_error_type = null;
+        if($('#freshdesk_question_error_types').val() != '') {
+            question_error_type = $('#freshdesk_question_error_types').val();
+        }
+        request_ds['question_error_type'] = question_error_type;
+        return request_ds;
+    }
+
+    let l2_data = $('#card_l2_freshdesk_ticket_insight input[name="ticket_status_l2_data"]').val().split(':');
+    let l2_id = l2_data[0];
+    let l2_exam_name = l2_data[1];
+
+    let load_animation_node = $('#card_l2_freshdesk_ticket_insight .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+    let request_ds = generateRequestDS();
+    let url = `/api/v1/global_user/analytics/exam_based?action=l2_freshdesk_ticket_insight&l2_id=${l2_id}&chart=line`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let l2_ticket_insight_line_graph_ds = [];
+            let data = [];
+            $.each(json_data['data'], function(idx, node) {
+                data.push({x: node[0], y: node[1]});
+            });
+            if(data.length) {
+                l2_ticket_insight_line_graph_ds = [{
+                    'label': l2_exam_name,
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': data,
+                }];
+            }
+            let unit = json_data['date_unit'], date_format = null;
+            if(unit == 'year') {
+                date_format = 'YYYY';
+            } else if(unit == 'month') {
+                date_format = 'MMM YYYY';
+            } else {
+                date_format = 'MMM D';
+            }
+            toggleTicketInsightGraphCanvas(1);
+            // Draw graph
+            updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, function() {
+                toggleLoadAnimation(load_animation_node, 'off');
+            });
+        }
+    });
+}
+
+function updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if (L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH.destroy();
+    }
+
+    if(!l2_ticket_insight_line_graph_ds.length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper').hide();
+        $('#card_l2_freshdesk_ticket_insight .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper').fadeIn();                    // Show canvas
+    $('#card_l2_freshdesk_ticket_insight .no_data').hide();                                // Hide no-data message
+    $('#card_l2_freshdesk_ticket_insight .canvasAreaWrapper canvas').prop('height', 450);  // Explicit height setting
+
+    // Prepare chart
+    L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH = new Chart($('#card_l2_freshdesk_ticket_insight .line_chart_canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: l2_ticket_insight_line_graph_ds
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            tooltips: {
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            legend: {
+                display: true,
+                position: 'bottom',
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+    removeLoadingAnimationCallback();
+}
+
+function toggleTicketInsightGraphCanvas(show_line_chart_canvas = false) {
+    if(show_line_chart_canvas) {
+        $('#card_l2_freshdesk_ticket_insight .trending_legend_text').hide();
+        $('#card_l2_freshdesk_ticket_insight .pie_chart_canvas').hide();
+        $('#card_l2_freshdesk_ticket_insight .line_chart_canvas').fadeIn(500);
+        $('#card_l2_freshdesk_ticket_insight button[name="toggle_pie_chart_btn"]').fadeTo(500, 1);
+    } else {
+        $('#card_l2_freshdesk_ticket_insight .trending_legend_text').fadeIn(400);
+        $('#card_l2_freshdesk_ticket_insight .line_chart_canvas').hide();
+        $('#card_l2_freshdesk_ticket_insight .pie_chart_canvas').fadeIn();
+        $('#card_l2_freshdesk_ticket_insight button[name="toggle_pie_chart_btn"]').fadeTo(500, 0);
+    }
+}
+
+function updateFreshdeskQuestionErrorTypeDropdown() {
+    let url = '/api/v1/global_user/analytics/exam_based?action=freshdesk_question_error_types';
+    let promise = new Promise(resolve => {
+        $.get(url, function(resp) {
+            let data = resp.result.data;
+            let html = '<option value="" selected>All</option>';
+            $.each(data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`;
+            });
+            $('#freshdesk_question_error_types').html(html);
+            resolve();
+        });
+    });
+    return promise;
 }
 
 // ###########################################################################################################
@@ -445,6 +796,39 @@ function toggleLoadAnimation(container_node, state) {
 
 function round2DecimalPlaces(x) { 
     return Number(Math.round(x+'e2')+'e-2'); 
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    var difference_ms = (new Date()).getTime() - date.getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
 }
 
 // ###########################################################################################################
