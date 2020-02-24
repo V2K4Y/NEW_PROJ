@@ -1098,7 +1098,7 @@ async def generate_menu(pool):
         else:
             b = '''
                 <li class="Ts_more_exm_name">
-                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/exams/%s/%s';"><i class="fa fa-external-link"></i></span></a>
+                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/exams/%s/%s';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
                     <ul class="Ts_more_sublist" style="display: block;">
                         %s
                     </ul>
