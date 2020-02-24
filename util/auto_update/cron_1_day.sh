@@ -8,6 +8,7 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python mergePassageWithQuestionStringAccordingL2Id.py
 ~/Python/Python35/bin/python autoUpdateEgAnalyticsL2ExamRating.py
 ~/Python/Python35/bin/python autoUpdateSitemap.py
+~/Python/Python35/bin/python autoUpdateFreshdeskInsightTable.py &
 
 cd "google_play"
 ~/Python/Python35/bin/python autoUpdateGPlayInsight.py

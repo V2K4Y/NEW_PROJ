@@ -68,7 +68,7 @@ USER_ROLES = {
                 'Transactions': {'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
-                'ExamBasedAnalytics': {'post'}
+                'ExamBasedAnalytics': {'get', 'post'}
             }
         },
     }
