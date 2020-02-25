@@ -5,8 +5,7 @@ const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
 var TRANSACTION_GRAPH_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
-var L2_EXAM_RATING_PIE_GRAPH = null;
-var L2_EXAM_RATING_LINE_GRAPH = null;
+var L2_EXAM_RATING_GRAPH = null;
 var L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH = null;
 var L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH = null;
 
@@ -180,15 +179,6 @@ function updateSignupIntentGraphCanvas(l0_graph_datasets, max_legend_count, tota
 // ########################################## EXAM RATING ANALYTICS ##########################################
 
 function updateL2ExamRatingGraph() {
-    // We use "toggle_pie_chart_btn" to identify which graph is visible. We use this because this button will be visible only for the "Line chart" and hidden for "Pie chart"
-    if($('#card_l2_exam_rating_graph button[name="toggle_pie_chart_btn"]').css('opacity') == '1') {
-        updateL2ExamRatingLineGraph();
-    } else {
-        updateL2ExamRatingPieGraph();
-    }
-}
-
-function updateL2ExamRatingPieGraph() {
     function generateRequestDS() {
         let request_ds = {};
         let from_date = null, to_date = null;       // empty should always be null
@@ -205,6 +195,11 @@ function updateL2ExamRatingPieGraph() {
         request_ds['min_rating'] = rating_range[0];
         request_ds['max_rating'] = rating_range[1];
 
+        // App Range
+        request_ds['total_l2_exams_to_plot'] = $('input[name="total_l2_exams_to_plot"]').val();
+
+        // Exam rating sort order
+        request_ds['exam_rating_sort_order'] = 'desc';
         return request_ds;
     }
 
@@ -213,23 +208,23 @@ function updateL2ExamRatingPieGraph() {
         // each L2 exam name unique by appending L1 exam name next to it enclosed in brackets, for e.g., L2_exam (L1_exam)
         var label_cnt_ds = {};
         $.each(dataset, function(_, node) {
-            if(!(node[2] in label_cnt_ds)) {
-                label_cnt_ds[node[2]] = [];
+            if(!(node[3] in label_cnt_ds)) {
+                label_cnt_ds[node[3]] = [];
             }
-            if($.inArray(node[1], label_cnt_ds[node[2]]) == -1) {
+            if($.inArray(node[4], label_cnt_ds[node[3]]) == -1) {
                 // Know how many L1 exam are there for the same L2 exam name
-                label_cnt_ds[node[2]].push(node[1]);
+                label_cnt_ds[node[3]].push(node[4]);
             }
         });
         // Create a dataset for unique label of structure, similar to [ [new_unique_label, date, count] ]
         var unique_label_dataset = [];
         $.each(dataset, function(_, node) {
-            var new_label = node[2];
-            if(label_cnt_ds[node[2]].length > 1) {
+            var new_label = node[3];
+            if(label_cnt_ds[node[3]].length > 1) {
                 // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
-                new_label += ` (${node[1]})`;
+                new_label += ` (${node[4]})`;
             }
-            unique_label_dataset.push([node[0], new_label, node[3], node[4]]);
+            unique_label_dataset.push([node[0], node[1], node[2], new_label]);
         });
         return unique_label_dataset;
     }
@@ -237,54 +232,65 @@ function updateL2ExamRatingPieGraph() {
     let load_animation_node = $('#card_l2_exam_rating_graph .canvasWrapper');
     toggleLoadAnimation(load_animation_node, 'on');
 
-    let url = "/api/v1/global_user/analytics/exam_based?action=get_l2_exam_rating_data&chart=pie";
+    let url = "/api/v1/global_user/analytics/exam_based?action=get_l2_exam_rating_data";
     let request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
         json_data['data'] = createDatasetOfUniqueLabels(json_data['data']);
-        let l2_exam_rating_pie_graph_ds = {
-            'data_names': [],
-            'data_values': [],
-            'l2_ids': [],
-            'rating_count': [],
-        };
+        let l2_rating_graph_datasets = [], l2_rating_graph_dataset_idx_map = {};
+        // Prepare "l2_rating_graph_datasets", this will be used by "updateL2ExamRatingGraphCanvas()"
 
         $.each(json_data['data'], function(_, data) {
-            l2_exam_rating_pie_graph_ds['data_names'].push(data[1]);
-            l2_exam_rating_pie_graph_ds['data_values'].push(round2DecimalPlaces(data[3]));
-            l2_exam_rating_pie_graph_ds['l2_ids'].push(data[0]);
-            l2_exam_rating_pie_graph_ds['rating_count'].push(data[2]);
+            let curr_l2_idx = l2_rating_graph_dataset_idx_map[data[1]];
+            if (curr_l2_idx === undefined) {
+                curr_l2_idx = l2_rating_graph_datasets.length;
+                l2_rating_graph_dataset_idx_map[data[1]] = curr_l2_idx;
+                l2_rating_graph_datasets.push({
+                    'label': data[3],
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': [],
+                    'total_rating': 0,                // This is a non-chartJS variable that we is used to store total_rating for calculating average rating
+                });
+            }
+            l2_rating_graph_datasets[curr_l2_idx]['total_rating'] += data[2];
+            l2_rating_graph_datasets[curr_l2_idx]['data'].push({'x': data[0], 'y': round2DecimalPlaces(data[2])});
         });
+
+        let unit = json_data['date_unit'], date_format = null;
+        if(unit == 'year') {
+            date_format = 'YYYY';
+        } else if(unit == 'month') {
+            date_format = 'MMM YYYY';
+        } else {
+            date_format = 'MMM D';
+        }
+
+        // Sort the dataset so that the allowed legends will appear in order
+        l2_rating_graph_datasets.sort((first, second) => (second['total_rating']* first['data'].length) - (first['total_rating'] * second['data'].length));
 
         // Allow only top candidates to be shown on legend
         let max_legend_count = 10;
-        if(l2_exam_rating_pie_graph_ds['data_names'].length > max_legend_count) {
-            $('#card_l2_exam_rating_graph .trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_exam_rating_pie_graph_ds['data_names'].length}`);
+        if(l2_rating_graph_datasets.length > max_legend_count) {
+            $('#card_l2_exam_rating_graph .trending_legend_text').html(`Only ${max_legend_count} top Level 2 are mentioned in legend, but graph is plotted for ${l2_rating_graph_datasets.length}`);
         } else {
             $('#card_l2_exam_rating_graph .trending_legend_text').html('');
         }
 
-        // Last update Date
-        let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-        let last_updated_date = convertToTimestamp(json_data['last_updated_date']);
-        let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
-        $('#card_l2_exam_rating_graph .data_last_fetch').html(message);
-
-        toggleExamRatingGraphCanvas();
         // Draw graph
-        updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, function() {
+        updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_count, date_format, unit, function() {
             toggleLoadAnimation(load_animation_node, 'off');
         });
    });
 }
 
-function updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, removeLoadingAnimationCallback) {
-    if (L2_EXAM_RATING_PIE_GRAPH != null) {
+function updateL2ExamRatingGraphCanvas(l2_rating_graph_datasets, max_legend_count, date_format, unit, removeLoadingAnimationCallback) {
+    if (L2_EXAM_RATING_GRAPH != null) {
         // To update the current graph, its important to destroy the original
-        L2_EXAM_RATING_PIE_GRAPH.destroy();
+        L2_EXAM_RATING_GRAPH.destroy();
     }
 
-    if(!l2_exam_rating_pie_graph_ds.data_values.length) {
+    if(!l2_rating_graph_datasets.length) {
         // Handler No data case
         removeLoadingAnimationCallback();
         $('#card_l2_exam_rating_graph .canvasAreaWrapper').hide();
@@ -298,164 +304,11 @@ function updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legen
     $('#card_l2_exam_rating_graph .canvasAreaWrapper canvas').prop('height', 450);  // Explicit height setting
 
     // Prepare chart
-    L2_EXAM_RATING_PIE_GRAPH = new Chart($('#card_l2_exam_rating_graph .pie_chart_canvas'), {
-        responsive: true,
-        type: 'pie',
-        data: {
-            labels: l2_exam_rating_pie_graph_ds.data_names,
-            datasets: [{
-                data: l2_exam_rating_pie_graph_ds.data_values,
-                l2_ids: l2_exam_rating_pie_graph_ds.l2_ids,
-                rating_count: l2_exam_rating_pie_graph_ds.rating_count
-            }],
-        },
-        options: {
-            tooltips: {
-                callbacks: {
-                    label: function(tooltipItem, data) {
-                        let label = data.labels[tooltipItem.index];
-                        return [label];
-                    },
-                    footer: function(tooltipItem, data) {
-                        let idx = tooltipItem[0].index;
-                        let dataset_index = tooltipItem[0].datasetIndex;
-                        let rating_count = data.datasets[dataset_index]['rating_count'][idx];
-                        let avg_rating = data.datasets[dataset_index]['data'][idx];
-                        return [`Average Rating: ${avg_rating}`, `Total Users: ${rating_count}`];
-                    }
-                }
-            },
-            legend: {
-                display: true,
-                position: 'bottom',
-                labels: {
-                    filter: function(item, data) {
-                        // Allow only top trending legends
-                        if (item.index < max_legend_count) {
-                            let legend_weight = data.datasets[0]['data'][item.index];
-                            item['text'] = `${item['text']} (${legend_weight})`;
-                            return item;
-                        }
-                    }
-                }
-            },
-            hover: {
-                onHover: function(e, el) {
-                    $('#card_l2_exam_rating_graph .pie_chart_canvas').css("cursor", el[0] ? "pointer" : "default");
-                }
-            },
-            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
-            plugins: {
-                colorschemes: {
-                    scheme: 'tableau.Classic10',
-                }
-            }
-        }
-    });
-    removeLoadingAnimationCallback();
-}
-
-
-//  ############################## L2 Exam Rating LINE CHART ######################################
-
-function clickEventDrawExamRatingLineChart(evt) {
-    let activePoints = L2_EXAM_RATING_PIE_GRAPH.getElementsAtEvent(evt);
-    let dataset_idx = activePoints[0]["_datasetIndex"];
-    let label_idx = activePoints[0]["_index"];
-    let label_l2_id = L2_EXAM_RATING_PIE_GRAPH.data.datasets[dataset_idx]['l2_ids'][label_idx];
-    let l2_exam_name = L2_EXAM_RATING_PIE_GRAPH.data.labels[label_idx];
-    // Store l2_exam_name and l2_data which will later be used as to draw line graph. The format of data which is going to store is "l2_id:l2_exam_name"
-    let l2_data = `${label_l2_id}:${l2_exam_name}`;
-    $('#card_l2_exam_rating_graph input[name="exam_rating_l2_data"]').val(l2_data);
-    updateL2ExamRatingLineGraph();
-}
-
-function updateL2ExamRatingLineGraph() {
-    function generateRequestDS() {
-        let request_ds = {};
-        let from_date = null, to_date = null;       // empty should always be null
-        if($("#exam_rating_date_filter").val() != '') {
-            var date_range = $("#exam_rating_date_filter").data('daterangepicker');
-            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
-            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
-        }
-        request_ds['from_date'] = from_date;
-        request_ds['to_date'] = to_date;
-
-        // Rating Range
-        let rating_range = $('input[name="rating_range"]').val().split(',');
-        request_ds['min_rating'] = rating_range[0];
-        request_ds['max_rating'] = rating_range[1];
-
-        return request_ds;
-    }
-
-    let l2_data = $('#card_l2_exam_rating_graph input[name="exam_rating_l2_data"]').val().split(':');
-    let l2_id = l2_data[0];
-    let l2_exam_name = l2_data[1];
-
-    let load_animation_node = $('#card_l2_exam_rating_graph .canvasWrapper');
-    toggleLoadAnimation(load_animation_node, 'on');
-    let request_ds = generateRequestDS();
-    let url = `/api/v1/global_user/analytics/exam_based?action=get_l2_exam_rating_data&l2_id=${l2_id}&chart=line`;
-    $.post(url, request_ds, function(resp) {
-        if(resp.status) {
-            let json_data = resp.result.data;
-            let l2_exam_rating_line_graph_ds = [];
-            let data = [];
-            $.each(json_data['data'], function(idx, node) {
-                data.push({x: node[0], y: round2DecimalPlaces(node[1])});
-            });
-            if(data.length) {
-                l2_exam_rating_line_graph_ds = [{
-                    'label': l2_exam_name,
-                    'fill': false,
-                    'borderWidth': 2,
-                    'data': data,
-                }];
-            }
-            let unit = json_data['date_unit'], date_format = null;
-            if(unit == 'year') {
-                date_format = 'YYYY';
-            } else if(unit == 'month') {
-                date_format = 'MMM YYYY';
-            } else {
-                date_format = 'MMM D';
-            }
-            toggleExamRatingGraphCanvas(1);
-            // Draw graph
-            updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, function() {
-                toggleLoadAnimation(load_animation_node, 'off');
-            });
-        }
-    });
-}
-
-function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
-    if (L2_EXAM_RATING_LINE_GRAPH != null) {
-        // To update the current graph, its important to destroy the original
-        L2_EXAM_RATING_LINE_GRAPH.destroy();
-    }
-
-    if(!l2_exam_rating_line_graph_ds.length) {
-        // Handler No data case
-        removeLoadingAnimationCallback();
-        $('#card_l2_exam_rating_graph .canvasAreaWrapper').hide();
-        $('#card_l2_exam_rating_graph .no_data').fadeIn();
-        return;
-    }
-
-    // Showing graph initially makes the graph animation visible
-    $('#card_l2_exam_rating_graph .canvasAreaWrapper').fadeIn();                    // Show canvas
-    $('#card_l2_exam_rating_graph .no_data').hide();                                // Hide no-data message
-    $('#card_l2_exam_rating_graph .canvasAreaWrapper canvas').prop('height', 450);  // Explicit height setting
-
-    // Prepare chart
-    L2_EXAM_RATING_LINE_GRAPH = new Chart($('#card_l2_exam_rating_graph .line_chart_canvas'), {
+    L2_EXAM_RATING_GRAPH = new Chart($('#card_l2_exam_rating_graph canvas'), {
         responsive: true,
         type: 'line',
         data: {
-            datasets: l2_exam_rating_line_graph_ds
+            datasets: l2_rating_graph_datasets
         },
         options: {
             scales: {
@@ -479,6 +332,17 @@ function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_fo
             legend: {
                 display: true,
                 position: 'bottom',
+                labels: {
+                    filter: function(item, data) {
+                        // Allow only top trending legends
+                        if (item.datasetIndex < max_legend_count) {
+                            var dataset_length = data['datasets'][item.datasetIndex]['data'].length;
+                            let legend_weight = round2DecimalPlaces(data['datasets'][item.datasetIndex]['total_rating'] / dataset_length);
+                            item['text'] = `${item['text']} (${legend_weight})`;
+                            return item;
+                        }
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
@@ -488,21 +352,8 @@ function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_fo
             }
         }
     });
-    removeLoadingAnimationCallback();
-}
 
-function toggleExamRatingGraphCanvas(show_line_chart_canvas = false) {
-    if(show_line_chart_canvas) {
-        $('#card_l2_exam_rating_graph .trending_legend_text').hide();
-        $('#card_l2_exam_rating_graph .pie_chart_canvas').hide();
-        $('#card_l2_exam_rating_graph .line_chart_canvas').fadeIn(500);
-        $('#card_l2_exam_rating_graph button[name="toggle_pie_chart_btn"]').fadeTo(500, 1);
-    } else {
-        $('#card_l2_exam_rating_graph .trending_legend_text').fadeIn(400);
-        $('#card_l2_exam_rating_graph .line_chart_canvas').hide();
-        $('#card_l2_exam_rating_graph .pie_chart_canvas').fadeIn();
-        $('#card_l2_exam_rating_graph button[name="toggle_pie_chart_btn"]').fadeTo(500, 0);
-    }
+    removeLoadingAnimationCallback();
 }
 
 // ###########################################################################################################

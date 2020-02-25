@@ -125,8 +125,8 @@
 													<p class="lang_style">
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>
-													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Re attempt</a>
-													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Start Test</a>
+													<a class="tst_reAtmptLink" ng-if="paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Re attempt</a>
+													<a ng-if="!paper[7]" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Start Test</a>
 												</div>
 												<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
 													<p class="lang_style">
@@ -160,7 +160,7 @@
 		</div>
 		<div id="footer"></div>
 	</div>
-	{% if r_data['id'] not in [122, 135, 137, 138, 141] %}
+	{% if r_data['id'] not in [122, 135, 138, 141] %}
 	<div id="unlockTest">&nbsp;</div>
 	<div class="row testSunlock">
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">

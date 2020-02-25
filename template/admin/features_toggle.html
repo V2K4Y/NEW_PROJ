@@ -41,7 +41,6 @@ function getWCtable() {
             <th>SSO</th>
             <th>L2 Singlepage</th>
             <th>Allow Test Limit</th>
-            <th>Allow Test Re-attempt</th>
             <th>Online Pay</th>
         </tr>
         `;
@@ -58,7 +57,6 @@ function getWCtable() {
                 <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_test_reattempt" onclick="submitForm(this, true)" ${'ft_allow_test_reattempt' in dt[10] ? '':'checked'}></td>
                 <td style="text-align:left;">
                     <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
                     <label for="pg_no_razorpay">Razorpay</label>
