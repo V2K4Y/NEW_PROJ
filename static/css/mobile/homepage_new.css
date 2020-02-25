@@ -676,3 +676,11 @@ h3.mbH_tst_banner_text {
 	width: 10%;
 	vertical-align: middle;
   }
+
+  @media (max-width: 400px) {
+    /* For mobile phones: */
+    .NwBannerSlider .lSPager.lSpg {
+        display: flex !important;
+        justify-content: center;
+    }
+}

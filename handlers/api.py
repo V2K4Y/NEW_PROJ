@@ -305,21 +305,26 @@ class EC_L3(BaseHandler):
                     ) AS x2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
-            if res_stat is None:
-                # This happens when the L2 is newly created and we don't have any L5s listed in it.
-                stat = [0, 0, 0]
-            else:
-                # Increase the test count & students count
-                # The count should be realistic
-                calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
-                calculated_total_users = calculated_tests_taken - (calculated_tests_taken//(calculated_tests_taken/10))
-                stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
+            # Re-attempt setting of the wl_client
+            q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+            
+        if res_stat is None:
+            # This happens when the L2 is newly created and we don't have any L5s listed in it.
+            stat = [0, 0, 0]
+        else:
+            # Increase the test count & students count
+            # The count should be realistic
+            calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+            calculated_total_users = calculated_tests_taken - (calculated_tests_taken//(calculated_tests_taken/10))
+            stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
         data['students'] = stat[2]
+        data['disallow_reattempt'] = disallow_reattempt
         ##############################################################
         for L3 in L3s:
             data['L3'].append({
@@ -1554,6 +1559,10 @@ class UserProfileHandler(BaseHandler):
                             ''' % (self.eg_hosttable_prefix)
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
+                    # Re-attempt setting of the wl_client
+                    q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+                    disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
             response_ds_attemped = []
             for test in user_attempted_tests:
@@ -1580,7 +1589,8 @@ class UserProfileHandler(BaseHandler):
                 response_ds_page_1 = {
                     'attempted': ['Attempted', response_ds_attemped, attempted_count],
                     'bought': ['Packages Bought', []],
-                    'free_tests': free_tests_ds
+                    'free_tests': free_tests_ds,
+                    'disallow_reattempt': disallow_reattempt
                 }
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
