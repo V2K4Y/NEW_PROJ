@@ -88,6 +88,7 @@
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
         $scope.showFilter = true;
+        $scope.disallowReattempt = false;
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
@@ -278,6 +279,7 @@
             $http(req).then(function(response){
                 if(response.status) {
                     if($scope.page < 2){
+                        $scope.disallowReattempt = response.data.result.data.disallow_reattempt;
                         $scope.boughtPackages = response.data.result.data.bought[1];
                         $scope.attemptedExams = [...response.data.result.data.attempted[1]];}
                         if($scope.attemptedExams.length < 10)
