@@ -148,7 +148,7 @@
 											<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
 										</div>
 										<div class="tsMt_examRight_p">
-											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start">Re-attempt</a>
+											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt">Re-attempt</a>
 											<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink">Result</a>
 										</div>
 									</div>
