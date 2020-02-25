@@ -58,9 +58,18 @@
     <!-- Exam Rating Analytics -->
     <div class="col-12">
         <div class="card" id="card_l2_exam_rating_graph">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <strong>User Test Rating Level 2</strong>
+            <div class="card-header text-center">
+                <div class="pull-left-md">
+                    <span style="vertical-align: middle;">
+                        <i class="fa fa-align-justify" style="padding-right: 0.5em;"></i>
+                        <strong>User Test Rating Level 2 <span class="small text-muted data_last_fetch"></span></strong>
+                    </span>
+                </div>
+                <div class="pull-right-md">
+                    <button class="btn btn-warning btn-sm" name="toggle_pie_chart_btn" style="opacity: 0;padding: 0.2rem 0.5rem" onclick="updateL2ExamRatingPieGraph()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                </div>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -68,7 +77,9 @@
                     <!-- This construct allows for scrolling -->
                         <div class="canvasWrapper">
                             <div class="canvasAreaWrapper">
-                                <canvas class="chartjs-render-monitor">
+                                <canvas class="chartjs-render-monitor pie_chart_canvas" onclick="clickEventDrawExamRatingLineChart(event, this)">
+                                </canvas>
+                                <canvas class="chartjs-render-monitor line_chart_canvas" style="display: none;">
                                 </canvas>
                             </div>
                             <div class="no_data text-center" style="display: none;">
@@ -80,11 +91,13 @@
                         <div class="text-center">
                             <span class="small text-muted trending_legend_text"></span>
                         </div>
+                        <!-- Store l2_id and l2_exam_name for which the line graph has to be drawn -->
+                        <input style="display: none;" name="exam_rating_l2_data" type="text">
                     </div>
                 </div>
                 <hr />
                 <div class="row">
-                    <div class="col-sm-12 col-md-4">
+                    <div class="col-sm-12 col-md-4 offset-md-2">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Date</small>
                             <div class="input-group">
@@ -101,14 +114,6 @@
                             <span class="small text-muted">Rating Scale Filter (can be adjusted from both sides)</span>
                             <div style="padding: 1em 0em">
                                 <input type="hidden" class="slider-input range-slider" name="rating_range" value="1,5">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-12 col-md-4">
-                        <div class="callout callout-info mb-0 mt-0 margin-top-sm">
-                            <span class="small text-muted">No. of L2 Exams to plot</span>
-                            <div style="padding: 1em 0em">
-                                <input type="hidden" class="slider-input range-slider" name="total_l2_exams_to_plot" value="10">
                             </div>
                         </div>
                     </div>

@@ -1660,6 +1660,7 @@ Holds record of l2 exams rating
     • user_rating        : Rating of L2 exams
     • recheck_rating     : It is used to update "user_rating" column if the rating in eg_user_report for the particular date is NULL, it is done so as to update rating which is updated by the user after sometime
     • date_created       : Time at which rating is recorded
+    • last_update_date   : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the exam rating update utility.
 
 NOTE: Data for this table is calculated from eg_1_user_report. "user_rating" is calculated by taking the average of "test_rating" of "user_report" table by aggregating it on the basis of "date_submitted"
       on hourly basis. This is done by running the script "autoUpdateEgAnalyticsL2ExamRating.py". UNIQUE constraint on (L2_id, date_created) is required to update the "user_rating" for the "time" on which the script
@@ -1672,6 +1673,7 @@ CREATE TABLE eg_analytics_l2_exam_rating (
     user_rating INTEGER NOT NULL,
     recheck_rating BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY (ID),
     UNIQUE (l2_id, date_created),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
