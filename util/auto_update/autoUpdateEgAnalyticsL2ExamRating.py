@@ -1,7 +1,10 @@
-from dotenv import load_dotenv
-import asyncpg
 from os import getenv, path
+from datetime import datetime, timezone
+
+import asyncpg
 import asyncio
+
+from dotenv import load_dotenv
 
 dotenv_path = path.join(path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -53,12 +56,13 @@ async def main():
 
         res = await connection.fetch(q, *optional_q_args)
 
-    insert_data_rows = [(_['l2_id'], _['avg_rating'], _['truncated_date']) for _ in res]
+    current_update_time = datetime.utcnow().replace(tzinfo=timezone.utc)
+    insert_data_rows = [(_['l2_id'], _['avg_rating'], _['truncated_date'], current_update_time) for _ in res]
     batch_size = 1000
     q = '''
-        INSERT INTO eg_analytics_l2_exam_rating (l2_id, user_rating, date_created) VALUES($1, $2, $3)
+        INSERT INTO eg_analytics_l2_exam_rating (l2_id, user_rating, date_created, last_update_date) VALUES($1, $2, $3, $4)
         ON CONFLICT (l2_id, date_created)
-        DO UPDATE SET user_rating=$2;
+        DO UPDATE SET user_rating=$2, last_update_date=$4;
         '''
     for st_idx in range(0, len(insert_data_rows), batch_size):
         insert_rows_batch = insert_data_rows[st_idx : st_idx + batch_size]

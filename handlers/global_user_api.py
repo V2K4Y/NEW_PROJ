@@ -1036,8 +1036,8 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             max_rating = float(self.get_body_argument('max_rating'))
             from_date = self.get_body_argument('from_date')
             to_date   = self.get_body_argument('to_date')
-            total_l2_exams_to_plot = int(self.get_body_argument('total_l2_exams_to_plot'))
-            exam_rating_sort_order = self.get_body_argument('exam_rating_sort_order')
+            l2_id = self.get_argument('l2_id', None)
+            chart = self.get_argument('chart')
 
             optional_q, optional_q_args = [], []
 
@@ -1051,58 +1051,75 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
+            # CASE: l2_id
+            if l2_id is not None:
+                l2_id = int(l2_id)
+                q = 'L2.ID=$%s' % (len(optional_q)+3)
+                optional_q.append(q); optional_q_args.append(l2_id)
+
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
- 
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT MIN(EALER.date_created) as from_date, MAX(EALER.date_created) AS to_date
-                    FROM eg_analytics_l2_exam_rating AS EALER
-                    WHERE user_rating BETWEEN $1 AND $2 %s;
-                    ''' % mod_optional_q
-                result_daterange = await connection.fetchrow(q, min_rating, max_rating, *optional_q_args)
 
-                if result_daterange['from_date'] and result_daterange['to_date']:
-                    # Get date unit
-                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+            if chart == 'pie':
+                async with self.settings['pool'].acquire() as connection:
+                    # Get last update date
+                    q = "SELECT last_update_date::TEXT FROM eg_analytics_l2_exam_rating ORDER BY ID DESC LIMIT 1;"
+                    last_updated_date = await connection.fetchval(q)
 
                     # Get data
                     q = '''
-                        SELECT LATEST_DATE_TABLE.l2_id
-                        FROM (
-                            SELECT L2.ID AS l2_id, MAX(EALER.date_created) AS latest_date
-                            FROM eg_analytics_l2_exam_rating AS EALER
-                            INNER JOIN eg_exams AS L2 ON L2.ID = EALER.l2_id
-                            WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4
-                            GROUP BY L2.ID
-                        ) AS LATEST_DATE_TABLE
-                        INNER JOIN eg_analytics_l2_exam_rating AS EALER ON EALER.l2_ID = LATEST_DATE_TABLE.l2_ID AND EALER.date_created = LATEST_DATE_TABLE.latest_date
-                        ORDER BY EALER.user_rating %s LIMIT $5;
-                        ''' % exam_rating_sort_order
-                    res = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'], total_l2_exams_to_plot)
-                    l2_ids = [_['l2_id'] for _ in res]
-
-                    q = '''
-                        SELECT DATE_TRUNC('%s', EALER.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(EALER.user_rating)::FLOAT AS avg_rating, L2.ID AS l2_id, L2.exam_name AS l2_name, L1.exam_name AS l1_name
+                        SELECT L2.ID AS l2_id, L1.exam_name AS l1_name, L2.exam_name AS l2_name, COUNT(1) AS rating_count, AVG(EALER.user_rating)::FLOAT AS avg_rating
                         FROM eg_analytics_l2_exam_rating AS EALER
-                        INNER JOIN eg_exams AS L2 ON L2.ID = EALER.l2_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        WHERE EALER.user_rating BETWEEN $1 AND $2 AND EALER.date_created BETWEEN $3 AND $4 AND L2.ID = ANY($5::int[])
-                        GROUP BY truncated_date, L2.ID, L1.ID
-                        ORDER BY truncated_date;
-                        ''' % date_unit
-                    result_dataset = await connection.fetch(q, min_rating, max_rating, result_daterange['from_date'], result_daterange['to_date'], l2_ids)
-                    result_dataset = [(_['truncated_date'], _['l2_id'], _['avg_rating'], _['l2_name'], _['l1_name']) for _ in result_dataset]
-                else:
-                    date_unit, result_dataset = None, []
+                        INNER JOIN eg_exams AS L2 ON L2.ID=EALER.l2_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                        WHERE user_rating BETWEEN $1 AND $2 %s
+                        GROUP BY L2.ID, L1.ID
+                        ORDER BY avg_rating DESC, rating_count DESC;
+                        ''' % mod_optional_q
+                    result_dataset = await connection.fetch(q, min_rating, max_rating, *optional_q_args)
+                result_dataset = [(_['l2_id'], _['l1_name'], _['l2_name'], _['rating_count'], _['avg_rating']) for _ in result_dataset]
+                # Return response
+                response_ds = {
+                    'data': result_dataset,
+                    'last_updated_date': last_updated_date
+                }
+                self.write_api_response(response_ds)
 
-            # Return response
-            response_ds = {
-                'data': result_dataset,
-                'date_unit': date_unit
-            }
-            return self.write_api_response(response_ds)
+            if chart == 'line':
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT MIN(EALER.date_created) as from_date, MAX(EALER.date_created) AS to_date
+                        FROM eg_analytics_l2_exam_rating AS EALER
+                        INNER JOIN eg_exams AS L2 ON L2.ID=EALER.l2_id
+                        WHERE user_rating BETWEEN $1 AND $2 %s;
+                        ''' % mod_optional_q
+                    result_daterange = await connection.fetchrow(q, min_rating, max_rating, *optional_q_args)
+
+                    if result_daterange['from_date'] and result_daterange['to_date']:
+                        # Get date unit
+                        date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                        # Get Data
+                        q = '''
+                            SELECT DATE_TRUNC('%s', EALER.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(EALER.user_rating)::FLOAT AS avg_rating
+                            FROM eg_analytics_l2_exam_rating AS EALER
+                            INNER JOIN eg_exams AS L2 ON L2.ID=EALER.l2_id
+                            WHERE EALER.user_rating BETWEEN $1 AND $2 %s
+                            GROUP BY truncated_date
+                            ORDER BY truncated_date;
+                            ''' % (date_unit, mod_optional_q)
+                        result_dataset = await connection.fetch(q, min_rating, max_rating, *optional_q_args)
+                        result_dataset = [(_['truncated_date'], _['avg_rating']) for _ in result_dataset]
+                    else:
+                        date_unit, result_dataset = None, []
+
+                # Return response
+                response_ds = {
+                    'data': result_dataset,
+                    'date_unit': date_unit
+                }
+                return self.write_api_response(response_ds)
 
         if action == 'l2_freshdesk_ticket_insight':
             '''
