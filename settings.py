@@ -702,8 +702,7 @@ async def userTestAccessEligibility(self, test_id):
         • 411 : User has no active subscription
         • 412 : User has active subscription, but the test hasn't been allotted to it by the admin
                 This is only relevant in classroom assistance programmes
-        • 413 : User has exceeded the maximum allowed test limit per day
-        • 414 : Test re-attempt is not allowed
+        • 413 : Use has exceeded the maximum allowed test limit per day
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
@@ -713,25 +712,6 @@ async def userTestAccessEligibility(self, test_id):
         test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
         if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
-        ##############################################################################
-        # The re-attempt test feature is true as default.
-        # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
-        q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-        disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
-        if disallow_test_reattempt:
-            q = 'SELECT COUNT(1) FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
-            previous_report_of_this_test = await connection.fetchval(q, test_id, self.current_user)
-            if previous_report_of_this_test:
-                error_code = 414
-                if self.x_device_auth_mech == 'header_based':
-                    # For android based
-                    msg = "You can't attempt a test more than once."
-                else:
-                    msg = '''
-                        <p class="nfp_P_Text">You can't attempt a test more than once. You can view the analytics of this test.</p>
-                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_report/%s/%s'">View Analytics</button>
-                        ''' % (self.current_user, previous_report_of_this_test)
-                return (False, error_code, msg)
         ##############################################################################
         # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
         # At the same time allow users to re-attempted tests lying in the 24 hrs window.
