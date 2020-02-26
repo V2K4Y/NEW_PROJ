@@ -1827,7 +1827,7 @@ class CreateBookTestDataZip(BaseHandler):
             '''
             test_ids = escape.json_decode(self.get_argument('test_id'))
             async with self.settings['pool'].acquire() as connection:
-                zip_file_path = await services.manage_test_json_data.dumpTestJsonData(connection, test_ids, os.getenv('TEMP_DUMP_FOLDER'), self.current_user)
+                zip_file_path = await services.create_book_test_data_zip.dumpTestJsonData(connection, test_ids, os.getenv('TEMP_DUMP_FOLDER'), self.current_user)
 
             return self.write_api_response(zip_file_path)
         else:
