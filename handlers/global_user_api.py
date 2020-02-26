@@ -1062,6 +1062,9 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             if chart == 'pie':
+                # "total_l2_exams_to_plot" will be present only in case of pie chart
+                total_l2_exams_to_plot = self.get_body_argument('total_l2_exams_to_plot')
+
                 async with self.settings['pool'].acquire() as connection:
                     # Get last update date
                     q = "SELECT last_update_date::TEXT FROM eg_analytics_l2_exam_rating ORDER BY ID DESC LIMIT 1;"
@@ -1075,8 +1078,8 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
                         INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                         WHERE user_rating BETWEEN $1 AND $2 %s
                         GROUP BY L2.ID, L1.ID
-                        ORDER BY avg_rating DESC, rating_count DESC;
-                        ''' % mod_optional_q
+                        ORDER BY avg_rating DESC, rating_count DESC LIMIT %s;
+                        ''' % (mod_optional_q, total_l2_exams_to_plot)
                     result_dataset = await connection.fetch(q, min_rating, max_rating, *optional_q_args)
                 result_dataset = [(_['l2_id'], _['l1_name'], _['l2_name'], _['rating_count'], _['avg_rating']) for _ in result_dataset]
                 # Return response

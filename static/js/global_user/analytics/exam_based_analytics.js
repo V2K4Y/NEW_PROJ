@@ -205,6 +205,8 @@ function updateL2ExamRatingPieGraph() {
         request_ds['min_rating'] = rating_range[0];
         request_ds['max_rating'] = rating_range[1];
 
+        // Total L2 exams to plot
+        request_ds['total_l2_exams_to_plot'] = $('#card_l2_exam_rating_graph select[name="total_l2_exams_to_plot"]').val();
         return request_ds;
     }
 
@@ -234,6 +236,8 @@ function updateL2ExamRatingPieGraph() {
         return unique_label_dataset;
     }
 
+    // Enable "total_l2_exams_to_plot" dropdown
+    $('#card_l2_exam_rating_graph select[name="total_l2_exams_to_plot"]').prop('disabled', false);
     let load_animation_node = $('#card_l2_exam_rating_graph .canvasWrapper');
     toggleLoadAnimation(load_animation_node, 'on');
 
@@ -389,6 +393,9 @@ function updateL2ExamRatingLineGraph() {
 
         return request_ds;
     }
+
+    // Disable "total_l2_exams_select" dropdown
+    $('#card_l2_exam_rating_graph select[name="total_l2_exams_to_plot"]').prop('disabled', true);
 
     let l2_data = $('#card_l2_exam_rating_graph input[name="exam_rating_l2_data"]').val().split(':');
     let l2_id = l2_data[0];
