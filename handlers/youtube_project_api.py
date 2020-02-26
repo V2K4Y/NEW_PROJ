@@ -105,14 +105,24 @@ class General(BaseHandler):
                     await connection.execute(q, l2_id, used_questions, datetime.utcnow().replace(tzinfo=timezone.utc).astimezone(tz.gettz('Asia/Kolkata')), no_of_dumped_videos)
             return self.write_api_response(1)
 
-        elif action == 'update_yt_playlist_id':
+        elif action == 'insert_uploaded_videos_info':
             request_body_json = escape.json_decode(self.request.body)
-            playlist_id = request_body_json.get('playlist_id')
             l2_id = request_body_json.get('l2_id')
+            video_id = request_body_json.get('video_id')
+            yt_playlist_id = request_body_json.get('yt_playlist_id')
+            video_title = request_body_json.get('video_title')
+            # validate l2_id
+            if not isinstance(l2_id, int):
+                return self.write_api_response("", False, "Invalid 'l1_id'")
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'UPDATE eg_yt_used_quiz SET yt_playlist_id=$1 WHERE l2_id=$2;'
-                    await connection.execute(q, playlist_id, l2_id)
+                    # Update eg_yt_used_quiz
+                    q = '''
+                        INSERT INTO eg_yt_uploaded_videos_info (l2_id, video_id, yt_playlist_id, video_title) 
+                        VALUES ($1, $2, $3, $4)
+                        '''
+                    await connection.execute(q, l2_id, video_id, yt_playlist_id, video_title)
             return self.write_api_response(1)
 
 
