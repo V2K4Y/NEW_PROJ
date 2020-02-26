@@ -5,6 +5,7 @@ from tornado.web import escape
 
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
+from dateutil import tz
 import calendar
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
@@ -473,6 +474,132 @@ class Clients(GlobalUser_BaseHandler):
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
             return self.write_api_response(data)
+
+
+class UpcomingExams(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'existing_upcoming_exams':
+            max_row_per_page = 20
+            response_ds = {
+                'count': 0,
+                'paged_results': [],
+                'max_row_per_page': max_row_per_page
+            }
+
+            exam_name = self.get_argument('exam_name', None)
+            page = int(self.get_argument('page'))
+            offset = (page - 1) * max_row_per_page
+
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            current_date = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+2)
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+            async with self.settings['pool'].acquire() as connection:
+                q_data = '''
+                    SELECT EAUE.ID AS upcoming_exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EAUE.date_start::TEXT, EAUE.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_analytics_upcoming_exams AS EAUE
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EAUE.l2_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE EAUE.date_end >= $1 %s
+                    ORDER BY EAUE.date_start DESC, l2_name LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, max_row_per_page, offset)
+
+                res = await connection.fetch(q_data, current_date, *optional_q_args)
+                count = res[0]['total_row_count'] if res else 0
+
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['upcoming_exam_id']] for _ in res]
+            response_ds['count'] = count
+            return self.write_api_response(response_ds)
+
+        if action == 'get_upcoming_exam_data_by_id':
+            upcoming_exam_id = int(self.get_argument('upcoming_exam_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EAUE.date_start::TEXT, EAUE.date_end::TEXT, EAUE.tentative_date, EAUE.reference_url
+                    FROM eg_analytics_upcoming_exams AS EAUE
+                    INNER JOIN eg_exams AS L2 ON L2.ID=EAUE.l2_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EAUE.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, upcoming_exam_id)
+                response_ds = [res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url']]
+            return self.write_api_response(response_ds)
+
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'create_upcoming_exam':
+            l2_id = int(self.get_body_argument('l2_id'))
+            reference_url = self.get_body_argument('reference_url')
+            tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
+            date_start = self.get_body_argument('from_date')
+            date_end = self.get_body_argument('to_date')
+
+            # Convert date_start and date_end into a format acceptable by postgresql
+            date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
+            date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Create Upcoming Exam
+                    q = '''
+                        INSERT INTO eg_analytics_upcoming_exams (l2_id, date_start, date_end, tentative_date, reference_url)
+                        VALUES ($1, $2, $3, $4, $5)
+                        RETURNING ID;
+                        '''
+                    upcoming_exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url)
+
+                    # Create a record of user who has created upcoming exam
+                    q = '''
+                        INSERT INTO eg_global_tracking_upcoming_exams(user_id, upcoming_exam_id)
+                        VALUES ($1, $2);
+                        '''
+                    await connection.execute(q, self.current_user, upcoming_exam_id)
+            return self.write_api_response(1)
+
+        if action == 'edit_upcoming_exam':
+            upcoming_exam_id = int(self.get_body_argument('upcoming_exam_id'))
+            reference_url = self.get_body_argument('reference_url')
+            tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
+            date_start = self.get_body_argument('from_date')
+            date_end = self.get_body_argument('to_date')
+
+            # Convert date_start and date_end into a format acceptable by postgresql
+            date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
+            date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Create Upcoming Exam
+                    q = "UPDATE eg_analytics_upcoming_exams SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4 WHERE ID=$5;"
+                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, upcoming_exam_id)
+
+                    # Create a record of user who has created upcoming exam
+                    q = '''
+                        INSERT INTO eg_global_tracking_upcoming_exams(user_id, upcoming_exam_id)
+                        VALUES ($1, $2);
+                        '''
+                    await connection.execute(q, self.current_user, upcoming_exam_id)
+            return self.write_api_response(1)
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
@@ -1062,6 +1189,9 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             if chart == 'pie':
+                # "total_l2_exams_to_plot" will be present only in case of pie chart
+                total_l2_exams_to_plot = self.get_body_argument('total_l2_exams_to_plot')
+
                 async with self.settings['pool'].acquire() as connection:
                     # Get last update date
                     q = "SELECT last_update_date::TEXT FROM eg_analytics_l2_exam_rating ORDER BY ID DESC LIMIT 1;"
@@ -1075,8 +1205,8 @@ class ExamBasedAnalytics(GlobalUser_BaseHandler):
                         INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                         WHERE user_rating BETWEEN $1 AND $2 %s
                         GROUP BY L2.ID, L1.ID
-                        ORDER BY avg_rating DESC, rating_count DESC;
-                        ''' % mod_optional_q
+                        ORDER BY avg_rating DESC, rating_count DESC LIMIT %s;
+                        ''' % (mod_optional_q, total_l2_exams_to_plot)
                     result_dataset = await connection.fetch(q, min_rating, max_rating, *optional_q_args)
                 result_dataset = [(_['l2_id'], _['l1_name'], _['l2_name'], _['rating_count'], _['avg_rating']) for _ in result_dataset]
                 # Return response

@@ -43,11 +43,13 @@ USER_ROLES = {
             'handlers.global_user_common': {
                 'Logout': {'get'},
                 'Homepage': {'get'},
-                'Clients': {'get'}
+                'Clients': {'get'},
+                'UpcomingExams': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
+                'UpcomingExams': {'get', 'post'}
             }
         },
     },
@@ -57,6 +59,7 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
+                'UpcomingExams': {'get'},
                 'Transactions': {'get'},
                 'PaymentAnalytics': {'get'},
                 'CohortAnalytics': {'get'},
@@ -65,6 +68,7 @@ USER_ROLES = {
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
+                'UpcomingExams': {'get', 'post'},
                 'Transactions': {'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
