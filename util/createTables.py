@@ -1652,6 +1652,24 @@ CREATE TABLE eg_yt_used_quiz (
 );
 '''
 
+
+'''
+This table will save following youtube video info:
+l2_id, video_id, upload_date, yt_playlist_id, video_title
+'''
+
+eg_yt_uploded_videos_info = '''
+CREATE TABLE eg_yt_uploaded_videos_info (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER,
+    video_id VARCHAR(20) NOT NULL UNIQUE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    yt_playlist_id VARCHAR(60),
+    video_title VARCHAR(100),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+)
+'''
 ######################################### DATA ANALYTICS TABLES ################################################
 
 '''
