@@ -81,6 +81,21 @@ class General(BaseHandler):
             return self.write_api_response(response_ds)
 
 
+        elif action == 'get_used_l2_ids_of_curr_date':
+            request_body_json = escape.json_decode(self.request.body)
+            interval_hours = request_body_json.get('interval_hours')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT l2_id
+                    FROM eg_yt_uploaded_videos_info
+                    WHERE date_created >= NOW() - INTERVAL '%s HOURS'
+                    ORDER BY date_created DESC;
+                    ''' % interval_hours
+                result = await connection.fetch(q)
+            response_ds = list(map(lambda row: row['l2_id'], result))
+            return self.write_api_response(response_ds)
+
+
         elif action == 'insert_used_question_data':
             request_body_json = escape.json_decode(self.request.body)
             l2_id = request_body_json.get('l2_id')
