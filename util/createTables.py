@@ -1623,6 +1623,48 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
 );
 '''
 
+######################################### UPCOMING EXAMS TABLES ################################################
+
+'''
+"eg_analytics_upcoming_exams" table holds the data for the exams which will be conducted in the future.
+    • start_date                : Start date of the exams
+    • end_date                  : End date of the exams
+    • tentative_date            : Boolean varialbe which is used to used to know that the daterange from start_date and end_date is tentative or not
+    • exam_url                  : URL of Level 2 exam
+    • l2_id                     : ID of Level 2 exams
+    • reference_url             : URL from where the exam date is confirmed
+'''
+eg_analytics_upcoming_exams = '''
+CREATE TABLE eg_analytics_upcoming_exams (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    date_start TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    tentative_date BOOLEAN DEFAULT FALSE NOT NULL,
+    reference_url TEXT,
+    PRIMARY KEY (ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+This table is used to track which user has updated which L2 exams
+    • user_id                   : ID of user who has updated upcoming L2 exams
+    • upcoming_exam_id          : ID of upcoming_exams which has been updated by user of ID "user_id"
+    • date_updated              : The time at which the user has updated upcoming exams
+'''
+eg_global_tracking_upcoming_exams = '''
+CREATE TABLE eg_global_tracking_upcoming_exams (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    upcoming_exam_id INTEGER NOT NULL,
+    date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (upcoming_exam_id) REFERENCES eg_analytics_upcoming_exams (ID)
+);
+'''
+
 ######################################### YOUTUBE PROJECT TABLES ################################################
 
 '''
@@ -1781,6 +1823,8 @@ async def addMainTables(pool):
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
+            await connection.execute(eg_analytics_upcoming_exams)
+            await connection.execute(eg_global_tracking_upcoming_exams)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
