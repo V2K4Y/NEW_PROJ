@@ -97,7 +97,7 @@
                 </div>
                 <hr />
                 <div class="row">
-                    <div class="col-sm-12 col-md-4 offset-md-2">
+                    <div class="col-sm-12 col-md-4">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Date</small>
                             <div class="input-group">
@@ -115,6 +115,18 @@
                             <div style="padding: 1em 0em">
                                 <input type="hidden" class="slider-input range-slider" name="rating_range" value="1,5">
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">L2 Exams To Plot</small>
+                            <select class="form-control" name="total_l2_exams_to_plot" onchange="updateL2ExamRatingPieGraph();">
+                                <option value="25">25 Exams</option>
+                                <option value="50">50 Exams</option>
+                                <option value="75">75 Exams</option>
+                                <option value="100">100 Exams</option>
+                                <option value="all">All Exams</option>
+                            </select>
                         </div>
                     </div>
                 </div>
