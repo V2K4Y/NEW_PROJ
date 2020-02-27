@@ -203,14 +203,8 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
 
     // #####################################################################################################
 
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') { 
-        date_format = 'YYYY';
-    } else if (unit == 'month') { 
-        date_format = 'MMM YYYY';
-    } else { 
-        date_format = 'MMM D';
-    }
+    let unit = api_response['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
 
     /* Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {

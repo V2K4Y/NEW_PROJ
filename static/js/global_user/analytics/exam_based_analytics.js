@@ -78,15 +78,8 @@ function updateSignupIntent() {
             l0_graph_datasets[curr_l0_idx]['data'].push({'x': data[0], 'y': data[2]});
         });
 
-        let unit = json_data['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
-
+        let unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
         // Sort the dataset so that the allowed legends will appear in order
         l0_graph_datasets.sort((first, second) => second['l0_footprint'] - first['l0_footprint']);
 
@@ -421,14 +414,8 @@ function updateL2ExamRatingLineGraph() {
                     'data': data,
                 }];
             }
-            let unit = json_data['date_unit'], date_format = null;
-            if(unit == 'year') {
-                date_format = 'YYYY';
-            } else if(unit == 'month') {
-                date_format = 'MMM YYYY';
-            } else {
-                date_format = 'MMM D';
-            }
+            let unit = json_data['date_unit'];
+            let date_format = getDateFormatFromDateUnit(unit);
             toggleExamRatingGraphCanvas(1);
             // Draw graph
             updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, function() {
@@ -740,14 +727,8 @@ function updateFreshDeskTicketInsightLineChart() {
                     'data': data,
                 }];
             }
-            let unit = json_data['date_unit'], date_format = null;
-            if(unit == 'year') {
-                date_format = 'YYYY';
-            } else if(unit == 'month') {
-                date_format = 'MMM YYYY';
-            } else {
-                date_format = 'MMM D';
-            }
+            let unit = json_data['date_unit'];
+            let date_format = getDateFormatFromDateUnit(unit);
             toggleTicketInsightGraphCanvas(1);
             // Draw graph
             updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, function() {

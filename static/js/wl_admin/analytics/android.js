@@ -432,7 +432,7 @@ function pushDataInGlobalDataset(card_id, index, data, label, total_value) {
 function updateGlobalSignupInstallLineDataset(api_response) {
     /* This function is to update the global data variable for "Android App's Signup-Install Ratio Graph" card that will be used to draw the multi line series */
     var unit = api_response['date_unit'];
-    var date_format = getDateFormatFromUnit(unit);
+    var date_format = getDateFormatFromDateUnit(unit);
 
     /* STEP 1: Club api response data by devicename and date */
     var signup_dataset_obj = aggregateDataByDevice(api_response['user_signups']);
@@ -507,7 +507,7 @@ function updateGlobalSignupInstallLineDataset(api_response) {
 function updateGlobalAppCrashDataset(api_response) {
     /* This function is to update the global data variable for "Android App Crash Graph" card that will be used to draw the multi line series */
     var unit = api_response['date_unit']
-    var date_format = getDateFormatFromUnit(unit);
+    var date_format = getDateFormatFromDateUnit(unit);
 
     /* STEP 1: Club api response data by devicename and date */
     var dataset_obj = aggregateDataByDevice(api_response['app_crash_data']);
@@ -678,16 +678,6 @@ function xdaDeviceNameToPackageName(name) {
 
 function roundDecimals(x) {
     return Number(Math.round(x+'e2')+'e-2');
-}
-
-function getDateFormatFromUnit(unit) {
-    if (unit == 'year') { 
-        return 'YYYY';
-    } else if (unit == 'month') { 
-        return 'MMM YYYY';
-    } else { 
-        return 'MMM D';
-    }
 }
 
 function toggleLineShow(el, dataset_index) {
