@@ -3127,16 +3127,17 @@ class HomePage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
-                    SELECT XDA.device_name, APP.package_name, COUNT(EU.user_name)
+                    SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(EU.user_name)
                     FROM eg_%s_users AS EU
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                     WHERE EU.date_created BETWEEN $1 AND $2
-                    GROUP BY XDA.ID, APP.ID;
+                    GROUP BY XDA.ID, APP.ID, L2.ID;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
+            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
@@ -3146,30 +3147,31 @@ class HomePage(BaseHandler):
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
-                        SELECT XDA.device_name, APP.package_name, COUNT(PT.user_id)
+                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(PT.user_id)
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                         WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
-                        GROUP BY XDA.ID, APP.ID;
+                        GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
-                    response_ds['payment_distribution_transaction'] = {_['package_name'] if _['package_name'] is not None else _['device_name']: _['count'] for _ in resp}
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
 
                 if payment_graph_type == 'amount':
                     q = '''
-                        SELECT XDA.device_name, APP.package_name, SUM(amount)::FLOAT AS amount
+                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, SUM(amount)::FLOAT AS amount
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                         WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
-                        GROUP BY XDA.ID, APP.ID;
+                        GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['amount']) for _ in resp]
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
 
         if action in ['free_tests_attempted_distribution', 'all']:
