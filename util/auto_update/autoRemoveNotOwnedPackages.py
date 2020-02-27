@@ -27,6 +27,10 @@ def getRange(x):
 async def deleteNotOwnedPackagesByConfig(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
+        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
+
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -68,7 +72,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1554, 1555],
         [2353, 3785],
         [7813, 7906],
-        [7911, 9219]
+        [7911, 9397],
     ]
 
     all_l3_packages = [
@@ -261,7 +265,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *all_l2_packages
+                *all_l2_packages,
+                *all_l3_packages,
+                *all_l0_packages,
+                [9398, 9407]                            # Client PG: edunguru
             ]
         },
         # testseries.forceacademyindore.com
@@ -279,7 +286,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages,
-                *all_l3_packages
+                *all_l3_packages,
+                *all_l0_packages,
+                [9398, 9407]                            # Client PG: edunguru
             ]
         },
         # testseries.navigateinstitute.com
@@ -353,6 +362,20 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
+                    if 0:
+                        # This should be run optionally when needed. Because many times packages are created much after we have onboarded the clients
+                        q = '''
+                            INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
+                                SELECT ID, pack_name, '__', orig_price, price, 0
+                                FROM eg_exam_packages
+                                WHERE level_applicable = ANY(array[0, 2, 3])
+                                AND ID NOT IN (
+                                    SELECT ID
+                                    FROM eg_%s_exam_package_wl_client
+                                ) AND ID = ANY($1::int[])
+                            RETURNING ID;''' % (wlc['id'], wlc['id'])
+                        res = await connection.fetch(q, allowed_packages)
+                        print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(res)))
                 else:
                     q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
