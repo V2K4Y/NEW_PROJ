@@ -5,10 +5,11 @@ const NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;
 window.onload = init();
 
 function init() {
+    updateL0("L2");
     updateExisitingUpcomingExamTable();
     initializeDateRangePicker('card_upcoming_exams');
     initializeDateRangePicker('card_edit_upcoming_exams');
-    updateL0("L2");
+    initializeSelect2();
 }
 
 // ######################################### EXISITING UPCOMING EXAMS ##########################################
@@ -104,7 +105,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
     }
 
     // List all existing L2 Single Description Page added till now
-    let url = `/api/v1/global_user/upcoming_exams?action=existing_upcoming_exams`;
+    let url = `/wl_admin/content/exams_calendar?action=existing_upcoming_exams`;
     let request_ds = generateRequestDS();
     request_ds['page'] = page_id;
     $.get(url, request_ds, function (resp) {
@@ -166,17 +167,17 @@ function createSubmitAction(el) {
         request_ds['to_date'] = to_date;
 
         // Tentative Exam Date
-        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]`).prop('checked') ? 1: 0;
+        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val() ? 1: 0;
 
         // Reference URL
-        request_ds['reference_url'] = $(`#${card_id} input[name="reference_url"]`).val();
+        request_ds['reference_url'] = JSON.stringify($(`#${card_id} select[name="reference_url"]`).val());
         return request_ds;
     }
 
     function resetAllFields(card_id) {
         $(`#${card_id} input[name="exam_date_range"]`).val('');
-        $(`#${card_id} input[name="reference_url"]`).val('');
-        $(`#${card_id} input[name="tentative_exam_date"]`).prop('checked', false);
+        $(`#${card_id} select[name="reference_url"]`).val('').trigger('change');
+        $(`#${card_id} input[name="tentative_exam_date"]:checked`).prop('checked', false);
     }
 
     let card_id = $(el).closest('.card')[0].id;
@@ -186,7 +187,7 @@ function createSubmitAction(el) {
         return;
     }
 
-    let url = `/api/v1/global_user/upcoming_exams?action=create_upcoming_exam`;
+    let url = `/wl_admin/content/exams_calendar?action=create_upcoming_exam`;
     let request_ds = generateRequestDS(card_id);
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
@@ -200,21 +201,29 @@ function createSubmitAction(el) {
 
 // ########################################## EDIT UPCOMING EXAM ####################################################
 
-function editExistingExam(upcoming_exam_id) {
-    let url = `/api/v1/global_user/upcoming_exams?action=get_upcoming_exam_data_by_id&upcoming_exam_id=${upcoming_exam_id}`;
+function editExistingExam(exam_id) {
+    let url = `/wl_admin/content/exams_calendar?action=get_upcoming_exam_data_by_id&exam_id=${exam_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
             let data = resp.result.data;
             $('#card_edit_upcoming_exams .card-header strong').html(data.slice(0, 3).join(NAME_SEPARATORS));                            // Update Header by exam location
             $('#card_edit_upcoming_exams input[name="exam_date_range"]').data('daterangepicker').setStartDate((new Date(data[3])));     // Update startdate of exam
             $('#card_edit_upcoming_exams input[name="exam_date_range"]').data('daterangepicker').setEndDate((new Date(data[4])));       // Update enddate of exam
-            $('#card_edit_upcoming_exams input[name="tentative_exam_date"]').prop('checked', data[5]);                                  // Update status of exam date
-            $('#card_edit_upcoming_exams input[name="reference_url"]').val(data[6]);                                                    // Update reference url
-            $('#card_edit_upcoming_exams input[name="upcoming_exam_id"]').val(upcoming_exam_id);                                        // Store upcoming_exam_id which will be used in saving the edited data
+            $(`#card_edit_upcoming_exams input[name="tentative_exam_date"][value="${data[5] ? 1: 0}"]`).prop('checked', true);          // Update status of exam date
+            $('#card_edit_upcoming_exams input[name="exam_id"]').val(exam_id);                                                          // Store exam_id which will be used in saving the edited data
+
+            let option_html = "";
+            let reference_urls = JSON.parse(data[6]);
+            $.each(reference_urls, function(_, url) {
+                option_html += `<option value="${url}" selected>${url}</option>`;
+            });
+            $('#card_edit_upcoming_exams select[name="reference_url"]').html(option_html);                                              // Update status of exam date
 
             $('#card_existing_upcoming_exams').hide();                                                                                  // Hide existing upcoming exam card
             $('#card_upcoming_exams').hide();                                                                                           // Hide create upcoming exam card
             $('#card_edit_upcoming_exams').fadeIn(400);                                                                                 // Show edit upcoming exam card
+            // select2 dropdown does not render completely if it is hidden, hence reinitialize select2 so that it can take its maximum width
+            initializeSelect2();
         }
     });
 }
@@ -231,13 +240,13 @@ function editSubmitAction(el) {
         request_ds['to_date'] = to_date;
 
         // Tentative Exam Date
-        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]`).prop('checked') ? 1: 0;
+        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val() ? 1: 0;
 
         // Reference URL
-        request_ds['reference_url'] = $(`#${card_id} input[name="reference_url"]`).val();
+        request_ds['reference_url'] = JSON.stringify($(`#${card_id} select[name="reference_url"]`).val());
 
         // Upcoming exam id will be present only if update / edit operation is done
-        request_ds['upcoming_exam_id'] = $(`#${card_id} input[name="upcoming_exam_id"]`).val();
+        request_ds['exam_id'] = $(`#${card_id} input[name="exam_id"]`).val();
         return request_ds;
     }
 
@@ -248,7 +257,7 @@ function editSubmitAction(el) {
         return;
     }
 
-    let url = `/api/v1/global_user/upcoming_exams?action=edit_upcoming_exam`;
+    let url = `/wl_admin/content/exams_calendar?action=edit_upcoming_exam`;
     let request_ds = generateRequestDS(card_id);
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
@@ -276,18 +285,6 @@ $('#card_existing_upcoming_exams form').on('keypress', function(e) {
 function initializeDateRangePicker() {
     // Convert input object to daterangepicker object allowing to pick date range graphically
     $(`input[name="exam_date_range"]`).daterangepicker({
-        startDate: moment().subtract(45, 'days'),
-        endDate: moment(),
-        ranges: {
-           'Today': [moment(), moment()],
-           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
-           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-           'Last 7 days': [moment().subtract(6, 'days'), moment()],
-           'Last 30 days': [moment().subtract(29, 'days'), moment()],
-           'This Month': [moment().startOf('month'), moment().endOf('month')],
-           'This Year': [moment().startOf('year'), moment().endOf('year')],
-        },
         opens: 'right',                         // Date range picker will appear left side of the element it is attached to
         locale: {
             "format": "MMMM D, YYYY",           // User friendly format to be used throughout
@@ -299,11 +296,20 @@ function initializeDateRangePicker() {
 
 // ###########################################################################################################
 
+function initializeSelect2() {
+    $('.reference_url_dropdown').select2({
+        tags: true,
+        multiple:true,
+        placeholder: "Enter verification link for the exam"
+    });
+}
+
 // ############################################ UTILITY FUNCTION ##############################################
 
 function backButtonClick() {
     $('#card_edit_upcoming_exams').hide();  // Hide Edit Upcoming Exam
     $('#card_upcoming_exams').fadeIn(500);  // Show Create Upcoming Exam Table
+    initializeSelect2();                    // Reinitialize select2 so that select2 can take its maximum width
     updateExisitingUpcomingExamTable();     // Update Existing Exam Table
 }
 
