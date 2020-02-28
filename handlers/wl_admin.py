@@ -4539,9 +4539,23 @@ class SignupsAnalytics(BaseHandler):
         if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
+                # Get topper score of all tests in which user of id "user_id" has also taken part
+                q = '''
+                    SELECT ER.test_id, MAX(ER.marks_scored)::FLOAT AS topper_score
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN (
+                        SELECT DISTINCT test_id
+                        FROM eg_%s_ranker
+                        WHERE user_id=$1
+                    ) AS TEST ON TEST.test_id=ER.test_id
+                    GROUP BY ER.test_id;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, user_id)
+                topper_scores = {_['test_id']: _['topper_score'] for _ in res}
+
                 q = '''
                     SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
-                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, TP_UR.topper_score::FLOAT
+                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id
                     FROM eg_%s_user_report AS UR
                     LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
@@ -4549,16 +4563,11 @@ class SignupsAnalytics(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    LEFT JOIN (
-                        SELECT test_id, max(marks_scored) AS topper_score
-                        FROM eg_%s_user_report AS topper_score
-                        GROUP BY test_id
-                    ) AS TP_UR ON TP_UR.test_id = UR.test_id
                     WHERE UR.user_id = $1
-                    ORDER BY UR.date_submitted DESC
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ORDER BY UR.date_submitted DESC;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, user_id)
-            response_ds = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
+            response_ds = [[_['test_name'], _['marks_scored'], topper_scores[_['test_id']], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
 
         if action == 'get_xda_devices':
             async with self.settings['pool'].acquire() as connection:
