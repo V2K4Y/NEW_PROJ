@@ -246,6 +246,7 @@ function updateL2ExamRatingPieGraph() {
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
         json_data['data'] = createDatasetOfUniqueLabels(json_data['data']);
+        let total_exam_rating_value = 0;
         let l2_exam_rating_pie_graph_ds = {
             'data_names': [],
             'data_values': [],
@@ -258,6 +259,7 @@ function updateL2ExamRatingPieGraph() {
             l2_exam_rating_pie_graph_ds['data_values'].push(round2DecimalPlaces(data[3]));
             l2_exam_rating_pie_graph_ds['l2_ids'].push(data[0]);
             l2_exam_rating_pie_graph_ds['rating_count'].push(data[2]);
+            total_exam_rating_value += data[3];
         });
 
         // Allow only top candidates to be shown on legend
@@ -276,13 +278,13 @@ function updateL2ExamRatingPieGraph() {
 
         toggleExamRatingGraphCanvas();
         // Draw graph
-        updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, function() {
+        updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, total_exam_rating_value, function() {
             toggleLoadAnimation(load_animation_node, 'off');
         });
    });
 }
 
-function updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, removeLoadingAnimationCallback) {
+function updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legend_count, total_exam_rating_value, removeLoadingAnimationCallback) {
     if (L2_EXAM_RATING_PIE_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         L2_EXAM_RATING_PIE_GRAPH.destroy();
@@ -336,8 +338,9 @@ function updateL2ExamRatingPieGraphCanvas(l2_exam_rating_pie_graph_ds, max_legen
                     filter: function(item, data) {
                         // Allow only top trending legends
                         if (item.index < max_legend_count) {
-                            let legend_weight = data.datasets[0]['data'][item.index];
-                            item['text'] = `${item['text']} (${legend_weight})`;
+                            let legend_weight = (data.datasets[0]['data'][item.index] / total_exam_rating_value) * 100;
+                            legend_weight = round2DecimalPlaces(legend_weight);
+                            item['text'] = `${item['text']} (${legend_weight}%)`;
                             return item;
                         }
                     }
@@ -410,8 +413,10 @@ function updateL2ExamRatingLineGraph() {
             let json_data = resp.result.data;
             let l2_exam_rating_line_graph_ds = [];
             let data = [];
+            let total_exam_rating = 0;
             $.each(json_data['data'], function(idx, node) {
                 data.push({x: node[0], y: round2DecimalPlaces(node[1])});
+                total_exam_rating += round2DecimalPlaces(node[1]);
             });
             if(data.length) {
                 l2_exam_rating_line_graph_ds = [{
@@ -431,14 +436,14 @@ function updateL2ExamRatingLineGraph() {
             }
             toggleExamRatingGraphCanvas(1);
             // Draw graph
-            updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, function() {
+            updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, total_exam_rating, function() {
                 toggleLoadAnimation(load_animation_node, 'off');
             });
         }
     });
 }
 
-function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_format, unit, total_exam_rating, removeLoadingAnimationCallback) {
     if (L2_EXAM_RATING_LINE_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         L2_EXAM_RATING_LINE_GRAPH.destroy();
@@ -486,6 +491,12 @@ function updateL2ExamRatingLineGraphCanvas(l2_exam_rating_line_graph_ds, date_fo
             legend: {
                 display: true,
                 position: 'bottom',
+                labels: {
+                    filter: function(item, data) {
+                        item['text'] = `${item['text']} (${total_exam_rating})`;
+                        return item;
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
@@ -583,6 +594,7 @@ function updateL5FreshdeskTicketInsightPieChart() {
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
         json_data['data'] = createDatasetOfUniqueLabels(json_data['data']);
+        let total_freshdesk_ticket = 0;
         let l2_ticket_status_pie_graph_ds = {
             'data_names': [],
             'data_values': [],
@@ -593,6 +605,7 @@ function updateL5FreshdeskTicketInsightPieChart() {
             l2_ticket_status_pie_graph_ds['data_names'].push(data[1]);
             l2_ticket_status_pie_graph_ds['data_values'].push(data[0]);
             l2_ticket_status_pie_graph_ds['l2_ids'].push(data[2]);
+            total_freshdesk_ticket += data[0];
         });
 
         // Allow only top candidates to be shown on legend
@@ -611,13 +624,13 @@ function updateL5FreshdeskTicketInsightPieChart() {
 
         toggleTicketInsightGraphCanvas();
         // Draw graph
-        updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, function() {
+        updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, total_freshdesk_ticket, function() {
             toggleLoadAnimation(load_animation_node, 'off');
         });
    });
 }
 
-function updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, removeLoadingAnimationCallback) {
+function updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_legend_count, total_freshdesk_ticket, removeLoadingAnimationCallback) {
     if (L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         L2_FRESHDESK_TICKET_STATUS_PIE_GRAPH.destroy();
@@ -655,8 +668,9 @@ function updateL2TicketInsightGraphCanvas(l2_ticket_status_pie_graph_ds, max_leg
                     filter: function(item, data) {
                         // Allow only top trending legends
                         if (item.index < max_legend_count) {
-                            let legend_weight = data.datasets[0]['data'][item.index];
-                            item['text'] = `${item['text']} (${legend_weight})`;
+                            let legend_weight = (data.datasets[0]['data'][item.index] / total_freshdesk_ticket) * 100;
+                            legend_weight = round2DecimalPlaces(legend_weight);
+                            item['text'] = `${item['text']} (${legend_weight}%)`;
                             return item;
                         }
                     }
@@ -729,8 +743,10 @@ function updateFreshDeskTicketInsightLineChart() {
             let json_data = resp.result.data;
             let l2_ticket_insight_line_graph_ds = [];
             let data = [];
+            let total_freshdesk_ticket = 0;
             $.each(json_data['data'], function(idx, node) {
                 data.push({x: node[0], y: node[1]});
+                total_freshdesk_ticket += node[1];
             });
             if(data.length) {
                 l2_ticket_insight_line_graph_ds = [{
@@ -750,14 +766,14 @@ function updateFreshDeskTicketInsightLineChart() {
             }
             toggleTicketInsightGraphCanvas(1);
             // Draw graph
-            updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, function() {
+            updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, total_freshdesk_ticket, function() {
                 toggleLoadAnimation(load_animation_node, 'off');
             });
         }
     });
 }
 
-function updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+function updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, date_format, unit, total_freshdesk_ticket, removeLoadingAnimationCallback) {
     if (L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH != null) {
         // To update the current graph, its important to destroy the original
         L2_FRESHDESK_TICKET_STATUS_LINE_GRAPH.destroy();
@@ -805,6 +821,12 @@ function updateL2TicketInsightLineGraphCanvas(l2_ticket_insight_line_graph_ds, d
             legend: {
                 display: true,
                 position: 'bottom',
+                labels: {
+                    filter: function(item, data) {
+                        item['text'] = `${item['text']} (${total_freshdesk_ticket})`;
+                        return item;
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
