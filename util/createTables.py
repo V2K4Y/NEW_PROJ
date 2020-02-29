@@ -1740,6 +1740,29 @@ CREATE TABLE eg_analytics_l2_exam_rating (
 );
 '''
 
+'''
+Holds record of android app rating
+    • app_package_id                : ID of android app package
+    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
+                                      only their most recent rating of the app is counted.
+    • total_average_rating          : Average star rating this app has received across all ratings submitted.
+    • date_created                  : Date at which app_rating is given by the user
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app rating update utility.
+'''
+eg_analytics_android_app_rating = '''
+CREATE TABLE eg_analytics_android_app_rating (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_average_rating NUMERIC(3, 2),
+    total_average_rating NUMERIC(3, 2),
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -1825,6 +1848,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
+            await connection.execute(eg_analytics_android_app_rating)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
