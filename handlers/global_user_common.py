@@ -29,12 +29,6 @@ class Clients(GlobalUser_BaseHandler):
         self.render("global_user/clients.html")
 
 
-class UpcomingExams(GlobalUser_BaseHandler):
-    @userAccessRoleManager
-    def get(self):
-        self.render("global_user/upcoming_exams.html")
-
-
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
