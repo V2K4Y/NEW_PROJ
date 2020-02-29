@@ -43,13 +43,11 @@ USER_ROLES = {
             'handlers.global_user_common': {
                 'Logout': {'get'},
                 'Homepage': {'get'},
-                'Clients': {'get'},
-                'UpcomingExams': {'get'}
+                'Clients': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
-                'Clients': {'get', 'post'},
-                'UpcomingExams': {'get', 'post'}
+                'Clients': {'get', 'post'}
             }
         },
     },
