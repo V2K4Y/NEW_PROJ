@@ -993,12 +993,10 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     if days_gap is None:
         days_gap = (daterange_timestamp[1] - daterange_timestamp[0]).days + 1
 
-    if days_gap > 365: 
-        return 'year'
-    elif days_gap > 31: 
-        return 'month'
-    else: 
-        return 'day'
+    if days_gap > 365: return 'year'
+    if days_gap > 31:  return 'month'
+    if days_gap > 2:   return 'day'
+    return 'hour'
 
 
 async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, dont_hash_password=False, skip_phone_password=False, phone_verified=False):

@@ -38,14 +38,8 @@ function drawCouponUsageGraph() {
     var url = "/wl_admin/coupons/status?action=get_coupon_usage_graph_data";
     $.get(url, function(resp) {
         var api_response = resp.result.data;
-        var unit = api_response['date_unit'], date_format;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
 
         LINE_CHART_DATASETS = {
             'coupon_usage': [],

@@ -40,20 +40,14 @@ function updateRecurringPaymentTransactions() {
 
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
-        let unit = json_data['date_unit'], date_format = null;
+        let unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
         let payments_graph_ds = {
             'ds_pay_count': [],
             'ds_reccur_pay_count': [],
             'date': [],
         };
 
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
         // Prepare "payments_graph_ds", this will be used by "updateRecurringPaymentGraphCanvas()"
         $.each(json_data['data'], function(_, data) {
             payments_graph_ds['date'].push(data[0]);
@@ -200,19 +194,13 @@ function updateNewUsersPaymentTransactions() {
 
     $.post(url, request_ds, function(resp) {
         let json_data = resp.result.data;
-        let unit = json_data['date_unit'], date_format = null;
+        let unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
         let payments_graph_ds = {
             'ds_pay_count': [],
             'date': [],
         };
 
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
         // Prepare "payments_graph_ds", this will be used by "updateNewUsersPaymentGraphCanvas()"
         $.each(json_data['data'], function(_, data) {
             payments_graph_ds['date'].push(data[0]);
@@ -348,14 +336,8 @@ function updatePackageTransactions() {
             package_graph_datasets[pack_type_idx]['data'].push({'x': data[0], 'y': data[2]});
         });
 
-        let unit = json_data['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
+        let unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
 
         // Sort the dataset so that the allowed legends will appear in order
         package_graph_datasets.sort((first, second) => second['pack_footprint'] - first['pack_footprint']);
@@ -508,7 +490,6 @@ function toggleLoadAnimation(container_node, state) {
         loder_elements.map(element => { element.fadeIn() });
     }
 }
-
 
 function round2DecimalPlaces(x) { 
     return Number(Math.round(x+'e2')+'e-2'); 

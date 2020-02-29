@@ -926,12 +926,6 @@ function generateRequestDS() {
     return request_ds;
 }
 
-function getDateFormatFromDateUnit(date_unit) {
-    if(date_unit == 'year')  return 'YYYY';
-    if(date_unit == 'month') return 'MMM YYYY';
-    if(date_unit == 'day')   return 'MMM D';
-}
-
 function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()

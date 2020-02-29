@@ -105,14 +105,8 @@ function updateGlobalLineChartDataset(api_response) {
 
     // process data of api_response to replace duplicate L2 exam by unique name
     api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') {
-        date_format = 'YYYY';
-    } else if (unit == 'month') {
-        date_format = 'MMM YYYY';
-    } else {
-        date_format = 'MMM D';
-    }
+    var unit = api_response['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
     var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
     $.each(api_response['data'], function(_, node) {
         if(!(node[0] in dataset_clubbed_by_exam)) {
