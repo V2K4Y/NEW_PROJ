@@ -13,3 +13,4 @@ cd "$PROJECT_LOCATION"
 cd "google_play"
 ~/Python/Python35/bin/python autoUpdateGPlayInsight.py
 ~/Python/Python35/bin/python autoUpdateAppRatingInsight.py
+~/Python/Python35/bin/python autoUpdateAppCrashInsight.py
