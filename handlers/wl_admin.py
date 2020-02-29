@@ -1721,6 +1721,135 @@ class RecentExams(BaseHandler):
             self.write_api_response(response_ds)
 
 
+class ExamsCalendar(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action is None:
+            return self.render("wl_admin/content/exams_calendar.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'existing_upcoming_exams':
+            max_row_per_page = 20
+            response_ds = {
+                'count': 0,
+                'paged_results': [],
+                'max_row_per_page': max_row_per_page
+            }
+
+            exam_name = self.get_argument('exam_name', None)
+            page = int(self.get_argument('page'))
+            offset = (page - 1) * max_row_per_page
+
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            current_date = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+2)
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+            async with self.settings['pool'].acquire() as connection:
+                q_data = '''
+                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_exams_calendar AS EEC
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE EEC.date_end >= $1 %s
+                    ORDER BY EEC.date_start DESC, l2_name LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, max_row_per_page, offset)
+
+                res = await connection.fetch(q_data, current_date, *optional_q_args)
+                count = res[0]['total_row_count'] if res else 0
+
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id']] for _ in res]
+            response_ds['count'] = count
+            return self.write_api_response(response_ds)
+
+        if action == 'get_upcoming_exam_data_by_id':
+            exam_id = int(self.get_argument('exam_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                    FROM eg_exams_calendar AS EEC
+                    INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EEC.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, exam_id)
+                response_ds = [res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url']]
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'create_upcoming_exam':
+            l2_id = int(self.get_body_argument('l2_id'))
+            reference_url = self.get_body_argument('reference_url')
+            tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
+            date_start = self.get_body_argument('from_date')
+            date_end = self.get_body_argument('to_date')
+
+            # Convert date_start and date_end into a format acceptable by postgresql
+            date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
+            date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Create Upcoming Exam
+                    q = '''
+                        INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url)
+                        VALUES ($1, $2, $3, $4, $5)
+                        RETURNING ID;
+                        '''
+                    exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url)
+
+                    # Create a record of user who has created upcoming exam
+                    q = '''
+                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                        VALUES ($1, $2);
+                        '''
+                    await connection.execute(q, self.current_user, exam_id)
+            return self.write_api_response(1)
+
+        if action == 'edit_upcoming_exam':
+            exam_id = int(self.get_body_argument('exam_id'))
+            reference_url = self.get_body_argument('reference_url')
+            tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
+            date_start = self.get_body_argument('from_date')
+            date_end = self.get_body_argument('to_date')
+
+            # Convert date_start and date_end into a format acceptable by postgresql
+            date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
+            date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Create Upcoming Exam
+                    q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4 WHERE ID=$5;"
+                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, exam_id)
+
+                    # Create a record of user who has created upcoming exam
+                    q = '''
+                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                        VALUES ($1, $2);
+                        '''
+                    await connection.execute(q, self.current_user, exam_id)
+            return self.write_api_response(1)
+
+
 class CurrentAffairs(BaseHandler):
     @userLevel6
     async def get(self):
@@ -3127,16 +3256,17 @@ class HomePage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # extract data for signup_distribution
                 q = '''
-                    SELECT XDA.device_name, APP.package_name, COUNT(EU.user_name)
+                    SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(EU.user_name)
                     FROM eg_%s_users AS EU
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=EU.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                     WHERE EU.date_created BETWEEN $1 AND $2
-                    GROUP BY XDA.ID, APP.ID;
+                    GROUP BY XDA.ID, APP.ID, L2.ID;
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
-            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
+            response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
@@ -3146,30 +3276,31 @@ class HomePage(BaseHandler):
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
-                        SELECT XDA.device_name, APP.package_name, COUNT(PT.user_id)
+                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, COUNT(PT.user_id)
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                         WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
-                        GROUP BY XDA.ID, APP.ID;
+                        GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['count']) for _ in resp]
-                    response_ds['payment_distribution_transaction'] = {_['package_name'] if _['package_name'] is not None else _['device_name']: _['count'] for _ in resp}
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
 
                 if payment_graph_type == 'amount':
                     q = '''
-                        SELECT XDA.device_name, APP.package_name, SUM(amount)::FLOAT AS amount
+                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, SUM(amount)::FLOAT AS amount
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = APP.l2_id
                         WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
-                        GROUP BY XDA.ID, APP.ID;
+                        GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
                     resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['amount']) for _ in resp]
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
 
         if action in ['free_tests_attempted_distribution', 'all']:
@@ -4539,9 +4670,23 @@ class SignupsAnalytics(BaseHandler):
         if action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
+                # Get topper score of all tests in which user of id "user_id" has also taken part
+                q = '''
+                    SELECT ER.test_id, MAX(ER.marks_scored)::FLOAT AS topper_score
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN (
+                        SELECT DISTINCT test_id
+                        FROM eg_%s_ranker
+                        WHERE user_id=$1
+                    ) AS TEST ON TEST.test_id=ER.test_id
+                    GROUP BY ER.test_id;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, user_id)
+                topper_scores = {_['test_id']: _['topper_score'] for _ in res}
+
                 q = '''
                     SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
-                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, TP_UR.topper_score::FLOAT
+                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id
                     FROM eg_%s_user_report AS UR
                     LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
@@ -4549,16 +4694,11 @@ class SignupsAnalytics(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    LEFT JOIN (
-                        SELECT test_id, max(marks_scored) AS topper_score
-                        FROM eg_%s_user_report AS topper_score
-                        GROUP BY test_id
-                    ) AS TP_UR ON TP_UR.test_id = UR.test_id
                     WHERE UR.user_id = $1
-                    ORDER BY UR.date_submitted DESC
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ORDER BY UR.date_submitted DESC;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, user_id)
-            response_ds = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
+            response_ds = [[_['test_name'], _['marks_scored'], topper_scores[_['test_id']], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
 
         if action == 'get_xda_devices':
             async with self.settings['pool'].acquire() as connection:

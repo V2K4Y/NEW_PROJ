@@ -144,7 +144,14 @@
                             <!-- This is meant for internal team mangement like know which Apps need to be released, etc. -->
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/content/recent_exams">
-                                    <i class="nav-icon fa fa-calendar-o"></i>Recent Exams
+                                    <i class="nav-icon fa fa-history fa-flip-horizontal"></i>Recent Exams
+                                </a>
+                            </li>
+                            {% end %}
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/content/exams_calendar">
+                                    <i class="nav-icon fa fa-calendar"></i>Exams Calendar
                                 </a>
                             </li>
                             {% end %}

@@ -153,7 +153,8 @@ function drawPaymentGraph() {
     var request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
         var json_data = resp.result.data;
-        var unit = json_data['date_unit'], date_format = null;
+        var unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
         var total_amount = 0, total_volume = 0;
         var sales_graph_ds = {
             'total_amount': 0,
@@ -163,13 +164,6 @@ function drawPaymentGraph() {
             'date': [],
         };
 
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
         // Update sales_graph_ds, this will be used by createGraph
         $.each(json_data['data'], function(_, data) {
             sales_graph_ds['date'].push(data[0]);

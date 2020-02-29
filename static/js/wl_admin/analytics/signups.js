@@ -203,14 +203,8 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
 
     // #####################################################################################################
 
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') { 
-        date_format = 'YYYY';
-    } else if (unit == 'month') { 
-        date_format = 'MMM YYYY';
-    } else { 
-        date_format = 'MMM D';
-    }
+    let unit = api_response['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
 
     /* Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {
@@ -333,7 +327,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
                 </td>
                 <td>
-                    <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" data-toggle="modal" data-target=".modal" ${data[4] == 0 ? 'disabled': ''}>
+                    <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
                         ${data[4] == 0 ? 'No Test Given':'Check Report'}
                     </button>
                 </td>
@@ -361,13 +355,17 @@ function generateTableHTML(filter_data, page_id = 1) {
 }
 
 function getStudentTestReprtsById(user_id, user_name) {
-    if (user_id) {
-        $("#test_details").html('');
-        var url = '/wl_admin/analytics/signups?action=get_student_test_details&user_id=' + user_id;
-        $.getJSON(url, function (response) {
-            var html = '';
-            if(response.result.data.length) {
-                $.each(response.result.data, function(index, data) {
+    if(!user_id) {
+        return;
+    }
+
+    let url = `/wl_admin/analytics/signups?action=get_student_test_details&user_id=${user_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let html = '';
+            if(json_data.length) {
+                $.each(json_data, function(index, data) {
                     html += `
                         <tr>
                             <td>${index + 1}</td>
@@ -404,8 +402,11 @@ function getStudentTestReprtsById(user_id, user_name) {
                 html = '<center><h4 class="text-danger">No details avaible</h4></center>';
             }
             $("#test_details").html(html);
-        });
-    }
+            $('.modal').modal("show");
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    });
 }
 
 function applyFilters() {

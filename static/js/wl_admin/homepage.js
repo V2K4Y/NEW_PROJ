@@ -61,6 +61,8 @@ function updateHomepageElements(days) {
     });
 }
 
+//############################################## L2 USER TEST ATTEMPTED LINE CHART #################################################
+
 function updateGlobalLineChartDataset(api_response) {
     function pushDataInMultiLineDataset(index, data, label, total_value) {
         if(!data.length) return;
@@ -103,14 +105,8 @@ function updateGlobalLineChartDataset(api_response) {
 
     // process data of api_response to replace duplicate L2 exam by unique name
     api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') {
-        date_format = 'YYYY';
-    } else if (unit == 'month') {
-        date_format = 'MMM YYYY';
-    } else {
-        date_format = 'MMM D';
-    }
+    var unit = api_response['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
     var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
     $.each(api_response['data'], function(_, node) {
         if(!(node[0] in dataset_clubbed_by_exam)) {
@@ -249,7 +245,9 @@ function toggleTotalLineSeries(el, value) {
     drawExamAnalyticsLineGraph(card_id, value);
 }
 
-//################################################### BAR CHART #####################################################
+//######################################################################################################################################
+
+//################################################### PAYMENT VS SIGNUP BAR CHART $#####################################################
 
 function updateGlobalBarChartDataset(api_response) {
     function deviceNameInterpret(device_name, package_name) {
@@ -258,18 +256,58 @@ function updateGlobalBarChartDataset(api_response) {
         }
         var device = device_name;
         if(package_name != null) {
-            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name.split('.').splice(-1)[0];
+            device = (package_name == '-') ? UNKNOWN_ANDROID: package_name;
         }
         return device;
     }
 
     function aggregateDataByDeviceName(dataset) {
-        var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
+        function createDatasetOfUniqueLabels(dataset) {
+            // Dataset may contain L2 exams of same name (if there is any L3 app). That's why it gets necessary to make each L2 exam name unique by appending package_name next to it enclosed in
+            // brackets, for e.g., L2_exam (package_name). Also if L2_name does not exist (for main app) then we will show only package_name
+            var label_cnt_ds = {};
+            $.each(dataset, function(_, node) {
+                if(node[2] == null) {
+                    return;
+                }
+                if(!(node[2] in label_cnt_ds)) {
+                    label_cnt_ds[node[2]] = new Set();
+                }
+                label_cnt_ds[node[2]].add(node[1]);
+            });
+            // Create a dataset for unique label of structure, similar to [ [xda_device, new_unique_label, count] ]
+            var unique_label_dataset = [];
+            $.each(dataset, function(_, node) {
+                if(node[2] == null) {
+                    unique_label_dataset.push([node[0], node[1], node[3]]);
+                    return;
+                }
+                var new_label = node[2];
+                if(label_cnt_ds[node[2]].size > 1) {
+                    // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                    new_label += ` (${node[1]})`;
+                }
+                unique_label_dataset.push([node[0], new_label, node[3]]);
+            });
+            return unique_label_dataset;
+        }
 
+        var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
+        let signup_distribution = createDatasetOfUniqueLabels(dataset['signup_distribution']);
+        let payment_distribution = createDatasetOfUniqueLabels(dataset['payment_distribution']);
+
+        let payment_distirbution_ds = {};
+        $.each(payment_distribution, function(_, node) {
+            if(node[1] == null) {
+                payment_distirbution_ds[node[0]] = node[2];
+            } else {
+                payment_distirbution_ds[node[1]] = node[2];
+            }
+        });
         // Just like in signup graph, we only show unknown primary name cases when there is no other option.
         // We do so here as well to keep the a synchronous idea.
         var dont_consider_unknown_device = false;                                   // Flag to decide whether no-device cases should be considered
-        $.each(dataset['signup_distribution'], function (_, node) {
+        $.each(signup_distribution, function (_, node) {
             if(node[0] != UNKNOWN_DEVICE) {
                 dont_consider_unknown_device = true;
                 return false;
@@ -277,7 +315,7 @@ function updateGlobalBarChartDataset(api_response) {
         });
 
         var total_signup_volume=0, total_payment_volumne=0;
-        $.each(dataset['signup_distribution'], function(_, node) {
+        $.each(signup_distribution, function(_, node) {
             var device_name = deviceNameInterpret(node[0], node[1]);
             // We return when device name is null. This is to keep the idea same as that of "signup_activity" and "dont_consider_unknown_device"
             if(!device_name) {
@@ -290,9 +328,9 @@ function updateGlobalBarChartDataset(api_response) {
             }
 
             var signup_value = node[2];
-            var payment_value = (dataset['payment_distribution_transaction'][node[0]] || 0);
+            var payment_value = (payment_distirbution_ds[node[0]] || 0);
             if(node[1] != null) {
-                payment_value = dataset['payment_distribution_transaction'][node[1]] || 0;
+                payment_value = payment_distirbution_ds[node[1]] || 0;
             }
             total_signup_volume += signup_value;
             total_payment_volumne += payment_value;
@@ -303,7 +341,7 @@ function updateGlobalBarChartDataset(api_response) {
                 curr_value[1] += payment_value;
             } else {
                 BAR_CHART_DATASETS.push({
-                    'label' : getNiceName(device_name),
+                    'label' : device_name,
                     'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
@@ -521,6 +559,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             options: {
                 scales: {
                     xAxes: [{
+                        display: false,
                         maxBarThickness: 30,
                         stacked: true
                     }],
@@ -595,21 +634,44 @@ function drawSignupPaymentBarChart(plot_direction=0) {
     }
 }
 
-//################################################### PIE CHART #####################################################
+//##########################################################################################################################################
+
+//########################################################## PIE CHART #####################################################################
+
 function updateGlobalPieChartDataset(api_response) {
     /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
 
     function prepareFreeTestPieChartDS(data) {
-        /*
-        Create chartJS dataset from standard free test attempted distribution dataset.
-        The standatd device distribution dataset looks like: [["L2 name", "device_name_in_standard_format", count], ..., ...]
-        where "device_name_in_standard_format" is = 'label_1' - 'label_2' - 'label_3'
-        */
-        
+       function generateSortedPieChartDS(dataset) {
+            /*
+            Based on standard DS this function creates a chartJS consumable dataset.
+            The input standatd DS is of the following format: {label_1: count_1, label_2: count_2, ... }
+            Ex. Input standrad DS generated by function "prepareDevicePieChartDS()"
+            */
+            var sortable = [], total_value = 0;
+            $.each(dataset, function(key, value) {
+                sortable.push([key, value]);
+                total_value += value;
+            })
+            sortable = sortable.sort(function(a, b) {
+                return b[1] - a[1];
+            });
+            // re-organize into form structure consumable by chart.js
+            var pie_chart_ds = {
+                'data_names': [],
+                'data_values': [],
+            };
+            $.each(sortable, function(_, data) {
+                pie_chart_ds['data_names'].push(data[0]);
+                pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2)));
+            });
+            return pie_chart_ds;
+        }
+
         var data_grouped_by_platform = {};
         var data_grouped_by_exam = {};
         var total = 0;
-        $.each(data, function(idx, node) {
+        $.each(data, function(_, node) {
             var platform = node[1].trim();
             if(platform == UNKNOWN_DEVICE) return;
             platform = getNiceName(platform);
@@ -634,13 +696,8 @@ function updateGlobalPieChartDataset(api_response) {
         };
         return final_device_dist;
     }
-    function prepareDevicePieChartDS(data) {
-        /*
-        Create chartJS dataset from standard device ditribution dataset.
-        The standatd device distribution dataset looks like: [["device_name_in_standard_format", count], ..., ...]
-        where "device_name_in_standard_format" is = 'label_1' - 'label_2' - 'label_3'
-        */
 
+    function prepareDevicePieChartDS(data) {
         /*
         The dataset created by this function has the adavantage of generating 2 pie charts that can be connected with each other.
         The first dataset can be created by "device_dist". And for each of the key in it, we have another DS "device_label_dist"
@@ -654,6 +711,81 @@ function updateGlobalPieChartDataset(api_response) {
             3. Group data by more finer details of labels associated with each of the devices in previous step
         */
 
+       function createDatasetOfUniqueLabels(dataset) {
+            // Dataset may contain L2 exams of same name (if there is any L3 app). That's why it gets necessary to make each L2 exam name unique by appending package_name next to it enclosed in
+            // brackets, for e.g., L2_exam (package_name). Also if L2_name does not exist (for main app) then we will show only package_name
+            let label_cnt_ds = {};
+            $.each(dataset, function(_, node) {
+                if(node[2] == null) {
+                    return;
+                }
+                if(!(node[2] in label_cnt_ds)) {
+                    label_cnt_ds[node[2]] = new Set();
+                }
+                label_cnt_ds[node[2]].add(node[1]);
+            });
+            // Create a dataset for unique label of structure, similar to [ [xda_device, new_unique_label, count, app_package_name] ]
+            let unique_label_dataset = [];
+            $.each(dataset, function(_, node) {
+                if(node[2] == null) {
+                    unique_label_dataset.push([node[0], node[1], node[3], node[1]]);
+                    return;
+                }
+                let new_label = node[2];
+                if(label_cnt_ds[node[2]].size > 1) {
+                    // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
+                    new_label += ` (${node[1]})`;
+                }
+                unique_label_dataset.push([node[0], new_label, node[3], node[1]]);
+            });
+            return unique_label_dataset;
+        }
+
+        function generateSortedDevcePieChartDS(dataset) {
+            let sortable = [], total_value = 0;
+            $.each(dataset, function(key, value) {
+                sortable.push([key, value]);
+                total_value += value;
+            })
+            sortable = sortable.sort(function(a, b) {
+                return b[1] - a[1];
+            });
+            // re-organize into form structure consumable by chart.js
+            let pie_chart_ds = {
+                'data_names': [],
+                'data_values': [],
+            };
+            $.each(sortable, function(_, data) {
+                pie_chart_ds['data_names'].push(data[0]);
+                pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2)));
+            });
+            return pie_chart_ds;
+        }
+
+        function generateSortedLabelPieChartDS(dataset) {
+            let sortable = [], total_value = 0;
+            $.each(dataset, function(key, node) {
+                sortable.push([key, node['package'], node['value']]);
+                total_value += node['value'];
+            })
+            sortable = sortable.sort(function(a, b) {
+                return b[2] - a[2];
+            });
+            // re-organize into form structure consumable by chart.js
+            let pie_chart_ds = {
+                'data_names': [],
+                'data_values': [],
+                'packages': [],
+            };
+            $.each(sortable, function(_, data) {
+                pie_chart_ds['data_names'].push(data[0]);
+                pie_chart_ds['data_values'].push(parseFloat(((data[2] / total_value) * 100).toFixed(2)));
+                pie_chart_ds['packages'].push(data[1]);
+            });
+            return pie_chart_ds;
+        }
+
+        data = createDatasetOfUniqueLabels(data);
         var data_grouped_by_device = {};
         var data_grouped_by_label = {};
         var dont_consider_unknown_device = false;
@@ -687,47 +819,46 @@ function updateGlobalPieChartDataset(api_response) {
             if(node[1] == null || node[1] == '-') {
                 return;
             }
-            var android_package = getNiceName(node[1].split('.').splice(-1)[0].trim());
+            var android_package = node[1];
             // Device label grouping
             if(!(device in data_grouped_by_label)) {
                 data_grouped_by_label[device] = {};
             }
             if(!(android_package in data_grouped_by_label[device])) {
-                data_grouped_by_label[device][android_package] = 0;
+                data_grouped_by_label[device][android_package] = {
+                    'package': node[3],
+                    'value': 0
+                };
             }
-            data_grouped_by_label[device][android_package] += node[2];
+            data_grouped_by_label[device][android_package]['value'] += node[2];
         });
         // Convert the aggregated data in chart.js pie chart consumable format
         var final_device_dist = {
             'device_dist': {},
             'device_label_dist': {}
         };
-        final_device_dist['device_dist'] = generateSortedPieChartDS(data_grouped_by_device);
-        $.each(data_grouped_by_label, function(device, value) {
-            final_device_dist['device_label_dist'][device] = generateSortedPieChartDS(value,  data_grouped_by_device[device]);
+        final_device_dist['device_dist'] = generateSortedDevcePieChartDS(data_grouped_by_device);
+        $.each(data_grouped_by_label, function(device, node) {
+            final_device_dist['device_label_dist'][device] = generateSortedLabelPieChartDS(node);
         });
         return final_device_dist;
     }
-    function generateSortedPieChartDS(dataset) {
-        /*
-        Based on standard DS this function creates a chartJS consumable dataset.
-        The input standatd DS is of the following format: {label_1: count_1, label_2: count_2, ... }
-        Ex. Input standrad DS generated by function "prepareDevicePieChartDS()"
-        */
-        var sortable = [], total_value = 0;
-        $.each(dataset, function(key, value) {
-            sortable.push([key, value]);
-            total_value += value;
-        })
-        sortable = sortable.sort(function(a, b) {
+
+
+    function prepareExamPieChartDS(data) {
+        let total_value = 0;
+        $.each(data, function(_, node) {
+            total_value += node[1];
+        });
+        data = data.sort(function(a, b) {
             return b[1] - a[1];
         });
         // re-organize into form structure consumable by chart.js
-        var pie_chart_ds = {
+        let pie_chart_ds = {
             'data_names': [],
             'data_values': [],
         };
-        $.each(sortable, function(_, data) {
+        $.each(data, function(_, data) {
             pie_chart_ds['data_names'].push(data[0]);
             pie_chart_ds['data_values'].push(parseFloat(((data[1] / total_value) * 100).toFixed(2)));
         });
@@ -738,13 +869,10 @@ function updateGlobalPieChartDataset(api_response) {
     The keys presence is checked in API response befoe updating the global dataset because this function "updateGlobalPieChartDataset()" can also be called by individual cards after time duration change.
     In such cases data is retrieved only for those cards only and other keys are empty. Hence it prevents un-necessary over-writes.
     */
+
     // Exam Dataset
     if(api_response['exam_distribution'] != null) {
-        var exam_distribution = {};
-        $.each(api_response['exam_distribution'], function(_, value) {
-            exam_distribution[value[0]] = value[1];
-        });
-        PIE_CHART_DATASETS['exam_distribution'] = generateSortedPieChartDS(exam_distribution);
+        PIE_CHART_DATASETS['exam_distribution'] = prepareExamPieChartDS(api_response['exam_distribution']);
     }
 
     // Signup Dataset
@@ -793,6 +921,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
             var curr_label = $(el).data('graph').data.labels[activePoints[0]["_index"]];
         }
     }
+
     if(curr_label) {
         var hover=false;
         // ###########################################################
@@ -883,6 +1012,7 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
                     backgroundColor: dataset.bg_colors,
                 }],
                 labels: dataset.data_names,
+                packages: dataset.packages
             },
             options: {
                 tooltips: {
@@ -951,16 +1081,16 @@ function redirectToAnalyticsPage(evt, el) {
     var canvas_wrapper_class = $(el).parent()[0].className; 
     var no_of_days = $(`#${id} .time_interval`).val();
     var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
-    var label = null;
+
     if(activePoints.length) {
-        var clickedElementindex = activePoints[0]["_index"];
-        label = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
-    } else {
-        label = activePoints[0]._view.label;
+        let clickedElementindex = activePoints[0]["_index"];
+        let app_package = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.packages[clickedElementindex];
+        app_package = app_package.split('.')[2];
+
+        let primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
+        window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
     }
-    var primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
-    var device = label.trim().toLowerCase();
-    window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${device}&days=${no_of_days}`;
+    
 }
 
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {

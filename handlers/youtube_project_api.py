@@ -81,6 +81,21 @@ class General(BaseHandler):
             return self.write_api_response(response_ds)
 
 
+        elif action == 'get_used_l2_ids_of_curr_date':
+            request_body_json = escape.json_decode(self.request.body)
+            interval_hours = request_body_json.get('interval_hours')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT l2_id
+                    FROM eg_yt_uploaded_videos_info
+                    WHERE date_created >= NOW() - INTERVAL '%s HOURS'
+                    ORDER BY date_created DESC;
+                    ''' % interval_hours
+                result = await connection.fetch(q)
+            response_ds = list(map(lambda row: row['l2_id'], result))
+            return self.write_api_response(response_ds)
+
+
         elif action == 'insert_used_question_data':
             request_body_json = escape.json_decode(self.request.body)
             l2_id = request_body_json.get('l2_id')
@@ -104,6 +119,25 @@ class General(BaseHandler):
                         '''
                     await connection.execute(q, l2_id, used_questions, datetime.utcnow().replace(tzinfo=timezone.utc).astimezone(tz.gettz('Asia/Kolkata')), no_of_dumped_videos)
             return self.write_api_response(1)
+
+
+        elif action == 'get_videos_ids_of_given_date':
+            request_body_json = escape.json_decode(self.request.body)
+            # Get start_datetime in timestamp
+            start_datetime = request_body_json.get('start_datetime')
+            # Get end_datetime in timestamp
+            end_datetime = request_body_json.get('end_datetime')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT video_id
+                    FROM eg_yt_uploaded_videos_info
+                    WHERE $1 >= date_created AND date_created >= $2
+                    ORDER BY date_created DESC;
+                    '''
+                result = await connection.fetch(q, datetime.fromtimestamp(start_datetime), datetime.fromtimestamp(end_datetime))
+            response_ds = list(map(lambda row: row['video_id'], result))
+            return self.write_api_response(response_ds)
+
 
         elif action == 'insert_uploaded_videos_info':
             request_body_json = escape.json_decode(self.request.body)
