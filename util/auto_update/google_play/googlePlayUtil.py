@@ -1,4 +1,4 @@
-import os, re, glob, csv, pickle
+import os, re, csv, pickle
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from subprocess import Popen, PIPE

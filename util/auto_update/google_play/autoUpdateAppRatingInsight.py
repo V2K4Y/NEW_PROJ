@@ -1,5 +1,5 @@
 
-import os, re, glob, csv, pickle, logging
+import os, logging
 from collections import OrderedDict
 from dotenv import load_dotenv
 from subprocess import Popen, PIPE
@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import asyncpg, asyncio
 
-from google_play_util import getAppInsightFile, prepareDBRowsFromLogFiles, downloadOverviewLogFilesBasedOnLastDBUpdate, ANDROID_BUCKET_IDS
+from googlePlayUtil import getAppInsightFile, prepareDBRowsFromLogFiles, downloadOverviewLogFilesBasedOnLastDBUpdate, ANDROID_BUCKET_IDS
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../../.env')
 load_dotenv(dotenv_path)
@@ -74,16 +74,16 @@ async def getPackageDBLastUpdateDates(pool):
 
 async def updateOverviewDataFromLogFiles(pool, acc_email, db_packages_last_update, download_files_ordered):
     insert_db_rows = await prepareDBRowsFromLogFiles(pool, acc_email, db_packages_last_update, download_files_ordered, RATING_SPECS, logger)
-    batch_size = 1000
+    batch_size = 500
 
-    q = '''
-        INSERT INTO eg_analytics_android_app_rating (app_package_id, date_created, last_update_date, daily_average_rating, total_average_rating)
-        VALUES($1, $2, $3, $4, $5);
-        '''
     for st_idx in range(0, len(insert_db_rows), batch_size):
         insert_rows_batch = insert_db_rows[st_idx : st_idx + batch_size]
         async with pool.acquire() as connection:
             async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_analytics_android_app_rating (app_package_id, date_created, last_update_date, daily_average_rating, total_average_rating)
+                    VALUES($1, $2, $3, $4, $5);
+                    '''
                 await connection.executemany(q, insert_rows_batch)
 
 
