@@ -1093,6 +1093,27 @@ function redirectToAnalyticsPage(evt, el) {
     
 }
 
+function redirectToExamSummary(evt, el) {
+    let main_domain = 'testseries.edugorilla.com';
+    if(!location.hostname.includes(main_domain)) {
+        // Redirect should occur only on main domain
+        return;
+    }
+
+    if(!evt.ctrlKey) {
+        // Redirect only if event trigger on ctrl+click
+        return;
+    }
+
+    let id = $(el).parents('.card').attr('id'); 
+    let no_of_days = $(`#${id} .time_interval`).val();
+    let activePoints = BAR_CHART_INSTANCE.getElementsAtEvent(evt);
+    if(activePoints.length) {
+        let label = activePoints[0]._model.label.toLowerCase();
+        window.location = `/wl_admin/analytics/exam_summary?exam_name=${label}&days=${no_of_days}`;
+    }
+}
+
 function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     /* Handy function to hide the current passed node, and show the next node */
     curr_wrapper_node.hide();
