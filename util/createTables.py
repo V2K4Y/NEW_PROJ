@@ -1718,6 +1718,7 @@ CREATE TABLE eg_yt_uploaded_videos_info (
 Holds record of l2 exams rating
     • l2_id              : ID of Level 2 exams
     • user_rating        : Rating of L2 exams
+    • user_count         : No of user who has given rating
     • recheck_rating     : It is used to update "user_rating" column if the rating in eg_user_report for the particular date is NULL, it is done so as to update rating which is updated by the user after sometime
     • date_created       : Time at which rating is recorded
     • last_update_date   : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the exam rating update utility.
@@ -1731,6 +1732,7 @@ CREATE TABLE eg_analytics_l2_exam_rating (
     ID SERIAL NOT NULL,
     l2_id INTEGER NOT NULL,
     user_rating INTEGER NOT NULL,
+    user_count INTEGER NOT NULL,
     recheck_rating BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,

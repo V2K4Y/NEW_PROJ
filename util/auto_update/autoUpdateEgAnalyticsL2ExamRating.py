@@ -44,7 +44,7 @@ async def main():
         ###################################################
 
         q = '''
-            SELECT L2.ID AS l2_id, DATE_TRUNC('hour', UR.date_submitted at time zone '-05:30') AS truncated_date, AVG(UR.test_rating) AS avg_rating
+            SELECT L2.ID AS l2_id, DATE_TRUNC('hour', UR.date_submitted at time zone '-05:30') AS truncated_date, AVG(UR.test_rating) AS avg_rating, COUNT(1) AS user_count
             FROM eg_%s_user_report AS UR
             INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
             INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
@@ -57,17 +57,18 @@ async def main():
         res = await connection.fetch(q, *optional_q_args)
 
     current_update_time = datetime.utcnow().replace(tzinfo=timezone.utc)
-    insert_data_rows = [(_['l2_id'], _['avg_rating'], _['truncated_date'], current_update_time) for _ in res]
-    batch_size = 1000
-    q = '''
-        INSERT INTO eg_analytics_l2_exam_rating (l2_id, user_rating, date_created, last_update_date) VALUES($1, $2, $3, $4)
-        ON CONFLICT (l2_id, date_created)
-        DO UPDATE SET user_rating=$2, last_update_date=$4;
-        '''
+    insert_data_rows = [(_['l2_id'], _['avg_rating'], _['user_count'], _['truncated_date'], current_update_time) for _ in res]
+    batch_size = 500
+
     for st_idx in range(0, len(insert_data_rows), batch_size):
         insert_rows_batch = insert_data_rows[st_idx : st_idx + batch_size]
         async with pool.acquire() as connection:
             async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_analytics_l2_exam_rating (l2_id, user_rating, user_count, date_created, last_update_date) VALUES($1, $2, $3, $4, $5)
+                    ON CONFLICT (l2_id, date_created)
+                    DO UPDATE SET user_rating=$2, user_count=$3, last_update_date=$5;
+                    '''
                 await connection.executemany(q, insert_rows_batch)
 
 
