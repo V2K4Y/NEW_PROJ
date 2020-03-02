@@ -121,7 +121,7 @@ class General(BaseHandler):
             return self.write_api_response(1)
 
 
-        elif action == 'get_videos_ids_of_given_date':
+        elif action == 'get_videos_ids_and_l0_ids_of_given_date':
             request_body_json = escape.json_decode(self.request.body)
             # Get start_datetime in timestamp
             start_datetime = request_body_json.get('start_datetime')
@@ -129,18 +129,19 @@ class General(BaseHandler):
             end_datetime = request_body_json.get('end_datetime')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT video_id
+                    SELECT video_id, l0_id
                     FROM eg_yt_uploaded_videos_info
                     WHERE $1 >= date_created AND date_created >= $2
                     ORDER BY date_created DESC;
                     '''
                 result = await connection.fetch(q, datetime.fromtimestamp(start_datetime), datetime.fromtimestamp(end_datetime))
-            response_ds = list(map(lambda row: row['video_id'], result))
+            response_ds = list(map(lambda row: {"video_id": row['video_id'], "l0_id": row['l0_id'] }, result))
             return self.write_api_response(response_ds)
 
 
         elif action == 'insert_uploaded_videos_info':
             request_body_json = escape.json_decode(self.request.body)
+            l0_id = request_body_json.get('l0_id')
             l2_id = request_body_json.get('l2_id')
             video_id = request_body_json.get('video_id')
             yt_playlist_id = request_body_json.get('yt_playlist_id')
@@ -153,10 +154,10 @@ class General(BaseHandler):
                 async with connection.transaction():
                     # Update eg_yt_used_quiz
                     q = '''
-                        INSERT INTO eg_yt_uploaded_videos_info (l2_id, video_id, yt_playlist_id, video_title) 
-                        VALUES ($1, $2, $3, $4)
+                        INSERT INTO eg_yt_uploaded_videos_info (l0_id, l2_id, video_id, yt_playlist_id, video_title) 
+                        VALUES ($1, $2, $3, $4, $5)
                         '''
-                    await connection.execute(q, l2_id, video_id, yt_playlist_id, video_title)
+                    await connection.execute(q, l0_id, l2_id, video_id, yt_playlist_id, video_title)
             return self.write_api_response(1)
 
 
