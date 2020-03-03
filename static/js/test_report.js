@@ -484,6 +484,7 @@
                             $scope.show_data_passages =
                                 $scope.p_analytics_data[index_id].passages;
                             $scope.show_single_data = $scope.show_data[0];
+                            setMathJax();
                         }
                         $scope.ajaxLoading = false;
                         // $scope.initializeSelect2();
@@ -503,6 +504,7 @@
                     $scope.show_data_passages =
                         $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
+                    setMathJax();
                 } else {
                     $scope.get_details_analytics($scope.sec_id, index_id);
                 }
@@ -510,6 +512,7 @@
             $scope.next_jump = function(index) {
                 $scope.show_single_data = $scope.show_data[index];
                 $scope.current_index = index;
+                setMathJax();
             };
             $scope.toogle_div = function(arg) {
                 angular.element('html, body').animate({ scrollTop: 0 }, 'slow');
@@ -620,7 +623,11 @@
                     });
                 });
             };
-
+            function setMathJax() {
+                $timeout(function() {
+                    MathJax.typesetPromise();
+                }, 200);
+            }
         }
     ]);
 })(angular);
