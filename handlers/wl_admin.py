@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc
 
 ##################################################################################################################
@@ -4991,3 +4991,185 @@ class DiscountCoupons(BaseHandler):
                     q = "DELETE FROM eg_%s_coupons WHERE ID=$1;" % self.eg_hosttable_prefix
                     await connection.execute(q, coupon_id)
             return self.write_api_response(1)
+
+
+class L2ExamSummary(BaseHandler):
+    '''
+    Show L2 exam summary for the specific l2_id. The data will be rendered only to the priviledge domain only, no other client should have the priviledge to get such data.
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/l2_exam_summary.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_l2_exams':
+            # Get all l2 exams which matching with the word "exam_name"
+            exam_name = self.get_argument('exam_name')
+            exam_name = '%'+exam_name+'%'
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name
+                    FROM eg_exams AS L2
+                    WHERE L2.level=2 AND L2.exam_name ILIKE $1
+                    ORDER BY L2.exam_name;
+                    '''
+                res = await connection.fetch(q, exam_name)
+            response_ds = [(_['l2_id'], _['l2_name']) for _ in res]
+            return self.write_api_response(response_ds)
+
+        if action == 'get_l2_exam_data':
+            '''
+            Get data for exam summary whose id is "l2_id" for a certian period of time passed in query argument
+            Following are the format of incoming argument
+                • from_date : If not passed its considered to be time of data recorded
+                • to_date   : If not passed its considered to be time of latest data recorded
+                • l2_id     : Always present, ID for the exam for which data is needed.
+            '''
+
+            response_ds = {
+                'test_count': 0,
+                'user_count': 0,
+                'open_freshdesk_tickets': 0,
+                'user_rating': None,
+                'ticket_status': None,
+            }
+
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            l2_id = int(self.get_argument('l2_id'))
+
+            ###################################################
+            optional_q, optional_q_args = [], []
+            # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
+            # "eg_analytics_l2_exam_rating".
+            # CASE: Date
+            if from_date:
+                q = 'MAIN_TABLE.date_created >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'MAIN_TABLE.date_created <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            async with self.settings['pool'].acquire() as connection:
+                ###############################################
+                # Get number of tests
+                q = '''
+                    SELECT COUNT(1) AS test_count
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+                    WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                response_ds['test_count'] = await connection.fetchval(q, l2_id, self.eg_hosttable_prefix)
+
+                ###############################################
+                # Get number of user
+                q = '''
+                    SELECT COUNT(1) AS user_count
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                response_ds['user_count'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get count of open freshdesk tickets
+                q = '''
+                    SELECT COUNT(1) AS total_open_ticket
+                    FROM eg_freshdesk_ticket_insight AS EFTI
+                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 AND EFTI.freshdesk_ticket_status=2;
+                    '''
+                response_ds['open_freshdesk_tickets'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get rating given by user
+                q = "SELECT last_update_date::TEXT FROM eg_analytics_l2_exam_rating ORDER BY ID DESC LIMIT 1;"
+                last_update_date = await connection.fetchval(q)
+                # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
+                # "eg_analytics_l2_exam_rating".
+                q = '''
+                    SELECT MIN(MAIN_TABLE.date_created) AS from_date, MAX(MAIN_TABLE.date_created) AS to_date
+                    FROM eg_analytics_l2_exam_rating AS MAIN_TABLE
+                    WHERE l2_id=$1 %s;
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    q = '''
+                        SELECT DATE_TRUNC('%s', MAIN_TABLE.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(MAIN_TABLE.user_rating)::FLOAT AS avg_rating, SUM(MAIN_TABLE.user_count) AS total_user
+                        FROM eg_analytics_l2_exam_rating AS MAIN_TABLE
+                        WHERE MAIN_TABLE.date_created BETWEEN $1 AND $2 AND MAIN_TABLE.l2_id=$3
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % date_unit
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'], l2_id)
+                    result_dataset= [(_['truncated_date'], _['avg_rating'], _['total_user']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+                response_ds['user_rating'] = {
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+
+                ###############################################
+                # Get Freshdesk ticket status data
+                q = "SELECT last_update_date::TEXT FROM eg_freshdesk_ticket_insight ORDER BY ID DESC LIMIT 1;"
+                last_update_date = await connection.fetchval(q)
+                # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
+                # "eg_analytics_l2_exam_rating".
+                q = '''
+                    SELECT MIN(MAIN_TABLE.date_created) AS from_date, MAX(MAIN_TABLE.date_created) AS to_date
+                    FROM eg_freshdesk_ticket_insight AS MAIN_TABLE
+                    INNER JOIN eg_tests AS L5 ON L5.ID=MAIN_TABLE.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 %s;
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    # Get freshdesk ticket data
+                    q = '''
+                        SELECT MAIN_TABLE.freshdesk_ticket_status::INTEGER, DATE_TRUNC('%s', MAIN_TABLE.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS total_ticket
+                        FROM eg_freshdesk_ticket_insight AS MAIN_TABLE
+                        INNER JOIN eg_tests AS L5 ON L5.ID=MAIN_TABLE.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                        WHERE L2.ID=$1 %s
+                        GROUP BY MAIN_TABLE.freshdesk_ticket_status, truncated_date
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, mod_optional_q)
+                    result_dataset = await connection.fetch(q, l2_id, *optional_q_args)
+                    result_dataset = [(_['freshdesk_ticket_status'], _['truncated_date'], _['total_ticket']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+                response_ds['ticket_status'] = {
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+
+            self.write_api_response(response_ds)

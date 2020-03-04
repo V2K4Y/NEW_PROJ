@@ -1431,6 +1431,7 @@ CREATE TABLE eg_android_app_packages (
     l2_id INTEGER,
     package_type NUMERIC(1),
     social_signin_credentials JSONB,
+    active_google_billing BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
@@ -1489,6 +1490,20 @@ CREATE TABLE eg_android_app_package_insights (
     PRIMARY KEY(ID),
     UNIQUE (app_package_id, date_created),
     FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+eg_android_app_exam_packages = '''
+CREATE TABLE eg_android_app_exam_packages (
+    ID SERIAL NOT NULL,
+    package_id VARCHAR(15) NOT NULL,
+    price NUMERIC(7, 2),
+    android_app_package_id INTEGER NOT NULL,
+    exam_package_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (android_app_package_id, exam_package_id),
+    FOREIGN KEY (android_app_package_id) REFERENCES eg_android_app_packages(ID),
+    FOREIGN KEY (exam_package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
 
@@ -1583,9 +1598,10 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 
 '''
 This table is used to monitor which user has downloaded config file for which l5_ids. Downloaded files are used to generated docx files.
-    • l5_ids      : Store list of Level 5 ids
-    • l5_count    : Store length of l5_ids
-    • user_id     : Store id of users who have downloaded the test config files.
+    • l5_ids        : Store list of Level 5 ids
+    • l5_count      : Store length of l5_ids
+    • user_id       : Store id of users who have downloaded the test config files.
+    • date_created  : Date at which files are downloaded by the user
 '''
 eg_tracking_download_test_docx_data = '''
 CREATE TABLE eg_tracking_download_test_docx_data (
@@ -1593,6 +1609,7 @@ CREATE TABLE eg_tracking_download_test_docx_data (
     user_id INTEGER NOT NULL,
     l5_ids JSON,
     l5_count INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
 );
@@ -1720,6 +1737,7 @@ CREATE TABLE eg_yt_uploaded_videos_info (
 Holds record of l2 exams rating
     • l2_id              : ID of Level 2 exams
     • user_rating        : Rating of L2 exams
+    • user_count         : No of user who has given rating
     • recheck_rating     : It is used to update "user_rating" column if the rating in eg_user_report for the particular date is NULL, it is done so as to update rating which is updated by the user after sometime
     • date_created       : Time at which rating is recorded
     • last_update_date   : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the exam rating update utility.
@@ -1733,6 +1751,7 @@ CREATE TABLE eg_analytics_l2_exam_rating (
     ID SERIAL NOT NULL,
     l2_id INTEGER NOT NULL,
     user_rating INTEGER NOT NULL,
+    user_count INTEGER NOT NULL,
     recheck_rating BOOLEAN DEFAULT FALSE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -1770,8 +1789,8 @@ Holds record of android app crashes
     • app_package_id                : ID of android app package
     • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
     • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • date_created                  : Date at which app_rating is given by the user
-    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app rating update utility.
+    • date_created                  : Date at which app crash occur
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app crash update utility.
 '''
 eg_analytics_android_app_crashes = '''
 CREATE TABLE eg_analytics_android_app_crashes (
@@ -1779,6 +1798,35 @@ CREATE TABLE eg_analytics_android_app_crashes (
     app_package_id INTEGER NOT NULL,
     daily_crash_count INTEGER,
     daily_anr_count INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Holds record of android app installs
+    • app_package_id                : ID of android app package
+    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
+                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
+    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
+    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
+    • update_events                 : How many times the app has been updated.
+    • uninstall_events              : How many times the app has been uninstalled.
+    • date_created                  : Date at which user installs the app
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app install update utility.
+'''
+eg_analytics_android_app_installs = '''
+CREATE TABLE eg_analytics_android_app_installs (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_user_installs INTEGER,
+    active_device_installations INTEGER,
+    install_events INTEGER,
+    update_events INTEGER,
+    uninstall_events INTEGER,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
@@ -1865,6 +1913,7 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
             await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_android_app_exam_packages)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
@@ -1874,6 +1923,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
+            await connection.execute(eg_analytics_android_app_installs)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

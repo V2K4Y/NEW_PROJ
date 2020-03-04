@@ -1,0 +1,166 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/analytics/l2_exam_summary.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
+{% end %}
+
+{% block main %}
+
+<div class="row justify-content-center mb-4">
+    <div class="col-md-5 col-sm-12">
+        <form>
+            <select class="form-control" name="l2_exam_dropdown" required></select>
+            <input type="submit" style="display: none;">
+        </form>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-2 col-6">
+        <div class="card text-white bg-primary" style="opacity: 0;">
+            <div class="card-body">
+                <div class="h1 text-muted text-right mb-2">
+                    <i class="icon-people"></i>
+                </div>
+                <div class="text-value" id="user_count"></div>
+                <small class="text-muted text-uppercase font-weight-bold">Total Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-white bg-primary" style="opacity: 0;">
+            <div class="card-body">
+                <div class="h1 text-muted text-right mb-2">
+                    <i class="cui-file"></i>
+                </div>
+                <div class="text-value" id="test_count"></div>
+                <small class="text-muted text-uppercase font-weight-bold">Test Papers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-white bg-primary" style="opacity: 0;">
+            <div class="card-body">
+                <div class="h1 text-muted text-right mb-2">
+                    <i class="fa fa-ticket"></i>
+                </div>
+                <div class="text-value" id="open_freshdesk_tickets_count"></div>
+                <small class="text-muted text-uppercase font-weight-bold">Open Freshdesk Tickets</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center mb-4">
+    <div class="col-md-3 col-sm-12" style="opacity: 0;">
+        <div class="input-group">
+            <div class="input-group-prepend">
+                <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+            </div>
+            <!-- Cursor for date_filter will not be visible by applying inline styling -->
+            <input class="form-control hide-cursor" id="l2_exam_date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+            <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter(this);">
+                <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <!-- CARD 1: Exam Rating -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="card_exam_rating" style="opacity: 0;">
+            <div class="card-header text-center">
+                <strong>Exam Rating <span class="small text-muted data_last_fetch"></span></strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none; padding: 10em 0em;">
+                                <div><img src="{{ static_url('images/analytics.png') }}"></img></div>
+                                <div class="text-muted">Data not available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD 2: Freshdesk Ticket Status -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="card_ticket_status" style="opacity: 0;">
+            <div class="card-header text-center">
+                <strong>Freshdesk Ticket Status <span class="small text-muted data_last_fetch"></span></strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none; padding: 10em 0em;">
+                                <div><img src="{{ static_url('images/analytics.png') }}"></img></div>
+                                <div class="text-muted">Data not available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="row" style="z-index: 9999999999;">
+    <div class="modal fade" id="progressModal" tabindex="-1" role="dialog" aria-labelledby="progressModal" aria-hidden="true" data-backdrop="static" style="display: none;">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header text-center">
+                    <h4 class="modal-title">Exam Name Mismatch</h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div hidden>
+                        <div hidden id="offers"></div>
+                        <canvas id="createOfferImages" style="width: 100%;"></canvas>
+                    </div>
+                    <div>
+                        <div class="col-md-12 text-center" id="importStatusMsg">
+                            <h5>Please search exam name from the search bar</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<!-- ChartJS requirements -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/global_user/analytics/jquery.range-min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<!-- Native JS -->
+<script src="{{ static_url('js/wl_admin/analytics/l2_exam_summary.js') }}"></script>
+{% end %}
