@@ -1431,6 +1431,7 @@ CREATE TABLE eg_android_app_packages (
     l2_id INTEGER,
     package_type NUMERIC(1),
     social_signin_credentials JSONB,
+    active_google_billing BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
