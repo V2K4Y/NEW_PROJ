@@ -1787,8 +1787,8 @@ Holds record of android app crashes
     • app_package_id                : ID of android app package
     • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
     • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • date_created                  : Date at which app_rating is given by the user
-    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app rating update utility.
+    • date_created                  : Date at which app crash occur
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app crash update utility.
 '''
 eg_analytics_android_app_crashes = '''
 CREATE TABLE eg_analytics_android_app_crashes (
@@ -1796,6 +1796,35 @@ CREATE TABLE eg_analytics_android_app_crashes (
     app_package_id INTEGER NOT NULL,
     daily_crash_count INTEGER,
     daily_anr_count INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Holds record of android app installs
+    • app_package_id                : ID of android app package
+    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
+                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
+    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
+    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
+    • update_events                 : How many times the app has been updated.
+    • uninstall_events              : How many times the app has been uninstalled.
+    • date_created                  : Date at which user installs the app
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app install update utility.
+'''
+eg_analytics_android_app_installs = '''
+CREATE TABLE eg_analytics_android_app_installs (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_user_installs INTEGER,
+    active_device_installations INTEGER,
+    install_events INTEGER,
+    update_events INTEGER,
+    uninstall_events INTEGER,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
@@ -1892,6 +1921,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
+            await connection.execute(eg_analytics_android_app_installs)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
