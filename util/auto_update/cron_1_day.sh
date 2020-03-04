@@ -12,6 +12,6 @@ python autoUpdateSitemap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2
 python autoUpdateFreshdeskInsightTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1 &
 
 cd "google_play"
-python autoUpdateGPlayInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateAppRatingInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateAppCrashInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
