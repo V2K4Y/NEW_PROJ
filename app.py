@@ -84,6 +84,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
             (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
+            (r"/payment/gateways/googleInApp", handlers.api.GoogleInAppPostPayment),
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
@@ -252,6 +253,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
             (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
             (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
+            (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
             ##########################################################################################
             # handlers to manage the Test JSON zip
             (r"/api/v1/book/create_book_test_data_zip", handlers.admin.CreateBookTestDataZip)

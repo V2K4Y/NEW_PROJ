@@ -1,5 +1,6 @@
 import json
 from tornado.web import authenticated
+from settings import getFormattedXDAHeaders
 from .base import BaseHandler
 
 
@@ -170,6 +171,20 @@ class SingleAppOffers(BaseHandler):
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)
 
+class GoogleInAppBillingStatus(BaseHandler):
+    '''
+    The idea of this handler is to return the state of googleInAppBilling. That is whether in app billing should be activated for the app or not.
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT active_google_billing FROM eg_android_app_packages WHERE package_name = $1;"
+            is_active = await connection.fetchval(q, xda_package_name)
+        response_ds = {'active_in_app_billing':is_active}
+        self.write_api_response(response_ds)
+        
 
 class COIBasedOffers(BaseHandler):
     '''
