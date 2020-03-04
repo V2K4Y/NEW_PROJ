@@ -1,0 +1,78 @@
+/************************** Graph contaoner realted CSS *************************/
+
+.canvasWrapper {
+    position: relative;
+    overflow-x: auto;
+}
+
+.canvasWrapper > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.canvasAreaWrapper {
+    position: relative;
+    min-width: 500px;
+}
+
+/*******************************************************************************/
+
+
+/**************************** Load animation related CSS ***********************/
+
+.load-amination-modal {
+    background-color: black;
+    opacity: 0.6;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.load-animation {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: auto;
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+}
+
+/*******************************************************************************/
+
+/************************* date-range picker related CSS ***********************/
+
+.cross {
+    margin-left: -25px; 
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    cursor: pointer;
+    background-color: white;
+}
+
+.modal {
+    position: absolute;
+    float: left;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
