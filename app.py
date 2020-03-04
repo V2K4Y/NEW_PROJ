@@ -206,6 +206,7 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
+            (r"/admin/ajaxtogglegooglebilling", handlers.admin.ajaxToggleGoogleBilling),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
             ##########################################################################################
             # Android popup form submit

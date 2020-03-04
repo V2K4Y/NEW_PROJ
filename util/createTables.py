@@ -1492,6 +1492,20 @@ CREATE TABLE eg_android_app_package_insights (
 );
 '''
 
+eg_android_app_exam_packages = '''
+CREATE TABLE eg_android_app_exam_packages (
+    ID SERIAL NOT NULL,
+    package_id VARCHAR(15) NOT NULL,
+    price NUMERIC(7, 2),
+    android_app_package_id INTEGER NOT NULL,
+    exam_package_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (android_app_package_id, exam_package_id),
+    FOREIGN KEY (android_app_package_id) REFERENCES eg_android_app_packages(ID),
+    FOREIGN KEY (exam_package_id) REFERENCES eg_exam_packages(ID)
+);
+'''
+
 '''
 Stores record of xda devices
 Right now the table will contain only five rows as there are only five possibilities for device_name:
@@ -1867,6 +1881,7 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
             await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_android_app_exam_packages)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
