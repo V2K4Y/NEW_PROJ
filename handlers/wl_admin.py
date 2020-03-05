@@ -3851,7 +3851,7 @@ class ContentAllTest(BaseHandler):
         self.test_visibility_name_value_mapping = {
             'published': 9,
             'in_review': 7,
-            'archieved': 5,
+            'archived': 5,
             'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
         }
 
