@@ -171,7 +171,7 @@ function generateTableHTML(filter_data) {
                         <optgroup label="Status" data-max-options="1">
                             <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
-                            <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
+                            <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
                         </optgroup>
                         <optgroup label="Pricing" data-max-options="1">
                             <option value="free" ${(da[17] == 1)? 'selected': ''}>Free</option>

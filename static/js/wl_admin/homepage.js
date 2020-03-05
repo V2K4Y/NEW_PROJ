@@ -559,9 +559,28 @@ function drawSignupPaymentBarChart(plot_direction=0) {
             options: {
                 scales: {
                     xAxes: [{
-                        display: false,
+                        display: true,
                         maxBarThickness: 30,
-                        stacked: true
+                        stacked: true,
+                        ticks: {
+                            callback: function(label) {
+                                let max_character_length = 10;
+                                if(label.length > max_character_length) {
+                                    // Remove every word in brackets
+                                    label = label.split('(')[0];
+                                    if(label.length > max_character_length) {
+                                        // If label length is still greater than allowed length than split the name from space and two only first two words and if the second word is '-' take third word also.
+                                        label = label.split(' ')
+                                        let new_label = label[0];
+                                        if(label.length > 1) {
+                                            new_label = `${new_label}${label[1] != '/'? ` ${label[1]}`: ''}${label[1] == '-' ? ` ${label[2]}`: ''}`;
+                                        }
+                                        label = new_label;
+                                    }
+                                }
+                                return label;
+                            }
+                        },
                     }],
                     yAxes: [{
                         stacked: false,
@@ -575,6 +594,10 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                 tooltips: {
                     mode: 'label',
                     callbacks: {
+                        title: function(tooltipItem, data){
+                            // Tooltip title is update by the xaxis label, as the xaxis label is changed, we have to update the xaxis label from the actual dataset label
+                            return data.labels[tooltipItem[0].index];
+                        },
                         footer: function(tooltipItem, data) {
                             let difference = data.difference[tooltipItem[0]['index']];
                             return `Difference: ${difference}%`;
