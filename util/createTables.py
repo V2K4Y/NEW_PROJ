@@ -1835,6 +1835,19 @@ CREATE TABLE eg_analytics_android_app_installs (
 );
 '''
 
+eg_analytics_freshdesk_ticket_status = '''
+CREATE TABLE eg_analytics_freshdesk_ticket_status (
+    ID SERIAL NOT NULL,
+    freshdesk_ticket_id INTEGER NOT NULL,
+    open INTEGER NOT NULL,
+    pending INTEGER NOT NULL,
+    resolved INTEGER NOT NULL,
+    closed INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (freshdesk_ticket_id) REFERENCES eg_freshdesk_ticket_insight(freshdesk_ticket_id)
+);
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1924,6 +1937,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
+            await connection.execute(eg_analytics_freshdesk_ticket_status)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
