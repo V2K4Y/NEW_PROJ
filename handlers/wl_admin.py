@@ -2172,7 +2172,7 @@ class AndroidAnalytics(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get earliest last update time
-                q = "SELECT MAX(date_created) FROM eg_android_app_package_insights WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2;"
+                q = "SELECT MAX(date_created) FROM eg_analytics_android_app_installs WHERE date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
                 # Extract install and signup data based on "earliest last update" of all apps in given timeframe
@@ -2186,8 +2186,8 @@ class AndroidAnalytics(BaseHandler):
                     q = '''
                         SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs
                         FROM eg_android_app_packages AS APP
-                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        INNER JOIN eg_analytics_android_app_installs AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.date_created BETWEEN $1 AND $2
                         GROUP BY APP.ID;
                         '''
                     results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
@@ -2211,8 +2211,8 @@ class AndroidAnalytics(BaseHandler):
                     q = '''
                         SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
                         FROM eg_android_app_packages AS APP
-                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        INNER JOIN eg_analytics_android_app_installs AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.date_created BETWEEN $1 AND $2
                         GROUP BY (APP.ID, truncated_date)
                         ORDER BY truncated_date;
                         ''' % date_unit
@@ -2242,18 +2242,18 @@ class AndroidAnalytics(BaseHandler):
                     'earliest_last_update': None,
                 }
                 q = '''
-                    SELECT APP.package_name, SUM(APPI.daily_crash_count) AS crash_count, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                    SELECT APP.package_name, SUM(APPC.daily_crash_count) AS crash_count, date_trunc('%s', APPC.date_created at time zone '-05:30')::TEXT AS truncated_date
                     FROM eg_android_app_packages AS APP
-                    INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                    WHERE APPI.daily_crash_count IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                    INNER JOIN eg_analytics_android_app_crashes AS APPC ON APP.ID=APPC.app_package_id
+                    WHERE APPC.date_created BETWEEN $1 AND $2
                     GROUP BY (APP.ID, truncated_date)
                     ORDER BY truncated_date;
                     ''' % date_unit
                 results = await connection.fetch(q, datetime_start, datetime_end)
 
                 # Get earliest last update time
-                q = "SELECT MAX(date_created)::TEXT FROM eg_android_app_package_insights WHERE date_created BETWEEN $1 AND $2;"
-                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
+                q = "SELECT last_update_date::TEXT FROM eg_analytics_android_app_crashes ORDER BY ID DESC LIMIT 1;"
+                earliest_last_update = await connection.fetchval(q)
 
                 response_ds['app_crash_data'] = [[_['package_name'], _['truncated_date'], _['crash_count']] for _ in results]
                 response_ds['earliest_last_update'] = earliest_last_update

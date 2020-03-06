@@ -670,7 +670,10 @@ function toggleSignupInstallGraph(el, value) {
 function xdaDeviceNameToPackageName(name) {
     // Return only android name from the name of XDA device. If null is returned the app data is skipped
     var device_info_array = name.split('.');
-    if (device_info_array.length > 2) {
+    if (device_info_array.length > 3) {
+        return device_info_array[2].trim() + ' ' + device_info_array[3].trim();
+    }
+    if(device_info_array.length > 2) {
         return device_info_array[2].trim();
     }
     return null;
