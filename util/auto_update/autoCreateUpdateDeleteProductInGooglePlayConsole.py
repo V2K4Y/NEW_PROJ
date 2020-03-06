@@ -84,11 +84,11 @@ async def handleInAppProduct(access_token, app_package_name, payload=None, sku=N
         }
 
         if handle_type == 'create':
-            url = 'https://www.googleapis.com/androidpublisher/v3/applications/%s/inappproducts' % app_package_name
+            url = 'https://www.googleapis.com/androidpublisher/v3/applications/%s/inappproducts?autoConvertMissingPrices=true' % app_package_name
             res = await session.post(url, headers=headers, json=payload)
             response_data = await res.json()
         elif handle_type == 'update':
-            url = 'https://www.googleapis.com/androidpublisher/v3/applications/%s/inappproducts/%s' % (app_package_name, sku)
+            url = 'https://www.googleapis.com/androidpublisher/v3/applications/%s/inappproducts/%s?autoConvertMissingPrices=true' % (app_package_name, sku)
             res = await session.put(url, headers=headers, json=payload)
             response_data = await res.json()
         elif handle_type == 'delete':
@@ -179,7 +179,7 @@ async def main():
                 changed_package_type = 1
         else:
             changed_package_type = 1
-
+        
         if changed_package_type is not None:
             if package['developer_email'] not in alotted_packages:
                 alotted_packages[package['developer_email']] = dict()
