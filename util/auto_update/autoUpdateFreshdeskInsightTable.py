@@ -244,6 +244,51 @@ async def updateFreshdeskTicketsInDatabase():
                     ''' % (', '.join(update_columns_order), ', '.join(insert_q_part), ', '.join(update_q_part))
                 await connection.executemany(q, curr_batch_tickets)
         print('   | Progress:', round((idx_batch+1)*100/math.ceil(len(db_executemany_data)/batch_size), 2), end='\r')
+
+    ####################################################################################################################
+    # Update "eg_analytics_freshdesk_ticket_insight"
+
+    async with pool.acquire() as connection:
+        q = "SELECT freshdesk_ticket_id, freshdesk_ticket_status::INTEGER FROM eg_freshdesk_ticket_insight ORDER BY freshdesk_ticket_id;"
+        res = await connection.fetch(q)
+
+    current_update_time = datetime.utcnow().replace(tzinfo=timezone.utc)
+    freshdesk_ticket_status_ds = dict()
+    for data in res:
+        if data['freshdesk_ticket_id'] not in freshdesk_ticket_status_ds:
+            # store count of each ticket status status [open, pending, resolved, closed]
+            freshdesk_ticket_status_ds[data['freshdesk_ticket_id']] = [0, 0, 0, 0]
+
+        ticket_status_idx = 0
+        if data['freshdesk_ticket_status'] == 2:
+            ticket_status_idx = 0
+        elif data['freshdesk_ticket_status'] == 3:
+            ticket_status_idx = 1
+        elif data['freshdesk_ticket_status'] == 4:
+            ticket_status_idx = 2
+        elif data['freshdesk_ticket_status'] == 5:
+            ticket_status_idx = 3
+
+        freshdesk_ticket_status_ds[data['freshdesk_ticket_id']][ticket_status_idx] = 1
+
+    db_executemany_data = [[ticket_id, data[0], data[1], data[2], data[3], current_update_time] for ticket_id, data in freshdesk_ticket_status_ds.items()]
+
+    # Insert DB table: "eg_analytics_freshdesk_ticket_status" (do in batches as it can be large)
+    print('\n>> Updating freshdesk tickets status in "eg_analytics_freshdesk_ticket_status"')
+    print('   | Progress: 0', end='\r')
+    batch_size = 500
+    for idx_batch, idx_ticket_start in enumerate(range(0, len(db_executemany_data), batch_size)):
+        curr_batch_tickets = db_executemany_data[idx_ticket_start : idx_ticket_start + batch_size]
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_analytics_freshdesk_ticket_status (freshdesk_ticket_id, open, pending, resolved, closed, last_update_date)
+                    VALUES($1, $2, $3, $4, $5, $6);
+                    '''
+                await connection.executemany(q, curr_batch_tickets)
+        print('   | Progress:', round((idx_batch+1)*100/math.ceil(len(db_executemany_data)/batch_size), 2), end='\r')
+
+
     ####################################################################################################################
 
 

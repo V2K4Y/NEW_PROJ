@@ -8,18 +8,19 @@ from uuid import uuid4
 import aiohttp
 from dateutil import tz
 from tornado.web import HTTPError, escape
+from tornado.ioloop import IOLoop
 
 from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
-                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap)
+                      updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
+                      externalServices)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc
-
 ##################################################################################################################
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -48,6 +49,165 @@ SETTINGS_META_KEYS = {
 
 ##################################################################################################################
 
+class HomePage(BaseHandler):
+    @userLevel7
+    def get(self):
+        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
+
+
+class ImportFromEduGorilla(BaseHandler):
+    @userLevel6
+    def get(self):
+        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
+
+class ImportsStatus(BaseHandler):
+    '''
+    Below code is responsible to:
+        1. Rendor Client's Import Status Page in wl_admin
+        2. Generate JSON of Client's Imports Details
+    '''
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/imports_status.html", rdata=self.eg_hosttable_meta)
+        elif action == "get_import_list":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT id, import_type, import_status, msg, import_date FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
+                imports = await connection.fetch(q , (self.eg_hosttable_prefix))
+            all_imports = []
+            import_status_arr = {
+                0: "Pending",
+                1: "Processing",
+                2: "Completed",
+                3: "Failed"
+            }
+            for record in imports:
+                temp_dict = dict()
+                msg = str(record['msg'])
+                import_status_code = int(record['import_status'])
+                import_status = import_status_arr[import_status_code]
+                import_id = int(record['id'])
+                import_date_utc = record['import_date']
+                import_date = str(import_date_utc.date())
+                import_prefix = int(int(import_date.replace("-" , "")) / 9)
+                temp_dict['id'] = str( import_prefix ) + str( import_id )
+                temp_dict['import_type'] = str(record['import_type'])
+                temp_dict['import_status'] = import_status
+                temp_dict['import_date'] = str(import_date_utc)
+                temp_dict['msg'] = "" if msg == "None" else msg
+                all_imports.append(temp_dict)
+            return self.write(escape.json_encode(all_imports))
+
+    @userLevel6
+    async def post(self):
+        '''
+        API Handler to Update Import Status.   
+            import_id       :  stores the unique import id.
+            import_status   :  stores the import status in numeric format.
+        '''         
+        import_id = int(self.get_argument('import_id'))
+        import_status = int(self.get_argument('import_status'))
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_all_imports SET import_status = $1 WHERE ID = $2";
+                await connection.execute(q, import_status, import_id)
+        self.write_api_response(1)
+
+
+class ImportFromDoc(BaseHandler):
+    '''
+    Below code is responsible to:
+        1. Rendor Import From Docx Page in wl_admin (If Request type is GET)
+        2. Upload Docx file and forward to next step for import (If Request type is POST)
+    '''
+    @userLevel6
+    def get(self):
+        self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel6
+    async def post(self):
+        resposne_ds = dict()
+
+        L0_id               = self.get_body_argument('L0')
+        L1_id               = self.get_body_argument('L1')
+        L2_id               = self.get_body_argument('L2')
+        L3_id               = self.get_body_argument('L3')
+        L4_id               = self.get_body_argument('L4')
+        test_name           = self.get_body_argument('test_name')
+        section_name        = self.get_body_argument('section_name')
+        duration            = self.get_body_argument('duration')
+        lang_supported      = self.get_body_argument('lang_supported')
+        positiveMarks       = self.get_body_argument('positiveMarks')
+        negativeMarks       = self.get_body_argument('negativeMarks')
+        origin_source       = self.get_body_argument('origin_source')
+        base_api_url        = self.get_body_argument('base_api_url')
+        uploadDocFile       = self.request.files['uploadDocFile'][0]
+        eg_hosttable_prefix = self.eg_hosttable_prefix
+
+        fname = uploadDocFile['filename']
+        extn = os.path.splitext(fname)[1]
+        if extn != ".docx":
+            resposne_ds['status'] = False
+            resposne_ds['msg'] = "Invalid File. Please select a Doc File."
+        else:
+            origin_wl_id = self.eg_hosttable_prefix
+            import_status = 0
+            import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
+
+            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+
+            if not os.path.exists(import_docx_folder_path):
+                os.mkdir(import_docx_folder_path)
+            if not os.path.exists(docx_file_folder_path):
+                os.mkdir(docx_file_folder_path)
+
+            uploadDocFileData = uploadDocFile['body']
+
+            finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+
+            docx_file_path = docx_file_folder_path + finalFname
+
+            with open(docx_file_path, 'wb') as fh:
+                fh.write(uploadDocFileData)
+
+            testData = {
+                    "L0_id" : L0_id,
+                    "L1_id" : L1_id,
+                    "L2_id" : L2_id,
+                    "L3_id" : L3_id,
+                    "L4_id" : L4_id,
+                    "test_name" : test_name,
+                    "section_name" : section_name,
+                    "duration" : duration,
+                    "lang_supported" : lang_supported,
+                    "positiveMarks" : positiveMarks,
+                    "negativeMarks" : negativeMarks,
+                    "origin_source" : origin_source,
+                    "docx_file_folder_path" : docx_file_folder_path,
+                    "finalFname" : finalFname,
+                    "docx_file_path" : docx_file_path,
+                    "base_api_url" : base_api_url,
+                    "eg_hosttable_prefix" : eg_hosttable_prefix
+                    }
+
+            data = {
+                'import_id'     : import_id,
+                'testDataJson'  : escape.json_encode(testData),
+                'user_cookie'   : self.get_cookie("eg_user")
+                }
+
+            # This url is used here to convert doc file in json  
+            agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
+            await externalServices(self.settings['log'], agent_url, data)
+            resposne_ds['status'] = True
+            resposne_ds['msg'] = "File is uploaded Successfully!!"
+        self.write_api_response(resposne_ds)
 
 class PackagesView(BaseHandler):
     @userLevel6
@@ -306,9 +466,10 @@ class AddQuestion(BaseHandler):
                     ext = ext.lower()
                     return fname+ext
                 raise IndexError
-            dump_path = "%s/%s" % (os.getenv("QUESTION_MEDIA_PATH"), getFileHash(L1))
+
+            dump_path = "%s/%s/qdump/%s" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix, getFileHash(L1))
             if not os.path.exists(dump_path):
-                os.mkdir(dump_path)
+                os.makedirs(dump_path)
             for filehandle in files:
                 filename = filehandle['filename']
                 fid, ext = uuid4().hex, os.path.splitext(filename)[1]
@@ -2172,7 +2333,7 @@ class AndroidAnalytics(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get earliest last update time
-                q = "SELECT MAX(date_created) FROM eg_android_app_package_insights WHERE daily_user_installs IS NOT NULL AND date_created BETWEEN $1 AND $2;"
+                q = "SELECT MAX(date_created) FROM eg_analytics_android_app_installs WHERE date_created BETWEEN $1 AND $2;"
                 earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
 
                 # Extract install and signup data based on "earliest last update" of all apps in given timeframe
@@ -2186,8 +2347,8 @@ class AndroidAnalytics(BaseHandler):
                     q = '''
                         SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs
                         FROM eg_android_app_packages AS APP
-                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        INNER JOIN eg_analytics_android_app_installs AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.date_created BETWEEN $1 AND $2
                         GROUP BY APP.ID;
                         '''
                     results_user_installs = await connection.fetch(q, datetime_start, earliest_last_update)
@@ -2211,8 +2372,8 @@ class AndroidAnalytics(BaseHandler):
                     q = '''
                         SELECT APP.package_name, SUM(APPI.daily_user_installs) AS user_installs, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
                         FROM eg_android_app_packages AS APP
-                        INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                        WHERE APPI.daily_user_installs IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                        INNER JOIN eg_analytics_android_app_installs AS APPI ON APP.ID=APPI.app_package_id
+                        WHERE APPI.date_created BETWEEN $1 AND $2
                         GROUP BY (APP.ID, truncated_date)
                         ORDER BY truncated_date;
                         ''' % date_unit
@@ -2242,18 +2403,18 @@ class AndroidAnalytics(BaseHandler):
                     'earliest_last_update': None,
                 }
                 q = '''
-                    SELECT APP.package_name, SUM(APPI.daily_crash_count) AS crash_count, date_trunc('%s', APPI.date_created at time zone '-05:30')::TEXT AS truncated_date
+                    SELECT APP.package_name, SUM(APPC.daily_crash_count) AS crash_count, date_trunc('%s', APPC.date_created at time zone '-05:30')::TEXT AS truncated_date
                     FROM eg_android_app_packages AS APP
-                    INNER JOIN eg_android_app_package_insights AS APPI ON APP.ID=APPI.app_package_id
-                    WHERE APPI.daily_crash_count IS NOT NULL AND APPI.date_created BETWEEN $1 AND $2
+                    INNER JOIN eg_analytics_android_app_crashes AS APPC ON APP.ID=APPC.app_package_id
+                    WHERE APPC.date_created BETWEEN $1 AND $2
                     GROUP BY (APP.ID, truncated_date)
                     ORDER BY truncated_date;
                     ''' % date_unit
                 results = await connection.fetch(q, datetime_start, datetime_end)
 
                 # Get earliest last update time
-                q = "SELECT MAX(date_created)::TEXT FROM eg_android_app_package_insights WHERE date_created BETWEEN $1 AND $2;"
-                earliest_last_update = await connection.fetchval(q, datetime_start, datetime_end)
+                q = "SELECT last_update_date::TEXT FROM eg_analytics_android_app_crashes ORDER BY ID DESC LIMIT 1;"
+                earliest_last_update = await connection.fetchval(q)
 
                 response_ds['app_crash_data'] = [[_['package_name'], _['truncated_date'], _['crash_count']] for _ in results]
                 response_ds['earliest_last_update'] = earliest_last_update
@@ -5040,24 +5201,6 @@ class L2ExamSummary(BaseHandler):
             to_date = self.get_argument('to_date')
             l2_id = int(self.get_argument('l2_id'))
 
-            ###################################################
-            optional_q, optional_q_args = [], []
-            # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
-            # "eg_analytics_l2_exam_rating".
-            # CASE: Date
-            if from_date:
-                q = 'MAIN_TABLE.date_created >= $%s' % str(len(optional_q)+2)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-            if to_date:
-                q = 'MAIN_TABLE.date_created <= $%s' % str(len(optional_q)+2)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
-
             async with self.settings['pool'].acquire() as connection:
                 ###############################################
                 # Get number of tests
@@ -5098,14 +5241,29 @@ class L2ExamSummary(BaseHandler):
                 response_ds['open_freshdesk_tickets'] = await connection.fetchval(q, l2_id)
 
                 ###############################################
+
+                ###################################################
+                optional_q, optional_q_args = [], []
+                # CASE: Date
+                if from_date:
+                    q = 'EALER.date_created >= $%s' % str(len(optional_q)+2)
+                    from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'EALER.date_created <= $%s' % str(len(optional_q)+2)
+                    to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                    optional_q.append(q); optional_q_args.append(to_date)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                ###################################################
+
                 # Get rating given by user
                 q = "SELECT last_update_date::TEXT FROM eg_analytics_l2_exam_rating ORDER BY ID DESC LIMIT 1;"
                 last_update_date = await connection.fetchval(q)
-                # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
-                # "eg_analytics_l2_exam_rating".
                 q = '''
-                    SELECT MIN(MAIN_TABLE.date_created) AS from_date, MAX(MAIN_TABLE.date_created) AS to_date
-                    FROM eg_analytics_l2_exam_rating AS MAIN_TABLE
+                    SELECT MIN(EALER.date_created) AS from_date, MAX(EALER.date_created) AS to_date
+                    FROM eg_analytics_l2_exam_rating AS EALER
                     WHERE l2_id=$1 %s;
                     ''' % mod_optional_q
                 result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
@@ -5114,9 +5272,9 @@ class L2ExamSummary(BaseHandler):
                     # Get date unit
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
                     q = '''
-                        SELECT DATE_TRUNC('%s', MAIN_TABLE.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(MAIN_TABLE.user_rating)::FLOAT AS avg_rating, SUM(MAIN_TABLE.user_count) AS total_user
-                        FROM eg_analytics_l2_exam_rating AS MAIN_TABLE
-                        WHERE MAIN_TABLE.date_created BETWEEN $1 AND $2 AND MAIN_TABLE.l2_id=$3
+                        SELECT DATE_TRUNC('%s', EALER.date_created at time zone '-05:30')::TEXT AS truncated_date, AVG(EALER.user_rating)::FLOAT AS avg_rating, SUM(EALER.user_count) AS total_user
+                        FROM eg_analytics_l2_exam_rating AS EALER
+                        WHERE EALER.date_created BETWEEN $1 AND $2 AND EALER.l2_id=$3
                         GROUP BY truncated_date
                         ORDER BY truncated_date;
                         ''' % date_unit
@@ -5132,15 +5290,29 @@ class L2ExamSummary(BaseHandler):
                 }
 
                 ###############################################
+
+                ###################################################
+                optional_q, optional_q_args = [], []
+                # CASE: Date
+                if from_date:
+                    q = 'EAFTS.last_update_date >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'EAFTS.last_update_date <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                ###################################################
+
                 # Get Freshdesk ticket status data
-                q = "SELECT last_update_date::TEXT FROM eg_freshdesk_ticket_insight ORDER BY ID DESC LIMIT 1;"
+                q = "SELECT last_update_date::TEXT FROM eg_analytics_freshdesk_ticket_status ORDER BY ID DESC LIMIT 1;"
                 last_update_date = await connection.fetchval(q)
-                # We use "MAIN_TABLE" as alias for the table because optional query for "from_date" and "to_date" is used for two table "eg_freshdesk_ticket_insight",
-                # "eg_analytics_l2_exam_rating".
                 q = '''
-                    SELECT MIN(MAIN_TABLE.date_created) AS from_date, MAX(MAIN_TABLE.date_created) AS to_date
-                    FROM eg_freshdesk_ticket_insight AS MAIN_TABLE
-                    INNER JOIN eg_tests AS L5 ON L5.ID=MAIN_TABLE.l5_id
+                    SELECT MIN(EAFTS.last_update_date) AS from_date, MAX(EAFTS.last_update_date) AS to_date
+                    FROM eg_analytics_freshdesk_ticket_status AS EAFTS
+                    INNER JOIN eg_freshdesk_ticket_insight AS EFTI ON EFTI.freshdesk_ticket_id=EAFTS.freshdesk_ticket_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                     WHERE L2.ID=$1 %s;
@@ -5152,17 +5324,19 @@ class L2ExamSummary(BaseHandler):
                     date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
                     # Get freshdesk ticket data
                     q = '''
-                        SELECT MAIN_TABLE.freshdesk_ticket_status::INTEGER, DATE_TRUNC('%s', MAIN_TABLE.date_created at time zone '-05:30')::TEXT AS truncated_date, COUNT(1) AS total_ticket
-                        FROM eg_freshdesk_ticket_insight AS MAIN_TABLE
-                        INNER JOIN eg_tests AS L5 ON L5.ID=MAIN_TABLE.l5_id
+                        SELECT DATE_TRUNC('%s', EAFTS.last_update_date at time zone '-05:30')::TEXT AS truncated_date, SUM(open) AS total_open,
+                            SUM(closed) AS total_closed, SUM(pending) AS total_pending, SUM(resolved) AS total_resolved
+                        FROM eg_analytics_freshdesk_ticket_status AS EAFTS
+                        INNER JOIN eg_freshdesk_ticket_insight AS EFTI ON EFTI.freshdesk_ticket_id=EAFTS.freshdesk_ticket_id
+                        INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
                         INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                         INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                         WHERE L2.ID=$1 %s
-                        GROUP BY MAIN_TABLE.freshdesk_ticket_status, truncated_date
+                        GROUP BY truncated_date
                         ORDER BY truncated_date;
                         ''' % (date_unit, mod_optional_q)
                     result_dataset = await connection.fetch(q, l2_id, *optional_q_args)
-                    result_dataset = [(_['freshdesk_ticket_status'], _['truncated_date'], _['total_ticket']) for _ in result_dataset]
+                    result_dataset = [(_['truncated_date'], _['total_open'], _['total_closed'], _['total_pending'], _['total_resolved']) for _ in result_dataset]
                 else:
                     date_unit, result_dataset = None, []
 

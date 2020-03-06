@@ -1,0 +1,159 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+{% end %}
+
+{% block main %}
+<div class="row" style="z-index: 999999;">
+    <div class="modal fade" id="dangerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;">
+      <div class="modal-dialog modal-danger" role="document">
+         <div class="modal-content">
+            <div class="modal-header">
+                <h4>Alert</h4>
+               <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">×</span>
+               </button>
+            </div>
+            <div class="modal-body">
+               <p id="response-msg"></p>
+            </div>
+            <div class="modal-footer">
+               <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <form action="#" id="import_from_doc_form" method="POST" enctype="multipart/form-data" >
+            <div class="row justify-content-center">
+                <div class="col-sm-12 col-md-11">
+                    <!-- TAXONOMY CARD -->
+                    <div class="card text-center card_001" style="display: none;">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i> Taxonomy
+                        </div>
+                        <div class="card-body">
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body " type="button">
+                                        <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group mb-1 animated_long fadeIn">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                        <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-8">
+                    <!-- TEST DETAILS -->
+                    <div class="card text-center card_002" style="display: none;">
+                        <div class="card-header">
+                            <i class="fa fa-edit"></i> Test Details
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">Test Name</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="test_name" id="test_name" placeholder="Enter name" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">Section Name</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="section_name" id="section_name" placeholder="Enter name" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">Test Duration</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">Language(s) Supported</label>
+                                <div class="col-md-9">
+                                    <select class="form-control" id="lang_supported" name="lang_supported"required>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Positive Marks</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="number" id="positiveMarks" name="positiveMarks" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Negative Marks</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" id="negativeMarks" name="negativeMarks" required>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Upload Doc File</label>
+                                <div class="col-md-9">
+                                    <input class="form-control-file" type="file" id="uploadDocFile" name="uploadDocFile" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer text-center">
+                            <input type="hidden" name="origin_source" id="origin_source" value="Docx">
+                            <input type="hidden" name="base_api_url" id="base_api_url">
+                            <button class="btn btn-sm btn-warning" type="submit">
+                                <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Submit</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% end %}
+
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/taxonomy_create_L5.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/import_from_docx.js') }}"></script>
+{% end %}

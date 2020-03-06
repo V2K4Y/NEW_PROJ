@@ -873,7 +873,7 @@ CREATE TABLE eg_%s_report_question (
     status NUMERIC(1) NOT NULL,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
-    freshdesk_ticket_id UNIQUE INTEGER,
+    freshdesk_ticket_id INTEGER UNIQUE,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
@@ -1400,13 +1400,13 @@ CREATE TABLE eg_googleplay_dev_accounts (
 '''
 
 '''
-This table is populated by either fetching data from google play console when eg_android_app_package_insights is populated
+This table is populated by either fetching data from google play console when android_app_analytics tables are populated
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
 Column definitions:
     • google_dev_account_id         : FOREIGN KEY     : Reference to eg_googleplay_dev_accounts. 
                                       NULL CONSTRAINT : Allow it to update data from the request header where google play developer account email can not be known.
-                                                        Its value will be updated when the entry for the same package will be created in "eg_android_app_package_insights".
+                                                        Its value will be updated when the entry for the same package will be created in android_app_analytics tables
     • package_name                  : Name of android app package
     • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
                                       android automation project to push updates to app, as the codes are different for each package type.
@@ -1455,40 +1455,6 @@ CREATE TABLE eg_android_app_package_versions (
     first_use_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),
     UNIQUE (app_package_id, version_number),
-    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
-);
-'''
-
-'''
-Column definitions:
-    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
-                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
-    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
-    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
-    • update_events                 : How many times the app has been updated.
-    • uninstall_events              : How many times the app has been uninstalled.
-    • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
-                                      only their most recent rating of the app is counted.
-    • total_average_rating          : Average star rating this app has received across all ratings submitted.
-'''
-eg_android_app_package_insights = '''
-CREATE TABLE eg_android_app_package_insights (
-    ID SERIAL NOT NULL,
-    app_package_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
-    daily_user_installs INTEGER,
-    active_device_installations INTEGER,
-    install_events INTEGER,
-    update_events INTEGER,
-    uninstall_events INTEGER,
-    daily_crash_count INTEGER,
-    daily_anr_count INTEGER,
-    daily_average_rating NUMERIC(3, 2),
-    total_average_rating NUMERIC(3, 2),
-    PRIMARY KEY(ID),
-    UNIQUE (app_package_id, date_created),
     FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
 );
 '''
@@ -1542,6 +1508,28 @@ CREATE TABLE all_wl_client_payment_transactions (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Stores records of Bulk Import
+    • origin_wl_id    : whitelabel client id Referenced with eg_whitelabel_clients(ID) 
+    • import_type     : Store the import source like (JSON , DOCX etc)
+    • import_status   : Store the status in numeric format
+                        0 = Pending, 1 = Processing, 2 = Completed, 3 = Error
+    • import_date     : Store the timestamp of import time in UTC Format
+    • msg             : Store any custom message like error or any other text  
+'''
+eg_all_imports = '''
+CREATE TABLE eg_all_imports (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    import_type VARCHAR(10) NOT NULL,
+    import_status NUMERIC(1) NOT NULL,
+    import_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    msg TEXT,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -1796,8 +1784,8 @@ eg_analytics_android_app_crashes = '''
 CREATE TABLE eg_analytics_android_app_crashes (
     ID SERIAL NOT NULL,
     app_package_id INTEGER NOT NULL,
-    daily_crash_count INTEGER,
-    daily_anr_count INTEGER,
+    daily_crash_count INTEGER NOT NULL,
+    daily_anr_count INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
@@ -1822,11 +1810,11 @@ eg_analytics_android_app_installs = '''
 CREATE TABLE eg_analytics_android_app_installs (
     ID SERIAL NOT NULL,
     app_package_id INTEGER NOT NULL,
-    daily_user_installs INTEGER,
-    active_device_installations INTEGER,
-    install_events INTEGER,
-    update_events INTEGER,
-    uninstall_events INTEGER,
+    daily_user_installs INTEGER NOT NULL,
+    active_device_installations INTEGER NOT NULL,
+    install_events INTEGER NOT NULL,
+    update_events INTEGER NOT NULL,
+    uninstall_events INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE NOT NULL,
     last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
@@ -1835,6 +1823,19 @@ CREATE TABLE eg_analytics_android_app_installs (
 );
 '''
 
+eg_analytics_freshdesk_ticket_status = '''
+CREATE TABLE eg_analytics_freshdesk_ticket_status (
+    ID SERIAL NOT NULL,
+    freshdesk_ticket_id INTEGER NOT NULL,
+    open INTEGER NOT NULL,
+    pending INTEGER NOT NULL,
+    resolved INTEGER NOT NULL,
+    closed INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (freshdesk_ticket_id) REFERENCES eg_freshdesk_ticket_insight(freshdesk_ticket_id)
+);
+'''
 ################################################################################################################
 
 def getRandomPassword():
@@ -1908,11 +1909,11 @@ async def addMainTables(pool):
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_all_imports)
             await connection.execute(eg_xda_devices)
             await connection.execute(eg_googleplay_dev_accounts)
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
-            await connection.execute(eg_android_app_package_insights)
             await connection.execute(eg_android_app_exam_packages)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
@@ -1924,6 +1925,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
+            await connection.execute(eg_analytics_freshdesk_ticket_status)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
