@@ -43,13 +43,13 @@ def structurePayloadData(app_package_name, data):
         'status': 'active',
         'packageName': app_package_name,
         'listings': {
-            'en-IN': {
+            'en-US': {
                 'description': 'Buy %s' % title,
                 'title': title,
             },
         },
         'purchaseType': 'managedUser',
-        'defaultLanguage': 'en-IN',
+        'defaultLanguage': 'en-US',
         'prices': {
             'IN': {
                 'currency': 'INR',
@@ -177,6 +177,8 @@ async def main():
                     changed_package_type = 1
             else:
                 changed_package_type = 1
+        else:
+            changed_package_type = 1
 
         if changed_package_type is not None:
             if package['developer_email'] not in alotted_packages:
