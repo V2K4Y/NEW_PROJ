@@ -261,6 +261,13 @@ function updateGlobalBarChartDataset(api_response) {
         return device;
     }
 
+    function packageNameInterpret(package_name) {
+        if(package_name == null) {
+            return null;
+        }
+        return package_name == '-'? UNKNOWN_ANDROID: package_name.trim().split('.').slice(-1)[0];
+    }
+
     function aggregateDataByDeviceName(dataset) {
         function createDatasetOfUniqueLabels(dataset) {
             // Dataset may contain L2 exams of same name (if there is any L3 app). That's why it gets necessary to make each L2 exam name unique by appending package_name next to it enclosed in
@@ -278,6 +285,8 @@ function updateGlobalBarChartDataset(api_response) {
             // Create a dataset for unique label of structure, similar to [ [xda_device, new_unique_label, count] ]
             var unique_label_dataset = [];
             $.each(dataset, function(_, node) {
+                // Get last name from the package
+                node[1] = packageNameInterpret(node[1]);
                 if(node[2] == null) {
                     unique_label_dataset.push([node[0], node[1], node[3]]);
                     return;
@@ -564,18 +573,23 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                         stacked: true,
                         ticks: {
                             callback: function(label) {
-                                let max_character_length = 10;
+                                let max_character_length = 15;
                                 if(label.length > max_character_length) {
                                     // Remove every word in brackets
                                     label = label.split('(')[0];
                                     if(label.length > max_character_length) {
                                         // If label length is still greater than allowed length than split the name from space and two only first two words and if the second word is '-' take third word also.
+                                        // Remove "com.edugorilla" from the label name
                                         label = label.split(' ')
                                         let new_label = label[0];
                                         if(label.length > 1) {
                                             new_label = `${new_label}${label[1] != '/'? ` ${label[1]}`: ''}${label[1] == '-' ? ` ${label[2]}`: ''}`;
                                         }
                                         label = new_label;
+                                        // If the label length is still greater than max_character_length then add '...' after certain limit but still making sure that the max character length should remain 15
+                                        if(label.length > max_character_length) {
+                                            label = label.slice(0, max_character_length - 3) + '...';
+                                        }
                                     }
                                 }
                                 return label;
@@ -1113,7 +1127,6 @@ function redirectToAnalyticsPage(evt, el) {
         let primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
         window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
     }
-    
 }
 
 function redirectToExamSummary(evt, el) {
