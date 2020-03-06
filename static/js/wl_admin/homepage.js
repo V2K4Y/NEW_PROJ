@@ -1123,11 +1123,6 @@ function redirectToExamSummary(evt, el) {
         return;
     }
 
-    if(!evt.ctrlKey) {
-        // Redirect only if event trigger on ctrl+click
-        return;
-    }
-
     let id = $(el).parents('.card').attr('id'); 
     let no_of_days = $(`#${id} .time_interval`).val();
     let activePoints = BAR_CHART_INSTANCE.getElementsAtEvent(evt);

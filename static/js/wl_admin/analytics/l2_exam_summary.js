@@ -5,7 +5,6 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var FRESHDESK_TICKET_STATUS_MAP = {};               // Store mapping of freshdesk ticket status
 var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
 var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
 
@@ -14,7 +13,6 @@ window.onload = init();
 function init() {
     initializeSelect2(updateL2ExamSummary);
     initializeDateRangePicker(updateL2ExamSummary);
-    updateFrshdeskTicketStatusMap();
     updateFiledByURLArgument();
 }
 
@@ -190,26 +188,38 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
 
 function updateTicketStatusLineGraph(dataset) {
     let load_ticket_status_animation_node = $('#card_ticket_status .canvasWrapper');
-    let l0_graph_dataset_idx_map = {}, ticket_status_graph_ds = [];
+    let ticket_status_graph_ds = [{
+        'label': 'Open',
+        'fill': false,
+        'borderWidth': 2,
+        'data': [],
+        'ticket_footprint': 0,
+    }, {
+        'label': 'Closed',
+        'fill': false,
+        'borderWidth': 2,
+        'data': [],
+        'ticket_footprint': 0,
+    }, {
+        'label': 'Pending',
+        'fill': false,
+        'borderWidth': 2,
+        'data': [],
+        'ticket_footprint': 0,
+    }, {
+        'label': 'Resolved',
+        'fill': false,
+        'borderWidth': 2,
+        'data': [],
+        'ticket_footprint': 0,
+    }];
 
     $.each(dataset['data'], function(_, data) {
-        let curr_l0_idx = l0_graph_dataset_idx_map[data[0]];
-        if (curr_l0_idx === undefined) {
-            curr_l0_idx = ticket_status_graph_ds.length;
-            l0_graph_dataset_idx_map[data[0]] = curr_l0_idx;
-            ticket_status_graph_ds.push({
-                'label': FRESHDESK_TICKET_STATUS_MAP[data[0]],
-                'fill': false,
-                'borderWidth': 2,
-                'data': [],
-                'ticket_footprint': 0,
-            });
-        }
-        ticket_status_graph_ds[curr_l0_idx]['ticket_footprint'] += data[2];
-        ticket_status_graph_ds[curr_l0_idx]['data'].push({'x': data[1], 'y': data[2]});
+        ticket_status_graph_ds[0]['data'].push({'x': data[0], 'y': data[1]});
+        ticket_status_graph_ds[1]['data'].push({'x': data[0], 'y': data[2]});
+        ticket_status_graph_ds[2]['data'].push({'x': data[0], 'y': data[3]});
+        ticket_status_graph_ds[3]['data'].push({'x': data[0], 'y': data[4]});
     });
-
-    ticket_status_graph_ds.sort((first, second) => second['ticket_footprint'] - first['ticket_footprint']);
 
     let unit = dataset['date_unit'];
     let date_format = getDateFormatFromDateUnit(unit);
@@ -359,14 +369,6 @@ function clearDateFilter(node) {
 
 // ################################################### UTILITY FUNCTION ####################################################
 
-function updateFrshdeskTicketStatusMap() {
-    FRESHDESK_TICKET_STATUS_MAP = {
-        2: 'Open',
-        3: 'Pending',
-        4: 'Resolved',
-        5: 'Closed',
-    };
-}
 
 function toggleLoadAnimation(container_node, state) {
     /*  Add remove loading animation on the given "container_node" */
