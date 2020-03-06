@@ -873,7 +873,7 @@ CREATE TABLE eg_%s_report_question (
     status NUMERIC(1) NOT NULL,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
-    freshdesk_ticket_id UNIQUE INTEGER,
+    freshdesk_ticket_id INTEGER UNIQUE,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
