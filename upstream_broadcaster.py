@@ -57,8 +57,6 @@ class PluggableImportProcess(RequestHandler):
         session_id = self.get_body_argument('session_id')
         eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
         user_cookie = self.get_body_argument('user_cookie')
-        if str(eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-            return self.write("0")
         ##############################################################
         service_file = 'handlers/services/pluggable_import.py'
         existing_processes = next(os.walk(os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")))[1]
@@ -68,11 +66,25 @@ class PluggableImportProcess(RequestHandler):
         return self.write("1")
 
 
+class ImportDocxProcess(RequestHandler):
+    async def post(self):
+        ##############################################################
+        import_id       = self.get_body_argument('import_id')
+        user_cookie    = self.get_body_argument('user_cookie')
+        testDataJson    = self.get_body_argument('testDataJson')
+        PYTHON_PATH     = 'python'
+        #############################################################
+        service_file = 'handlers/services/import_docx.py'
+        cmd = [PYTHON_PATH, service_file, import_id, user_cookie , testDataJson]
+        subprocess.Popen(cmd)
+
+
 class Application(tornado.web.Application):
     def __init__(self, port):
         routes = [
             (r"/broadcast_update", BroadcaseUpdateToAppServers),
-            (r"/process_queues/pluggable_import", PluggableImportProcess)
+            (r"/process_queues/pluggable_import", PluggableImportProcess),
+            (r"/import_docx_process", ImportDocxProcess)
         ]
         tornado.web.Application.__init__(self, handlers=routes)
         logger.info('Listening on port: %s' % port)

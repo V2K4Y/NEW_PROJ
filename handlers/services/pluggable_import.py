@@ -14,7 +14,6 @@ from io import BytesIO
 import shutil, os
 # from eg_settings import *
 
-
 L0=""
 L1=""
 L2=""
@@ -47,6 +46,7 @@ current_question_num = 0
 current_element = ""
 language_id = 0
 create_new_exam = True
+
 
 def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type, q_passage ):
 	L0 = str(L0)
@@ -594,6 +594,10 @@ def import_json_with( data_map ) :
 	lang_import_arr = data_map[ "Test_Langs" ]
 	# base_api_url = "http://localhost:8001/"
 	# user_cookie = "2|1:0|10:1550470167|7:eg_user|48:MzIyO2Q2NGNjYzRkMmVjYzQ4Mjk4MjlkYTE3NjhlOWVlZDRl|796a95d7a8b08d341abfd678ad3f8615075547d88f8870aa50f032425ba23656"
+
+	# UPDATE import status in processing state   
+	update_import_status(1, session_id, user_cookie)
+
 	url=base_api_url+"wl_admin/content/add_question"
 	for index in range(0,len( json_val )):
 		print( index )
@@ -617,18 +621,41 @@ def import_json_with( data_map ) :
 		read_json_file_and_submit( 0, 1 )
 
 
-def pluggable_import_init(session_id):
+def update_import_status(import_status, import_id, user_cookie):
+	'''
+		if import_status = 0  :  pending state
+		if import_status = 1  :  processing state
+		if import_status = 2  :  success state
+		if import_status = 3  :  error state
+	'''
+	url = '%swl_admin/content/imports_status' %(base_api_url)
+	data = {
+				"import_status": import_status,
+				"import_id": import_id
+			}
+	cookies = {
+				"eg_user": user_cookie
+			}
+	headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
+	response = requests.post( url, headers=headers, data=data , cookies=cookies)
+
+
+def pluggable_import_init(session_id, user_cookie):
 	if not session_id:
 		return
+
 	fname = "%s/%s/data_map.json" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id)
 	with open(fname, 'r', encoding='utf-8') as f:
 		data_map = json.loads(f.read())
 	return data_map
 
 
-def pluggable_import_exit(session_id):
+def pluggable_import_exit(session_id, user_cookie):
 	if not session_id:
 		return
+	# UPDATE import status in success state   
+	update_import_status(2, session_id, user_cookie)
+
 	shutil.rmtree("%s/%s" % (os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH"), session_id))
 
 def is_test_book_image( image_link ) :
@@ -657,10 +684,15 @@ def rgb_to_gray(im):
 if __name__ == "__main__":
 	session_id = sys.argv[1]
 	user_cookie = sys.argv[2]
-	data_map = pluggable_import_init( session_id )
+	data_map = pluggable_import_init(session_id , user_cookie)
 	data_map[ "user_cookie" ] = user_cookie
-	import_json_with( data_map )
-	pluggable_import_exit( session_id )
+	try:
+		import_json_with(data_map)
+	except Exception as e:
+		# UPDATE import status in error state when any error will occure due to any reason,   
+		update_import_status(3, session_id, user_cookie)
+	finally:
+		pluggable_import_exit(session_id , user_cookie)
 
 
 # if __name__ == "__main__" :
