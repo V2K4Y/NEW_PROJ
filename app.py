@@ -111,6 +111,8 @@ class Application(tornado.web.Application):
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
+            (r"/wl_admin/content/import_from_doc", handlers.wl_admin.ImportFromDoc),
+            (r"/wl_admin/content/imports_status", handlers.wl_admin.ImportsStatus),
             (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
             (r"/wl_admin/content/edit_test_properties", handlers.wl_admin.ContentEditTestProperties),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),

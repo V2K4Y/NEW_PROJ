@@ -1546,6 +1546,28 @@ CREATE TABLE all_wl_client_payment_transactions (
 '''
 
 '''
+Stores records of Bulk Import
+    • origin_wl_id    : whitelabel client id Referenced with eg_whitelabel_clients(ID) 
+    • import_type     : Store the import source like (JSON , DOCX etc)
+    • import_status   : Store the status in numeric format
+                        0 = Pending, 1 = Processing, 2 = Completed, 3 = Error
+    • import_date     : Store the timestamp of import time in UTC Format
+    • msg             : Store any custom message like error or any other text  
+'''
+eg_all_imports = '''
+CREATE TABLE eg_all_imports (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    import_type VARCHAR(10) NOT NULL,
+    import_status NUMERIC(1) NOT NULL,
+    import_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    msg TEXT,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
 This table stores the tag names associated with exam names in "eg_exams". It has following main columns:
     • display_name
         The display name associated with the tag. This name will be visible to users doing the search
@@ -1908,6 +1930,7 @@ async def addMainTables(pool):
             await connection.execute(eg_current_affairs)
             await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_all_imports)
             await connection.execute(eg_xda_devices)
             await connection.execute(eg_googleplay_dev_accounts)
             await connection.execute(eg_android_app_packages)

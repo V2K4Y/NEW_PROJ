@@ -1,6 +1,7 @@
 import os, random, re
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
+from dateutil import tz
 from hashlib import sha256
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -235,7 +236,10 @@ class PluggableImportFromJSON(BaseHandler):
     @userLevel6
     async def post(self):
         data_map  = self.request.body
-        session_id = (await IOLoop.current().run_in_executor(None, uuid4)).hex
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, 'JSON', 0, $2) RETURNING ID;"
+                session_id = await connection.fetchval(q, self.eg_hosttable_prefix, datetime.now(tz.gettz('Asia/Kolkata')))
         folder_path = "%s/%s" % (os.getenv('PLUGGABLE_IMPORT_QUEUE_PATH'), session_id)
         os.mkdir(folder_path)
         file_path = "%s/%s" % (folder_path, 'data_map.json')
