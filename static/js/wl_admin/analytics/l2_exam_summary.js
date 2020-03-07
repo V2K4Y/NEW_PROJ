@@ -58,9 +58,13 @@ function updateL2ExamSummary() {
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
             $('#open_freshdesk_tickets_count').html(resp_data.open_freshdesk_tickets.toLocaleString('en-IN'));
+            $('#total_installs').html(resp_data.total_installs == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_installs.toLocaleString("en-IN"));
+            $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
             $('#user_count').parents('.card').fadeTo(400, 1);
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
+            $('#total_installs').parents('.card').fadeTo(400, 1);
+            $('#app_store_rating').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
 
             // Update freshdesk ticket status bar graph
@@ -160,6 +164,7 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
                     }
                 },
                 onClick: function (evt) {
+                    // Hide onlick event to hide line graph as there is only one line drawn there is no point of toggling its visibility
                     evt.stopPropagation();
                 }
             },
