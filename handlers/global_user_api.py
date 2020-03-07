@@ -7,6 +7,8 @@ from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 from dateutil import tz
 import calendar
+from collections import OrderedDict
+
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
 
@@ -626,15 +628,52 @@ class Revenue(GlobalUser_BaseHandler):
 
 
 class AddClient(GlobalUser_BaseHandler):
+    def initialize(self):
+        # Some parts are written using "OrderedDict" so that when clint parses it, the order is displayed properly
+        self.revenue_relationship_types = [
+            # Base price model
+            {
+                'model_code': 1,
+                # If you add any newvalues to the below dictionary make sure to also update them for all the affiliates 
+                # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
+                # their EduGorilla relationship, but the affiliate would be able to offer for a client.
+                'model_breakdown': OrderedDict((
+                    # Prestigious
+                    ('PT_1', OrderedDict((
+                        ('30', 199),
+                        ('90', 399),
+                        ('180', 599),
+                        ('365', 699))
+                    )),
+                    # Non-Prestigious
+                    ('PT_2', OrderedDict((
+                        ('30', 199),
+                        ('90', 399),
+                        ('180', 599),
+                        ('365', 699))
+                    ))
+                ))
+            },
+            # % sharing model
+            {
+                'model_code': 2,
+                'model_breakdown': 10
+            }
+        ]
+
     @userAccessRoleManager
     async def get(self):
-        if self.get_argument('revenue_relationship', None) is not None:
+        action = self.get_argument("action")
+        if action == "get_current_affiliate_relationship":
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Get the Edugorilla settlement relationship from which his current offerings can be estimated
-                    q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
-                    revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
+                # Get the Edugorilla settlement relationship from which his current offerings can be estimated
+                q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
+                revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
             return self.write_api_response(revenue_relationship)
+
+        elif action == "get_relationship_types":
+            return self.write_api_response(self.revenue_relationship_types)
+
 
     @userAccessRoleManager
     async def post(self):

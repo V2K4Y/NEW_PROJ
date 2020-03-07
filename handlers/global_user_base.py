@@ -61,7 +61,8 @@ USER_ROLES = {
                 'Transactions': {'get'},
                 'PaymentAnalytics': {'get'},
                 'CohortAnalytics': {'get'},
-                'ExamBasedAnalytics': {'get'}
+                'ExamBasedAnalytics': {'get'},
+                'AddClient': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
@@ -70,7 +71,8 @@ USER_ROLES = {
                 'Transactions': {'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
-                'ExamBasedAnalytics': {'get', 'post'}
+                'ExamBasedAnalytics': {'get', 'post'},
+                'AddClient': {'get', 'post'}
             }
         },
     }
