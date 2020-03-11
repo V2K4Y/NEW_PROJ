@@ -5192,6 +5192,8 @@ class L2ExamSummary(BaseHandler):
             response_ds = {
                 'test_count': 0,
                 'user_count': 0,
+                'total_installs': None,
+                'app_store_rating': None,
                 'open_freshdesk_tickets': 0,
                 'user_rating': None,
                 'ticket_status': None,
@@ -5241,6 +5243,25 @@ class L2ExamSummary(BaseHandler):
                 response_ds['open_freshdesk_tickets'] = await connection.fetchval(q, l2_id)
 
                 ###############################################
+                # Get total app installs
+                q = '''
+                    SELECT SUM(APPI.daily_user_installs)::INTEGER AS total_installs
+                    FROM eg_analytics_android_app_installs AS APPI
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPI.app_package_id
+                    WHERE APP.l2_id=$1;
+                    '''
+                response_ds['total_installs'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get android app average rating
+                q = '''
+                    SELECT APPR.total_average_rating::FLOAT
+                    FROM eg_analytics_android_app_rating AS APPR
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPR.app_package_id
+                    WHERE APP.l2_id=$1
+                    ORDER BY date_created DESC LIMIT 1;
+                    '''
+                response_ds['app_store_rating'] = await connection.fetchval(q, l2_id)
 
                 ###################################################
                 optional_q, optional_q_args = [], []
