@@ -58,9 +58,13 @@ function updateL2ExamSummary() {
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
             $('#open_freshdesk_tickets_count').html(resp_data.open_freshdesk_tickets.toLocaleString('en-IN'));
+            $('#total_installs').html(resp_data.total_installs == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_installs.toLocaleString("en-IN"));
+            $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
             $('#user_count').parents('.card').fadeTo(400, 1);
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
+            $('#total_installs').parents('.card').fadeTo(400, 1);
+            $('#app_store_rating').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
 
             // Update freshdesk ticket status bar graph
@@ -160,6 +164,7 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
                     }
                 },
                 onClick: function (evt) {
+                    // Hide onlick event to hide line graph as there is only one line drawn there is no point of toggling its visibility
                     evt.stopPropagation();
                 }
             },
@@ -188,38 +193,42 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
 
 function updateTicketStatusLineGraph(dataset) {
     let load_ticket_status_animation_node = $('#card_ticket_status .canvasWrapper');
-    let ticket_status_graph_ds = [{
-        'label': 'Open',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Closed',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Pending',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Resolved',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }];
+    let ticket_status_graph_ds = [];
 
-    $.each(dataset['data'], function(_, data) {
-        ticket_status_graph_ds[0]['data'].push({'x': data[0], 'y': data[1]});
-        ticket_status_graph_ds[1]['data'].push({'x': data[0], 'y': data[2]});
-        ticket_status_graph_ds[2]['data'].push({'x': data[0], 'y': data[3]});
-        ticket_status_graph_ds[3]['data'].push({'x': data[0], 'y': data[4]});
-    });
+    if(dataset['data'].length) {
+        ticket_status_graph_ds = [{
+            'label': 'Open',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Closed',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Pending',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Resolved',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }];
+
+        $.each(dataset['data'], function(_, data) {
+            $.each(data.slice(1, 5), function(idx, value) {
+                ticket_status_graph_ds[idx]['data'].push({'x': data[0], 'y': value});
+                ticket_status_graph_ds[idx]['total_ticket'] += value;
+            });
+        });
+    }
 
     let unit = dataset['date_unit'];
     let date_format = getDateFormatFromDateUnit(unit);
@@ -282,6 +291,13 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
             },
             legend: {
                 display: true,
+                labels: {
+                    filter: function(item, data) {
+                        let legend_weight = data.datasets[item.datasetIndex]['total_ticket'];
+                        item['text'] = `${item['text']} (${legend_weight})`;
+                        return item;
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
