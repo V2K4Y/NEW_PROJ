@@ -57,16 +57,20 @@ function updateL2ExamSummary() {
             // Update Single Card Info
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
+            $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));
+            $('#total_free_test_attempted_user').html(resp_data.users_attempted_free_tests.toLocaleString("en-IN"));
             $('#open_freshdesk_tickets_count').html(resp_data.open_freshdesk_tickets.toLocaleString('en-IN'));
             $('#total_installs').html(resp_data.total_installs == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_installs.toLocaleString("en-IN"));
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
+
+            $('#total_installs').parents('.card').fadeTo(400, 1);
             $('#user_count').parents('.card').fadeTo(400, 1);
+            $('#total_free_test_attempted_user').parents('.card').fadeTo(400, 1);
+            $('#total_earnings').parents('.card').fadeTo(400, 1);
+            $('#app_store_rating').parents('.card').fadeTo(400, 1);
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
-            $('#total_installs').parents('.card').fadeTo(400, 1);
-            $('#app_store_rating').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
-
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
