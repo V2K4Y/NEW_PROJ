@@ -5192,6 +5192,9 @@ class L2ExamSummary(BaseHandler):
             response_ds = {
                 'test_count': 0,
                 'user_count': 0,
+                'total_earnings': 0,
+                'transaction_count': 0,
+                'users_attempted_free_tests': 0,
                 'total_installs': None,
                 'app_store_rating': None,
                 'open_freshdesk_tickets': 0,
@@ -5222,11 +5225,10 @@ class L2ExamSummary(BaseHandler):
                 # Get number of user
                 q = '''
                     SELECT COUNT(1) AS user_count
-                    FROM eg_%s_ranker AS ER
-                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-                    WHERE L2.ID=$1;
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_android_app_package_versions AS APPV ON APPV.ID=EU.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
                     ''' % self.eg_hosttable_prefix
                 response_ds['user_count'] = await connection.fetchval(q, l2_id)
 
@@ -5262,6 +5264,34 @@ class L2ExamSummary(BaseHandler):
                     ORDER BY date_created DESC LIMIT 1;
                     '''
                 response_ds['app_store_rating'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get total payment transaction
+                q = '''
+                    SELECT COUNT(1) AS transaction_count, SUM(amount)::FLOAT AS total_earnings
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_android_app_package_versions AS APPV ON APPV.ID=PT.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, l2_id)
+                response_ds['total_earnings'] = res['total_earnings'] if res['total_earnings'] is not None else 0
+                response_ds['transaction_count'] = res['transaction_count']
+
+                ###############################################
+                # Get total free tests
+                q = '''
+                    SELECT COUNT(1) total_users
+                    FROM eg_%s_ranker AS UR
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L2.ID=$1 AND ETM.test_free=true
+                    GROUP BY UR.user_id
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
 
                 ###################################################
                 optional_q, optional_q_args = [], []
