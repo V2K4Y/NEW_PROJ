@@ -49,7 +49,7 @@ async def main():
             INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
             INNER JOIN eg_sections AS L4 ON L5.section_id=L4.ID
             INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-            WHERE UR.test_rating IS NOT NULL %s
+            WHERE UR.test_rating IS NOT NULL AND UR.test_rating > 0 %s
             GROUP BY l2_id, truncated_date
             ORDER BY truncated_date, l2_id;
             ''' % (eg_hosttable_prefix, mod_optional_q)

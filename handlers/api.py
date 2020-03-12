@@ -1046,6 +1046,10 @@ class SubmitReviewData(BaseHandler):
             # This is to make sure that we don't end with "None" and "" (empty string) cases, when in terms of insight they both represent the same thing.
             comment = None
 
+        if rating == 0:
+            # Rating can be zero in one case when all other fields are selected in android app except this.
+            return self.write_api_response("", False, "Please select all values")
+
         # Check difficulty & rating value
         if difficulty > 3 or rating > 5:
             return self.write_api_response("", False, "Invalid data value")
