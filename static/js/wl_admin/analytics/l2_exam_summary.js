@@ -11,9 +11,108 @@ var EXAM_RATING_GRAPH = null;                       // Holds instance of exam ra
 window.onload = init();
 
 function init() {
-    initializeSelect2(updateL2ExamSummary);
+    initializeSelect2(updateExamSummaryElements);
     initializeDateRangePicker(updateL2ExamSummary);
-    updateFiledByURLArgument();
+    updateFieldByURLArgument();
+}
+
+function updateExamSummaryElements() {
+    updateL2ExamSummary();
+    updateUserReviews();
+}
+
+function updateUserReviews(page_id=1) {
+    function generateRequestDS() {
+        let request_ds = {};
+        request_ds['l2_id'] = $('select[name="l2_exam_dropdown"]').val();
+        request_ds['page'] = page_id;
+        return request_ds;
+    }
+
+    function getNiceUserName(user_name) {
+        user_name = user_name.split('_').join(' ');
+        user_name = user_name.replace(/\w\S*/g, function(txt) {
+            // Capitalize first letter of each word separated by space
+            return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+        });
+        return user_name
+    }
+
+    function generateUserReviewHTML(filter_data) {
+        let html = "";
+        $.each(filter_data, function(idx, node) {
+            html += `
+                <div class="col-sm-12 col-md-12">
+                    <div class="card">
+                        <div class="card-body p-3 d-flex align-items-center">
+                            <div class="bg-info p-2" style="margin-right: 1em">
+                                <h5 class="mb-0"><span><strong>${node[0].trim()[0].toUpperCase()}</strong></span></h5>
+                            </div>
+                            <div>
+                                <div>
+                                    ${node[1]}
+                                </div>
+                                <div class="text-muted small">
+                                    <span style="margin-right: 0.5em"><i class="fa fa-user" aria-hidden="true"></i> ${getNiceUserName(node[0])}</span>
+                                    <span class="display-block-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> ${getTimeDifferenceFromCurrentTime(node[2])} ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        return html;
+    }
+
+    var form_handle = $('form');
+    if (!form_handle[0].checkValidity() ) {
+        form_handle.find(':submit').click();
+        return;
+    }
+
+    let url = `/wl_admin/analytics/exam_summary?action=get_user_reviews`;
+    let request_ds = generateRequestDS();
+    $.get(url, request_ds, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let user_review_html = "", pagination_html = "";
+            if(json_data['count'] > 0) {
+                user_review_html = generateUserReviewHTML(json_data['data']);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_rows_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="updateUserReviews(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="..." style="float:right;">
+                                <ul class="pagination">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            } else {
+                user_review_html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Reviews</div>
+                    </div>`;
+            }
+
+            $('#user_reviews').html(user_review_html);
+            $('#card_user_reviews .card-footer').html(pagination_html);
+            $('#card_user_reviews').fadeTo(400, 1);
+        }
+    });
 }
 
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
@@ -36,7 +135,6 @@ function updateL2ExamSummary() {
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
 
-        // Freshdesk Ticket Status
         request_ds['l2_id'] = $('select[name="l2_exam_dropdown"]').val();
         return request_ds;
     }
@@ -104,9 +202,7 @@ function updateExamRatingLineGraph(dataset) {
     let date_format = getDateFormatFromDateUnit(unit);
 
     // Last update Date
-    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    let last_updated_date = convertToTimestamp(dataset['last_update_date']);
-    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
     $('#card_exam_rating .data_last_fetch').html(message);
 
     let load_exam_rating_animation_node = $('#card_exam_rating .canvasWrapper');
@@ -238,9 +334,7 @@ function updateTicketStatusLineGraph(dataset) {
     let date_format = getDateFormatFromDateUnit(unit);
 
     // Last update Date
-    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    let last_updated_date = convertToTimestamp(dataset['last_update_date']);
-    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
     $('#card_ticket_status .data_last_fetch').html(message);
 
     updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, unit, function() {
@@ -415,6 +509,9 @@ function round2DecimalPlaces(x) {
 }
 
 function getTimeDifferenceFromCurrentTime(date) {
+    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
+    date = convertToTimestamp(date);
     // This time difference function is different from other in a way that it shows 2 units of delay at the same time
     var difference_ms = (new Date()).getTime() - date.getTime();
     var combination_pairs = {
@@ -469,7 +566,7 @@ function updateDatedaterangepickerValue(days=null) {
     $("#l2_exam_date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
-function updateFiledByURLArgument() {
+function updateFieldByURLArgument() {
     let days = getUrlArgument('days');
     let exam_name = getUrlArgument('exam_name');
     if(!days && !exam_name) {
@@ -499,4 +596,19 @@ function updateFiledByURLArgument() {
             }
         }
     })
+}
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }

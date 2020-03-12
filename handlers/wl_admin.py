@@ -5396,5 +5396,30 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+            return self.write_api_response(response_ds)
 
-            self.write_api_response(response_ds)
+        if action == 'get_user_reviews':
+            l2_id = int(self.get_argument('l2_id'))
+            page = int(self.get_argument('page'))
+            max_rows_per_page = 10
+            offset = (page - 1) * 10
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.user_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_user_report AS UR
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 AND UR.test_comment IS NOT NULL
+                    ORDER BY UR.ID DESC LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, l2_id, max_rows_per_page, offset)
+
+            response_ds = {
+                'max_rows_per_page': max_rows_per_page,
+                'count': res[0]['total_row_count'] if res else 0,
+                'data': [(_['user_name'], _['test_comment'], _['date_submitted']) for _ in res]
+            }
+            return self.write_api_response(response_ds)

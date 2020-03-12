@@ -76,3 +76,16 @@
     top: 50%;
     transform: translate(-50%, -50%);
 }
+
+.dot-pagination {  
+    background-color: #d3d3d34f;
+    cursor: default !important;
+}
+
+
+/* Small devices  (767px and low) */
+@media (max-width: 767px) {
+    .display-block-sm {
+        display: block;
+    }
+}
