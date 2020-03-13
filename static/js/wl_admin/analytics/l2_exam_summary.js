@@ -322,10 +322,13 @@ function updateTicketStatusLineGraph(dataset) {
             'total_ticket': 0,
         }];
 
-        $.each(dataset['data'], function(_, data) {
+        $.each(dataset['data'], function(dataset_index, data) {
             $.each(data.slice(1, 5), function(idx, value) {
                 ticket_status_graph_ds[idx]['data'].push({'x': data[0], 'y': value});
-                ticket_status_graph_ds[idx]['total_ticket'] += value;
+                if(dataset_index == dataset['data'].length - 1) {
+                    // Last dataset contains value for total_ticket
+                    ticket_status_graph_ds[idx]['total_ticket'] = value;
+                }
             });
         });
     }
