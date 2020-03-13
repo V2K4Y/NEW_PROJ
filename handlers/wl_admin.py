@@ -5281,15 +5281,14 @@ class L2ExamSummary(BaseHandler):
                 ###############################################
                 # Get total free tests
                 q = '''
-                    SELECT COUNT(1) total_users
-                    FROM eg_%s_ranker AS UR
-                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
-                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    SELECT COUNT(DISTINCT ER.user_id) AS total_users
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=ER.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L2.ID=$1 AND ETM.test_free=true
-                    GROUP BY UR.user_id
+                    WHERE L2.ID=$1 AND ETM.test_free=true;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
 
@@ -5457,48 +5456,27 @@ class FreeTestUserDetails(BaseHandler):
             ###################################################
 
             async with self.settings['pool'].acquire() as connection:
-                q_user_ids = '''
-                    SELECT UR.user_id, COUNT(1) OVER() AS total_row_count
+                q = '''
+                    SELECT EU.ID, EU.user_name, EU.user_phone, EU.user_email, EU.date_created::TEXT, COUNT(1) AS total_free_test_count, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_ranker AS UR
                     INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
                     INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L2.exam_name=$1 AND ETM.test_free=true %s
-                    GROUP BY UR.user_id
-                    ORDER BY UR.user_id LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
-
-                q_data = '''
-                   SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(tests.test_count, 0) AS test_count
-                    FROM eg_%s_users AS U
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
                     LEFT JOIN (
                         SELECT user_id, COUNT(1) AS pack_count
                         FROM eg_%s_payment_transactions
-                        WHERE user_id = ANY($1::int[])
                         GROUP BY user_id
-                    ) AS purchases ON purchases.user_id = U.ID
-                    LEFT JOIN (
-                        SELECT user_id, COUNT(1) AS test_count
-                        FROM eg_%s_user_report
-                        WHERE user_id = ANY($1::int[])
-                        GROUP BY user_id
-                    ) AS tests ON tests.user_id = U.ID
-                    WHERE U.ID = ANY($1::int[]) AND purchases.pack_count IS NULL
-                    ORDER BY U.ID DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                # Get user ids in this page first, so that "GROUP BY" can be done optimally
-                res = await connection.fetch(q_user_ids, exam_name, *optional_q_args)
+                    ) AS purchases ON purchases.user_id = EU.ID
+                    WHERE L2.exam_name=$1 AND ETM.test_free=true AND purchases.pack_count IS NULL %s
+                    GROUP BY EU.ID
+                    ORDER BY EU.ID DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+
+                res = await connection.fetch(q, exam_name, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
-                user_ids = list((user['user_id'] for user in res))
-                # Get user data, attempted tests and packages purchased
-                res = await connection.fetch(q_data, user_ids)
             response_ds = dict()
-            response_ds['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['test_count'], _['id']) for _ in res]
+            response_ds['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['total_free_test_count'], _['id']) for _ in res]
             response_ds['count'] = count
             self.write_api_response(response_ds)
-            
