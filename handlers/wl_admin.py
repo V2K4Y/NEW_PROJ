@@ -5281,15 +5281,14 @@ class L2ExamSummary(BaseHandler):
                 ###############################################
                 # Get total free tests
                 q = '''
-                    SELECT COUNT(1) total_users
-                    FROM eg_%s_ranker AS UR
-                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
-                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    SELECT COUNT(DISTINCT ER.user_id) AS total_users
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=ER.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L2.ID=$1 AND ETM.test_free=true
-                    GROUP BY UR.user_id
+                    WHERE L2.ID=$1 AND ETM.test_free=true;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
 
