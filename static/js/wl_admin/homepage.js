@@ -11,6 +11,7 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
     'payment_distribution': '/wl_admin/analytics/payment',
     'signup_distribution': '/wl_admin/analytics/signups',
+    'free_tests_attempted_distribution': '/wl_admin/analytics/free_test_user_details',
 };
 var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
 var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js refernce for bar chart
@@ -1112,7 +1113,7 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 // ####################### UTILITY FUNCTIONS ##################################
 
 
-function redirectToAnalyticsPage(evt, el) {
+function redirectToAnalyticsPage(evt, el, package=true) {
     // This function will redirect to student/payment analytics page with query arguments device and days.
     var id = $(el).parents('.card').attr('id'); 
     var canvas_wrapper_class = $(el).parent()[0].className; 
@@ -1120,12 +1121,17 @@ function redirectToAnalyticsPage(evt, el) {
     var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
 
     if(activePoints.length) {
-        let clickedElementindex = activePoints[0]["_index"];
-        let app_package = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.packages[clickedElementindex];
-        app_package = app_package.split('.')[2];
-
         let primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
-        window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
+        let clickedElementindex = activePoints[0]["_index"];
+        if(package) {
+            let app_package = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.packages[clickedElementindex];
+            app_package = app_package.split('.')[2];
+            window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
+        } else {
+            let exam_name = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
+            exam_name = encodeURIComponent(exam_name);
+            window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&exam=${exam_name}&days=${no_of_days}`;
+        }
     }
 }
 
