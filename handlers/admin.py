@@ -2036,7 +2036,7 @@ class ajaxToggleGoogleBilling(BaseHandler):
                 q = 'SELECT COUNT(1) FROM eg_android_app_packages %s;' % optional_q
                 total_apps_count = await connection.fetchval(q, *optional_q_args)
 
-                q = 'SELECT ID, package_name, active_google_billing FROM eg_android_app_packages %s ORDER BY ID LIMIT %s OFFSET %s;' % (optional_q, max_items_per_page, offset)
+                q = 'SELECT ID, package_name, active_google_billing FROM eg_android_app_packages %s ORDER BY active_google_billing DESC, package_name LIMIT %s OFFSET %s;' % (optional_q, max_items_per_page, offset)
                 res = await connection.fetch(q, *optional_q_args)
             response_ds = {
                 'total_apps': total_apps_count,
