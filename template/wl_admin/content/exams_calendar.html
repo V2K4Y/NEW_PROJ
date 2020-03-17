@@ -75,6 +75,15 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label">Exam Events</label>
+                            <div class="col-md-6">
+                                <div class="input-group justify-content-center">
+                                <select class="form-control" name="event_id" required>
+                                </select>
+                                </div>
+                            </div>
+                    </div>
                     <input type="submit" style="display: none;">
                 </form>
             </div>
@@ -121,53 +130,8 @@
     </div>
 
     <!-- CARD 3: Edit Existing Exam  -->
-    <div class="col-12">
-        <div class="card" id="card_edit_upcoming_exams" style="display: none;">
-            <div class="card-header text-center">
-                <strong></strong>
-            </div>
-            <div class="card-body text-center">
-                <form>
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Exam Duration</label>
-                        <div class="col-md-6">
-                            <input class="form-control hide-cursor" name="exam_date_range" autocomplete="off" onkeydown="return false" placeholder="Select Exam Duration" required>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Tentative Exam Duration</label>
-                        <div class="col-md-6">
-                            <div class="pull-left-md">
-                                <input type="radio" name="tentative_exam_date" value="1" style="vertical-align:middle;" id="edit_exam_tentative_date_yes" required> <label for="edit_exam_tentative_date_yes">Yes</label>
-                                <input type="radio" name="tentative_exam_date" value="0" style="vertical-align:middle; margin-left: 3em;" id="edit_exam_tentative_date_no" required> <label for="edit_exam_tentative_date_no">No</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                        <label class="col-md-4 col-form-label">Official Verfication Link</label>
-                        <div class="col-md-6">
-                            <div class="input-group">
-                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url">
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Store exam_id -->
-                    <input name="exam_id" style="display: none;">
-                    <input type="submit" style="display: none;">
-                </form>
-            </div>
-            <div class="card-footer">
-                <div class="text-center">
-                    <button class="btn btn-sm btn-warning" type="button" name="submit_actoin_btn" onclick="backButtonClick()">
-                        <i class="fa fa-arrow-left"></i> Back
-                    </button>
-                    <button class="btn btn-sm btn-primary" type="button" name="submit_actoin_btn" onclick="editSubmitAction(this)">
-                        <i class="fa fa-dot-circle-o"></i> Save
-                    </button>
-                </div>
-            </div>
-        </div>
+    <div class="col-12" id="existing_exam_events">
+
     </div>
 </div>
 

@@ -1722,12 +1722,24 @@ class RecentExams(BaseHandler):
 
 
 class ExamsCalendar(BaseHandler):
+    def initialize(self):
+        self.event_type_definition = {
+            '1': 'Application date',
+            '2': 'Payment date',
+            '3': 'Admit card date',
+            '4': 'Exam date',
+            '5': 'Result date',
+        }
+
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         
         if action is None:
             return self.render("wl_admin/content/exams_calendar.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_event_details':
+            return self.write_api_response(self.event_type_definition)
 
         if action == 'existing_upcoming_exams':
             max_row_per_page = 20
@@ -1759,7 +1771,7 @@ class ExamsCalendar(BaseHandler):
             ###################################################
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -1771,24 +1783,23 @@ class ExamsCalendar(BaseHandler):
                 res = await connection.fetch(q_data, current_date, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
-            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id']] for _ in res]
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id'], _['event_type']] for _ in res]
             response_ds['count'] = count
             return self.write_api_response(response_ds)
 
         if action == 'get_upcoming_exam_data_by_id':
             exam_id = int(self.get_argument('exam_id'))
-
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
                     WHERE EEC.ID=$1;
                     '''
-                res = await connection.fetchrow(q, exam_id)
-                response_ds = [res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url']]
+                results = await connection.fetch(q, exam_id)
+            response_ds = [[res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url'], res['event_id']] for res in results]
             return self.write_api_response(response_ds)
 
     @userLevel6
@@ -1798,6 +1809,7 @@ class ExamsCalendar(BaseHandler):
         if action == 'create_upcoming_exam':
             l2_id = int(self.get_body_argument('l2_id'))
             reference_url = self.get_body_argument('reference_url')
+            event_id = int(self.get_body_argument('event_type'))
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
             date_start = self.get_body_argument('from_date')
             date_end = self.get_body_argument('to_date')
@@ -1805,28 +1817,38 @@ class ExamsCalendar(BaseHandler):
             # Convert date_start and date_end into a format acceptable by postgresql
             date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
             date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
-
+            response_ds=dict()
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Create Upcoming Exam
-                    q = '''
-                        INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url)
-                        VALUES ($1, $2, $3, $4, $5)
-                        RETURNING ID;
-                        '''
-                    exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url)
+                    q = 'SELECT COUNT(1) FROM eg_exams_calendar WHERE l2_id = $1 AND event_type = $2'
+                    same_event_count = await connection.fetchval(q, l2_id, event_id)
+                    if same_event_count == 0:
+                        q = '''
+                            INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url, event_type)
+                            VALUES ($1, $2, $3, $4, $5, $6)
+                            RETURNING ID;
+                            '''
+                        exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url, event_id)
 
-                    # Create a record of user who has created upcoming exam
-                    q = '''
-                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
-                        VALUES ($1, $2);
-                        '''
-                    await connection.execute(q, self.current_user, exam_id)
-            return self.write_api_response(1)
+                        # Create a record of user who has created upcoming exam
+                        q = '''
+                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                            VALUES ($1, $2);
+                            '''
+                        await connection.execute(q, self.current_user, exam_id)
+                        response_ds['status'] = True
+                        response_ds['msg']="SuccessFully Updated"
+                    else:
+                        response_ds['status'] = False
+                        response_ds['msg']="Event already exists"
+
+                return self.write_api_response(None, response_ds['status'], response_ds['msg'])
 
         if action == 'edit_upcoming_exam':
             exam_id = int(self.get_body_argument('exam_id'))
             reference_url = self.get_body_argument('reference_url')
+            event_type = self.get_body_argument('event_type')
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
             date_start = self.get_body_argument('from_date')
             date_end = self.get_body_argument('to_date')
@@ -1838,8 +1860,8 @@ class ExamsCalendar(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Create Upcoming Exam
-                    q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4 WHERE ID=$5;"
-                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, exam_id)
+                    q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4, event_type=$5 WHERE ID=$6;"
+                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, event_type, exam_id)
 
                     # Create a record of user who has created upcoming exam
                     q = '''

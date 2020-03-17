@@ -1276,7 +1276,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.client_id, WCM.meta_key, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
-                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id;
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id WHERE WCM.client_id=1;
                     '''
                 res = await connection.fetch(q)
                 data = dict()

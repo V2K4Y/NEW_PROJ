@@ -1650,6 +1650,7 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
     • exam_url                  : URL of Level 2 exam
     • l2_id                     : ID of Level 2 exams
     • reference_url             : URL from where the exam date is confirmed
+    • event_type                : Id of events name
 '''
 eg_exams_calendar = '''
 CREATE TABLE eg_exams_calendar (
@@ -1659,7 +1660,9 @@ CREATE TABLE eg_exams_calendar (
     date_end TIMESTAMP WITH TIME ZONE NOT NULL,
     tentative_date BOOLEAN DEFAULT FALSE NOT NULL,
     reference_url TEXT,
+    event_type INTEGER NOT NULL,
     PRIMARY KEY (ID),
+    UNIQUE (l2_id, event_type),
     FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
 );
 '''
