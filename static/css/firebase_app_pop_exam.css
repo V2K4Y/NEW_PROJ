@@ -1,0 +1,85 @@
+@import url("https://fonts.googleapis.com/css?family=Roboto");
+/* using @import instead of adding this url in html code to reduce the firebase payload size.*/
+html, body {
+    margin: 0px;
+    padding: 0px;
+}
+.fa {
+    font: normal normal normal 14px/1 FontAwesome;
+    font-size: inherit;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
+.b-b-none {
+    border-bottom: none !important;
+    border-bottom-left-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+}
+.d-none {
+    display: none;
+}
+.fa-check-circle:before {
+    content : "\f058";
+}
+.L3_Name {
+    font-family: Arial;
+    padding: 15px;
+    font-weight: bold;
+    width: 88%;
+    display: table;
+    background-color: rgb(246, 250, 253);
+    margin:auto;
+    border: solid 1px #ccc;
+    border-radius: 5px;
+    transform: matrix(1, 0, 0, 1, 0, 0);
+    text-overflow: ellipsis;
+}
+.L5_List {
+    background-color: rgb(246, 250, 253);
+    border: solid 1px #ccc;
+    border-radius: 5px;
+    margin-top: -2px;
+    z-index : -1;
+}
+.L5_List ul {
+    padding-inline-start: 28px;
+}
+.L5_list li {
+    margin-bottom: 10px;
+}
+li .fa {
+    color: #82d97a;
+    margin-right: 5px;
+}
+li {
+    list-style-image: none;
+    list-style-type: none;
+}
+.fa.fcc::before { /*fcc is a short alias for fa-check-circle as long class name increases the probability of hitting the limit of fcm payload size*/
+    content:"\f058";
+}
+@font-face {
+    font-family: 'FontAwesome';
+    src: url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.eot?v=4.7.0');
+    src: url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.eot?#iefix&v=4.7.0') format('embedded-opentype'), url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0') format('woff2'), url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.woff?v=4.7.0') format('woff'), url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.ttf?v=4.7.0') format('truetype'), url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/fonts/fontawesome-webfont.svg?v=4.7.0#fontawesomeregular') format('svg');
+    font-weight: normal;
+    font-style: normal
+}
+.card {
+    background: white;
+    border-radius: 5px;
+    font-family: roboto;
+    box-shadow: #ccc -2px 2px 5px;
+}
+.card .header {
+    background: #00bcd4;
+    color: white;
+    font-size: 1.8em;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    padding: 5px;
+    text-align: center;
+}
+.card .cont {
+    padding: 10px;
+}

@@ -1838,6 +1838,115 @@ CREATE TABLE eg_analytics_freshdesk_ticket_status (
 '''
 ################################################################################################################
 
+################################################################################################################
+
+'''
+Used for storing list of android activity
+    • ID                : activity id used for primary key
+    • activity_name     : activity name used in android app
+    • activity_label    : name of activity to display in the human readable form
+'''
+eg_firebase_android_activity = '''
+CREATE TABLE eg_firebase_android_activity (
+    ID SERIAL NOT NULL,
+    activity_name VARCHAR(100) NOT NULL,
+    activity_label VARCHAR(100) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Holds template of notifications
+    • id                : Notification template id used as primary key
+    • title             : Title of the notification to send
+    • content           : Content of notification body
+    • image_path        : Path of image to be sent along with the notification
+    • activity_id       : id mapped to Intent of activity which is used for opening designated activity when clicked on app notification
+    • extra_data        : Extra data to be passed to the opened activity
+    • exam_id           : ID of exam
+    • notification_type : Notification Type is used for automated pushing of notifications for "new test", and for now is defined as follows {"Others":"1", "New Test":"2", "New Offers":"3"};
+    • origin_wl_id      : id of whitelabel client to which the template belongs
+    • date_created      : Date on which the template is created
+'''
+eg_firebase_notification_data = '''
+CREATE TABLE eg_firebase_notification_data (
+    ID SERIAL NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    content TEXT NOT NULL,
+    image_path VARCHAR(250),
+    activity_id INTEGER NOT NULL,
+    activity_data TEXT,
+    extra_data TEXT,
+    exam_id INTEGER,
+    notification_type INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (activity_id) REFERENCES eg_firebase_android_activity(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Used for logging of sent notification templates
+    • id                : notification log id
+    • notification_id   : notification template id
+'''
+eg_firebase_notification_log = '''
+CREATE TABLE eg_firebase_notification_log (
+    ID SERIAL NOT NULL,
+    notification_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (notification_id) REFERENCES eg_firebase_notification_data(ID)
+);
+'''
+################################################################################################################
+
+################################################################################################################
+
+'''
+Used for scheduling scripts(specific to firebase for now) on specific time intervals and defined time to start
+    • ID                : cron service id.
+    • first_run_time    : time on which the script should execute for the first time.
+    • time_interval     : time interval in seconds between execution of scripts.
+    • last_executed     : timestamp on which the query was last executed.
+    • script            : name of script file to execute.
+'''
+# last_executed column has no default value as for the script which is running for the first time don't have last executed time.
+
+eg_cron_services = '''
+CREATE TABLE eg_cron_services (
+    ID SERIAL NOT NULL,
+    first_run_time TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    time_interval INTEGER NOT NULL,
+    last_executed TIMESTAMP WITH TIME ZONE,
+    script VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Used for logging of time on which the cron was executed
+    • ID                : log id
+    • cron_id           : cron service id
+    • cron_status       : status of cron (0 = started, 1 = success, 2 = error)
+    • date_created      : date and time on which cron service ran.
+'''
+eg_cron_services_log = '''
+CREATE TABLE eg_cron_services_log (
+    ID SERIAL NOT NULL,
+    cron_id INTEGER,
+    cron_status INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (cron_id) REFERENCES eg_cron_services(ID)
+);
+'''
+
+################################################################################################################
+
 def getRandomPassword():
     pwd = "%s%s" % (random.randint(1000, 9999), random.randint(1000, 9999))
     return hash_pass(pwd)[:10]
@@ -1917,6 +2026,8 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_exam_packages)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
+            await connection.execute(eg_cron_services)
+            await connection.execute(eg_cron_services_log)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)

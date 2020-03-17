@@ -21,6 +21,9 @@ from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc
+from .services.firebase_cloud_messaging import FCMManager
+from tornado.ioloop import IOLoop
+
 ##################################################################################################################
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -5058,6 +5061,138 @@ class ajaxRevenueAnalytics(BaseHandler):
                 'settlements': [(float(s['revenue']), str(s['date_created'])) for s in settlements]
                 }
             return self.write_api_response(data)
+
+
+class FirebaseFetchSendNotification(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None) # used for checking whether activity list is required or notification template list and None action signifies rendering of notification page
+
+        if action is None:
+            return self.render('wl_admin/firebase_notification/send_notification.html', rdata=self.eg_hosttable_meta)
+
+        elif action == "activity_list": # If activity_list needs to fetched fetching the list and returning the list
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT id, activity_name, activity_label FROM eg_firebase_android_activity;'
+                results = await connection.fetch(q)
+            response_ds = list(map(lambda row: dict(row), results))
+            return self.write_api_response(response_ds)
+
+        elif action == "notification_template_list":
+            response_data = []
+            response_ds = {"count":0, "paged_results":[]}
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_id AS activity_id, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.notification_type AS notification_type, L2.exam_name AS l2_name, L2.id AS l2_id, L1.exam_name AS l1_name, L1.id AS l1_id, L0.exam_name AS l0_name, L0.id AS l0_id
+                    FROM eg_firebase_notification_data AS efnd
+                    INNER JOIN eg_exams AS L2 ON efnd.exam_id = L2.id
+                    INNER JOIN eg_exams AS L1 ON L2.parent_id = L1.id
+                    INNER JOIN eg_exams AS L0 ON L1.parent_id = L0.id
+                    WHERE efnd.origin_wl_id = $1
+                    ORDER BY efnd.date_created DESC LIMIT $2 OFFSET $3
+                    '''
+                notification_data = await connection.fetch(q, self.eg_hosttable_prefix, 50, offset)
+                response_data = list(map(lambda row: dict(row), notification_data))
+                q = 'SELECT COUNT(1) as count FROM eg_firebase_notification_data WHERE origin_wl_id = $1;'
+                count = await connection.fetchval(q, self.eg_hosttable_prefix)
+            response_ds["count"] = count
+            response_ds["paged_results"] = response_data
+            return self.write_api_response(response_ds)
+
+    @userLevel5
+    async def post(self):
+        # Post request is used for sending Notification to device, removing old notification template and saving new template
+        action = self.get_argument('action')
+
+        if action == "send_notification":
+            template_id = int(self.get_body_argument('template_id'))
+            priority = self.get_body_argument('priority', 'normal')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.exam_id AS exam_id, efaa.activity_name AS activity_name
+                    FROM eg_firebase_notification_data AS efnd
+                    INNER JOIN eg_firebase_android_activity AS efaa ON efaa.id = efnd.activity_id
+                    WHERE efnd.origin_wl_id = $1 AND efnd.id = $2;
+                    '''
+                fetched_template = await connection.fetchrow(q, self.eg_hosttable_prefix, template_id)
+
+            if not fetched_template: # checking whether the passed notification template exists or not
+                return self.write_api_response("", False, "Notification template not found")
+
+            android_activity = fetched_template["activity_name"] # Fetching activity string from activity id for passing it to fcm notification builder.
+            #########################################################################
+            # for topics: hosttable_prefix and exam_id are used to differentiate client wise exam topics
+            send_to = {
+                "mode" : "topic",
+                "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+            }
+            fcmManager = FCMManager()
+            # Calling fcmManager's sendAndroidMessage function asynchronously to send Notification without blocking the main response thread
+            IOLoop.current().run_in_executor(None, fcmManager.sendAndroidMessage, fetched_template["title"], fetched_template["content"], send_to, fetched_template["image_path"], priority, android_activity, fetched_template["activity_data"], fetched_template["extra_data"])
+            # Logging the message template sent above
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'INSERT INTO eg_firebase_notification_log (notification_id) VALUES($1);'
+                    await connection.execute(q, template_id)
+            return self.write_api_response("", True, "Notification queued")
+
+        elif action == "remove_template":
+            template_id = int(self.get_body_argument('template_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'DELETE FROM eg_firebase_notification_log WHERE notification_id = $1;' # Deleting logs of template first as it has foreign key reference of notification template id with it
+                    await connection.execute(q, template_id)
+                    q = 'DELETE FROM eg_firebase_notification_data WHERE ID = $1 RETURNING image_path, origin_wl_id;' # Deleting notification template data
+                    deleted_notification = await connection.fetchrow(q, template_id)
+
+            if deleted_notification and deleted_notification['image_path']:
+                image_file_name = deleted_notification['image_path'].split("/")[-1]
+                deleteImageFileUsingIdFilename('firebase_notification', deleted_notification['origin_wl_id'], image_file_name)
+            return self.write_api_response(1)
+
+        elif action == "save_pop_up_image":
+            notification_image = self.request.files.get('file')
+            if notification_image:
+                filehandle = notification_image[0]
+                notification_image_path = saveImageFileUsingFileHandle("firebase_notification", self.eg_hosttable_prefix, filehandle)
+                self.settings['log'].info(" >> Saved new file at location: %s" %notification_image_path)
+                fqdn_image_url = self.eg_hosttable_meta['fqdn'] + notification_image_path
+                return self.write_api_response(fqdn_image_url)
+
+        elif action == "save_template":
+            L2_ID = int(self.get_body_argument('L2_id'))
+            notification_title = self.get_body_argument('notification_title')
+            notification_body = self.get_body_argument('notification_body')
+            notification_image = self.request.files.get('notification_image')
+            open_activity = int(self.get_body_argument('notification_activity'))
+            activity_data = self.get_body_argument('notification_activity_data')
+            notification_type = int(self.get_body_argument('notification_type'))
+            android_popup_heading = self.get_body_argument('notification_pop_heading')
+            android_popup_content = self.get_body_argument('notification_pop_content')
+            android_popup_data = {
+                "popup_heading_text" : android_popup_heading,
+                "updated_test_popup_html" : android_popup_content
+            }
+            extra_data = escape.json_encode(android_popup_data)
+            # extra_data = self.get_body_argument('notification_extra_data')
+            # Saving notification image file in correct location
+            fqdn_image_url = ""
+
+            if notification_image:
+                filehandle = notification_image[0]
+                notification_image_path = saveImageFileUsingFileHandle("firebase_notification", self.eg_hosttable_prefix, filehandle)
+                self.settings['log'].info(" >> Saved new file at location: %s" %notification_image_path)
+                fqdn_image_url = self.eg_hosttable_meta['fqdn'] + notification_image_path
+
+            # Storing notification template in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'INSERT INTO eg_firebase_notification_data (exam_id, title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);'
+                    await connection.execute(q, L2_ID, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
+
+            return self.redirect("/wl_admin/firebase_notification/manage")
 
 
 class TestSeriesPrintKit(BaseHandler):

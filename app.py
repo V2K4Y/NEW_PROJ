@@ -105,6 +105,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
             # Social Signin Credentials
             (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
+            # Firebase Topic to Subscribe
+            (r"/api/v1/firebase_topics_to_subscribe", handlers.api.FirebaseAppTopic),
             # Site Live Stats Handler
             (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             ##################
@@ -148,6 +150,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
+            (r"/wl_admin/firebase_notification/manage", handlers.wl_admin.FirebaseFetchSendNotification),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
@@ -256,6 +259,10 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
             (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
             (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
+            ##########################################################################################
+            # handlers to provide data to cron service in broadcast reciever
+            (r"/api/v1/cronservices", handlers.admin.CronServicesList),
+            ##########################################################################################
             (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
             ##########################################################################################
             # handlers to manage the Test JSON zip
