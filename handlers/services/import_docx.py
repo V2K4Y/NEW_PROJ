@@ -1,5 +1,5 @@
 from pypandoc import convert_file
-import hashlib, json, os, requests, sys, htmlmin
+import hashlib, json, os, requests, sys
 
 
 def chopSubStringFromString(thestring, subStringArr):
@@ -47,9 +47,8 @@ def importDoc(session_id , user_cookie , testData):
 	                         filters=filters)
 
 	with open(html_file_path, 'r', encoding='utf-8') as f:
-		html_raw = f.read() # The generated HTML
+		html = f.read() # The generated HTML
 
-	html = htmlmin.minify(html_raw, remove_empty_space=True)
 	html = html.replace("<p>","")
 	html = html.replace("</p>","<br />")
 
