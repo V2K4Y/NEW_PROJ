@@ -323,22 +323,24 @@ class Clients(GlobalUser_BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_created_coupons_data':
-            client_id = self.get_argument('client_id')
+            client_id = int(self.get_argument('client_id'))
             page_no = int(self.get_argument('page'))
             offset = (page_no - 1) * 10
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, COUNT(1) AS total_coupons, COUNT(1) OVER() AS total_row_count
+                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
-                    WHERE EC.batch_id IS NOT NULL
-                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created
+                    LEFT JOIN eg_global_tracking_allot_new_coupons AS TANC ON TANC.batch_id = EC.batch_id
+                    LEFT JOIN eg_global_users AS GU ON GU.ID = TANC.user_id
+                    WHERE EC.batch_id IS NOT NULL AND TANC.origin_wl_id = $3
+                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created, GU.user_name
                     ORDER BY EC.date_created DESC LIMIT $1 OFFSET $2;
                     ''' % client_id
-                res = await connection.fetch(q, 10, offset)
+                res = await connection.fetch(q, 10, offset, client_id)
             count = res[0]['total_row_count'] if res else 0
-            paged_results = [(_['batch_id'], _['group_name'], _['date_created'], _['total_coupons']) for _ in res]
+            paged_results = [(_['batch_id'], _['group_name'], _['date_created'], _['total_coupons'],_['user_name']) for _ in res]
             response_ds = {
                 'count': count,
                 'paged_results': paged_results
