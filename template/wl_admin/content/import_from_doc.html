@@ -33,7 +33,7 @@
                     <!-- TAXONOMY CARD -->
                     <div class="card text-center card_001" style="display: none;">
                         <div class="card-header">
-                            <i class="fa fa-align-justify"></i> Taxonomy
+                            <i class="fa fa-edit"></i> Test Details
                         </div>
                         <div class="card-body">
                             <div class="btn-group mb-1 animated_long fadeIn">
@@ -82,14 +82,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-8">
-                    <!-- TEST DETAILS -->
-                    <div class="card text-center card_002" style="display: none;">
-                        <div class="card-header">
-                            <i class="fa fa-edit"></i> Test Details
-                        </div>
                         <div class="card-body">
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label">Test Name</label>
@@ -129,7 +121,7 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Upload Doc File</label>
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Upload Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
                                 <div class="col-md-9">
                                     <input class="form-control-file" type="file" id="uploadDocFile" name="uploadDocFile" required>
                                 </div>
@@ -141,6 +133,17 @@
                             <button class="btn btn-sm btn-warning" type="submit">
                                 <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Submit</span>
                             </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-11">
+                    <!-- TEST DETAILS -->
+                    <div class="card text-center 1card_002">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i>
+                            <strong>Import Status</strong>
+                        </div>
+                        <div class="card-body" id="import_status_container">
                         </div>
                     </div>
                 </div>
