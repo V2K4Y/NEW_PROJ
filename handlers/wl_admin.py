@@ -2011,6 +2011,31 @@ class ExamsCalendar(BaseHandler):
             return self.write_api_response(1)
 
 
+class TestEditHistory(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/test_edit_history.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'test_edit_history':
+            test_id = int(self.get_argument('test_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Create Detail about Test Edit History
+                q = '''
+                    SELECT EU.user_name, QIA.date_created::TEXT
+                    FROM eg_1_question_input_analytics AS QIA
+                    INNER JOIN eg_1_users AS EU ON EU.ID = QIA.user_id
+                    WHERE QIA.test_id=$1 
+                    ORDER BY QIA.date_created DESC;
+                    '''
+                test_edit_history = await connection.fetch(q, test_id)
+
+            # Prepare response
+            response_ds = list(map(lambda row: [row['user_name'], row['date_created']], test_edit_history))
+            # Send repsonse
+            self.write_api_response(response_ds)
+
+
 class CurrentAffairs(BaseHandler):
     @userLevel6
     async def get(self):

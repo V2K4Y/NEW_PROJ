@@ -1,0 +1,31 @@
+{% extends ../base.html %}
+
+
+
+{% block main %}
+<div class="row">
+    <div class="col-12">
+        
+    <!-- CARD 1: Test Edit History Details -->
+    <div class="col-12">
+        <div class="card" id="card_existing_upcoming_exams" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Test Edit History</strong>
+            </div>
+            <div class="card-body justify-content-center"  >
+                <div class="test-center"></div>
+                <div class="col-12 table-responsive text-center" id="edit_history_tables" style="max-width: 80%; align-items: center;">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/content/test_edit_history.js') }}"></script>
+{% end %}

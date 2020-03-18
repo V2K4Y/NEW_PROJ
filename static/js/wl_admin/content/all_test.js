@@ -190,6 +190,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}');">Test Edit History</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -264,6 +265,14 @@ function addEditQuestion(level_ids) {
 
     window.open(`/wl_admin/content/add_question`, '_blank');
 }
+
+// ###################################### TEST EDIT HISTORY #####################################################
+
+function testEditHistory(l5_id) {
+    //This function is used to check Edit History Details of the Question
+    window.open(`/wl_admin/content/test_edit_history?test_id=${l5_id}`, '_blank');
+}    
+
 
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
 
