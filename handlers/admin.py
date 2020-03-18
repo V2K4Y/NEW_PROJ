@@ -322,6 +322,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'test_edit_history': [],
                 'question_edit_history': [],
                 'max_edit_history_rows': max_edit_history_rows,
+                'passage': None,
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
@@ -352,6 +353,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                     if section['sec_id'] == sec_id:
                         for idx_que, question in enumerate(section['sec_questions']):
                             if question['qid'] == qid:
+                                if question.get('pid') is not None:
+                                    response_ds['passage'] = section['passages'][question['pid']]
                                 response_ds['sec_name'] = section['sec_name']
                                 response_ds['idx_que'] = idx_que
                                 response_ds['q_data'] = question['que']

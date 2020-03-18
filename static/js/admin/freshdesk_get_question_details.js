@@ -82,6 +82,10 @@ function updateQuestionDetailsOfSelectedLanguage() {
     // Update question number
     $('#que_no').html(QUESTION_DATA['idx_que']+1);
 
+    // Update passage details
+    if(QUESTION_DATA['passage'] !== null) {
+        $('#que_passage').html(QUESTION_DATA['passage'][lang_code]);
+    }
     // Update question string
     $('#que_string').html(QUESTION_DATA['q_data'][lang_code]['q_string']);
 
