@@ -322,6 +322,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'test_edit_history': [],
                 'question_edit_history': [],
                 'max_edit_history_rows': max_edit_history_rows,
+                'passage': None,
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
@@ -352,6 +353,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                     if section['sec_id'] == sec_id:
                         for idx_que, question in enumerate(section['sec_questions']):
                             if question['qid'] == qid:
+                                if question.get('pid') is not None:
+                                    response_ds['passage'] = section['passages'][question['pid']]
                                 response_ds['sec_name'] = section['sec_name']
                                 response_ds['idx_que'] = idx_que
                                 response_ds['q_data'] = question['que']
@@ -1819,6 +1822,60 @@ class ChangeCouponGroup(BaseHandler):
                     q = "UPDATE eg_%s_coupons SET coupongroup_id=$1 WHERE ID=$2;" % self.eg_hosttable_prefix
                     await connection.execute(q, coupon_group_id, coupon_id)
             self.write_api_response(1)
+
+
+class CronServicesList(BaseHandler):
+    '''
+    Purpose of this Handler is to perform database related operation for cronservice running in upstream broadcaster,
+    as spawning a new connection pool for upstream braoadcaster wasn't the ideal practice.
+    '''
+    @privdomainauthenticated
+    async def get(self):
+        API_KEY = self.get_argument('api_key', None)
+
+        if API_KEY != os.getenv('UPSTREAM_KEY'):
+            return self.write_api_response("", False, "Not Authenticated")
+
+        action = self.get_argument('action', None)
+
+        if action == 'getlist': # Logic to fetch list of cron_service and return it in API response
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_cron_services;"
+                res = await connection.fetch(q)
+            data = [{'ID':x['id'], 'first_run_time': str(x['first_run_time']), 'time_interval':x['time_interval'], 'last_executed': x['last_executed'] if x['last_executed'] == None else str(x['last_executed']), 'script':x['script']} for x in res]
+            return self.write_api_response(data)
+
+
+    @privdomainauthenticated
+    async def post(self):
+        # Updates last_executed time of the given cron_service with current date time
+        API_KEY = self.get_argument('api_key', None)
+
+        if API_KEY != os.getenv('UPSTREAM_KEY'):
+            return self.write_api_response("", False, "Not Authenticated")
+
+        action = self.get_argument('action', None)
+        update_exec_data = escape.json_decode(self.request.body)
+        status = update_exec_data.get('status', '0') # status 0 means cron started
+
+        if action == 'update_exec_time':
+            cron_id = update_exec_data.get('cron_id', None)
+            cron_log_id = update_exec_data.get('cron_log_id', None)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if status == '0': # status 0 means cron has started executing hence updating last_executed time and inserting the log
+                        q = "UPDATE eg_cron_services SET last_executed = NOW() WHERE ID = $1;"
+                        await connection.execute(q, cron_id)
+                        q = "INSERT INTO eg_cron_services_log (cron_id, cron_status, date_created) VALUES($1, 0, NOW()) RETURNING ID;"
+                        new_cron_log_id = await connection.fetchval(q, cron_id)
+                        response_ds = dict()
+                        response_ds['cron_log_id'] = new_cron_log_id
+                        return self.write_api_response(response_ds)
+                    else: # Updating cron_log status is status is not 0
+                        q = "UPDATE eg_cron_services_log SET cron_status = $1 WHERE ID = $2;"
+                        await connection.execute(q, int(status), cron_log_id)
+                        return self.write_api_response(1)
 
 
 class CreateBookTestDataZip(BaseHandler):

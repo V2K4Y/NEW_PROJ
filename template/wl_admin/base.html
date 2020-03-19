@@ -309,6 +309,20 @@
                             <i class="nav-icon fa fa-download"></i>Test Series Print Kit
                         </a>
                     </li>
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#">
+                            <i class="nav-icon icon-envelope-letter"></i>App Notifications
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/firebase_notification/manage">
+                                    <i class="nav-icon icon-cursor"></i>Send
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% end %}
                     <li class="nav-item">
                         <a class="nav-link" target="_blank" href="https://edugorilla.freshdesk.com/support/home">
                             <i class="nav-icon icon-earphones-alt"></i>Support

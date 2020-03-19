@@ -1478,6 +1478,25 @@ class PasswordUpdate(BaseHandler):
 
 ###########################################################################################
 
+###########################################################################################
+# Firebase Topic API
+
+class FirebaseAppTopic(BaseHandler):
+    async def get(self):
+        response_ds = []
+        if self.x_device_auth_mech == 'header_based':
+            # Get required arguements if devices is android
+            L2_id = self.get_argument('L2_id', None)
+            L3_id = self.get_argument('L3_id', None)
+            if L3_id:
+                response_ds.append('eg_1_L3_%s' % L3_id)
+            else:
+                response_ds.append('eg_1_L2_%s' % L2_id)
+            return self.write_api_response(response_ds)
+        return self.write_api_response('', False, 'wrong device')
+
+
+###########################################################################################
 
 ###########################################################################################
 # User Profile

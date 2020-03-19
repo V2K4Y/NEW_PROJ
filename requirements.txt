@@ -10,5 +10,6 @@ numpy==1.16.2
 opencv-python-headless==4.1.0.25
 Authlib==0.11
 boto3==1.9.141
+firebase_admin==4.0.0
 pypandoc==1.4
 oauth2client==4.1.3

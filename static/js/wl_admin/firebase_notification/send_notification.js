@@ -1,0 +1,282 @@
+"use strict";
+
+var NOTIFICATION_TYPE = {
+    "1" : "Newly Added L5 Tests",
+    "2" : "Others"
+};
+var ANDROID_ACTIVITY = {};
+
+window.onload = init();
+
+async function init() {
+    updateL0("L2");
+    await fetchAndroidActivities();
+    renderAddNewNotification();
+    renderExistingNotificationsCard();
+}
+
+async function fetchAndroidActivities() {
+    let url = "/wl_admin/firebase_notification/manage?action=activity_list";
+    await $.get(url, function(resp) {
+        if (resp.status) {
+            $.each(resp.result.data, function(_, node){
+                ANDROID_ACTIVITY[node.id] = node.activity_label;
+            });
+        }
+        else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+function renderAddNewNotification() {
+    $("select[name='notification_activity']").html(createSelectedOptionHTML(ANDROID_ACTIVITY));  // Populate android activity dropdown (it represents the target android activity to open)
+    $("select[name='notification_type']").html(createSelectedOptionHTML(NOTIFICATION_TYPE, "2"));     // Populate notification type dropdown
+
+    // *********** Add event listeners ******************* //
+    $("input[name='notification_image']").on("change", function() {
+        previewImageAfterLoad(this);
+    });
+    $("#new_notification_image_preview").on("click", function(){
+        $("input[name='notification_image']").click();
+    });
+    initializeTinyMCE("notification_pop_content");
+}
+
+
+async function renderExistingNotificationsCard(page_number=1) {
+    let url = `/wl_admin/firebase_notification/manage?action=notification_template_list&page=${page_number}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            if (resp.result.data.paged_results.length > 0) {
+                $("#empty_notification_list").css({"display": "none"});
+                $("#send_notification").css({"display": "block"});
+            }
+            var notification_templates = resp.result.data.paged_results;
+            var template_html = generateNotificationTemplateHTML(notification_templates, page_number);
+            var savedTemplateContainer = $("#send_notification tbody");
+            savedTemplateContainer.html(template_html);
+            var pagination = generatePaginationHTML(Math.ceil(resp.result.data.count/50), page_number);
+            $("#card_existing_templates .card-footer").html(pagination);
+        }
+        else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+function resetAddNewNotificationForm() {
+    $('#card_add_new_template form')[0].reset();                            // Reset form
+    $("#new_notification_image_preview").fadeOut(400, function() {          // FadeOut preview container
+        $("input[name='notification_image']").fadeIn();                     // FadeIn input container
+    });
+}
+
+function sendNotification(template_id) {
+    let notif_icon = $(`#notification_send_icon_${template_id}`);
+    notif_icon.removeClass().addClass('fa fa-circle-o-notch fa-spin');
+    let data = {
+        "template_id" : template_id,
+    };
+    if ( $(`#template_${template_id}_priority`).is(':checked') ) {
+        /* If High Priorty checkbox is checked setting priority to high for the notification */
+        data["priority"] = "high";
+    }
+    let url = "/wl_admin/firebase_notification/manage?action=send_notification";
+    $.post(url, data, function(resp) {
+        let notif_icon=$(`#notification_send_icon_${template_id}`);
+        if (resp.status) {
+            notif_icon.removeClass().addClass('fa fa-check');
+
+            // removing checked icon after 10 seconds.
+            setTimeout(function(notif_icon_elem){
+                notif_icon_elem.removeClass().addClass('d-none');
+            }, 10000, notif_icon);
+        }
+        else {
+            notif_icon.removeClass().addClass('fa fa-warning');
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+async function deleteNotificationTemplate(template_id) {
+    let confirmDelete = confirm("Are you Sure?");
+    if (!confirmDelete) {
+        return;
+    }
+    let url = "/wl_admin/firebase_notification/manage?action=remove_template";
+    let data = {
+        "template_id" : template_id
+    }
+    $.post(url, data, function(resp){
+        if (resp.status) {
+            window.location.reload();
+        }
+        else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+
+/******************************* UTILS ****************************************/
+
+function previewImageAfterLoad(input) {
+    if (input.files && input.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function (e) {
+            $("input[name='notification_image']").fadeOut(400, function() {                 // FadeOut input container
+                $("#new_notification_image_preview").attr("src", e.target.result).fadeIn(); // FadeIn preview container
+            });
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function createSelectedOptionHTML(value_json_obj, selected_val="") {
+    /*
+    Create the "option" tags for an HTML "select" dropdown based on the "value_json_obj".
+    "value_json_obj" is in the format:
+        {
+            "option_value1" : "option_label1",
+            "option_value2" : "option_label2"
+        }
+    Optionally the default selection element value can also be passed in "selected_val"
+    */
+    let option_html = "";
+    $.each(value_json_obj, function(value, label) {
+        option_html += `<option value="${value}" ${value == selected_val ? "selected": ""} >${label}</option>`;
+    });
+    return option_html;
+}
+
+function generateNotificationTemplateHTML(notification_templates, current_page) {
+    let template_html = "";
+    for (let i=0; i<notification_templates.length; i++) {
+        let current_notification = notification_templates[i];
+        let exam_names = `${current_notification["l0_name"]} >${current_notification["l1_name"]} >${current_notification["l2_name"]}`;
+        let image_src_html = ``;
+        if (current_notification.image_path != "") {
+            image_src_html = `<img style="width:80px" src="${current_notification.image_path}" />`;
+        }
+        template_html += `
+            <tr>
+                <td>${i + 1 + (current_page - 1) * 50}</td>
+                <td>${exam_names}</td>
+                <td>${current_notification.title}</td>
+                <td>${current_notification.content}</td>
+                <td>${image_src_html}</td>
+                <td>${ANDROID_ACTIVITY[current_notification.activity_id]}</td>
+                <td>${current_notification.activity_data}</td>
+                <td>${current_notification.extra_data.replace(/\\"/g, '"').replace(/\\\//g, '/')}</td>
+                <td>${NOTIFICATION_TYPE[current_notification.notification_type]}</td>
+                <td>
+                    <label for="template_${current_notification.id}_priority">
+                        <input type="checkbox" id="template_${current_notification.id}_priority" class="notification_priority">
+                        High Priority
+                    </label><br>
+                    <button class="form-control btn btn-sm btn-primary" onclick="sendNotification(${current_notification.id})" >Send <i id='notification_send_icon_${current_notification.id}' class='d-none fa'></button></i><br><br>
+                    <button class="form-control btn btn-sm btn-primary" onclick="deleteNotificationTemplate(${current_notification.id})" >Delete</button>
+                </td>
+            </tr>`;
+        /* 
+            current_notification.extra_data.replace(/\\"/g, '"') is used for showing image instead of broken image icon as the doubleQuotes was being escaped in stringified JSON and src of img was being rendered useless
+            .replace(/\\\//g, '/') is used for closing escaped html tags, as escaped closing of html tags have potential of breaking the layout of page.
+        */
+    }
+    return template_html;
+}
+
+function generatePaginationHTML(no_of_pages, current_page) {
+    function getPaginationArrayWithDots(current, last) {
+        // Pagination system with dot
+        let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+        for (let i = 1; i <= last; i++) {
+            if (i == 1 || i == last || i >= left && i < right) {
+                if (prev_i && i - prev_i != 1) {
+                    paginationData.push(' . . . . ');
+                }
+                paginationData.push(i);
+                prev_i = i;
+            }
+        }
+        return paginationData;
+    }
+
+    let html_footer = '';
+    if (no_of_pages > 1) {
+        // Show pagination only if number of pages is greater than 1
+        let pages_with_pagination = getPaginationArrayWithDots(current_page, no_of_pages);
+        $.each(pages_with_pagination, function(_, data){
+            if(isNaN(data)) {
+                html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+            } else {
+                html_footer += `
+                    <li onclick="renderExistingNotificationsCard(${data});" class="page-item ${(current_page == data || (!current_page && data == 1)) ? 'active' : ''}">
+                        <a class="page-link">${data}</a>
+                    </li>`;
+            }
+        });
+        html_footer = `
+            <nav aria-label="..." style="float:right;">
+                <ul class="pagination">
+                    ${html_footer}
+                </ul>
+            </nav>`;
+    }
+    return html_footer;
+}
+function initializeTinyMCE(id) {
+    tinymce.init({
+        selector: `#${id}`,
+        plugins: 'table advlist lists paste charmap imagetools image',
+        toolbar: 'bold italic underline strikethrough | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | image',
+        menubar: false,
+        statusbar: false,
+        branding: false,
+        resize: false,
+        paste_enable_default_filters: false,
+        entity_encoding: 'raw',
+        height: 400,
+        relative_urls: false, // need absolute url for images
+        document_base_url : `${window.location.href.split('/')[0]}/`, // appending the domain name for firebase notification pop as it won't be able to get the image without knowing server address
+        images_upload_handler: function (blobInfo, success, failure) {
+            let formData = new FormData();
+            formData.append('file', blobInfo.blob(), blobInfo.filename()); // Adding image blob data to the posted form data
+            $.post({
+                url         : '/wl_admin/firebase_notification/manage?action=save_pop_up_image',
+                dataType    : "json",
+                processData : false,
+                data        : formData,
+                contentType : false,
+                success     : function(response) {
+                    success(response.result.data); // success callback of tinymce
+                },
+                error       : function(response) {
+                    failure('Error'); // failure callback of tinymce
+                }
+            });
+        },
+        setup: function (editor) {
+            editor.on('change keyup', function () {
+                editor.save();
+                $(editor.getElement()).trigger('change');
+            });
+        },
+        paste_preprocess: function(plugin, e) {
+            e.content = cleanHtmlAndMakeTableResponsive(e.content);
+        },
+        init_instance_callback: function (editor) {
+            $(`#${id}`).addClass('showtextarea');            // Add showtextarea class after initialization in order to remove flashing effect from the editor
+        }
+    });
+}
