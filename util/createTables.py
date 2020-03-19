@@ -1528,8 +1528,10 @@ CREATE TABLE eg_all_imports (
     import_status NUMERIC(1) NOT NULL,
     import_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     msg TEXT,
+    L5_id INTEGER NULL,
     PRIMARY KEY(ID),
-    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY(L5_id) REFERENCES eg_tests(ID)
 );
 '''
 

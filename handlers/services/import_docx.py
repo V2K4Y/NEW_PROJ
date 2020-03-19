@@ -2,6 +2,26 @@ from pypandoc import convert_file
 import hashlib, json, os, requests, sys
 
 
+def update_import_status(import_id, import_status, import_msg, user_cookie, base_api_url):
+	'''
+		if import_status = 0  :  pending state
+		if import_status = 1  :  processing state
+		if import_status = 2  :  success state
+		if import_status = 3  :  error state
+	'''
+	url = '%swl_admin/content/import_from_doc?action=update_import_status' %(base_api_url)
+	data = {
+				"import_status": import_status,
+				"import_id": import_id,
+				"import_msg": import_msg
+			}
+	cookies = {
+				"eg_user": user_cookie
+			}
+	headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
+	response = requests.post( url, headers=headers, data=data , cookies=cookies)
+
+
 def chopSubStringFromString(thestring, subStringArr):
 	# chopSubStringFromString Remove string at the beginning and at the end of the string:
 	thestring = thestring.strip()
@@ -49,13 +69,16 @@ def importDoc(session_id , user_cookie , testData):
 	with open(html_file_path, 'r', encoding='utf-8') as f:
 		html = f.read() # The generated HTML
 
-	html = html.replace("<p>","")
+	html = html.replace("\n","").replace("<p>","")
 	html = html.replace("</p>","<br />")
 
+	if html.find('[Q]') < 0:
+		import_msg = "Question Not available In Docx file."
+		update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+		exit()
 	questions = html.split('[Q]')	# Split all Question from html string
 
 	question_arr = []
-
 
 	temp_section = dict()
 	temp_section['sec_name'] = { lang_supported : section_name }
@@ -76,6 +99,7 @@ def importDoc(session_id , user_cookie , testData):
 	test_array_dump['sections'].append(temp_section)
 
 	# get all question
+	qno = 0
 	for question in questions:
 		temp_sec_question = dict()
 
@@ -85,9 +109,21 @@ def importDoc(session_id , user_cookie , testData):
 
 		if question == "":
 			continue
+		qno += 1
 		break_question = question.split('[ANS]')
+		if len(break_question) == 1:
+			import_msg = "Answer Not available in question %s" %(qno)
+			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+			exit()
+
 		question_with_option = break_question[0].strip()
 		extract_question_option = question_with_option.split('(a)') 
+
+		if len(extract_question_option) == 1:
+			import_msg = "Option not available or not started with (a) in question %s" %(qno)
+			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+			exit()
+
 		question = extract_question_option[0].strip()
 		question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
 
@@ -116,6 +152,7 @@ def importDoc(session_id , user_cookie , testData):
 		answer_sol = break_question[1].strip()
 
 		extract_answer_sol = answer_sol.split('[SOL]')
+
 		answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
 		answer = answer.strip()[0:1]
 		answer_ascii_value = ord(answer)

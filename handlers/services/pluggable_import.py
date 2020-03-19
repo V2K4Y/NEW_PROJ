@@ -47,6 +47,9 @@ current_element = ""
 language_id = 0
 create_new_exam = True
 
+HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
+
+
 
 def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type, q_passage ):
 	L0 = str(L0)
@@ -156,7 +159,7 @@ def remove_internal_style_tag( text ):
 		tag.replaceWith( text_span )
 	return re.sub( r"</font[^>]*>", "", re.sub( r"<font[^>]*>", "", str( soup ) ) ).replace( "�", "&times;" ).replace( "&apos;","'" )
 
-def read_json_file_and_submit( start, limit ):
+def read_json_file_and_submit( start, limit, base_api_url, import_id, user_cookie ):
 	global total_questions_without_option
 	global paper_index, create_new_exam
 	global files_content, Eg_Lang_Supported
@@ -175,7 +178,7 @@ def read_json_file_and_submit( start, limit ):
 		if ( create_new_exam ) :
 			section_name, test_name = create_exams_and_sections_for_exams( curr_exam_json )
 		print( "paper created with name = " + test_name )
-		glob_read_question( curr_exam_json, section_name, test_name )
+		glob_read_question( curr_exam_json, section_name, test_name, base_api_url, import_id, user_cookie )
 		index+=1
 		paper_index +=1
 	print( image_timeout_log )
@@ -317,7 +320,7 @@ def create_exams_and_sections_for_exams( file_content ):
 	create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details )
 	return L4_name, test_name
 
-def glob_read_question( file_content, new_L4_name, new_test_name ) :
+def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, import_id, user_cookie ) :
 	global total_questions_without_option
 	# with io.open( current_file, "r", encoding="utf-8" ) as file:
 	# file_content = file.read()
@@ -351,6 +354,17 @@ def glob_read_question( file_content, new_L4_name, new_test_name ) :
 	L4=get_level_id_under( 4, L3, l4_section_name )
 	# print( " test name = " + str( test_name ) )
 	L5=get_level_id_under( 5, L4, test_name )
+
+	url = '%swl_admin/content/import_from_doc?action=update_l5_id' %(base_api_url)
+	data = {
+				"L5_id": L5,
+				"import_id": import_id
+			}
+	cookies = {
+				"eg_user": user_cookie
+			}
+	response = requests.post( url, headers=HEADERS, data=data , cookies=cookies)
+
 	all_sections = current_json[ "sections" ]
 	index = 0
 	is_paper_bilingual = False
@@ -422,14 +436,13 @@ def extract_images_from_text_( text ):
 	files = []
 	for tag in all_image_tag:
 		image_link = tag[ 'src' ]
-		headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
 		try:
 			print( "fetching image 1st timeout : "+ image_link )
 			if "//" not in image_link :
 				image_link = "//"+image_link
 			if "http:" not in image_link and "https:" not in image_link :
 				image_link = "http:"+image_link
-			response = requests.get( image_link, headers=headers, timeout=10 )
+			response = requests.get( image_link, headers=HEADERS, timeout=10 )
 			if ( is_test_book_image( image_link ) ) :
 				img = remove_testbook_watermark( response.content )
 			else :
@@ -444,7 +457,7 @@ def extract_images_from_text_( text ):
 		except:
 			try:
 				print( "fetching image 2nd timeout : "+ image_link )
-				response = requests.get( image_link, headers=headers, timeout=10 )
+				response = requests.get( image_link, headers=HEADERS, timeout=10 )
 				img = BytesIO( response.content )
 				image_splt = image_link.split( "/" )
 				image_name = image_splt[ len( image_splt ) - 1 ]
@@ -574,7 +587,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 		if sectionName in section_data:
 			return section_data[0]
 
-def import_json_with( data_map ) :
+def import_json_with( data_map, import_id ) :
 	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported
 	paper_index=1
 	grd_L2_name = "*"
@@ -618,7 +631,7 @@ def import_json_with( data_map ) :
 		else :
 			squash_five_options_into_four = False
 		create_defined_L4_name = True
-		read_json_file_and_submit( 0, 1 )
+		read_json_file_and_submit( 0, 1, base_api_url, import_id, user_cookie )
 
 
 def update_import_status(import_status, import_id, user_cookie):
@@ -628,7 +641,7 @@ def update_import_status(import_status, import_id, user_cookie):
 		if import_status = 2  :  success state
 		if import_status = 3  :  error state
 	'''
-	url = '%swl_admin/content/imports_status' %(base_api_url)
+	url = '%swl_admin/content/import_from_doc?action=update_import_status' %(base_api_url)
 	data = {
 				"import_status": import_status,
 				"import_id": import_id
@@ -636,8 +649,7 @@ def update_import_status(import_status, import_id, user_cookie):
 	cookies = {
 				"eg_user": user_cookie
 			}
-	headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/70.0.3538.110 Safari/537.36' }
-	response = requests.post( url, headers=headers, data=data , cookies=cookies)
+	response = requests.post( url, headers=HEADERS, data=data , cookies=cookies)
 
 
 def pluggable_import_init(session_id, user_cookie):
@@ -687,7 +699,7 @@ if __name__ == "__main__":
 	data_map = pluggable_import_init(session_id , user_cookie)
 	data_map[ "user_cookie" ] = user_cookie
 	try:
-		import_json_with(data_map)
+		import_json_with(data_map, session_id)
 	except Exception as e:
 		# UPDATE import status in error state when any error will occure due to any reason,   
 		update_import_status(3, session_id, user_cookie)
