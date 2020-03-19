@@ -21,7 +21,7 @@ function getImportStatus(){
                 msg = response[i].msg == "" ? "-" : response[i].msg;
                 test_url = response[i].test_url;
                 status_class = "warning";
-                test_url_tag = test_url != undefined ? `<td style="min-width: 8em;"><a href="${test_url}" target="_blank">Rendor</a></td>` : "<td>-</td>";
+                test_url_tag = test_url != undefined ? `<td style="min-width: 8em;"><a href="${test_url}" target="_blank">Open Test</a></td>` : "<td>-</td>";
                 if (import_status == 'Processing') {
                     status_class = "primary";
                 }
