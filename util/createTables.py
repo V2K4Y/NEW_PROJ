@@ -1650,7 +1650,8 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
     • exam_url                  : URL of Level 2 exam
     • l2_id                     : ID of Level 2 exams
     • reference_url             : URL from where the exam date is confirmed
-    • event_type                : Id of events name
+    • event_type                : Id of events name. Events are various phases associated with the exam like 'Application date', 'Payment date', etc
+                                  Various exam event types are defined in the 'wl_admin' handler.
 '''
 eg_exams_calendar = '''
 CREATE TABLE eg_exams_calendar (

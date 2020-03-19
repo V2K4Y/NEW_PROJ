@@ -1,7 +1,7 @@
 "use strict";
 
 const NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
-var EVENT_TYPE_DEFINITION = {};
+var EVENT_TYPE_DEFINITION = {};                                                     // Holds the dictionary of the various exam events and is obtained from wl_admin
 
 window.onload = init();
 
@@ -25,7 +25,8 @@ function updateEventDropdownAndExistingUpcomgExams() {
             $.each(json_data, function(key, val) {
                 html += `<option value="${key}">${val}</option>`;
             });
-            $(`#card_upcoming_exams select[name='event_id']`).html(html);
+            $(`#card_upcoming_exams select[name='event_id']`).html(html);               // Update select dropdown
+            $(`#card_upcoming_exams select[name='event_id']`)[0].selectedIndex = -1;    // Remove default selecion
             updateExisitingUpcomingExamTable();
         }
     });
@@ -80,13 +81,13 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                 <tr>
                     <td>${idx+1 + (current_page - 1) * max_row_per_page}</td>
                     <td style="min-width:20em">${data.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td>${EVENT_TYPE_DEFINITION[data[6]]}</td>
                     <td style="min-width: 11em">
                         <div>${localDatetimeString(data[3])}</div>
                     </td>
                     <td style="min-width: 11em">
                         <div>${localDatetimeString(data[4])}</div>
                     </td>
-                    <td>${EVENT_TYPE_DEFINITION[data[6]]}</td>
                     <td>
                         <button class="btn btn-sm btn-warning" type="button" onclick="editExistingExam(${data[5]});">Edit</button>
                     </td>
@@ -98,9 +99,9 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                     <tr>
                         <th>#</th>
                         <th>Exam</th>
+                        <th>Event Type</th>
                         <th>Start Date</th>
                         <th>End Date</th>
-                        <th>Event Type</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -262,7 +263,7 @@ function editExistingExam(exam_id) {
                             </div>
                         </div>
                     </div>
-                    <!-- Store exam_id -->
+                    <!-- Store 'exam_id' and 'event_id'. These will later be sent back to server during form-submit -->
                     <input name="exam_id" value="${exam_id}" style="display: none;">
                     <input name="event_id" value="${data[7]}" style="display: none;">
                     <input type="submit" style="display: none;">
@@ -330,7 +331,7 @@ function editSubmitAction(el) {
 
         // Upcoming exam id will be present only if update / edit operation is done
         request_ds['exam_id'] = $(`#${card_id} input[name="exam_id"]`).val();
-        request_ds['event_id'] = $(`#${card_id} input[name="event_id"]`).val();
+        request_ds['event_type'] = $(`#${card_id} input[name="event_id"]`).val();
         return request_ds;
     }
 
@@ -345,7 +346,7 @@ function editSubmitAction(el) {
     let request_ds = generateRequestDS(card_id);
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            generateAlert(true, 'Successfully Created');
+            generateAlert(true, resp.msg);
             backButtonClick();
         }
     });

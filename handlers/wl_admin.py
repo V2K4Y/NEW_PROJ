@@ -1723,6 +1723,7 @@ class RecentExams(BaseHandler):
 
 class ExamsCalendar(BaseHandler):
     def initialize(self):
+        # Below are the various events related to the exam
         self.event_type_definition = {
             '1': 'Application date',
             '2': 'Payment date',
@@ -1817,13 +1818,16 @@ class ExamsCalendar(BaseHandler):
             # Convert date_start and date_end into a format acceptable by postgresql
             date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
             date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
-            response_ds=dict()
+
+            # Below response_ds to make it easy for handling the "true" and "false" cases without writing an "if-else"
+            response_ds = {'status': False, 'msg': None}
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Create Upcoming Exam
                     q = 'SELECT COUNT(1) FROM eg_exams_calendar WHERE l2_id = $1 AND event_type = $2'
                     same_event_count = await connection.fetchval(q, l2_id, event_id)
                     if same_event_count == 0:
+                        # Update the exam calendar table
                         q = '''
                             INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url, event_type)
                             VALUES ($1, $2, $3, $4, $5, $6)
@@ -1831,7 +1835,7 @@ class ExamsCalendar(BaseHandler):
                             '''
                         exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url, event_id)
 
-                        # Create a record of user who has created upcoming exam
+                        # Update the user history table associated with the exam calendar table
                         q = '''
                             INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
                             VALUES ($1, $2);
@@ -1841,14 +1845,13 @@ class ExamsCalendar(BaseHandler):
                         response_ds['msg']="SuccessFully Updated"
                     else:
                         response_ds['status'] = False
-                        response_ds['msg']="Event already exists"
-
-                return self.write_api_response(None, response_ds['status'], response_ds['msg'])
+                        response_ds['msg']="Cannot add! This event already exists."
+            return self.write_api_response(1, response_ds['status'], response_ds['msg'])
 
         if action == 'edit_upcoming_exam':
             exam_id = int(self.get_body_argument('exam_id'))
             reference_url = self.get_body_argument('reference_url')
-            event_type = self.get_body_argument('event_type')
+            event_type = int(self.get_body_argument('event_type'))
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
             date_start = self.get_body_argument('from_date')
             date_end = self.get_body_argument('to_date')
@@ -1869,7 +1872,7 @@ class ExamsCalendar(BaseHandler):
                         VALUES ($1, $2);
                         '''
                     await connection.execute(q, self.current_user, exam_id)
-            return self.write_api_response(1)
+            return self.write_api_response(1, True, "Successfully Updated")
 
 
 class CurrentAffairs(BaseHandler):
