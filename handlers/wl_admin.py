@@ -1907,7 +1907,7 @@ class ExamsCalendar(BaseHandler):
             return self.write_api_response(self.event_type_definition)
 
         if action == 'existing_upcoming_exams':
-            max_row_per_page = 20
+            max_row_per_page = 25
             response_ds = {
                 'count': 0,
                 'paged_results': [],
@@ -1920,16 +1920,13 @@ class ExamsCalendar(BaseHandler):
             page = int(self.get_argument('page'))
             offset = (page - 1) * max_row_per_page
 
-
-            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
-            current_date = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
             ###################################################
             optional_q = []
             optional_q_args = []
 
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+2)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: Date
@@ -1946,6 +1943,7 @@ class ExamsCalendar(BaseHandler):
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
+
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
                     SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
@@ -1954,9 +1952,8 @@ class ExamsCalendar(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     %s
-                    ORDER BY EEC.date_start DESC, l2_name LIMIT %s OFFSET %s;
+                    ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, max_row_per_page, offset)
-
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
