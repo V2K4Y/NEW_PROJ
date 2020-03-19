@@ -364,7 +364,7 @@ function editSubmitAction(el) {
 
 function clearDateFilter() {
     $('#date_filter').val('');
-    applyFilters();
+    applyFilter();
 }
 
 // ##################################################################################################################
