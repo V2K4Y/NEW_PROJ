@@ -150,6 +150,13 @@ function generateTableHTML(filter_data) {
         $.each(lang_list, function(_, lang_symbol) {
             lang_html += `<span class="lang_style">${lang_symbol}</span>`;
         });
+
+        // Add test ediy history button for whitelabel client
+        let test_history_button = '';
+        if($('input[name="whitelabel_priviledge_client"]').val() == '1') {
+            test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
+        }
+
         html += `
             <tr>
                 <td style="min-width:10em;">${serachKeyHighlighter(da[9])}</td>
@@ -190,7 +197,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
-                            <button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}');">Test Edit History</button>
+                            ${test_history_button}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -268,9 +275,9 @@ function addEditQuestion(level_ids) {
 
 // ###################################### TEST EDIT HISTORY #####################################################
 
-function testEditHistory(l5_id) {
+function testEditHistory(l5_id, l5_name) {
     //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/test_edit_history?test_id=${l5_id}`, '_blank');
+    window.open(`/wl_admin/content/test_edit_history?test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
 }    
 
 

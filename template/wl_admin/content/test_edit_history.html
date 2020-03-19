@@ -1,6 +1,12 @@
 {% extends ../base.html %}
 
-
+{% block resources_header %}
+<style>
+    td {
+        padding: 2px 6px;
+    }
+</style>
+{% end %}
 
 {% block main %}
 <div class="row">
@@ -11,18 +17,17 @@
         <div class="card" id="card_existing_upcoming_exams" style="display: none">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Test Edit History</strong>
+                <strong>Edit History</strong>
             </div>
-            <div class="card-body justify-content-center"  >
-                <div class="test-center"></div>
-                <div class="col-12 table-responsive text-center" id="edit_history_tables" style="max-width: 80%; align-items: center;">
+            <div class="card-body justify-content-center text-center">
+                <u><strong id="test_name"></strong></u>
+                <div class="col-12 table-responsive mt-2" id="edit_history_table">
                 </div>
             </div>
             <div class="card-footer">
             </div>
         </div>
     </div>
-
 </div>
 {% end %}
 

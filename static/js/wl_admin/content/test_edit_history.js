@@ -6,55 +6,39 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var TEST_HISTORY_DATA = {};
-
 window.onload = init();
 
 function init() {
-    // Promise 1: Test data call
-    var promise_1 = new Promise(resolve => {
-        var url = '/wl_admin/content/test_edit_history?action=test_edit_history';
-        var request_ds = {
-            'test_id': getUrlArgument('test_id'),
-        };
-        $.get(url, request_ds, function(resp) {
-            if(resp.status) {
-                var data = resp.result.data;
-                TEST_HISTORY_DATA = data;
-            }
-            resolve();
-        });
-    });
-
-    // Update UI if all promises succeed
-    Promise.all([promise_1]).then(function(promise_responses) {
-        let lang_map = promise_responses[0];
-        // Update edit history table
-        renderEditHistoryTables();
+    let url = `/wl_admin/content/test_edit_history?action=test_edit_history&test_id=${atob(getUrlArgument('test_id'))}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            renderEditHistoryTables(resp.result.data);
+        }
     });
 }
 
-function renderEditHistoryTables() {
-    function getTableHTML(rows_array) {
+function renderEditHistoryTables(data) {
+    function getTableHTML() {
         let rows_html = "";
-        $.each(rows_array, function(_, row) {
+        $.each(data.edit_history, function(_, row) {
             rows_html += `
                 <tr>
                     <td>${row[0]}</td>
-                    <td><div>${localDatetimeString(row[1])}</div><small class="text-faded">${getTimeDifferenceFromCurrentTime(row[1])}</small></td>
+                    <td>${data.sec_id_name_mapping[row[1]] || '-'}</td>
+                    <td>${data.qid_number_mapping[row[1] + '_' + row[2]] || '-'}</td>
+                    <td>
+                        <div>${localDatetimeString(row[3])}</div>
+                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[3])}</small>
+                    </td>
                 </tr>`;
         });
         let table_html = `
-            <table class = "this_table" border="1" style="margin: 1em; align-items: center; width: 80%; margin-left:20%;">
+            <table border="1" align="center" style="min-width: 700px;">
                 <tbody>
                     <tr>
-                        <th colspan=2>
-                            <div>TEST HISTORY</div>
-                            ${rows_array.length == TEST_HISTORY_DATA['max_edit_history_rows'] ? '<small class="text-faded">(showing latest %% edits)</small>'.replace('%%', TEST_HISTORY_DATA['max_edit_history_rows']) : ''}
-                        </th>
-                    </tr>
-                    <tr>
-                        <th>User Name</th>
+                        <th>Edited By</th>
+                        <th>Section Name</th>
+                        <th>Question Number</th>
                         <th>Date Edited</th>
                     </tr>
                     ${rows_html}
@@ -64,20 +48,18 @@ function renderEditHistoryTables() {
     }
     let edit_history_html = "";
 
-    if (TEST_HISTORY_DATA.length == 0) {
-        var html = `
-        <div class="text-center">
-            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-            <div class="text-muted">No Activity</div>
-        </div>`;
-    $('#edit_history_tables').html(html);
+    if (data.edit_history.length == 0) {
+        edit_history_html = `
+            <div class="text-center">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No History Available</div>
+            </div>`;
+    } else {
+        edit_history_html = getTableHTML();
     }
-    else {
-        edit_history_html = getTableHTML(TEST_HISTORY_DATA);
-        $('#edit_history_tables').html(edit_history_html);
-    }
-    // fadeIn the card
-    $('#card_existing_upcoming_exams').fadeIn();
+    $('#test_name').html(atob(getUrlArgument('test_name')));
+    $('#edit_history_table').html(edit_history_html);   // Update table HTMl
+    $('#card_existing_upcoming_exams').fadeIn();        // fadeIn the card
 }
 
 // ################################# UTILITY FUNCTIONS #################################
