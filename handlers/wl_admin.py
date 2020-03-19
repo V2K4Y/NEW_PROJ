@@ -2057,6 +2057,62 @@ class ExamsCalendar(BaseHandler):
             return self.write_api_response(1, True, "Successfully Updated")
 
 
+class TestEditHistory(BaseHandler):
+    '''
+    Test edit history is an experimental feature and the table for it is currently only created for main client.
+    Hence we make sure to add the decorator: "privdomainauthenticated"
+
+    TODO: Remove the decorator ones history tracking testing is complete
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/test_edit_history.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'test_edit_history':
+            test_id = int(self.get_argument('test_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id
+                    FROM eg_1_question_input_analytics AS QIA
+                    INNER JOIN eg_1_users AS EU ON EU.ID = QIA.user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
+                    WHERE QIA.test_id=$1 AND ETM.origin_wl_id=$2
+                    ORDER BY QIA.date_created DESC;
+                    '''
+                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix)
+                if test_edit_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                    qdata = await connection.fetchval(q, test_id)
+                else:
+                    qdata = None
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare edit history DS
+            edit_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['date_created']], test_edit_history))
+
+            # Prepare response
+            response_ds = {
+                'edit_history': edit_history,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            self.write_api_response(response_ds)
+
+
 class CurrentAffairs(BaseHandler):
     @userLevel6
     async def get(self):
