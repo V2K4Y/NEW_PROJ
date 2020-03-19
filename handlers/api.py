@@ -607,6 +607,14 @@ class TestEvaluation(BaseHandler):
                 if user_input is None:
                     insight[sec_id]['not_visited'] += 1
                 else:
+                    lang_code = str(user_input['lang_code'])
+                    '''
+                    1, 2, 3 : 4 options, multi-tick, true/false
+                    4       : Subjective numeric
+                    5       : subjective non numeric
+                    '''
+                    qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
+
                     if 'ans_arr' in user_input:
                         '''
                         Some design choices to be aware of regarding 'ans_arr':
@@ -614,13 +622,7 @@ class TestEvaluation(BaseHandler):
                                This is saved as in the same form in report insight.
                                So across all API calls (test evaluation, receiving submitted data later, ...) same idea has to be carried.
                         '''
-                        lang_code = str(user_input['lang_code'])
-                        qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
-                        '''
-                        1, 2, 3 : 4 options, multi-tick, true/false
-                        4       : Subjective numeric
-                        5       : subjective non numeric
-                        '''
+
                         all_correct = True
                         orig_ans_arr_mod = []
                         if qtmpl in [1, 3]:
@@ -670,12 +672,28 @@ class TestEvaluation(BaseHandler):
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
                             insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                    
                     else:
+                        # Getting the original answer or answers of a question according to question template
+                        orig_ans_arr_mod = []
+                        if qtmpl in [1, 3]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        elif qtmpl == 2:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        elif qtmpl == 4:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                        elif qtmpl == 5:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]        
+
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
+                        
+                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer']]
+                    
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
+            
             marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
