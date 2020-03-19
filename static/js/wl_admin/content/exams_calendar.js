@@ -9,6 +9,7 @@ function init() {
     updateL0("L2");
     initializeDateRangePicker();
     initializeSelect2();
+    initializeDateRangePickerFilter();
     updateEventDropdownAndExistingUpcomgExams();
 }
 
@@ -113,6 +114,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
     function generateRequestDS() {
         // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for
         let request_ds = {};
+        // Capture exam name
         let search_fields = ['exam_name'];
         $.each(search_fields, function(_, field_name) {
             let cleaned_val = ($(`#card_existing_upcoming_exams input[name="${field_name}"]`).val() || '').trim();
@@ -122,6 +124,14 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
             }
             request_ds[field_name] = cleaned_val;
         });
+
+        // Capture exam date
+        let date_range = $('#date_filter').data('daterangepicker');
+        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+
         return request_ds;
     }
 
@@ -352,18 +362,27 @@ function editSubmitAction(el) {
     });
 }
 
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
 // ##################################################################################################################
 
 // ############################################# EVENT LISTENERS ####################################################
 
 // Make filter form enter button to prevent default submit and choose get
-$('#card_existing_upcoming_exams form').on('keypress', function(e) {
+$('#card_existing_upcoming_exams input[name="exam_name"]').on('keypress', function(e) {
     let keyCode = e.keyCode || e.which;
     if (keyCode === 13) {
         applyFilter();              // Show all existing images
         e.preventDefault();         // Prevent default behaviour
         return false;               // Prevent default behaviour
     }
+});
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilter();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
 // ######################################### Date Range Util ##########################################################
@@ -378,6 +397,27 @@ function initializeDateRangePicker() {
         linkedCalendars: false                  // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
     });
     $(`input[name="exam_date_range"]`).val('');
+}
+
+
+function initializeDateRangePickerFilter() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Next Week': [moment().add(1, 'week').startOf('week'), moment().add(1, 'week').endOf('week')],
+           'Next Month': [moment().add(1, 'month').startOf('month'), moment().add(1, 'month').endOf('month')],
+           'Next 30 days': [moment(), moment().add(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        },
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+    });
 }
 
 // ###########################################################################################################
