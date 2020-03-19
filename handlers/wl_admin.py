@@ -1916,7 +1916,7 @@ class ExamsCalendar(BaseHandler):
             return self.write_api_response(self.event_type_definition)
 
         if action == 'existing_upcoming_exams':
-            max_row_per_page = 20
+            max_row_per_page = 25
             response_ds = {
                 'count': 0,
                 'paged_results': [],
@@ -1924,25 +1924,35 @@ class ExamsCalendar(BaseHandler):
             }
 
             exam_name = self.get_argument('exam_name', None)
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
             page = int(self.get_argument('page'))
             offset = (page - 1) * max_row_per_page
 
-            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
-            current_date = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
             ###################################################
             optional_q = []
             optional_q_args = []
 
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+2)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
+            # CASE: Date
+            if from_date:
+                q = 'EEC.date_start >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EEC.date_end <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
+
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
                     SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
@@ -1950,11 +1960,10 @@ class ExamsCalendar(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE EEC.date_end >= $1 %s
-                    ORDER BY EEC.date_start DESC, l2_name LIMIT %s OFFSET %s;
+                    %s
+                    ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, max_row_per_page, offset)
-
-                res = await connection.fetch(q_data, current_date, *optional_q_args)
+                res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
             response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id'], _['event_type']] for _ in res]
