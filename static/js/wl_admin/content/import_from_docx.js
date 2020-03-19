@@ -7,7 +7,7 @@ function init() {
 function getImportStatus(){
     // Send a ajax request and generate the all imports status.
     $.ajax({
-        url: "/wl_admin/content/imports_status?action=get_import_list",
+        url: "/wl_admin/content/import_from_doc?action=get_import_list",
         dataType: "json"
     })
     .done(function(response) {
@@ -18,8 +18,10 @@ function getImportStatus(){
                 import_type = response[i].import_type;
                 import_status = response[i].import_status;
                 import_date = localDatetimeString(response[i].import_date);
-                msg = response[i].msg == "None" ? "-" : response[i].msg;
+                msg = response[i].msg == "" ? "-" : response[i].msg;
+                test_url = response[i].test_url;
                 status_class = "warning";
+                test_url_tag = test_url != undefined ? `<td style="min-width: 8em;"><a href="${test_url}" target="_blank">Rendor</a></td>` : "<td>-</td>";
                 if (import_status == 'Processing') {
                     status_class = "primary";
                 }
@@ -33,7 +35,9 @@ function getImportStatus(){
                 htmlRendor += `<tr>
                                     <td>${id}</td>
                                     <td><span class="badge badge-${status_class}">${import_status}</span></td>
+                                    <td style="min-width: 8em;">${msg}</td>
                                     <td style="min-width: 8em;">${import_date}</td>
+                                    ${test_url_tag}
                                 </tr>`;
             }
             htmlRendor = `<table class="table table-responsive-sm table-bordered" style="margin-bottom: -0.4rem;">
@@ -41,7 +45,9 @@ function getImportStatus(){
                                 <tr>
                                     <th>Import Id</th>
                                     <th>Import Status</th>
+                                    <th>Message</th>
                                     <th>Import Date</th>
+                                    <th>Test URL</th>
                                 </tr>
                             </thead>
                             <tbody id="import_data_body">
@@ -84,7 +90,7 @@ jQuery(document).ready(function($) {
         document.getElementById("base_api_url").value = location.origin + '/';
         var formData = new FormData($(this)[0]);
         $.ajax({
-            url: '/wl_admin/content/import_from_doc',
+            url: '/wl_admin/content/import_from_doc?action=submit_docx_to_import',
             type: 'POST',
             data: formData,
             dataType: "json",

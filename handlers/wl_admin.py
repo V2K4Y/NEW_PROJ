@@ -63,7 +63,8 @@ class ImportFromEduGorilla(BaseHandler):
     def get(self):
         self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
 
-class ImportsStatus(BaseHandler):
+
+class ImportFromDoc(BaseHandler):
     '''
     Below code is responsible to:
         1. Rendor Client's Import Status Page in wl_admin
@@ -71,12 +72,17 @@ class ImportsStatus(BaseHandler):
     '''
     @userLevel6
     async def get(self):
+        '''
+        Below code is responsible to:
+            1. Rendor Import From Docx Page in wl_admin (If action is None)
+            2. Generate JSON of Client's Imports Details (If action is not None)
+        '''
         action = self.get_argument('action', None)
         if action is None:
-            self.render("wl_admin/content/imports_status.html", rdata=self.eg_hosttable_meta)
+            self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
         elif action == "get_import_list":
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT id, import_type, import_status, msg, import_date FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
+                q = "SELECT id, import_type, import_status, msg, import_date, L5_id FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
                 imports = await connection.fetch(q , (self.eg_hosttable_prefix))
             all_imports = []
             import_status_arr = {
@@ -99,118 +105,121 @@ class ImportsStatus(BaseHandler):
                 temp_dict['import_status'] = import_status
                 temp_dict['import_date'] = str(import_date_utc)
                 temp_dict['msg'] = "" if msg == "None" else msg
+                if record['l5_id'] is not None:
+                    temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
             return self.write(escape.json_encode(all_imports))
 
     @userLevel6
     async def post(self):
-        '''
-        API Handler to Update Import Status.   
-            import_id       :  stores the unique import id.
-            import_status   :  stores the import status in numeric format.
-        '''         
-        import_id = int(self.get_argument('import_id'))
-        import_status = int(self.get_argument('import_status'))
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_all_imports SET import_status = $1 WHERE ID = $2";
-                await connection.execute(q, import_status, import_id)
-        self.write_api_response(1)
-
-
-class ImportFromDoc(BaseHandler):
-    '''
-    Below code is responsible to:
-        1. Rendor Import From Docx Page in wl_admin (If Request type is GET)
-        2. Upload Docx file and forward to next step for import (If Request type is POST)
-    '''
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
-
-    @userLevel6
-    async def post(self):
-        resposne_ds = dict()
-
-        L0_id               = self.get_body_argument('L0')
-        L1_id               = self.get_body_argument('L1')
-        L2_id               = self.get_body_argument('L2')
-        L3_id               = self.get_body_argument('L3')
-        L4_id               = self.get_body_argument('L4')
-        test_name           = self.get_body_argument('test_name')
-        section_name        = self.get_body_argument('section_name')
-        duration            = self.get_body_argument('duration')
-        lang_supported      = self.get_body_argument('lang_supported')
-        positiveMarks       = self.get_body_argument('positiveMarks')
-        negativeMarks       = self.get_body_argument('negativeMarks')
-        origin_source       = self.get_body_argument('origin_source')
-        base_api_url        = self.get_body_argument('base_api_url')
-        uploadDocFile       = self.request.files['uploadDocFile'][0]
-        eg_hosttable_prefix = self.eg_hosttable_prefix
-
-        fname = uploadDocFile['filename']
-        extn = os.path.splitext(fname)[1]
-        if extn != ".docx":
-            resposne_ds['status'] = False
-            resposne_ds['msg'] = "Invalid File. Please select a Doc File."
-        else:
-            origin_wl_id = self.eg_hosttable_prefix
-            import_status = 0
-            import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+        action = self.get_argument('action', None)
+        if action == "update_import_status":
+            '''
+            API Handler to Update Import Status.   
+                import_id       :  stores the unique import id.
+                import_status   :  stores the import status in numeric format.
+            '''         
+            import_id = int(self.get_argument('import_id'))
+            import_status = int(self.get_argument('import_status'))
+            import_msg = self.get_argument('import_msg', '')
             async with self.settings['pool'].acquire() as connection:
-                q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
-                import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
+                async with connection.transaction():
+                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3";
+                    await connection.execute(q, import_status, import_msg, import_id)
+            self.write_api_response(1)
+        elif action == "update_l5_id":
+            '''
+            API Handler to Update Import Status.   
+                import_id       :  stores the unique import id.
+                L5_id           :  stores the L5 ID.
+            '''         
+            import_id = int(self.get_argument('import_id'))
+            L5_id = int(self.get_argument('L5_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2";
+                    await connection.execute(q, L5_id, import_id)
+            self.write_api_response(1)
+        elif action == "submit_docx_to_import":
+            resposne_ds = dict()
+            L0_id               = self.get_body_argument('L0')
+            L1_id               = self.get_body_argument('L1')
+            L2_id               = self.get_body_argument('L2')
+            L3_id               = self.get_body_argument('L3')
+            L4_id               = self.get_body_argument('L4')
+            test_name           = self.get_body_argument('test_name')
+            section_name        = self.get_body_argument('section_name')
+            duration            = self.get_body_argument('duration')
+            lang_supported      = self.get_body_argument('lang_supported')
+            positiveMarks       = self.get_body_argument('positiveMarks')
+            negativeMarks       = self.get_body_argument('negativeMarks')
+            origin_source       = self.get_body_argument('origin_source')
+            base_api_url        = self.get_body_argument('base_api_url')
+            uploadDocFile       = self.request.files['uploadDocFile'][0]
+            eg_hosttable_prefix = self.eg_hosttable_prefix
 
-            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
-            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+            fname = uploadDocFile['filename']
+            extn = os.path.splitext(fname)[1]
+            if extn != ".docx":
+                resposne_ds['status'] = False
+                resposne_ds['msg'] = "Invalid File. Please select a Doc File."
+            else:
+                origin_wl_id = self.eg_hosttable_prefix
+                import_status = 0
+                import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                    import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
 
-            if not os.path.exists(import_docx_folder_path):
-                os.mkdir(import_docx_folder_path)
-            if not os.path.exists(docx_file_folder_path):
-                os.mkdir(docx_file_folder_path)
+                import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+                docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
 
-            uploadDocFileData = uploadDocFile['body']
+                if not os.path.exists(import_docx_folder_path):
+                    os.mkdir(import_docx_folder_path)
+                if not os.path.exists(docx_file_folder_path):
+                    os.mkdir(docx_file_folder_path)
 
-            finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                uploadDocFileData = uploadDocFile['body']
 
-            docx_file_path = docx_file_folder_path + finalFname
+                finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
 
-            with open(docx_file_path, 'wb') as fh:
-                fh.write(uploadDocFileData)
+                docx_file_path = docx_file_folder_path + finalFname
 
-            testData = {
-                    "L0_id" : L0_id,
-                    "L1_id" : L1_id,
-                    "L2_id" : L2_id,
-                    "L3_id" : L3_id,
-                    "L4_id" : L4_id,
-                    "test_name" : test_name,
-                    "section_name" : section_name,
-                    "duration" : duration,
-                    "lang_supported" : lang_supported,
-                    "positiveMarks" : positiveMarks,
-                    "negativeMarks" : negativeMarks,
-                    "origin_source" : origin_source,
-                    "docx_file_folder_path" : docx_file_folder_path,
-                    "finalFname" : finalFname,
-                    "docx_file_path" : docx_file_path,
-                    "base_api_url" : base_api_url,
-                    "eg_hosttable_prefix" : eg_hosttable_prefix
+                with open(docx_file_path, 'wb') as fh:
+                    fh.write(uploadDocFileData)
+
+                testData = {
+                        "L0_id" : L0_id,
+                        "L1_id" : L1_id,
+                        "L2_id" : L2_id,
+                        "L3_id" : L3_id,
+                        "L4_id" : L4_id,
+                        "test_name" : test_name,
+                        "section_name" : section_name,
+                        "duration" : duration,
+                        "lang_supported" : lang_supported,
+                        "positiveMarks" : positiveMarks,
+                        "negativeMarks" : negativeMarks,
+                        "origin_source" : origin_source,
+                        "docx_file_folder_path" : docx_file_folder_path,
+                        "finalFname" : finalFname,
+                        "docx_file_path" : docx_file_path,
+                        "base_api_url" : base_api_url,
+                        "eg_hosttable_prefix" : eg_hosttable_prefix
+                        }
+
+                data = {
+                    'import_id'     : import_id,
+                    'testDataJson'  : escape.json_encode(testData),
+                    'user_cookie'   : self.get_cookie("eg_user")
                     }
 
-            data = {
-                'import_id'     : import_id,
-                'testDataJson'  : escape.json_encode(testData),
-                'user_cookie'   : self.get_cookie("eg_user")
-                }
-
-            # This url is used here to convert doc file in json  
-            agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
-            await externalServices(self.settings['log'], agent_url, data)
-            resposne_ds['status'] = True
-            resposne_ds['msg'] = "File is uploaded Successfully!!"
-        self.write_api_response(resposne_ds)
+                # This url is used here to convert doc file in json  
+                agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
+                await externalServices(self.settings['log'], agent_url, data)
+                resposne_ds['status'] = True
+                resposne_ds['msg'] = "File is uploaded Successfully!!"
+            self.write_api_response(resposne_ds)
 
 class PackagesView(BaseHandler):
     @userLevel6
