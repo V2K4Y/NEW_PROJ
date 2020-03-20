@@ -1373,6 +1373,7 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
                                                 • analytics_user_test_attempted_90_days
                                                 • analytics_user_test_attempted_180_days
                                                 • analytics_user_test_attempted_365_days
+    • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
@@ -1380,6 +1381,7 @@ CREATE TABLE eg_cached_data_per_portal (
     key_name VARCHAR(64) NOT NULL,
     key_value TEXT NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(key_name, origin_wl_id)

@@ -224,12 +224,13 @@ async def main():
 
                     ######################################################################
                     # INSERT / UPDATE values in database
-                    db_insert_update_data = [(wlc['id'], key_name, key_value) for key_name, key_value in db_keys_data.items()]
+                    current_update_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+                    db_insert_update_data = [(wlc['id'], key_name, key_value, current_update_time) for key_name, key_value in db_keys_data.items()]
                     q = '''
-                        INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value)
-                        VALUES($1, $2, $3)
+                        INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value, last_update_date)
+                        VALUES($1, $2, $3, $4)
                         ON CONFLICT (origin_wl_id, key_name)
-                        DO UPDATE SET key_value=$3;
+                        DO UPDATE SET key_value=$3, last_update_date=$4;
                         '''
                     await connection.executemany(q, db_insert_update_data)
 
