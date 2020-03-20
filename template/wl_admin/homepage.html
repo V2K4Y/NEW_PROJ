@@ -159,7 +159,8 @@
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
                         <i class="icons font-2xl cui-arrow-left arrow_level_1" onclick="backArrowClick(this);"> </i>
-                        <strong>Device Distribution - Free Tests Attempted </strong>
+                        <strong>Device Distribution - Free Tests Attempted</strong>
+                        <div class="small text-muted data_last_fetch"></div>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
                         <select class="time_interval" onchange="updatePieChart(this)" required>
@@ -207,7 +208,9 @@
             <div class="card-header text-center">
                 <div class="row">
                     <div class="col-sm-12 col-md-12">
-                        <strong> L2 User Attempted Test </strong>
+                        <strong> L2 User Attempted Test 
+                            <span class="small text-muted data_last_fetch"></span>
+                        </strong>
                     </div>
                     <div class="col-sm-12 col-md-12 mt-1">
                         <select class="time_interval" style="margin:0 1em;" onchange="durationChangeUpdateChart(this)">
