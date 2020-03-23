@@ -5198,6 +5198,7 @@ class L2ExamSummary(BaseHandler):
                 'total_installs': None,
                 'app_store_rating': None,
                 'open_freshdesk_tickets': 0,
+                'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
             }
@@ -5253,6 +5254,16 @@ class L2ExamSummary(BaseHandler):
                     WHERE APP.l2_id=$1;
                     '''
                 response_ds['total_installs'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get total app crash
+                q = '''
+                    SELECT SUM(daily_crash_count)::INTEGER AS total_app_crash
+                    FROM eg_analytics_android_app_crashes AS APPC
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPC.app_package_id
+                    WHERE APP.l2_id=$1; 
+                '''
+                response_ds['total_app_crash'] = await connection.fetchval(q, l2_id)
 
                 ###############################################
                 # Get android app average rating
@@ -5422,6 +5433,7 @@ class L2ExamSummary(BaseHandler):
                 'data': [(_['user_name'], _['test_comment'], _['date_submitted']) for _ in res]
             }
             return self.write_api_response(response_ds)
+
 
 class FreeTestUserDetails(BaseHandler):
     @userLevel6
