@@ -2112,109 +2112,254 @@ class TestEditHistory(BaseHandler):
             # Send repsonse
             self.write_api_response(response_ds)
 
-
 class CurrentAffairs(BaseHandler):
+    '''
+    This handler is to fetch the existing current affairs & add, edit and delete current affairs
+    '''
     @userLevel6
     async def get(self):
+        '''
+        The jobs are distingused by 'action' query argument. These are
+            1. If there is no action argument present in query string then render the current affairs ui.
+            2. If the value of action is 'get_all_current_affairs' then fetch the existing current affairs.
+            3. If the value of action is 'get_single_current_affair_by_id' then fetch the details of a single current affair.
+        '''
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_current_affair_by_id':
-            current_affair_id = int(self.get_argument('current_affair_id'))
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids, ARRAY_AGG(EX.exam_name) AS tag_name
-                    FROM eg_current_affairs AS CA
-                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
-                    INNER JOIN eg_exams AS EX ON EX.id=CAT.l2_id
-                    WHERE CA.id=$1 AND origin_wl_id=$2
-                    GROUP BY CA.id;
-                '''
-                res = await connection.fetch(q, current_affair_id, self.eg_hosttable_prefix)
-            data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
-            return self.write_api_response(data)
+        elif action == 'get_all_current_affairs':
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
 
-        if action == 'get_existing_current_affairs':
             async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, CA.date_created
-                    FROM eg_current_affairs AS CA
-                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
-                    INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                    WHERE origin_wl_id=$1
-                    GROUP BY CA.id ORDER BY CA.date_created DESC;
-                    '''
-                res = await connection.fetch(q, self.eg_hosttable_prefix)
-            data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
-            return self.write_api_response(data)
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created OFFSET $1 LIMIT $2;"
+                res = await connection.fetch(q, offset, max_row_per_page)
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
+
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_single_current_affair_by_id':
+            current_affair_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT title, content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                res = await connection.fetchrow(q, current_affair_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current affair id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
 
     @userLevel6
     async def post(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
 
-        if action == 'insert_or_update_current_affair':
-            # Check if its getting edited / inserted
-            edit_current_affair_id = self.get_body_argument('edit_current_affair_id')
-            if edit_current_affair_id:
-                edit_current_affair_id = int(edit_current_affair_id)
+        if action == 'add_edit_current_affair':
+            '''
+            Add or edit current affairs distingushed by current_affair_id
+            if current_affair_id is present then update current affair else insert
+            '''
+            current_affair_id = self.get_body_argument('current_affair_id', None)
+            if current_affair_id:
+                current_affair_id = int(current_affair_id)
+            title = self.get_body_argument('title')
+            content = self.get_body_argument('content')
+            origin_source = 'manual'
 
-            # Aggregate the basic data blocks for the current affair
-            l0_id = int(self.get_body_argument('l0_id'))                # L0 id of the current affair
-            title = self.get_body_argument('current_affair_title')      # Title for the current affair
-            tags = self.get_body_arguments('l2_tag')                    # Tags associated with the current affair
-            tags = [int(l2_id) for l2_id in tags]                       # Typecast tags to consumable integer form
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if current_affair_id:
+                        q = "UPDATE eg_current_affairs SET title=$1, content=$2 WHERE ID=$3;"
+                        await connection.execute(q, title, content, current_affair_id)
+                    else:
+                        q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+                        await connection.execute(q, title, content, origin_source, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        
+        elif action == 'delete_current_affair':
+            # Delete a single current affair
+            current_affair_id = int(self.get_body_argument('current_affair_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_current_affairs WHERE ID=$1;"
+                    await connection.execute(q, current_affair_id)
+            
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+class CurrentNews(BaseHandler):
+    @userLevel6
+    async def get(self):
+        '''
+        The jobs are distingused by 'action' query argument. These are
+            1. If there is no action argument present in query string then render the current news ui.
+            2. If the value of action is 'get_all_current_news' then fetch the existing current news.
+            3. If the value of action is 'get_all_current_news' then fetch the existing current news.
+            4. If the value of action is 'get_single_current_news_by_id' then fetch the details of a single current news.
+        '''
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/current_news.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == 'get_all_current_news_categories':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
+                res = await connection.fetch(q)
+            response_ds = [[_['id'], _['category']] for _ in res]
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_all_current_news':
+            category_id = self.get_argument('category_id', None)
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            
+            optional_q = []; optional_q_args = []
+            if category_id:
+                category_id = int(category_id)
+                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(category_id)
+            
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    %s
+                    ORDER BY ECN.date_created DESC
+                    OFFSET %s LIMIT %s
+                    ''' % (mod_optional_q, offset, max_row_per_page)
+                res = await connection.fetch(q, *optional_q_args)
+
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_single_current_news_by_id':
+            current_news_id = self.get_argument('id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            else:
+                return self.write_api_response("", False, "Current news id is missing!")
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT, ECNM.category_id, ARRAY_AGG(ECNLM.l0_id) AS l0_ids, ECNM.full_article_source
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    INNER JOIN eg_current_news_l0_id_map AS ECNLM ON ECNLM.current_news_id=ECN.ID
+                    WHERE ECN.ID=$1
+                    GROUP BY (ECN.ID, ECNM.ID);
+                    '''
+                res = await connection.fetchrow(q, current_news_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current news id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'add_edit_current_news':
+            '''
+            Add or edit current news distingushed by current_news_id
+            if current_news_id is present then update current news else insert
+            '''
+            current_news_id = self.get_body_argument('current_news_id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            title = self.get_body_argument('title')
+            content = self.get_body_argument('content')
+            category_id = int(self.get_body_argument('category_id'))
+            l0_ids = self.get_body_arguments('l0_ids')
+            full_article_source_name = self.get_body_argument('full_article_source_name', None)
+            full_article_source_link = self.get_body_argument('full_article_source_link', None)
+            
+            full_article_source = dict()
+            if full_article_source_name:
+                full_article_source['name'] = full_article_source_name
+            if full_article_source_name:
+                full_article_source['link'] = full_article_source_link
+            full_article_source = escape.json_encode(full_article_source)
+            
+            origin_source = 'manual'
 
             # "Save new image" / "Re-use existing image URL"
-            if 'current_affair_img' in self.request.files:
+            if 'current_news_img' in self.request.files:
                 # If image was changed / uploaded then save the file
-                file_handle = self.request.files['current_affair_img'][0]
-                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+                file_handle = self.request.files['current_news_img'][0]
+                img_abs_path = saveImageFileUsingFileHandle("current_news", self.eg_hosttable_prefix, file_handle)
             else:
                 # Re-use the old URL if the image wasn't changed
-                img_abs_path = self.get_body_argument('old_image_url')
+                img_abs_path = self.get_body_argument('old_image_url', None)
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # We extract information for the choosen tags in-order to form the correct "tags_ds"
-                    q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
-                    tags_name = await connection.fetch(q, tags)
-
-                    # The DS structure saved in JSON is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
-                    tags_ds = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
-                    content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tags_ds]
-                    content_ds = escape.json_encode(content_ds)
-
-                    if edit_current_affair_id:
-                        # Edit case
-                        q = "UPDATE eg_current_affairs SET title=$1, content=$2, user_id=$3 WHERE id=$4 AND origin_wl_id=$5"
-                        await connection.execute(q, title, content_ds, self.current_user, edit_current_affair_id, self.eg_hosttable_prefix)
-                        q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
-                        await connection.execute(q, edit_current_affair_id)
-                        current_affair_id = edit_current_affair_id
+                    if current_news_id:
+                        q = "DELETE FROM eg_current_news_l0_id_map WHERE current_news_id=$1;"
+                        await connection.execute(q, current_news_id)
+                        q = "UPDATE eg_current_news SET title=$1, content=$2, image=$3 WHERE ID=$4;"
+                        await connection.execute(q, title, content, img_abs_path, current_news_id)
+                        q = "UPDATE eg_current_news_meta SET category_id=$1, full_article_source=$2;"
+                        await connection.execute(q, category_id, full_article_source)
+                    
                     else:
-                        # Insert case
-                        q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                        current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
-
-                    # Insert all current affair tags (Because we deleted for edit situation, below will generalize)
-                    q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                    db_rows = [[current_affair_id, l2_id] for l2_id in tags]
-                    await connection.executemany(q, db_rows)
+                        q = "INSERT INTO eg_current_news (title, content, image) VALUES ($1, $2, $3) RETURNING ID;"
+                        current_news_id = await connection.fetchval(q, title, content, img_abs_path)
+                        q = "INSERT INTO eg_current_news_meta (ID, category_id, full_article_source, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4, $5);"
+                        await connection.execute(q, current_news_id, category_id, full_article_source, origin_source, self.eg_hosttable_prefix)
+                    
+                    current_news_l0_ids = [[current_news_id, int(x)] for x in l0_ids]
+                    q = "INSERT INTO eg_current_news_l0_id_map (current_news_id, l0_id) VALUES ($1, $2);"
+                    await connection.executemany(q, current_news_l0_ids)
+            
             return self.write_api_response(1)
 
-        elif action == 'delete_current_affair_by_id':
-            delete_current_affair_id = int(self.get_body_argument('delete_current_affair_id'))
+        elif action == 'delete_current_news':
+            # Delete a single current news
+            current_news_id = int(self.get_body_argument('current_news_id'))
+            
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # Delete current affair tags
-                    q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
-                    await connection.execute(q, delete_current_affair_id)
-                    # Delete current affair data
-                    q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
-                    await connection.execute(q, delete_current_affair_id, self.eg_hosttable_prefix)
+                    q = "DELETE FROM eg_current_news_l0_id_map WHERE current_news_id=$1;"
+                    await connection.execute(q, current_news_id)
+                    q = "DELETE FROM eg_current_news_meta WHERE ID=$1;"
+                    await connection.execute(q, current_news_id)
+                    q = "DELETE FROM eg_current_news WHERE ID=$1;"
+                    await connection.execute(q, current_news_id)
+            
             return self.write_api_response(1)
-
 
 class ExamReordering(BaseHandler):
     @userLevel7
