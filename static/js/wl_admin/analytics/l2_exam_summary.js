@@ -114,8 +114,73 @@ function updateUserReviews(page_id=1) {
         }
     });
 }
+//fetch the language in languages_map.json
+async function fetch_lang(i) 
+{
+    let l="";
+    await $.getJSON('/static/json/languages_map.json',function(json)
+    {
+    let json_data=(json);
+    $.each(JSON.parse(i),function(_,k)
+    {
+            let mm=JSON.stringify(json_data[k])
+            l+=(JSON.parse(mm)['fullname'])+" ";
+        });
+        
+    ;});
+    return l;
+}
+//########################################EXAM TABLE DATA#########################################
+
+async function updateExamLanguageTable(dataset)
+{
+    let html = "";
+    let k;
+    let node;
+    for (node in dataset)
+    {
+        await fetch_lang(dataset[node][0]).then(function (value)
+        {
+            k=value;
+            console.log(value);
+        });
+        console.log(k);
+        html += `
+            <tr>
+                <td>${node}</td>
+                <td>${k}</td>
+                <td>${dataset[node][1]}</td>
+            </tr>`;
+    }
+    html = `
+            <table class="table table-bordered">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Languages</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>${html}</tbody>
+        </table>`;
+    $('#language_breakdown').html(html).fadeTo(400, 1);
+}
 
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
+    /*
+    This function is responsible for updating below mentioned UI elements:
+        • User Count
+        • Test Count 
+        • Total Earnings
+        • Transaction Count
+        • Users Attemnmpted Free Tests
+        • Total Installs
+        • AppStore Ratings
+        • open Fresh Desk Tickets 
+        • User Test Report  Rating Graph
+        • User FreshDesk Ticket Status 
+        • Exam Language Table 
+    */
 
 function updateL2ExamSummary() {
     var form_handle = $('form');
@@ -169,6 +234,8 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            //Update table
+            updateExamLanguageTable(resp_data['language_breakdown']);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
