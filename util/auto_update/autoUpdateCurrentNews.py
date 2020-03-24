@@ -180,7 +180,7 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
 async def main():
     print('-----------start------------')
     max_page_count_old_data = 1
-    image_path = '../../static/images/current_affairs'
+    image_path = '../../static/images/current_news'
     # making image directory if not exists for current affairs
     if not os.path.exists(image_path):
         os.mkdir(image_path)
