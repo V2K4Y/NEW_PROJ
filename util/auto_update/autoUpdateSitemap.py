@@ -71,7 +71,7 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT DISTINCT L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name
+                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name
                 FROM eg_exams AS L0
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -83,28 +83,34 @@ async def main():
                 INNER JOIN eg_1_section_subscription AS ES_3 ON ES_3.ID = L3.ID
                 INNER JOIN eg_1_section_subscription AS ES_4 ON ES_4.ID = L4.ID
                 WHERE L4.level=4
-                ORDER BY L1.id;
+                ORDER BY L0.id;
                 '''
             res = await connection.fetch(q)
+    L0_data = []
     L1_data = []
     L2_data = []
     # stat_dom remain constant for every url
     stat_dom = "https://testseries.edugorilla.com"
-    # Addition of stat_dom url in Level 1 data only
-    L1_data.append(stat_dom)
+    # Addition of stat_dom url in Level 0 data only
+    L0_data.append(stat_dom)
     for dt in res:
-        # Append url's in L1 and L2 respectively
+        # Append url's in L0, L1 and L2 respectively
+        L0_name = seo_transform(dt['l0_exam_name'])
         L1_name = seo_transform(dt['l1_exam_name'])
         L2_name = seo_transform(dt['l2_exam_name'])
+        if "%s/exams/%s/%s" % (stat_dom, dt['l0_id'], L0_name) not in L0_data:
+            L0_data.append("%s/exams/%s/%s" % (stat_dom, dt['l0_id'], L0_name))
         if "%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name) not in L1_data:
             L1_data.append("%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name))
         L2_data.append("%s/tests/%s/%s" % (stat_dom, dt['l2_id'], L2_name))
 
+    level0_filename = "sitemap_level0.xml"
     level1_filename = "sitemap_level1.xml"
     level2_filename = "sitemap_level2.xml"
+    create_sitemap(L0_data, "../../static/sitemaps/%s" % level0_filename)
     create_sitemap(L1_data, "../../static/sitemaps/%s" % level1_filename)
     create_sitemap(L2_data, "../../static/sitemaps/%s" % level2_filename)
-    data = [ "%s/static/sitemaps/%s" % (stat_dom, level1_filename), "%s/static/sitemaps/%s" % (stat_dom, level2_filename) ]
+    data = [ "%s/static/sitemaps/%s" % (stat_dom, level0_filename), "%s/static/sitemaps/%s" % (stat_dom, level1_filename), "%s/static/sitemaps/%s" % (stat_dom, level2_filename) ]
     create_main_sitemap(data, "../../sitemap.xml")
 
 

@@ -6,12 +6,14 @@ details summary::-webkit-details-marker {
     background-color: #36b9cc !important;
 }
 
-.top-bar-title {
+
+
+/* .top-bar {
     white-space: nowrap;
     overflow: hidden;
-    max-width: 62%;
+    max-width: 65px;
     text-overflow: ellipsis;
-}
+} */
 
 .qsec .card-body {
     padding-left: 0px !important;
@@ -29,10 +31,34 @@ details summary::-webkit-details-marker {
     font-family: sans-serif;
 }
 
+.edith .firstTrophy {
+    color: gold;
+}
+
+.edith .secondTrophy {
+    color: gray;
+}
+
+.edith .thirdTrophy {
+    color: sienna;
+}
+
+.edith .nunito {
+    font-family: "Nunito";
+}
+
 .edith hr {
     box-sizing: content-box;
     height: 0;
     overflow: visible;
+}
+
+.edith .t-big {
+    font-size: 1.5em;
+}
+
+.edith .t-small {
+    font-size: 0.8em;
 }
 
 .edith h1,
@@ -4559,7 +4585,8 @@ details summary::-webkit-details-marker {
 .edith .card-header {
     padding: 0.75rem 1.25rem;
     margin-bottom: 0;
-    background-color: #f8f9fc;
+    background-color: #ffffff;
+    /* background-color: #f8f9fc; */
     border-bottom: 1px solid #e3e6f0;
 }
 
@@ -9614,6 +9641,10 @@ details summary::-webkit-details-marker {
     font-weight: 700 !important;
 }
 
+.edith .font-weight-lightbold {
+    font-weight: 500 !important;
+}
+
 .edith .font-weight-bolder {
     font-weight: bolder !important;
 }
@@ -9628,6 +9659,22 @@ details summary::-webkit-details-marker {
 
 .edith .text-primary {
     color: #4e73df !important;
+}
+
+.edith .text-pale-red {
+    color: #f19292 !important;
+}
+
+.edith .text-pale-green {
+    color: #baf1a1 !important;
+}
+
+.edith .text-purple {
+    color: #6744A0 !important;
+}
+
+.opacity-20 {
+    opacity: 0.2;
 }
 
 .edith .text-avg {
@@ -10127,6 +10174,10 @@ details summary::-webkit-details-marker {
 
 .edith .border-left-primary {
     border-left: 0.25rem solid #4e73df !important;
+}
+
+.edith .border-left-purple {
+    border-left: 0.25rem solid #6744A0 !important;
 }
 
 .edith .border-bottom-primary {
@@ -10897,13 +10948,13 @@ details summary::-webkit-details-marker {
 
 .edith .chart-bar {
     position: relative;
-    height: 10rem;
+    height: 100%;
     width: 100%;
 }
 
 @media (min-width: 768px) {
     .edith .chart-bar {
-        height: 20rem;
+        height: 100%;
     }
 }
 

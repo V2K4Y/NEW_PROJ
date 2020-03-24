@@ -1,0 +1,49 @@
+{% extends admin_base.html %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
+{% block head %}
+<style>
+    td { vertical-align: middle !important;}
+    th { vertical-align: middle !important;}
+
+</style>
+{% end %}
+
+{% block body %}
+<div id="app_package_table">
+    <div class="col-12">
+        <div class="table-responsive" id="package_table"></div>
+    </div>
+</div>
+
+<div id="update_l2_id" style="display: none;">
+    <table border="1" width="1000" align="center" style="text-align: center;">
+        <tr>
+            <th style="text-align: center;">Level 0</th>
+            <th style="text-align: center;">Level 1</th>
+            <th style="text-align: center;">Level 2</th>
+        </tr>
+        <tr>
+            <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+            <td><select id='L2' name='L2' onchange="showAppPackageInfoAndSubmitBtn(this);" onfocus="this.selectedIndex = -1;" required></select></td>
+        </tr>
+    </table>
+    <div style="text-align: center; padding-top: 2em">
+        <div id="app_package_info" style="display: none; padding-bottom: 2em;">
+            <span name="app_package_name"></span> &ensp; → &ensp;<span name="l2_exam_name"></span>
+        </div>
+        <div>
+            <button type="button" name="back_btn" onclick="backButtonClick();">Back</button>
+            <button type="button" name="submit_btn" onclick="dataSubmitAction(this)" style="display: none;">Submit</button>
+        </div>
+        <div id="success_info" style="padding-top: 2em;"></div>
+        <input name="package_id" style="display: none;">
+    </div>
+</div>
+
+{% end %}
+{% block footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/map_app_packages_to_exams.js') }}"></script>
+{% end %}
