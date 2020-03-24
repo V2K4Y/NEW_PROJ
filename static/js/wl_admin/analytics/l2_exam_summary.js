@@ -138,21 +138,19 @@ async function updateExamLanguageTable(dataset){
         });
         html += `
             <tr>
-                <td>${k}</td>
+                <td>${k.substring(0,k.length-1)}</td>
                 <td>${dataset[node][1]}</td>
             </tr>`;
     }
     html = `
-    <link rel="stylesheet" href="{{ static_url('css/wl_admin/analytics/l2_exam_summary.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
-            <table class="table bg-primary table-borderless">
-            <thead >
-                <tr>
+            <table class="table bg-primary table-borderless" style="padding:0 ; padding-right: 0 ;">
+            <thead style="padding-right: 0 ;">
+                <tr style="padding: 0 px ;">
                     <th>Languages</th>
                     <th>Count</th>
                 </tr>
             </thead>
-            <tbody>${html}</tbody>
+            <tbody style="padding:0 px ; padding-right: 0 px; margin: 0;">${html}</tbody>
         </table>`;
     $('#language_breakdown').html(html).fadeTo(400, 1);
 }
