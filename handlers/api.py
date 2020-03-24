@@ -3833,22 +3833,6 @@ class LeadsForm1Submit(BaseHandler):
         # Return response
         self.write_api_response(1)
 
-
-class CurrentAffair(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT id, title, content, date_created::TEXT
-                FROM eg_current_affairs
-                WHERE origin_wl_id=$1
-                GROUP BY id
-                ORDER BY date_created DESC LIMIT 10;
-                '''
-            res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[x['id'], x['title'], x['content'], x['date_created']] for x in res]
-        self.write_api_response(data)
-
-
 class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
     '''
     This handler was built to handle add phone no of those users whose were signuped using social login.
@@ -4045,3 +4029,116 @@ class LiveStatsHandler(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
         self.write_api_response(response_ds)
+
+class CurrentAffairs(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action == 'get_all_current_affairs':
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created OFFSET $1 LIMIT $2;"
+                res = await connection.fetch(q, offset, max_row_per_page)
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
+
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_single_current_affair_by_id':
+            current_affair_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT title, content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                res = await connection.fetchrow(q, current_affair_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current affair id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+
+class CurrentNews(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action == 'get_all_current_news_categories':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
+                res = await connection.fetch(q)
+            response_ds = [[_['id'], _['category']] for _ in res]
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_all_current_news':
+            category_id = self.get_argument('category_id', None)
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            
+            optional_q = []; optional_q_args = []
+            if category_id:
+                category_id = int(category_id)
+                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(category_id)
+            
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    %s
+                    ORDER BY ECN.date_created DESC
+                    OFFSET %s LIMIT %s
+                    ''' % (mod_optional_q, offset, max_row_per_page)
+                res = await connection.fetch(q, *optional_q_args)
+
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], '/static/images/current_news/%s' % _['image'] if _['image'] else None] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_single_current_news_by_id':
+            current_news_id = self.get_argument('id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            else:
+                return self.write_api_response("", False, "Current news id is missing!")
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT, ECNC.category, ECNM.full_article_source
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    INNER JOIN eg_current_news_l0_id_map AS ECNLM ON ECNLM.current_news_id=ECN.ID
+                    WHERE ECN.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, current_news_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current news id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
