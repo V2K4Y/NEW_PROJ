@@ -115,11 +115,9 @@ function updateUserReviews(page_id=1) {
     });
 }
 //######################################## FETCHLANGUAGE FROM languages_map.json #####################
-async function fetch_lang(i) 
-{
+async function fetch_lang(i) {
     let l="";
-    await $.getJSON('/static/json/languages_map.json',function(json)
-    {
+    await $.getJSON('/static/json/languages_map.json',function(json){
         let json_data=(json);
         $.each(JSON.parse(i),function(_,k)
         {
@@ -131,16 +129,12 @@ async function fetch_lang(i)
     return l;
 }
 //######################################## EXAM TABLE DATA #########################################
-
-async function updateExamLanguageTable(dataset)
-{
+async function updateExamLanguageTable(dataset){
     let html = "";
     let k;
     let node;
-    for (node in dataset)
-    {
-        await fetch_lang(dataset[node][0]).then(function (value)
-        {
+    for (node in dataset){
+        await fetch_lang(dataset[node][0]).then(function (value){
             k=value;
         });
         html += `
