@@ -159,11 +159,13 @@ function updateL2ExamSummary() {
             $('#total_free_test_attempted_user').html(resp_data.users_attempted_free_tests.toLocaleString("en-IN"));
             $('#open_freshdesk_tickets_count').html(resp_data.open_freshdesk_tickets.toLocaleString('en-IN'));
             $('#total_installs').html(resp_data.total_installs == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_installs.toLocaleString("en-IN"));
+            $('#total_uninstalls').html(resp_data.total_uninstalls == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_uninstalls.toLocaleString("en-IN"));
             $('#total_app_crash').html(resp_data.total_app_crash == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_app_crash.toLocaleString("en-IN"));
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
 
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
             $('#total_installs').parents('.card').fadeTo(400, 1);
+            $('#total_uninstalls').parents('.card').fadeTo(400, 1);
             $('#user_count').parents('.card').fadeTo(400, 1);
             $('#total_free_test_attempted_user').parents('.card').fadeTo(400, 1);
             $('#total_earnings').parents('.card').fadeTo(400, 1);
