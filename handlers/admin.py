@@ -2116,3 +2116,37 @@ class ajaxToggleGoogleBilling(BaseHandler):
 
         # Return response
         self.write_api_response(1)
+
+class mapAppPackagesToExams(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/map_app_packages_to_exams.html")
+
+        if action == "get_app_packages":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, package_name
+                    FROM eg_android_app_packages
+                    WHERE l2_id IS NULL
+                    ORDER BY ID ;
+                    '''
+                res = await connection.fetch(q)
+
+            response_ds = dict()
+            response_ds['paged_results'] = [( _['id'], _['package_name']) for _ in res]
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+        if action == "map_app_package_to_l2_id":
+            l2_id = int(self.get_body_argument('l2_id'))
+            package_id = int(self.get_body_argument('package_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
+                    await connection.execute(q, l2_id, package_id)
+            self.write_api_response(1)
