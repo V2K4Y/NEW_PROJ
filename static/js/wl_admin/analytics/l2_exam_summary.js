@@ -114,23 +114,23 @@ function updateUserReviews(page_id=1) {
         }
     });
 }
-//fetch the language in languages_map.json
+//######################################## FETCHLANGUAGE FROM languages_map.json #####################
 async function fetch_lang(i) 
 {
     let l="";
     await $.getJSON('/static/json/languages_map.json',function(json)
     {
-    let json_data=(json);
-    $.each(JSON.parse(i),function(_,k)
-    {
+        let json_data=(json);
+        $.each(JSON.parse(i),function(_,k)
+        {
             let mm=JSON.stringify(json_data[k])
-            l+=(JSON.parse(mm)['fullname'])+" ";
+            l+=(JSON.parse(mm)['fullname'])+",";
         });
         
     ;});
     return l;
 }
-//########################################EXAM TABLE DATA#########################################
+//######################################## EXAM TABLE DATA #########################################
 
 async function updateExamLanguageTable(dataset)
 {
@@ -142,21 +142,19 @@ async function updateExamLanguageTable(dataset)
         await fetch_lang(dataset[node][0]).then(function (value)
         {
             k=value;
-            console.log(value);
         });
-        console.log(k);
         html += `
             <tr>
-                <td>${node}</td>
                 <td>${k}</td>
                 <td>${dataset[node][1]}</td>
             </tr>`;
     }
     html = `
-            <table class="table table-bordered">
-            <thead class="thead-light">
+    <link rel="stylesheet" href="{{ static_url('css/wl_admin/analytics/l2_exam_summary.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+            <table class="table bg-primary table-borderless">
+            <thead >
                 <tr>
-                    <th>#</th>
                     <th>Languages</th>
                     <th>Count</th>
                 </tr>
@@ -165,7 +163,6 @@ async function updateExamLanguageTable(dataset)
         </table>`;
     $('#language_breakdown').html(html).fadeTo(400, 1);
 }
-
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
     /*
     This function is responsible for updating below mentioned UI elements:
@@ -234,7 +231,7 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
-            //Update table
+            //Update language breakdown 
             updateExamLanguageTable(resp_data['language_breakdown']);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
