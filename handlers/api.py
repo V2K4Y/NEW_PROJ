@@ -4113,7 +4113,7 @@ class CurrentNews(BaseHandler):
 
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created']] for _ in res]
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], '/static/images/current_news/%s' % _['image'] if _['image'] else None] for _ in res]
 
             return self.write_api_response(response_ds)
 
