@@ -119,8 +119,7 @@ async function fetch_lang(i) {
     let l="";
     await $.getJSON('/static/json/languages_map.json',function(json){
         let json_data=(json);
-        $.each(JSON.parse(i),function(_,k)
-        {
+        $.each(JSON.parse(i),function(_,k){
             let mm=JSON.stringify(json_data[k])
             l+=(JSON.parse(mm)['fullname'])+",";
         });
