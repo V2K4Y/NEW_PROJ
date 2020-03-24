@@ -5580,6 +5580,7 @@ class L2ExamSummary(BaseHandler):
                 'transaction_count': 0,
                 'users_attempted_free_tests': 0,
                 'total_installs': None,
+                'total_uninstalls': None,
                 'app_store_rating': None,
                 'open_freshdesk_tickets': 0,
                 'total_app_crash': None,
@@ -5630,14 +5631,16 @@ class L2ExamSummary(BaseHandler):
                 response_ds['open_freshdesk_tickets'] = await connection.fetchval(q, l2_id)
 
                 ###############################################
-                # Get total app installs
+                # Get total app installs & total app uninstalls
                 q = '''
-                    SELECT SUM(APPI.daily_user_installs)::INTEGER AS total_installs
+                    SELECT SUM(APPI.daily_user_installs)::INTEGER AS total_installs, SUM(APPI.uninstall_events)::INTEGER AS total_uninstalls
                     FROM eg_analytics_android_app_installs AS APPI
                     INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPI.app_package_id
                     WHERE APP.l2_id=$1;
                     '''
-                response_ds['total_installs'] = await connection.fetchval(q, l2_id)
+                res = await connection.fetchrow(q, l2_id)
+                response_ds['total_installs'] = res['total_installs']
+                response_ds['total_uninstalls'] = res['total_uninstalls']
 
                 ###############################################
                 # Get total app crash
