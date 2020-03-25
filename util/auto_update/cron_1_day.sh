@@ -11,6 +11,7 @@ python autoUpdateEgAnalyticsL2ExamRating.py >> /home/ubuntu/public_html/wl_shama
 python autoUpdateSitemap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateFreshdeskInsightTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1 &
 python autoUpdateCurrentNews.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python autoUpdateCurrentAffairs.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1 &
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

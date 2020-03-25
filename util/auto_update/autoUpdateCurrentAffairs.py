@@ -1,0 +1,74 @@
+import os, json, asyncpg, asyncio, aiohttp
+from datetime import datetime
+from dotenv import load_dotenv
+from bs4 import BeautifulSoup
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+async def gkduniyaScrapper(pool):
+    # Get today's date
+    today_datetime = datetime.now().strftime("%d,%B,%Y").split(',')
+    day = today_datetime[0]
+    month = today_datetime[1]
+    year = today_datetime[2]
+    
+    GKDUNIA_CA_URL = 'https://www.gkduniya.com/current-affairs-%s-%s'
+    ORIGIN_SOURCE = 'gkduniya'
+    CA_RAW_DATA, CA_CONTENT = None, None
+    '''
+    This loop will iterate every hour until the current day's current affair is not uploaded in gkdunia
+    '''
+    print('>> Fetching data')
+    while True:
+        url = GKDUNIA_CA_URL % (month.lower(), year)
+        async with aiohttp.ClientSession() as session:
+            res = await session.get(url)
+            if res.status == 200:
+                CA_RAW_DATA = await res.text()
+                break
+            else:
+                print('  | Did not get data. Wait for 60 min')
+                await asyncio.sleep(3600)
+    print('>> Fetched data')
+    
+    # If no data then return
+    if CA_RAW_DATA is None:
+        return
+    
+    print('>> Restructure the data')
+    # Use BS to find content
+    soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
+    content = soup.find(id="content")
+    h5_title = content.find('h5', text="24th March, Current Affairs:")
+    CA_CONTENT = str(h5_title.next_sibling)
+    CA_TITLE = 'Current Affairs Daily Digest - %s %s %s' % (day, month, year)
+    ca_data_for_insert = [CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1]
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+            await connection.execute(q, *ca_data_for_insert)
+    print('>> Inserted current affairs into the database')
+
+async def main():
+    print('-----------start------------')
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    await gkduniyaScrapper(pool)
+    print('------------end-------------')
+    
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
