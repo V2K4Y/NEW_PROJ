@@ -57,6 +57,10 @@ details summary::-webkit-details-marker {
     font-size: 1.5em;
 }
 
+.edith .t-lbig {
+    font-size: 1.2em;
+}
+
 .edith .t-small {
     font-size: 0.8em;
 }
@@ -6515,6 +6519,14 @@ details summary::-webkit-details-marker {
     background-color: #36b9cc !important;
 }
 
+.edith .bg-table-info {
+    background-color: #36b8cc28 !important;
+}
+
+.edith .boder-bottom-my {
+    border-bottom: 2px solid black !important;
+}
+
 .edith a.bg-info:hover,
 .edith a.bg-info:focus,
 .edith button.bg-info:hover,
@@ -9716,6 +9728,10 @@ details summary::-webkit-details-marker {
     color: #36b9cc !important;
 }
 
+.edith .text-info-faded {
+    color: #36b8cc80 !important;
+}
+
 .edith a.text-info:hover,
 .edith a.text-info:focus {
     color: #258391 !important;
@@ -11522,3 +11538,121 @@ details summary::-webkit-details-marker {
     -o-transition: color 0 ease-in !important;
     transition: none !important;
 }
+
+
+ .my-table div.table-title {
+	 display: block;
+	 margin: auto;
+	 max-width: 600px;
+	 padding: 5px;
+	 width: 100%;
+}
+ .my-table .table-title h3 {
+	 color: #fafafa;
+	 font-size: 30px;
+	 font-weight: 400;
+	 font-style: normal;
+	 font-family: "Roboto", helvetica, arial, sans-serif;
+	 text-shadow: -1px -1px 1px rgba(0, 0, 0, 0.1);
+	 text-transform: uppercase;
+}
+ .my-table .table-fill {
+	 background: white;
+	 border-radius: 3px;
+	 border-collapse: collapse;
+	 height: 320px;
+	 margin: auto;
+	 max-width: 600px;
+	 padding: 5px;
+	 width: 100%;
+	 box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+	 animation: float 5s infinite;
+}
+ .my-table th {
+	 color: #d5dde5;
+	 background: #309eafcf;
+	 border-bottom: 4px solid #9ea7af;
+	 border-right: 1px solid #343a45;
+	 font-size: 18px;
+	 font-weight: 100;
+	 padding-top: 8px;
+	 padding-bottom: 4px;
+	 padding-left: 20px;
+	 padding-right: 20px;
+	 text-align: left;
+	 text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+	 vertical-align: middle;
+}
+ .my-table th:first-child {
+	 border-top-left-radius: 3px;
+}
+ .my-table th:last-child {
+	 border-top-right-radius: 3px;
+	 border-right: none;
+}
+ .my-table tr {
+	 border-top: 1px solid #c1c3d1;
+	 border-bottom: 1px solid #c1c3d1;
+	 color: #666b85;
+	 font-size: 16px;
+	 font-weight: normal;
+	 text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1);
+}
+ .my-table tr:hover td {
+	 background: #4e5066;
+	 color: #fff;
+	 border-top: 1px solid #22262e;
+}
+ .my-table tr:first-child {
+	 border-top: none;
+}
+ .my-table tr:last-child {
+	 border-bottom: none;
+}
+ .my-table tr:nth-child(odd) td {
+	 background: #ebebeb;
+}
+ .my-table tr:nth-child(odd):hover td {
+	 background: #4e5066;
+}
+ .my-table tr:last-child td:first-child {
+	 border-bottom-left-radius: 3px;
+}
+ .my-table tr:last-child td:last-child {
+	 border-bottom-right-radius: 3px;
+}
+ .my-table td {
+	 background: #fff;
+	 padding-top: 8px;
+	 padding-bottom: 8px;
+	 padding-left: 20px;
+	 padding-right: 20px;
+	 text-align: left;
+	 vertical-align: middle;
+	 font-weight: 300;
+	 font-size: 12px;
+	 text-shadow: -1px -1px 1px rgba(0, 0, 0, 0.1);
+	 border-right: 1px solid #c1c3d1;
+}
+ .my-table td:last-child {
+	 border-right: 0px;
+}
+ .my-table th.text-left {
+	 text-align: left;
+}
+ .my-table th.text-center {
+	 text-align: center;
+}
+ .my-table th.text-right {
+	 text-align: right;
+}
+ .my-table td.text-left {
+	 text-align: left;
+}
+ .my-table td.text-center {
+	 text-align: center;
+}
+ .my-table td.text-right {
+	 text-align: right;
+}
+ 

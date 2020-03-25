@@ -5582,6 +5582,7 @@ class L2ExamSummary(BaseHandler):
                 'total_installs': None,
                 'total_uninstalls': None,
                 'app_store_rating': None,
+                'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
                 'total_app_crash': None,
                 'user_rating': None,
@@ -5594,8 +5595,16 @@ class L2ExamSummary(BaseHandler):
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
+                ############################ Total Average Test Rating ###############################
+                q = '''
+                        SELECT  AVG(EALER.user_rating)::FLOAT AS avg_rating
+                        FROM eg_analytics_l2_exam_rating AS EALER
+                        WHERE EALER.l2_id=$1;
+                        '''
+                response_ds['average_test_rating'] = await connection.fetchval(q, l2_id)
 
-                ###############################################
+                ######################################################################################
+                
                 # Get number of tests
                 q = '''
                     SELECT COUNT(1) AS test_count

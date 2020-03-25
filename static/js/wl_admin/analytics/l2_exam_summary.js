@@ -205,6 +205,7 @@ function updateL2ExamSummary() {
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
             let resp_data = resp.result.data;
+            let avg_test_rating=round2DecimalPlaces(resp_data.average_test_rating);
             // Update Single Card Info
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
@@ -215,7 +216,9 @@ function updateL2ExamSummary() {
             $('#total_uninstalls').html(resp_data.total_uninstalls == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_uninstalls.toLocaleString("en-IN"));
             $('#total_app_crash').html(resp_data.total_app_crash == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_app_crash.toLocaleString("en-IN"));
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
-
+            $('#average_test_rating').html(avg_test_rating);
+            
+            $('#average_test_rating').parents('.card').fadeTo(400, 1);
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
             $('#total_installs').parents('.card').fadeTo(400, 1);
             $('#total_uninstalls').parents('.card').fadeTo(400, 1);

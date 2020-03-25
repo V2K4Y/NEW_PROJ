@@ -453,7 +453,8 @@
                                           if(dataset.data[i] != 0 && dataset._meta[0].data[i].hidden != true) {
                                             // ctx.fillText(dataset.data[i], model.x + x, model.y + y);
                                             // Display percent in another line, line break doesn't work for fillText
-                                            ctx.fillText(percent, model.x + x, model.y + y+10);
+                                            if (Math.round(dataset.data[i]/total*100) > 3)
+                                                ctx.fillText(percent, model.x + x, model.y + y+10);
                                           }
                                         }
                                       });               
