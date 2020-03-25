@@ -96,7 +96,8 @@ class Application(tornado.web.Application):
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             # API: Current Affairs
-            (r"/api/v1/current_affairs/homepage", handlers.api.CurrentAffair),
+            (r"/api/v1/currentAffairs", handlers.api.CurrentAffairs),
+            (r"/api/v1/currentNews", handlers.api.CurrentNews),
             ##################
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
@@ -131,6 +132,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/coupons/discount_coupons", handlers.wl_admin.DiscountCoupons),
             (r"/wl_admin/customize_website/offers", handlers.wl_admin.CreateOffers),
             (r"/wl_admin/customize_website/current_affairs", handlers.wl_admin.CurrentAffairs),
+            (r"/wl_admin/customize_website/current_news", handlers.wl_admin.CurrentNews),
             (r"/wl_admin/customize_website/homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
@@ -216,6 +218,7 @@ class Application(tornado.web.Application):
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
             (r"/admin/ajaxtogglegooglebilling", handlers.admin.ajaxToggleGoogleBilling),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
+            (r"/admin/map_app_packages_to_exams", handlers.admin.mapAppPackagesToExams),
             ##########################################################################################
             # Android popup form submit
             (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),

@@ -1,3 +1,9 @@
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recently clicked label of signup/payment distribution graph
     'signup_distribution': {},
     'payment_distribution': {},
@@ -105,11 +111,11 @@ function updateGlobalLineChartDataset(api_response) {
     }
 
     // process data of api_response to replace duplicate L2 exam by unique name
-    api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
-    var unit = api_response['date_unit'];
+    api_response['data']['data'] = createDatasetOfUniqueLabels(api_response['data']['data']);
+    var unit = api_response['data']['date_unit'];
     let date_format = getDateFormatFromDateUnit(unit);
     var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
-    $.each(api_response['data'], function(_, node) {
+    $.each(api_response['data']['data'], function(_, node) {
         if(!(node[0] in dataset_clubbed_by_exam)) {
             dataset_clubbed_by_exam[node[0]] = [];
         }
@@ -145,6 +151,8 @@ function updateGlobalLineChartDataset(api_response) {
         data.push({ x: date, y: value });
     });
     pushDataInMultiLineDataset(1, data, 'Total Test Attempted', total_count);
+    // Update last_update_date
+    updateLastUpdateDate('user_test_attempted', api_response['last_update_date'])
 
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
@@ -925,7 +933,9 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Free Test Dataset
     if(api_response['free_tests_attempted_distribution'] != null) {
-        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
+        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']['data']);
+        // Update last_update_date
+        updateLastUpdateDate('free_tests_attempted_distribution', api_response['free_tests_attempted_distribution']['last_update_date']);
     }
 }
 
@@ -1224,4 +1234,45 @@ function getNiceName(word) {
         return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
     });
     return word;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    var difference_ms = (new Date()).getTime() - date.getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+}
+
+function updateLastUpdateDate(card_id, last_update_date) {
+    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    last_updated_date = convertToTimestamp(last_update_date);
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
+    $(`#${card_id} .data_last_fetch`).html(message);
 }

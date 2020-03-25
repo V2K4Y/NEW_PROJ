@@ -1309,37 +1309,85 @@ CREATE TABLE eg_%s_offline_payment_session (
 '''
 
 '''
-This stores record of current affairs
-  • title           : Title of current affiar
-  • content         : description of current affair including 
-  • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
+For storing current news data
+   • title          : current news title
+   • content        : current news content
+   • image          : current news image
+   • date_created   : current news creation date 
 '''
-eg_current_affairs = '''
-CREATE TABLE eg_current_affairs (
+eg_current_news = '''
+CREATE TABLE eg_current_news (
     ID SERIAL NOT NULL,
-    l0_id INTEGER NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    content jsonb NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    image TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    user_id INTEGER NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Storing the current news categories
+    • categoty: name of the current news catagory
+'''
+eg_current_news_categories = '''
+CREATE TABLE eg_current_news_categories (
+    ID SERIAL NOT NULL,
+    category VARCHAR(32) NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+For storing the current news meta data
+    • full_artile_source: source of the news
+                          ex: {'name':'', 'link':''}
+    • origin_source   : how we added this current news. If you insert it from wl_admin panel then it will me manual or that current news coppied from any site automatically then it will be the short form of that site.
+'''
+eg_current_news_meta = '''
+CREATE TABLE eg_current_news_meta (
+    ID INTEGER NOT NULL,
+    category_id INTEGER NOT NULL,
+    full_article_source JSON,
+    origin_source VARCHAR(10),
     origin_wl_id INTEGER NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(ID) REFERENCES eg_current_news(ID),
+    FOREIGN KEY(category_id) REFERENCES eg_current_news_categories(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
 '''
-Stores record of current affair tags for a particular current affair
+Mapping between the news and current affairs
 '''
-eg_current_affair_tags = '''
-CREATE TABLE eg_current_affair_tags (
+eg_current_news_l0_id_map = '''
+CREATE TABLE eg_current_news_l0_id_map (
     ID SERIAL NOT NULL,
-    current_affair_id INTEGER NOT NULL,
-    l2_id INTEGER,
+    current_news_id INTEGER NOT NULL,
+    l0_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(current_news_id) REFERENCES eg_current_news(ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+This stores record of current affairs
+  • title           : Title of current affiar
+  • content         : description of current affair in html format
+  • origin_source   : how we added this current affair. If you insert it from wl_admin panel then it will me manual or theat current affair coppied from any site automatically then it will be the short form of that site.
+'''
+eg_current_affairs = '''
+CREATE TABLE eg_current_affairs (
+    ID SERIAL NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    origin_source VARCHAR(10),
+    origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY(current_affair_id) REFERENCES eg_current_affairs(ID),
-    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -1373,6 +1421,7 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
                                                 • analytics_user_test_attempted_90_days
                                                 • analytics_user_test_attempted_180_days
                                                 • analytics_user_test_attempted_365_days
+    • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
@@ -1380,6 +1429,7 @@ CREATE TABLE eg_cached_data_per_portal (
     key_name VARCHAR(64) NOT NULL,
     key_value TEXT NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(key_name, origin_wl_id)
@@ -2021,8 +2071,11 @@ async def addMainTables(pool):
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
+            await connection.execute(eg_current_news)
+            await connection.execute(eg_current_news_categories)
+            await connection.execute(eg_current_news_meta)
+            await connection.execute(eg_current_news_l0_id_map)
             await connection.execute(eg_current_affairs)
-            await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
             await connection.execute(eg_all_imports)
             await connection.execute(eg_xda_devices)
