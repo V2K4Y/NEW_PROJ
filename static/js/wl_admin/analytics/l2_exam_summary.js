@@ -114,8 +114,52 @@ function updateUserReviews(page_id=1) {
         }
     });
 }
-
+//######################################## FETCHLANGUAGE FROM languages_map.json #####################
+async function fetch_lang(i) {
+    let l="";
+    await $.getJSON('/static/json/languages_map.json',function(json){
+        let json_data=(json);
+        $.each(JSON.parse(i),function(_,k){
+            let mm=JSON.stringify(json_data[k])
+            l+=(JSON.parse(mm)['fullname'])+",";
+        });
+        
+    ;});
+    return l;
+}
+//######################################## EXAM TABLE DATA #########################################
+async function updateExamLanguageTable(dataset){
+    let html = "";
+    let k;
+    let node;
+    for (node in dataset){
+        await fetch_lang(dataset[node][0]).then(function (value){
+            k=value;
+        });
+        html += `
+                <li><small style="font-weight:bold;">${k.substring(0,k.length-1)+" ("+dataset[node][1]+")"}</small></li>`
+    }
+        html=` 
+                <ul  style="padding: 0; list-style-type: none;" >
+                    ${html}
+                </ul>`
+    $('#language_breakdown').html(html).parents('.card').fadeTo(400, 1);
+}
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
+    /*
+    This function is responsible for updating below mentioned UI elements:
+        • User Count
+        • Test Count 
+        • Total Earnings
+        • Transaction Count
+        • Users Attemnmpted Free Tests
+        • Total Installs
+        • AppStore Ratings
+        • open Fresh Desk Tickets 
+        • User Test Report  Rating Graph
+        • User FreshDesk Ticket Status 
+        • Exam Language Table 
+    */
 
 function updateL2ExamSummary() {
     var form_handle = $('form');
@@ -152,6 +196,7 @@ function updateL2ExamSummary() {
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
             let resp_data = resp.result.data;
+            let avg_test_rating=round2DecimalPlaces(resp_data.average_test_rating);
             // Update Single Card Info
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
@@ -162,7 +207,9 @@ function updateL2ExamSummary() {
             $('#total_uninstalls').html(resp_data.total_uninstalls == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_uninstalls.toLocaleString("en-IN"));
             $('#total_app_crash').html(resp_data.total_app_crash == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_app_crash.toLocaleString("en-IN"));
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
-
+            $('#average_test_rating').html(avg_test_rating);
+            
+            $('#average_test_rating').parents('.card').fadeTo(400, 1);
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
             $('#total_installs').parents('.card').fadeTo(400, 1);
             $('#total_uninstalls').parents('.card').fadeTo(400, 1);
@@ -173,6 +220,8 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            //Update language breakdown 
+            updateExamLanguageTable(resp_data['language_breakdown']);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
