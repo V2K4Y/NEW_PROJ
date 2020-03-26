@@ -137,22 +137,13 @@ async function updateExamLanguageTable(dataset){
             k=value;
         });
         html += `
-            <tr>
-                <td>${k.substring(0,k.length-1)}</td>
-                <td>${dataset[node][1]}</td>
-            </tr>`;
+                <li><small style="font-weight:bold;">${k.substring(0,k.length-1)+" ("+dataset[node][1]+")"}</small></li>`
     }
-    html = `
-            <table class="table bg-primary table-borderless" style="padding:0 ; padding-right: 0 ;">
-            <thead style="padding-right: 0 ;">
-                <tr style="padding: 0 px ;">
-                    <th>Languages</th>
-                    <th>Count</th>
-                </tr>
-            </thead>
-            <tbody style="padding:0 px ; padding-right: 0 px; margin: 0;">${html}</tbody>
-        </table>`;
-    $('#language_breakdown').html(html).fadeTo(400, 1);
+        html=` 
+                <ul  style="padding: 0; list-style-type: none;" >
+                    ${html}
+                </ul>`
+    $('#language_breakdown').html(html).parents('.card').fadeTo(400, 1);
 }
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
     /*
