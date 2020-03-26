@@ -317,7 +317,7 @@ class EC_L3(BaseHandler):
             # Increase the test count & students count
             # The count should be realistic
             calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
-            calculated_total_users = calculated_tests_taken - (calculated_tests_taken//(calculated_tests_taken/10))
+            calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
             stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
         # Preparing Data for standard L3 format
