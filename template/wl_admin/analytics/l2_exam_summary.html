@@ -6,7 +6,6 @@
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
 {% end %}
-
 {% block main %}
 
 <div class="row justify-content-center mb-4">
@@ -111,8 +110,11 @@
                 <div class="text-value" id="total_app_crash"></div>
                 <small class="text-uppercase font-weight-bold">Number of Application Crash</small>
             </div>
+            
         </div>
     </div>
+</div>
+<div class="row justify-content-center mb-4">
     <!-- Average Test Rating -->
     <div class="col-md-2 col-6" >
         <div class="card text-white bg-primary" style="opacity: 0;">
@@ -124,7 +126,19 @@
                 <small class="text-uppercase font-weight-bold">Average Test Rating</small>
             </div>
         </div>
-    </div>   
+    </div>  
+    <div class="col-md-2 col-6" >
+        <div class="card text-white bg-primary" style="opacity: 0;">
+            <div class="card-body">
+                <div class="h1 text-muted text-right mb-2">
+                    <i class="fa fa-language"></i>
+                </div>
+                <div  id="language_breakdown" ></div>
+                <small class="text-uppercase font-weight-bold">Languages Available</small>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <div class="row justify-content-center mb-4">

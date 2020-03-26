@@ -5587,6 +5587,7 @@ class L2ExamSummary(BaseHandler):
                 'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
+                'language_breakdown':None,
             }
 
             from_date = self.get_argument('from_date')
@@ -5701,6 +5702,22 @@ class L2ExamSummary(BaseHandler):
                 response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
 
                 ###################################################
+                ###############################################
+                #Get Language Dropdown Data
+                q = '''
+                    SELECT ETM.lang_supported, COUNT(1) AS test_count
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+                    WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9
+                    GROUP BY ETM.lang_supported;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                response_ds['language_breakdown'] = [[res['lang_supported'], res['test_count']] for res in results]
+                
                 optional_q, optional_q_args = [], []
                 # CASE: Date
                 if from_date:
