@@ -1,0 +1,54 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>Exam names not linked with any app</h1>
+</div>
+<br />
+<div id="GBTable" style="text-align: center">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    LIVE_AJAX = null;
+    window.onload = getGBtable();
+
+    function getGBtable(page_id=1, search=null) {
+        var url = `admin/l2_app_not_released?action=get_l2_data`;
+        $.getJSON(url, function(resp) {
+            if (resp.result.data.length == 0) {
+                var html = `
+                    <div style="text-align:center;">
+                        <b>No Exams</b>
+                    </div>
+                `;
+                $('#GBTable').html(html);
+                return;
+            }
+            var html =`
+                <tr>
+                    <th>#</th>
+                    <th>Exam Name</th>
+                    <th>ID</th>
+                </tr>
+            `;
+            
+            $.each(resp.result.data, function(idx, dt) {
+                html += `
+                    <tr>
+                        <td>${idx+1}</td>
+                        <td>${dt[1]}</td>
+                        <td>${dt[0]}</td>
+                    </tr>`;
+            });
+            html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+            
+            $('#GBTable').html(html);
+        }); 
+    }
+</script>
+{% end %}
