@@ -1,7 +1,13 @@
 {% extends base.html %}
 
 {% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>{{ data['L1_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L1_name'] }} Practice Test | Updated</title>
+	<meta name="title" content="{{ data['L1_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L1_name'] }} Practice Test | Updated">
+	<meta name="description" content="Register for the {{ data['L1_name'] }} mock tests and increase your chances of clearing the {{ data['L1_name'] }} exams. {{ r_data['name_brand'] }} is the most preferred {{ data['L1_name'] }} practice tests portal with the most expected questions.">
+	{% else %}
 	<title>{{ data['L1_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L1Single.css') }}">
 	<script src="{{ static_url('js/ecatalog_L1Single.js') }}"></script>
 {% end %}

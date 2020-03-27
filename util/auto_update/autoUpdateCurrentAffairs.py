@@ -1,5 +1,5 @@
 import os, json, asyncpg, asyncio, aiohttp
-from datetime import datetime
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 
@@ -19,10 +19,10 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def gkduniyaScrapper(pool):
     # Get today's date
-    today_datetime = datetime.now().strftime("%d,%B,%Y").split(',')
-    day = today_datetime[0]
-    month = today_datetime[1]
-    year = today_datetime[2]
+    yesterday_datetime = (datetime.now() - timedelta(days=1)).strftime("%d,%B,%Y").split(',')
+    day = yesterday_datetime[0]
+    month = yesterday_datetime[1]
+    year = yesterday_datetime[2]
     
     GKDUNIA_CA_URL = 'https://www.gkduniya.com/current-affairs-%s-%s'
     ORIGIN_SOURCE = 'gkduniya'
@@ -32,29 +32,35 @@ async def gkduniyaScrapper(pool):
     '''
     print('>> Fetching data')
     while True:
+        response_status = None
         url = GKDUNIA_CA_URL % (month.lower(), year)
         async with aiohttp.ClientSession() as session:
             res = await session.get(url)
-            if res.status == 200:
-                CA_RAW_DATA = await res.text()
-                break
-            else:
-                print('  | Did not get data. Wait for 60 min')
-                await asyncio.sleep(3600)
-    print('>> Fetched data')
-    
-    # If no data then return
-    if CA_RAW_DATA is None:
-        return
-    
-    print('>> Restructure the data')
-    # Use BS to find content
-    soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
-    content = soup.find(id="content")
-    h5_title = content.find('h5', text="24th March, Current Affairs:")
-    CA_CONTENT = str(h5_title.next_sibling)
-    CA_TITLE = 'Current Affairs Daily Digest - %s %s %s' % (day, month, year)
-    ca_data_for_insert = [CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1]
+            response_status = res.status
+            CA_RAW_DATA = await res.text()
+                
+        if response_status != 200:
+            print('  | Did not get data. Wait for 60 min')
+            await asyncio.sleep(3600)
+            continue
+        print('>> Fetched data')
+        
+        print('>> Restructure the data')
+        # Use BS to find content
+        soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
+        content = soup.find(id="content")
+        h5_title = content.find('h5', text="%sth %s, Current Affairs:" % (day, month))
+        
+        # If the the current affair of the current day is not found then wait for 60 min
+        if h5_title is None:
+            print('  | Did not get data. Wait for 60 min')
+            await asyncio.sleep(3600)
+            continue
+        
+        CA_CONTENT = str(h5_title.next_sibling)
+        CA_TITLE = 'Current Affairs Daily Digest - %s %s %s' % (day, month, year)
+        ca_data_for_insert = [CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1]
+        break
 
     async with pool.acquire() as connection:
         async with connection.transaction():
