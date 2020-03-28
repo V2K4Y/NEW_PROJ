@@ -45,42 +45,50 @@
 	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<script type="application/ld+json"> {
-		"@context": "https://schema.org",
-		"@type": "Organization",
-		"name": "EduGorilla",
-		"identifier": "https://edugorilla.com/#organization",
-		"url": "https://edugorilla.com",
-		"logo": "https://testseries.edugorilla.com/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png",
-		"description": "EduGorilla is a one-stop community in Education for students, faculty and Institutes. Students can find answers to their career related queries, download study material, search Coaching, School or College and much more.",
-		"contactPoint": [
-		{
-			"@type": "ContactPoint",
-			"telephone": "+91-9410-007-819",
-			"contactType": "customer service"
-		},
-		{
-			"@type": "ContactPoint",
-			"telephone": "+91-9410-007-819",
-			"contactType": "customer support"
-		}
-		],
-		"sameAs": [
-		"https://www.facebook.com/edugorillacommunity",
-		"https://twitter.com/edugorilla",
-		"https://www.linkedin.com/company/edugorilla-community",
-		"https://www.instagram.com/edugorilla/"
-		],
-		"address": [
-		{
-			"@type": "PostalAddress",
-			"addressCountry": "IN",
-			"addressLocality": "Indira nagar, Lucknow",
-			"addressRegion": "Uttar Pradesh",
-			"postalCode": "226016",
-			"streetAddress": "12/651 First Floor Opp. Arvindo Park, Near Jama Masjid, Indira Nagar, Lucknow"
-		}
-		]
-	}
+	       "@context": "https://schema.org",
+	       "@type": "Organization",
+	       "name": "EduGorilla",
+	       "identifier": "https://edugorilla.com/#organization",
+	       "url": "https://edugorilla.com",
+	       "logo": {
+	           "@type": "ImageObject",
+	           "url": "https://testseries.edugorilla.com/static/media/wl_client_images/261b6257b07841e09ed2e61ac4702081.png"
+	       },
+	       "description": "EduGorilla is a one-stop community in Education for students, faculty and Institutes. Students can find answers to their career related queries, download study material, search Coaching, School or College and much more.",
+	       "founder": [{
+	               "@type": "person",
+	               "name": "Rohit Manglik"
+	           }
+	       ],
+	       "contactPoint": [{
+	               "@type": "ContactPoint",
+	               "telephone": "+91-9410-007-819",
+	               "contactType": "customer service",
+	               "email": "support@edugorilla.com"
+	           },
+	           {
+	               "@type": "ContactPoint",
+	               "telephone": "+91-9410-007-819",
+	               "contactType": "customer support",
+	               "email": "support@edugorilla.org"
+	           }
+	       ],
+	       "sameAs": [
+	           "https://www.facebook.com/edugorillacommunity",
+	           "https://twitter.com/edugorilla",
+	           "https://www.linkedin.com/company/edugorilla-community",
+	           "https://www.instagram.com/edugorilla/",
+	           "https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla"
+	       ],
+	       "address": [{
+	           "@type": "PostalAddress",
+	           "addressCountry": "IN",
+	           "addressLocality": "Indira nagar, Lucknow",
+	           "addressRegion": "Uttar Pradesh",
+	           "postalCode": "226016",
+	           "streetAddress": "12/651 First Floor Opp. Arvindo Park, Near Jama Masjid, Indira Nagar, Lucknow"
+	       }]
+	   }
 	</script>
 	{% end %}
 

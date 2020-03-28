@@ -2,7 +2,7 @@
 
 const NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 var EVENT_TYPE_DEFINITION = {};                                                     // Holds the dictionary of the various exam events and is obtained from wl_admin
-
+var LINK = {};                                                                      
 window.onload = init();
 
 function init() {
@@ -271,7 +271,7 @@ function editExistingExam(exam_id) {
                         <label class="col-md-4 col-form-label">Official Verfication Link</label>
                         <div class="col-md-6">
                             <div class="input-group">
-                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url">
+                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url" onchange="openLink(this)">
                                 </select>
                             </div>
                         </div>
@@ -305,8 +305,10 @@ function editExistingExam(exam_id) {
         $.each(reference_urls, function(_, url) {
             option_html += `<option value="${url}" selected>${url}</option>`;
         });
+        
         $(`#${card_id} select[name="reference_url"]`).html(option_html);                                              // Update status of exam date
         $(`#${card_id}`).fadeIn(400);                                                                                 // Show edit upcoming exam card
+        LINK=  $(`#${card_id} select[name="reference_url"]`).val();
     }
 
     $('#card_upcoming_exams').hide();
@@ -368,6 +370,10 @@ function editSubmitAction(el) {
 function clearDateFilter() {
     $('#date_filter').val('');
     applyFilter();
+}
+
+function openLink(){
+    window.open(LINK);
 }
 
 // ##################################################################################################################
