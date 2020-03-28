@@ -2492,6 +2492,12 @@ details summary::-webkit-details-marker {
     border-color: #36b9cc;
 }
 
+.edith .btn-info-faded {
+    color: #fff;
+    background-color: #8eb7de;
+    border-color: #8eb7de;
+}
+
 .edith .btn-info:hover {
     color: #fff;
     background-color: #2c9faf;

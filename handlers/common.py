@@ -11,6 +11,17 @@ from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
 
 ##############################################
+# Daily News
+
+class DailyNews(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/daily_news.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.redirect("/")
+
+
+##############################################
 # Login / Signup / Logout
 
 
