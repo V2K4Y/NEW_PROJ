@@ -1,7 +1,13 @@
 {% extends base.html %}
 
 {% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test</title>
+	<meta name="title" content="{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test">
+	<meta name="description" content="Practice the most expected {{ data['L0_name'] }} questions by taking up the {{ data['L0_name'] }} mock exams from Edugorilla. Register online today for a {{ data['L0_name'] }} practice test for free!">
+	{% else %}
 	<title>{{ data['L0_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L0Single.css') }}">
 	<script src="{{ static_url('js/ecatalog_L0Single.js') }}"></script>
 {% end %}

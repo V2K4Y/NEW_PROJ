@@ -81,7 +81,10 @@ class ECatalog_L0Single(BaseHandler):
                 res = await connection.fetchval(q, int(L0_id))
         if res:
             if seo_transform(res) == L0_name.lower():
-                data = { 'L0_name': res }
+                data = { 
+                    'L0_name': res,
+                    'current_year': datetime.now().year
+                }
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
@@ -107,7 +110,8 @@ class ECatalog_L1Single(BaseHandler):
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
-            'L1_name': res['l1_name']
+            'L1_name': res['l1_name'],
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -143,7 +147,8 @@ class ECatalog_L2Single(BaseHandler):
             'seo_page_title': res['seo_page_title'],
             'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
-            'priv_L2Single_desc_path': priv_file_abspath
+            'priv_L2Single_desc_path': priv_file_abspath,
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
