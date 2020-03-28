@@ -182,6 +182,7 @@ class Application(tornado.web.Application):
             (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
             (r"/admin/l2_app_not_released",handlers.admin.L2AppNotReleased),
+            (r"/admin/get_android_app_metrics",handlers.admin.AndroidAppMetrics),
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_home/coupon_groups", handlers.admin.CouponsGroupCheck),
