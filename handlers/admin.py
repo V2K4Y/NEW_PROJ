@@ -1904,7 +1904,66 @@ class CronServicesList(BaseHandler):
                         await connection.execute(q, int(status), cron_log_id)
                         return self.write_api_response(1)
 
+class AndroidAppMetrics(BaseHandler):
+    @userLevel8
+    async def get(self):
+        action=self.get_argument('action',None)
+        
+        if action==None:
+            self.render("admin/app_metric_data/home_page.html")
+        
+        elif action=='add_csv':
+            self.render("admin/app_metric_data/android_app_metrics.html")
+        
+        elif action=='view_data':
+            search = self.get_argument('search', None)
+            page = int(self.get_argument('page', 1))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
 
+            optional_q, optional_q_args = [], []
+            if search:
+                search = await self.sanitize_input(search)
+                q = 'WHERE package_name ILIKE $1'
+                search = '%{0}%'.format(search)
+                optional_q.append(q); optional_q_args.append(search)
+            
+            # Merge the cases
+            optional_q = ''.join(optional_q)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT COUNT(1) FROM eg_android_app_metrics %s;' % optional_q
+                total_apps_count = await connection.fetchval(q, *optional_q_args)
+                
+                q = '''
+                    SELECT package_name, active_installs, new_google_play_rating, status, version_name, version_code, publishing_account, date_created::TEXT, last_update::TEXT
+                    FROM eg_android_app_metrics
+                    %s
+                    ORDER BY date_created OFFSET %s LIMIT %s;
+                    ''' % (optional_q, offset, max_items_per_page)
+                res = await connection.fetch(q, *optional_q_args)
+            response_ds = {
+                'total_apps': total_apps_count,
+                'data': [[_['package_name'], _['active_installs'], _['new_google_play_rating'], _['status'], _['version_name'], _['version_code'], _['publishing_account'], _['last_update'], _['date_created']] for _ in res]    
+            }
+            self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+        
+        if action =='insert_into_db':
+            data = escape.json_decode(self.request.body)
+
+            for single_app in data:
+                single_app[7] = datetime.strptime(single_app[7], "%b %d, %Y")
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_android_app_metrics (package_name, active_installs, new_google_play_rating, status, version_name, version_code, publishing_account, last_update) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);"
+                    await connection.executemany(q, data)
+            self.write_api_response(1)
+ 
 class CreateBookTestDataZip(BaseHandler):
     @userLevel5
     async def get(self):
