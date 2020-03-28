@@ -14,6 +14,7 @@ class Application(tornado.web.Application):
         routes = [
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
+            (r"/daily_news", handlers.common.DailyNews),
             (r"/signup", handlers.common.Signup),
             (r"/logout", handlers.common.Logout),
             (r"/exams/([0-9a-zA-Z-]+)/(\d+)", handlers.common.ECatalog_L0Single),
