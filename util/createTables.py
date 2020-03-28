@@ -1448,11 +1448,11 @@ CREATE TABLE eg_googleplay_dev_accounts (
     PRIMARY KEY(ID)
 );
 '''
+
 '''
 Table to be populated as captured by the script by android-automation-tools  as a csv file
-• android app metric data
 '''
-
+eg_android_app_metrics = '''
 CREATE TABLE eg_android_app_metrics (
     ID SERIAL NOT NULL,
     package_name TEXT NOT NULL,
