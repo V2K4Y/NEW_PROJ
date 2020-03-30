@@ -1765,6 +1765,7 @@ class GetQuestionPDF(BaseHandler):
                 data[1].append( temp )
             self.write_api_response(data)
 
+
 class L2AppNotReleased(BaseHandler):
     @privdomainauthenticated
     @userLevel6
@@ -1777,19 +1778,22 @@ class L2AppNotReleased(BaseHandler):
         elif action == 'get_l2_data':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT EE.id AS id, EE.exam_name AS exam_name
+                    SELECT DISTINCT EE.ID AS ID, EE.exam_name AS exam_name, COUNT(1) AS test_count
                     FROM eg_exams AS EE
                     INNER JOIN eg_sections AS ES ON ES.exam_id=EE.ID
+                    INNER JOIN eg_tests AS ET ON ET.section_id=ES.ID
+		            INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
                     INNER JOIN eg_1_section_subscription AS ESS ON ESS.ID=ES.ID
                     LEFT JOIN  eg_android_app_packages AS EAAP
                     ON EE.ID = EAAP.l2_id   
-                    WHERE EAAP.l2_id IS NULL AND EE.level=2
-                    ORDER BY EE.id;
+                    WHERE EAAP.l2_id IS NULL AND EE.level=2 AND ETM.visibility=9
+                    GROUP BY EAAP.l2_id, EE.ID, EE.exam_name
+                    ORDER BY EE.ID;
                     '''
                 res = await connection.fetch(q)
                 self.settings['log'].info("## DB_CALL: Checking  in eg_exams ")
-            
-            response_ds = [[_['id'], _['exam_name']] for _ in res]
+
+            response_ds = [[_['id'], _['exam_name'], _['test_count']] for _ in res]
             self.write_api_response(response_ds)
 
 
