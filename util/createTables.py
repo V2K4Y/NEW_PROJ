@@ -1450,6 +1450,26 @@ CREATE TABLE eg_googleplay_dev_accounts (
 '''
 
 '''
+Table to be populated as captured by the script by android-automation-tools  as a csv file
+'''
+eg_android_app_metrics = '''
+CREATE TABLE eg_android_app_metrics (
+    ID SERIAL NOT NULL,
+    package_name TEXT NOT NULL,
+    active_installs VARCHAR(32) NOT NULL,
+    new_google_play_rating VARCHAR(32) NOT NULL, 
+    status VARCHAR(32) NOT NULL,
+    version_name VARCHAR(255) NOT NULL,
+    version_code VARCHAR(255) NOT NULL,
+    publishing_account VARCHAR(255),
+    last_update TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (package_name, date_created)
+);
+'''
+
+'''
 This table is populated by either fetching data from google play console when android_app_analytics tables are populated
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
@@ -2083,6 +2103,7 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
             await connection.execute(eg_android_app_exam_packages)
+            await connection.execute(eg_android_app_metrics)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
             await connection.execute(eg_cron_services)
