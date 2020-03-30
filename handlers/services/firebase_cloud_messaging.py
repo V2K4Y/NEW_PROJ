@@ -46,17 +46,16 @@ class FCMManager:
         android_config = messaging.AndroidConfig(
             ttl=datetime.timedelta(seconds=3600), # ttl is time to live and setting ttl to 0 means messages that can't be delivered immediately are discarded
             priority=priority,
+            # Sending "data type" firebase message as it has better deliverability than "notification type" firebase message
             data={
+                'title'          : title,
+                'body'           : body,
+                'click_action'   : activity,
+                'image'          : image,
                 'activity_data'  : activity_data,
                 'extra_data'     : extra_data
-            },
+            }
             # documentation on https://firebase.google.com/docs/reference/admin/python/firebase_admin.messaging
-            notification = messaging.AndroidNotification(
-                title        = title,
-                body         = body,
-                click_action = activity,
-                image        = image
-            ),
         )
         if send_to['mode'] == 'topic': # another possible value is token
             message = messaging.Message(

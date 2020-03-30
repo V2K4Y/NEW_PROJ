@@ -36,21 +36,28 @@
                 <div class="card-body" id="add_notification">
                     <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
                         <div class="form-group row justify-content-center">
-                            <div class="col-md-9 col-form-label section_heading">Target Exam</div>
+                            <div class="col-md-6 col-form-label section_heading">Target Exam</div>
+                            <div class="col-md-3 col-form-label">
+                                <input type="checkbox" name="general_channel" value="1" id="general_channel" />
+                                <label for="general_channel" style="font-size: 17px;">All Exam</label>
+                            </div>
                         </div>
-                        <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label">Exam Name*</label>
-                            <div class="exam_lvl col-md-2 callout callout-info">
-                                <small class="text-muted">Select Level 0</small>
-                                <select class="form-control" name="L0_id" id="L0" onchange="Order(this.value, 'qs_L0');" required></select>
-                            </div>
-                            <div class="exam_lvl col-md-2 callout callout-info">
-                                <small class="text-muted">Select Level 1</small>
-                                <select class="form-control" name="L1_id" id="L1" onchange="Order(this.value, 'qs_L1');" required></select>
-                            </div>
-                            <div class="exam_lvl col-md-2 callout callout-info">
-                                <small class="text-muted">Select Level 2</small>
-                                <select class="form-control"  name="L2_id" id="L2" onchange="Order(this.value, 'qs_L2');" required></select>
+                        <div class="form-group row justify-content-center" id="l2_exam_selection">
+                            <div class="col-md-12 form-group">
+                                <div class="form-group row justify-content-center">
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 0</small>
+                                        <select class="form-control" name="L0_id" id="L0" onchange="Order(this.value, 'qs_L0');" required></select>
+                                    </div>
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 1</small>
+                                        <select class="form-control" name="L1_id" id="L1" onchange="Order(this.value, 'qs_L1');" required></select>
+                                    </div>
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 2</small>
+                                        <select class="form-control"  name="L2_id" id="L2" onchange="Order(this.value, 'qs_L2');" required></select>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -107,16 +114,25 @@
                             <div class="col-md-9 col-form-label section_heading">Notification Pop-up inside App</div>
                         </div>
                         <div class="form-group row justify-content-center">
-                            <label class="col-md-3 col-form-label">Pop Up Heading</label>
-                            <div class="col-md-6">
-                                <input type="text" name="notification_pop_heading" placeholder="Heading of the pop up" class="form-control" >
-                            </div>
-                        </div>
-                        <div class="form-group row justify-content-center">
                             <label class="col-md-3 col-form-label">Pop Up Content</label>
                             <div class="col-md-6">
-                                <textarea type="text" id="notification_pop_content" name="notification_pop_content" placeholder="Content of the pop up should be HTML" class="form-control" >
+                                <div class="textbox_heading">
+                                    <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_tinymce" onclick="toggleEditor();">Toggle to HTML</button>
+                                </div>
+                                <textarea type="text" id="notification_pop_content" style="width: 100%;height: 400px;resize: none;" name="notification_pop_content" placeholder="Content of the pop up should be HTML" class="form-control" >
                                 </textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row justify-content-center">
+                            <div class="col-md-9 col-form-label section_heading">Notification Analytics</div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Google Analytics Code</label>
+                            <div class="col-md-6">
+                                <input type="text" name="ga_code" placeholder="Enter Google Analytics Action Code" class="form-control" >
+                                <small class="text-muted">If this is not provided default value NotificationReceived will be used.</small>
                             </div>
                         </div>
                     </div>
@@ -167,6 +183,20 @@
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Notification Log</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body table-responsive" id="notification_log"></div>
         </div>
     </div>
 </div>
