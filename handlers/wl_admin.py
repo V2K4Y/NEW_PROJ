@@ -4811,7 +4811,6 @@ class ajaxAllotActivationKey(BaseHandler):
         else:
             return self.write_api_response("", False, "Something went wrong")
 
-
 class PaymentAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
@@ -5537,7 +5536,6 @@ class DiscountCoupons(BaseHandler):
                     await connection.execute(q, coupon_id)
             return self.write_api_response(1)
 
-
 class L2ExamSummary(BaseHandler):
     '''
     Show L2 exam summary for the specific l2_id. The data will be rendered only to the priviledge domain only, no other client should have the priviledge to get such data.
@@ -5588,8 +5586,8 @@ class L2ExamSummary(BaseHandler):
                 'user_rating': None,
                 'ticket_status': None,
                 'language_breakdown':None,
+                'revenue_data':None,
             }
-
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             l2_id = int(self.get_argument('l2_id'))
@@ -5701,7 +5699,6 @@ class L2ExamSummary(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
 
-                ###################################################
                 ###############################################
                 #Get Language Dropdown Data
                 q = '''
@@ -5764,8 +5761,6 @@ class L2ExamSummary(BaseHandler):
                     'last_update_date': last_update_date
                 }
 
-                ###############################################
-
                 ###################################################
                 optional_q, optional_q_args = [], []
                 # CASE: Date
@@ -5779,7 +5774,6 @@ class L2ExamSummary(BaseHandler):
                 optional_q = ' AND '.join(optional_q)
                 mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
                 ###################################################
-
                 # Get Freshdesk ticket status data
                 q = "SELECT last_update_date::TEXT FROM eg_analytics_freshdesk_ticket_status ORDER BY ID DESC LIMIT 1;"
                 last_update_date = await connection.fetchval(q)
@@ -5820,6 +5814,55 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                ###################################################
+                optional_q, optional_q_args = [], []
+                #Get Revenue Data
+                # CASE: Date
+                q = '''SELECT date_created::TEXT FROM eg_%s_payment_transactions ORDER BY ID DESC LIMIT 1;'''% (self.eg_hosttable_prefix)
+                last_update_date = await connection.fetchval(q)
+                if from_date:
+                    q = 'PT.date_created >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'PT.date_created <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                ##################################################
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_android_app_package_versions AS AAPV ON AAPV.ID=PT.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAPV.app_package_id
+                    WHERE AAP.l2_id=$1
+                    %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetchrow(q,l2_id,*optional_q_args)
+
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1) AS count
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN  eg_android_app_package_versions AS AAPV ON AAPV.ID=PT.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAPV.app_package_id
+                        WHERE AAP.l2_id=$1
+                        %s
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
+                    results = await connection.fetch(q,l2_id, *optional_q_args)
+                    result_dataset = [(res['truncated_date'], res['amount'], res['count']) for res in results]
+                else:
+                    date_unit, result_dataset = None, []
+                
+                response_ds['revenue_data']={
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
             return self.write_api_response(response_ds)
 
         if action == 'get_user_reviews':
@@ -5847,7 +5890,6 @@ class L2ExamSummary(BaseHandler):
                 'data': [(_['user_name'], _['test_comment'], _['date_submitted']) for _ in res]
             }
             return self.write_api_response(response_ds)
-
 
 class FreeTestUserDetails(BaseHandler):
     @userLevel6

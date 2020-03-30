@@ -156,7 +156,33 @@
 </div>
 
 <div class="row justify-content-center">
-    <!-- CARD 1: Exam Rating -->
+    <!-- CARD 1:Revenue Ticket Status -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" style="opacity: 0;" id="card_transactions_graph">
+            <div class="card-header  text-center">
+                <strong>Revenue Graph</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none; padding: 10em 0em;">
+                                <div><img src="{{ static_url('images/analytics.png') }}"></img></div>
+                                <div class="text-muted">Data not available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD 2: Exam Rating -->
     <div class="col-sm-12 col-md-10">
         <div class="card" id="card_exam_rating" style="opacity: 0;">
             <div class="card-header text-center">
@@ -182,7 +208,7 @@
         </div>
     </div>
 
-    <!-- CARD 2: Freshdesk Ticket Status -->
+    <!-- CARD 3: Freshdesk Ticket Status -->
     <div class="col-sm-12 col-md-10">
         <div class="card" id="card_ticket_status" style="opacity: 0;">
             <div class="card-header text-center">
@@ -208,7 +234,7 @@
         </div>
     </div>
 
-    <!-- Card 3: User Reviews -->
+    <!-- Card 4: User Reviews -->
     <div class="col-sm-12 col-md-10">
         <div class="card" id="card_user_reviews" style="opacity: 0;">
             <div class="card-header text-center">
