@@ -251,8 +251,8 @@ async def main(interval):
 
             async with pool.acquire() as connection:
                 async with connection.transaction():
-                    q = 'INSERT INTO eg_firebase_notification_log (notification_id) VALUES($1)'
-                    await connection.execute(q, int(row_result['id'])) # Logging the notification sent
+                    q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id) VALUES($1, $2)'
+                    await connection.execute(q, int(row_result['id']), int(wl_id)) # Logging the notification sent
 
 
 if __name__ == '__main__':
