@@ -23,6 +23,7 @@ from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, p
 from .sso_utils import allotActivationKeyFunc
 from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
+import urllib.parse
 
 ##################################################################################################################
 
@@ -5326,6 +5327,20 @@ class FirebaseFetchSendNotification(BaseHandler):
             response_ds = list(map(lambda row: dict(row), results))
             return self.write_api_response(response_ds)
 
+        elif action == "notification_log":
+            notification_id = self.get_argument('notification_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EFNL.notification_id AS notification_id, EU.id AS user_id, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
+                    FROM eg_firebase_notification_log AS EFNL
+                    LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
+                    WHERE EFNL.notification_id = $1
+                    ORDER BY EFNL.date_created DESC
+                    ''' % self.eg_hosttable_prefix
+                notification_log = await connection.fetch(q, int(notification_id))
+            response_ds = list(map(lambda row: dict(row), notification_log))
+            return self.write_api_response(response_ds)
+
         elif action == "notification_template_list":
             response_data = []
             response_ds = {"count":0, "paged_results":[]}
@@ -5335,9 +5350,9 @@ class FirebaseFetchSendNotification(BaseHandler):
                 q = '''
                     SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_id AS activity_id, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.notification_type AS notification_type, L2.exam_name AS l2_name, L2.id AS l2_id, L1.exam_name AS l1_name, L1.id AS l1_id, L0.exam_name AS l0_name, L0.id AS l0_id
                     FROM eg_firebase_notification_data AS efnd
-                    INNER JOIN eg_exams AS L2 ON efnd.exam_id = L2.id
-                    INNER JOIN eg_exams AS L1 ON L2.parent_id = L1.id
-                    INNER JOIN eg_exams AS L0 ON L1.parent_id = L0.id
+                    LEFT JOIN eg_exams AS L2 ON efnd.exam_id = L2.id
+                    LEFT JOIN eg_exams AS L1 ON L2.parent_id = L1.id
+                    LEFT JOIN eg_exams AS L0 ON L1.parent_id = L0.id
                     WHERE efnd.origin_wl_id = $1
                     ORDER BY efnd.date_created DESC LIMIT $2 OFFSET $3
                     '''
@@ -5372,18 +5387,27 @@ class FirebaseFetchSendNotification(BaseHandler):
             android_activity = fetched_template["activity_name"] # Fetching activity string from activity id for passing it to fcm notification builder.
             #########################################################################
             # for topics: hosttable_prefix and exam_id are used to differentiate client wise exam topics
-            send_to = {
-                "mode" : "topic",
-                "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
-            }
+            if fetched_template["exam_id"]:
+                # Sending notification to l2 exam channel
+                send_to = {
+                    "mode" : "topic",
+                    "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                }
+            else:
+                # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
+                send_to = {
+                    "mode" : "topic",
+                    "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
+                }
+
             fcmManager = FCMManager()
             # Calling fcmManager's sendAndroidMessage function asynchronously to send Notification without blocking the main response thread
             IOLoop.current().run_in_executor(None, fcmManager.sendAndroidMessage, fetched_template["title"], fetched_template["content"], send_to, fetched_template["image_path"], priority, android_activity, fetched_template["activity_data"], fetched_template["extra_data"])
             # Logging the message template sent above
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'INSERT INTO eg_firebase_notification_log (notification_id) VALUES($1);'
-                    await connection.execute(q, template_id)
+                    q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);'
+                    await connection.execute(q, template_id, self.eg_hosttable_prefix, self.current_user)
             return self.write_api_response("", True, "Notification queued")
 
         elif action == "remove_template":
@@ -5410,21 +5434,24 @@ class FirebaseFetchSendNotification(BaseHandler):
                 return self.write_api_response(fqdn_image_url)
 
         elif action == "save_template":
-            L2_ID = int(self.get_body_argument('L2_id'))
+            L2_ID = int(self.get_body_argument('L2_id', 0))
             notification_title = self.get_body_argument('notification_title')
             notification_body = self.get_body_argument('notification_body')
             notification_image = self.request.files.get('notification_image')
             open_activity = int(self.get_body_argument('notification_activity'))
             activity_data = self.get_body_argument('notification_activity_data')
             notification_type = int(self.get_body_argument('notification_type'))
-            android_popup_heading = self.get_body_argument('notification_pop_heading')
             android_popup_content = self.get_body_argument('notification_pop_content')
-            android_popup_data = {
-                "popup_heading_text" : android_popup_heading,
-                "updated_test_popup_html" : android_popup_content
-            }
+            analytics_code = self.get_body_argument('ga_code', '')
+            general_channel = int(self.get_body_argument('general_channel', 0))
+            android_popup_data = {}
+
+            if len(android_popup_content.strip()) > 0:
+                android_popup_data["updated_test_popup_html"] = urllib.parse.quote('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>%s</body></html>' % android_popup_content)
+            if len(analytics_code.strip()) > 0:
+                android_popup_data["ga_analytics_code"] = analytics_code
+
             extra_data = escape.json_encode(android_popup_data)
-            # extra_data = self.get_body_argument('notification_extra_data')
             # Saving notification image file in correct location
             fqdn_image_url = ""
 
@@ -5437,8 +5464,13 @@ class FirebaseFetchSendNotification(BaseHandler):
             # Storing notification template in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'INSERT INTO eg_firebase_notification_data (exam_id, title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);'
-                    await connection.execute(q, L2_ID, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
+                    if general_channel:
+                        # If general channel is 1 making the L2_id NULL to signify that notification needs to be pushed to general channel
+                        q = 'INSERT INTO eg_firebase_notification_data (title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);'
+                        await connection.execute(q, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
+                    else:
+                        q = 'INSERT INTO eg_firebase_notification_data (exam_id, title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);'
+                        await connection.execute(q, L2_ID, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
 
             return self.redirect("/wl_admin/firebase_notification/manage")
 
