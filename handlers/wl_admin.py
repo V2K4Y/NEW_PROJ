@@ -5331,7 +5331,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             notification_id = self.get_argument('notification_id')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EFNL.notification_id AS notification_id, EU.id AS user_id, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
+                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
                     FROM eg_firebase_notification_log AS EFNL
                     LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
                     WHERE EFNL.notification_id = $1

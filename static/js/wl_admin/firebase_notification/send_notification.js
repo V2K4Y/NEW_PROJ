@@ -239,16 +239,16 @@ function getNotificationLogById(notification_id) {
             let html = '';
             if(json_data.length) {
                 $.each(json_data, function(index, data) {
-                    let user_id = data['user_id'];
+                    let user_email= data['user_email'];
                     let user = data['user'];
-                    if (user_id == null) { // user_id null signifies the notification has been sent by the automated cron script
-                        user_id = "NA";
+                    if (user_email == null) { // user_email null signifies the notification has been sent by the automated cron script
+                        user_email = "NA";
                         user = "Automated Script";
                     }
                     html += `
                         <tr>
                             <td>${index + 1}</td>
-                            <td>${user_id}</td>
+                            <td>${user_email}</td>
                             <td>${user}</td>
                             <td>
                                 <div>${localDatetimeString(data['date_created'])}</div>
@@ -261,7 +261,7 @@ function getNotificationLogById(notification_id) {
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>User Id</th>
+                                <th>User Email</th>
                                 <th>User</th>
                                 <th>Send Date</th>
                             </tr>
