@@ -7,6 +7,7 @@ const CONST_MONTH = CONST_DAY*30;
 
 var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
 var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
+var TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
 
 window.onload = init();
 
@@ -191,6 +192,10 @@ function updateL2ExamSummary() {
     let load_exam_rating_animation_node = $('#card_exam_rating .canvasWrapper');
     toggleLoadAnimation(load_exam_rating_animation_node, 'on');
 
+    // Show loading animation in Revenue graph
+    let load_revenue_animation_node = $('#card_transactions_graph .canvasWrapper');
+    toggleLoadAnimation(load_revenue_animation_node , 'on');
+
     let url = `/wl_admin/analytics/exam_summary?action=get_l2_exam_data`;
     let request_ds = generateRequestDS();
     $.get(url, request_ds, function(resp) {
@@ -220,6 +225,8 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            //Update Revenue Graph
+            drawPaymentGraph(resp_data['revenue_data']);
             //Update language breakdown 
             updateExamLanguageTable(resp_data['language_breakdown']);
             // Update freshdesk ticket status bar graph
@@ -240,7 +247,6 @@ function updateExamRatingLineGraph(dataset) {
         total_avg_rating += node[1];
         total_user += node[2];
     });
-
     if(data.length) {
         exam_rating_line_graph_ds = [{
             'label': 'Exam Rating',
@@ -341,6 +347,135 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
     });
     removeLoadingAnimationCallback();
 }
+//Payment Transaction Graph
+function drawPaymentGraph(dataset) {
+    // Aggregate DS
+        var unit = dataset['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
+        var total_amount = 0, total_volume = 0;
+        var sales_graph_ds = {
+            'total_amount': 0,
+            'total_volume': 0,
+            'amount': [],
+            'volume': [],
+            'date': [],
+        };
+        // Update sales_graph_ds, this will be used by createGraph
+        $.each(dataset['data'], function(_, data) {
+            sales_graph_ds['date'].push(data[0]);
+            sales_graph_ds['amount'].push(data[1]);
+            sales_graph_ds['volume'].push(data[2]);
+            total_amount += data[1];
+            total_volume += data[2];
+        });
+        // Draw graph
+        let load_revenue_animation_node = $('#card_transactions_graph .canvasWrapper');
+        createGraph(sales_graph_ds, date_format, unit, function() {
+            toggleLoadAnimation(load_revenue_animation_node, 'off');
+        });
+        $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+        $("#total_volume").html(total_volume.toLocaleString("en-IN"));
+};
+function createGraph(sales_graph_ds, date_format, unit,removeLoadingAnimationCallback) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#card_transactions_graph').fadeTo(400, 1);
+
+    if (TRANSACTION_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_GRAPH.destroy();
+    }
+
+    if(!sales_graph_ds['date'].length) {
+        // Handler No data case
+        $('#card_transactions_graph .canvasAreaWrapper').hide();
+        $('#card_transactions_graph .no_data').fadeIn();
+        removeLoadingAnimationCallback();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
+    $('.canvasAreaWrapper canvas').prop('height', 350);             // Explicit height setting
+    // Prepare chart
+    TRANSACTION_GRAPH = new Chart($('#card_transactions_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: sales_graph_ds['date'],
+            datasets: [
+                {
+                    label: "Earnings",
+                    data: sales_graph_ds['amount'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                    yAxisID: 'y-axis-1'
+                },
+                {
+                    label: "Number of Transactions",
+                    data: sales_graph_ds['volume'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-2'
+                },
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Earnings',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Number of Transactions',
+                        }
+                    }
+                ],
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+    removeLoadingAnimationCallback();
+}
+
 
 // ####################################### TICKET STATUS LINE GRAPH #############################################
 
@@ -392,7 +527,6 @@ function updateTicketStatusLineGraph(dataset) {
     // Last update Date
     let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
     $('#card_ticket_status .data_last_fetch').html(message);
-
     updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, unit, function() {
         toggleLoadAnimation(load_ticket_status_animation_node, 'off');
     });

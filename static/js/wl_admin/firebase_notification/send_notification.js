@@ -4,7 +4,20 @@ var NOTIFICATION_TYPE = {
     "1" : "Newly Added L5 Tests",
     "2" : "Others"
 };
-var ANDROID_ACTIVITY = {};
+var ANDROID_ACTIVITY = {
+    "1" : "MainDashboard"
+};
+
+var tinymceHandler;
+
+// #########################################
+// Constants used by function 'getTimeDifferenceFromCurrentTime()' for time beautification 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+//#########################################
 
 window.onload = init();
 
@@ -43,6 +56,20 @@ function renderAddNewNotification() {
         $("input[name='notification_image']").click();
     });
     initializeTinyMCE("notification_pop_content");
+    $("#general_channel").on("change", function(){
+        if (this.checked) {
+            $("#l2_exam_selection").fadeOut();
+            $("#L0").removeAttr('required');
+            $("#L1").removeAttr('required');
+            $("#L2").removeAttr('required');
+        }
+        else {
+            $("#l2_exam_selection").fadeIn();
+            $("#L0").addAttr('required');
+            $("#L1").addAttr('required');
+            $("#L2").addAttr('required');
+        }
+    });
 }
 
 
@@ -163,7 +190,13 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
     let template_html = "";
     for (let i=0; i<notification_templates.length; i++) {
         let current_notification = notification_templates[i];
-        let exam_names = `${current_notification["l0_name"]} >${current_notification["l1_name"]} >${current_notification["l2_name"]}`;
+        let exam_names = "";
+        if (current_notification["l0_name"] != null) {
+            exam_names = `${current_notification["l0_name"]} >${current_notification["l1_name"]} >${current_notification["l2_name"]}`;
+        }
+        else {
+            exam_names = "All Exams";
+        }
         let image_src_html = ``;
         if (current_notification.image_path != "") {
             image_src_html = `<img style="width:80px" src="${current_notification.image_path}" />`;
@@ -177,7 +210,7 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
                 <td>${image_src_html}</td>
                 <td>${ANDROID_ACTIVITY[current_notification.activity_id]}</td>
                 <td>${current_notification.activity_data}</td>
-                <td>${current_notification.extra_data.replace(/\\"/g, '"').replace(/\\\//g, '/')}</td>
+                <td style="max-width: 300px;">${current_notification.extra_data.replace(/\\"/g, '"').replace(/\\\//g, '/')}</td>
                 <td>${NOTIFICATION_TYPE[current_notification.notification_type]}</td>
                 <td>
                     <label for="template_${current_notification.id}_priority">
@@ -185,7 +218,8 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
                         High Priority
                     </label><br>
                     <button class="form-control btn btn-sm btn-primary" onclick="sendNotification(${current_notification.id})" >Send <i id='notification_send_icon_${current_notification.id}' class='d-none fa'></button></i><br><br>
-                    <button class="form-control btn btn-sm btn-primary" onclick="deleteNotificationTemplate(${current_notification.id})" >Delete</button>
+                    <button class="form-control btn btn-sm btn-primary" onclick="deleteNotificationTemplate(${current_notification.id})" >Delete</button><br><br>
+                    <button class="form-control btn btn-sm btn-primary" onclick="getNotificationLogById(${current_notification.id})" >Sent Log</button>
                 </td>
             </tr>`;
         /* 
@@ -195,6 +229,59 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
     }
     return template_html;
 }
+
+function getNotificationLogById(notification_id) {
+
+    let url = `/wl_admin/firebase_notification/manage?action=notification_log&notification_id=${notification_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let html = '';
+            if(json_data.length) {
+                $.each(json_data, function(index, data) {
+                    let user_id = data['user_id'];
+                    let user = data['user'];
+                    if (user_id == null) { // user_id null signifies the notification has been sent by the automated cron script
+                        user_id = "NA";
+                        user = "Automated Script";
+                    }
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${user_id}</td>
+                            <td>${user}</td>
+                            <td>
+                                <div>${localDatetimeString(data['date_created'])}</div>
+                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data['date_created'])}</div>
+                            </td>
+                        </tr>`;
+                });
+                html = `
+                    <table class="table table-bordered animated fadeIn text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>User Id</th>
+                                <th>User</th>
+                                <th>Send Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${html}
+                        </tbody>
+                    </table>`;
+            }
+            else {
+                html = '<center><h4 class="text-danger">Notification never sent.</h4></center>';
+            }
+            $("#notification_log").html(html);
+            $('.modal').modal("show");
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    });
+}
+
 
 function generatePaginationHTML(no_of_pages, current_page) {
     function getPaginationArrayWithDots(current, last) {
@@ -245,6 +332,7 @@ function initializeTinyMCE(id) {
         branding: false,
         resize: false,
         paste_enable_default_filters: false,
+        forced_root_block : '', // prevents tinymce from adding a p tag as the root block which changes the final html design
         entity_encoding: 'raw',
         height: 400,
         relative_urls: false, // need absolute url for images
@@ -279,4 +367,48 @@ function initializeTinyMCE(id) {
             $(`#${id}`).addClass('showtextarea');            // Add showtextarea class after initialization in order to remove flashing effect from the editor
         }
     });
+    tinymceHandler = tinymce;
+}
+
+function toggleEditor() {
+    tinymce.execCommand('mceToggleEditor', false, 'notification_pop_content');
+    $("#toggle_editor_tinymce").text(($("#toggle_editor_tinymce").text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
 }

@@ -1968,13 +1968,19 @@ CREATE TABLE eg_firebase_notification_data (
 Used for logging of sent notification templates
     • id                : notification log id
     • notification_id   : notification template id
+    • user_id           : user_id of the user that sent the notification
+    • origin_wl_id      : whitelabel client id to which the above user_id belongs
+    • date_created      : Date on which the notification is sent
 '''
 eg_firebase_notification_log = '''
 CREATE TABLE eg_firebase_notification_log (
     ID SERIAL NOT NULL,
     notification_id INTEGER NOT NULL,
+    user_id INTEGER,
+    origin_wl_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
     FOREIGN KEY (notification_id) REFERENCES eg_firebase_notification_data(ID)
 );
 '''
