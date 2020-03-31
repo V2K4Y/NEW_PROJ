@@ -1778,22 +1778,23 @@ class L2AppNotReleased(BaseHandler):
         elif action == 'get_l2_data':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT DISTINCT EE.ID AS ID, EE.exam_name AS exam_name, COUNT(1) AS test_count
-                    FROM eg_exams AS EE
-                    INNER JOIN eg_sections AS ES ON ES.exam_id=EE.ID
-                    INNER JOIN eg_tests AS ET ON ET.section_id=ES.ID
-		            INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    INNER JOIN eg_1_section_subscription AS ESS ON ESS.ID=ES.ID
-                    LEFT JOIN  eg_android_app_packages AS EAAP
-                    ON EE.ID = EAAP.l2_id   
-                    WHERE EAAP.l2_id IS NULL AND EE.level=2 AND ETM.visibility=9
-                    GROUP BY EAAP.l2_id, EE.ID, EE.exam_name
-                    ORDER BY EE.ID;
+                    SELECT DISTINCT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS test_count
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
+		            INNER JOIN eg_test_meta AS LL5 ON LL5.ID=L5.ID
+                    INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    LEFT JOIN  eg_android_app_packages AS EAAP ON L2.ID = EAAP.l2_id   
+                    WHERE EAAP.l2_id IS NULL AND L2.level=2 AND LL5.visibility=9
+                    GROUP BY L0.ID, L1.ID, L2.ID
+                    ORDER BY L2.ID;
                     '''
                 res = await connection.fetch(q)
                 self.settings['log'].info("## DB_CALL: Checking  in eg_exams ")
 
-            response_ds = [[_['id'], _['exam_name'], _['test_count']] for _ in res]
+            response_ds = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['test_count']] for _ in res]
             self.write_api_response(response_ds)
 
 
