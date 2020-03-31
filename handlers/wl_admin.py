@@ -5331,7 +5331,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             notification_id = self.get_argument('notification_id')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EFNL.notification_id AS notification_id, EU.id AS user_id, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
+                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
                     FROM eg_firebase_notification_log AS EFNL
                     LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
                     WHERE EFNL.notification_id = $1
@@ -5612,6 +5612,7 @@ class L2ExamSummary(BaseHandler):
                 'total_installs': None,
                 'total_uninstalls': None,
                 'app_store_rating': None,
+                'app_version_no':None,
                 'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
                 'total_app_crash': None,
@@ -5625,12 +5626,20 @@ class L2ExamSummary(BaseHandler):
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
+                ############################## App Version( Card Data )#################################
+                q = '''
+                    SELECT MAX(version_number) AS rec_version_no
+                    FROM  eg_android_app_package_versions AS APPV
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
+                    '''
+                response_ds['app_version_no']=await connection.fetchval(q, l2_id)
                 ############################ Total Average Test Rating ###############################
                 q = '''
-                        SELECT  AVG(EALER.user_rating)::FLOAT AS avg_rating
-                        FROM eg_analytics_l2_exam_rating AS EALER
-                        WHERE EALER.l2_id=$1;
-                        '''
+                    SELECT  AVG(EALER.user_rating)::FLOAT AS avg_rating
+                    FROM eg_analytics_l2_exam_rating AS EALER
+                    WHERE EALER.l2_id=$1;
+                    '''
                 response_ds['average_test_rating'] = await connection.fetchval(q, l2_id)
 
                 ######################################################################################

@@ -1465,7 +1465,7 @@ CREATE TABLE eg_android_app_metrics (
     last_update TIMESTAMP WITH TIME ZONE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID),
-    UNIQUE (package_name, date_created)
+    UNIQUE (package_name)
 );
 '''
 
