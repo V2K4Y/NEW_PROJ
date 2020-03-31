@@ -13,16 +13,28 @@
 <div class="mob_news_view_page" ng-app="TestReportApp" ng-controller="DailyNewsCtrl" ng-cloak ng-init="load()">
 
     <div class="edith container">
+        <div class="row mb-3 mt-3">
+            <div class="col-xs-12">
+                <h1 class="text-danger display-4 nunito">Daily News</h1>
+                <p class="lead nunito">We understand you don’t have time to go through lengthy news articles everyday while studying. That’s why we deliver you all the news you need, in minute-short reads.
+            </div>
+        </div>
         <div class="row mb-3" id="news-list-container">
             <div class="col-xs-12 py-2 my-2" ng-repeat = "news_item in news_array">
                 <div class="card">
-                    <img class="card-img-top img-fluid news-img" ng-class="{{!news_item[3]}} ? '' : 'd-none'" ng-src="{{!news_item[4]}}" alt="news_title_img">
+                    <img class="card-img-top img-fluid news-img" ng-class="{{!news_item[3]}} ? '' : 'd-none'" 
+                    ng-src="{{!news_item[4]}}" alt="news_title_img">
                     <div class="card-body">
-                      <h5 class="card-title nunito" ng-bind = "news_item[0]"></h5>
-                      <p class="card-text line-clamp nunito" ng-bind= "news_item[1]"></p>
-                      <a ng-click="click_me($event)" class="btn btn-outline-grey-faded text-grey-faded nunito">Read More...</a>
+                        <h5 class="card-title nunito" ng-bind = "news_item[0]"></h5>
+                        <p class="card-text line-clamp nunito" ng-bind= "news_item[1]"></p>
+                        <a ng-click="click_me($event)" class="btn btn-outline-grey-faded nunito">Read full coverage</a>
+                        <a ng-href="{{!news_item[5]}}" target="_blank" class="btn btn-outline-success nunito d-none">
+                            <span>Share on  <i class="whatsapp-btn-icn fab fa-whatsapp"></i></span>
+                        </a>
                     </div>
-                    <div class="card-footer text-muted nunito date-text" ng-bind= "news_item[2]">
+                    <div class="card-footer text-muted nunito">
+                        <i class="fas fa-calendar-week"></i>
+                        <span class="date-text" ng-bind= "news_item[2]"></span>
                     </div>
                   </div>
             </div>
