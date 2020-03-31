@@ -1,143 +1,85 @@
 {% extends ../admin_base.html %}
 
 {% block head %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.20/datatables.min.css"/>
 <style>
-    li {
-        padding-top: 20px;
+    .add-csv {
+        position: absolute;
+        top: 5rem;
+        right: 1rem;
     }
 </style>
 {% end %}
 
 {% block body %}
 <div style="text-align: center">
-    <h1>App Metrics Data</h1>
+    <h1 style="margin-bottom: 0px;">App Metrics Data</h1>
+    <small id="last_update_date"></small>
 </div>
-<div style="text-align:center;">
-    <a href="/admin/get_android_app_metrics?action=add_csv">Add CSV data to table</a>
-</div>
-<br />
-<div style="text-align: right; margin-right: 1rem;">
-    <input id="search" type="text" onkeyup="searchApp()" placeholder="Search by app package">
+<div class="add-csv">
+    <small>
+        <a href="/admin/get_android_app_metrics?action=add_csv">Add CSV data</a>
+    </small>
 </div>
 <br />
 <div id="DataTable" style="text-align: center">
+    <table id="table_id" class="display cell-border compact" style="width:100%">
+        <thead>
+            <tr>
+                <th>App package name</th>
+                <th>Active installs</th>
+                <th>Google play rating </th>
+                <th>Status</th>
+                <th>Version name</th>
+                <th>Version code</th>
+                <th>Publishing account</th>
+                <th>App last update</th>
+            </tr>
+        </thead>
+    </table>
 </div>
 {% end %}
 
 {% block footer %}
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.8.4/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.20/datatables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.10.20/sorting/datetime-moment.js"></script>
 <script>
-    LIVE_AJAX = null;
-    window.onload = getDBtable();
-
-    function getDBtable(page_id=1, search=null) {
-        var url = `admin/get_android_app_metrics?action=view_data&page=${page_id}`;
-        if (search) {
-            url += `&search=${search}`;
-        }
-        LIVE_AJAX = $.getJSON(url, function(resp) {
-            if (resp.result.data.total_apps == 0) {
-                var html = `
-                    <div style="text-align:center;">
-                        <b>Currently No Data Available</b>
-                    </div>
-                `;
-                $('#DataTable').html(html);
-                return;
-            }
-            var html =`
-                <tr>
-                    <th>#</th>
-                    <th>package_name</th>
-                    <th>active_installs</th>
-                    <th>new_google_play_rating </th>
-                    <th>status</th>
-                    <th>version_name</th>
-                    <th>version_code</th>
-                    <th>publishing_account</th>
-                    <th>last_update</th>
-                    <th>upload_date</th>
-                </tr>
-            `;            
-            $.each(resp.result.data.data, function(index, dt) {
-                html += `
-                    <tr>
-                        <td>${((page_id - 1) * 50) + index + 1}</td>
-                        <td>${dt[0]}</td>
-                        <td>${dt[1]}</td>
-                        <td>${dt[2]}</td>
-                        <td>${dt[3]}</td>
-                        <td>${dt[4]}</td>
-                        <td>${dt[5]}</td>
-                        <td>${dt[6]}</td>
-                        <td>${localDatetimeString(dt[7])}</td>
-                        <td>${localDatetimeString(dt[8], true)}</td>
-                    </tr>`;
-            });
-            html = `
-                <table border="1" width="1000" align="center">
-                    ${html}
-                </table>`;
-
-            html_footer = "";
-            var no_of_pages = Math.ceil(resp.result.data.total_apps / 50);
-            var pages_with_pagination = pagination(page_id, no_of_pages);
-            $.each(pages_with_pagination, function(_, data){
-                if(isNaN(data)) {
-                    html_footer += `<span class="page-link dot-pagination">${data}</span>`;
-                } else {
-                    html_footer += `
-                        <button onclick="getDBtable(${data}, '${search}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
-                            <span class="page-link">${data}</span>
-                        </button>`;
+    $(document).ready(function() {
+        $.fn.dataTable.moment( 'DD/MM/YYYY' );
+        $('#table_id').DataTable( {
+            ajax: {
+                url: "admin/get_android_app_metrics?action=view_data",
+                dataSrc: function(json) {
+                    for (let i=0; i<json.result.data.data.length; i++) {
+                        let active_install = parseInt(json.result.data.data[i][1]);
+                        active_install = isNaN(active_install) ? 0 : active_install
+                        let google_play_rating = parseFloat(json.result.data.data[i][2]);
+                        google_play_rating = isNaN(google_play_rating) ? 0 : google_play_rating
+                        
+                        json.result.data.data[i][1] = active_install;
+                        json.result.data.data[i][2] = google_play_rating;
+                        json.result.data.data[i][7] = localDatetimeString(json.result.data.data[i][7]);
+                    }
+                    if (json.result.data.last_upload_date) {
+                        let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
+                        $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
+                    }
+                    return json.result.data.data;
                 }
-            });
-            html_footer = `
-                <br />
-                <div aria-label="..." style="text-align:center;">
-                    <div class="pagination flex-wrap">
-                        ${html_footer}
-                    </div>
-                </div>
-                <br />
-                <br />`;
-            
-            $('#DataTable').html(html+html_footer);
-        }); 
-    }
-    function pagination(current, last) {
-        // pagination system with dot
-        var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
-        for (var i = 1; i <= last; i++) {
-            if (i == 1 || i == last || i >= left && i < right) {
-                if (prev_i && i - prev_i != 1) {
-                    paginationData.push(' . . . . ');
-                }
-                paginationData.push(i);
-                prev_i = i;
-            }
-        }
-        return paginationData;
-    }
-
-    function searchApp() {
-        let search = $("#search").val();
-        LIVE_AJAX.abort();
-        getDBtable(1, search);
-    }
+            },
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]]
+        } );
+    } );
 
     function localDatetimeString(date, upload_date=false) {
-        // Generate a user friendly, readable & local time from a string version of standard timestamp
-        var options = { year: 'numeric', month: 'short', day: 'numeric' };
-        if (upload_date) {
-            var options = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-        }
-        date = getStandardDate(date);
-        return (new Date(date)).toLocaleDateString("en-US", options);
-    }
-
-    function getStandardDate(date) {
         date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-        return date;
+        if (upload_date) {
+            return (new Date(date)).toLocaleString('en-IN');    
+        }
+        else {
+            return (new Date(date)).toLocaleDateString('en-IN');
+        }
     }
 </script>
 {% end %}
