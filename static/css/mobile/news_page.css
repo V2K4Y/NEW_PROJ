@@ -17,6 +17,10 @@
     background-color: #8eb7de !important;
 }
 
+.card {
+    transition: box-shadow 0.3s ease-in-out !important;
+}
+
 .date-text {
     font-size: 11px;
 }
@@ -39,6 +43,15 @@
     color: #4e4e4e !important;
 }
 
+.edith .card-footer .fa-calendar-week {
+    font-size: 0.9em !important;
+    color: #a7a7a7 !important;
+}
+
+.edith .lead {
+    font-size: 1.55rem !important;
+}
+
 .line-clamp{
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -51,4 +64,8 @@
     max-height:60px !important;
     text-overflow: ellipsis;
     overflow: hidden;
+}
+
+.whatsapp-btn-icn {
+    font-size: 1.2em;
 }

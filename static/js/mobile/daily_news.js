@@ -9,7 +9,7 @@
             }
             $scope.load_new_page_sc = function(d) {
                 $scope.load(d);
-                $("html, body").animate({ scrollTop: 0 }, 1500);
+                $("html, body").animate({ scrollTop: $("#news-list-container").offset().top - 55 }, 1500);
             }
             $scope.API_response = {};
             $scope.news_array = null;
@@ -39,8 +39,10 @@
                             // news_array stores arrays which in turn stores the data of each news item
                             let news_array = [];
                             response.data.result.data.data.forEach((item) => {
-                                // news item array structure: [title, content, formatted date, hasImgUrl boolean, imageURL]
+                                // news item array structure: 
+                                //[0-title, 1-content, 2-formatted_date, 3-hasImgUrl_boolean, 4-imageURL, 5-WhatsApp_ShareURL]
                                 let news_item = [];
+                                let whatsapp_link = '';
                                 news_item.push(item[1]);
                                 news_item.push(item[2]);
                                 let ev = new Date (item[3]);
@@ -54,6 +56,10 @@
                                   news_item.push(false)
                                 
                                 news_item.push(item[4]);
+
+                                //Encode the title and content of news after applying (WhatsApp) formatting.
+                                whatsapp_link = encodeURI('https://wa.me/?text='+`*${item[1]}*`+'\n'+'_'+item[2]+'_'+'\n\n*Read more on:* www.edugorilla.com/daily_news');
+                                news_item.push(whatsapp_link);
                                 news_array.push(news_item);
                             })
                             $scope.news_array = news_array;
@@ -79,12 +85,18 @@
                 );
                 $scope.click_me = function(event) {
                     $(event.target).prev().toggleClass('line-clamp');
-                    if ($(event.target).text() == 'Read More...') {
+                    if ($(event.target).text() == 'Read full coverage') {
+                        //show whatsapp share button only when news is exanded by user.
+                        $(event.target).next().toggleClass('d-none');
+                        $(event.target).parent().parent().toggleClass('shadow');
                         $(event.target).text("Read Less");
                     }
 
                     else if ($(event.target).text() == 'Read Less') {
-                        $(event.target).text("Read More...")
+                        $(event.target).text("Read full coverage")
+                        //show whatsapp share button only when news is exanded by user.
+                        $(event.target).next().toggleClass('d-none');
+                        $(event.target).parent().parent().toggleClass('shadow');
                     }
                 }
             };
