@@ -1,0 +1,160 @@
+.desktop_news_view_page {
+    padding-top: 25px;
+}
+
+
+@media (min-width: 576px) {
+    .narrow-container {
+        max-width: 540px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .narrow-container {
+        max-width: 720px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .narrow-container {
+        max-width: 720px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    .narrow-container {
+        max-width: 720px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 576px) { 
+    .edith .pagination-md .page-link {
+        padding: 0.5rem 1.25rem;
+        font-size: 1.35rem;
+        line-height: 1.25;
+    }
+    
+    .edith .pagination-md .page-item:first-child .page-link {
+        border-top-left-radius: 0.3rem;
+        border-bottom-left-radius: 0.3rem;
+    }
+    
+    .edith .pagination-md .page-item:last-child .page-link {
+        border-top-right-radius: 0.3rem;
+        border-bottom-right-radius: 0.3rem;
+    }
+ }
+@media (max-width: 425px) {
+    .edith .pagination-md .page-link {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    
+    .edith .pagination-md .page-item:first-child .page-link {
+        border-top-left-radius: 0.2rem;
+        border-bottom-left-radius: 0.2rem;
+    }
+    
+    .edith .pagination-md .page-item:last-child .page-link {
+        border-top-right-radius: 0.2rem;
+        border-bottom-right-radius: 0.2rem;
+    }
+}
+
+
+.edith .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid #e3e6f0;
+    border-radius: 1.25rem;
+}
+
+.edith .card-img-top {
+    width: 100%;
+    border-top-left-radius: calc(1.25rem - 1px) !important;
+    border-top-right-radius: calc(1.25rem - 1px) !important;
+}
+
+.edith .card-footer {
+    padding: 0.75rem 1.25rem;
+    background-color:white !important;
+    border-top: none !important;
+}
+
+.edith .card-footer:last-child {
+    border-radius: 0 0 calc(1.25rem - 1px) calc(1.25rem - 1px) !important;
+}
+
+.edith .card-header:first-child {
+    border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0 !important;
+}
+
+.edith .card-footer .fa-calendar-week {
+    font-size: 1.2em !important;
+    color: #a7a7a7 !important;
+}
+
+.page-link:hover {
+    cursor: pointer !important; 
+}
+
+.news-img {
+    max-height: 20em !important;
+}
+
+.card-body p {
+    --lh: 1.8rem;
+    line-height: var(--lh);
+    transition:max-height 1s ease-in-out;
+    max-height: 3000px;
+}
+
+.faded-active {
+    background-color: #8eb7de !important;
+}
+
+.date-text {
+    font-size: 11px;
+}
+
+.btn-outline-grey-faded {
+    border-color: lightgray !important; 
+    color: #4e4e4e !important;
+}
+
+.btn-outline-grey-faded:focus {
+    box-shadow: none !important;
+}
+
+.btn-outline-grey-faded:active {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+.text-grey-faded {
+    color: #4e4e4e !important;
+}
+
+.line-clamp{
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: calc(var(--lh) * 2) !important;
+}
+
+.line-clamp2 {
+    max-height:60px !important;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}

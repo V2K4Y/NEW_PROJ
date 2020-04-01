@@ -18,7 +18,7 @@ class DailyNews(BaseHandler):
         if self.isMobile():
             self.render("mobile/daily_news.html", r_data=self.eg_hosttable_meta)
         else:
-            self.redirect("/")
+            self.render("daily_news.html", r_data=self.eg_hosttable_meta)
 
 
 ##############################################
