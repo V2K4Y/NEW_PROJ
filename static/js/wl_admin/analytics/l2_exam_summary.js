@@ -131,16 +131,13 @@ function restructureJson(res){
     let i;
     for (i in res){
         let flag=isExists(temp,res[i][0])
-        if (flag== -1)
-        {
-        temp.push(
-            {
+        if (flag== -1){
+        temp.push({
                 'id' : res[i][0],
                 'name':res[i][1],
                 'lang':[res[i][2]],
                 'count':[res[i][3]],
-            }
-        );
+            });
         }
 
         else{
@@ -161,7 +158,6 @@ async function fetch_lang(lang) {
             let mm=JSON.stringify(json_data[k]);
             l+=(JSON.parse(mm)['fullname'])+",";
         });
-            console.log(l)
         });
         return l;
     };
