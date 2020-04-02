@@ -36,6 +36,18 @@
                 <th>App last update</th>
             </tr>
         </thead>
+        <tfoot>
+            <tr style="display: none;">
+                <th>App package name</th>
+                <th>Active installs</th>
+                <th>Google play rating </th>
+                <th>Status</th>
+                <th>Version name</th>
+                <th>Version code</th>
+                <th>Publishing account</th>
+                <th>App last update</th>
+            </tr>
+        </tfoot>
     </table>
 </div>
 {% end %}
@@ -47,7 +59,7 @@
 <script>
     $(document).ready(function() {
         $.fn.dataTable.moment( 'DD/MM/YYYY' );
-        $('#table_id').DataTable( {
+        var dataTableCustom = $('#table_id').DataTable( {
             ajax: {
                 url: "admin/get_android_app_metrics?action=view_data",
                 dataSrc: function(json) {
@@ -64,6 +76,25 @@
                     if (json.result.data.last_upload_date) {
                         let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
                         $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
+
+                        // Setup - add a text input to each footer cell
+                        $('#table_id tfoot th').each( function () {
+                            var title = $(this).text();
+                            $(this).html( '<input type="text" placeholder="Search '+title+'" />' );
+                        });
+                        $('#table_id tfoot tr').show();
+                        // Apply the search
+                        dataTableCustom.columns().every( function () {
+                            var that = this;
+                    
+                            $( 'input', this.footer() ).on( 'keyup change clear', function () {
+                                if ( that.search() !== this.value ) {
+                                    that
+                                        .search( this.value )
+                                        .draw();
+                                }
+                            } );
+                        } );
                     }
                     return json.result.data.data;
                 }
