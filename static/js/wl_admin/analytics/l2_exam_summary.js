@@ -115,37 +115,98 @@ function updateUserReviews(page_id=1) {
         }
     });
 }
-//######################################## FETCHLANGUAGE FROM languages_map.json #####################
-async function fetch_lang(i) {
+//######################################## FETCH LANGUAGE FROM languages_map.json ####################
+//Check whether that section id  exists or not
+function isExists(data,id){
+    for ( var i=0; i < data.length; i++) {
+        if (data[i].id == id)
+            return i;
+        }
+    return -1;
+}
+
+//Restructuring JSON Data for the Language Table 
+function restructureJson(res){
+    let temp=[];
+    let i;
+    for (i in res){
+        let flag=isExists(temp,res[i][0])
+        if (flag== -1){
+        temp.push({
+                'id' : res[i][0],
+                'name':res[i][1],
+                'lang':[res[i][2]],
+                'count':[res[i][3]],
+            });
+        }
+
+        else{
+            
+            temp[flag].lang.push(res[i][2]);
+            temp[flag].count.push(res[i][3]);
+        }
+    }
+    return temp;
+}
+//###################################### FETCH LANGUAGE FROM languages_map.json #####################
+async function fetch_lang(lang) {
     let l="";
+
     await $.getJSON('/static/json/languages_map.json',function(json){
         let json_data=(json);
-        $.each(JSON.parse(i),function(_,k){
-            let mm=JSON.stringify(json_data[k])
+        $.each(JSON.parse(lang),function(_,k){
+            let mm=JSON.stringify(json_data[k]);
             l+=(JSON.parse(mm)['fullname'])+",";
         });
-        
-    ;});
-    return l;
-}
-//######################################## EXAM TABLE DATA #########################################
+        });
+        return l;
+    };
+
+//########################################  EXAM TABLE DATA  #########################################
 async function updateExamLanguageTable(dataset){
     let html = "";
     let k;
     let node;
+    let index=0;
     for (node in dataset){
-        await fetch_lang(dataset[node][0]).then(function (value){
+        let nested_data="";
+        for( let ll=0;ll< dataset[node].lang.length;ll++){
+            await fetch_lang(dataset[node].lang[ll]).then(function (value){
             k=value;
+            nested_data+=`<li>${k.substring(0,k.length-1)+" ("+dataset[node].count[ll]+")"}</li>`
+                        
         });
+        };
+        nested_data=`<ul  style="padding: 0; list-style-type: none;vertical-align: middle;" >
+                        ${nested_data}
+                    </ul>`
+
         html += `
-                <li><small style="font-weight:bold;">${k.substring(0,k.length-1)+" ("+dataset[node][1]+")"}</small></li>`
-    }
-        html=` 
-                <ul  style="padding: 0; list-style-type: none;" >
-                    ${html}
-                </ul>`
-    $('#language_breakdown').html(html).parents('.card').fadeTo(400, 1);
+            <tr>
+                <td style="vertical-align: middle;">${index+1}</td>
+                <td style="vertical-align: middle;">${dataset[node].name}</td>
+                <td style="vertical-align: middle;">${nested_data}</td>
+            </tr>`;
+        index=index+1;
+    };
+    html = `
+        <div class="col-12">
+            <table class="table table-responsive-xl table-bordered animated fadeIn text-center" >
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Section</th>
+                        <th>Language Available</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>
+        </div>`;
+        $('#l2_exam_card .card-body').html(html);// Update table
+        $('#l2_exam_card').fadeTo(500, 1);       //Update Card
 }
+
+
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
     /*
     This function is responsible for updating below mentioned UI elements:
@@ -153,12 +214,15 @@ async function updateExamLanguageTable(dataset){
         • Test Count 
         • Total Earnings
         • Transaction Count
-        • Users Attemnmpted Free Tests
+        • Users Attempted Free Tests
         • Total Installs
         • AppStore Ratings
         • open Fresh Desk Tickets 
         • User Test Report  Rating Graph
+        • Revenue  Graph
+        • Average User Test Rating Card
         • User FreshDesk Ticket Status 
+        • Update Freshdesk Ticket Table on Click 
         • Exam Language Table 
     */
 
@@ -214,7 +278,6 @@ function updateL2ExamSummary() {
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
             $('#average_test_rating').html(avg_test_rating);
             $("#recent_app_version").html(resp_data.app_version_no == null ? `<span class="small text-muted">App not mapped</span>`:resp_data.app_version_no);
-
             $("#recent_app_version").parents('.card').fadeTo(400, 1);
             $('#average_test_rating').parents('.card').fadeTo(400, 1);
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
@@ -227,10 +290,13 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+
             //Update Revenue Graph
             drawPaymentGraph(resp_data['revenue_data']);
+            //Restructuring Data for Language Table
+            let lang_table_data = restructureJson(resp_data['language_breakdown']);
             //Update language breakdown 
-            updateExamLanguageTable(resp_data['language_breakdown']);
+            updateExamLanguageTable(lang_table_data);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
@@ -238,7 +304,6 @@ function updateL2ExamSummary() {
         }
     });
 }
-
 // ####################################### EXAM RATING LINE GRAPH #############################################
 
 function updateExamRatingLineGraph(dataset) {
@@ -599,6 +664,95 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
     });
     removeLoadingAnimationCallback();
 }
+//##########################################################################################################
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+function getStandardDate(date) {
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+// ##################################### Fresh Desk Ticket Details ########################################
+$('#card_freshdesk').click(function(){
+    freshDeskOpenTicketDetails();
+});
+
+function freshDeskOpenTicketDetails(page_id=1) {
+    let l2_id = $('select[name="l2_exam_dropdown"]').val();
+    let url = `/wl_admin/analytics/exam_summary?action=get_fdesk_data&l2_id=${l2_id}&page=${page_id}`;
+    $.get(url,function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let fresh_desk_html = "", pagination_html = "";
+            if(json_data['count'] > 0) {
+                fresh_desk_html =getFreshdeskTicketDetails(json_data['data'],page_id);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_rows_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="freshDeskOpenTicketDetails(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="...">
+                                <ul class="pagination justify-content-center">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            } 
+            else {
+                fresh_desk_html = '<center><h4 class="text-danger">No Data available</h4></center>';
+            }
+            $("#freshdesk_details").html(fresh_desk_html);
+            $('#footer').html(pagination_html);
+            $("#Freshdesk").modal("show");
+        }
+    });
+}
+//#########################################################################################################
+function getFreshdeskTicketDetails(dataset,page_id) {
+    let html = '';
+    let f_link='https://edugorilla.freshdesk.com/a/tickets/';
+    if(dataset.length) {
+        $.each(dataset, function(index, data) {
+            html += `
+                <tr>
+                    <td>${index + 1 + (page_id - 1) * 20}</td>
+                    <td style="min-width: 8em;">
+                        <div>${localDatetimeString(data[1])}</div>
+                        <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[1])}</div>
+                    </td>
+                    <td style="min-width: 16em;"><a href=${f_link.concat(data[0])} target="_blank">Click Here For Details</a></td>
+                </tr>`;
+        });
+        html = `
+            <table class="table table-bordered animated fadeIn text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date created </th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>
+            </table>`;
+    }
+    return html;
+};
 
 // ############################################ SELECT2 UTIL ##############################################
 

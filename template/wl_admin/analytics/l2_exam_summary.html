@@ -91,7 +91,7 @@
         </div>
     </div>
     <div class="col-md-2 col-6">
-        <div class="card text-white bg-primary" style="opacity: 0;">
+        <div class="card text-white bg-primary" style="opacity: 0;" id ="card_freshdesk">
             <div class="card-body">
                 <div class="h1 text-muted text-right mb-2">
                     <i class="fa fa-ticket"></i>
@@ -101,7 +101,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-2 col-6">
+        <div class="col-md-2 col-6">
         <div class="card text-white bg-primary" style="opacity: 0;">
             <div class="card-body">
                 <div class="h1 text-muted text-right mb-2">
@@ -138,18 +138,6 @@
             </div>
         </div>
     </div>
-    <div class="col-md-2 col-6" >
-        <div class="card text-white bg-primary" style="opacity: 0;">
-            <div class="card-body">
-                <div class="h1 text-muted text-right mb-2">
-                    <i class="fa fa-language"></i>
-                </div>
-                <div  id="language_breakdown" ></div>
-                <small class="text-uppercase font-weight-bold">Languages Available</small>
-            </div>
-        </div>
-    </div>
-
 </div>
 <div class="row justify-content-center mb-4">
     <div class="col-md-3 col-sm-12" style="opacity: 0;">
@@ -167,6 +155,16 @@
 </div>
 
 <div class="row justify-content-center">
+    <!-- Language Table Data -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="l2_exam_card" style="opacity: 0;">
+            <div class="card-header  text-center">
+                <strong>Language Data</strong>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+    </div>
     <!-- CARD 1:Revenue Ticket Status -->
     <div class="col-sm-12 col-md-10">
         <div class="card" style="opacity: 0;" id="card_transactions_graph">
@@ -287,6 +285,19 @@
         </div>
     </div>
 </div>
+<div class="modal table-freshdesk " tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id ="Freshdesk">
+    <div class="modal-dialog modal-lg freshdesk-lg ">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h4 class="modal-title" id="myLargeModalLabel">Freshdesk Ticket Details</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body table-responsive" id="freshdesk_details"></div>
+          <div class="modal-footer freshdesk-footer" id ="footer" ></div>
+      </div>
+    </div>
+</div>
+  
 {% end %}
 
 {% block resources_footer %}

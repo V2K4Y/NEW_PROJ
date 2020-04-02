@@ -272,7 +272,10 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
             ##########################################################################################
             # handlers to manage the Test JSON zip
-            (r"/api/v1/book/create_book_test_data_zip", handlers.admin.CreateBookTestDataZip)
+            (r"/api/v1/book/create_book_test_data_zip", handlers.admin.CreateBookTestDataZip),
+            ##########################################################################################
+            # handlers to manage local service data
+            (r"/api/v1/local_service_operation", handlers.admin.LocalServiceOperation)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
