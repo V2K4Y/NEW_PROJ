@@ -473,6 +473,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var l2_id = document.getElementById('idL2').innerText;
 		var sku_raw = '';
 		var all_reviews = '';
+		var all_offers = '';
 		for(var i=0; i<7; i++) {
 			sku_raw += l2_id;
 			if (i > 3) continue;
@@ -491,6 +492,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			all_reviews += r;
 		}
 		all_reviews = all_reviews.slice(0, all_reviews.length-1);
+		for(let i=0; i<$scope.freshPackageData.length; i++) {
+			let f = `{
+				"@type": "Offer",
+				"url": "${location.origin+location.pathname}",
+				"name": "${$scope.freshPackageData[i].name}",
+				"priceCurrency": "INR",
+				"price": "${$scope.freshPackageData[i].varieties[0][0]}",
+				"priceValidUntil": "2021-05-29",
+				"availability": "http://schema.org/InStock",
+				"seller": {
+					"@type": "Organization",
+					"name": "${brand_name}"
+				}
+			},`;
+			all_offers += f;
+		}
+		all_offers = all_offers.slice(0, all_offers.length-1);
 		var sku = Math.abs(sku_raw).toString(32);
 		var str = new Date().getTime();
 		var a = `<script type = "application/ld+json" > {
@@ -537,20 +555,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"image": "${location.origin}/static/images/og_image.png",
 				"headline": "${document.title}",
 				"datePublished": "2019-08-02T07:00:00.000Z",
-				"dateModified": "2019-08-02T07:00:00.000Z",
+				"dateModified": "${new Date(new Date().setDate(new Date().getDate() - 1)).toISOString()}",
 				"author": {
-					"@type": "Organization",
-					"name": "${document.getElementById('brand_name').innerText}"
+					"@type": "Person",
+					"name": "Rohit Manglik",
+					"url": ""
 				},
 				"publisher": {
 					"@type": "Organization",
 					"name": "${document.getElementById('brand_name').innerText}",
+					"url": "https://edugorilla.com/",
 					"logo": {
 						"@type": "ImageObject",
 						"url": "${location.origin}/static/images/og_image.png"
 					}
 				},
-				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now."
+				"description": "The most expected ${document.getElementById('titleL2').innerText} mock test questions - ${document.getElementById('titleL2').innerText} online test series by ${document.getElementById('brand_name').innerText}. Practice ${document.getElementById('titleL2').innerText} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!",
+				"keywords": ["${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Mock Test","${document.getElementById('titleL2').innerText} Mock Tests","${document.getElementById('titleL2').innerText} Test Series","${document.getElementById('titleL2').innerText} Online Test Series","${document.getElementById('titleL2').innerText} Practice Test","${document.getElementById('titleL2').innerText} Syllabus","Notification for ${document.getElementById('titleL2').innerText}","Application Details of ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Eligibility Criteria","${document.getElementById('titleL2').innerText} Exam Pattern","Vacancy Details for ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Exam Date","${document.getElementById('titleL2').innerText} Cut off]"]
 				},
 				{
 				"@type": "Product",
@@ -573,14 +594,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
 					"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
 				},
-				"offers": {
-					"@type": "Offer",
-					"url": "${location.origin+location.pathname}",
-					"priceCurrency": "INR",
-					"price": "${$scope.minimumPackPrice}",
-					"priceValidUntil": "2020-05-29",
-					"availability": "http://schema.org/InStock"
-				}
+				"offers": [
+					${all_offers}
+				]
 			}]
 		} </script>`;
 		$scope.schemaGenerated = true;
