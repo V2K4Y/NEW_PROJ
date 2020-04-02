@@ -115,7 +115,7 @@ function updateUserReviews(page_id=1) {
         }
     });
 }
-
+//######################################## FETCH LANGUAGE FROM languages_map.json ####################
 //Check whether that section id  exists or not
 function isExists(data,id){
     for ( var i=0; i < data.length; i++) {
@@ -226,6 +226,7 @@ async function updateExamLanguageTable(dataset){
         • Revenue  Graph
         • Average User Test Rating Card
         • User FreshDesk Ticket Status 
+        • Update Freshdesk Ticket Table on Click 
         • Exam Language Table 
     */
 
@@ -281,7 +282,6 @@ function updateL2ExamSummary() {
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
             $('#average_test_rating').html(avg_test_rating);
             $("#recent_app_version").html(resp_data.app_version_no == null ? `<span class="small text-muted">App not mapped</span>`:resp_data.app_version_no);
-
             $("#recent_app_version").parents('.card').fadeTo(400, 1);
             $('#average_test_rating').parents('.card').fadeTo(400, 1);
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
@@ -668,6 +668,95 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
     });
     removeLoadingAnimationCallback();
 }
+//##########################################################################################################
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+function getStandardDate(date) {
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+// ##################################### Fresh Desk Ticket Details ########################################
+$('#card_freshdesk').click(function(){
+    freshDeskOpenTicketDetails();
+});
+
+function freshDeskOpenTicketDetails(page_id=1) {
+    let l2_id = $('select[name="l2_exam_dropdown"]').val();
+    let url = `/wl_admin/analytics/exam_summary?action=get_fdesk_data&l2_id=${l2_id}&page=${page_id}`;
+    $.get(url,function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let fresh_desk_html = "", pagination_html = "";
+            if(json_data['count'] > 0) {
+                fresh_desk_html =getFreshdeskTicketDetails(json_data['data'],page_id);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_rows_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="freshDeskOpenTicketDetails(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="...">
+                                <ul class="pagination justify-content-center">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            } 
+            else {
+                fresh_desk_html = '<center><h4 class="text-danger">No Data available</h4></center>';
+            }
+            $("#freshdesk_details").html(fresh_desk_html);
+            $('#footer').html(pagination_html);
+            $("#Freshdesk").modal("show");
+        }
+    });
+}
+//#########################################################################################################
+function getFreshdeskTicketDetails(dataset,page_id) {
+    let html = '';
+    let f_link='https://edugorilla.freshdesk.com/a/tickets/';
+    if(dataset.length) {
+        $.each(dataset, function(index, data) {
+            html += `
+                <tr>
+                    <td>${index + 1 + (page_id - 1) * 20}</td>
+                    <td style="min-width: 8em;">
+                        <div>${localDatetimeString(data[1])}</div>
+                        <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[1])}</div>
+                    </td>
+                    <td style="min-width: 16em;"><a href=${f_link.concat(data[0])} target="_blank">Click Here For Details</a></td>
+                </tr>`;
+        });
+        html = `
+            <table class="table table-bordered animated fadeIn text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date created </th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>
+            </table>`;
+    }
+    return html;
+};
 
 // ############################################ SELECT2 UTIL ##############################################
 
