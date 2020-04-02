@@ -2139,6 +2139,89 @@ class AndroidSocialLoginCredentials(BaseHandler):
 
             return self.write_api_response(1)
 
+class LocalServiceOperation(BaseHandler):
+    '''
+    This handler manages local Service Operations
+    '''
+    async def get(self):
+        LOCALSERVICE_KEY = os.getenv('LOCALSERVICE_KEY')
+        API_KEY = self.get_argument('API_KEY', None)
+
+        if API_KEY != LOCALSERVICE_KEY:
+            return self.write_api_response('', False, 'UnAuthorized')
+
+        action = self.get_argument('action', None)
+
+        if action == 'get_client_url_from_client_id':
+            client_id = self.get_argument('client_id', None)
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT fqdn FROM eg_whitelabel_clients WHERE id = $1'
+                fqdn = await connection.fetchval(q, int(client_id))
+                if fqdn is None:
+                   return self.write_api_response('', False, 'client not found')
+                else:
+                    response_ds = {'url':fqdn}
+                    return self.write_api_response(response_ds)
+        if action == 'get_l0_id_from_l2_id':
+            l2_id = self.get_argument('l2_id', None)
+
+            if l2_id is None:
+                return self.write_api_response('', False, 'l2_id is required')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.id AS L0 FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON (L1.parent_id = L0.id)
+                    INNER JOIN eg_exams AS L2 ON (L2.parent_id = L1.id)
+                    WHERE L2.id=$1
+                    '''
+                l0_id = await connection.fetchval(q, int(l2_id))
+                if l0_id is None:
+                   return self.write_api_response('', False, 'l0 not found')
+                else:
+                    response_ds = {'l0_id':l0_id}
+                    return self.write_api_response(response_ds)
+        self.write_api_response('', False, 'Invalid action')
+
+
+    async def post(self):
+        LOCALSERVICE_KEY = os.getenv('LOCALSERVICE_KEY')
+        API_KEY = self.get_argument('API_KEY', None)
+
+        if API_KEY != LOCALSERVICE_KEY:
+            return self.write_api_response('', False, 'UnAuthorized')
+
+        action = self.get_argument('action', None)
+
+        if action == 'update_app_link':
+            link_type = self.get_body_argument('link_type', None)
+            app_link = self.get_body_argument('app_link', None)
+
+            '''
+            link_type play_store contains the live link of the app.
+            link_type temp_link contains the temporary link of apk uploaded in DropBox.
+            '''
+            if link_type == 'play_store' or link_type == 'temp_link': # checking whether given link_type is among the allowed link_type
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='app_links'";
+                        app_links_data = await connection.fetchval(q, self.eg_hosttable_prefix)
+                        # app link data is not present
+                        if app_links_data is None:
+                            app_links_data = {
+                                link_type : app_link
+                            }
+                            q = "INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value) VALUES($1, 'app_links', $2)"
+                            await connection.execute(q, self.eg_hosttable_prefix, escape.json_encode(app_links_data))
+                        else: # app link data already present need to update the old value
+                            app_links_json = escape.json_decode(app_links_data)
+                            app_links_json[link_type] = app_link
+                            q = "UPDATE eg_whitelabel_client_meta SET meta_value = $1 WHERE meta_key = 'app_links' AND client_id = $2"
+                            await connection.execute(q, escape.json_encode(app_links_json), self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
+            else:
+                return self.write_api_response('', False, 'link_type not correct')
+
 
 class ajaxToggleGoogleBilling(BaseHandler):
     '''
