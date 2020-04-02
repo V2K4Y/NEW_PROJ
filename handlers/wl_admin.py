@@ -5594,6 +5594,30 @@ class L2ExamSummary(BaseHandler):
             response_ds = [(_['l2_id'], _['l2_name']) for _ in res]
             return self.write_api_response(response_ds)
 
+        ############################# Freshdesk Ticket Details ################################
+        if action == 'get_fdesk_data':
+            l2_id = int(self.get_argument('l2_id'))
+            page = int(self.get_argument('page', 1))
+            max_rows_per_page = 20
+            offset = (page - 1) * max_rows_per_page
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EFTI.freshdesk_ticket_id as f_id, EFTI.date_created::TEXT as date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_freshdesk_ticket_insight AS EFTI
+                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 AND EFTI.freshdesk_ticket_status=2
+                    ORDER BY date_created DESC LIMIT $2 OFFSET $3;
+                    '''
+                res = await connection.fetch(q, l2_id, max_rows_per_page, offset)
+            response_ds = {
+                'max_rows_per_page': max_rows_per_page,
+                'count': res[0]['total_row_count'] if res else 0,
+                'data': [[_['f_id'], _['date_created']] for _ in res]
+            }
+            return self.write_api_response(response_ds)
+
         if action == 'get_l2_exam_data':
             '''
             Get data for exam summary whose id is "l2_id" for a certian period of time passed in query argument
@@ -5615,6 +5639,7 @@ class L2ExamSummary(BaseHandler):
                 'app_version_no':None,
                 'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
+                'freshdesk_ticket_details':0,
                 'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
