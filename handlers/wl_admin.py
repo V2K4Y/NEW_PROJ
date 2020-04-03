@@ -5341,6 +5341,14 @@ class FirebaseFetchSendNotification(BaseHandler):
             response_ds = list(map(lambda row: dict(row), notification_log))
             return self.write_api_response(response_ds)
 
+        elif action == "show_extra_data":
+            notification_id = self.get_argument('notification_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT json_each_text(efnd.extra_data ::json) FROM eg_firebase_notification_data AS efnd WHERE efnd.id = $1"
+                extra_data = await connection.fetch(q, int(notification_id))
+            response_ds = list(map(lambda row: dict(row), extra_data))
+            return self.write_api_response(response_ds)
+
         elif action == "notification_template_list":
             response_data = []
             response_ds = {"count":0, "paged_results":[]}
@@ -5348,7 +5356,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             offset = (page_no - 1) * 50
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_id AS activity_id, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.notification_type AS notification_type, L2.exam_name AS l2_name, L2.id AS l2_id, L1.exam_name AS l1_name, L1.id AS l1_id, L0.exam_name AS l0_name, L0.id AS l0_id
+                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_id AS activity_id, efnd.activity_data AS activity_data, efnd.notification_type AS notification_type, L2.exam_name AS l2_name, L2.id AS l2_id, L1.exam_name AS l1_name, L1.id AS l1_id, L0.exam_name AS l0_name, L0.id AS l0_id
                     FROM eg_firebase_notification_data AS efnd
                     LEFT JOIN eg_exams AS L2 ON efnd.exam_id = L2.id
                     LEFT JOIN eg_exams AS L1 ON L2.parent_id = L1.id
