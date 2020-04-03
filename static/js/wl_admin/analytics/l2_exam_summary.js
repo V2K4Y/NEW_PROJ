@@ -734,6 +734,7 @@ function getFreshdeskTicketDetails(dataset,page_id) {
                         <div>${localDatetimeString(data[1])}</div>
                         <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[1])}</div>
                     </td>
+                    <td>${data[2]}</td>
                     <td style="min-width: 16em;"><a href=${f_link.concat(data[0])} target="_blank">Click Here For Details</a></td>
                 </tr>`;
         });
@@ -743,6 +744,7 @@ function getFreshdeskTicketDetails(dataset,page_id) {
                     <tr>
                         <th>#</th>
                         <th>Date created </th>
+                        <th>Question Error Type </th>
                         <th>Link</th>
                     </tr>
                 </thead>

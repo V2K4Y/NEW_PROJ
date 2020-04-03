@@ -5610,8 +5610,9 @@ class L2ExamSummary(BaseHandler):
             offset = (page - 1) * max_rows_per_page
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EFTI.freshdesk_ticket_id as f_id, EFTI.date_created::TEXT as date_created, COUNT(1) OVER() AS total_row_count
+                    SELECT EFTI.freshdesk_ticket_id as f_id, EFTI.date_created::TEXT as date_created, EFQET.question_error_type as question_error_type ,COUNT(1) OVER() AS total_row_count
                     FROM eg_freshdesk_ticket_insight AS EFTI
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFTI.l5_question_error_type_id=EFQET.ID
                     INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
@@ -5622,7 +5623,7 @@ class L2ExamSummary(BaseHandler):
             response_ds = {
                 'max_rows_per_page': max_rows_per_page,
                 'count': res[0]['total_row_count'] if res else 0,
-                'data': [[_['f_id'], _['date_created']] for _ in res]
+                'data': [[_['f_id'], _['date_created'], _['question_error_type']] for _ in res]
             }
             return self.write_api_response(response_ds)
 
