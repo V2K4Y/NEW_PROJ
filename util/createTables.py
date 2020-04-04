@@ -2027,6 +2027,85 @@ CREATE TABLE eg_cron_services_log (
 );
 '''
 
+'''
+Stores records of Books
+    • ID                    : Store the serial no.
+                              i.e. Book Id
+    • test_url              : Store the test_url
+    • isbn                  : Store the Book isbn number
+    • edition               : Store the edition
+    • price                 : Store the price
+    • book_title            : Store the book title
+    • book_subtitle         : Store book subtitle
+    • cover_page_data       : Store the data which are used in book cover page
+    • about_the_exam        : Store the Content of About the exam page
+    • l1_name               : Store the Exam name
+    • exam_cutoff           : Store thr cutoff of the exam
+    • all_img_links         : Store the all img path which are generated.
+                              1. Book Front Cover
+                              2. Book After Front Cover
+                              3. Book Back Cover
+                              4. QR Code
+                              5. Amazon Demand Page
+                              6. Repro Demand Page
+    • book_data_list        : Store the json of List of all chapters hierarchy list
+    • table_of_content_list : Store the json of "Table of Content page" data
+    • created_files         : Store List of those files which are generated in Docx format
+    • date_created          : Store the Date in TIMESTAMP Format when book is created
+    • status                : Store the status in numeric format
+                              0 = Pending, 1 = Processing, 2 = Completed
+    • created_by            : Store user's id who created a book 
+'''
+eg_book_details = '''
+CREATE TABLE eg_book_details(
+    ID SERIAL NOT NULL,
+    test_url VARCHAR(255) NOT NULL,
+    isbn VARCHAR(25) NOT NULL,
+    edition VARCHAR(10) NOT NULL,
+    price NUMERIC(7,2) NOT NULL,
+    book_title VARCHAR(50) NOT NULL,
+    book_subtitle VARCHAR(50) NOT NULL,
+    cover_page_data TEXT NOT NULL,
+    about_the_exam TEXT NOT NULL,
+    l1_name VARCHAR(50) NOT NULL,
+    exam_cutoff NUMERIC NOT NULL,
+    all_img_links TEXT,
+    book_data_list TEXT,
+    table_of_content_list TEXT,
+    created_files TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    status INTEGER,
+    created_by TEXT,
+    PRIMARY KEY (ID)
+);'''
+
+'''
+Stores the qdata, answer, test_insight, test_score_data
+    • ID                : Store the serial no.
+    • book_id           : book id Referenced with book_details(ID) 
+    • test_id           : Store the L5 id
+    • chapter_name      : Store the name of the chapter
+    • test_data         : Store the Chapter Data
+                          1. question data 
+                          2. answer data
+                          3. performance data
+    • qid_json_map      : Store the qid mapping json
+    • generate_status   : Store the status in numeric format
+                          0 = Pending, 1 = Processing, 2 = Completed
+'''
+eg_book_data = '''
+CREATE TABLE eg_book_data(
+    ID SERIAL NOT NULL,
+    book_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    chapter_name VARCHAR(150) NOT NULL,
+    test_data TEXT,
+    qid_json_map TEXT,
+    generate_status INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_exams(ID)
+);'''
+
 ################################################################################################################
 
 def getRandomPassword():
@@ -2126,6 +2205,8 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
             await connection.execute(eg_analytics_freshdesk_ticket_status)
+            await connection.execute(eg_book_details)
+            await connection.execute(eg_book_data)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
