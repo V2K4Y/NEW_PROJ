@@ -518,6 +518,22 @@ function deleteOption(e) {
     }
 }
 
+function submitLatexInput() {
+    // Get input container id in which the text has to be routed
+    let triggerer_trumbowyg_id = $('#latex_modal_container .triggerer_trumbowyg_id').html();
+    // Append LaTeX code
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    let new_html = current_html + "<br />" + $('#latex_modal_container textarea').val();
+    $(triggerer_trumbowyg_id).trumbowyg('html', new_html);
+    // Close the modal
+    $('#latex_modal_container').modal('hide');
+}
+
+$('#latex_modal_container').on('shown.bs.modal', function () {
+    // Event listener to automatically highlight the cursor in the text-area
+    $('#latex_modal_container textarea').focus();
+});
+
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
