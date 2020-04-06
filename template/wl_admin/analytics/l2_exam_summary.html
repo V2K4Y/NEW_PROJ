@@ -216,8 +216,33 @@
             </div>
         </div>
     </div>
+    <!-- CARD 3: Android App rating Graph -->
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="android_app_rating" style="opacity: 0;">
+            <div class="card-header text-center">
+                <strong>Android App Rating Graph <span class="small text-muted data_last_fetch"></span></strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none; padding: 10em 0em;">
+                                <div><img src="{{ static_url('images/analytics.png') }}"></img></div>
+                                <div class="text-muted">Data not available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <!-- CARD 3: Freshdesk Ticket Status -->
+    <!-- CARD 4: Freshdesk Ticket Status -->
     <div class="col-sm-12 col-md-10">
         <div class="card" id="card_ticket_status" style="opacity: 0;">
             <div class="card-header text-center">

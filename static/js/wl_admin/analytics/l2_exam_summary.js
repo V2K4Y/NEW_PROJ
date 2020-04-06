@@ -8,6 +8,7 @@ const CONST_MONTH = CONST_DAY*30;
 var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
 var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
 var TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
+var APP_RATING_GRAPH = null;                        // Holds instance of App Rating Line Graph
 
 window.onload = init();
 
@@ -256,6 +257,10 @@ function updateL2ExamSummary() {
     let load_exam_rating_animation_node = $('#card_exam_rating .canvasWrapper');
     toggleLoadAnimation(load_exam_rating_animation_node, 'on');
 
+    // Show loading animation in app rating line graph
+    let load_app_rating_animation_node = $('#android_app_rating .canvasWrapper');
+    toggleLoadAnimation(load_app_rating_animation_node, 'on');
+
     // Show loading animation in Revenue graph
     let load_revenue_animation_node = $('#card_transactions_graph .canvasWrapper');
     toggleLoadAnimation(load_revenue_animation_node , 'on');
@@ -290,6 +295,7 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            
 
             //Update Revenue Graph
             drawPaymentGraph(resp_data['revenue_data']);
@@ -297,6 +303,8 @@ function updateL2ExamSummary() {
             let lang_table_data = restructureJson(resp_data['language_breakdown']);
             //Update language breakdown 
             updateExamLanguageTable(lang_table_data);
+            //Update App Rating Graph
+            updateAppRatingLineGraph(resp_data['app_rating_graph']);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
@@ -542,7 +550,108 @@ function createGraph(sales_graph_ds, date_format, unit,removeLoadingAnimationCal
     });
     removeLoadingAnimationCallback();
 }
+// ####################################### APP RATING LINE  GRAPH ###############################################
 
+function updateAppRatingLineGraph(dataset) {
+    let app_rating_graph_ds= [];
+    let data = [];
+    $.each(dataset['data'], function(_, node) {
+        data.push({x: node[0], y: round2DecimalPlaces(node[1])});
+    });
+    if(data.length) {
+        app_rating_graph_ds = [{
+            'label': 'App Rating',
+            'fill': false,
+            'borderWidth': 2,
+            'data': data,
+        }];
+        }
+
+    let unit = dataset['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
+
+    // Last update Date
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
+    $('#android_app_rating .data_last_fetch').html(message);
+
+    let load_app_rating_animation_node = $('#android_app_rating .canvasWrapper');
+    updateAppRatingLineGraphCanvas(app_rating_graph_ds, date_format, unit, function() {
+        toggleLoadAnimation(load_app_rating_animation_node, 'off');
+    });
+}
+
+function updateAppRatingLineGraphCanvas(app_rating_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if (APP_RATING_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        APP_RATING_GRAPH.destroy();
+    }
+
+    if(!app_rating_graph_ds.length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#android_app_rating ').fadeTo(400, 1);
+        $('#android_app_rating  .canvasAreaWrapper').hide();
+        $('#android_app_rating  .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#android_app_rating  .canvasAreaWrapper').fadeIn();                    // Show canvas
+    $('#android_app_rating  .no_data').hide();                                // Hide no-data message
+    $('#android_app_rating  .canvasAreaWrapper canvas').prop('height', 350);  // Explicit height setting
+    $('#android_app_rating ').fadeTo(400, 1);
+
+    // Prepare chart
+    APP_RATING_GRAPH = new Chart($('#android_app_rating canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: app_rating_graph_ds
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            legend: {
+                //The chart legend displays data about the datasets that are appearing on the chart.
+                display: true,
+                labels: {
+                    filter: function(item, data) {
+                        item['text'] = `${item['text']} (Average Rating)`;
+                        return item;
+                    }
+                },
+                onClick: function (evt) {
+                    // Hide onlick event to hide line graph as there is only one line drawn there is no point of toggling its visibility
+                    evt.stopPropagation();
+                }
+            },
+            tooltips: {
+                intersect: false,                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+    removeLoadingAnimationCallback(); 
+}
+//###############################################################################################################
 
 // ####################################### TICKET STATUS LINE GRAPH #############################################
 
