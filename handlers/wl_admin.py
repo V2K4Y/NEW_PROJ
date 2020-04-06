@@ -5681,6 +5681,7 @@ class L2ExamSummary(BaseHandler):
                 'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
                 'freshdesk_ticket_details':0,
+                'app_rating_graph':0,
                 'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
@@ -5870,6 +5871,58 @@ class L2ExamSummary(BaseHandler):
                     'last_update_date': last_update_date
                 }
 
+                ##################################################
+
+                #App Rating Graph Data 
+                optional_q, optional_q_args = [], []
+                # CASE: Date
+                if from_date:
+                    q = 'AAAR.date_created >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'AAAR.date_created <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                
+                ###################################################
+                # Get App Store Rating Graph
+
+                q = "SELECT AAAR.last_update_date::TEXT FROM eg_analytics_android_app_rating AS AAAR ORDER BY ID DESC LIMIT 1;"
+                last_update_date = await connection.fetchval(q)
+                q = '''
+                    SELECT MIN(AAAR.date_created) AS from_date, MAX(AAAR.date_created) AS to_date
+                    FROM eg_analytics_android_app_rating AS AAAR
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=AAAR.app_package_id
+                    WHERE APP.l2_id=$1
+                    %s
+                    '''% mod_optional_q
+                result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    # Get App Rating  Data
+                    q = '''
+                        SELECT DATE_TRUNC('%s',AAAR.date_created  at time zone '-05:30')::TEXT AS trunc_date_created, AVG(daily_average_rating)::FLOAT  AS avg_app_rating
+                        FROM eg_analytics_android_app_rating AS AAAR
+                        INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAAR.app_package_id
+                        WHERE AAP.l2_id=$1 AND daily_average_rating is not NULL
+                        %s
+                        GROUP BY trunc_date_created
+                        ORDER BY trunc_date_created
+                        '''% (date_unit, mod_optional_q)
+                    result_dataset = await connection.fetch(q, l2_id, *optional_q_args)
+                    result_dataset = [(_['trunc_date_created'], _['avg_app_rating']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+                response_ds['app_rating_graph'] = {
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+                
                 ###################################################
                 optional_q, optional_q_args = [], []
                 # CASE: Date
@@ -5923,6 +5976,7 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                
                 ###################################################
                 optional_q, optional_q_args = [], []
                 #Get Revenue Data
@@ -5972,6 +6026,7 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                
             return self.write_api_response(response_ds)
 
         if action == 'get_user_reviews':
