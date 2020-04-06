@@ -210,7 +210,7 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
                 <td>${image_src_html}</td>
                 <td>${ANDROID_ACTIVITY[current_notification.activity_id]}</td>
                 <td>${current_notification.activity_data}</td>
-                <td style="max-width: 300px;">${current_notification.extra_data.replace(/\\"/g, '"').replace(/\\\//g, '/')}</td>
+                <td ><button class="form-control btn btn-sm btn-primary" onclick="showJsonData(${current_notification.id})" >View Extra Data</button></td>
                 <td>${NOTIFICATION_TYPE[current_notification.notification_type]}</td>
                 <td>
                     <label for="template_${current_notification.id}_priority">
@@ -222,13 +222,59 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
                     <button class="form-control btn btn-sm btn-primary" onclick="getNotificationLogById(${current_notification.id})" >Sent Log</button>
                 </td>
             </tr>`;
-        /* 
-            current_notification.extra_data.replace(/\\"/g, '"') is used for showing image instead of broken image icon as the doubleQuotes was being escaped in stringified JSON and src of img was being rendered useless
-            .replace(/\\\//g, '/') is used for closing escaped html tags, as escaped closing of html tags have potential of breaking the layout of page.
-        */
     }
     return template_html;
 }
+
+function showJsonData(notification_id){
+    let url = `/wl_admin/firebase_notification/manage?action=show_extra_data&notification_id=${notification_id}`;
+    $.get(url, function(resp) {
+        if(resp.status){
+            let json_data = resp.result.data;
+            let html = '';
+            if(json_data.length) {
+                $.each(json_data, function(idx, data) {
+                    if (data['json_each_text'].includes('ga_analytics_code')) {
+                        html +=`<tr>
+                            <td>Google Analytics Code</td>
+                            <td>${data['json_each_text'][1]}</td>
+                        </tr>`;
+                    }
+                    else if (data['json_each_text'].includes('updated_test_popup_html')) {
+                        let decoded_data = decodeURIComponent(data['json_each_text'][1]);
+                        if (decoded_data.length) {
+                            html +=`<tr>
+                                <td>Pop Up Content</td>
+                                <td>${decoded_data}</td>
+                            </tr>`;
+                        }
+                    }
+                    });
+                }
+                if (html.length) {
+                    html = `
+                        <table class="table table-bordered animated fadeIn text-center view_extra_data">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Parameter</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${html}
+                            </tbody>
+                        </table>`;
+                }
+                else {
+                    html = '<center><h4 class="text-danger">No Data available.</h4></center>';
+                }
+                $("#extra_data").html(html);
+                $('#mymodal').modal("show");
+            } else {
+                generateAlert(false, "Something went wrong");
+            }
+        });
+    }
 
 function getNotificationLogById(notification_id) {
 
@@ -275,7 +321,7 @@ function getNotificationLogById(notification_id) {
                 html = '<center><h4 class="text-danger">Notification never sent.</h4></center>';
             }
             $("#notification_log").html(html);
-            $('.modal').modal("show");
+            $('#myModal').modal("show");
         } else {
             generateAlert(false, "Something went wrong");
         }
