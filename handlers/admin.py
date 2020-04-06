@@ -1765,6 +1765,50 @@ class GetQuestionPDF(BaseHandler):
                 data[1].append( temp )
             self.write_api_response(data)
 
+class OpenFreshdeskTickets(BaseHandler):
+    '''
+    This handler shows the Open FreshDesk Tickets Link according to Whitelabel Clients
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action is None:
+            self.render("admin/open_freshdesk_tickets.html")
+        
+        elif action == 'get_fdesk_data':
+            page = int(self.get_argument('page', 1))
+            search = self.get_argument('search', None)
+            max_items_per_page = 30
+            offset = (page - 1) * max_items_per_page
+
+            optional_q, optional_q_args = [], []
+            if search:
+                search = await self.sanitize_input(search)
+                q = 'WHERE domain_name ILIKE $1'
+                search = '%{0}%'.format(search)
+                optional_q.append(q)
+                optional_q_args.append(search)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT  EFTI.freshdesk_ticket_id AS  f_id,EWC.domain AS domain_name, EFQET.question_error_type AS question_error_type
+                    FROM eg_freshdesk_ticket_insight AS EFTI
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFTI.l5_question_error_type_id=EFQET.ID
+                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID=ETM.origin_wl_id
+                    WHERE  EFTI.freshdesk_ticket_status=2 
+                    ORDER BY f_id DESC LIMIT $1 OFFSET $2;
+                    '''
+                res = await connection.fetch(q,max_items_per_page, offset)
+                self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
+
+            response_ds = [[ _['f_id'], _['domain_name'], _['question_error_type']] for _ in res]
+            self.write_api_response(response_ds)
+        else:
+            return self.write_api_response('', False, 'Invalid request')
 
 class L2AppNotReleased(BaseHandler):
     @privdomainauthenticated
@@ -1957,6 +2001,7 @@ class AndroidAppMetrics(BaseHandler):
                     await connection.executemany(q, data)
             self.write_api_response(1)
  
+
 class CreateBookTestDataZip(BaseHandler):
     @userLevel5
     async def get(self):
