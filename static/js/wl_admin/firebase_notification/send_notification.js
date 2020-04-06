@@ -103,7 +103,45 @@ function resetAddNewNotificationForm() {
     });
 }
 
+
+function sendTestNotification(template_id) {
+    var confirm_send = confirm('Are you sure ?');
+    if (!confirm_send) {
+        return;
+    }
+    let notif_icon = $(`#notification_send_test_icon_${template_id}`);
+    notif_icon.removeClass().addClass('fa fa-circle-o-notch fa-spin');
+    let data = {
+        "template_id" : template_id,
+        "test_notification" : 1
+    };
+    
+    let url = "/wl_admin/firebase_notification/manage?action=send_notification";
+    $.post(url, data, function(resp) {
+        let notif_icon=$(`#notification_send_test_icon_${template_id}`);
+        if (resp.status) {
+            notif_icon.removeClass().addClass('fa fa-check');
+
+            // removing checked icon after 10 seconds.
+            setTimeout(function(notif_icon_elem){
+                notif_icon_elem.removeClass().addClass('d-none');
+            }, 10000, notif_icon);
+        }
+        else {
+            notif_icon.removeClass().addClass('fa fa-warning');
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+
+}
+
 function sendNotification(template_id) {
+    var confirm_send = confirm('Are you sure ?');
+    if (!confirm_send) {
+        return;
+    }
     let notif_icon = $(`#notification_send_icon_${template_id}`);
     notif_icon.removeClass().addClass('fa fa-circle-o-notch fa-spin');
     let data = {
@@ -213,11 +251,8 @@ function generateNotificationTemplateHTML(notification_templates, current_page) 
                 <td ><button class="form-control btn btn-sm btn-primary" onclick="showJsonData(${current_notification.id})" >View Extra Data</button></td>
                 <td>${NOTIFICATION_TYPE[current_notification.notification_type]}</td>
                 <td>
-                    <label for="template_${current_notification.id}_priority">
-                        <input type="checkbox" id="template_${current_notification.id}_priority" class="notification_priority">
-                        High Priority
-                    </label><br>
                     <button class="form-control btn btn-sm btn-primary" onclick="sendNotification(${current_notification.id})" >Send <i id='notification_send_icon_${current_notification.id}' class='d-none fa'></button></i><br><br>
+                    <button class="form-control btn btn-sm btn-primary" onclick="sendTestNotification(${current_notification.id})" >Send Test Notification<i id='notification_send_test_icon_${current_notification.id}' class='d-none fa'></button></i><br><br>
                     <button class="form-control btn btn-sm btn-primary" onclick="deleteNotificationTemplate(${current_notification.id})" >Delete</button><br><br>
                     <button class="form-control btn btn-sm btn-primary" onclick="getNotificationLogById(${current_notification.id})" >Sent Log</button>
                 </td>
@@ -291,11 +326,16 @@ function getNotificationLogById(notification_id) {
                         user_email = "NA";
                         user = "Automated Script";
                     }
+                    let send_type = 'Live';
+                    if (data['test_notification']) {
+                        send_type = 'Test';
+                    }
                     html += `
                         <tr>
                             <td>${index + 1}</td>
                             <td>${user_email}</td>
                             <td>${user}</td>
+                            <td>${send_type}</td>
                             <td>
                                 <div>${localDatetimeString(data['date_created'])}</div>
                                 <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data['date_created'])}</div>
@@ -309,6 +349,7 @@ function getNotificationLogById(notification_id) {
                                 <th>#</th>
                                 <th>User Email</th>
                                 <th>User</th>
+                                <th>Send Type</th>
                                 <th>Send Date</th>
                             </tr>
                         </thead>

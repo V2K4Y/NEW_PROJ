@@ -5331,7 +5331,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             notification_id = self.get_argument('notification_id')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
+                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created, EFNL.test_notification AS test_notification
                     FROM eg_firebase_notification_log AS EFNL
                     LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
                     WHERE EFNL.notification_id = $1
@@ -5376,10 +5376,10 @@ class FirebaseFetchSendNotification(BaseHandler):
     async def post(self):
         # Post request is used for sending Notification to device, removing old notification template and saving new template
         action = self.get_argument('action')
+        test_notification = self.get_argument('test_notification', 0)
 
         if action == "send_notification":
             template_id = int(self.get_body_argument('template_id'))
-            priority = self.get_body_argument('priority', 'normal')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.exam_id AS exam_id, efaa.activity_name AS activity_name
@@ -5389,32 +5389,64 @@ class FirebaseFetchSendNotification(BaseHandler):
                     '''
                 fetched_template = await connection.fetchrow(q, self.eg_hosttable_prefix, template_id)
 
+                if fetched_template["exam_id"] is not None:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id = $2 AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix, fetched_template["exam_id"])
+                else:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends 
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id IS NULL AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            priority = 'normal'
+
+            if send_count < 5: # Setting priority high if send count of the topic is lower than 5 for last 24 hours for live notifications
+                priority = 'high'
+
             if not fetched_template: # checking whether the passed notification template exists or not
                 return self.write_api_response("", False, "Notification template not found")
 
             android_activity = fetched_template["activity_name"] # Fetching activity string from activity id for passing it to fcm notification builder.
             #########################################################################
             # for topics: hosttable_prefix and exam_id are used to differentiate client wise exam topics
-            if fetched_template["exam_id"]:
-                # Sending notification to l2 exam channel
+            if test_notification:
                 send_to = {
                     "mode" : "topic",
-                    "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                    "value" : "eg_%s_firebase_testing_channel" % (self.eg_hosttable_prefix)
                 }
             else:
-                # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
-                send_to = {
-                    "mode" : "topic",
-                    "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
-                }
+                if fetched_template["exam_id"]:
+                    # Sending notification to l2 exam channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                    }
+                else:
+                    # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
+                    }
 
             fcmManager = FCMManager()
             # Calling fcmManager's sendAndroidMessage function asynchronously to send Notification without blocking the main response thread
             IOLoop.current().run_in_executor(None, fcmManager.sendAndroidMessage, fetched_template["title"], fetched_template["content"], send_to, fetched_template["image_path"], priority, android_activity, fetched_template["activity_data"], fetched_template["extra_data"])
             # Logging the message template sent above
+            if test_notification:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id, test_notification) VALUES($1, $2, $3, TRUE);' # Query to log test notification
+            else:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);' # Query to log live notification
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);'
                     await connection.execute(q, template_id, self.eg_hosttable_prefix, self.current_user)
             return self.write_api_response("", True, "Notification queued")
 
