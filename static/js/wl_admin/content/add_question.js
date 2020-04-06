@@ -521,14 +521,11 @@ function deleteOption(e) {
 function submitLatexInput() {
     // Get input container id in which the text has to be routed
     let triggerer_trumbowyg_id = $('#latex_modal_container .triggerer_trumbowyg_id').html();
-   // This is to make sure that caret is restored at the current position (reference: https://github.com/Alex-D/Trumbowyg/issues/629)
-   $(triggerer_trumbowyg_id).trumbowyg('restoreRange');
-   // Insert text at the current position
-   $(triggerer_trumbowyg_id).trumbowyg('execCmd', {
-       cmd: 'insertHtml',
-       // While adding text, make sure to convert new lines to line break tags, otherwise the normal visible alignment gets lost
-       param: $('#latex_modal_container textarea').val().replace(/(?:\r\n|\r|\n)/g, '<br />')
-   });
+    // Earlier below insertion was done using "exec" command. Bu it was having some side-effects like sometimes extra html tags were getting introduced
+    // So currently we are going with appending at end, as a less friendly method, just to preseve the original text formatting.
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    let new_html = current_html + "<br />" + $('#latex_modal_container textarea').val().replace(/(?:\r\n|\r|\n)/g, '<br />')
+    $(triggerer_trumbowyg_id).trumbowyg('html', new_html);
     // Close the modal
     $('#latex_modal_container').modal('hide');
 }
