@@ -1,0 +1,86 @@
+.mob_ca_view_page {
+    padding-top: 55px;
+}
+
+.display-5 {
+    font-size: 2.5rem !important;
+}
+
+@media (max-width: 350px) {
+    .display-5 {
+        font-size: 1.5em !important;
+    }
+    .edith .lead {
+        font-size: 1.2rem !important;
+    }
+ }
+
+.faded-active {
+    background-color: #8eb7de !important;
+}
+
+.ca_title_link {
+    color: #4e4e4e !important;
+}
+
+.card {
+    transition: box-shadow 0.3s ease-in-out !important;
+}
+
+.date-text {
+    font-size: 11px;
+}
+
+.btn-outline-grey-faded {
+    border-color: lightgray !important; 
+    color: #4e4e4e !important;
+}
+
+.btn-outline-grey-faded:focus {
+    box-shadow: none !important;
+}
+
+.btn-outline-grey-faded:active {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+.text-grey-faded {
+    color: #4e4e4e !important;
+}
+
+.edith .dynamic-cal-icon .fa-calendar {
+    color: #8F8586;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x {
+    color:white;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x .icon-date{
+    font-size:26px; 
+    margin-top: 11px; 
+    display:block;
+}
+
+.edith .lead {
+    font-size: 1.55rem !important;
+}
+
+.line-clamp{
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: calc(var(--lh) * 3) !important;
+}
+
+.line-clamp2 {
+    max-height:60px !important;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.whatsapp-btn-icn {
+    font-size: 1.2em;
+}
