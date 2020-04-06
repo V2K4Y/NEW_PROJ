@@ -4044,7 +4044,7 @@ class CurrentAffairs(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created OFFSET $1 LIMIT $2;"
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created DESC OFFSET $1 LIMIT $2;"
                 res = await connection.fetch(q, offset, max_row_per_page)
             if res:
                 response_ds['total_count'] = res[0]['total_count']

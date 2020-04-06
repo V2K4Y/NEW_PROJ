@@ -5331,7 +5331,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             notification_id = self.get_argument('notification_id')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created
+                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created, EFNL.test_notification AS test_notification
                     FROM eg_firebase_notification_log AS EFNL
                     LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
                     WHERE EFNL.notification_id = $1
@@ -5376,10 +5376,10 @@ class FirebaseFetchSendNotification(BaseHandler):
     async def post(self):
         # Post request is used for sending Notification to device, removing old notification template and saving new template
         action = self.get_argument('action')
+        test_notification = self.get_argument('test_notification', 0)
 
         if action == "send_notification":
             template_id = int(self.get_body_argument('template_id'))
-            priority = self.get_body_argument('priority', 'normal')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.exam_id AS exam_id, efaa.activity_name AS activity_name
@@ -5389,32 +5389,64 @@ class FirebaseFetchSendNotification(BaseHandler):
                     '''
                 fetched_template = await connection.fetchrow(q, self.eg_hosttable_prefix, template_id)
 
+                if fetched_template["exam_id"] is not None:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id = $2 AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix, fetched_template["exam_id"])
+                else:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends 
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id IS NULL AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            priority = 'normal'
+
+            if send_count < 5: # Setting priority high if send count of the topic is lower than 5 for last 24 hours for live notifications
+                priority = 'high'
+
             if not fetched_template: # checking whether the passed notification template exists or not
                 return self.write_api_response("", False, "Notification template not found")
 
             android_activity = fetched_template["activity_name"] # Fetching activity string from activity id for passing it to fcm notification builder.
             #########################################################################
             # for topics: hosttable_prefix and exam_id are used to differentiate client wise exam topics
-            if fetched_template["exam_id"]:
-                # Sending notification to l2 exam channel
+            if test_notification:
                 send_to = {
                     "mode" : "topic",
-                    "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                    "value" : "eg_%s_firebase_testing_channel" % (self.eg_hosttable_prefix)
                 }
             else:
-                # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
-                send_to = {
-                    "mode" : "topic",
-                    "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
-                }
+                if fetched_template["exam_id"]:
+                    # Sending notification to l2 exam channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                    }
+                else:
+                    # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
+                    }
 
             fcmManager = FCMManager()
             # Calling fcmManager's sendAndroidMessage function asynchronously to send Notification without blocking the main response thread
             IOLoop.current().run_in_executor(None, fcmManager.sendAndroidMessage, fetched_template["title"], fetched_template["content"], send_to, fetched_template["image_path"], priority, android_activity, fetched_template["activity_data"], fetched_template["extra_data"])
             # Logging the message template sent above
+            if test_notification:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id, test_notification) VALUES($1, $2, $3, TRUE);' # Query to log test notification
+            else:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);' # Query to log live notification
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);'
                     await connection.execute(q, template_id, self.eg_hosttable_prefix, self.current_user)
             return self.write_api_response("", True, "Notification queued")
 
@@ -5649,6 +5681,7 @@ class L2ExamSummary(BaseHandler):
                 'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
                 'freshdesk_ticket_details':0,
+                'app_rating_graph':0,
                 'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
@@ -5838,6 +5871,58 @@ class L2ExamSummary(BaseHandler):
                     'last_update_date': last_update_date
                 }
 
+                ##################################################
+
+                #App Rating Graph Data 
+                optional_q, optional_q_args = [], []
+                # CASE: Date
+                if from_date:
+                    q = 'AAAR.date_created >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'AAAR.date_created <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                
+                ###################################################
+                # Get App Store Rating Graph
+
+                q = "SELECT AAAR.last_update_date::TEXT FROM eg_analytics_android_app_rating AS AAAR ORDER BY ID DESC LIMIT 1;"
+                last_update_date = await connection.fetchval(q)
+                q = '''
+                    SELECT MIN(AAAR.date_created) AS from_date, MAX(AAAR.date_created) AS to_date
+                    FROM eg_analytics_android_app_rating AS AAAR
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=AAAR.app_package_id
+                    WHERE APP.l2_id=$1
+                    %s
+                    '''% mod_optional_q
+                result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    # Get App Rating  Data
+                    q = '''
+                        SELECT DATE_TRUNC('%s',AAAR.date_created  at time zone '-05:30')::TEXT AS trunc_date_created, AVG(daily_average_rating)::FLOAT  AS avg_app_rating
+                        FROM eg_analytics_android_app_rating AS AAAR
+                        INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAAR.app_package_id
+                        WHERE AAP.l2_id=$1 AND daily_average_rating is not NULL
+                        %s
+                        GROUP BY trunc_date_created
+                        ORDER BY trunc_date_created
+                        '''% (date_unit, mod_optional_q)
+                    result_dataset = await connection.fetch(q, l2_id, *optional_q_args)
+                    result_dataset = [(_['trunc_date_created'], _['avg_app_rating']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+                response_ds['app_rating_graph'] = {
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+                
                 ###################################################
                 optional_q, optional_q_args = [], []
                 # CASE: Date
@@ -5891,6 +5976,7 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                
                 ###################################################
                 optional_q, optional_q_args = [], []
                 #Get Revenue Data
@@ -5940,6 +6026,7 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                
             return self.write_api_response(response_ds)
 
         if action == 'get_user_reviews':

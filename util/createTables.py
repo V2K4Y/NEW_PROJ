@@ -1979,6 +1979,7 @@ CREATE TABLE eg_firebase_notification_log (
     user_id INTEGER,
     origin_wl_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    test_notification BOOLEAN DEFAULT FALSE NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
     FOREIGN KEY (notification_id) REFERENCES eg_firebase_notification_data(ID)
