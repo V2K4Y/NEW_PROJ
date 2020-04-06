@@ -22,6 +22,24 @@ class DailyNews(BaseHandler):
 
 
 ##############################################
+# Daily Current Affairs
+
+class CurrentAffairs(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affairs.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.redirect("/")
+
+class CurrentAffairSingle(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affair_single.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.redirect("/")
+
+
+##############################################
 # Login / Signup / Logout
 
 
