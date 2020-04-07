@@ -1765,6 +1765,54 @@ class GetQuestionPDF(BaseHandler):
                 data[1].append( temp )
             self.write_api_response(data)
 
+class OpenFreshdeskTickets(BaseHandler):
+    '''
+    This handler shows the Open FreshDesk Tickets Link according to Whitelabel Clients
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("admin/open_freshdesk_tickets.html")
+            
+        elif action == 'get_client_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EWC.ID AS id, EWC.domain AS domain_name
+                    FROM eg_whitelabel_clients AS EWC
+                    ORDER BY EWC.ID 
+                    '''
+                res = await connection.fetch(q)
+            response_ds = [[ _['id'], _['domain_name'] ] for _ in res]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_fdesk_data':
+            page = int(self.get_argument('page', 1))
+            clientId=int(self.get_argument('clientID'))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ERP.freshdesk_ticket_id As f_id, EFQET.question_error_type AS question_error_type,ERP.date_submitted ::TEXT as date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_report_question AS ERP
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
+                    WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
+                    ORDER BY date_created DESC LIMIT $1 OFFSET $2;
+                    '''%(clientId)
+                res = await connection.fetch(q,max_items_per_page, offset)
+                self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
+
+            response_ds ={
+                'total_tickets':res[0]['total_row_count'] if res else 0,
+                'tickets_data':[[ _['f_id'], _['date_created'], _['question_error_type']] for _ in res]
+            } 
+            self.write_api_response(response_ds)
+        else:
+            #For Invalid Request
+            return self.write_api_response('', False, 'Invalid request')
 
 class L2AppNotReleased(BaseHandler):
     @privdomainauthenticated
@@ -1957,6 +2005,7 @@ class AndroidAppMetrics(BaseHandler):
                     await connection.executemany(q, data)
             self.write_api_response(1)
  
+
 class CreateBookTestDataZip(BaseHandler):
     @userLevel5
     async def get(self):

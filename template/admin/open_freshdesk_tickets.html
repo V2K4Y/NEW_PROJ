@@ -1,0 +1,197 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Open Freshdesk Tickets Links</title>
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 25px;
+        font-family: monospace;
+    }
+    td { text-align: center; padding: 5px 5px;}
+    th { text-align: center; }
+    button.page-item.active {
+        background: lightgray;
+        border: 1px solid;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>Open Freshdesk Tickets</h1>
+</div>
+<br />
+<br />
+<div style="text-align: center">
+    <b>Whitelable Client:</b>
+    <select id="client_dropdown" onchange="getGBtable()">
+    </select>
+</div>
+<br />
+<br />
+<div id="GBTable">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    const CONST_SEC = 1000;
+    const CONST_MIN = CONST_SEC*60;
+    const CONST_HOUR = CONST_MIN*60;
+    const CONST_DAY = CONST_HOUR*24;
+    const CONST_MONTH = CONST_DAY*30;
+
+    LIVE_AJAX = null;
+    window.onload = init();
+    function init(){
+        let url='/admin/get_openfreshdesk_tickets?action=get_client_data'
+        $.getJSON(url, function(resp) {
+            if(resp.status) {
+                let json_data = resp.result.data;
+                // Show data for client name  in dropdown
+                let html = "";
+                $.each(json_data, function(_, node) {
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                });
+                $('#client_dropdown').html(html);    
+                getGBtable(page_id=1, json_data[0][0]);
+            }
+        });
+        }
+
+    function getGBtable(page_id=1, client_id=null) {
+        if (!client_id) {
+            client_id = $('#client_dropdown').val();
+        }
+        var url = `/admin/get_openfreshdesk_tickets?action=get_fdesk_data&page=${page_id}&clientID=${client_id}`;
+
+        $.get(url, function(resp) {
+            if (resp.result.data.tickets_data.length == 0) {
+                var html = `
+                    <div style="text-align:center;">
+                        <b>No Open Freshdesk Tickets Available. </b>
+                    </div>
+                `;
+                $('#GBTable').html(html);
+                return;
+            }
+            var html =`
+                <tr>
+                    <th>#</th>
+                    <th>Date Submitted</th>                  
+                    <th>Question Error Type</th>
+                    <th>Link</th>
+                </tr>
+            `;
+            
+            $.each(resp.result.data.tickets_data, function(idx, dt) {
+                let f_link='https://edugorilla.freshdesk.com/a/tickets/';//FreshDesk Ticket link
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 50}</td>
+                        <td>
+                            <div>${localDatetimeString(dt[1])}</div>
+                            <div >${getTimeDifferenceFromCurrentTime(dt[1])}</div>
+                        </td>
+                        <td>${dt[2]}</td>
+                        <td style="min-width: 16em;"><a href=${f_link.concat(dt[0])} target="_blank">Ticket Link</a></td>
+                    </tr>`;
+            });
+            html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+
+            html_footer = "";
+            var no_of_pages = Math.ceil(resp.result.data.total_tickets / 50);
+            var pages_with_pagination = pagination(page_id, no_of_pages);
+            
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
+                    html_footer += `<span class="page-link dot-pagination">${data}</span>`;
+                } else {
+                    html_footer += `
+                        <button onclick="getGBtable(${data});" class="page-item ${(page_id == data ) ? 'active' : ''}">
+                            <span class="page-link">${data}</span>
+                        </button>`;
+                }
+            });
+            html_footer = `
+                <br />
+                <div aria-label="..." style="text-align:center;">
+                    <div class="pagination flex-wrap">
+                        ${html_footer}
+                    </div>
+                </div>
+                <br />
+                <br />`;
+            
+            $('#GBTable').html(html+html_footer);
+        }); 
+    }
+    function localDatetimeString(date) {
+        // Generate a user friendly, readable & local time from a string version of standard timestamp
+        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+        date = getStandardDate(date);
+        return (new Date(date)).toLocaleDateString("en-US", options);
+    }
+
+    function getStandardDate(date) {
+        date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        return date;
+    }
+
+    function getTimeDifferenceFromCurrentTime(date) {
+        let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
+        date = convertToTimestamp(date);
+        // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+        var difference_ms = (new Date()).getTime() - date.getTime();
+        var combination_pairs = {
+            'second': [CONST_SEC, null, null],
+            'minute': [CONST_MIN, CONST_SEC, 'second'],
+            'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+            'day': [CONST_DAY, CONST_HOUR, 'hour'],
+            'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+    }
+    function pagination(current, last) {
+        // pagination system with dot
+        var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+        for (var i = 1; i <= last; i++) {
+            if (i == 1 || i == last || i >= left && i < right) {
+                if (prev_i && i - prev_i != 1) {
+                    paginationData.push(' . . . . ');
+                }
+                paginationData.push(i);
+                prev_i = i;
+            }
+        }
+        return paginationData;
+    }
+</script>
+{% end %}
