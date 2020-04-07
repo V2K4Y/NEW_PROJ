@@ -1773,41 +1773,44 @@ class OpenFreshdeskTickets(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
-        
+
         if action is None:
             self.render("admin/open_freshdesk_tickets.html")
-        
+            
+        elif action == 'get_client_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EWC.ID AS id, EWC.domain AS domain_name
+                    FROM eg_whitelabel_clients AS EWC
+                    '''
+                res = await connection.fetch(q)
+            response_ds = [[ _['id'], _['domain_name'] ] for _ in res]
+            self.write_api_response(response_ds)
+
         elif action == 'get_fdesk_data':
             page = int(self.get_argument('page', 1))
-            search = self.get_argument('search', None)
-            max_items_per_page = 30
+            clientId=int(self.get_argument('clientID'))
+            max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
-
-            optional_q, optional_q_args = [], []
-            if search:
-                search = await self.sanitize_input(search)
-                q = 'WHERE domain_name ILIKE $1'
-                search = '%{0}%'.format(search)
-                optional_q.append(q)
-                optional_q_args.append(search)
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT  EFTI.freshdesk_ticket_id AS  f_id,EWC.domain AS domain_name, EFQET.question_error_type AS question_error_type
-                    FROM eg_freshdesk_ticket_insight AS EFTI
-                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFTI.l5_question_error_type_id=EFQET.ID
-                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID=ETM.origin_wl_id
-                    WHERE  EFTI.freshdesk_ticket_status=2 
+                    SELECT ERP.freshdesk_ticket_id AS f_id, EFQET.question_error_type AS question_error_type,COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_report_question AS ERP
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
+                    WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
                     ORDER BY f_id DESC LIMIT $1 OFFSET $2;
-                    '''
+                    '''%(clientId)
                 res = await connection.fetch(q,max_items_per_page, offset)
                 self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
 
-            response_ds = [[ _['f_id'], _['domain_name'], _['question_error_type']] for _ in res]
+            response_ds ={
+                'total_tickets':res[0]['total_row_count'] if res else 0,
+                'tickets_data':[[ _['f_id'], _['question_error_type']] for _ in res]
+            } 
             self.write_api_response(response_ds)
         else:
+            #For Invalid Request
             return self.write_api_response('', False, 'Invalid request')
 
 class L2AppNotReleased(BaseHandler):

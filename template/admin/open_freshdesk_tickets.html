@@ -21,16 +21,15 @@
 <div style="text-align: center">
     <h1>Open Freshdesk Tickets</h1>
 </div>
-<!-- ToDO -->
-<div style="text-align: center;">
-    <input type="text" name="search" id="search" onkeyup="searchApp()" placeholder="Search by Whitelable Client name" />
-    <br /><br />
-</div>
+<br />
+<br />
 <div style="text-align: center">
     <b>Whitelable Client:</b>
     <select id="client_dropdown" onchange="getGBtable()">
     </select>
 </div>
+<br />
+<br />
 <div id="GBTable">
 </div>
 {% end %}
@@ -38,19 +37,28 @@
 {% block footer %}
 <script>
     LIVE_AJAX = null;
-    window.onload = getGBtable();
-
-    function getGBtable(page_id=1, search=null) {
-        $.each(QUESTION_DATA['q_data'], function(lang_code, _) {
-            html += `<option value="${lang_code}">${lang_map[lang_code]}</option>`;
-        });
-        $('client_dropdown').html(html);
-        var url = `/admin/get_openfreshdesk_tickets?action=get_fdesk_data&page=${page_id}`;
-        if (search) {
-            url += `&search=${search}`;
+    window.onload = init();
+    function init(){
+        let url='/admin/get_openfreshdesk_tickets?action=get_client_data'
+        $.getJSON(url, function(resp) {
+            if(resp.status) {
+                let json_data = resp.result.data;
+                    // Show data for client name  in dropdown
+                    let html = "";
+                    $.each(json_data, function(_, node) {
+                        html += `<option value="${node[0]}">${node[1]}</option>`;
+                    });
+                    $('#client_dropdown').html(html);    
+                }
+            });
         }
-        LIVE_AJAX = $.getJSON(url, function(resp) {
-            if (resp.result.data.length == 0) {
+
+    function getGBtable(page_id=1) {
+        var client_id = $('#client_dropdown').val();
+        var url = `/admin/get_openfreshdesk_tickets?action=get_fdesk_data&page=${page_id}&clientID=${client_id}`;
+
+        $.get(url, function(resp) {
+            if (resp.result.data.tickets_data.length == 0) {
                 var html = `
                     <div style="text-align:center;">
                         <b>No Open Freshdesk Tickets Available. </b>
@@ -62,21 +70,19 @@
             var html =`
                 <tr>
                     <th>#</th>
-                    <th>Ticket ID</th>
-                    <th>Domain</th>
+                    <th>Ticket ID</th>                  
                     <th>Question Error Type</th>
                     <th>Link</th>
                 </tr>
             `;
             
-            $.each(resp.result.data, function(idx, dt) {
-                let f_link='https://edugorilla.freshdesk.com/a/tickets/';
+            $.each(resp.result.data.tickets_data, function(idx, dt) {
+                let f_link='https://edugorilla.freshdesk.com/a/tickets/';//FreshDesk Ticket link
                 html += `
                     <tr>
-                        <td>${idx + 1 + (page_id - 1) * 30}</td>
+                        <td>${idx + 1 + (page_id - 1) * 50}</td>
                         <td>${dt[0]}</td>
                         <td>${dt[1]}</td>
-                        <td>${dt[2]}</td>
                         <td style="min-width: 16em;"><a href=${f_link.concat(dt[0])} target="_blank">Ticket Link</a></td>
                     </tr>`;
             });
@@ -86,14 +92,15 @@
                 </table>`;
 
             html_footer = "";
-            var no_of_pages = Math.ceil(resp.result.data.total_apps / 30);
+            var no_of_pages = Math.ceil(resp.result.data.total_tickets / 50);
             var pages_with_pagination = pagination(page_id, no_of_pages);
+            
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
                     html_footer += `<span class="page-link dot-pagination">${data}</span>`;
                 } else {
                     html_footer += `
-                        <button onclick="getGBtable(${data}, '${search}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <button onclick="getGBtable(${data});" class="page-item ${(page_id == data ) ? 'active' : ''}">
                             <span class="page-link">${data}</span>
                         </button>`;
                 }
@@ -110,12 +117,6 @@
             
             $('#GBTable').html(html+html_footer);
         }); 
-    }
-
-    function searchApp() {
-        let search = $("#search").val();
-        LIVE_AJAX.abort();
-        getGBtable(1, search);
     }
 
     function pagination(current, last) {
