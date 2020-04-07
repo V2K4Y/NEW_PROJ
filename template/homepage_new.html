@@ -15,7 +15,11 @@
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
+	{% if r_data.get('id') == 159 %}
+	<title>Free Test Series, Mock Papers for Competitive Exams 2020</title>
+	{% else %}
 	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
+	{% end %}
 	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="author" content="{{ r_data['name_brand'] }}"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
