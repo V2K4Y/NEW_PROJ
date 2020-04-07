@@ -1044,11 +1044,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
 
-                    if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-                        q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);"
+                    if self.eg_hosttable_prefix in [1, 2]:
+                        q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                         await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
                         self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
-                    
+
                     # Update test meta
                     if update_passage_key_in_test_meta:
                         q = 'UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;'
