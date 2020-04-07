@@ -1782,6 +1782,7 @@ class OpenFreshdeskTickets(BaseHandler):
                 q = '''
                     SELECT EWC.ID AS id, EWC.domain AS domain_name
                     FROM eg_whitelabel_clients AS EWC
+                    ORDER BY EWC.ID 
                     '''
                 res = await connection.fetch(q)
             response_ds = [[ _['id'], _['domain_name'] ] for _ in res]
@@ -1795,18 +1796,18 @@ class OpenFreshdeskTickets(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ERP.freshdesk_ticket_id AS f_id, EFQET.question_error_type AS question_error_type,COUNT(1) OVER() AS total_row_count
+                    SELECT ERP.freshdesk_ticket_id As f_id, EFQET.question_error_type AS question_error_type,ERP.date_submitted ::TEXT as date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_report_question AS ERP
                     INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
                     WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
-                    ORDER BY f_id DESC LIMIT $1 OFFSET $2;
+                    ORDER BY date_created DESC LIMIT $1 OFFSET $2;
                     '''%(clientId)
                 res = await connection.fetch(q,max_items_per_page, offset)
                 self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
 
             response_ds ={
                 'total_tickets':res[0]['total_row_count'] if res else 0,
-                'tickets_data':[[ _['f_id'], _['question_error_type']] for _ in res]
+                'tickets_data':[[ _['f_id'], _['date_created'], _['question_error_type']] for _ in res]
             } 
             self.write_api_response(response_ds)
         else:
