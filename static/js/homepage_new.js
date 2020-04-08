@@ -179,7 +179,9 @@
                 $http.get(url).then(
                     function(response) {        // Success response
                         if (response.status) {
-                            $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+                            if ('trending_l2s' in response.data.result.data) {
+                                $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+                            }
                         }
                         modifyAtagForIframe();
                         resolve(1);
