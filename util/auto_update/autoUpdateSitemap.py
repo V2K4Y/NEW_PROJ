@@ -98,8 +98,8 @@ async def main():
         L0_name = seo_transform(dt['l0_exam_name'])
         L1_name = seo_transform(dt['l1_exam_name'])
         L2_name = seo_transform(dt['l2_exam_name'])
-        if "%s/exams/%s/%s" % (stat_dom, dt['l0_id'], L0_name) not in L0_data:
-            L0_data.append("%s/exams/%s/%s" % (stat_dom, dt['l0_id'], L0_name))
+        if "%s/exams/%s/%s" % (stat_dom, L0_name, dt['l0_id']) not in L0_data:
+            L0_data.append("%s/exams/%s/%s" % (stat_dom, L0_name, dt['l0_id']))
         if "%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name) not in L1_data:
             L1_data.append("%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name))
         L2_data.append("%s/tests/%s/%s" % (stat_dom, dt['l2_id'], L2_name))
