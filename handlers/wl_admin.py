@@ -5816,10 +5816,11 @@ class L2ExamSummary(BaseHandler):
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
-                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L3.ID
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
                     WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9
-                    GROUP BY ETM.lang_supported, L3.ID;
+                    GROUP BY ETM.lang_supported, L3.ID, LL4.popularity
+                    ORDER BY LL4.popularity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
                         

@@ -174,19 +174,24 @@ async function updateExamLanguageTable(dataset){
         for( let ll=0;ll< dataset[node].lang.length;ll++){
             await fetch_lang(dataset[node].lang[ll]).then(function (value){
             k=value;
-            nested_data+=`<li>${k.substring(0,k.length-1)+" ("+dataset[node].count[ll]+")"}</li>`
-                        
-        });
+            if(ll==0){  
+            nested_data+=`
+                        <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                        <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
+                        ` 
+            }
+            else{
+            nested_data+=`<tr>
+                            <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                            <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
+                          </tr>`                
+            }});
         };
-        nested_data=`<ul  style="padding: 0; list-style-type: none;vertical-align: middle;" >
-                        ${nested_data}
-                    </ul>`
-
         html += `
             <tr>
-                <td style="vertical-align: middle;">${index+1}</td>
-                <td style="vertical-align: middle;">${dataset[node].name}</td>
-                <td style="vertical-align: middle;">${nested_data}</td>
+                <td rowspan="${dataset[node].lang.length}"style="vertical-align: middle;">${index+1}</td>
+                <td rowspan="${dataset[node].lang.length}"style="vertical-align: middle;">${dataset[node].name}</td>
+                ${nested_data}
             </tr>`;
         index=index+1;
     };
@@ -197,7 +202,8 @@ async function updateExamLanguageTable(dataset){
                     <tr>
                         <th>#</th>
                         <th>Section</th>
-                        <th>Language Available</th>
+                        <th>Language </th>
+                        <th>Count</th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
