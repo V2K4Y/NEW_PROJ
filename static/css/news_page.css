@@ -66,6 +66,10 @@
     }
 }
 
+.card .card-body h5.card-title.nunito,
+.card-footer .date-text {
+    cursor: default;
+}
 
 .edith .card {
     position: relative;
@@ -105,7 +109,10 @@
 }
 
 .page-link:hover {
-    cursor: pointer !important; 
+    cursor: pointer !important;
+}
+li.page-item.active .page-link:hover {
+    color: white !important;
 }
 
 .news-img {

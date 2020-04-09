@@ -13,6 +13,7 @@
             }
             $scope.API_response = {};
             $scope.news_array = null;
+            $scope.load_items = [0,1,2,3];
             const month_names_short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
             $scope.load = function(p) {
@@ -36,6 +37,8 @@
                 $http(req).then(
                     function(response) {
                         if (response.data.status) {
+                            // display loading cards on initial load only till data is received, then set it to display-none and real news cards load swiftly.
+                            $('#loading-cards').addClass("d-none");
                             // news_array stores arrays which in turn stores the data of each news item
                             let news_array = [];
                             response.data.result.data.data.forEach((item) => {
