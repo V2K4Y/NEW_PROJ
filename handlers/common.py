@@ -114,10 +114,16 @@ class ECatalog_L0Single(BaseHandler):
                     'L0_name': res,
                     'current_year': datetime.now().year
                 }
+            else: # This will get triggered when url doesn't match with seo_transform output
+                redirect_url = "/exams/%s/%s" % (seo_transform(res), L0_id)
+                return self.redirect(redirect_url) # Redirecting to correct seo_transform url
+
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+        else:
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
@@ -135,6 +141,10 @@ class ECatalog_L1Single(BaseHandler):
                     '''
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
+
+        if not res: # Checking whether L1 with given L1_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
@@ -166,6 +176,10 @@ class ECatalog_L2Single(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
         file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
         priv_file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), L2_id)
+
+        if not res: # Checking whether L2 with given L2_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
