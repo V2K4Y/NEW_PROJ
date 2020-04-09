@@ -1,0 +1,209 @@
+.desktop_ca_view_page {
+    padding-top: 10px;
+}
+
+.page-link:hover {
+    cursor: pointer !important;
+}
+li.page-item.active .page-link:hover {
+    color: white !important;
+}
+
+/* 
+    Narrow conatiner to decrease effective-width on large screens.
+*/
+@media (min-width: 576px) {
+    .narrow-container {
+        max-width: 540px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .narrow-container {
+        max-width: 720px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .narrow-container {
+        max-width: 850px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    .narrow-container {
+        max-width: 950px !important;
+        margin-bottom: 1.2rem !important;
+    }
+}
+
+.edith .col-md-6 {
+    flex: 0 0 47.66667% !important;
+    max-width: 47.66667% !important;
+}
+
+
+@media (min-width: 576px) { 
+    .edith .pagination-md .page-link {
+        padding: 0.5rem 1.25rem;
+        font-size: 1.35rem;
+        line-height: 1.25;
+    }
+    
+    .edith .pagination-md .page-item:first-child .page-link {
+        border-top-left-radius: 0.3rem;
+        border-bottom-left-radius: 0.3rem;
+    }
+    
+    .edith .pagination-md .page-item:last-child .page-link {
+        border-top-right-radius: 0.3rem;
+        border-bottom-right-radius: 0.3rem;
+    }
+ }
+@media (max-width: 425px) {
+    .edith .pagination-md .page-link {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+    
+    .edith .pagination-md .page-item:first-child .page-link {
+        border-top-left-radius: 0.2rem;
+        border-bottom-left-radius: 0.2rem;
+    }
+    
+    .edith .pagination-md .page-item:last-child .page-link {
+        border-top-right-radius: 0.2rem;
+        border-bottom-right-radius: 0.2rem;
+    }
+}
+
+/* 
+    Styling for dynamic icon on each CA card corresponding to its date.
+*/
+.edith .dynamic-cal-icon .fa-calendar {
+    color: #8F8586;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x {
+    color:white;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x .icon-date{
+    font-size:26px; 
+    margin-top: 11px; 
+    display:block;
+}
+
+.edith .lead {
+    font-size: 1.55rem !important;
+}
+
+/*    ANIMATION    */
+/* =============== */
+/*
+  Using CSS transitions for when the enter and move events
+  are triggered for the element that has the `ca-repeated-elem` class. 
+  In this case, the CA item cards. 
+*/
+.ca-repeated-elem.ng-enter, .ca-repeated-elem.ng-move {
+    -webkit-animation:0.2s my_animation_show;
+    animation:0.2s my_animation_show;
+  }
+  
+  /*
+    `.ng-enter-active` and `.ng-move-active` are where the transition destination
+    properties are set so that the animation knows what to animate.
+    Although animation is same as above, the timing these classes are applied is different.
+  */
+  .ca-repeated-elem.ng-enter.ng-enter-active,
+  .ca-repeated-elem.ng-move.ng-move-active {
+    -webkit-animation:0.2s my_animation_show;
+    animation:0.2s my_animation_show;
+  }
+  
+  /*
+    Using CSS keyframe animations for when the `leave` event
+    is triggered for the element that has the `ca-repeated-elem` class.
+  */
+  .ca-repeated-elem.ng-leave {
+    -webkit-animation:0.3s my_animation_hide;
+    animation:0.3s my_animation_hide;
+  }
+
+
+  /* 
+    The animations are defined here.
+  */
+  @keyframes my_animation_show {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  
+  @keyframes my_animation_hide {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+
+  
+@keyframes hide {
+    0% {
+      opacity:1;
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(1.02);
+    }
+    100% { 
+      opacity:0;
+      transform: scale(0.5);
+    }
+  }
+  
+  @-webkit-keyframes hide {
+    0% {
+      opacity:1;
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(1.02);
+    }
+    100% { 
+      opacity:0;
+      transform: scale(0.5);
+    }
+  }
+  
+  
+  @keyframes show {
+    0% {
+      opacity:0;
+      transform: scale(0.5);
+    }
+    70% {
+      transform: scale(1.02);
+    }
+    100% { 
+      opacity:1;
+      transform: scale(1);
+    }
+  }
+  
+  @-webkit-keyframes show {
+    0% {
+      opacity:0;
+      transform: scale(0.5);
+    }
+    70% {
+      transform: scale(1.02);
+    }
+    100% { 
+      opacity:1;
+      transform: scale(1);
+    }
+  }
+  
+

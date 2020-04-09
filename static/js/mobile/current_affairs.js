@@ -63,10 +63,11 @@
             }
             $scope.load_new_page_sc = function(d) {
                 $scope.load(d);
-                $("html, body").animate({ scrollTop: $("#news-list-container").offset().top - 55 }, 1500);
+                $("html, body").animate({ scrollTop: $("#ca-list-container").offset().top - 60 }, 1500);
             }
             $scope.API_response = {};
             $scope.current_affairs_list = [];
+            $scope.load_items = [0,1,2,3];
 
             $scope.load = function(p) {
                 p = p || 1;
@@ -90,6 +91,7 @@
                 $http(req).then(
                     function(response) {
                         if (response.data.status) {
+                            $('#loading-cards').addClass("d-none");
                             // ca_array stores arrays which in turn stores the data of each ca_item item
                             let ca_array = [];
                              //API response data item structure- [0-ID, 1-Title, 2-date_time]
