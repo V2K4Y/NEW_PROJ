@@ -29,14 +29,14 @@ class CurrentAffairs(BaseHandler):
         if self.isMobile():
             self.render("mobile/current_affairs.html", r_data=self.eg_hosttable_meta)
         else:
-            self.redirect("/")
+            self.render("current_affairs.html", r_data=self.eg_hosttable_meta)
 
 class CurrentAffairSingle(BaseHandler):
     def get(self):
         if self.isMobile():
             self.render("mobile/current_affair_single.html", r_data=self.eg_hosttable_meta)
         else:
-            self.redirect("/")
+            self.render("current_affair_single.html", r_data=self.eg_hosttable_meta)
 
 
 ##############################################

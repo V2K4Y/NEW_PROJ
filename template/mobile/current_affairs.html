@@ -19,10 +19,17 @@
                 <p class="lead nunito">Stay updated with the latest happenings with our Current Affairs Daily Digest - Your daily dose of current affairs.</p>
             </div>
         </div>
-        <div class="row mb-3" id="news-list-container">
+        <div class="row mb-3" id="ca-list-container">
             <div class="col-xs-12">
-                <div class="row mb-3" id="news-list-container">
-                    <div class="card mb-3" ng-repeat = "item in current_affairs_list">
+                <div class="row mb-3">
+                    <div class="w-100" id="loading-cards">
+                        <div class="wrapper mb-3" ng-repeat = "load_card in load_items">
+                            <div class="oc">
+                                <div class="card-loader card-loader--tabs"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3 ca-repeated-elem" ng-repeat = "item in current_affairs_list">
                         <div class="row no-gutters align-items-center">
                             <div class="col-3 text-center">
                                 <span class="fa-stack fa-2x dynamic-cal-icon">
