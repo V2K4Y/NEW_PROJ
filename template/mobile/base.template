@@ -193,7 +193,7 @@
                                                         <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="">
                                                     </div>
                                                     <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img data-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
+                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
                                                     </ul>
                                                     <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
                                                         <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
