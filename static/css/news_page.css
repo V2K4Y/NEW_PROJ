@@ -165,3 +165,159 @@ li.page-item.active .page-link:hover {
     text-overflow: ellipsis;
     overflow: hidden;
 }
+
+/* ANIMATIONS FOR NEWS CARDS */
+/* ========================= */
+
+/*
+  Using CSS transitions for the enter and move events
+  are triggered for the element that has the `ca-repeated-elem` class.
+  currently set to 0s for desktop. May change later.
+*/
+.nc-repeated-elem.ng-enter, .nc-repeated-elem.ng-move {
+    -webkit-animation:0.0s my_animation_show;
+    animation:0.0s my_animation_show;
+  }
+  
+  /*
+    `.ng-enter-active` and `.ng-move-active` are where the transition destination
+    properties are set so that the animation knows what to animate.
+  */
+  .nc-repeated-elem.ng-enter.ng-enter-active,
+  .nc-repeated-elem.ng-move.ng-move-active {
+    -webkit-animation:0.0s my_animation_show;
+    animation:0.0s my_animation_show;
+  }
+
+  .nc-repeated-elem.ng-leave {
+    -webkit-animation:0.2s my_animation_hide;
+    animation:0.2s my_animation_hide;
+  }
+  
+@-webkit-keyframes my_animation_show {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+    
+@keyframes my_animation_show {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+    
+@-webkit-keyframes my_animation_hide {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+  
+@keyframes my_animation_hide {
+ from { opacity: 0; }
+ to   { opacity: 1; }
+}
+
+/* LOADIND CARDS STYLES */
+/* ==================== */
+
+.loading-cards .l-card {
+    height: auto;
+    margin-bottom: 20px;
+    padding: 15px; 
+    padding-top: 10px;
+    padding-bottom: 20px;
+    border-radius: 1.25rem;
+    border: 1px rgb(219, 219, 219) solid;
+}
+.loading-cards .loader-stripes + .loader-stripes {
+    margin-top: 25px;
+}
+.loading-cards .loader-stripe {
+    overflow: hidden;
+    position: relative;
+    display: block;
+    color: transparent;
+    opacity: 0.1;
+    background-color: #637282;
+    height: 15px;
+}
+.loading-cards .loader-stripe::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    -webkit-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+            transform: rotate(0deg);
+    background: rgba(255, 255, 255, 0.13);
+    background: -webkit-gradient(linear, left top, right top, color-stop(0, rgba(255, 255, 255, 0)), color-stop(50%, rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
+    background: -o-linear-gradient(left, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(to right, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 100%);
+    -webkit-animation-name: slide;
+            animation-name: slide;
+    -webkit-animation-delay: 1s;
+            animation-delay: 1s;
+    -webkit-animation-duration: 0.8s;
+            animation-duration: 0.8s;
+    -webkit-animation-timing-function: ease;
+            animation-timing-function: ease;
+    -webkit-animation-iteration-count: infinite;
+            animation-iteration-count: infinite;
+    -webkit-animation-direction: normal;
+            animation-direction: normal;
+}
+@-webkit-keyframes slide {
+    0% {
+        left: -100%;
+   }
+    100% {
+        left: 100%;
+   }
+}
+@keyframes slide {
+    0% {
+        left: -100%;
+   }
+    100% {
+        left: 100%;
+   }
+}
+.loading-cards .img-loader-stripe {
+    width: 100%;
+    height: 170px;
+}
+.loading-cards .title-loader-stripe {
+    width: 90%;
+    height: 20px;
+    -webkit-transform: translate(0, 10px);
+        -ms-transform: translate(0, 10px);
+            transform: translate(0, 10px);
+}
+.loading-cards .text-loader-stripe:nth-child(1) {
+    width: 100%;
+    height: 10px;
+    margin-top: 5px;
+}
+.loading-cards .text-loader-stripe:nth-child(2) {
+    width: 80%;
+    height: 10px;
+    margin-top: 5px;
+}
+.loading-cards .text-loader-stripe:nth-child(3) {
+    width: 50%;
+    height: 10px;
+    margin-top: 5px;
+}
+.loading-cards .btm-loader-stripe {
+    width: 45%;
+}
+.loading-cards .ft-loader-stripe {
+    width: 30%;
+    -webkit-transform: translate(0, -15px);
+        -ms-transform: translate(0, -15px);
+            transform: translate(0, -15px);
+    float: right;
+}
+.loading-cards .mid-loader-stripe {
+    width: 40%;
+}

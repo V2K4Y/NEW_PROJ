@@ -13,6 +13,7 @@
             }
             $scope.API_response = {};
             $scope.news_array = null;
+            $scope.load_items = [0,1,2,3,4,5];
             const month_names_short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
             $scope.load = function(p) {
@@ -56,6 +57,9 @@
                                 news_item.push(item[4]);
                                 news_array.push(news_item);
                             })
+                            // Hide the loading cards as we get the API response with data.
+                            $('#loading-cards').remove();
+                            // Set the news data to populate the news cards.
                             $scope.news_array = news_array;
                                 
                             let html_footer = '';
