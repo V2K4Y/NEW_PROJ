@@ -5687,12 +5687,25 @@ class L2ExamSummary(BaseHandler):
                 'ticket_status': None,
                 'language_breakdown':None,
                 'revenue_data':None,
+                'exam_date':None,
             }
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
+                ###################################### Exam Date #######################################
+
+                q = '''
+                    SELECT DATE(EEC.date_start at time zone '-05:30')::TEXT AS date_start , DATE(EEC.date_end at time zone '-05:30' ) ::TEXT AS date_end, EEC.tentative_date as tentative_date
+                    FROM eg_exams_calendar AS EEC
+                    WHERE EEC.l2_id=$1 AND EEC.event_type=4
+                    ORDER BY date_start
+                    LIMIT 1
+                    '''
+                res = await connection.fetch(q, l2_id)
+                response_ds['exam_date']=[(_['date_start'], _['date_end'], _['tentative_date']) for _ in res]
+
                 ############################## App Version( Card Data )#################################
                 q = '''
                     SELECT MAX(version_number) AS rec_version_no
