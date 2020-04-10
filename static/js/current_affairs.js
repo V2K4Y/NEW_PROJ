@@ -63,10 +63,11 @@
             }
             $scope.load_new_page_sc = function(d) {
                 $scope.load(d);
-                $("html, body").animate({ scrollTop: $("#ca-list-container").offset().top }, 1500);
+                $("html, body").animate({ scrollTop: $("#ca-list-container").offset().top - 45}, 1500);
             }
             $scope.API_response = {};
             $scope.current_affairs_list = [];
+            $scope.loading_items = [0,1,2,3,4,5,6,7];
 
             $scope.load = function(p) {
                 p = p || 1;
@@ -113,6 +114,7 @@
                                 ca_item.push(`current_affair/${item[0]}`);
                                 ca_array.push(ca_item);
                             })
+                            $('#loading-cards').remove();
                             $scope.current_affairs_list = ca_array;
                                 
                             let html_footer = '';

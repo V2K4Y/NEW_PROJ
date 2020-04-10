@@ -20,7 +20,26 @@
             </div>
         </div>
         <div class="row mb-3" id="news-list-container">
-            <div class="col-xs-12 py-2 my-2" ng-repeat = "news_item in news_array">
+            <div class="col-xs-12 mt-3 loading-cards" id="loading-cards">
+                <div class="l-card" ng-repeat="lc in load_items">
+                    <div class="loader-stripes">
+                    <span class="loader-stripe img-loader-stripe"></span>
+                    <span class="loader-stripe title-loader-stripe"></span>
+                    </div>
+                    <div class="loader-stripes">
+                    <span class="loader-stripe text-loader-stripe"></span>
+                      <span class="loader-stripe text-loader-stripe"></span>
+                      <span class="loader-stripe text-loader-stripe"></span>
+                    </div>
+                      <div class="loader-stripes">
+                    <span class="loader-stripe mid-loader-stripe"></span>
+                    </div>
+                    <div class = "loader-stripes">
+                    <span class="loader-stripe btm-loader-stripe"></span>
+                      </div>
+                  </div>
+            </div>
+            <div class="col-xs-12 py-2 my-2 nc-repeated-elem" ng-repeat = "news_item in news_array">
                 <div class="card">
                     <img class="card-img-top img-fluid news-img" ng-class="{{!news_item[3]}} ? '' : 'd-none'" ng-src="{{!news_item[4]}}" alt="news_title_img">
                     <div class="card-body">
