@@ -1654,6 +1654,172 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 );
 '''
 
+########################################## QUIZ TABLES #######################################################
+
+'''
+Holds the quiz data
+    • quiz_name : quiz title
+    • qdata     : questions data are structued in json format
+                  DS: {'sec_details': [{'sec_id': section id, 'sec_name': {language key: section name in that language}, 'sec_questions': ['order_sign': order sign in array, 'qtmpl': question template, 'qid': question id, 'que': {language key: {'q_option': question options in array, 'q_string': question string}}]}]}
+    • answer    : answers of the questions in json format
+                  DS: {section id: {question id: {language key: [right option in array, explanation]}}}
+    • sect_data : meta data of the sections in json formate
+                  DS: {section id: {'max_marks': 1, 'q_count': 20}}
+    • duration  : total time of the quiz in seconds
+    • l2_id     : Level 2 exam id
+'''
+eg_quizes = '''
+CREATE TABLE eg_quizes (
+    ID SERIAL NOT NULL,
+    quiz_name VARCHAR(255) NOT NULL,
+    qdata TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    sect_data TEXT NOT NULL,
+    duration INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+To store meta data of quizes
+    • lang_supported
+        Holds the ids of languages that the current quiz is available in
+    • quiz_free
+        Whether the quiz is free
+    • origin_source
+        Keeps a track of original source
+    • origin_wl_id
+        The whitelabel client id who owns it.
+    • visibility
+        This column decides the visibility of the quizes. quizes can be in the below levels of visibility:
+            1. Published    : User can see this quiz
+                              visibility - 9
+            2. In Review    : quiz just uploaded and is under review. It will not be displayed to user.
+                              visibility - 7
+            3. Archieve     : quiz just kept for historical purpose
+                              visibility - 5
+'''
+eg_quiz_meta = '''
+CREATE TABLE eg_quiz_meta (
+    ID INTEGER NOT NULL,
+    lang_supported VARCHAR(45) NOT NULL,
+    quiz_submitted_count INTEGER NOT NULL DEFAULT 0,
+    quiz_free BOOLEAN NOT NULL DEFAULT TRUE,
+    visibility NUMERIC(1) NOT NULL DEFAULT 9,
+    origin_wl_id INTEGER NOT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_quizes(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Holds the L5 id and the question ids used in the quizes according to L2 id.
+We saves all question ids used for generating previous quizes.
+So that that questions will not be used in next quizes.
+    • l2_id         : L2 id
+    • used_questions: json formatted data
+                      {l5 id: [question ids]}
+'''
+eg_quiz_used_question = '''
+CREATE TABLE eg_quiz_used_question (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER UNIQUE NOT NULL,
+    used_questions TEXT NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+Whenenver a quiz is started, a corrsponding quiz token is set in database as well as cookie, which is verified when the test
+is submitted later on, and then removed subsequently
+    • user_id       : foreign key which references to the eg_user table's ID column
+    • quiz_id       : foreign key which references to the eg_quizes table's ID column
+    • quiz_token    : quiz session token
+    • date_created  : timestamp when the quiz started
+'''
+eg_quiz_session = '''
+CREATE TABLE eg_%s_quiz_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    quiz_id INTEGER NOT NULL,
+    quiz_token VARCHAR(255) NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
+);
+'''
+
+'''
+Holds the report data of the attempted quiz according to the user
+    • user_id           : foreign key which references to the eg_user table's ID column
+    • quiz_id           : foreign key which references to the eg_quizes table's ID column
+    • report_insight    : report data in json format
+                          DS: {section id: {'not_visited': not visited question count, 'not_answered': not answered question count, 'solve_later': solve later question count, 'correct': correct question count, 'wrong': wrong question count, 'marks_scored': marks scored by user, 'total_marks': total marks, 'total_questions': question count, 'sec_idx': section index}}
+    • user_input_insight: user input data in json format
+                          DS: {section id: {'user_input': [{question id: []}]}}
+    • marks_scored      : marks scored by user
+    • time_taken        : time taken by user
+    • quiz_difficulty   : quiz difficulty marked by user
+    • quiz_rating       : quiz rating given by user
+    • quiz_comment      : comment of a quiz written by user
+    • default_language  : quiz submitted on that language
+    • date_submitted    : timestamp when user submitted their quiz
+
+Note:
+    Previously we used to save 'user_input' data in report_insight column.
+    But for quiz analytics data and performance related metrics we do not need 'user_input' data.
+    It makes the report page open quickly and saves the un-necessary data to be sent when only an overview of report is needed.
+    That data only be used to show solutions of the quiz and the user submitted answer of the questions.
+    So, we are saving the 'user_input' data into another column named as 'user_input_insight'.
+'''
+eg_quiz_report = '''
+CREATE TABLE eg_%s_quiz_report (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    quiz_id INTEGER NOT NULL,
+    report_insight TEXT NOT NULL,
+    user_input_insight TEXT NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken INTEGER NOT NULL,
+    quiz_difficulty NUMERIC(1),
+    quiz_rating NUMERIC(1),
+    quiz_comment TEXT,
+    default_language VARCHAR(5) NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
+);
+'''
+
+'''
+For calculating rank in quiz:
+
+The only point of this table is to maintain the maximum marks obtaiened by a user for a given quiz.
+This helps to calculate accurate rank, and not take into account multiple submission of same quiz by a user.
+    • report_id         : foreign key which references to the eg_quiz_report table's ID column
+    • marks_scored      : marks scored by user
+    • time_taken        : time taken by user
+    • date_submitted    : timestamp when user submitted their quiz
+'''
+eg_quiz_ranker = '''
+CREATE TABLE eg_%s_quiz_ranker (
+    report_id INTEGER NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken INTEGER NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(report_id),
+    FOREIGN KEY (report_id) REFERENCES eg_%s_quiz_report(ID)
+);
+'''
+
 ########################################## DATA TRACKING TABLES #######################################################
 
 '''
@@ -2208,6 +2374,9 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_freshdesk_ticket_status)
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
+            await connection.execute(eg_quizes)
+            await connection.execute(eg_quiz_meta)
+            await connection.execute(eg_quiz_used_question)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
@@ -2299,6 +2468,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_session % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

@@ -116,7 +116,7 @@ function shuffle(json_data) {
         console.log('>> No shuffling under test mode');
         return;
     }
-    if (location.pathname.includes("/my_report/")) {
+    if (location.pathname.includes("/my_report/") || location.pathname.includes("/quiz_report/")) {
         // For solution page
         if(json_data['shuffling']) {
             var que_data_reformed = [];
