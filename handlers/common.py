@@ -231,6 +231,25 @@ class TestApp(BaseHandler):
 
 
 ##############################################
+# Quiz Application & Report
+
+class QuizApp(BaseHandler):
+    # Quiz Application
+    @authenticated
+    async def get(self, quiz_id):
+        self.render('quiz_application.html', r_data=self.eg_hosttable_meta)
+
+class QuizReport(BaseHandler):
+    # Quiz Report
+    @authenticated
+    async def get(self, quiz_id):
+        if self.isMobile():
+            self.render('mobile/quiz_report.html', r_data=self.eg_hosttable_meta)
+        else:
+            self.render('quiz_report.html', r_data=self.eg_hosttable_meta)
+
+
+##############################################
 # Submitted Tests & Reports
 
 class MyProfile(BaseHandler):

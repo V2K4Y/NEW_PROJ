@@ -22,6 +22,18 @@
         <div class="row mb-3" id="ca-list-container">
             <div class="col-xs-12">
                 <div class="row mb-3 mx-auto">
+                    <div id="loading-cards" class="loading-cards w-100">
+                        <div class="l-card col-md-6 mx-3 mb-3" ng-repeat="card in loading_items">
+                            <div class="loader-stripes">
+                          
+                            <span class="loader-stripe title-loader-stripe"></span>
+                            </div>
+                            <div class="loader-stripes">
+                            <span class="loader-stripe text-loader-stripe"></span>
+                              <span class="loader-stripe text-loader-stripe"></span>
+                            </div>
+                          </div>
+                    </div>
                     <div class="mx-auto col-md-6 card mb-3 ca-repeated-elem" ng-repeat = "item in current_affairs_list" style="margin-left: 3px; margin-right: 3px;">
                         <div class="row no-gutters align-items-center">
                             <div class="col-3 text-center">

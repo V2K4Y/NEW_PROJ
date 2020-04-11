@@ -231,6 +231,7 @@ async function updateExamLanguageTable(dataset){
         • User FreshDesk Ticket Status 
         • Update Freshdesk Ticket Table on Click 
         • Exam Language Table 
+        • Exam Date Card
     */
 
 function updateL2ExamSummary() {
@@ -276,7 +277,7 @@ function updateL2ExamSummary() {
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
             let resp_data = resp.result.data;
-            let avg_test_rating=round2DecimalPlaces(resp_data.average_test_rating);
+            
             // Update Single Card Info
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
@@ -287,8 +288,12 @@ function updateL2ExamSummary() {
             $('#total_uninstalls').html(resp_data.total_uninstalls == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_uninstalls.toLocaleString("en-IN"));
             $('#total_app_crash').html(resp_data.total_app_crash == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_app_crash.toLocaleString("en-IN"));
             $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
-            $('#average_test_rating').html(avg_test_rating);
+            $('#average_test_rating').html(resp_data.average_test_rating== null ? `<span class="small text-muted">Rating Not Available</span>` :round2DecimalPlaces(resp_data.average_test_rating));
             $("#recent_app_version").html(resp_data.app_version_no == null ? `<span class="small text-muted">App not mapped</span>`:resp_data.app_version_no);
+            $("#exam_date").html(resp_data.exam_date.length== 0 ? `<div>Date Not Announced Yet.</div>`:`<div>Start Date : ${localDateString(resp_data.exam_date[0][0] )}</br>End Date : ${localDateString(resp_data.exam_date[0][1] )}</div>`);
+            $("#exam_date_type").html(resp_data.exam_date.length== 0 ?"Exam Date":( resp_data.exam_date[0][2]==true ?"Exam Date (Tentative)": "Exam Date" ));
+            
+
             $("#recent_app_version").parents('.card').fadeTo(400, 1);
             $('#average_test_rating').parents('.card').fadeTo(400, 1);
             $('#total_app_crash').parents('.card').fadeTo(400, 1);
@@ -301,6 +306,8 @@ function updateL2ExamSummary() {
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            $("#exam_date_type").parents('.card').fadeTo(400, 1);
+            $("#exam_date").parents('.card').fadeTo(400, 1);
             
 
             //Update Revenue Graph
@@ -780,8 +787,15 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
     removeLoadingAnimationCallback();
 }
 //##########################################################################################################
+function localDateString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp (Date Only)
+    var options = {  year: 'numeric', month: 'short', day: 'numeric'};
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+//###########################################################################################################
 function localDatetimeString(date) {
-    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    // Generate a user friendly, readable & local time from a string version of standard timestamp(Date and Time both)
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);

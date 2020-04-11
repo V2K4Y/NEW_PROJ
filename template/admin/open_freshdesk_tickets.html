@@ -2,6 +2,7 @@
 
 {% block head %}
 <title>Open Freshdesk Tickets Links</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     .band {
         text-align: center;
@@ -25,7 +26,7 @@
 <br />
 <div style="text-align: center">
     <b>Whitelable Client:</b>
-    <select id="client_dropdown" onchange="getGBtable()">
+    <select id="client_dropdown" onchange="getGBtable()" style="width: 200px">
     </select>
 </div>
 <br />
@@ -35,6 +36,7 @@
 {% end %}
 
 {% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script>
     const CONST_SEC = 1000;
     const CONST_MIN = CONST_SEC*60;
@@ -59,7 +61,7 @@
             }
         });
         }
-
+    
     function getGBtable(page_id=1, client_id=null) {
         if (!client_id) {
             client_id = $('#client_dropdown').val();
@@ -130,6 +132,19 @@
             $('#GBTable').html(html+html_footer);
         }); 
     }
+    
+    $("#client_dropdown").select2({
+    });
+    
+    //Add Bluring Effect When the dropdown is open
+    $('#client_dropdown').on("select2:open", function () { 
+         $("#GBTable").css("filter","blur(8px)");
+    });
+
+    $('#client_dropdown').on("select2:close", function () { 
+         $("#GBTable").css("filter","");
+    });
+
     function localDatetimeString(date) {
         // Generate a user friendly, readable & local time from a string version of standard timestamp
         var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
