@@ -2104,7 +2104,7 @@ CREATE TABLE eg_book_data(
     qid_json_map TEXT,
     generate_status INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
-    FOREIGN KEY (test_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );'''
 
 ################################################################################################################
