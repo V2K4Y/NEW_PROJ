@@ -265,9 +265,35 @@ class EC_L3(BaseHandler):
             'tests_taken': 0,
             'tests_available': 0,
             'students': 0,
-            'L3': []
+            'L3': [],
+            'quizes': []
         }
         async with self.settings['pool'].acquire() as connection:
+            # Get quiz data
+            if self.current_user is None:
+                q = '''
+                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                    WHERE EQM.visibility=9 AND EQ.l2_id=$1
+                    ORDER BY EQM.popularity;
+                    '''
+                quizes = await connection.fetch(q, L2_id)
+            else:
+                q = '''
+                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                    LEFT JOIN (
+                        SELECT DISTINCT ID AS report_id, quiz_id
+                        FROM eg_%s_quiz_report
+                        WHERE user_id=$1
+                    ) AS UQR ON UQR.quiz_id=EQ.ID
+                    WHERE EQM.visibility=9 AND EQ.l2_id=$2
+                    ORDER BY EQM.popularity;
+                    ''' % self.eg_hosttable_prefix
+                quizes = await connection.fetch(q, self.current_user, L2_id)
+            
             # Get a general list
             q = '''
                 SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
@@ -337,6 +363,23 @@ class EC_L3(BaseHandler):
                 'L4': []
             })
         data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
+        ###############################################################
+        for quiz in quizes:
+            sect_data = escape.json_decode(quiz['sect_data'])
+            sect_data_values = list(sect_data.values())[0]
+            single_quiz_data_structured = {
+                'id': quiz['quiz_id'],
+                'name': quiz['quiz_name'],
+                'url': '/quizapp/%s' % quiz['quiz_id'],
+                'duration': quiz['duration'],
+                'marks': sect_data_values['max_marks'],
+                'q_count': sect_data_values['q_count'],
+                'lang': quiz['lang_supported']
+            }
+            if self.current_user:
+                single_quiz_data_structured['report_id'] = quiz['report_id']
+            data['quizes'].append(single_quiz_data_structured)
+        ###############################################################
         self.write_api_response(data)
 
 
@@ -1193,6 +1236,415 @@ class QuestionErrorReport(BaseHandler):
             self.write_api_response(1)
         else:
             self.write_api_response("", False, DS['msg'])
+
+
+###########################################################################################
+# QUIZ
+
+class QuizLoad(BaseHandler):
+    '''
+    This handler fetches quiz data according to the quiz id.
+    It also sets a quiz session when an user fetches a quiz.
+    '''
+    @authenticated
+    async def get(self, quiz_id):
+        quiz_id = int(quiz_id)
+    
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Check if the quiz already attempted or not
+                q = "SELECT ID FROM eg_%s_quiz_report WHERE quiz_id=$1 AND user_id=$2;" % self.eg_hosttable_prefix
+                report_id = await connection.fetchval(q, quiz_id, self.current_user)
+                if report_id is not None:
+                    data = {
+                        'report_id': report_id
+                    }
+                    return self.write_api_response(data)
+                # Removing the quiz session of the current quiz if it exists in quiz session of same user
+                q = "DELETE FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_id=$2;" % self.eg_hosttable_prefix
+                await connection.execute(q, self.current_user, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Deleted an existing quiz session with same user_id and quiz_id in table eg_quiz_session")
+
+                # Set the quiz session token in eg_quiz_session
+                token = uuid4().hex
+                q = "INSERT INTO eg_%s_quiz_session (user_id, quiz_id, quiz_token) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, self.current_user, quiz_id, token)
+                self.settings['log'].info(" ## DB_CALL: Inserted new quiz tession for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
+                
+                # Get Quiz data
+                q = '''
+                    SELECT EQ.quiz_name, EQ.duration, EQ.qdata, EQ.sect_data, EQM.lang_supported
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                    WHERE EQ.ID=$1;
+                    '''
+                result = await connection.fetchrow(q, quiz_id)
+        
+        response_ds = {
+            'quiz_id': quiz_id,
+            'quiz_name': result['quiz_name'],
+            'duration': result['duration'],
+            'qdata': result['qdata'],
+            'sect_data': result['sect_data'],
+            'languages': result['lang_supported']
+        }
+
+        self.auth_data_set(self.current_user, token, mode=4)    # Setting cookie
+        self.settings['log'].info(" >> Quiz session cookie set for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
+        self.write_api_response(response_ds)
+
+
+class QuizEvaluate(BaseHandler):
+    '''
+    This handler evaluates the submitted quiz by an user and generate raw report data.
+    '''
+    async def post(self):
+        '''
+        This function doesn't checks for authentication because it might happen that the login cookie got
+        expired due to the long quiz duration. Instread it verifies by the eg_quiz_session cookie and its
+        token value present in the database.
+        '''
+        '''
+        For quiz evaluation we use 6 steps:
+            1. Check authenticity of the submitted quiz by an user.
+            2. Get qdata, sect_data & answers from database.
+            3. Reshaping the fetched data for quick evaluation.
+            4. Start to evaluate the submitted questions.
+            5. Delete quiz token, update the quiz submitted count & save evaluated data into database
+            6. Update eg_quiz_ranker
+        '''
+        submitted_data = escape.json_decode(self.request.body)
+
+        #################################################################################################
+        # STEP 1: Quiz submit authenticity check
+        auth_data = self.auth_data_get(mode=4)
+        # Return if cookie data not set
+        if not auth_data:
+            msg = "Cannot submit ! Quiz session cookie expired"
+            self.settings['log'].info(msg)
+            return self.write_api_response("", False, msg)
+        # Ensuring whether quiz_session cookie matches with authenticated values
+        token, user_id, quiz_id = None, None, None
+        c_user_id, c_token = auth_data
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT quiz_token, user_id, quiz_id FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_token=$2;" % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, c_user_id, c_token)
+            self.settings['log'].info(" ## DB_CALL: For quiz submit authentication, getting quiz session cookie from database.")
+        if res:
+            token, user_id, quiz_id = res['quiz_token'], res['user_id'], res['quiz_id']
+            if token != c_token or user_id != c_user_id:
+                msg = 'Cannot submit. quiz session / user_id not matching in cookie'
+                self.settings['log'].info(msg)
+                return self.write_api_response("", False, msg)
+        else:
+            msg = 'Cannot submit. No valid quiz session exists in database'
+            self.settings['log'].info(msg)
+            return self.write_api_response("", False, msg)
+        
+        # STEP 2: DB call to get qdata, sect_data & answers
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT qdata, sect_data, answer FROM eg_quizes WHERE ID=$1;'
+            res = await connection.fetchrow(q, quiz_id)
+            self.settings['log'].info(" ## DB_CALL: For quiz evaluation `qdata` & `answer` queried from database.")
+
+        # STEP 3: Data reshaping for quick evaluation
+        default_language = submitted_data['default_language']
+        quiz_table_column_data = {
+            'qdata': escape.json_decode(res['qdata']),
+            'answer': escape.json_decode(res['answer']),
+            'sect_data': escape.json_decode(res['sect_data'])
+        }
+        # This will be later used to retrieve the order of the section
+        sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(quiz_table_column_data['qdata']['sec_details'])}
+        # This will make the quiz evaluation easy
+        qdata_reformed = {
+            x['sec_id']: {
+                'pos_marks': x['que_pos_marks'],
+                'neg_marks': x['que_neg_marks']
+            } for x in quiz_table_column_data['qdata']['sec_details']
+        }
+        submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
+
+        # STEP 4: Submitted quiz evaluation started
+        report_insight, user_input_insight, marks_scored_total = dict(), dict(), 0
+        for sec_id in quiz_table_column_data['answer'].keys():
+            if sec_id not in submitted_data_reformed:
+                continue
+            # Sectional Loop
+            report_insight[sec_id] = {
+                'not_visited': 0,
+                'not_answered': 0,
+                'solve_later': 0,
+                'correct': 0,
+                'wrong': 0,
+                'marks_scored': 0
+            }
+            '''
+            {
+                'qid_1': [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]
+            }
+            '''
+            user_input_insight[sec_id] = dict()
+            # Question Loop
+            for qid, orig_ans_arr in quiz_table_column_data['answer'][sec_id].items():
+                user_input = submitted_data_reformed.get(sec_id, dict()).get(qid)
+                if user_input is None:
+                    report_insight[sec_id]['not_visited'] += 1
+                else:
+                    if 'ans_arr' in user_input:
+                        '''
+                        Some design choices to be aware of regarding 'ans_arr':
+                            1. For consistency, always array is expected from: user_input['ans_arr']
+                               This is saved as in the same form in report insight.
+                               So across all API calls (quiz evaluation, receiving submitted data later, ...) same idea has to be carried.
+                        '''
+                        lang_code = user_input['lang_code']
+                        
+                        # 1, 3 : 4 options, true/false
+                        all_correct = True
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
+                            all_correct = False
+                        else:
+                            for idx in user_input['ans_arr']:
+                                if int(idx) not in orig_ans_arr_mod:
+                                    all_correct = False
+                                    break
+                        if all_correct:
+                            report_insight[sec_id]['correct'] += 1
+                            report_insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['pos_marks']
+                            user_input_insight[sec_id][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                        else:
+                            report_insight[sec_id]['wrong'] += 1
+                            report_insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['neg_marks']
+                            user_input_insight[sec_id][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                    else:
+                        if user_input['q_state'] == 1:
+                            report_insight[sec_id]['solve_later'] += 1
+                        elif user_input['q_state'] == 0:
+                            report_insight[sec_id]['not_answered'] += 1
+            marks_scored_total += report_insight[sec_id]['marks_scored']
+        
+        # STEP 5: Delete quiz token, update the quiz submitted count & save evaluated data into database
+        report_insight = escape.json_encode(report_insight)
+        user_input_insight = escape.json_encode(user_input_insight)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Delete active quiz token from eg_quiz_token
+                q = "DELETE FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_id=$2;" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Deleted quiz_session from database after successfull submission.")
+                # Update the quiz submitted count in eg_quiz_meta
+                q = "UPDATE eg_quiz_meta SET quiz_submitted_count = quiz_submitted_count + 1 WHERE ID=$1;"
+                await connection.execute(q, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Updates quiz submit count in eg_quiz_meta.")
+                # Submit report in eg_quiz_report
+                q = "INSERT INTO eg_%s_quiz_report (user_id, quiz_id, report_insight, user_input_insight, marks_scored, time_taken, default_language) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, user_id, quiz_id, report_insight, user_input_insight, marks_scored_total, submitted_data['quiz_time'], default_language)
+                # The significance of variable "date_submitted" is to keep it value same in "eg_quiz_report" and "eg_quiz_ranker" when it finds entry in both
+                report_id, date_submitted = res['id'], res['date_submitted']
+                self.settings['log'].info(" ## DB_CALL: Added quiz report in database.")
+
+        self.auth_data_delete(mode=4)   # delete cookie
+        self.settings['log'].info(" >> Quiz session cookie clear header set.")
+        
+        # STEP 6: Update eg_quiz_ranker
+        '''
+        >> Updating eg_quiz_ranker to later help in rank calculation.
+        Here we have 2 options to consider the score of a quiz for a user:
+            1. Best score
+            2. Latest score
+        We are going by the 2nd because a user wants to evaluate himself on the current given version of a quiz.
+        Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that quiz will reduce his rank.
+        '''
+        # Update the eg_quiz_ranker if the current quiz is best than the previous best of same quiz
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # First check if it requires update
+                q = '''
+                    SELECT EQRR.report_id
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id
+                    WHERE EQR.user_id=$1 AND EQR.quiz_id=$2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                previous_report_id = await connection.fetchval(q, user_id, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Getting best score from eg_quiz_ranker for update check.")
+                if previous_report_id is None:
+                    # This means it is the first time this user has given the quiz
+                    q = "INSERT INTO eg_%s_quiz_ranker (report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
+                    await connection.execute(q, report_id, marks_scored_total, submitted_data['quiz_time'], date_submitted)
+                    self.settings['log'].info(" ## DB_CALL: First time the quiz was given. Updated in eg_ranker.")
+                else:
+                    q = "UPDATE eg_%s_quiz_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE report_id=$5;" % self.eg_hosttable_prefix
+                    await connection.execute(q, report_id, marks_scored_total, submitted_data['quiz_time'], date_submitted, previous_report_id)
+                    self.settings['log'].info(" ## DB_CALL: Updated in eg_quiz_ranker.")
+        #################################################################################################
+
+        data = {'rid': report_id}
+        return self.write_api_response(data)
+
+
+class QuizReport(BaseHandler):
+    '''
+    Fetch quiz report analytics and solutions
+    '''
+    @authenticated
+    async def get(self, report_id):
+        '''
+        This handler does two jobs distinguished by 'action' query argument which are as follows:
+            • get_page_1_data: Get quiz analytics data and performance related metrics.
+            • get_page_2_data: Get the solutions of the quiz and the user submitted answer of the questions.
+        '''
+        action = self.get_argument('action', None)
+        if not report_id.isdigit():
+            return self.write_api_response("", False, "Invalid data value")
+        report_id = int(report_id)
+
+        if action == 'get_page_1_data':
+            async with self.settings['pool'].acquire() as connection:
+                # Get current report insight from eg_quiz_report
+                q = '''
+                    SELECT EQ.quiz_name, EQ.qdata, EQ.sect_data, UQR.quiz_id, UQR.report_insight, UQR.marks_scored, UQR.time_taken, UQR.default_language, UQR.date_submitted, UQR.quiz_rating::INTEGER
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_%s_quiz_report AS UQR ON EQ.ID=UQR.quiz_id
+                    WHERE UQR.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                res_user_report = await connection.fetchrow(q, report_id)
+                self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_quiz_report.")
+                '''
+                Calculate rank for current user for the given quiz.
+                For users with same score, higher rank is given to the one that submitted lastest
+                This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+
+                Also it can happen that the current report is best of the user, and so its the same in "eg_quiz_ranker" & "eg_quiz_report".
+                In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+                '''
+                q = '''
+                    SELECT COUNT(1)+1 AS rank
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id 
+                    WHERE (EQRR.marks_scored > $1 OR (EQRR.marks_scored = $2 AND EQRR.date_submitted > $3)) AND EQR.quiz_id = $4;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['quiz_id'])
+                self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given quiz.")
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id
+                    WHERE EQR.quiz_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                total_unique_aspirants = await connection.fetchval(q, res_user_report['quiz_id'])
+
+                # Calculating leaderboard data
+                q = '''
+                    SELECT EU.ID, EU.user_name, EQRR.marks_scored, EQRR.report_id
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.user_id=EU.ID
+                    INNER JOIN eg_%s_quiz_ranker AS EQRR ON EQRR.report_id=EQR.ID
+                    WHERE EQR.quiz_id = $1
+                    ORDER BY EQRR.marks_scored DESC LIMIT $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                leaderboard = await connection.fetch(q, res_user_report['quiz_id'], int(os.getenv('LEADERBOARD_SIZE')))
+
+                # Get topperdata from eg_user_report
+                q = "SELECT report_insight, time_taken FROM eg_%s_quiz_report WHERE id=$1;" % self.eg_hosttable_prefix
+                topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_quiz_report.")
+
+            DS = {
+                'quiz_details' : {
+                    'quiz_rid': report_id,
+                    'quiz_name': res_user_report['quiz_name']
+                },
+                'overall_performance': {
+                    'air': [rank, total_unique_aspirants],
+                    'total_time': res_user_report['time_taken'],
+                    'topper_time': topper_report['time_taken']
+                },
+                'leaderboard': [],          # [['Shashwat Vikram', 100], ... ]
+                'report_data': {
+                    'sect_data': res_user_report['sect_data'],
+                    'user_report_insight': res_user_report['report_insight'],
+                    'topper_report_insight': topper_report['report_insight'],
+                    'default_language': res_user_report['default_language']
+                }
+            }
+            # Updating leaderboard
+            for lead in leaderboard:
+                DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored'])])
+            
+            self.write_api_response(DS)
+
+        elif action == 'get_page_2_data':
+            sec_id = self.get_argument('sid')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EQ.qdata, EQ.answer, EQM.lang_supported, UQR.user_input_insight, UQR.default_language
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_%s_quiz_report AS UQR ON EQ.ID = UQR.quiz_id
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                    WHERE UQR.ID = $1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, report_id)
+            qdata = escape.json_decode(res['qdata'])
+            answer = escape.json_decode(res['answer'])
+            user_input_insight = escape.json_decode(res['user_input_insight'])
+            
+            response_ds = {
+                'shuffling': None,
+                'sec_questions': []
+            }
+            for sec in qdata['sec_details']:
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
+                rep = user_input_insight[sec_id]
+                # Keep the default language for questions that were not choosen by user
+                default_language = res['default_language']
+                response_ds['shuffling'] = sec['shuffling']
+                
+                for idx, que in enumerate(sec['sec_questions']):
+                    '''
+                    • While choosing to show original answer, its important to give preference to the answer used during quiz evaluation.
+                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                    • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                    Hence get is extensively used with proper return types
+                    '''
+                    current_question_language = default_language
+                    if rep.get(que['qid']):
+                        answer_status  = rep[que['qid']][0]
+                        orig_ans_arr = rep[que['qid']][1]
+                        orig_user_input = rep[que['qid']][2]
+                        correct_answer = orig_ans_arr
+                        user_input     = orig_user_input
+                        current_question_language = rep[que['qid']][3]
+                        ques_timer     = rep[que['qid']][4]
+                    else:
+                        answer_status  = None
+                        correct_answer = None
+                        # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                        orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
+                        # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        correct_answer = orig_ans_arr_mod
+                        ques_timer = 0
+                        user_input = None
+
+                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                    explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+
+                    '''
+                    [
+                        [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, order_sign, ques_timer, qid, lang_code]
+                    ]
+                    '''
+                    response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, que['order_sign'], ques_timer, que['qid'], current_question_language])
+            self.write_api_response(response_ds)
+        
+        else:
+            self.write_api_response("", False, "Invalid request")
 
 
 ###########################################################################################

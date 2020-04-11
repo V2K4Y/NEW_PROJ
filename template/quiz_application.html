@@ -1,0 +1,137 @@
+<html lang="en" ng-app="QuizApplication" ng-controller="QuizCtrl" ng-init="load()">
+<head>
+    <base href="/">
+	<meta charset="UTF-8" />
+    <title ng-bind="quizData.quiz_name">Quiz</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+	<link rel="stylesheet" href="{{ static_url('css/quiz_application.css') }}">
+	<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Roboto Slab" rel="stylesheet">
+	<link href="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/css/pace.min.css') }}" rel="stylesheet" />
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+	<script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
+	<script src="{{ static_url('js/shuffle.js') }}"></script>
+    <script src="{{ static_url('js/quiz_application.js') }}"></script>
+</head>
+<body class="ts_qz_bg">
+	<div class="Ts_QuizQues">
+		<div class="Ts_Quizheader">
+			<div class="Ts_Quiz-logo">
+				<a class="Qts_logo_image"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
+				<span class="Qts_QuesPaperName" ng-bind="quizData.quiz_name"></span>
+			</div>
+			<div class="Ts_Quiz-timer">
+				<p class="marking_time"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="mainTimerDisplay">00:00</span> </p>
+			</div>
+			<!-- mobile div start -->
+			<div class="tsQz_mobileView">
+				<div class="mobileTimer">
+					<div class="Timer-right">
+						<p class="marking_time"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="mainTimerDisplay">00:00</span> </p>
+						<p class="Qts_QuesPaperName" ng-bind="quizData.quiz_name"></p>
+					</div>
+				</div>
+			</div>
+			<!-- mobile div end -->
+			<div class="Ts_QuizSubmit">
+				<ul>
+					<li class="tsQz_moreEx"><a href="javascript:void(0)" ng-click="changeLanguage()"><span class="langBg" ng-class="visiableLanguageClass"> </span> <span class="lang_word" ng-bind="visiableLanguageFullName"></span></a>
+					</li>
+					<li class="TsQ_submitBtn"> <a href="javascript:void(0);" ng-click="submitQuizConfirmation()">Submit Quiz</a> </li>
+				</ul>
+			</div>
+		</div>
+		<div class="Ts_QuizContent">
+			<div class="container">
+				<div class="row">
+					<div class="col-xs-12 col-sm-12 col-md-12 ">
+						<div class="QuizQ_center" ng-class="currentAnimateClass">
+							<div class="QuizQ-head">
+								<div class="QuizQ-heading">
+									<h4 ng-show="allQuestions.length > 0" ng-bind="'Question '  + (currentQuestionIndex+1) + ' of ' + allQuestions.length"></h4>
+								</div>
+								<div class="QuizQ-moreIcon">
+								</div>
+							</div>
+							<div class="QuizQ_ques">
+								<p class="QuizQ-text" ng-bind-html="toTrustedHTML(singleQuestion.que[visiableLanguage].q_string)"></p>
+								<div class="QuizQ_opt">
+									<ul class="tsQ_optList" ng-repeat="option in singleQuestion.que[visiableLanguage].q_option">
+										<li>
+											<label for="quiz-options{{!$index}}" ng-style="{'background':checkAnswer(singleQuestion.qid, $index)?'#d4d4d4a1':''}">
+												<input id="quiz-options{{!$index}}" type="radio" name="quiz-options" ng-click="saveAnswerAndNext($index)" ng-checked="checkAnswer(singleQuestion.qid, $index)" hidden />
+												<span class="tsQ_optNum" ng-bind="($index + 1)"></span>
+												<span class="tsQ_optText" ng-bind-html="toTrustedHTML(option)"></span>
+											</label>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="TsQ_bottomBtn">
+				<div class="container">
+					<div class="row">
+						<div class="col-xs-6 col-sm-6 col-md-6">
+							<btn class="TsQ_btns" ng-click="prevQuestion()">
+								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M2.117 12l7.527 6.235-.644.765-9-7.521 9-7.479.645.764-7.529 6.236h21.884v1h-21.883z"/></svg>
+								Previous
+							</btn>
+						</div>
+						<div class="col-xs-6 col-sm-6 col-md-6">
+							<btn  class="TsQ_btns" ng-click="nextQuestion()">
+								Next
+								<svg width="24" height="25" xmlns="http://www.w3.org/2000/svg" fill="#fff" fill-rule="evenodd" clip-rule="evenodd"><path d="M21.883 12l-7.527 6.235.644.765 9-7.521-9-7.479-.645.764 7.529 6.236h-21.884v1h21.883z"/></svg>
+							</btn>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Submit Confirmation Modal -->
+	<div class="modal fade" id="submitTestModal" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-md">
+			<div class="modal-content">
+				<div class="modal-header" style="border: unset;">
+					<h4 class="modal-title">Want to submit the quiz?</h4>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+					<button type="button" class="btn btn-success" ng-click="submitQuiz()">Yes</button>
+				</div>
+		  	</div>
+		</div>
+	</div>
+	<!-- Submit Progress Modal -->
+	<div class="modal fade" id="submitTestProgressModal" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-sm">
+			<div class="modal-content">
+				<div class="modal-body text-center">
+					<div class="progress">
+						<div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%"></div>
+					</div>
+					<p>Submitting Quiz. Please Wait.</p>
+				</div>
+		  	</div>
+		</div>
+	</div>
+	<!-- Error Alert -->
+	<div class="error_alert">
+		<div class="alert alert-danger alert-dismissible fade in" id="submitTestErrorModal">
+			<a href="#" class="close" aria-label="close" onclick="$(this).parent().parent().fadeOut(200)">&times;</a>
+			<span ng-bind="errorMsg"></span>
+		</div>
+	</div>
+	<!-- Toast -->
+	<div id="snackbar" ng-bind="'Language changed to ' + visiableLanguageFullName"></div>
+</body>
+</html>
