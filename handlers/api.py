@@ -370,7 +370,6 @@ class EC_L3(BaseHandler):
             single_quiz_data_structured = {
                 'id': quiz['quiz_id'],
                 'name': quiz['quiz_name'],
-                'url': '/quizapp/%s' % quiz['quiz_id'],
                 'duration': quiz['duration'],
                 'marks': sect_data_values['max_marks'],
                 'q_count': sect_data_values['q_count'],
