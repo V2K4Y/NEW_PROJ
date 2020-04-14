@@ -496,14 +496,12 @@ function createGraph(sales_graph_ds, date_format, unit,removeLoadingAnimationCal
                     label: "Earnings",
                     data: sales_graph_ds['amount'],
                     fill: false,
-                    borderColor: "#ff6384",
                     yAxisID: 'y-axis-1'
                 },
                 {
                     label: "Number of Transactions",
                     data: sales_graph_ds['volume'],
                     fill: false,
-                    borderColor: "#36a2eb",
                     yAxisID: 'y-axis-2'
                 },
             ]
