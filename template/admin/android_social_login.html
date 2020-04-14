@@ -76,7 +76,7 @@ input[type=button] {
         //Function for show missing logincredentials
         $('div[name="hide"]').hide();
         function generateTableHTML(filter_data) {
-        let html = "";
+            let html = "";
             $.each(filter_data, function (index, data) {
                 let social_signin_credentials = data[2];
                 let fb_key = true, google_key = true;
@@ -96,7 +96,7 @@ input[type=button] {
                     </tr>`;
             });
             html = `
-            <table border="1" width="1000" align="center" style="text-align: center;">
+                <table border="1" width="1000" align="center" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th>#</th>
@@ -109,19 +109,20 @@ input[type=button] {
             return html;
         }
 
-    let url = "/admin/android_social_login_credentials?action=show_app_packages_of_missing_social_logins"
-    $.get(url, function (response) {
-        let json_data = response.result.data;
-        let html_table = "";
-        if (json_data.length) {
-            html_table = generateTableHTML(json_data);
-        } else {
-            html_table = `
-                <div style="text-align:center">
-                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                    <div class="text-muted">No App Package</div>
-                </div>`;
-                }   
+        let url = "/admin/android_social_login_credentials?action=show_app_packages_of_missing_social_logins"
+        $.get(url, function (response) {
+            let json_data = response.result.data;
+            let html_table = "";
+            if (json_data.length) {
+                html_table = generateTableHTML(json_data);
+            }
+            else {
+                html_table = `
+                    <div style="text-align:center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No App Package</div>
+                    </div>`;
+            }   
             $('#package_table').html(html_table);                                               // Update table of packages
         });   
     }
@@ -130,6 +131,7 @@ input[type=button] {
         $('#form_table').hide();
         $('#app_package_table').fadeIn(400);
         $('#success_info').html('');
+        showUIforMissingSocialLoginCredentials();
     }
 
     function updateMissingSocialLoginCredential(package_id, package_name, fb_key, google_key) {

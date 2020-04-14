@@ -2297,11 +2297,12 @@ class AndroidSocialLoginCredentials(BaseHandler):
             package_id = int(self.get_body_argument('package_id'))
             google_key = self.get_body_argument('google_key')
             fb_key = self.get_body_argument('fb_key')
+            fb_app_id = self.get_body_argument('fb_app_id', None)
+            fb_app_secret = self.get_body_argument('fb_app_secret', None)
+            google_client_id = self.get_body_argument('google_client_id', None)
+            
             # For facebook and google login type
-            if (fb_key == 'false' and google_key == 'false'):
-                fb_app_id = self.get_body_argument('fb_app_id')
-                fb_app_secret = self.get_body_argument('fb_app_secret')
-                google_client_id = self.get_body_argument('google_client_id')
+            if (not fb_key and not google_key):
                 social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret, "google_client_id": google_client_id}   
                 missing_social_login = escape.json_encode(social_login_dict)   
             
@@ -2309,10 +2310,9 @@ class AndroidSocialLoginCredentials(BaseHandler):
                     async with connection.transaction():
                         q = "UPDATE eg_android_app_packages SET social_signin_credentials=$1 WHERE id=$2;"
                         await connection.execute(q, missing_social_login, package_id)
+            
             # For facebook login type
-            elif (fb_key == 'false'):
-                fb_app_id = self.get_body_argument('fb_app_id')
-                fb_app_secret = self.get_body_argument('fb_app_secret')
+            elif (not fb_key):
                 social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret}
                 missing_social_login = escape.json_encode(social_login_dict) 
             
@@ -2324,9 +2324,10 @@ class AndroidSocialLoginCredentials(BaseHandler):
                             WHERE id =$2;
                             '''
                         await connection.execute(q, missing_social_login, package_id)
+            
             # For google login type
             else:
-                google_client_id = escape.json_encode(self.get_body_argument('google_client_id'))
+                google_client_id = escape.json_encode(google_client_id)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
