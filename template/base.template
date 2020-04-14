@@ -398,7 +398,6 @@
                         <p class="footer_heading">HELP</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
@@ -413,15 +412,11 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
                             <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">BUSINESS</p>
                         <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
                             <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
                         </ul>
                     </div>
