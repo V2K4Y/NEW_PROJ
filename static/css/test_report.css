@@ -1147,7 +1147,7 @@ ul.TS_breadcrumb_div li a:hover {
 }
 
 .TS_timerWatch {
-    width: 80%;
+    width: unset;
     display: inline-block;
     text-align: right;
     padding: 0px 20px 0 0;

@@ -587,9 +587,14 @@
 															class="fas fa-hourglass-half"></i> <span
 															ng-bind="convert_to_timer(show_single_data[11])"></span></span>
                                             </h4>
-                                            <div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><img
-															src="{{ static_url('images/report-Icon.png') }}"
-															alt="report"></span></div>
+                                            <div class="NwQsExplore_modal" ng-click="showReport=true">
+                                                <span class="icon_nob_cirle">
+                                                    <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
+                                                </span>
+                                            </div>
+                                            <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()">Question Edit History</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
