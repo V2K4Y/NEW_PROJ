@@ -22,6 +22,18 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
 
+async def SamePackageExists(pool, eg_hosttable_prefix, pack_id, curr_user):
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_id_package_map AS EUPM
+            WHERE EUPM.package_id=$1 AND EUPM.user_id =$2;
+            '''% eg_hosttable_prefix
+        res = await connection.fetchval(q, pack_id, curr_user) 
+        if(res > 0):
+            return True
+        return False
+
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
@@ -2890,6 +2902,8 @@ class EC_UnlockAjax(BaseHandler):
 
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
+        # Check if user had purchased this package earlier i.e. Active Package
+        flag=await SamePackageExists(self.settings['pool'], self.eg_hosttable_prefix,  int(pack_id), self.current_user)
         payment_gateway_meta_keys = ['pg_no_razorpay', 'pg_no_paytm']
         async with self.settings['pool'].acquire() as connection:
             # Get active payment gateway info
@@ -2903,9 +2917,9 @@ class PackageDetailsAjax(BaseHandler):
                 WHERE EP.ID=$1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, int(pack_id))
-            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % pack_id)
         payment_gateway_status = [_['meta_key'] for _ in payment_gateway_data]
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status]
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status, flag]
         self.write_api_response(DS)
 
 

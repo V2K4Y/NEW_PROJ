@@ -81,6 +81,10 @@
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
 					$scope.refreshDESC($scope.product[0], $scope.product[1]);
+					//if this package is purchased earlier by user and it is currently active
+					if($scope.product[7]){
+						$("#error_modal").modal();
+					}
 					// if coupon code presents in query string then call 'applyCoupon()'
 					var couponQuery = $location.search();
 					if (couponQuery.q) {
