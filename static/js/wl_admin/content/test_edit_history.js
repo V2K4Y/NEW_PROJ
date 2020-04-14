@@ -10,6 +10,11 @@ window.onload = init();
 
 function init() {
     let url = `/wl_admin/content/test_edit_history?action=test_edit_history&test_id=${atob(getUrlArgument('test_id'))}`;
+    let sec_id = getUrlArgument('sec_id');
+    let q_id = getUrlArgument('q_id');
+    if (sec_id) url += `&sec_id=${atob(sec_id)}`;
+    if (q_id) url += `&q_id=${atob(q_id)}`;
+
     $.get(url, function(resp) {
         if(resp.status) {
             renderEditHistoryTables(resp.result.data);

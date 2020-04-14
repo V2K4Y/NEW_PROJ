@@ -2078,6 +2078,22 @@ CREATE TABLE eg_analytics_freshdesk_ticket_status (
     FOREIGN KEY (freshdesk_ticket_id) REFERENCES eg_freshdesk_ticket_insight(freshdesk_ticket_id)
 );
 '''
+
+eg_question_input_analytics = '''
+CREATE TABLE eg_%s_question_input_analytics (
+    ID SERIAL NOT NULL,
+    user_id integer NOT NULL,
+    test_id integer NOT NULL,
+    editing boolean NOT NULL,
+    date_created timestamp with time zone DEFAULT timezone('UTC'::text, now()) NOT NULL,
+    q_id character varying(255),
+    sec_id character varying(255),
+    lang_code character varying(2),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
@@ -2471,6 +2487,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_quiz_session % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
