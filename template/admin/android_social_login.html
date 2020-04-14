@@ -7,12 +7,26 @@
     height: 0px;
     overflow: hidden;
 }
+input[type=text], select, textarea {
+  width: 98%;
+  padding: 5px;
+  resize: vertical;
+}
+input[type=button] {
+  padding: 8px 14px;
+  margin-top: 5px;
+  cursor: pointer;
+  justify-content: center;
+}
+    td { vertical-align: middle !important;}
+    th { vertical-align: middle !important;}
 </style>
 {% end %}
 
 {% block body %}
-<div>
+<div name="hide">
     <ol>
+        <li><a href="javascript:void(0);" onclick="showUIforMissingSocialLoginCredentials();">Show UI for missing Social login credentials</a></li>
         <li><a href="javascript:void(0);" onclick="downloadMissingCrdentialAppsData();">Download Apps with Missing Social Login Credentials</a></li>
         <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1, true);">Upload Google social signin keys</a></li>
         <li><a href="javascript:void(0);" onclick="updateSocialLoginKeys(step=1);">Upload Facebook social signin keys</a></li>
@@ -20,12 +34,171 @@
     <div class="hiddenfile">
         <input type="file" id="update_google_social_signin_keys" onchange="updateSocialLoginKeys(step=2, true)"/>
         <input type="file" id="update_facebook_social_signin_keys" onchange="updateSocialLoginKeys(step=2)"/>
+    </div>  
+</div>  
+
+<div id="app_package_table">
+    <div class="col-12">
+        <div class="table-responsive" id="package_table"></div>
     </div>
 </div>
+      
+<form id = "form_table">
+    <table id = "id_tab" border="1" width = "1000"  align="center" style="display: none;">
+        <tr name="fb_id" style="display: none;">
+            <td>fb_app_id :</td>
+            <td><input type="text" name="fb_app_id" size="100%"></td>
+        </tr>
+        <tr name="fb_secret" style="display: none;">
+            <td>fb_app_secret :</td>
+            <td><input type="text" name="fb_app_secret" size="100%"></td>
+        </tr>
+        <tr name="google_id" style="display: none;">
+            <td>google_client_id :</td>
+            <td><input type="text" name="gl_id" size="100%"></td>
+        </tr>
+    </table>
+        <div class="row" name="btn" style="display: none; padding-top: 2em; text-align: center;">
+            <input type="button" value="Submit" name="savebtn" onclick="submitMissingLoginCredentials()">
+            <input type="button" value="Back" onclick="backAction()">
+        </div>
+</form>   
+<div id="success_info" style="padding-top: 2em; text-align: center;"></div>  
+    <input name="package_id" style="display: none;">
+    <input name="fb_key" style="display: none;">
+    <input name="google_key" style="display: none;">
+ 
 {% end %}
 
 {% block footer %}
 <script>
+    function showUIforMissingSocialLoginCredentials() {
+        //Function for show missing logincredentials
+        $('div[name="hide"]').hide();
+        function generateTableHTML(filter_data) {
+        let html = "";
+            $.each(filter_data, function (index, data) {
+                let social_signin_credentials = data[2];
+                let fb_key = true, google_key = true;
+                if ('fb' in social_signin_credentials) {
+                    fb_key = social_signin_credentials['fb'];
+                }
+                if('google' in social_signin_credentials) {
+                    google_key = social_signin_credentials['google'];
+                }
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${data[1]}</td>
+                        <td><button onclick="updateMissingSocialLoginCredential('${data[0]}', '${data[1]}', ${fb_key}, ${google_key})" type="button" class="btn btn-sm">
+                        Update Missing Login Credential  
+                    </button></td>
+                    </tr>`;
+            });
+            html = `
+            <table border="1" width="1000" align="center" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>App Package</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+            return html;
+        }
+
+    let url = "/admin/android_social_login_credentials?action=show_app_packages_of_missing_social_logins"
+    $.get(url, function (response) {
+        let json_data = response.result.data;
+        let html_table = "";
+        if (json_data.length) {
+            html_table = generateTableHTML(json_data);
+        } else {
+            html_table = `
+                <div style="text-align:center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No App Package</div>
+                </div>`;
+                }   
+            $('#package_table').html(html_table);                                               // Update table of packages
+        });   
+    }
+
+    function backAction(){
+        $('#form_table').hide();
+        $('#app_package_table').fadeIn(400);
+        $('#success_info').html('');
+    }
+
+    function updateMissingSocialLoginCredential(package_id, package_name, fb_key, google_key) {
+        $('#id_tab').show();
+        $('input[name="savebtn"]').show();
+        $('input[name="package_id"]').val(package_id);
+        $('input[name="fb_key"]').val(fb_key);
+        $('input[name="google_key"]').val(google_key);
+        $('#main_table').show();
+        if (fb_key === false && google_key === false){
+            $('tr[name="fb_id"]').show();
+            $('tr[name="fb_secret"]').show(); 
+            $('tr[name="google_id"]').show();
+        }
+        else if (fb_key === false){
+            $('tr[name="fb_id"]').show();
+            $('tr[name="fb_secret"]').show();
+            $('tr[name="google_id"]').hide();  
+        }
+        else {
+            $('tr[name="google_id"]').show();
+            $('tr[name="fb_id"]').hide();
+            $('tr[name="fb_secret"]').hide();
+        }
+        $('div[name="btn"]').show();
+        $('#app_package_table').hide();
+        $('#form_table').show();  
+    }
+
+    function submitMissingLoginCredentials() {
+        let fb_key = $('input[name="fb_key"]').val();
+        let google_key = $('input[name="google_key"]').val();
+
+        function generateRequestDS(){
+        let request_ds = {};
+        request_ds['package_id'] = $('input[name="package_id"]').val();
+        request_ds['fb_key'] =$('input[name="fb_key"]').val();
+        request_ds['google_key'] =$('input[name="google_key"]').val();
+        if (fb_key == 'false' && google_key == 'false'){
+            request_ds['fb_app_id'] = $('input[name="fb_app_id"]').val();
+            request_ds['fb_app_secret'] = $('input[name="fb_app_secret"]').val();
+            request_ds['google_client_id'] = $('input[name="gl_id"]').val();
+        }
+        else if (fb_key == 'false'){
+            request_ds['fb_app_id'] = $('input[name="fb_app_id"]').val();
+            request_ds['fb_app_secret'] = $('input[name="fb_app_secret"]').val();
+        }
+        else{
+            request_ds['google_client_id'] = $('input[name="gl_id"]').val();
+        }
+        return request_ds;
+    }
+
+        let url ="/admin/android_social_login_credentials?action=update_missing_login_credentials";
+            let request_ds = generateRequestDS();
+            if (checkValidation() == true){
+                $.post(url, request_ds, function(resp) {
+                    if(resp.status) {
+                    $('#success_info').html("Successfully Updated");
+                     clearForm();
+                     $('input[name="savebtn"]').hide();
+                    }
+                    else {
+                        alert("Somthing went Wrong!");
+                    }
+                }); 
+            }      
+    }
+
     function downloadMissingCrdentialAppsData() {
         // Function to get apps with missing social signin keys form server and trigger file download based on the API response data
         let url = "/admin/android_social_login_credentials?action=download_apps_with_missing_social_signin"
@@ -117,6 +290,43 @@
             };
             file_reader.readAsText(html_file_handle[0].files[0]);
         }
+    }
+
+    function clearForm(){
+        fb_app_id = $('input[name="fb_app_id"]').val("");
+        fb_app_secret = $('input[name="fb_app_secret"]').val("");
+        google_client_id = $('input[name="gl_id"]').val("");
+    }
+
+    function checkValidation(){
+        let fb_key = $('input[name="fb_key"]').val();
+        let google_key = $('input[name="google_key"]').val();
+        fb_app_id = $('input[name="fb_app_id"]').val();
+        fb_app_secret = $('input[name="fb_app_secret"]').val();
+        google_client_id = $('input[name="gl_id"]').val();
+
+        if (fb_key == 'false' && google_key == 'false'){
+            if((fb_app_id == "" || fb_app_id == null) || (fb_app_secret == "" || fb_app_secret == null) || (google_client_id == "" || google_client_id == null)){
+            window.alert(" All fields are required !");
+            return false;
+            }
+            return true;
+        }
+        else if (fb_key == 'false'){
+            if((fb_app_id == "" || fb_app_id == null) || (fb_app_secret == "" || fb_app_secret == null )){
+            window.alert(" All fields are required !");
+            return false;
+            }
+            return true;
+        }
+        else{
+            if(google_client_id == "" || google_client_id == null){
+            window.alert(" This fields are required !");
+            return false;
+            }
+            return true;
+        }
+        
     }
 
     function generateFileForDownload(filename, data) {
