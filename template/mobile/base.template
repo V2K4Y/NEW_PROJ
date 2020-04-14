@@ -45,6 +45,15 @@
         <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.css') }}">
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}"></script>
+        {% if request.host == 'testseries.edugorilla.com' %}
+        <!-- Google Tag Manager -->
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-WQQJ2TK');</script>
+        <!-- End Google Tag Manager -->
+        {% end %}
         {% block head %}{% end %}
         <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
@@ -100,6 +109,12 @@
         {% end %}
     </head>
 <body ng-app="TestSeries">
+    {% if request.host == 'testseries.edugorilla.com' %}
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQQJ2TK"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    {% end %}
     <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
         <div class="TS_mob_menu">
@@ -411,7 +426,6 @@
                     <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
                         <li><a itemprop="url" href="https://edugorilla.freshdesk.com/support/home">Support</a></li>
@@ -426,16 +440,7 @@
                         <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
                         <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
                         <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
                     </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
-                    </ul>
                 </div>
                 {% else %}
                 <div class="eg_footer_meu_wrap">          

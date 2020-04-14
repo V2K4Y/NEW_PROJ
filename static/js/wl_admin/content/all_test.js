@@ -152,10 +152,7 @@ function generateTableHTML(filter_data) {
         });
 
         // Add test ediy history button for whitelabel client
-        let test_history_button = '';
-        if($('input[name="whitelabel_priviledge_client"]').val() == '1') {
-            test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
-        }
+        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
 
         html += `
             <tr>

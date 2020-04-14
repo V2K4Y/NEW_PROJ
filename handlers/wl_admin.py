@@ -1044,11 +1044,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
 
-                    if self.eg_hosttable_prefix in [1, 2]:
-                        q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
-                        self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
-
+                    q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
+                    self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
+                    
                     # Update test meta
                     if update_passage_key_in_test_meta:
                         q = 'UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;'
@@ -2059,13 +2058,6 @@ class ExamsCalendar(BaseHandler):
 
 
 class TestEditHistory(BaseHandler):
-    '''
-    Test edit history is an experimental feature and the table for it is currently only created for main client.
-    Hence we make sure to add the decorator: "privdomainauthenticated"
-
-    TODO: Remove the decorator ones history tracking testing is complete
-    '''
-    @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -2074,17 +2066,35 @@ class TestEditHistory(BaseHandler):
 
         if action == 'test_edit_history':
             test_id = int(self.get_argument('test_id'))
+            sec_id = self.get_argument('sec_id', None)
+            q_id = self.get_argument('q_id', None)
+            
+            optional_q = []; optional_q_args = []
+            if sec_id:
+                q = 'QIA.sec_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(sec_id)
+            if q_id:
+                q = 'QIA.q_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(q_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
             async with self.settings['pool'].acquire() as connection:
                 # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
                     SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id
-                    FROM eg_1_question_input_analytics AS QIA
-                    INNER JOIN eg_1_users AS EU ON EU.ID = QIA.user_id
+                    FROM eg_%s_question_input_analytics AS QIA
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
                     WHERE QIA.test_id=$1 AND ETM.origin_wl_id=$2
+                    %s
                     ORDER BY QIA.date_created DESC;
-                    '''
-                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
                 if test_edit_history:
                     q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
                     qdata = await connection.fetchval(q, test_id)
