@@ -2253,14 +2253,92 @@ class AndroidSocialLoginCredentials(BaseHandler):
     @privdomainauthenticated
     @vaibhav
     async def get(self):
-        self.render("admin/android_social_login.html")
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("admin/android_social_login.html")
+
+        if action == 'show_app_packages_of_missing_social_logins':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, package_name, social_signin_credentials FROM eg_android_app_packages WHERE
+                    social_signin_credentials IS NULL OR 
+                    social_signin_credentials->>'fb_app_id' = ''
+                    OR social_signin_credentials->>'google_client_id' = ''
+                    '''
+                result = await connection.fetch(q)
+                
+                response_ds =[]
+                for res in result:
+                    current_login_status = {}
+                    social_signin_credentials = res['social_signin_credentials']
+                    if social_signin_credentials is None:
+                        current_login_status = {
+                            'fb': False,
+                            'google': False
+                        }
+                    else:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials)
+                        # Checking whether fb_app_id present and is empty
+                        if ("fb_app_id" in social_signin_credentials and (social_signin_credentials["fb_app_id"] == '')):
+                            current_login_status['fb'] = False
+
+                        # Checking whether google_client_id is present and is empty
+                        if ("google_client_id" in social_signin_credentials and (social_signin_credentials["google_client_id"]) == '' ):
+                            current_login_status['google'] = False
+                    response_ds.append([res['id'], res['package_name'], current_login_status])
+                return self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @vaibhav
     async def post(self):
         action = self.get_argument("action")
 
-        if action == 'download_apps_with_missing_social_signin':
+        if action == 'update_missing_login_credentials':
+            package_id = int(self.get_body_argument('package_id'))
+            google_key = self.get_body_argument('google_key')
+            fb_key = self.get_body_argument('fb_key')
+            # For facebook and google login type
+            if (fb_key == 'false' and google_key == 'false'):
+                fb_app_id = self.get_body_argument('fb_app_id')
+                fb_app_secret = self.get_body_argument('fb_app_secret')
+                google_client_id = self.get_body_argument('google_client_id')
+                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret, "google_client_id": google_client_id}   
+                missing_social_login = escape.json_encode(social_login_dict)   
+            
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_android_app_packages SET social_signin_credentials=$1 WHERE id=$2;"
+                        await connection.execute(q, missing_social_login, package_id)
+            # For facebook login type
+            elif (fb_key == 'false'):
+                fb_app_id = self.get_body_argument('fb_app_id')
+                fb_app_secret = self.get_body_argument('fb_app_secret')
+                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret}
+                missing_social_login = escape.json_encode(social_login_dict) 
+            
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_android_app_packages SET
+                            social_signin_credentials = social_signin_credentials || $1
+                            WHERE id =$2;
+                            '''
+                        await connection.execute(q, missing_social_login, package_id)
+            # For google login type
+            else:
+                google_client_id = escape.json_encode(self.get_body_argument('google_client_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_android_app_packages 
+                            SET social_signin_credentials =jsonb_set(social_signin_credentials ,'{google_client_id}', $1::jsonb)
+                            WHERE id = $2;
+                            '''
+                        await connection.execute(q, google_client_id, package_id)
+                    
+            self.write_api_response(1)
+
+        elif action == 'download_apps_with_missing_social_signin':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT package_name, social_signin_credentials FROM eg_android_app_packages;"
                 results = await connection.fetch(q)
