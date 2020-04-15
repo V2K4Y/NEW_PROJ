@@ -171,45 +171,40 @@
 			</div>
 		</div>
 		{% end %}
-		<!--To be implemented very soon-->
-		<!-- <div class="Nhm_tsFeature">
+		<!--WIP - To be implemented very soon-->
+		{% if r_data.get('whitelabel_priviledge_client') %}
+		<div class="Nhm_tsFeature">
 			<div class="feat_overlay"></div>
 			<div class="container">
-				<div class="row">
+				<div class="row multi-sec-cards">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="text-center Nhm_heading-1">Best Online Test Series</h2>
+						<h2 class="Nhm_heading-1">We have it all covered</h2>
 					</div>
-					<div class="col-xs-6 col-sm-3 col-md-3">
-						<div class="Nhm_explore">
-							<span class="Nw_explore-Icon explore-Icon-1"></span>
-							<h4>Explore Test Series</h4>
-							<p>Find your exam, you're preparing for</p>
+					<div class="col-xs-6 col-sm-4 col-md-4">
+						<div class="Nhm_explore exp-cards daily-news-card">
+							<img class="sec-card-icon" src="../static/images/mobile_homepage/news-gradient-eg.svg">
+							<h4 class="text-eg-red">Daily News</h4>
+							<p>Minute-short reads, delivered everyday</p>
 						</div>
 					</div>
-					<div class="col-xs-6 col-sm-3 col-md-3">
-						<div class="Nhm_explore">
-							<span class="Nw_explore-Icon explore-Icon-3"></span>
-							<h4>Quizzes</h4>
-							<p>Boost your brain with <br> quizzes</p>
+					<div class="col-xs-6 col-sm-4 col-md-4">
+						<div class="Nhm_explore exp-cards test-series-card">
+							<img class="sec-card-icon" src="../static/images/mobile_homepage/test-gradient-eg.svg">
+							<h4 class="text-eg-red">Explore Test Series</h4>
+							<p>The best preparation for your exam</p>
 						</div>
 					</div>
-					<div class="col-xs-6 col-sm-3 col-md-3">
-						<div class="Nhm_explore">
-							<span class="Nw_explore-Icon explore-Icon-2"></span>
-							<h4>Current Affairs</h4>
-							<p>Get Updated with general knowledge</p>
-						</div>
-					</div>
-					<div class="col-xs-6 col-sm-3 col-md-3">
-						<div class="Nhm_explore">
-							<span class="Nw_explore-Icon explore-Icon-4"></span>
-							<h4>Trending Videos </h4>
-							<p>Get Trending video related to exams</p>
+					<div class="col-xs-6 col-sm-4 col-md-4">
+						<div class="Nhm_explore exp-cards ca-card">
+							<img class="sec-card-icon" src="../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+							<h4 class="text-eg-red">Current Affairs</h4>
+							<p>Stay updated with the latest trends</p>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div> -->
+		</div>
+		{% end %}
 		{% if r_data['id'] not in [109, 140] %}
 		<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">
 			<div class="container">
@@ -232,11 +227,11 @@
 		</div>
 		{% end %}
 		{% if r_data['id'] == 89 %}
-		<div class="Nhm_examList">				
+		<div class="Nhm_examList" id="expl-exam">				
 			<div class="container">
 				<div class="row" ng-show="allVerticalData.length>0">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Explore your Exam</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head">Explore your Exam</h2>
 					</div>
 					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index; $index > 0 ? showVerticleData = false : showVerticleData = true" ng-click="showVerticleData = !showVerticleData">
 						<h3 class="Jp_heading" ng-style="{'border-bottom':showVerticleData?'unset':''}">
@@ -804,6 +799,16 @@
 		// exam sub list
 		$(".Explore_subExam").hide();
 		$(".parentmenu").show();
+		$('.test-series-card').on('click', function(e){
+			$('html, body').animate({ scrollTop: ($('.test-series-card').offset().top + 650) }, 'slow');
+			return false;
+		});
+		$('.daily-news-card').on('click', function(e){
+			window.location.href = '/daily_news';
+		});
+		$('.ca-card').on('click', function(e){
+			window.location.href = '/current_affairs';
+		});
 		$('.parentmenu').click(function(){
 			$( this ).find(".Explore_subExam").slideToggle();
 			$(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');

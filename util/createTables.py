@@ -278,6 +278,7 @@ CREATE TABLE eg_%s_users (
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
+    ip_address INET,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -1911,6 +1912,20 @@ CREATE TABLE eg_tracking_exams_calendar (
     FOREIGN KEY (exam_id) REFERENCES eg_exams_calendar (ID)
 );
 '''
+eg_tracking_exams_reordering = '''
+    CREATE TABLE eg_tracking_exams_reordering (
+        ID SERIAL NOT NULL,
+        user_id INTEGER NOT NULL,
+        exam_id INTEGER,
+        section_id INTEGER,
+        level INTEGER NOT NULL,
+        date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY (ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+        FOREIGN KEY (section_id) REFERENCES eg_sections (ID)
+        FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
+    );
+    '''
 
 ######################################### YOUTUBE PROJECT TABLES ################################################
 
@@ -2384,6 +2399,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
+            await connection.execute(eg_tracking_exams_reordering)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
