@@ -1912,6 +1912,20 @@ CREATE TABLE eg_tracking_exams_calendar (
     FOREIGN KEY (exam_id) REFERENCES eg_exams_calendar (ID)
 );
 '''
+eg_tracking_exams_reordering = '''
+    CREATE TABLE eg_tracking_exams_reordering (
+        ID SERIAL NOT NULL,
+        user_id INTEGER NOT NULL,
+        exam_id INTEGER,
+        section_id INTEGER,
+        level INTEGER NOT NULL,
+        date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY (ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+        FOREIGN KEY (section_id) REFERENCES eg_sections (ID)
+        FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
+    );
+    '''
 
 ######################################### YOUTUBE PROJECT TABLES ################################################
 
@@ -2385,6 +2399,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
+            await connection.execute(eg_tracking_exams_reordering)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)

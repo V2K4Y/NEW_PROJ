@@ -58,13 +58,14 @@
                 <!-- Ordering table layout -->
                 <div id="ordering_layout_table">
                 </div>
+                <input name = exam_id style="display: none;">
                 <!-- Navigation buttons -->
                 <div id="navigation_buttons">
                     <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
                         <i class="fa fa-arrow-left" style="vertical-align: middle; font-size: x-small;"></i>
                         <span style="font-weight: bold; vertical-align: middle;"> Back </span>
                     </button>
-                    <button id="submit_button" class="btn btn-sm btn-success" type="button" onclick="submitData();">
+                    <button id="submit_button" class="btn btn-sm btn-success" type="button" onclick="submitData(this);">
                         <i class="fa fa-dot-circle-o"></i>
                         <span style="font-weight: bold;"> Save </span>
                     </button>
