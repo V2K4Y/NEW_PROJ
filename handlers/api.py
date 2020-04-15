@@ -17,7 +17,7 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -2334,7 +2334,6 @@ class Signup_GetL1(BaseHandler):
         data = [(x['id'], x['exam_name']) for x in res]
         self.write_api_response(data)
 
-
 class ForgotPassword_ST1(BaseHandler):
     async def post(self):
         # Gather input
@@ -2475,6 +2474,7 @@ class Signup_ST1(BaseHandler):
             async with connection.transaction():
                 q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                 flag = await connection.fetchval(q, mobile_no)
+
                 if flag:
                     msg = 'Phone number already registered with user.'
                     self.settings['log'].info(msg)
@@ -2487,8 +2487,7 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(msg)
                     return self.write_api_response("", False, msg)
 
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
-                
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session                
                 '''
                 Using 'version' to distinguish the behaviour of this handler.
                     > version 1: To give support to the old apps where you have to verify your phone no using OTP.
@@ -2533,7 +2532,8 @@ class Signup_ST1(BaseHandler):
                     self.auth_data_set(0, token, mode=2)
                 
                 elif version == '2':
-                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, dont_hash_password=True,)
+                    ip_address = getIPAddress(self.request.headers)
+                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True)
                     self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                     if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                         # For recruitment portal
@@ -2551,7 +2551,6 @@ class Signup_ST1(BaseHandler):
                         await connection.execute(q)
             
         self.write_api_response(1)
-
 
 class Signup_ST2(BaseHandler):
     async def post(self):
@@ -2572,7 +2571,8 @@ class Signup_ST2(BaseHandler):
                     if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())              # Get the device type used for this session
-                        new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, dont_hash_password=True, phone_verified=True)
+                        ip_address = getIPAddress(self.request.headers)
+                        new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=True)
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                             q = '''
@@ -2628,6 +2628,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             '''
             async with self.settings['pool'].acquire() as connection:
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                ip_address = getIPAddress(self.request.headers)
                 android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
                 if android_package_version_id is not None:
@@ -2721,7 +2722,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
-
+                ip_address =  getIPAddress(self.request.headers)
                 if android_package_version_id is not None:
                     # FB credentials for android app while registering app
                     q = '''
@@ -2782,7 +2783,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                         user_data = await connection.fetchrow(q, user_email)
                         if not user_data:
                             otp, phone_no, password = 0, '', ''                           # Default values.
-                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password=True, phone_verified=False)
+                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
@@ -2823,7 +2824,6 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
             else:
                 return self.write_api_response("", False, DS['error'])
 
-
 class LoginSignupGoogleFacebook_ST3(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
@@ -2837,7 +2837,8 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     if res:
                         if str(res['otp']) == otp:
                             xda_device_ids_ds = {'xda_device_id': res['xda_device_id'], 'android_app_package_version_id': res['android_app_package_version_id']}
-                            new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, dont_hash_password=True, phone_verified=True)
+                            ip_address =  getIPAddress(self.request.headers)
+                            new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=True)
             if str(res['otp']) == otp:
                 await self.set_current_user(new_user_data['id'], res['user_name'], 9)
                 self.write_api_response(1)
