@@ -166,40 +166,67 @@
 					</div>
 				</div>
 				{% end %}
-				<!-- <div class="row" style="display: none;">
+				{% if r_data.get('whitelabel_priviledge_client') %}
+				<div class="row">
 					<div class="col-xs-12 col-sm-12">
-						<h4 class="text-center Nw_mbH-heading">Prepare With Best Online Test Series</h4>
+						<h4 class="text-center Nw_mbH-heading">We have it all covered</h4>
 						<div class="NwH-bottomLine"></div>
-					</div>
-					<div class="col-xs-6 col-sm-3 scrollToTstSeries">
-						<div class="Nw_mbH_explore">
-							<span class="Nw_explore-Icon explore-Icon-1"></span>
-							<h4>Explore Test Series</h4>
-							<p>Find your exam, you're preparing for</p>
+					</div> 
+					<div class="cards-list-cnt">
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a class="Nw_sec-card text-center ts-card" href="">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="../../static/images/mobile_homepage/test-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">Test Series</p>
+											<p class="sec-card-txt">The best preparation for your exam</p>
+										</span>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a target="_self" ng-href="/daily_news" class="Nw_sec-card text-center dn-card" href="">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="../../static/images/mobile_homepage/news-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">Daily News</p>
+											<p class="sec-card-txt">Minute short reads, delivered daily</p>
+										</span>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a target="_self" ng-href="/current_affairs" class="Nw_sec-card text-center ca-card" href="">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="../../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">Current Affairs</p>
+											<p class="sec-card-txt">Stay updated with the latest trends</p>
+										</span>
+									</div>
+								</div>
+							</a>
 						</div>
 					</div>
-					<div class="col-xs-6 col-sm-3">
-						<div class="Nw_mbH_explore">
-							<span class="Nw_explore-Icon explore-Icon-2"></span>
-							<h4>Current Affairs</h4>
-							<p>Get Updated with general knowledge</p>
-						</div>
-					</div>
-					<div class="col-xs-6 col-sm-3">
-						<div class="Nw_mbH_explore">
-							<span class="Nw_explore-Icon explore-Icon-3"></span>
-							<h4>Quizzes</h4>
-							<p>Boost your brain with quizzes</p>
-						</div>
-					</div>
-					<div class="col-xs-6 col-sm-3">
-						<div class="Nw_mbH_explore">
-							<span class="Nw_explore-Icon explore-Icon-4"></span>
-							<h4>Trending Videos </h4>
-							<p>Get Trending video related to exams</p>
-						</div>
-					</div>
-				</div> -->
+				</div>
+				{% end %}
 				{% if r_data['id'] not in [109, 140] %}
 				<div class="row" ng-if="popularExamsData.length > 0">
 					<div class="col-xs-12 col-sm-12">
@@ -582,10 +609,20 @@
 				$('html, body').animate({ scrollTop: ($('.scrollTstSeries').offset().top - scrollTopStoppingPoint) }, 'slow');
 				return false;
        		});
+			$('.daily-news-card').on('click', function(e){
+				window.location.href = '/daily_news';
+       		});
+			$('.CA_card').on('click', function(e){
+				window.location.href = '/current_affairs';
+       		});
         });
 
         // exam sub list
         $(document).ready(function(){
+		$('.ts-card').on('click', function(e){
+			$('html, body').animate({ scrollTop: ($('.scrollTstSeries').offset().top - 50) }, 'slow');
+			return false;
+		});
 		$(".Explore_subExam").hide();
 		$(".parentmenu").show();
 		$('.parentmenu').click(function(){

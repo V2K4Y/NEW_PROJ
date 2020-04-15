@@ -12,6 +12,9 @@ html {
     width: 100%;
     height: 100%;
 }
+.text-eg-red {
+	color: #a94442 !important;
+}
 .NwBannerSlider .lSSlideOuter .lSPager.lSpg > li a {
   background: #bd8699;
   width: 13px;
@@ -59,6 +62,24 @@ html {
     font-size: 18px;
     margin: 7px 0 0 0;
 } 
+.Nhm_explore.daily-news-card {
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(../images/new_desktop_homepage/world-md.png) no-repeat; 
+  background-size: cover;
+  background-blend-mode: overlay;
+}
+.Nhm_explore.test-series-card {
+	background: url(../images/new_desktop_homepage/xybr-grey-sm.png) no-repeat; 
+	background-size: cover;
+}
+.sec-card-icon {
+  width: 70px;
+  height: auto;
+}
+.Nhm_explore.ca-card {
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(../images/new_desktop_homepage/book-globe.png) no-repeat; 
+  background-size: cover;
+  background-blend-mode: overlay;
+}
 .countIcon {
   display: block;
   background: url(../images/new_desktop_homepage/top-Icons.png) no-repeat;
@@ -96,8 +117,9 @@ html {
 .Nhm_tsFeature {
   background: url(../images/new_desktop_homepage/Bgimage.png) no-repeat;
   position: relative;
-  height: 280px;
+  height: auto;
   padding-top: 28px;
+  padding-bottom: 28px;
 }
 .feat_overlay {
   position: absolute;
@@ -111,6 +133,9 @@ html {
   background-color: #f1f1f1;
   opacity: .9;
 }
+.multi-sec-cards {
+  transition-timing-function: ease-out !important;
+}
 .Nhm_explore {
   box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.18);
   padding: 30px 17px 30px 17px;
@@ -120,8 +145,12 @@ html {
   transition: 0.3s all ease;
   background: #fff;
 }
+.Nhm_explore.exp-cards {
+  padding: 5px !important;
+}
 .Nhm_explore:hover{
-    border: 2px solid #eb8b8c;
+  box-shadow: 0px 0px 14px 3px rgba(0,0,0,0.12);
+    cursor: pointer;
 }
 .Nw_explore-Icon.explore-Icon-1 {
   background-position: 0px 0px;
@@ -658,6 +687,7 @@ html {
       padding: 13px 11px 13px 11px;
       margin: 6px 0 23px 0;
   }
+
   .Nhm_heading-2 {
       font-size: 20px;
       margin: 17px 0 17px 0;
