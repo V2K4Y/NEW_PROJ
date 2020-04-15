@@ -2395,6 +2395,13 @@ class ExamReordering(BaseHandler):
                         print('Priv exam update')
                         q = "UPDATE eg_exams SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
+
+                        q = '''
+                        INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, level)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+          
             return self.write_api_response(1)
 
         elif data['choosen_order_level'] in [3, 4]:
@@ -2408,6 +2415,23 @@ class ExamReordering(BaseHandler):
                         print('Priv section update')
                         q = "UPDATE eg_sections SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
+                           
+                        if data['choosen_order_level'] in [3]:
+                            q = '''
+                            INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, level)
+                            VALUES ($1, $2, $3);
+                            '''
+                            await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+
+                        elif data['choosen_order_level'] in [4]:
+                            q = "SELECT exam_id FROM eg_sections WHERE ID = $1;"
+                            examid = await connection.fetchval(q, data['exam_id'])  
+
+                            q = '''
+                                INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, section_id, level)
+                                VALUES ($1, $2, $3,$4);
+                                '''
+                            await connection.execute(q, self.current_user, examid, data['exam_id'], data['choosen_order_level'])
 
             return self.write_api_response(1)
 

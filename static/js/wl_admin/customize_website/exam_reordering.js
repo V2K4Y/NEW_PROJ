@@ -76,6 +76,7 @@ function updateTaxonomyBandHTML(order_level) {
 }
 
 function updateReorderTableHTML(prev_exam_id, order_level) {
+    $('input[name="exam_id"]').val(prev_exam_id);
     // Call Order function so that the current choosen value gets updated in the cookie
     if(order_level != 0) {
         Order(prev_exam_id, `qs_L${order_level-1}`);
@@ -129,6 +130,7 @@ function updateReorderTableHTML(prev_exam_id, order_level) {
 }
 
 function submitData() {
+    let exam_id = parseInt($('input[name="exam_id"]').val());
     var choosen_order_level = parseInt($('#ordering_layout_table input[name="choosen_order_level"]').val());
     var hidden_exam_ids_order = []
     // Idea is to not keep popularity values consecutive. So that later when we need to adjust one, we don't need to change values above / below
@@ -147,7 +149,8 @@ function submitData() {
     var url = "/wl_admin/customize_website/exam_reordering"
     var DS = JSON.stringify({
         'choosen_order_level': choosen_order_level,
-        'hidden_exam_ids_order': hidden_exam_ids_order
+        'hidden_exam_ids_order': hidden_exam_ids_order,
+        'exam_id':exam_id
     });
     $.post(url, DS, function(resp) {
         if(resp.status) {
