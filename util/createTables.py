@@ -278,6 +278,7 @@ CREATE TABLE eg_%s_users (
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
+    ip_address INET,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
