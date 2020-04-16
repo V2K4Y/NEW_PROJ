@@ -103,15 +103,24 @@ class HomePage(BaseHandler):
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
-        # This db call is solely to satisfy the apetite of breadcrumbs.
+        # This db call is solely to satisfy the apetite of breadcrumbs and for meta tags.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
-                res = await connection.fetchval(q, int(L0_id))
+                q = '''
+                    SELECT L0.exam_name, COUNT(1) AS l5_count FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L0.level=0 AND L0.id=$1 AND L5_META.visibility=9 GROUP BY L0.exam_name;
+                    '''
+                res = await connection.fetchrow(q, int(L0_id))
         if res:
-            if seo_transform(res) == L0_name.lower():
+            if seo_transform(res['exam_name']) == L0_name.lower():
                 data = { 
-                    'L0_name': res,
+                    'L0_name': res['exam_name'],
+                    'L5_count': res['l5_count'],
                     'current_year': datetime.now().year
                 }
             else: # This will get triggered when url doesn't match with seo_transform output
@@ -131,13 +140,15 @@ class ECatalog_L1Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_name
+                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.exam_name AS L1_name, COUNT(L5.id) AS L5_count
                     FROM eg_exams AS L0
-                    INNER JOIN (
-                        SELECT LX1.exam_name AS L1_name, LX1.parent_id
-                        FROM eg_exams AS LX1
-                        WHERE LX1.ID = $1
-                    ) AS L1 ON L0.ID = L1.parent_id;
+                    INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L1.id = $1 AND L5_META.visibility=9
+                    GROUP BY L0.ID, L0.exam_name, L1.exam_name;
                     '''
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
@@ -150,6 +161,7 @@ class ECatalog_L1Single(BaseHandler):
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name'],
+            'L5_count': res['l5_count'],
             'current_year': datetime.now().year
         }
         if self.isMobile():

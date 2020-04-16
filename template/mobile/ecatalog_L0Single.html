@@ -3,7 +3,14 @@
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test</title>
-	<meta name="title" content="{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test">
+	 
+  <meta property="og:title" content="Are you ready for this year's {{ data['L0_name'] }} exams? Check Your Chances with {{ r_data['name_brand'] }}'s Mock Tests"/>
+  <meta property="og:description" content="Are you worried about {{ data['L0_name'] }} exams' preparation? Here are {{ data['L5_count'] }}+ mock tests available"/>
+
+  <meta name="twitter:title" content="Are you ready for this year's {{ data['L0_name'] }} exams? Check Your Chances with {{ r_data['name_brand'] }}'s Mock Tests"/>
+  <meta name="twitter:description" content="Are you worried about {{ data['L0_name'] }} exams' preparation? Here are {{ data['L5_count'] }}+ mock tests available"/>
+
+  <meta name="title" content="{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test">
 	<meta name="description" content="Practice the most expected {{ data['L0_name'] }} questions by taking up the {{ data['L0_name'] }} mock exams from Edugorilla. Register online today for a {{ data['L0_name'] }} practice test for free!">
 	{% else %}
 	<title>{{ data['L0_name'] }} &#8211; {{ r_data['name_brand'] }}</title>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
     <head>
         <base href="/">
         <meta charset="utf-8">
@@ -30,8 +30,10 @@
         {% if r_data.get('whitelabel_priviledge_client') %}
         <meta name="twitter:card" content="summary"/>
         <meta name="twitter:site" content="@edugorilla" />
+        <meta name="twitter:url" content="{{ 'https://' + request.host + request.uri }}"/>
+        <meta name="twitter:type" content="website"/>
         <meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
-        <meta name="twitter:creator" content="@rohitmanglik" />
+        <meta name="twitter:creator" content="@edugorilla" />
         {% end %}
         <!-- twitter meta end -->
         <link href='https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat' rel='stylesheet'>
