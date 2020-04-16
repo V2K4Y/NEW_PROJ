@@ -3,6 +3,13 @@
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>{{ data['L1_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L1_name'] }} Practice Test | Updated</title>
+
+  <meta property="og:title" content="Are you Ready to Crack {{ data['L1_name'] }}? Try {{ r_data['name_brand'] }}'s mock tests">
+  <meta property="og:description" content="Are you worried about preparation of {{ data['L1_name'] }}? Enhance your efficiency with {{ r_data['name_brand'] }}'s {{data['L5_count']}} Mock Tests">
+
+  <meta name="twitter:title" content="Are you Ready to Crack {{ data['L1_name'] }}? Try {{ r_data['name_brand'] }}'s mock tests"/>
+  <meta name="twitter:description" content="Are you worried about preparation of {{ data['L1_name'] }}? Enhance your efficiency with {{ r_data['name_brand'] }}'s {{data['L5_count']}} Mock Tests"/>
+
 	<meta name="title" content="{{ data['L1_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L1_name'] }} Practice Test | Updated">
 	<meta name="description" content="Register for the {{ data['L1_name'] }} mock tests and increase your chances of clearing the {{ data['L1_name'] }} exams. {{ r_data['name_brand'] }} is the most preferred {{ data['L1_name'] }} practice tests portal with the most expected questions.">
 	{% else %}

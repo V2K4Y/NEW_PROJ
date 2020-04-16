@@ -308,7 +308,7 @@ class EC_L3(BaseHandler):
             
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                SELECT L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
@@ -360,6 +360,7 @@ class EC_L3(BaseHandler):
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
+        data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
         data['students'] = stat[2]
