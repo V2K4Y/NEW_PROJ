@@ -2,18 +2,16 @@
 
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
+	<meta property="og:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
+	<meta property="og:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
+
+	<meta name="twitter:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test"/>
+	<meta name="twitter:description" content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam"/>
+
 	{% if data['seo_page_title'] %}
 	<title>{{ data['seo_page_title'] }} - {{ r_data['name_brand'] }}</title>
-	<meta property="og:title" content="{{ data['seo_page_title'] }} - {{ r_data['name_brand'] }}"/>
-	<meta property="og:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
-	<meta name="twitter:title" content="{{ data['seo_page_title'] }} - {{ r_data['name_brand'] }}"/>
-	<meta name="twitter:description" content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now."/>
 	{% else %}
 	<title>{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series</title>
-	<meta property="og:title" content="{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series"/>
-	<meta property="og:description" content="The most expected {{ data['L2_name'] }} mock test questions - {{ data['L2_name'] }} online test series by {{ r_data['name_brand'] }}. Practice {{ data['L2_name'] }} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!"/>
-	<meta name="twitter:title" content="{{ data['L2_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L2_name'] }} Online practice Test Series"/>
-	<meta name="twitter:description" content="The most expected {{ data['L2_name'] }} mock test questions - {{ data['L2_name'] }} online test series by {{ r_data['name_brand'] }}. Practice {{ data['L2_name'] }} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!"/>
 	{% end %}
 	{% else %}
 	<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
