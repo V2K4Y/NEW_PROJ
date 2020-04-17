@@ -57,6 +57,11 @@
 					if (response.data.status) {
 						$scope.otp_data = response.data.result;
 						if ($scope.otp_data.data == 1) {
+							if (typeof ga != "undefined") { // checks to call ga event only if available to prevent errors
+								if (ga.getAll().length > 0 && typeof ga.getAll()[0].send != "undefined") {
+									ga.getAll()[0].send('event', 'Sign up Form', 'Signup', 'Lead'); // Calling ga event tracking as signup is successful
+								}
+							}
 							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
 								if (response.data.status) {
