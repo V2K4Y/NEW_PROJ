@@ -1294,6 +1294,12 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     dom = client['domain']
                     if dom not in data:
                         # Inital parameters taken from main table
+                        q = '''
+                            SELECT  COUNT(1)
+                            FROM eg_whitelabel_client_features AS EWCF 
+                            WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                            '''
+                        ft_allow_coupon_value = await connection.fetchval(q, client['client_id'])
                         data[dom] = {
                             'id': client['client_id'],
                             'fqdn': client['fqdn'],
@@ -1305,7 +1311,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             'ft_allow_offline_pay': client['ft_allow_offline_pay'],
                             'ft_allow_sso': client['ft_allow_sso'],
                             'ft_allow_l2_single': client['ft_allow_l2_single'],
-                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit']
+                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit'],
+                            'ft_allow_coupon_menu': ft_allow_coupon_value
                         }
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
@@ -1319,6 +1326,13 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
                 q = '''
+                    SELECT  COUNT(1)
+                    FROM eg_whitelabel_client_features AS EWCF 
+                    WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                    '''
+                ft_allow_coupon_value = await connection.fetchval(q, eg_hosttable_prefix) 
+
+                q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
@@ -1326,7 +1340,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                # Inital parameters taken from main table
                 data = {
                     'id': eg_hosttable_prefix,
                     'fqdn': res[0]['fqdn'],
@@ -1338,7 +1351,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
                     'ft_allow_sso': res[0]['ft_allow_sso'],
                     'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
-                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit']
+                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
+                    'ft_allow_coupon_menu': ft_allow_coupon_value
                 }
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
