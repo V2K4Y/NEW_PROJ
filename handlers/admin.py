@@ -5,6 +5,7 @@ from dateutil import tz
 from hashlib import sha256
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
+import aiohttp
 
 import asyncio
 from tornado.ioloop import IOLoop
@@ -18,6 +19,23 @@ from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
                    userLevel5, userLevel6, userLevel8, vaibhav)
 
+
+# Function to send Password to registered Mobile Number
+async def sendPassword(code, mobile_no):
+    msg = 'Your temporary new password for https://testseries.edugorilla.com/ is: %s\n\nKindly update it from "My Profile" after next login.' % code
+    request_headers = {
+        'Content-Type': 'application/json',
+        'apikey'      : os.getenv('MSG_GATEWAY_API_KEY')                # 'apikey' must be into header
+    }
+
+    request_payload = {
+        'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
+        'number'  : [mobile_no],
+        'message' : msg
+    }
+
+    async with aiohttp.ClientSession() as session:
+        await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
@@ -67,6 +85,80 @@ class UserCreate(BaseHandler):
                                                                                     ($1, 'profile_pic', '');"
                 await connection.execute(q, uid, city, state, qualification)
         self.redirect("/admin")
+
+
+'''This handler will update user Details And reset Password'''
+
+class EditUserDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument("action",None)
+        if action == "student_ajax_search":
+            search_text = self.get_argument('search_text')
+            keyword = await self.sanitize_input(search_text)
+            keyword = '%'+keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT id, user_name, user_email, user_phone
+                        FROM eg_1_users
+                        WHERE user_name ILIKE $1 OR user_email ILIKE $1 OR user_phone ILIKE $1
+                        ORDER BY id;
+                        ''' 
+                    res = await connection.fetch(q, keyword)
+            data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
+            self.write_api_response(data)
+        else:
+            self.render("admin/edit_user_details.html")
+        
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument("action")
+
+        if action == 'update_email_phone':
+            user_id = int(self.get_body_argument('user_id'))
+            user_email = self.get_body_argument('user_email')
+            user_phone = self.get_body_argument('user_phone')
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT ID, user_email, user_phone FROM eg_1_users WHERE user_email=$1 OR user_phone=$2;'
+                    result = await connection.fetch(q, user_email, user_phone)
+                    for res in result:
+                        if res['id'] != user_id:
+                            if res['user_email'] == user_email:
+                                return self.write_api_response("", False, "Email is already used for another user!")
+                            elif res['user_phone'] == user_phone:
+                                return self.write_api_response("", False, "Phone no is already used for another user!")
+                    q = 'UPDATE eg_1_users SET user_email=$1, user_phone=$2 WHERE ID=$3;'
+                    await connection.execute(q, user_email, user_phone, user_id);
+            self.write_api_response(1)
+        
+        #If we want to reset password 
+        if action == "reset_password":
+            user_id = int(self.get_body_argument('user_id'))
+            
+            # Generate random password
+            pwd_length = 8
+            possible_characters = "abcdefghijklmnopqrstuvwxyz1234567890"
+            random_character_list = [random.choice(possible_characters) for i in range(pwd_length)]
+            password = "".join(random_character_list)
+            hpassword = self.hash_password(password)                            # Hash the password before updating in Database
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT user_phone FROM eg_1_users WHERE ID=$1;'
+                    user_phone = await connection.fetchval(q, user_id)
+                    if user_phone is None:
+                        return self.write_api_response("", False, "User Phone number doesn't exist.")
+                    
+                    q = "UPDATE eg_1_users SET user_pass=$1 WHERE ID=$2;"
+                    await connection.fetchval(q, hpassword, user_id)  
+            await sendPassword(password, user_phone)
+            self.settings['log'].info(" >> Password Sent to registered  Mobile Number.")
+            self.write_api_response(1)
 
 
 class QuestionDelete(BaseHandler):
@@ -1634,7 +1726,7 @@ class ajaxToggleFeature(BaseHandler):
                 clients_features_1 = await connection.fetch(q)
                 # Below features are set as meta and is not necessary that their values will be set for all clients.
                 q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap'])
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'])
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1706,7 +1798,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -1719,7 +1811,8 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
-
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
             # Return response
             self.write_api_response(1)
 

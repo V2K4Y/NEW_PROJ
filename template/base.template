@@ -157,7 +157,13 @@
                                 {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                                 <li><a ng-click="open_redeem_promo()">Activation Key</a></li>
                                 {% end %}
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a> <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a></li>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a>
+                                    {% if r_data.get('whitelabel_priviledge_client') %}
+                                    <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" > <span class="TsH_signUp">Signup</span></a>
+                                    {% else %}
+                                    <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a>
+                                    {% end %}
+                                </li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Profile</a> </li>
@@ -166,7 +172,11 @@
                                     </ul>
                                 </li>
                                 {% if r_data.get('contact_no') %}
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" ><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                {% else %}
                                 <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                {% end %}
                                 {% elif r_data.get('contact_email') %}
                                 <li class="tS_Phone_modal"><a id="phoneMenu" href="mailto:{{ r_data['contact_email'] }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ r_data['contact_email'] }}</a></li>
                                 {% end %}
@@ -334,7 +344,13 @@
                     <div class="col-xs-12 col-sm-12 col-md-4">
                         <div class="addrss">
                             <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
-                            <p class="info"><b>Mail:</b> &nbsp; <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></p>
+                            <p class="info"><b>Mail:</b> &nbsp; 
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                                {% else %}
+                                <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                                {% end %}
+                            </p>
                             <div class="eg-footer-social">
                                 <ul class="social_link">
                                     {% if r_data['url_facebook'] %}
@@ -399,10 +415,10 @@
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">HELP</p>
                         <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                            <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
+                            <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-3 col-md-2">          

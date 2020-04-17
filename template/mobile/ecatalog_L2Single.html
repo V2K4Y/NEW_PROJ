@@ -160,8 +160,13 @@
 																<p class="lang_style">
 																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
+																{% if r_data.get('whitelabel_priviledge_client') %}
+																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');">Re attempt</a>
+																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');">Start Test</a>
+																{% else %}
 																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Re attempt</a>
 																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow">Start Test</a>
+																{% end %}
 															</div>
 															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
 																<p class="lang_style">
