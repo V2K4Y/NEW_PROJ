@@ -60,8 +60,8 @@ function getWCtable() {
                 <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                <td><input type="checkbox" name="ft_allow_test_reattempt" onclick="submitForm(this, true)" ${'ft_allow_test_reattempt' in dt[10] ? '':'checked'}></td>
                 <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_test_reattempt" onclick="submitForm(this, true)" ${'ft_allow_test_reattempt' in dt[10] ? 'checked':''}></td>
                 <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
                 <td style="text-align:left;">
                     <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
@@ -79,7 +79,7 @@ function getWCtable() {
     }); 
 }
 
-function submitForm(obj, new_feature=false, allow_sitemap=false) {
+function submitForm(obj, new_feature=false, allow_opposite=false) {
     if(confirm("Confirm ?")) {
         var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         var feature = $(obj).attr('name');
@@ -87,10 +87,10 @@ function submitForm(obj, new_feature=false, allow_sitemap=false) {
         action = 'update_old_feature';
         if (new_feature) {
             if ($(obj).prop('checked')) {
-                data.feature_value = allow_sitemap ? '0' : '1';
+                data.feature_value = allow_opposite ? '0' : '1';
             }
             else {
-                data.feature_value = allow_sitemap ? '1' : '0';
+                data.feature_value = allow_opposite ? '1' : '0';
             }
             action = 'update_new_feature';
         }

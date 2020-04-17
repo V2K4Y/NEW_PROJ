@@ -1295,7 +1295,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     if dom not in data:
                         # Inital parameters taken from main table
                         q = '''
-                            SELECT  COUNT(1)
+                            SELECT meta_value
                             FROM eg_whitelabel_client_features AS EWCF 
                             WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
                             '''
