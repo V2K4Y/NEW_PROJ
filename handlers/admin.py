@@ -1808,7 +1808,8 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
-
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
             # Return response
             self.write_api_response(1)
 
