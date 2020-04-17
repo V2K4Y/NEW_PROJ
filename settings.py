@@ -1326,7 +1326,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
                 q = '''
-                    SELECT  COUNT(1)
+                    SELECT meta_value
                     FROM eg_whitelabel_client_features AS EWCF 
                     WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
                     '''
