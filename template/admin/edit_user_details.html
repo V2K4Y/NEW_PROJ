@@ -1,0 +1,148 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Edit User Details</title>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <h2>Update User Details</h2>
+    <div id="search">
+        <p>Search User: <input type="text" name="search_txt" id="search_txt" onkeyup="studentSearch(this.value)" placeholder="Enter name or email or phone"></p>
+    </div>
+    <div id="student_suggestions"></div>
+    <div id="details" style="display:none"></div>
+</div>
+{% end %} 
+
+{% block footer %}
+<script>
+    var XHR = null;
+    var SEARCH_TEXT = null;
+    function studentSearch(text) {
+        if(text.length >= 3) {
+            fillSearchTable(text);
+        }
+    }
+
+    function fillSearchTable(text) {
+        SEARCH_TEXT = text;
+        if (XHR) {
+            //kill the previous request
+            XHR.abort();
+        }
+        $('#student_suggestions').html("<b>Loading......</b>").fadeIn();
+        var url = `/admin/edit_user_details?action=student_ajax_search&search_text=${text}`;
+        XHR = $.getJSON(url, function(resp) {
+            var html = "";
+            if(resp.result.data.length > 0) {
+                $.each(resp.result.data, function(idx, student) {                        
+                    html += `
+                        <tr>
+                            <td >${(student[1])}</td>
+                            <td>${(student[2])}</td>
+                            <td >${(student[3])}</td>
+                            <td ><button onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}','${(student[3])}');">Edit User Details</button></td>
+                        </tr>`;
+                });
+                html = `
+                    <table  border="1" width="1000" align="center">
+                        <thead>
+                            <td>Name</td>
+                            <td>Email-id</td>
+                            <td>Phone No.</td>
+                            <td>Action</td>
+                        </thead>
+                        <tbody >${html}</tbody>
+                    </table>`;
+            }
+            else {
+                html = '<b>No user Found</b>';
+            }
+            $('#student_suggestions').html(html).fadeIn();
+        });
+    
+    }
+
+    function fillDetails(user_id, user_name, user_email, user_phone){
+        let html = `
+            <table  border="1" align="center">
+                <tr>
+                    <td><b>Name</b></td>
+                    <td>${user_name}</td>
+                </tr>
+                <tr>
+                    <td><b>Email</b></td>
+                    <td><input type="text" id="user_email" value="${user_email}"></td>
+                </tr>
+                <tr>
+                    <td><b>Phone</b></td>
+                    <td><input type="text" id="user_phone" value="${user_phone}"></td>
+                </tr>
+                <tr>
+                    <td><b>Password</b></td>
+                    <td><button type="button" id="resetPwdBtn" onclick="resetPassword('${user_id}')">Reset</button></td>
+                </tr>
+            </table>
+            <br>
+            <button type="button" id="updateEmailPhone" onclick="submitAction('${user_id}')">Submit</button>
+            <button type="button" onclick="backAction()">Back</button>
+        `;
+        $('#search').fadeOut();
+        $('#student_suggestions').fadeOut();
+        $('#details').html(html).fadeIn();
+    }
+
+    function submitAction(user_id) {
+        let url = '/admin/edit_user_details?action=update_email_phone';
+        let user_email = $("#user_email").val();
+        let user_phone = $("#user_phone").val();
+        if (!user_email || !user_phone) {
+            alert('All fields are required!');
+            return;
+        }
+        $("#updateEmailPhone").prop('disabled', true);
+        let data = {
+            'user_id': user_id,
+            'user_email': user_email,
+            'user_phone': user_phone
+        }
+        $.post(url, data, function(response) {
+            if (response.status) {
+                alert("Success!");
+            }
+            else {
+                alert(response.msg);
+            }
+            $("#updateEmailPhone").prop('disabled', false);
+        });
+    }
+
+    function resetPassword(user_id) {
+        if (!confirm("Want to reset password?")) {
+            return;
+        }
+        $("#resetPwdBtn").prop('disabled', true);
+        let url = '/admin/edit_user_details?action=reset_password';
+        let data = {
+            'user_id': user_id
+        }
+        $.post(url, data, function(response) {
+            if (response.status) {
+                alert("Success! The password has been sent to the user's phone no!");
+            }
+            else {
+                alert(response.msg);
+            }
+            $("#resetPwdBtn").prop('disabled', false);
+        });
+    }
+
+    function backAction() {
+        $('#details').fadeOut();
+        $('#details').html('');
+        $('#search').fadeIn();
+        fillSearchTable(SEARCH_TEXT);
+    }
+</script>
+{% end %}
