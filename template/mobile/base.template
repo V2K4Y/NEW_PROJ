@@ -151,7 +151,12 @@
                             <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}">Login</a> &nbsp;| &nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    <a target="_self" ng-href="{{! createLogin() }}">Login</a> &nbsp;| &nbsp; 
+                                    {% if r_data.get('whitelabel_priviledge_client') %}
+                                    <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" ng-href="{{! createSignup() }}">Signup</a>
+                                    {% else %}
+                                    <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    {% end %}
                                 </div>
                             </div>
                         </div>
@@ -167,7 +172,11 @@
                     {% end %}
                     <li>
                         {% if r_data.get('contact_no') %}
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <a onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        {% else %}
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        {% end %}
                         {% elif r_data.get('contact_email') %}
                         <a href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span> Contact Us</a>
                         {% end %}
@@ -427,10 +436,10 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
+                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/">Contact</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.freshdesk.com/support/home">Support</a></li>
+                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home">Support</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
@@ -472,7 +481,13 @@
                 {% end %}
                 <div class="eg_address_wrap">
                     <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
-                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></div>
+                    <div class="info"><b>Mail:</b> &nbsp  
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <a href="mailto:{{ r_data['contact_email'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{ r_data['contact_email'] }}</a>
+                        {% else %}
+                        <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                        {% end %}
+                    </div>
                     <div class="info">
                         <b>Follow us at:</b>
                         <ul class="eg-footer-social">
