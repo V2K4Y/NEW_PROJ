@@ -15,6 +15,13 @@
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    MathJax = {
+        chtml: {
+            displayAlign: 'left',        // when set to 'auto'
+        }
+    };
+</script>
 {% end %} {% block body %}
 <div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div ng-if="ajaxLoading" class="update_loading">
