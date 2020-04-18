@@ -723,13 +723,13 @@
 
             $scope.get_details_analytics = function(sec_id, index_id) {
                 $scope.ajaxLoading = true;
+                var report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
+                if ($rootScope.root_user_data.level < 9) {
+                    report_data_url += "&priviledge_user=1";
+                }
                 var req = {
                     method: "GET",
-                    url: "/api/v1/mytests/submitdata?rid=" +
-                        location.pathname.split("/")[3] +
-                        "&sid=" +
-                        sec_id,
-
+                    url: report_data_url,
                     headers: {
                         "Content-Type": "application/json"
                     }
@@ -745,6 +745,17 @@
                             $scope.show_data_passages =
                                 $scope.p_analytics_data[index_id].passages;
                             $scope.show_single_data = $scope.show_data[0];
+                            
+                            if ($rootScope.root_user_data.level < 9) {
+                                var quality_checked_value = $scope.show_single_data[15];
+                                if(!quality_checked_value) {
+                                    quality_checked_value = false;
+                                }
+                                $timeout(function() {
+                                    $("#quality_checked").prop("checked", quality_checked_value);
+                                }, 200);
+                            }
+
                             setMathJax();
                         }
                         $scope.ajaxLoading = false;
@@ -754,6 +765,35 @@
                         console.log("Something went wrong! Please try again later!");
                     }
                 );
+            };
+            $scope.submitQualityChecked = function () {
+                var url = '/api/v1/testapp/testreport/question_quality_check';
+                var checked = $("#quality_checked").prop("checked");
+                var data = {
+                    test_id: $scope.report_data.test_details.tid,
+                    sec_id: $scope.sec_id,
+                    q_id: $scope.show_single_data[12],
+                    checked: checked
+                };
+                $scope.p_analytics_data[$scope.current_sec].data[$scope.current_index][15] = checked;
+                $scope.show_data[$scope.current_index][15] = checked;
+                $http.post(url, data).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                    }
+                    else {
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                },
+                function (error) {
+                    console.log(error);
+                });
             };
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
@@ -765,6 +805,13 @@
                     $scope.show_data_passages =
                         $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
+                    if ($rootScope.root_user_data.level < 9) {
+                        var quality_checked_value = $scope.show_single_data[15];
+                        if(!quality_checked_value) {
+                            quality_checked_value = false;
+                        }
+                        $("#quality_checked").prop("checked", quality_checked_value);
+                    }
                     setMathJax();
                 } else {
                     $scope.get_details_analytics($scope.sec_id, index_id);
@@ -773,6 +820,11 @@
             $scope.next_jump = function(index) {
                 $scope.show_single_data = $scope.show_data[index];
                 $scope.current_index = index;
+                var quality_checked_value = $scope.show_single_data[15];
+                if(!quality_checked_value) {
+                    quality_checked_value = false;
+                }
+                $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJax();
             };
             $scope.toogle_div = function(arg) {

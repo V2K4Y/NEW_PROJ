@@ -52,6 +52,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/questionerrorreport", handlers.api.QuestionErrorReport),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
+            (r"/api/v1/testapp/testreport/question_quality_check", handlers.api.SubmitQuestionQualityCheckData),
             (r"/api/v1/mytests/test_report_data_for_pdf", handlers.api.TestReportDataForPdf),
             # API: Quizapp
             (r"/api/v1/quizapp/quizget/(\d+)", handlers.api.QuizLoad),

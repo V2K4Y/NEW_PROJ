@@ -936,6 +936,8 @@ class TestReportSubmissionData(BaseHandler):
     async def get(self):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
+        priviledge_user = self.get_argument('priviledge_user', None)
+        quality_checked_q_ids = []
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
@@ -946,6 +948,15 @@ class TestReportSubmissionData(BaseHandler):
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
+            if self.eg_hosttable_meta.get('whitelabel_priviledge_client') and priviledge_user:
+                q = '''
+                    SELECT QQCT.q_id
+                    FROM eg_%s_question_quality_check_tracking AS QQCT
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
+                    WHERE QQCT.sec_id=$1 AND UR.ID=$2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                quality_checked_res = await connection.fetch(q, sec_id, report_id)
+                quality_checked_q_ids = [_['q_id'] for _ in quality_checked_res]
         
         '''
         Content team has splitted the passage part from q_string in some tests.
@@ -1025,9 +1036,37 @@ class TestReportSubmissionData(BaseHandler):
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                # This feature is only for priviledge user
+                if priviledge_user:
+                    # Detect quality checked or not
+                    quality_checked = False
+                    if que['qid'] in quality_checked_q_ids:
+                        quality_checked = True
+                    single_question.append(quality_checked)
                 # Update response_ds
-                response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')])
+                response_ds['sec_questions'].append(single_question)
         self.write_api_response(response_ds)
+
+
+class SubmitQuestionQualityCheckData(BaseHandler):
+    @authenticated
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        test_id = data['test_id']
+        sec_id = data['sec_id']
+        q_id = data['q_id']
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if data['checked']:
+                    q = 'INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, user_id) VALUES ($1, $2, $3, $4);' % self.eg_hosttable_prefix
+                    await connection.execute(q, test_id, sec_id, q_id, self.current_user)
+                else:
+                    q = 'DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id=$1 AND sec_id=$2 AND q_id=$3;' % self.eg_hosttable_prefix
+                    await connection.execute(q, test_id, sec_id, q_id)
+
+        return self.write_api_response(1)
 
 
 class TestReportDataForPdf(BaseHandler):
