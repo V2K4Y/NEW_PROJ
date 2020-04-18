@@ -629,6 +629,10 @@
                                                 <div ng-if="root_user_data.level < 9" style="display: inline-block;">
                                                     <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()">Question Edit History</button>
                                                 </div>
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                    <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()">
+                                                    <label for="quality_checked"> QC</label>
+                                                </div>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
                                                     <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">

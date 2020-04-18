@@ -2109,6 +2109,21 @@ CREATE TABLE eg_%s_question_input_analytics (
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
 '''
+
+eg_question_quality_check_tracking = '''
+CREATE TABLE eg_%s_question_quality_check_tracking (
+    ID SERIAL NOT NULL,
+    test_id INTEGER NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    user_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
