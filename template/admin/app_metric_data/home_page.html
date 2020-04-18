@@ -78,13 +78,15 @@
                         $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
 
                         // Setup - add a text input to each footer cell
-                        $('#table_id tfoot th').each( function () {
+                        $('#table_id tfoot th').each( function (i) {
+                            if (i == 3) return;
                             var title = $(this).text();
                             $(this).html( '<input type="text" placeholder="Search '+title+'" />' );
                         });
                         $('#table_id tfoot tr').show();
                         // Apply the search
-                        dataTableCustom.columns().every( function () {
+                        dataTableCustom.columns().every( function (i) {
+                            if (i == 3) return;
                             var that = this;
                     
                             $( 'input', this.footer() ).on( 'keyup change clear', function () {
@@ -99,7 +101,27 @@
                     return json.result.data.data;
                 }
             },
-            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]]
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+            initComplete: function () {
+                this.api().columns([3]).every( function () {
+                    var column = this;
+                    var select = $('<select><option value=""></option></select>')
+                        .appendTo( $(column.footer()).empty() )
+                        .on( 'change', function () {
+                            var val = $.fn.dataTable.util.escapeRegex(
+                                $(this).val()
+                            );
+    
+                            column
+                                .search( val ? '^'+val+'$' : '', true, false )
+                                .draw();
+                        } );
+    
+                    column.data().unique().sort().each( function ( d, j ) {
+                        select.append( '<option value="'+d+'">'+d+'</option>' )
+                    } );
+                } );
+            }
         } );
     } );
 
