@@ -3862,11 +3862,12 @@ class GoogleInAppPostPayment(BaseHandler):
                 google_dev_account_email = await connection.fetchrow(q, xda_package_name) # Fetching primary email id of registered app
 
                 q = '''
-                    SELECT EEP.price FROM eg_%s_payment_temp_session AS EPTS 
-                    INNER JOIN eg_exam_packages AS EEP ON EPTS.package_id = EEP.id
-                    WHERE EPTS.gateway_txnid = $1
+                    SELECT EAAEP.price FROM eg_%s_payment_temp_session AS EPTS
+                    INNER JOIN eg_android_app_exam_packages AS EAAEP ON EPTS.package_id = EAAEP.exam_package_id
+                    INNER JOIN eg_android_app_packages AS EAAP ON EAAP.id = EAAEP.android_app_package_id
+                    WHERE EPTS.gateway_txnid = $1 AND EAAP.package_name = $2
                     ''' % self.eg_hosttable_prefix
-                order_detail = await connection.fetchrow(q, order_id) # Fetching price from order_id
+                order_detail = await connection.fetchrow(q, order_id, xda_package_name) # Fetching price from order_id
 
             ACCESS_TOKEN = await IOLoop.current().run_in_executor(None, getAccessTokenForDevAccount, self, google_dev_account_email['acc_email']) # Generating Access token from the service account json file
 
@@ -3892,15 +3893,22 @@ class GoogleInAppPostPayment(BaseHandler):
                             await connection.execute(q, product_purchase_status["orderId"], order_id)
 
                     if "purchaseState" in product_purchase_status and product_purchase_status["purchaseState"] == 0: # purchaseState 0 means purchase successful
+                        # Documentation for below request can be read here https://developers.google.com/android-publisher/api-ref/purchases/products/acknowledge
                         acknowledge_url = "https://www.googleapis.com/androidpublisher/v3/applications/%s/purchases/products/%s/tokens/%s:acknowledge" % (xda_package_name, product_id, purchase_token)
 
                         async with aiohttp.ClientSession() as session:
                             # Acknowledging in server is required as client can bypass acknowledgment on their end which will result in auto initiation of refund after 3 days.
-                            await session.get(acknowledge_url, headers=AUTH_HEADER)
-
-                        return await awaitPaymentSuccess(**genPaySuccessAttrs(self, product_purchase_status["orderId"], order_detail['price']))
+                            await session.post(acknowledge_url, headers=AUTH_HEADER)
+                            # Documentation for below request can be read here https://developers.google.com/android-publisher/api-ref/purchases/products/get
+                            confirm_acknowledgement_url = "https://www.googleapis.com/androidpublisher/v3/applications/%s/purchases/products/%s/tokens/%s" % (xda_package_name, product_id, purchase_token)
+                            res = await session.get(confirm_acknowledgement_url, headers=AUTH_HEADER)
+                            purchase_data = await res.json()
+                        if purchase_data['acknowledgementState']: # If acknowledgement is successful return success
+                            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, product_purchase_status["orderId"], order_detail['price']))
+                        else:
+                            return self.write_api_response("", False, "purchase unsuccessful, payment if deducted will be refunded in 3 days")
                     else: # purchaseState is not success
-                        return self.write_api_response("", False, "purchase unsuccessful")
+                        return self.write_api_response("", False, "purchase unsuccessful, payment if deducted will be refunded in 3 days")
 
                 else: # Mismatch of orderId received from user and google
                     return self.write_api_response("", False, "order_id and purchase token mismatch")
