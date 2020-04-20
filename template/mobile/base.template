@@ -36,7 +36,7 @@
         <meta name="twitter:creator" content="@edugorilla" />
         {% end %}
         <!-- twitter meta end -->
-        <link href='https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat' rel='stylesheet'>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
 
