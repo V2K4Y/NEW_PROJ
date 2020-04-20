@@ -948,7 +948,7 @@ class TestReportSubmissionData(BaseHandler):
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
-            if self.eg_hosttable_meta.get('whitelabel_priviledge_client') and priviledge_user:
+            if priviledge_user:
                 q = '''
                     SELECT QQCT.q_id
                     FROM eg_%s_question_quality_check_tracking AS QQCT
