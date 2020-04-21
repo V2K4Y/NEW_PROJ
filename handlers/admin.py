@@ -161,6 +161,78 @@ class EditUserDetails(BaseHandler):
             self.write_api_response(1)
 
 
+class QuestionDelete(BaseHandler):
+    '''
+    This class's function needs an update.
+    Otherwise it will corrupt data in following ways:
+        1. Shuffling data corruption
+            The "order_sign" (E.g.: [num1, num2]) expects num1 to be in continuous order,
+            and groups are also in continuous order.
+            So if a question is deleted, the number sequence can get broken.
+
+            So it is also supposed to adjust the order signature numbers ahead
+        
+        2. Currently it will also break, as it was written in an age, when the questions were not
+           language aware. So it also needs to account for the language handle.
+
+    TODO: Move this function to wl_admin because a client cannot delete question. Therefore the decorator "privdomainauthenticated" is removed for now and query is updated for security.
+    '''
+    @userLevel6
+    def get(self):
+        self.render("admin/question_delete.html")
+
+    @userLevel6
+    async def post(self):
+        L5_id = self.get_body_argument('L5')
+        L5_Section = self.get_body_argument('L5_Section')
+        qid = self.get_body_argument('qid')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Make sure to allow editing only if the test is owned by the current wl_client
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
+
+        # JSON parse
+        qdata = escape.json_decode(res['qdata'])
+        answer = escape.json_decode(res['answer'])
+        sect_data = escape.json_decode(res['sect_data'])
+
+        # Delete in 'qdata' & update in sect_data if adjustment required
+        for section in qdata['sec_details']:
+            sec_id = section['sec_id']
+            if sec_id == L5_Section:
+                del_idx = None
+                for idx, que in enumerate(section['sec_questions']):
+                    if que['qid'] == qid:
+                        del_idx = idx
+                        break
+                if del_idx is not None:
+                    # Pop the question
+                    pq = section['sec_questions'].pop(del_idx)
+                    # Update 'q_count' & 'max_marks' in sect_data
+                    sect_data[L5_Section]['q_count'] -= 1
+                    sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                    break
+
+        # Delete in 'answer'
+        answer[L5_Section].pop(qid, None)
+
+        # Update database
+        qdata = escape.json_encode(qdata)
+        answer = escape.json_encode(answer)
+        sect_data = escape.json_encode(sect_data)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                await connection.execute(q, qdata, answer, sect_data, int(L5_id))
+        self.redirect("/admin/q_delete")
+
+
 class Delete5thOption(BaseHandler):
     @privdomainauthenticated
     @userLevel6

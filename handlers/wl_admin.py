@@ -4308,6 +4308,7 @@ class ContentAllTest(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
+
         if action == 'get_table_data_l5_tests':
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
@@ -4462,61 +4463,6 @@ class ContentAllTest(BaseHandler):
 
             return self.write_api_response("", False, msg="Test not deleted. This feature will be available soon !")
 
-class DeleteQuestion(BaseHandler):
-    @userLevel8
-    async def get(self):
-        # Cookie presence check
-        if not self.get_cookie('qs_L5'):
-            return self.write("<h1>Missing L5 value</h1>")
-        if not self.get_cookie('qs_L5_Section'):
-            return self.write("<h1>Missing L5 Section value</h1>")
-        # Cookie Value Checks
-        if not self.get_cookie('qs_L5').isnumeric():
-            return self.write("<h1>Incorrect L5_id</h1>")
-        return self.render("wl_admin/content/delete_question.html", rdata=self.eg_hosttable_meta)
-    @userLevel8    
-    async def post(self):
-        action = self.get_argument('action')
-        if action == 'deleteQuestion':
-            L5_id = self.get_body_argument('l5_id')
-            L5_Section = self.get_body_argument('L5_Section')
-            qid = self.get_body_argument('qid')
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
-                    res = await connection.fetchrow(q, int(L5_id))
-            # JSON parse
-            qdata = escape.json_decode(res['qdata'])
-            answer = escape.json_decode(res['answer'])
-            sect_data = escape.json_decode(res['sect_data'])
-            # Delete in 'qdata' & update in sect_data if adjustment required
-            for section in qdata['sec_details']:
-                sec_id = section['sec_id']
-                if sec_id == L5_Section:
-                    del_idx = None
-                    for idx, que in enumerate(section['sec_questions']):
-                        if que['qid'] == qid:
-                            del_idx = idx
-                            break
-                    if del_idx is not None:
-                        # Pop the question
-                        pq = section['sec_questions'].pop(del_idx)
-                        # Update 'q_count' & 'max_marks' in sect_data
-                        sect_data[L5_Section]['q_count'] -= 1
-                        sect_data[L5_Section]['max_marks'] -= pq['max_marks']
-                        break
-
-            # Delete in 'answer'
-            answer[L5_Section].pop(qid, None)
-            # Update database
-            qdata = escape.json_encode(qdata)
-            answer = escape.json_encode(answer)
-            sect_data = escape.json_encode(sect_data)
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
-                    await connection.execute(q, qdata, answer, sect_data, int(L5_id))
-            return self.write_api_response("", True, msg="Question Deleted Successfully")
 
 class ajaxPackages(BaseHandler):
     @userLevel6
