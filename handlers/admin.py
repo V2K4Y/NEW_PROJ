@@ -1371,18 +1371,15 @@ class UpdateAjaxL5(BaseHandler):
     @userLevel8
     async def get(self):
         L4_id = self.get_argument('L4_id')
-        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
-        # L5 is allowed to be loaded in other domains, because in classroom assistance, we need to add L5s to test schedules
-        # Hence without this, test schedules couldn't be created as L5 won't be populated
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
                     SELECT ET.ID, ET.test_name
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    WHERE ET.section_id=$1 AND ETM.origin_wl_id = ANY($2::int[]);;
+                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
                     '''
-                res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
+                res = await connection.fetch(q, int(L4_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['test_name']) for x in res]
         self.write(escape.json_encode(data))
