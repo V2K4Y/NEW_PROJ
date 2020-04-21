@@ -129,6 +129,8 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/edit_test_properties", handlers.wl_admin.ContentEditTestProperties),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
+            (r"/wl_admin/content/delete_question", handlers.wl_admin.DeleteQuestion),
+
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
@@ -186,7 +188,6 @@ class Application(tornado.web.Application):
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
             (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
-            (r"/admin/q_delete", handlers.admin.QuestionDelete),
             (r"/admin/local_service_download_test_config_data", handlers.admin.LocalServiceDownloadTestConfigData),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
