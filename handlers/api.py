@@ -2142,8 +2142,6 @@ class UserProfileHandler(BaseHandler):
                     # If the package covers single exam then show the exam image as package image
                     if len(pack['image_url']) == 1:
                         pack_image_url = pack['image_url'][0]
-                        if pack_image_url is None:
-                            pack_image_url = '/static/images/default_exam.png'
                     else:
                         # Show default image as package image
                         pack_image_url = '/static/images/default_exam.png'
