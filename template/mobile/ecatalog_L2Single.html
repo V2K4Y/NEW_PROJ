@@ -18,8 +18,7 @@
 	<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	{% end %}
-	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
-	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
+	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}" media="print" onload="this.media='all'">
 {% end %}
 
 {% block body %}
@@ -541,5 +540,6 @@
 			}]
 		}
 	</script>
+	<script async src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 	{% end %}
 {% end %}
