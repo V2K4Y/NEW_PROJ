@@ -364,7 +364,7 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
     }
     async with aiohttp.ClientSession() as session:
         resp = await session.post(url, json=json_data, headers=headers)
-    resp = (await resp.json())['result']['data']
+        resp = (await resp.json())['result']['data']
 
     # Post-Payment Stage
     url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
