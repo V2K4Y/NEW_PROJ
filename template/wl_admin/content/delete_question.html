@@ -1,0 +1,153 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    html [type="button"] {
+        -webkit-appearance: none;
+    }
+
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+            margin-top: 0.7rem;
+        }
+    }
+
+    select {
+        border: none;
+    }
+
+    /* Remove dropdown icon from select */
+    .no-dropdown-select {
+        -moz-appearance: none;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<form >
+    <div class="row justify-content-center">
+        <div class="col-10">
+            <div class="card" style="display: none;" id="card_no_data">
+                <div class="card-header"></div>
+                <div class="card-body text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">Test Not Found !!</div>
+                </div>
+                <div class="card-footer"></div>
+            </div>
+        </div>
+        <div class="card text-center card_001" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> Taxonomy
+            </div>
+            <div class="card-body">
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                        <div class="btn btn-sm btn-light taxonomy_body " type="button">
+                            <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 5</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" disabled required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Section</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='L5_Section' name='L5_Section'onchange="getQuestions();"  required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group mb-1 animated_long fadeIn">
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-sm btn-danger" type="button" disabled>Question No</button>
+                        <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                            <select id='q_no_dropdown' name='q_no_dropdown' required>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <input type="submit" style="display:none;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="submitCheck()">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp; Delete Question
+                </button>
+            </div>
+        </div>
+        
+    </div>
+</form>
+<!-- alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/content/delete_question.js') }}"></script>
+
+{% end %}
