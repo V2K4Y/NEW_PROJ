@@ -194,7 +194,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
-                            <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Question</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
