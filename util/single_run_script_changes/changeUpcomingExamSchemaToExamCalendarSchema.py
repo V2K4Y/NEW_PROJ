@@ -58,6 +58,22 @@ async def main():
                 '''
             await connection.execute(q)
 
+            # CREATE eg_tracking_exams_reordering
+            q = '''
+                CREATE TABLE eg_tracking_exams_reordering (
+                    ID SERIAL NOT NULL,
+                    user_id INTEGER NOT NULL,
+                    exam_id INTEGER,
+                    section_id INTEGER,
+                    level INTEGER NOT NULL,
+                    date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+                    PRIMARY KEY (ID),
+                    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+                    FOREIGN KEY (section_id) REFERENCES eg_sections (ID),
+                    FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
+                );
+                '''
+            await connection.execute(q)
 
 if __name__ == "__main__":
     loop = asyncio.get_event_loop()

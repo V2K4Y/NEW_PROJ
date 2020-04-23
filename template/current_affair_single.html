@@ -1,0 +1,30 @@
+{% extends base.html %} {% block head %}
+<title>Current Affairs</title>
+
+<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+<link rel="stylesheet" href="{{ static_url('css/mobile/test_report_new_classes.css') }}" />
+<link rel="stylesheet" href="{{ static_url('css/current_affair_single.css') }}" />
+
+<script src="{{ static_url('js/current_affair_single.js') }}"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+
+{% end %} {% block body %}
+
+<div class="desktop_ca_single_view_page" ng-app="TestReportApp" ng-controller="CurrentAffairSingleCtrl" ng-cloak ng-init="load()">
+
+    <div class="edith container narrow-container">
+        <div class= "row">
+            <div class= "col-xs-12">
+              <h2 class="nunito text-danger" ng-bind= "content_title"></h2>
+              <div>
+                <small class="text-muted nunito font-italic" ng-bind= "last_updated"></small>
+              </div>
+              <hr>
+              <div class="nunito content-html" ng-bind-html= "content_html"></div>
+            </div>
+          </div>
+    </div>
+
+</div>
+
+{% end %}

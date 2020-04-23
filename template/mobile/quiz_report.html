@@ -1,0 +1,392 @@
+{% extends base.html %}
+
+{% block head %}
+<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
+<link rel="stylesheet" href="{{ static_url('css/mobile/quiz_report.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+
+<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+<link rel="stylesheet" href="{{ static_url('css/mobile/test_report_new_classes.css') }}" />
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script src="{{ static_url('js/shuffle.js') }}"></script>
+<script src="{{ static_url('js/mobile/quiz_report.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+{% end %}
+
+{% block body %}
+<div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+    <div ng-if="ajaxLoading" class="update_loading">
+        <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+    </div>
+    <div class="row mob_pf_test_perform">
+        <div>
+
+            <!-- Content Row -->
+
+            <div class="edith container">
+                <div ng-show="show_one">
+
+			<!-- Content Row -->
+			
+			<div class="row">
+				<div class="col">
+					<div class="card shadow mb-4">
+
+						<h6 ng-bind="report_data.quiz_details.quiz_name" class="d-block card-header py-3 m-0 nunito text-primary">
+						</h6>
+
+						<div class="collapse show" id="collapsableCardsRow1">
+							<div class="card-body">
+								<div class="lead nunito text-center" style="margin-bottom: 2px;">
+									<div ng-if = "user_name_rep" class="h2 mt-2 nunito text-danger text-center">
+										<span ng-bind= "greet_msg"></span><span ng-bind="user_name_rep"></span>!
+									</div>
+									<div class="lead nunito text-center" style="margin-bottom: 2px;">
+										Keep practicing, take more quizes, and keep improving
+									</div>
+								</div>
+								<div class="lead nunito text-center" style="margin-top: -25px;">
+									<lottie-player src="../../static/json/quiz_animation.json"  background="transparent"  speed="1"  style="width: auto; height: auto;" autoplay></lottie-player>
+								</div>
+								
+								<div class="row">
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
+										<h5 class="text-xs text-lightb text-uppercase">Score</h5>
+										<h5 class="text-seag"><span class="text-main-value" ng-bind="your_data['Overall'].your_score"></span><span class= "text-sec-value"> / <span ng-bind="your_data['Overall'].total_score"></span></span></h5>
+									</div>
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
+										<h5 class="text-xs text-lightb text-uppercase">Rank</h5>
+										<h5 class="text-seag"><span class="text-main-value" ng-bind="report_data.overall_performance.air[0]"></span><span ng-if= "report_data.overall_performance.air[1] > 10" class="text-sec-value"> / <span ng-bind="report_data.overall_performance.air[1]"></span></span></h5>
+									</div>
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100" style="">
+										<h5 class="text-xs text-lightb text-uppercase">Time</h5>
+										<h5 class="text-seag"><span class="text-main-value"  ng-bind="total_time_taken"></h5>
+											</div>
+								</div>
+								<hr>
+								<div class="row">
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
+										<h5 class="text-xs text-lightb text-uppercase">Attempted</h5>
+										<h5 class="text-seag"><span class="text-main-value"  ng-bind="your_data['Overall'].attempted"></span><span class= "text-sec-value"> / <span  ng-bind="your_data['Overall'].total_questions"></span></span></h5>
+									</div>
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
+										<h5 class="text-xs text-lightb text-uppercase">Correct</h5>
+										<h5 class="text-seag"><span class="text-main-value"  ng-bind="your_data['Overall'].correct"></span><span class= "text-sec-value"> / <span ng-bind="your_data['Overall'].total_questions"></span></h5>
+									</div>
+									<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100" style="">
+										<h5 class="text-xs text-lightb text-uppercase">Incorrect</h5>
+										<h5 class="text-seag"><span class="text-main-value"  ng-bind="your_data['Overall'].incorrect"></span><span class= "text-sec-value"> / <span ng-bind="your_data['Overall'].total_questions"></span></span></h5>
+											</div>
+								</div>
+								<hr>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+            <div class="row">
+
+                <!-- LeaderBoard -->
+                <div class="col-xl-4">
+                    <div class="card shadow mb-4">
+                        <h6 class="d-block card-header py-3 m-0 nunito text-primary">Leaderboard</h6>
+                        <div class="collapse show" id="collapsableCardsRow1">
+                            <div class="card-body pt-1">
+                                <ul class="list-group list-group-flush customScrollBar" style="max-height: 320px; overflow-y: scroll;">
+                                    <li ng-repeat="lead in report_data.leaderboard" class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div class="d-inline-block my-auto">
+                                            <p class="h6 font-weight-bold" style="font-family: Nunito; margin-top: 5px;" ng-bind="lead[0]"> </p>
+                                            <p class="font-weight-light" style="margin-bottom: 0px;">Score:
+												<span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span>
+											</p>
+										</div>
+										<span ng-if = "1+$index > 0 && 1+$index < 4" class="fa-stack fa-1x">
+											<i class="fa fa-trophy fa-stack-2x" ng-class="[{'firstTrophy': 1+$index == 1}, {'secondTrophy': 1+$index == 2}, {'thirdTrophy': 1+$index == 3}]"></i>
+												<span class="fa fa-stack-1x">
+													<span class= "text-white nunito" ng-bind="1+$index" style="margin-top:-5px; display:block;"></span>
+												</span>
+										</span>
+										<span ng-if = "1+$index > 3" class="badge badge-secondary badge-pill" style="font-size: medium;" ng-bind="1+$index"></span>	
+                                    </li>
+                                </ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+                <!-- </div> -->
+				<div class="row mb-4">
+					<div class="col">
+						<button ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-alt text-white-50"
+										style="font-size: 2rem; padding-right: 8px;"></i> View Solution </button>
+					</div>
+				</div>
+            </div>
+        </div>
+    </div>
+    <!-- performance second part start -->
+    <div class="col-xs-12" ng-show="!show_one" style="margin-top: 0px;">
+        <div class="mob_pf_answer_view">
+            <div class="edith">
+
+                <div ng-click="toogle_div('open');" style="width: 100%; margin-bottom: 10px;" class="btn btn-sm btn-secondary">
+                    <a ng-click="toogle_div('open');"> <i class="fas fa-caret-left"></i> Quiz Result</a>
+                </div>
+
+                <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
+                    <li ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
+                        <a ng-bind="z[0]"></a>
+                    </li>
+                </ul>
+            </div>
+
+
+            <div class="mob_pf_test_series_score mob_pf_solution" id="sol-body" ng-if="show_data.length==0">
+                <center>
+                    <h4>No Data</h4>
+                </center>
+            </div>
+            <div class="mob_pf_test_series_score mob_pf_solution" ng-show="show_data.length>0">
+                <div class="mob_pf_ts_repo_heading">
+                    <div class="mob_pf_ts_repo_left_part">
+                        <h3 style="color: #36b9cc;">Solutions</h3>
+                    </div>
+
+                </div>
+                <div class="tab-content">
+                    <div id="answer_view_physics" class="tab-pane fade in active">
+                        <div class="mob_pf_ques_analysis_tab" style="padding-right: 5px; padding-left: 5px;">
+                            <button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
+										ng-bind="$index+1"></span>
+									<span ng-show="x[1]!=null"
+										ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
+								</button>
+                        </div>
+                        <div class="mob_pf_ques_analysis_content">
+                            <div class="mob_pf_Ts_ques_solution">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+                                    <div class="row timer_section">
+                                        <div class="small-col-5 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
+                                            <h3>Question <span ng-bind="current_index+1"></span>:</h3>
+                                            <!-- report popup start -->
+                                            <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+                                                <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+                                                    <div class="modal-dialog marginConf">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="Ts_report_blog">
+                                                                    <form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
+                                                                        <div class="ts_select_reprt">
+                                                                            <select class="Select_report" ng-model="reportType" required="required">
+																					<option></option>
+																					<option value="1">Wrong Question
+																					</option>
+																					<option value="2">Wrong Options
+																					</option>
+																					<option value="3">Incomplete
+																						Question</option>
+																					<option value="4">Incorrect Grammar
+																					</option>
+																					<option value="5">Question out of
+																						syllabus</option>
+																					<option value="6">Question on old
+																						pattern</option>
+																					<option value="7">Repeated Question
+																					</option>
+																				</select>
+                                                                        </div>
+                                                                        <div class="form-group Ts_report_input">
+                                                                            <textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+                                                                        </div>
+                                                                        <div class="report_submit">
+                                                                            <b ng-if="reportOn">
+																					<span class="text-success"
+																						ng-if="reportStatus"><i
+																							class="fa fa-check-circle-o"></i>
+																						Success</span>
+
+																					<span class="text-danger"
+																						ng-if="!reportStatus"><i
+																							class="fa fa-times-circle-o"></i>
+																						<span
+																							ng-bind="errorMSG"></span></span>
+																				</b>
+                                                                            <button type="submit">Submit
+																					Report</button>
+                                                                        </div>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- report popup end -->
+                                        </div>
+                                        <div class="small-col-7 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
+                                            <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
+															class="fas fa-hourglass-half"></i> <span
+															ng-bind="convert_to_timer(show_single_data[11])"></span></span>
+                                            </h4>
+                                            <div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><img
+															src="{{ static_url('images/report-Icon.png') }}"
+															alt="report"></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div ng-if="show_single_data[8]">
+                                    <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
+											<p>Your browser does not support iframes.</p>
+										</iframe>
+                                </div>
+                                <div ng-if="show_single_data[14]">
+                                    <p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])">
+                                    </p>
+                                </div>
+                                <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
+                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
+                                    <li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+                                        <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span>
+                                        <span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong
+												Answer</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b>Your Answer</b></span></li>
+                                </ul>
+                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 2">
+                                    <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'">Correct
+												Answer</span>
+                                        <span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'">Wrong
+												Answer</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b>Your
+													Answer</b></span></li>
+                                </ul>
+                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 4">
+                                    <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
+                                        <span ng-bind="show_single_data[5][0]"></span>
+                                        <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
+                                        <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+                                        <span class="your_ans_tag"><b>Your Answer</b></span>
+                                    </li>
+                                    <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
+                                        <span ng-if="show_single_data[4][0] != show_single_data[4][1]">The answer is
+												in between <span ng-bind="show_single_data[4][0]"></span> and <span ng-bind="show_single_data[4][1]"></span></span>
+                                        <span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
+                                        <span class="mob_pf_solution_right_ans">Correct Answer</span>
+                                        <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your
+													Answer</b></span>
+                                    </li>
+                                </ul>
+                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 5">
+                                    <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
+                                        <span ng-bind="show_single_data[5][0]"></span>
+                                        <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
+                                        <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+                                        <span class="your_ans_tag"><b>Your Answer</b></span>
+                                    </li>
+                                    <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
+                                        <span ng-bind="show_single_data[4][0]"></span>
+                                        <span class="mob_pf_solution_right_ans">Correct Answer</span>
+                                        <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your
+													Answer</b></span>
+                                    </li>
+                                </ul>
+                                <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
+                                    <h3>Explanation:</h3>
+                                    <p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
+                <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
+                    <button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i
+								class="fa fa-angle-left"></i>&nbsp;Previous</button>
+                </div>
+                <div class="mob_pf_ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
+                    <button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)">Next&nbsp;<i class="fa fa-angle-right"></i></button>
+                </div>
+            </div>
+        </div>
+		<!-- performance second part end -->
+
+    </div>
+
+</div>
+<div id="reviewModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel" aria-hidden="true" ng-if="reviewed && !report_data.test_details.rating">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <div class="tsTop-image">
+                    <img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="logo">
+                </div>
+            </div>
+            <div class="modal-body">
+                <form method="POST" name="reviewForm" ng-submit="send_review_data(report_data.test_details.rid, difficulty_value, rating_value, comment_value)">
+                    <div class="test_rating">
+                        <h3 class="TsRt_heading">Rate your quiz experience <span class="theTooltip small" id="rating_required">*Required</span></h3>
+                        <div class="ts_stars">
+                            <input class="star star-5" id="star-5" type="radio" value="5" name="star" ng-model="rating_value" />
+                            <label class="star star-5" for="star-5"></label>
+                            <input class="star star-4" id="star-4" type="radio" value="4" name="star" ng-model="rating_value" />
+                            <label class="star star-4" for="star-4"></label>
+                            <input class="star star-3" id="star-3" type="radio" value="3" name="star" ng-model="rating_value" />
+                            <label class="star star-3" for="star-3"></label>
+                            <input class="star star-2" id="star-2" type="radio" value="2" name="star" ng-model="rating_value" />
+                            <label class="star star-2" for="star-2"></label>
+                            <input class="star star-1" id="star-1" type="radio" value="1" name="star" ng-model="rating_value" />
+                            <label class="star star-1" for="star-1"></label>
+                        </div>
+                    </div>
+                    <div class="que_Label">
+                        <h3 class="TsRt_heading">Difficulty Level <span class="theTooltip small" id="difficulty_required">*Required</span></h3>
+                        <div class="smileyFace">
+                            <label class="smileyF_div">
+									<span class="emoText">Easy</span>
+									<input type="radio" name="face" value="1" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128515;</span>
+								</label>
+                            <label class="smileyF_div">
+									<span class="emoText">Medium</span>
+									<input type="radio" name="face" value="2" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128543;</span>
+								</label>
+                            <label class="smileyF_div">
+									<span class="emoText">Hard</span>
+									<input type="radio" name="face" value="3" ng-model="difficulty_value" />
+									<span class="cnfrm_text_FTs">&#128560;</span>
+								</label>
+                        </div>
+                    </div>
+                    <div class="tS_suggDiv">
+                        <div class="form-group">
+                            <textarea class="form-control" rows="4" placeholder="Type your feedback here..." ng-model="comment_value"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn feedbk_btn center-block">Send Feedback</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Alert -->
+<div class="reportPageAlert">
+    <div ng-class="postReview.status ? 'alert-success' : 'alert-danger'" class="alert alert-dismissible show" role="alert">
+        <strong ng-bind="postReview.msg"></strong>
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().fadeOut(500);">
+				<span aria-hidden="true">&times;</span>
+			</button>
+    </div>
+</div>
+</div>
+	<script>
+		jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+		setInterval(function() {
+			MathJax.typesetPromise();
+		}, 500);
+	</script>
+{% end %}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
     <head>
         <base href="/">
         <meta charset="utf-8">
@@ -30,37 +30,29 @@
         {% if r_data.get('whitelabel_priviledge_client') %}
         <meta name="twitter:card" content="summary"/>
         <meta name="twitter:site" content="@edugorilla" />
+        <meta name="twitter:url" content="{{ 'https://' + request.host + request.uri }}"/>
+        <meta name="twitter:type" content="website"/>
         <meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
-        <meta name="twitter:creator" content="@rohitmanglik" />
+        <meta name="twitter:creator" content="@edugorilla" />
         {% end %}
         <!-- twitter meta end -->
-        {% if r_data.get('whitelabel_priviledge_client') %}
-        <script src="https://smartlock.google.com/client"></script>
-        <link rel="manifest" href="/manifest.json" />
-        <script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async=""></script>
-        <script>
-            var OneSignal = window.OneSignal || [];
-            OneSignal.push(function() {
-                OneSignal.init({
-                appId: "c699d5aa-0007-42e2-9f7b-eec0c12571b6",
-                autoRegister: true,
-                });
-            });
-        </script>
-        {% end %}
-        <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="{{ static_url('css/mobile/base.css') }}">
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
-        <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_common.css') }}">
-        <link rel="stylesheet" href="{{ static_url('css/mobile/footer_desktop.css') }}">
-        <link rel="stylesheet" href="{{ static_url('css/mobile/test_series_menu.css') }}">
-        <link rel="stylesheet" href="{{ static_url('css/mobile/mobile_header.css') }}">
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}"></script>
+        {% if request.host == 'testseries.edugorilla.com' %}
+        <!-- Google Tag Manager -->
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-WQQJ2TK');</script>
+        <!-- End Google Tag Manager -->
+        {% end %}
         {% block head %}{% end %}
         <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
@@ -94,6 +86,15 @@
         </script>
         <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
         <!-- End Facebook Pixel Code -->
+        <!-- Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'AW-765902704');
+        </script>
+        <!-- End Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
         {% end %}
         {% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
         <!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
@@ -107,6 +108,12 @@
         {% end %}
     </head>
 <body ng-app="TestSeries">
+    {% if request.host == 'testseries.edugorilla.com' %}
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQQJ2TK"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    {% end %}
     <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
         <div class="TS_mob_menu">
@@ -114,13 +121,13 @@
                 <div class="mob_app_Div">
                     <div class="mobAppDesp">
                         <div class="AppDesp-Img">
-                            <img src="static/images/Edugorilla-app-logo1.png" class="img-responsive" alt="app_logo">
+                            <img data-src="static/images/Edugorilla-app-logo1.png" class="img-responsive lozad" alt="app_logo">
                         </div>
                         <div class="AppDesp-text">
                             <h4 class="App_text1">Get the App and Start practicing!</h4>
                             <p class="App_text2" ng-bind="examsCount"></p>
                             <div class="AppDesp-rating">
-                                <img src="static/images/Edugorilla-app-rating.png" class="img-responsive" alt="rating"><span class="AppRate-count">(4.8)</span>
+                                <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad" alt="rating"><span class="AppRate-count">(4.8)</span>
                                 <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="get_AppLink">Get now</a>
                             </div>
                         </div>
@@ -134,24 +141,25 @@
             <!-- ######### New Menu Design ############ -->
             <div id="menu_overlay"></div>
             <div id="tsN_sidebar" class="tsN_sidenav">
-                <!-- <div  onclick="closeNav()">
-                    <a href="javascript:void(0)" class="closebtn" id="close-nav">&times;</a>
-                </div> -->
                 <ul class="tsN_Slide_Menu">
                     <li>
                         <div class="eg_user_section">
-                            <img class="img-responsive eg_user_img" src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
+                            <img class="img-responsive eg_user_img lozad" data-src="{{ static_url('images/user_profile.png') }}" alt="Profileimage"> 
                             <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}">Login</a> &nbsp;| &nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    <a target="_self" ng-href="{{! createLogin() }}">Login</a> &nbsp;| &nbsp; 
+                                    {% if r_data.get('whitelabel_priviledge_client') %}
+                                    <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" ng-href="{{! createSignup() }}">Signup</a>
+                                    {% else %}
+                                    <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    {% end %}
                                 </div>
                             </div>
                         </div>
                     </li>
                     <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span>  Home</a> </li>
                     {% if r_data.get('whitelabel_priviledge_client') %}
-                    <!-- <li><a href="javascript:void(0)" id="more_exam_click"><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a> </li> -->
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a></li>
                     {% end %}
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
@@ -161,7 +169,11 @@
                     {% end %}
                     <li>
                         {% if r_data.get('contact_no') %}
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <a onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        {% else %}
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        {% end %}
                         {% elif r_data.get('contact_email') %}
                         <a href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span> Contact Us</a>
                         {% end %}
@@ -177,7 +189,7 @@
             <div id="tsN_main">
                 <div class="tsN_head-one">
                     <a class="tsN_headLogo" href="/" target="_self">
-                        <img src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive" alt="logo">
+                        <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">
                           <div class="tsN_IconNav" ng-init="showSearch = false;">
@@ -201,10 +213,10 @@
                                               <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
                                               <div class="testS_examSearch_list">
                                                     <div ng-show="examSearchLoadingHead">
-                                                        <img class="searchLoaderImg" ng-src="/static/images/mobile_header/loading.gif" alt="">
+                                                        <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="">
                                                     </div>
                                                     <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive">{{!list.name}}</a></li>
+                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
                                                     </ul>
                                                     <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
                                                         <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
@@ -421,12 +433,10 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <!-- <li><a itemprop="url" href="https://edugorilla.com/activity">Activity</a></li> -->
-                        <li><a itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.com/knowledge-base/">Knowledge Base</a></li>
+                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" href="https://edugorilla.com/contact-us/">Contact</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
                         <li><a itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-                        <li><a itemprop="url" href="https://edugorilla.freshdesk.com/support/home">Support</a></li>
+                        <li><a itemprop="url" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" href="https://edugorilla.freshdesk.com/support/home">Support</a></li>
                     </ul> 
                 </div>
                 <div class="eg_footer_meu_wrap">          
@@ -438,16 +448,7 @@
                         <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
                         <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
                         <li><a target="_blank" itemprop="url" href="https://market.edugorilla.com/">Market Place</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://trends.edugorilla.com/">Trends</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/quick-links/">Quick Links</a></li>
                     </ul> 
-                </div>
-                <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
-                    <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/register-institute/">Register Your Institute</a></li>
-                        <li><a target="_blank" itemprop="url" href="https://edugorilla.com/guest-post/">Write For Us</a></li>
-                    </ul>
                 </div>
                 {% else %}
                 <div class="eg_footer_meu_wrap">          
@@ -476,8 +477,14 @@
                 </div>
                 {% end %}
                 <div class="eg_address_wrap">
-                    <a class="eg_footer_logo" href="" rel="home"><img src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1"></a>
-                    <div class="info"><b>Mail:</b> &nbsp  <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a></div>
+                    <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
+                    <div class="info"><b>Mail:</b> &nbsp  
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <a href="mailto:{{ r_data['contact_email'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{ r_data['contact_email'] }}</a>
+                        {% else %}
+                        <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
+                        {% end %}
+                    </div>
                     <div class="info">
                         <b>Follow us at:</b>
                         <ul class="eg-footer-social">
@@ -500,7 +507,7 @@
                     </div>
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     <div class="info" style="margin-top:30px;">
-                        <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/google_play.png" alt="EduGorilla" class="GoogleApp_Mob_link lazyloading" data-was-processed="true"></a>
+                        <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/google_play.png" alt="EduGorilla" class="GoogleApp_Mob_link lozad" data-was-processed="true"></a>
                     </div>
                     <div class="test-series-info info">
                         <b>Buy Test Series also on</b>
@@ -509,35 +516,26 @@
                         <ul class="TstSeries_link">
                             <li>
                                 <a target="_blank" href="https://www.snapdeal.com/seller/Sec961" rel="nofollow">
-                                    <img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/snapdeal.png" alt="snapdeal" class="logo1 lazyloaded" data-was-processed="true">
+                                    <img data-src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/snapdeal.png" alt="snapdeal" class="logo1 lozad" data-was-processed="true">
                                 </a>
                             </li>
                             <li>
                                 <a target="_blank" href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ" rel="nofollow">
-                                    <img src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lazyloaded" data-was-processed="true">
+                                    <img data-src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lozad" data-was-processed="true">
                                 </a>
                             </li>
                             <li class="ts_flipkart">
                                 <a target="_blank"href="https://www.flipkart.com/search?q=%20EduGorilla&otracker=search&otracker1=search&marketplace=FLIPKART&as-show=on&as=off" rel="nofollow">
-                                    <img src="{{ static_url('images/shopping_partner_logo/flipkart.png') }}" alt="Flipkart" class="logo1 lazyloaded" data-was-processed="true">
+                                    <img data-src="{{ static_url('images/shopping_partner_logo/flipkart.png') }}" alt="Flipkart" class="logo1 lozad" data-was-processed="true">
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <!-- mobile payment start -->
-                    <!-- <div class="mob_payment_Div">
-                        <span class="EgPayment_text">Payment Method</span>
-                        <ul class="EgPayment_method">
-                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paypal.png') }}" alt="Paypal" class="EgPayment_Image"></a></li>
-                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/paytm.png') }}" alt="Paytm" class="EgPayment_Image"></a></li>
-                            <li><a itemprop="url" href="#"><img src="{{ static_url('images/razorpay.png') }}" alt="Razorpay" class="EgPayment_Image"></a></li>
-                        </ul>
-                    </div> -->
-                    <!-- mobile payment start -->
                     <div class="mob_payment_Div">
                         <span class="EgPayment_text">Payment Method</span>
                         <ul class="EgPayment_method">
-                            <li><a itemprop="url" href="#"><img class="img-responsive" src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
+                            <li><a itemprop="url" href="#"><img class="img-responsive lozad" data-src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image"></a></li>
                         </ul>
                     </div>
                     <!-- mobile payment end -->
@@ -566,7 +564,7 @@
                     <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     {% if r_data['show_poweredby'] %}
                     <div class="text-center">
-                        <a href="#"><img class="tst_powered" src="{{ static_url('images/pbe.png') }}" /></a>
+                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" /></a>
                     </div>
                     {% end %}
                 </div>
@@ -574,6 +572,9 @@
         </div>
         {% end %}
     </footer>
+    <script async src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
     {% if r_data.get('social_login_fb_app_id') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
@@ -586,13 +587,6 @@
                 version          : "{{ r_data['social_login_fb_version']}}"
             });
         };
-        // (function(d, s, id) {
-        //     var js, fjs = d.getElementsByTagName(s)[0];
-        //     if (d.getElementById(id)) return;
-        //     js = d.createElement(s); js.id = id;
-        //     js.src = 'https://connect.facebook.net/en_US/sdk/xfbml.customerchat.js';
-        //     fjs.parentNode.insertBefore(js, fjs);
-        // }(document, 'script', 'facebook-jssdk'));
         
         (function(d, s, id){
             var js, fjs = d.getElementsByTagName(s)[0];
@@ -602,92 +596,12 @@
             fjs.parentNode.insertBefore(js, fjs);
         }(document, 'script', 'facebook-jssdk'));
     </script>
-    <!-- Your customer chat code -->
-    <!-- <div class="fb-customerchat" attribution=setup_tool page_id="238309496533338" theme_color="#0084ff" logged_in_greeting="Hi! How can we help you today?" logged_out_greeting="Hi! How can we help you today?"></div> -->
     {% end %}
     <script>
         jQuery(document).ready(function($) {
+            const observer = lozad();
+            observer.observe();
             $(".tsN_rgt_List").css('display', 'inline-block');
-        });
-        {% if r_data.get('whitelabel_priviledge_client') %}
-        function getUrlArgument(arg) {
-            var vars = {};
-            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-                vars[key] = value;
-            });
-            if (arg in vars) {
-                return decodeURIComponent(vars[arg]);
-            }
-            return "";
-        }
-    
-        var google_onetap = {
-            supportedAuthMethods: [
-                "https://accounts.google.com"
-            ],
-            supportedIdTokenProviders: [{
-                uri: "https://accounts.google.com",
-                clientId: "765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com"
-            }]
-        };
-
-        window.onGoogleYoloLoad = (googleyolo) => {
-            if(!getCookie('eg_user')) {
-                const hintPromise = googleyolo.hint(google_onetap);
-
-                hintPromise.then((credential) => {
-                    if (credential.idToken) {
-                        useGoogleIdTokenForAuth(credential);
-                        googleyolo.disableAutoSignIn();
-                    }
-                },
-                (error) => {
-                    return;
-                    // console.log(error);
-                });
-            }
-        };
-
-        var useGoogleIdTokenForAuth = function (credential) {
-            document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
-            var data = "from=google&id="+(Math.floor(Math.random() * 1000000000000000000000)).toString()+"&name="+credential.displayName+"&imgURL="+credential.profilePicture+"&email="+credential.id+"&idToken="+credential.idToken;
-            var url = "/api/v1/auth/loginsignup/fb/go/st1";
-            
-            var xhttp = new XMLHttpRequest();
-            xhttp.onreadystatechange = function() {
-                if (this.readyState == 4 && this.status == 200) {
-                    var data = JSON.parse(xhttp.responseText);
-                    document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-                    if(data.status) {
-                        if(data.result.data.type == 'signup'){
-                            document.getElementById("fb_go_signup_base").style.display = "block";
-                            document.getElementById("temp").value = data.result.data.token;
-                        }
-                        else if (data.result.data.type == 'login') {
-                            next = getUrlArgument("next");
-                            if (next) {
-                                window.location.href = getUrlArgument("next");
-                            }
-                            else {
-                                location.reload();
-                            }
-                        }
-                    }
-                }
-            };
-            xhttp.open("POST", url, true);
-		    xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-		    xhttp.send(data);
-        }
-
-        function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return keyValue ? keyValue[2] : null;
-        }
-        {% end %}
-    </script>
-    <script>
-        jQuery(document).ready(function($) {
             $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
             $("#admin_li").css('display', 'block');
             $(".alert_container").css('display', 'table-cell');
@@ -714,22 +628,6 @@
             var popup = document.getElementById("tsN_nob_modal");
              popup.classList.toggle("show");
         }
-    
-        //more exams
-        // var modal = document.getElementById('more_examModal');
-        // var btn = document.getElementById("more_exam_click");
-        // var span = document.getElementsByClassName("tsN_examSclose")[0];
-        // btn.onclick = function() {
-        //     modal.style.display = "block";
-        // }
-        // span.onclick = function() {
-        //     modal.style.display = "none";
-        // }
-        // window.onclick = function(event) {
-        //     if (event.target == modal) {
-        //         modal.style.display = "none";
-        //     }
-        // }
         //exam list	
         $(".tsN_more_sublist").hide();
         $(".tsN_more_exm_name").show();

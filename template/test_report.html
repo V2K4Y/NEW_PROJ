@@ -15,6 +15,13 @@
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    MathJax = {
+        chtml: {
+            displayAlign: 'left',        // default for indentalign when set to 'auto'
+        }
+    };
+</script>
 {% end %} {% block body %}
 <div class="IIT_JEELanding page" lang="en" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div ng-if="ajaxLoading" class="update_loading">
@@ -90,7 +97,7 @@
                                     </div>
                                 </div>
                                 <div class="col-auto">
-                                    <i class="fas fa-check text-gray-300" style="font-size: x-large;"></i>
+                                    <i class="fas fa-bullseye text-gray-300" style="font-size: x-large;"></i>
                                 </div>
                             </div>
                         </div>
@@ -142,41 +149,12 @@
                                     <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].percentile"></span>%</div>
                                 </div>
                                 <div class="col-auto">
-                                    <i class="fas fa-badge-percent text-gray-300" style="font-size: x-large;"></i>
+                                    <i class="fas fa-users text-gray-300" style="font-size: x-large;"></i>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="row bg-white border-bottom-seag shadow d-sm-flex align-items-center justify-content-between" style="margin-bottom: 25px; border-radius: 10px; margin-right: inherit; margin-left: inherit;">
-
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Attempted</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].attempted"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></h5>
-                </div>
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Correct</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].correct"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></h5>
-                </div>
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded" style="">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Incorrect</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].incorrect"></span> of <span ng-bind="your_data['Overall'].total_questions"></h5>
-                </div>
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Not attempted</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].not_attempted"></span></h5>
-                </div>
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Not visited</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].not_visited"></span></h5>
-                </div>
-                <div class="col my-2 mx-3 py-2 px-1 text-center bg-white shadow rounded">
-                    <h5 class="text-xs font-weight-bold text-lightb text-uppercase">Time/Ques</h5>
-                    <h5 class="text-seag font-weight-bold"><span ng-bind="your_data['Overall'].avg_time"></span></h5>
-                </div>
-
             </div>
 
             <!-- Content Row -->
@@ -185,10 +163,7 @@
                 <!-- Area Chart -->
                 <div class="col-xl-4">
                     <div class="card shadow mb-4">
-                        <!-- Card Header  -->
-                        <h6 class="d-block card-header py-3 m-0 font-weight-bold text-primary">Leaderboard</h6>
-
-                        <!-- Card Content  -->
+                        <h6 class="d-block card-header py-3 m-0 nunito text-primary">Leaderboard</h6>
                         <div class="collapse show" id="collapsableCardsRow1">
                             <div class="card-body">
                                 <ul class="list-group list-group-flush customScrollBar" style="height: 385px !important; overflow-y: scroll !important;">
@@ -198,9 +173,17 @@
                                             </p>
                                             <p class="font-weight-light" style="margin-bottom: 0px;">Marks:
                                                 <span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></p>
-                                                </div>
-                                                <span class="badge badge-secondary badge-pill"
-                                                    style="font-size: medium;" ng-bind="1+$index"></span>
+												</div>
+												<span ng-if = "1+$index > 0 && 1+$index < 4" class="fa-stack fa-1x">
+                                                    <i class="fa fa-trophy fa-stack-2x" ng-class="[{'firstTrophy': 1+$index == 1}, {'secondTrophy': 1+$index == 2}, {'thirdTrophy': 1+$index == 3}]"></i>
+                                                      <span class="fa fa-stack-1x">
+                                                          <span class= "text-white nunito" ng-bind="1+$index" style="margin-top:-5px; display:block;">
+                                                              
+                                                          </span>
+                                                    </span>
+                                                </span>
+                                                <span ng-if = "1+$index > 3" class="badge badge-secondary badge-pill"
+                                                    style="font-size: medium;" ng-bind="1+$index"></span>	
                                     </li>
                                 </ul>
                                 </div>
@@ -212,7 +195,7 @@
                     <div class="col-xl-4">
                         <div class="card shadow mb-4">
                             <!-- Card Header  -->
-                            <h6 class="d-block card-header py-3 m-0 font-weight-bold text-primary">Overview</h6>
+                            <h6 class="d-block card-header py-3 m-0 text-primary">Overview</h6>
                             <!-- </a> -->
                             <!-- Card Content  -->
                             <div class="collapse show" id="collapsableCardsRow1">
@@ -220,7 +203,8 @@
                                     <div class="chart-pie" style="min-height: 325px; padding: 20px;">
                                         <canvas id="myPieChart"></canvas>
                                     </div>
-                                    <hr> Your overall performance for the test. Click or hover over an area to view its value.
+                                </div>
+                                <div class="card-footer"><span class="nunito text-muted">Your overall performance for the test. Click or hover over an area to view its value.</span>
                                 </div>
                             </div>
                         </div>
@@ -230,21 +214,52 @@
                     <!--  -->
                     <div class="col-xl-4">
                         <div class="card shadow mb-4">
-                            <!-- Card Header  -->
-                            <h6 class="d-block card-header py-3 m-0 font-weight-bold text-primary">You vs Topper
+                            <h6 class="d-block card-header py-3 m-0 nunito text-primary">You vs Topper
                             </h6>
-                            <!-- </a> -->
-                            <!-- Card Content  -->
                             <div class="collapse show" id="collapsableCardsRow1">
-                                <div class="card-body">
-                                    <div class="chart-pie" style="min-height: 325px; padding: 20px;">
-                                        <canvas id="marksChart"></canvas>
+                                <div class="card-body" style="min-height: 350px;">
+                                    <table class="table">
+                                            <thead>
+                                              <tr class="border-bottom-my">
+                                                <th class = "pt-0 pb-3 px-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">Name</th>
+                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">You</th>
+                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">Topper</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                              <tr class="py-3">
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-clipboard text-info-faded mr-3"></i>Score</th>
+                                                <td ng-bind = "your_data['Overall'].your_score" class="py-3 t-lbig font-weight-light"></td>
+                                                <td ng-bind = "comparison_data.topper.score" class="py-3 t-lbig font-weight-light"></td>
+                                            </tr>
+                                              <tr>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-bullseye text-info-faded mr-3"></i>Accuracy</th>
+                                                <td ng-bind = "your_data['Overall'].accuracy" class="py-3 t-lbig font-weight-light"></td>
+                                                <td ng-bind = "comparison_data.topper.accuracy" class="py-3 t-lbig font-weight-light"></td>
+                                              </tr>
+                                              <tr>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-check text-info-faded mr-3"></i>Correct</th>
+                                                <td ng-bind = "your_data['Overall'].correct" class="py-3 t-lbig font-weight-light"></td>
+                                                <td ng-bind = "comparison_data.topper.correct" class="py-3 t-lbig font-weight-light"></td>
+                                              </tr>
+                                              <tr>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-times text-info-faded mr-3"></i>Incorrect</th>
+                                                <td ng-bind = "your_data['Overall'].incorrect" class="py-3 t-lbig font-weight-light"></td>
+                                                <td ng-bind = "comparison_data.topper.incorrect" class="py-3 t-lbig font-weight-light"></td>
+                                              </tr>
+                                              <tr>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-stopwatch text-info-faded mr-3"></i>Time</th>
+                                                <td ng-bind = "your_data['Overall'].total_time" class="py-3 font-weight-light"></td>
+                                                <td ng-bind = "topper_data['Overall'].total_time" class="py-3 font-weight-light"></td>
+                                              </tr>
+                                            </tbody>
+                                          </table>
+                                          
                                     </div>
-                                    <hr> Your performance vs topper's. Click on the points to see values of different fields.
+                                    <div class="card-footer"><span class="nunito text-muted">Your overall performance vs topper's performance for this test.</span></div>
                                 </div>
                             </div>
                         </div>
-                    </div>
                     <!--  -->
 
                 </div>
@@ -254,31 +269,137 @@
                     <!-- Content Column -->
                     <div class="col-sm-12">
 
+                        <!-- Secrion Wise table -->
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
-                                <h6 class="m-0 font-weight-bold text-primary">Section wise distribution</h6>
+                                <h6 class="m-0 nunito text-primary">Section wise distribution</h6>
                             </div>
-                            <div class="card-body customScrollBar" style="overflow-x: scroll;">
-                                <table class="table table-bordered table-grid section-table">
+                            <div class="card-body">
+                                <div class="row" ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]">
+                                    <div class="col mb-4">
+                                        <div class="card h-100 py-2 border-0">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;">Strongest
+                                                        </div>
+                                                        <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[0][0]"></span></div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div style="font-size: x-small; color: limegreen;">
+                                                            <span class="fa-stack fa-2x">
+                                                                <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                <i class="fas fa-star fa-stack-1x "></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col mb-4">
+                                        <div class="card h-100 py-2 border-0">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;">Weakest
+                                                        </div>
+                                                        <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[1][0]"></span></div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div style="font-size: x-small; color: crimson;">
+                                                            <span class="fa-stack fa-2x">
+                                                                <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                <i class="fas fa-unlink fa-stack-1x"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col mb-4">
+                                        <div class="card h-100 py-2 border-0">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;">Fastest
+                                                        </div>
+                                                        <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "fastestSection"></span></div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div style="font-size: x-small; color: gold;">
+                                                            <span class="fa-stack fa-2x">
+                                                                <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                <i class="fas fa-bolt fa-stack-1x"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col mb-4">
+                                        <div class="card h-100 py-2 border-0">
+                                            <div class="card-body">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-primary font-weight-light text-uppercase mb-1" style="font-size: large;">Slowest
+                                                        </div>
+                                                        <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "slowestSection"></span></div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <div style="font-size: x-small; color: rgba(32,70,195,1);">
+                                                            <span class="fa-stack fa-2x">
+                                                                <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                <i class="fas fa-stopwatch fa-stack-1x"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="lead nunito col-xs-12">
+                                    You attempted <span class="text-success"><span ng-bind = "bestWorstSection[0][1]"></span>% questions correct in <span ng-bind = "bestWorstSection[0][0]"></span></span>
+                                    <span ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]"> and <span class="text-danger"><span ng-bind = "bestWorstSection[1][1]"></span>% questions wrong in <span ng-bind = "bestWorstSection[1][0]"></span></span></span>. Keep praticing to increase your score!
+                                </div>
+
+                                <div class="nunito text-secondary my-3 col-xs-12">Your detailed section performance is shown below</div>
+                                
+                                <div class = "col-xs-12" style="overflow-x: scroll;">
+                                <table class="table table-bordered table-grid section-table customScrollBar">
                                     <thead>
                                         <tr>
                                             <th scope="col">Section</th>
+                                            <th scope="col" class="progressTr">Attempted</th>
                                             <th scope="col" class="progressTr">Correct</th>
                                             <th scope="col" class="progressTr">Accuracy</th>
-                                            <th scope="col" class="progressTr">Attempted</th>
                                             <th scope="col">Time</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr ng-repeat="x in report_data.scorecard">
                                             <th scope="row" ng-bind="x[0]"></th>
+                                            <!-- Attempted -->
                                             <td>
-                                                <div class="indicator__progress indicator indicator--score" style="width: {{!x[5]}}%"></div>
-                                                <div ng-bind="x[5]">
-
-                                                    <!-- <span> / 100</span> -->
+                                                <div class="indicator__progress indicator indicator--attempted" style="width: {{!x[4]}}%"></div>
+                                                <div>
+                                                    <span ng-bind="x[4]"></span><span> / </span>
+                                                    <span ng-bind="x[3]"></span>
                                                 </div>
                                             </td>
+                                            <!-- Correct -->
+                                            <td>
+                                                <div class="indicator__progress indicator indicator--score" style="width: {{!x[5]}}%"></div>
+                                                <div>
+                                                    <span ng-bind="x[5]"></span><span> / </span>
+                                                    <span ng-bind="x[3]"></span>
+                                                </div>
+                                            </td>
+                                            <!-- Accuracy -->
                                             <td>
                                                 <div class="indicator__progress indicator indicator--accuracy" style="width: {{!nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'}}">
                                                 </div>
@@ -286,18 +407,137 @@
 
                                                 </div>
                                             </td>
-                                            <td>
-                                                <div class="indicator__progress indicator indicator--attempted" style="width: {{!x[4]}}%"></div>
-                                                <div>
-                                                    <span ng-bind="x[4]"></span>/
-                                                    <span ng-bind="x[3]"></span>
-                                                </div>
-                                            </td>
-                                            <td ng-bind="min_converter(x[8])"></td>
+                                            <!-- Time -->
+                                            <td ng-bind="convertHMS(x[8])"></td>
                                         </tr>
                                     </tbody>
                                 </table>
+                                </div></div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                            <h6 class="m-0 nunito text-primary">Attempted efficiency
+                            </h6>
+                            </div>
+
+                            <!-- <div class="collapse show" id="collapsableCardsRow1"> -->
+                                <div class="card-body">
+                                
+                                    <div class="row">
+                                        <div class="col mb-4 px-4">
+                                            <div class="card h-100 py-2 border-0">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-info font-weight-light text-uppercase mb-1" style="font-size: large;">Attempted
+                                                            </div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].attempted"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <div class="text-info" style="font-size: x-small; ">
+                                                                <span class="fa-stack fa-2x">
+                                                                    <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                    <i class="fas fa-pencil-alt fa-stack-1x "></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col mb-4 px-4">
+                                            <div class="card h-100 py-2 border-0">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;">Correct
+                                                            </div>
+                                                            <!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].correct"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <div  class="text-success" style="font-size: x-small;">
+                                                                <span class="fa-stack fa-2x">
+                                                                    <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                    <i class="fas fa-check fa-stack-1x "></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col mb-4 px-4">
+                                            <div class="card h-100 py-2 border-0">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;">Incorrect
+                                                            </div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].incorrect"></span> of <span ng-bind="your_data['Overall'].total_questions"></div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <div class="text-danger" style="font-size: x-small;">
+                                                                <span class="fa-stack fa-2x">
+                                                                    <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                    <i class="fas fa-times fa-stack-1x"></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col mb-4 px-4">
+                                            <div class="card h-100 py-2 border-0">
+                                                <div class="card-body">
+                                                    <div class="row no-gutters align-items-center">
+                                                        <div class="col mr-2">
+                                                            <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;">Time/Ques
+                                                            </div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].avg_time"></span></div>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <div class="text-warning" style="font-size: x-small;">
+                                                                <span class="fa-stack fa-2x">
+                                                                    <i class="fas fa-circle fa-stack-2x opacity-20"></i>
+                                                                    <i class="fas fa-hourglass-half fa-stack-1x"></i>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-12">
+                                            <div class="lead nunito">
+                                                You spent <span class="text-warning"><span ng-bind = "wastedMinutes"></span></span> on deciding the questions you don't want to attempt.
+                                            </div>
+                                            <div class="nunito text-secondary">Your detailed section performance is shown below</div>
+                                            <hr>
+                                        </div>
+                                    </div>
+                                    <!-- <hr> -->
+                                    <div class="chart-bar">
+                                        <canvas id="marksChart"></canvas>
+                                    </div>
+                                    <div class="text-center small text-gray-700">
+                                        <span class="mr-3 mb-3">
+                                          <i class="fas fa-circle text-pale-red"></i> Time spent on un-attempted
+                                        </span>
+                                        <span class="mr-3 mb-3">
+                                          <i class="fas fa-circle text-pale-green"></i> Time utillised
+                                        </span>
+                                      </div>
+                                </div>
+                            <!-- </div> -->
                         </div>
                     </div>
                 </div>
@@ -376,14 +616,23 @@
                                                 </h3>
                                             </div>
                                             <div style="" class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
-                                                <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
+                                                <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span><i
                                                     class="fas fa-hourglass-half"></i> <span
                                                                 ng-bind="convert_to_timer(show_single_data[11])"></span></span>
                                                 </h4>
                                                 <div style="margin-top: 4px;" class="NwQsExplore_modal" ng-click="toggleFeedbackDiv();commentBox='';reportType=null">
-                                                    <span class="icon_nob_cirle"><img
-                                                                src="{{ static_url('images/report-Icon.png') }}"
-                                                                alt="report"></span><span>Report</span></div>
+                                                    <span class="icon_nob_cirle">
+                                                        <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
+                                                    </span>
+                                                    <span>Report</span>
+                                                </div>
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()">Question Edit History</button>
+                                                </div>
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                    <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()">
+                                                    <label for="quality_checked"> QC</label>
+                                                </div>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
                                                     <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">

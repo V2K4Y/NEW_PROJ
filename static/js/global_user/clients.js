@@ -695,6 +695,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                     <tr>
                         <td>${idx + 1 + (page_id - 1) * 10}</td>
                         <td>${node[1]}</td>
+                        <td>${node[4]}</td>
                         <td>${node[3]}</td>
                         <td style="min-width: 17em">
                             <div>${showFormattedDate(node[2])}</div>
@@ -712,6 +713,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <tr>
                                 <th>#</th>
                                 <th>Coupon Group</th>
+                                <th>User Name </th>
                                 <th>Coupon Count</th>
                                 <th>Date Created</th>
                                 <th>Action</th>

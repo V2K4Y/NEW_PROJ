@@ -5,6 +5,7 @@ from dateutil import tz
 from hashlib import sha256
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
+import aiohttp
 
 import asyncio
 from tornado.ioloop import IOLoop
@@ -18,6 +19,23 @@ from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
                    userLevel5, userLevel6, userLevel8, vaibhav)
 
+
+# Function to send Password to registered Mobile Number
+async def sendPassword(code, mobile_no):
+    msg = 'Your temporary new password for https://testseries.edugorilla.com/ is: %s\n\nKindly update it from "My Profile" after next login.' % code
+    request_headers = {
+        'Content-Type': 'application/json',
+        'apikey'      : os.getenv('MSG_GATEWAY_API_KEY')                # 'apikey' must be into header
+    }
+
+    request_payload = {
+        'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
+        'number'  : [mobile_no],
+        'message' : msg
+    }
+
+    async with aiohttp.ClientSession() as session:
+        await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
 
 class HomePage(BaseHandler):
     @privdomainauthenticated
@@ -69,6 +87,80 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
+'''This handler will update user Details And reset Password'''
+
+class EditUserDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument("action",None)
+        if action == "student_ajax_search":
+            search_text = self.get_argument('search_text')
+            keyword = await self.sanitize_input(search_text)
+            keyword = '%'+keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT id, user_name, user_email, user_phone
+                        FROM eg_1_users
+                        WHERE user_name ILIKE $1 OR user_email ILIKE $1 OR user_phone ILIKE $1
+                        ORDER BY id;
+                        ''' 
+                    res = await connection.fetch(q, keyword)
+            data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
+            self.write_api_response(data)
+        else:
+            self.render("admin/edit_user_details.html")
+        
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument("action")
+
+        if action == 'update_email_phone':
+            user_id = int(self.get_body_argument('user_id'))
+            user_email = self.get_body_argument('user_email')
+            user_phone = self.get_body_argument('user_phone')
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT ID, user_email, user_phone FROM eg_1_users WHERE user_email=$1 OR user_phone=$2;'
+                    result = await connection.fetch(q, user_email, user_phone)
+                    for res in result:
+                        if res['id'] != user_id:
+                            if res['user_email'] == user_email:
+                                return self.write_api_response("", False, "Email is already used for another user!")
+                            elif res['user_phone'] == user_phone:
+                                return self.write_api_response("", False, "Phone no is already used for another user!")
+                    q = 'UPDATE eg_1_users SET user_email=$1, user_phone=$2 WHERE ID=$3;'
+                    await connection.execute(q, user_email, user_phone, user_id);
+            self.write_api_response(1)
+        
+        #If we want to reset password 
+        if action == "reset_password":
+            user_id = int(self.get_body_argument('user_id'))
+            
+            # Generate random password
+            pwd_length = 8
+            possible_characters = "abcdefghijklmnopqrstuvwxyz1234567890"
+            random_character_list = [random.choice(possible_characters) for i in range(pwd_length)]
+            password = "".join(random_character_list)
+            hpassword = self.hash_password(password)                            # Hash the password before updating in Database
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT user_phone FROM eg_1_users WHERE ID=$1;'
+                    user_phone = await connection.fetchval(q, user_id)
+                    if user_phone is None:
+                        return self.write_api_response("", False, "User Phone number doesn't exist.")
+                    
+                    q = "UPDATE eg_1_users SET user_pass=$1 WHERE ID=$2;"
+                    await connection.fetchval(q, hpassword, user_id)  
+            await sendPassword(password, user_phone)
+            self.settings['log'].info(" >> Password Sent to registered  Mobile Number.")
+            self.write_api_response(1)
+
+
 class QuestionDelete(BaseHandler):
     '''
     This class's function needs an update.
@@ -82,13 +174,13 @@ class QuestionDelete(BaseHandler):
         
         2. Currently it will also break, as it was written in an age, when the questions were not
            language aware. So it also needs to account for the language handle.
+
+    TODO: Move this function to wl_admin because a client cannot delete question. Therefore the decorator "privdomainauthenticated" is removed for now and query is updated for security.
     '''
-    @privdomainauthenticated
     @userLevel6
     def get(self):
         self.render("admin/question_delete.html")
 
-    @privdomainauthenticated
     @userLevel6
     async def post(self):
         L5_id = self.get_body_argument('L5')
@@ -96,8 +188,14 @@ class QuestionDelete(BaseHandler):
         qid = self.get_body_argument('qid')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                # Make sure to allow editing only if the test is owned by the current wl_client
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
+                    '''
+                res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
 
         # JSON parse
         qdata = escape.json_decode(res['qdata'])
@@ -322,6 +420,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'test_edit_history': [],
                 'question_edit_history': [],
                 'max_edit_history_rows': max_edit_history_rows,
+                'passage': None,
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
@@ -352,6 +451,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                     if section['sec_id'] == sec_id:
                         for idx_que, question in enumerate(section['sec_questions']):
                             if question['qid'] == qid:
+                                if question.get('pid') is not None:
+                                    response_ds['passage'] = section['passages'][question['pid']]
                                 response_ds['sec_name'] = section['sec_name']
                                 response_ds['idx_que'] = idx_que
                                 response_ds['q_data'] = question['que']
@@ -1342,18 +1443,15 @@ class UpdateAjaxL5(BaseHandler):
     @userLevel8
     async def get(self):
         L4_id = self.get_argument('L4_id')
-        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
-        # L5 is allowed to be loaded in other domains, because in classroom assistance, we need to add L5s to test schedules
-        # Hence without this, test schedules couldn't be created as L5 won't be populated
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
                     SELECT ET.ID, ET.test_name
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    WHERE ET.section_id=$1 AND ETM.origin_wl_id = ANY($2::int[]);;
+                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
                     '''
-                res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
+                res = await connection.fetch(q, int(L4_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['test_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -1628,7 +1726,7 @@ class ajaxToggleFeature(BaseHandler):
                 clients_features_1 = await connection.fetch(q)
                 # Below features are set as meta and is not necessary that their values will be set for all clients.
                 q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt'])
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'])
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1699,9 +1797,8 @@ class ajaxToggleFeature(BaseHandler):
             wc_id = int(self.get_body_argument("wc_id"))
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
-
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -1714,7 +1811,8 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
-
+            # Broadcase app-servers to update their memory
+            await broadcastUpdate(self.settings['log'], wc_id)
             # Return response
             self.write_api_response(1)
 
@@ -1761,6 +1859,86 @@ class GetQuestionPDF(BaseHandler):
                     temp[1].append( [ idx+1, "", sec_ques['que'][lang_id]['q_string'], sec_ques['que'][lang_id]['q_option'] ] )
                 data[1].append( temp )
             self.write_api_response(data)
+
+class OpenFreshdeskTickets(BaseHandler):
+    '''
+    This handler shows the Open FreshDesk Tickets Link according to Whitelabel Clients
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("admin/open_freshdesk_tickets.html")
+            
+        elif action == 'get_client_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EWC.ID AS id, EWC.domain AS domain_name
+                    FROM eg_whitelabel_clients AS EWC
+                    ORDER BY EWC.ID 
+                    '''
+                res = await connection.fetch(q)
+            response_ds = [[ _['id'], _['domain_name'] ] for _ in res]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_fdesk_data':
+            page = int(self.get_argument('page', 1))
+            clientId=int(self.get_argument('clientID'))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ERP.freshdesk_ticket_id As f_id, EFQET.question_error_type AS question_error_type,ERP.date_submitted ::TEXT as date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_report_question AS ERP
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
+                    WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
+                    ORDER BY date_created DESC LIMIT $1 OFFSET $2;
+                    '''%(clientId)
+                res = await connection.fetch(q,max_items_per_page, offset)
+                self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
+
+            response_ds ={
+                'total_tickets':res[0]['total_row_count'] if res else 0,
+                'tickets_data':[[ _['f_id'], _['date_created'], _['question_error_type']] for _ in res]
+            } 
+            self.write_api_response(response_ds)
+        else:
+            #For Invalid Request
+            return self.write_api_response('', False, 'Invalid request')
+
+class L2AppNotReleased(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action is None:
+            self.render("admin/l2_app_not_released.html")
+        
+        elif action == 'get_l2_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS test_count
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
+		            INNER JOIN eg_test_meta AS LL5 ON LL5.ID=L5.ID
+                    INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID=L4.ID
+                    LEFT JOIN  eg_android_app_packages AS EAAP ON L2.ID = EAAP.l2_id   
+                    WHERE EAAP.l2_id IS NULL AND L2.level=2 AND LL5.visibility=9
+                    GROUP BY L0.ID, L1.ID, L2.ID
+                    ORDER BY L2.ID;
+                    '''
+                res = await connection.fetch(q)
+                self.settings['log'].info("## DB_CALL: Checking  in eg_exams ")
+
+            response_ds = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['test_count']] for _ in res]
+            self.write_api_response(response_ds)
 
 
 class ChangeCouponGroup(BaseHandler):
@@ -1821,6 +1999,108 @@ class ChangeCouponGroup(BaseHandler):
             self.write_api_response(1)
 
 
+class CronServicesList(BaseHandler):
+    '''
+    Purpose of this Handler is to perform database related operation for cronservice running in upstream broadcaster,
+    as spawning a new connection pool for upstream braoadcaster wasn't the ideal practice.
+    '''
+    @privdomainauthenticated
+    async def get(self):
+        API_KEY = self.get_argument('api_key', None)
+
+        if API_KEY != os.getenv('UPSTREAM_KEY'):
+            return self.write_api_response("", False, "Not Authenticated")
+
+        action = self.get_argument('action', None)
+
+        if action == 'getlist': # Logic to fetch list of cron_service and return it in API response
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_cron_services;"
+                res = await connection.fetch(q)
+            data = [{'ID':x['id'], 'first_run_time': str(x['first_run_time']), 'time_interval':x['time_interval'], 'last_executed': x['last_executed'] if x['last_executed'] == None else str(x['last_executed']), 'script':x['script']} for x in res]
+            return self.write_api_response(data)
+
+
+    @privdomainauthenticated
+    async def post(self):
+        # Updates last_executed time of the given cron_service with current date time
+        API_KEY = self.get_argument('api_key', None)
+
+        if API_KEY != os.getenv('UPSTREAM_KEY'):
+            return self.write_api_response("", False, "Not Authenticated")
+
+        action = self.get_argument('action', None)
+        update_exec_data = escape.json_decode(self.request.body)
+        status = update_exec_data.get('status', '0') # status 0 means cron started
+
+        if action == 'update_exec_time':
+            cron_id = update_exec_data.get('cron_id', None)
+            cron_log_id = update_exec_data.get('cron_log_id', None)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if status == '0': # status 0 means cron has started executing hence updating last_executed time and inserting the log
+                        q = "UPDATE eg_cron_services SET last_executed = NOW() WHERE ID = $1;"
+                        await connection.execute(q, cron_id)
+                        q = "INSERT INTO eg_cron_services_log (cron_id, cron_status, date_created) VALUES($1, 0, NOW()) RETURNING ID;"
+                        new_cron_log_id = await connection.fetchval(q, cron_id)
+                        response_ds = dict()
+                        response_ds['cron_log_id'] = new_cron_log_id
+                        return self.write_api_response(response_ds)
+                    else: # Updating cron_log status is status is not 0
+                        q = "UPDATE eg_cron_services_log SET cron_status = $1 WHERE ID = $2;"
+                        await connection.execute(q, int(status), cron_log_id)
+                        return self.write_api_response(1)
+
+class AndroidAppMetrics(BaseHandler):
+    @userLevel8
+    async def get(self):
+        action=self.get_argument('action',None)
+        
+        if action==None:
+            self.render("admin/app_metric_data/home_page.html")
+        
+        elif action=='add_csv':
+            self.render("admin/app_metric_data/android_app_metrics.html")
+        
+        elif action=='view_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT MAX(date_created)::TEXT AS last_upload_date FROM eg_android_app_metrics;"
+                last_upload_date = await connection.fetchval(q)
+                q = '''
+                    SELECT package_name, active_installs, new_google_play_rating, status, version_name, version_code, publishing_account, last_update::TEXT
+                    FROM eg_android_app_metrics
+                    ORDER BY date_created;
+                    '''
+                res = await connection.fetch(q)
+            response_ds = {
+                'last_upload_date': last_upload_date,
+                'data': [[_['package_name'], _['active_installs'], _['new_google_play_rating'], _['status'], _['version_name'], _['version_code'], _['publishing_account'], _['last_update']] for _ in res]
+            }
+            self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+        
+        if action =='insert_into_db':
+            data = escape.json_decode(self.request.body)
+
+            for single_app in data:
+                single_app[7] = datetime.strptime(single_app[7], "%b %d, %Y")
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_android_app_metrics (package_name, active_installs, new_google_play_rating, status, version_name, version_code, publishing_account, last_update)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        ON CONFLICT (package_name)
+                        DO UPDATE SET active_installs=$2, new_google_play_rating=$3, status=$4, version_name=$5, version_code=$6, publishing_account=$7, last_update=$8, date_created=now() AT TIME ZONE 'UTC';
+                        '''
+                    await connection.executemany(q, data)
+            self.write_api_response(1)
+ 
+
 class CreateBookTestDataZip(BaseHandler):
     @userLevel5
     async def get(self):
@@ -1836,6 +2116,164 @@ class CreateBookTestDataZip(BaseHandler):
             return self.write_api_response(zip_file_path)
         else:
             return self.write_api_response("Access denied!")
+
+
+class ManageBookDetails(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+        if action == 'get_book_data':
+            '''
+            This action is used to get the Book Data of any particular Book ID
+            '''
+            book_id = self.get_argument('book_id', None)
+            if book_id is not None:
+                book_id = int(book_id)
+                response_ds = []
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT book_id, test_id, chapter_name, test_data, qid_json_map, generate_status FROM eg_book_data WHERE book_id = $1"
+                    book_test_data_list = await connection.fetch(q, book_id)
+                for test_data_row in book_test_data_list:
+                    test_data = { 'book_id': test_data_row['book_id'], 'test_id': test_data_row['test_id'], 'chapter_name': test_data_row['chapter_name'], 'test_data': test_data_row['test_data'], 'qid_json_map': test_data_row['qid_json_map'], 'generate_status': test_data_row['generate_status'] }
+                    response_ds.append(test_data)
+
+                return self.write_api_response(response_ds)
+
+        elif action == 'get_book_list':
+            '''
+            This action is used to get the Book List
+            '''
+            response_ds = []
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, isbn, book_title, book_subtitle, edition, price::TEXT, exam_cutoff::TEXT, all_img_links, date_created::TEXT, status
+                    FROM eg_book_details
+                    ORDER BY ID DESC
+                    '''
+                book_list = await connection.fetch(q)
+
+            for book_row in book_list:
+                book_details = { 'book_id': book_row['id'], 'isbn': book_row['isbn'], 'book_title': book_row['book_title'], 'book_subtitle': book_row['book_subtitle'], 'edition': book_row['edition'], 'price': book_row['price'], 'exam_cutoff': book_row['exam_cutoff'], 'all_img_links': escape.json_decode(book_row['all_img_links']), 'date_created': book_row['date_created'], 'status': book_row['status'] }
+                response_ds.append(book_details)
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_book_details':
+            '''
+            This action is used to get the Book details of any book
+            This Api get Book details by using book_id OR by using book_title, book_subtitle, edition
+            '''
+            book_id = self.get_argument('book_id', None)
+            book_title = self.get_argument('book_title', None)
+            book_subtitle = self.get_argument('book_subtitle', None)
+            edition = self.get_argument('edition', None)
+
+            response_status = True
+            response_ds = dict()
+
+            q = "SELECT ID, test_url, isbn, edition, price::TEXT, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by FROM eg_book_details "
+
+            async with self.settings['pool'].acquire() as connection:
+                if book_id is not None:
+                    book_id = int(book_id)
+                    q = "%s WHERE ID = $1" %(q)
+                    res = await connection.fetchrow(q, book_id)
+                elif book_title is not None and book_subtitle is not None and edition is not None:
+                    q = "%s WHERE book_title = $1 AND book_subtitle = $2 AND edition = $3" %(q)
+                    res = await connection.fetchrow(q, book_title, book_subtitle, edition)
+                else:
+                    response_status = False
+
+            if response_status is True and res is not None:
+                response_ds = {
+                    'book_id': res['id'],
+                    'test_url': res['test_url'],
+                    'isbn': res['isbn'],
+                    'edition': res['edition'],
+                    'price': res['price'],
+                    'book_title': res['book_title'],
+                    'book_subtitle': res['book_subtitle'],
+                    'l1_name': res['l1_name'],
+                    'exam_cutoff': res['exam_cutoff'],
+                    'book_data_list': res['book_data_list'],
+                    'table_of_content_list': res['table_of_content_list'],
+                    'created_files': res['created_files'],
+                    'date_created': res['date_created'],
+                    'status': res['status'],
+                    'created_by': res['created_by'],
+                    'cover_page_data': '',
+                    'about_the_exam': '',
+                    'all_img_links': ''
+                }
+                if res['cover_page_data'] != "":
+                    response_ds['cover_page_data'] = escape.json_decode(res['cover_page_data'])
+                if res['about_the_exam'] != "":
+                    response_ds['about_the_exam'] = escape.json_decode(res['about_the_exam'])
+                if res['all_img_links'] != "":
+                    response_ds['all_img_links'] = escape.json_decode(res['all_img_links'])
+
+            return self.write_api_response(response_ds, response_status)
+        else:
+            return self.write_api_response("Access denied!")
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action', None)
+        if action is not None:
+            if action == "save_book_test_data":
+                '''
+                This action is used to save the Book Data of any particular book_id and test_id
+                '''
+                book_id = self.get_body_argument('book_id', None)
+                test_id = self.get_body_argument('test_id', None)
+                chapter_name = self.get_body_argument('chapter_name')
+                test_data = self.get_body_argument('test_data')
+                qid_json_map = self.get_body_argument('qid_json_map')
+                generate_status = int(self.get_body_argument('generate_status', 0))
+                if book_id is not None:
+                    book_id = int(book_id)
+                    test_id = int(test_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            sql = "SELECT COUNT(*) AS avail FROM eg_book_data WHERE book_id = $1 AND test_id = $2"
+                            is_test_data_available = await connection.fetch(sql, book_id, test_id)
+                            if is_test_data_available[0]['avail'] > 0:
+                                sql = "UPDATE eg_book_data SET chapter_name = $1, test_data = $2, qid_json_map = $3, generate_status = $4 WHERE book_id = $5 AND test_id = $6"
+                                await connection.execute(sql, chapter_name, test_data, qid_json_map, generate_status, book_id, test_id)
+                            else:
+                                sql = "INSERT INTO eg_book_data (book_id, test_id, chapter_name, test_data, qid_json_map, generate_status) VALUES ($1, $2, $3, $4, $5, $6);"
+                                await connection.execute(sql, book_id, test_id, chapter_name, test_data, qid_json_map, generate_status)
+                    return self.write_api_response(1)
+
+            elif action == "save_book_details":
+                '''
+                This action is used to save the Book Details of any particular book
+                '''
+                book_id = self.get_body_argument('book_id', None)
+                test_url =  self.get_body_argument('test_url')
+                isbn =  self.get_body_argument('isbn')
+                edition =  self.get_body_argument('edition')
+                price =  float(self.get_body_argument('price', 0))
+                book_title =  self.get_body_argument('book_title')
+                book_subtitle =  self.get_body_argument('book_subtitle')
+                cover_page_data =  self.get_body_argument('cover_page_data')
+                about_the_exam =  self.get_body_argument('about_the_exam')
+                l1_name =  self.get_body_argument('l1_name')
+                exam_cutoff =  float(self.get_body_argument('exam_cutoff', 0))
+                all_img_links =  self.get_body_argument('all_img_links')
+                book_data_list =  self.get_body_argument('book_data_list')
+                table_of_content_list =  self.get_body_argument('table_of_content_list')
+                created_files =  self.get_body_argument('created_files')
+                status =  int(self.get_body_argument('status', 0))
+                created_by =  self.get_body_argument('created_by')
+                async with self.settings['pool'].acquire() as connection:
+                    if book_id is not None:
+                        book_id = int(book_id)
+                        sql = "UPDATE eg_book_details SET test_url = $1, isbn = $2, edition = $3, price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, created_by = $16 WHERE id = $17"
+                        await connection.execute(sql, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_id)
+                    else:
+                        sql = "INSERT INTO eg_book_details (test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING ID"
+                        book_id = await connection.fetchval(sql, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by)
+                return self.write_api_response(book_id)
 
 
 class LocalServiceDownloadTestConfigData(BaseHandler):
@@ -1911,14 +2349,93 @@ class AndroidSocialLoginCredentials(BaseHandler):
     @privdomainauthenticated
     @vaibhav
     async def get(self):
-        self.render("admin/android_social_login.html")
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("admin/android_social_login.html")
+
+        if action == 'show_app_packages_of_missing_social_logins':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, package_name, social_signin_credentials FROM eg_android_app_packages WHERE
+                    social_signin_credentials IS NULL OR 
+                    social_signin_credentials->>'fb_app_id' = ''
+                    OR social_signin_credentials->>'google_client_id' = ''
+                    '''
+                result = await connection.fetch(q)
+                
+                response_ds =[]
+                for res in result:
+                    current_login_status = {}
+                    social_signin_credentials = res['social_signin_credentials']
+                    if social_signin_credentials is None:
+                        current_login_status = {
+                            'fb': False,
+                            'google': False
+                        }
+                    else:
+                        social_signin_credentials = escape.json_decode(social_signin_credentials)
+                        # Checking whether fb_app_id present and is empty
+                        if ("fb_app_id" in social_signin_credentials and (social_signin_credentials["fb_app_id"] == '')):
+                            current_login_status['fb'] = False
+
+                        # Checking whether google_client_id is present and is empty
+                        if ("google_client_id" in social_signin_credentials and (social_signin_credentials["google_client_id"]) == '' ):
+                            current_login_status['google'] = False
+                    response_ds.append([res['id'], res['package_name'], current_login_status])
+                return self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @vaibhav
     async def post(self):
         action = self.get_argument("action")
 
-        if action == 'download_apps_with_missing_social_signin':
+        if action == 'update_missing_login_credentials':
+            package_id = int(self.get_body_argument('package_id'))
+            google_key = self.get_body_argument('google_key')
+            fb_key = self.get_body_argument('fb_key')
+            fb_app_id = self.get_body_argument('fb_app_id', None)
+            fb_app_secret = self.get_body_argument('fb_app_secret', None)
+            google_client_id = self.get_body_argument('google_client_id', None)
+            
+            # For facebook and google login type
+            if (not fb_key and not google_key):
+                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret, "google_client_id": google_client_id}   
+                missing_social_login = escape.json_encode(social_login_dict)   
+            
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_android_app_packages SET social_signin_credentials=$1 WHERE id=$2;"
+                        await connection.execute(q, missing_social_login, package_id)
+            
+            # For facebook login type
+            elif (not fb_key):
+                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret}
+                missing_social_login = escape.json_encode(social_login_dict) 
+            
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_android_app_packages SET
+                            social_signin_credentials = social_signin_credentials || $1
+                            WHERE id =$2;
+                            '''
+                        await connection.execute(q, missing_social_login, package_id)
+            
+            # For google login type
+            else:
+                google_client_id = escape.json_encode(google_client_id)
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_android_app_packages 
+                            SET social_signin_credentials =jsonb_set(social_signin_credentials ,'{google_client_id}', $1::jsonb)
+                            WHERE id = $2;
+                            '''
+                        await connection.execute(q, google_client_id, package_id)
+                    
+            self.write_api_response(1)
+
+        elif action == 'download_apps_with_missing_social_signin':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT package_name, social_signin_credentials FROM eg_android_app_packages;"
                 results = await connection.fetch(q)
@@ -2003,6 +2520,89 @@ class AndroidSocialLoginCredentials(BaseHandler):
 
             return self.write_api_response(1)
 
+class LocalServiceOperation(BaseHandler):
+    '''
+    This handler manages local Service Operations
+    '''
+    async def get(self):
+        LOCALSERVICE_KEY = os.getenv('LOCALSERVICE_KEY')
+        API_KEY = self.get_argument('API_KEY', None)
+
+        if API_KEY != LOCALSERVICE_KEY:
+            return self.write_api_response('', False, 'UnAuthorized')
+
+        action = self.get_argument('action', None)
+
+        if action == 'get_client_url_from_client_id':
+            client_id = self.get_argument('client_id', None)
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT fqdn FROM eg_whitelabel_clients WHERE id = $1'
+                fqdn = await connection.fetchval(q, int(client_id))
+                if fqdn is None:
+                   return self.write_api_response('', False, 'client not found')
+                else:
+                    response_ds = {'url':fqdn}
+                    return self.write_api_response(response_ds)
+        if action == 'get_l0_id_from_l2_id':
+            l2_id = self.get_argument('l2_id', None)
+
+            if l2_id is None:
+                return self.write_api_response('', False, 'l2_id is required')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.id AS L0 FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON (L1.parent_id = L0.id)
+                    INNER JOIN eg_exams AS L2 ON (L2.parent_id = L1.id)
+                    WHERE L2.id=$1
+                    '''
+                l0_id = await connection.fetchval(q, int(l2_id))
+                if l0_id is None:
+                   return self.write_api_response('', False, 'l0 not found')
+                else:
+                    response_ds = {'l0_id':l0_id}
+                    return self.write_api_response(response_ds)
+        self.write_api_response('', False, 'Invalid action')
+
+
+    async def post(self):
+        LOCALSERVICE_KEY = os.getenv('LOCALSERVICE_KEY')
+        API_KEY = self.get_argument('API_KEY', None)
+
+        if API_KEY != LOCALSERVICE_KEY:
+            return self.write_api_response('', False, 'UnAuthorized')
+
+        action = self.get_argument('action', None)
+
+        if action == 'update_app_link':
+            link_type = self.get_body_argument('link_type', None)
+            app_link = self.get_body_argument('app_link', None)
+
+            '''
+            link_type play_store contains the live link of the app.
+            link_type temp_link contains the temporary link of apk uploaded in DropBox.
+            '''
+            if link_type == 'play_store' or link_type == 'temp_link': # checking whether given link_type is among the allowed link_type
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='app_links'";
+                        app_links_data = await connection.fetchval(q, self.eg_hosttable_prefix)
+                        # app link data is not present
+                        if app_links_data is None:
+                            app_links_data = {
+                                link_type : app_link
+                            }
+                            q = "INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value) VALUES($1, 'app_links', $2)"
+                            await connection.execute(q, self.eg_hosttable_prefix, escape.json_encode(app_links_data))
+                        else: # app link data already present need to update the old value
+                            app_links_json = escape.json_decode(app_links_data)
+                            app_links_json[link_type] = app_link
+                            q = "UPDATE eg_whitelabel_client_meta SET meta_value = $1 WHERE meta_key = 'app_links' AND client_id = $2"
+                            await connection.execute(q, escape.json_encode(app_links_json), self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
+            else:
+                return self.write_api_response('', False, 'link_type not correct')
+
 
 class ajaxToggleGoogleBilling(BaseHandler):
     '''
@@ -2036,7 +2636,7 @@ class ajaxToggleGoogleBilling(BaseHandler):
                 q = 'SELECT COUNT(1) FROM eg_android_app_packages %s;' % optional_q
                 total_apps_count = await connection.fetchval(q, *optional_q_args)
 
-                q = 'SELECT ID, package_name, active_google_billing FROM eg_android_app_packages %s ORDER BY ID LIMIT %s OFFSET %s;' % (optional_q, max_items_per_page, offset)
+                q = 'SELECT ID, package_name, active_google_billing FROM eg_android_app_packages %s ORDER BY active_google_billing DESC, package_name LIMIT %s OFFSET %s;' % (optional_q, max_items_per_page, offset)
                 res = await connection.fetch(q, *optional_q_args)
             response_ds = {
                 'total_apps': total_apps_count,
@@ -2059,3 +2659,37 @@ class ajaxToggleGoogleBilling(BaseHandler):
 
         # Return response
         self.write_api_response(1)
+
+class mapAppPackagesToExams(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/map_app_packages_to_exams.html")
+
+        if action == "get_app_packages":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, package_name
+                    FROM eg_android_app_packages
+                    WHERE l2_id IS NULL
+                    ORDER BY ID ;
+                    '''
+                res = await connection.fetch(q)
+
+            response_ds = dict()
+            response_ds['paged_results'] = [( _['id'], _['package_name']) for _ in res]
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+        if action == "map_app_package_to_l2_id":
+            l2_id = int(self.get_body_argument('l2_id'))
+            package_id = int(self.get_body_argument('package_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
+                    await connection.execute(q, l2_id, package_id)
+            self.write_api_response(1)

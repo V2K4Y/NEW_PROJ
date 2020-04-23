@@ -7,16 +7,232 @@ const CONST_MONTH = CONST_DAY*30;
 
 var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
 var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
+var TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
+var APP_RATING_GRAPH = null;                        // Holds instance of App Rating Line Graph
 
 window.onload = init();
 
 function init() {
-    initializeSelect2(updateL2ExamSummary);
+    initializeSelect2(updateExamSummaryElements);
     initializeDateRangePicker(updateL2ExamSummary);
-    updateFiledByURLArgument();
+    updateFieldByURLArgument();
 }
 
+function updateExamSummaryElements() {
+    updateL2ExamSummary();
+    updateUserReviews();
+}
+
+function updateUserReviews(page_id=1) {
+    function generateRequestDS() {
+        let request_ds = {};
+        request_ds['l2_id'] = $('select[name="l2_exam_dropdown"]').val();
+        request_ds['page'] = page_id;
+        return request_ds;
+    }
+
+    function getNiceUserName(user_name) {
+        user_name = user_name.split('_').join(' ');
+        user_name = user_name.replace(/\w\S*/g, function(txt) {
+            // Capitalize first letter of each word separated by space
+            return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+        });
+        return user_name
+    }
+
+    function generateUserReviewHTML(filter_data) {
+        let html = "";
+        $.each(filter_data, function(idx, node) {
+            html += `
+                <div class="col-sm-12 col-md-12">
+                    <div class="card">
+                        <div class="card-body p-3 d-flex align-items-center">
+                            <div class="bg-info p-2" style="margin-right: 1em">
+                                <h5 class="mb-0"><span><strong>${node[0].trim()[0].toUpperCase()}</strong></span></h5>
+                            </div>
+                            <div>
+                                <div>
+                                    ${node[1]}
+                                </div>
+                                <div class="text-muted small">
+                                    <span style="margin-right: 0.5em"><i class="fa fa-user" aria-hidden="true"></i> ${getNiceUserName(node[0])}</span>
+                                    <span class="display-block-sm"><i class="fa fa-clock-o" aria-hidden="true"></i> ${getTimeDifferenceFromCurrentTime(node[2])} ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        return html;
+    }
+
+    var form_handle = $('form');
+    if (!form_handle[0].checkValidity() ) {
+        form_handle.find(':submit').click();
+        return;
+    }
+
+    let url = `/wl_admin/analytics/exam_summary?action=get_user_reviews`;
+    let request_ds = generateRequestDS();
+    $.get(url, request_ds, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let user_review_html = "", pagination_html = "";
+            if(json_data['count'] > 0) {
+                user_review_html = generateUserReviewHTML(json_data['data']);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_rows_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="updateUserReviews(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="..." style="float:right;">
+                                <ul class="pagination">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            } else {
+                user_review_html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Reviews</div>
+                    </div>`;
+            }
+
+            $('#user_reviews').html(user_review_html);
+            $('#card_user_reviews .card-footer').html(pagination_html);
+            $('#card_user_reviews').fadeTo(400, 1);
+        }
+    });
+}
+//######################################## FETCH LANGUAGE FROM languages_map.json ####################
+//Check whether that section id  exists or not
+function isExists(data,id){
+    for ( var i=0; i < data.length; i++) {
+        if (data[i].id == id)
+            return i;
+        }
+    return -1;
+}
+
+//Restructuring JSON Data for the Language Table 
+function restructureJson(res){
+    let temp=[];
+    let i;
+    for (i in res){
+        let flag=isExists(temp,res[i][0])
+        if (flag== -1){
+        temp.push({
+                'id' : res[i][0],
+                'name':res[i][1],
+                'lang':[res[i][2]],
+                'count':[res[i][3]],
+            });
+        }
+
+        else{
+            
+            temp[flag].lang.push(res[i][2]);
+            temp[flag].count.push(res[i][3]);
+        }
+    }
+    return temp;
+}
+//###################################### FETCH LANGUAGE FROM languages_map.json #####################
+async function fetch_lang(lang) {
+    let l="";
+
+    await $.getJSON('/static/json/languages_map.json',function(json){
+        let json_data=(json);
+        $.each(JSON.parse(lang),function(_,k){
+            let mm=JSON.stringify(json_data[k]);
+            l+=(JSON.parse(mm)['fullname'])+",";
+        });
+        });
+        return l;
+    };
+
+//########################################  EXAM TABLE DATA  #########################################
+async function updateExamLanguageTable(dataset){
+    let html = "";
+    let k;
+    let node;
+    let index=0;
+    for (node in dataset){
+        let nested_data="";
+        for( let ll=0;ll< dataset[node].lang.length;ll++){
+            await fetch_lang(dataset[node].lang[ll]).then(function (value){
+            k=value;
+            if(ll==0){  
+            nested_data+=`
+                        <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                        <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
+                        ` 
+            }
+            else{
+            nested_data+=`<tr>
+                            <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                            <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
+                          </tr>`                
+            }});
+        };
+        html += `
+            <tr>
+                <td rowspan="${dataset[node].lang.length}"style="vertical-align: middle;">${index+1}</td>
+                <td rowspan="${dataset[node].lang.length}"style="vertical-align: middle;">${dataset[node].name}</td>
+                ${nested_data}
+            </tr>`;
+        index=index+1;
+    };
+    html = `
+        <div class="col-12">
+            <table class="table table-responsive-xl table-bordered animated fadeIn text-center" >
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Section</th>
+                        <th>Language </th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>
+        </div>`;
+        $('#l2_exam_card .card-body').html(html);// Update table
+        $('#l2_exam_card').fadeTo(500, 1);       //Update Card
+}
+
+
 // ####################################### UPDATE L2 EXAM GRAPHS #############################################
+    /*
+    This function is responsible for updating below mentioned UI elements:
+        • User Count
+        • Test Count 
+        • Total Earnings
+        • Transaction Count
+        • Users Attempted Free Tests
+        • Total Installs
+        • AppStore Ratings
+        • open Fresh Desk Tickets 
+        • User Test Report  Rating Graph
+        • Revenue  Graph
+        • Average User Test Rating Card
+        • User FreshDesk Ticket Status 
+        • Update Freshdesk Ticket Table on Click 
+        • Exam Language Table 
+        • Exam Date Card
+    */
 
 function updateL2ExamSummary() {
     var form_handle = $('form');
@@ -36,7 +252,6 @@ function updateL2ExamSummary() {
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
 
-        // Freshdesk Ticket Status
         request_ds['l2_id'] = $('select[name="l2_exam_dropdown"]').val();
         return request_ds;
     }
@@ -49,20 +264,60 @@ function updateL2ExamSummary() {
     let load_exam_rating_animation_node = $('#card_exam_rating .canvasWrapper');
     toggleLoadAnimation(load_exam_rating_animation_node, 'on');
 
+    // Show loading animation in app rating line graph
+    let load_app_rating_animation_node = $('#android_app_rating .canvasWrapper');
+    toggleLoadAnimation(load_app_rating_animation_node, 'on');
+
+    // Show loading animation in Revenue graph
+    let load_revenue_animation_node = $('#card_transactions_graph .canvasWrapper');
+    toggleLoadAnimation(load_revenue_animation_node , 'on');
+
     let url = `/wl_admin/analytics/exam_summary?action=get_l2_exam_data`;
     let request_ds = generateRequestDS();
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
             let resp_data = resp.result.data;
+            
             // Update Single Card Info
             $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));
             $('#test_count').html(resp_data.test_count.toLocaleString("en-IN"));
+            $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));
+            $('#total_free_test_attempted_user').html(resp_data.users_attempted_free_tests.toLocaleString("en-IN"));
             $('#open_freshdesk_tickets_count').html(resp_data.open_freshdesk_tickets.toLocaleString('en-IN'));
+            $('#total_installs').html(resp_data.total_installs == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_installs.toLocaleString("en-IN"));
+            $('#total_uninstalls').html(resp_data.total_uninstalls == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_uninstalls.toLocaleString("en-IN"));
+            $('#total_app_crash').html(resp_data.total_app_crash == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.total_app_crash.toLocaleString("en-IN"));
+            $('#app_store_rating').html(resp_data.app_store_rating == null ? `<span class="small text-muted">App not mapped</span>`: resp_data.app_store_rating);
+            $('#average_test_rating').html(resp_data.average_test_rating== null ? `<span class="small text-muted">Rating Not Available</span>` :round2DecimalPlaces(resp_data.average_test_rating));
+            $("#recent_app_version").html(resp_data.app_version_no == null ? `<span class="small text-muted">App not mapped</span>`:resp_data.app_version_no);
+            $("#exam_date").html(resp_data.exam_date.length== 0 ? `<div>Date Not Announced Yet.</div>`:`<div>Start Date : ${localDateString(resp_data.exam_date[0][0] )}</br>End Date : ${localDateString(resp_data.exam_date[0][1] )}</div>`);
+            $("#exam_date_type").html(resp_data.exam_date.length== 0 ?"Exam Date":( resp_data.exam_date[0][2]==true ?"Exam Date (Tentative)": "Exam Date" ));
+            
+
+            $("#recent_app_version").parents('.card').fadeTo(400, 1);
+            $('#average_test_rating').parents('.card').fadeTo(400, 1);
+            $('#total_app_crash').parents('.card').fadeTo(400, 1);
+            $('#total_installs').parents('.card').fadeTo(400, 1);
+            $('#total_uninstalls').parents('.card').fadeTo(400, 1);
             $('#user_count').parents('.card').fadeTo(400, 1);
+            $('#total_free_test_attempted_user').parents('.card').fadeTo(400, 1);
+            $('#total_earnings').parents('.card').fadeTo(400, 1);
+            $('#app_store_rating').parents('.card').fadeTo(400, 1);
             $('#test_count').parents('.card').fadeTo(400, 1);
             $('#open_freshdesk_tickets_count').parents('.card').fadeTo(400, 1);
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+            $("#exam_date_type").parents('.card').fadeTo(400, 1);
+            $("#exam_date").parents('.card').fadeTo(400, 1);
+            
 
+            //Update Revenue Graph
+            drawPaymentGraph(resp_data['revenue_data']);
+            //Restructuring Data for Language Table
+            let lang_table_data = restructureJson(resp_data['language_breakdown']);
+            //Update language breakdown 
+            updateExamLanguageTable(lang_table_data);
+            //Update App Rating Graph
+            updateAppRatingLineGraph(resp_data['app_rating_graph']);
             // Update freshdesk ticket status bar graph
             updateTicketStatusLineGraph(resp_data['ticket_status']);
             // Update exam rating line graph
@@ -70,7 +325,6 @@ function updateL2ExamSummary() {
         }
     });
 }
-
 // ####################################### EXAM RATING LINE GRAPH #############################################
 
 function updateExamRatingLineGraph(dataset) {
@@ -81,7 +335,6 @@ function updateExamRatingLineGraph(dataset) {
         total_avg_rating += node[1];
         total_user += node[2];
     });
-
     if(data.length) {
         exam_rating_line_graph_ds = [{
             'label': 'Exam Rating',
@@ -96,9 +349,7 @@ function updateExamRatingLineGraph(dataset) {
     let date_format = getDateFormatFromDateUnit(unit);
 
     // Last update Date
-    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    let last_updated_date = convertToTimestamp(dataset['last_update_date']);
-    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
     $('#card_exam_rating .data_last_fetch').html(message);
 
     let load_exam_rating_animation_node = $('#card_exam_rating .canvasWrapper');
@@ -160,6 +411,7 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
                     }
                 },
                 onClick: function (evt) {
+                    // Hide onlick event to hide line graph as there is only one line drawn there is no point of toggling its visibility
                     evt.stopPropagation();
                 }
             },
@@ -183,53 +435,285 @@ function updateExamRatingLineGraphCanvas(exam_rating_line_graph_ds, date_format,
     });
     removeLoadingAnimationCallback();
 }
+//Payment Transaction Graph
+function drawPaymentGraph(dataset) {
+    // Aggregate DS
+        var unit = dataset['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
+        var total_amount = 0, total_volume = 0;
+        var sales_graph_ds = {
+            'total_amount': 0,
+            'total_volume': 0,
+            'amount': [],
+            'volume': [],
+            'date': [],
+        };
+        // Update sales_graph_ds, this will be used by createGraph
+        $.each(dataset['data'], function(_, data) {
+            sales_graph_ds['date'].push(data[0]);
+            sales_graph_ds['amount'].push(data[1]);
+            sales_graph_ds['volume'].push(data[2]);
+            total_amount += data[1];
+            total_volume += data[2];
+        });
+        // Draw graph
+        let load_revenue_animation_node = $('#card_transactions_graph .canvasWrapper');
+        createGraph(sales_graph_ds, date_format, unit, function() {
+            toggleLoadAnimation(load_revenue_animation_node, 'off');
+        });
+        $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+        $("#total_volume").html(total_volume.toLocaleString("en-IN"));
+};
+function createGraph(sales_graph_ds, date_format, unit,removeLoadingAnimationCallback) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#card_transactions_graph').fadeTo(400, 1);
 
-// ####################################### TICKET STATUS LINE GRAPH #############################################
+    if (TRANSACTION_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_GRAPH.destroy();
+    }
 
-function updateTicketStatusLineGraph(dataset) {
-    let load_ticket_status_animation_node = $('#card_ticket_status .canvasWrapper');
-    let ticket_status_graph_ds = [{
-        'label': 'Open',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Closed',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Pending',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }, {
-        'label': 'Resolved',
-        'fill': false,
-        'borderWidth': 2,
-        'data': [],
-        'ticket_footprint': 0,
-    }];
+    if(!sales_graph_ds['date'].length) {
+        // Handler No data case
+        $('#card_transactions_graph .canvasAreaWrapper').hide();
+        $('#card_transactions_graph .no_data').fadeIn();
+        removeLoadingAnimationCallback();
+        return;
+    }
 
-    $.each(dataset['data'], function(_, data) {
-        ticket_status_graph_ds[0]['data'].push({'x': data[0], 'y': data[1]});
-        ticket_status_graph_ds[1]['data'].push({'x': data[0], 'y': data[2]});
-        ticket_status_graph_ds[2]['data'].push({'x': data[0], 'y': data[3]});
-        ticket_status_graph_ds[3]['data'].push({'x': data[0], 'y': data[4]});
+    // Showing graph initially makes the graph animation visible
+    $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
+    $('.canvasAreaWrapper canvas').prop('height', 350);             // Explicit height setting
+    // Prepare chart
+    TRANSACTION_GRAPH = new Chart($('#card_transactions_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: sales_graph_ds['date'],
+            datasets: [
+                {
+                    label: "Earnings",
+                    data: sales_graph_ds['amount'],
+                    fill: false,
+                    yAxisID: 'y-axis-1'
+                },
+                {
+                    label: "Number of Transactions",
+                    data: sales_graph_ds['volume'],
+                    fill: false,
+                    yAxisID: 'y-axis-2'
+                },
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Earnings',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Number of Transactions',
+                        }
+                    }
+                ],
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
     });
+    removeLoadingAnimationCallback();
+}
+// ####################################### APP RATING LINE  GRAPH ###############################################
+
+function updateAppRatingLineGraph(dataset) {
+    let app_rating_graph_ds= [];
+    let data = [];
+    $.each(dataset['data'], function(_, node) {
+        data.push({x: node[0], y: round2DecimalPlaces(node[1])});
+    });
+    if(data.length) {
+        app_rating_graph_ds = [{
+            'label': 'App Rating',
+            'fill': false,
+            'borderWidth': 2,
+            'data': data,
+        }];
+        }
 
     let unit = dataset['date_unit'];
     let date_format = getDateFormatFromDateUnit(unit);
 
     // Last update Date
-    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    let last_updated_date = convertToTimestamp(dataset['last_update_date']);
-    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
-    $('#card_ticket_status .data_last_fetch').html(message);
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
+    $('#android_app_rating .data_last_fetch').html(message);
 
+    let load_app_rating_animation_node = $('#android_app_rating .canvasWrapper');
+    updateAppRatingLineGraphCanvas(app_rating_graph_ds, date_format, unit, function() {
+        toggleLoadAnimation(load_app_rating_animation_node, 'off');
+    });
+}
+
+function updateAppRatingLineGraphCanvas(app_rating_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if (APP_RATING_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        APP_RATING_GRAPH.destroy();
+    }
+
+    if(!app_rating_graph_ds.length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#android_app_rating ').fadeTo(400, 1);
+        $('#android_app_rating  .canvasAreaWrapper').hide();
+        $('#android_app_rating  .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#android_app_rating  .canvasAreaWrapper').fadeIn();                    // Show canvas
+    $('#android_app_rating  .no_data').hide();                                // Hide no-data message
+    $('#android_app_rating  .canvasAreaWrapper canvas').prop('height', 350);  // Explicit height setting
+    $('#android_app_rating ').fadeTo(400, 1);
+
+    // Prepare chart
+    APP_RATING_GRAPH = new Chart($('#android_app_rating canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: app_rating_graph_ds
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+            },
+            legend: {
+                //The chart legend displays data about the datasets that are appearing on the chart.
+                display: true,
+                labels: {
+                    filter: function(item, data) {
+                        item['text'] = `${item['text']} (Average Rating)`;
+                        return item;
+                    }
+                },
+                onClick: function (evt) {
+                    // Hide onlick event to hide line graph as there is only one line drawn there is no point of toggling its visibility
+                    evt.stopPropagation();
+                }
+            },
+            tooltips: {
+                intersect: false,                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+            plugins: {
+                colorschemes: {
+                    scheme: 'tableau.Classic10',
+                }
+            }
+        }
+    });
+    removeLoadingAnimationCallback(); 
+}
+//###############################################################################################################
+
+// ####################################### TICKET STATUS LINE GRAPH #############################################
+
+function updateTicketStatusLineGraph(dataset) {
+    let load_ticket_status_animation_node = $('#card_ticket_status .canvasWrapper');
+    let ticket_status_graph_ds = [];
+
+    if(dataset['data'].length) {
+        ticket_status_graph_ds = [{
+            'label': 'Open',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Closed',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Pending',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }, {
+            'label': 'Resolved',
+            'fill': false,
+            'borderWidth': 2,
+            'data': [],
+            'total_ticket': 0,
+        }];
+
+        $.each(dataset['data'], function(dataset_index, data) {
+            $.each(data.slice(1, 5), function(idx, value) {
+                ticket_status_graph_ds[idx]['data'].push({'x': data[0], 'y': value});
+                if(dataset_index == dataset['data'].length - 1) {
+                    // Last dataset contains value for total_ticket
+                    ticket_status_graph_ds[idx]['total_ticket'] = value;
+                }
+            });
+        });
+    }
+
+    let unit = dataset['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
+
+    // Last update Date
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(dataset['last_update_date'])} ago)`;
+    $('#card_ticket_status .data_last_fetch').html(message);
     updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, unit, function() {
         toggleLoadAnimation(load_ticket_status_animation_node, 'off');
     });
@@ -282,6 +766,13 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
             },
             legend: {
                 display: true,
+                labels: {
+                    filter: function(item, data) {
+                        let legend_weight = data.datasets[item.datasetIndex]['total_ticket'];
+                        item['text'] = `${item['text']} (${legend_weight})`;
+                        return item;
+                    }
+                }
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
@@ -293,6 +784,104 @@ function updateTicketStatusLineGraphCanvas(ticket_status_graph_ds, date_format, 
     });
     removeLoadingAnimationCallback();
 }
+//##########################################################################################################
+function localDateString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp (Date Only)
+    var options = {  year: 'numeric', month: 'short', day: 'numeric'};
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+//###########################################################################################################
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp(Date and Time both)
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+function getStandardDate(date) {
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+// ##################################### Fresh Desk Ticket Details ########################################
+$('#card_freshdesk').click(function(){
+    freshDeskOpenTicketDetails();
+});
+
+function freshDeskOpenTicketDetails(page_id=1) {
+    let l2_id = $('select[name="l2_exam_dropdown"]').val();
+    let url = `/wl_admin/analytics/exam_summary?action=get_fdesk_data&l2_id=${l2_id}&page=${page_id}`;
+    $.get(url,function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let fresh_desk_html = "", pagination_html = "";
+            if(json_data['count'] > 0) {
+                fresh_desk_html =getFreshdeskTicketDetails(json_data['data'],page_id);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_rows_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="freshDeskOpenTicketDetails(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="...">
+                                <ul class="pagination justify-content-center">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            } 
+            else {
+                fresh_desk_html = '<center><h4 class="text-danger">No Data available</h4></center>';
+            }
+            $("#freshdesk_details").html(fresh_desk_html);
+            $('#footer').html(pagination_html);
+            $("#Freshdesk").modal("show");
+        }
+    });
+}
+//#########################################################################################################
+function getFreshdeskTicketDetails(dataset,page_id) {
+    let html = '';
+    let f_link='https://edugorilla.freshdesk.com/a/tickets/';
+    if(dataset.length) {
+        $.each(dataset, function(index, data) {
+            html += `
+                <tr>
+                    <td>${index + 1 + (page_id - 1) * 20}</td>
+                    <td style="min-width: 8em;">
+                        <div>${localDatetimeString(data[1])}</div>
+                        <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[1])}</div>
+                    </td>
+                    <td>${data[2]}</td>
+                    <td style="min-width: 16em;"><a href=${f_link.concat(data[0])} target="_blank">Click Here For Details</a></td>
+                </tr>`;
+        });
+        html = `
+            <table class="table table-bordered animated fadeIn text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date created </th>
+                        <th>Question Error Type </th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>
+            </table>`;
+    }
+    return html;
+};
 
 // ############################################ SELECT2 UTIL ##############################################
 
@@ -395,6 +984,9 @@ function round2DecimalPlaces(x) {
 }
 
 function getTimeDifferenceFromCurrentTime(date) {
+    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+
+    date = convertToTimestamp(date);
     // This time difference function is different from other in a way that it shows 2 units of delay at the same time
     var difference_ms = (new Date()).getTime() - date.getTime();
     var combination_pairs = {
@@ -449,7 +1041,7 @@ function updateDatedaterangepickerValue(days=null) {
     $("#l2_exam_date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
-function updateFiledByURLArgument() {
+function updateFieldByURLArgument() {
     let days = getUrlArgument('days');
     let exam_name = getUrlArgument('exam_name');
     if(!days && !exam_name) {
@@ -479,4 +1071,19 @@ function updateFiledByURLArgument() {
             }
         }
     })
+}
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }

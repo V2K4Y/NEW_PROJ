@@ -21,6 +21,10 @@ from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc
+from .services.firebase_cloud_messaging import FCMManager
+from tornado.ioloop import IOLoop
+import urllib.parse
+
 ##################################################################################################################
 
 WEBSITE_CUSTOMIZATION_META_KEYS = {
@@ -60,7 +64,8 @@ class ImportFromEduGorilla(BaseHandler):
     def get(self):
         self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
 
-class ImportsStatus(BaseHandler):
+
+class ImportFromDoc(BaseHandler):
     '''
     Below code is responsible to:
         1. Rendor Client's Import Status Page in wl_admin
@@ -68,12 +73,17 @@ class ImportsStatus(BaseHandler):
     '''
     @userLevel6
     async def get(self):
+        '''
+        Below code is responsible to:
+            1. Rendor Import From Docx Page in wl_admin (If action is None)
+            2. Generate JSON of Client's Imports Details (If action is not None)
+        '''
         action = self.get_argument('action', None)
         if action is None:
-            self.render("wl_admin/content/imports_status.html", rdata=self.eg_hosttable_meta)
+            self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
         elif action == "get_import_list":
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT id, import_type, import_status, msg, import_date FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
+                q = "SELECT id, import_type, import_status, msg, import_date, L5_id FROM eg_all_imports WHERE origin_wl_id=$1 ORDER BY ID DESC;"
                 imports = await connection.fetch(q , (self.eg_hosttable_prefix))
             all_imports = []
             import_status_arr = {
@@ -96,118 +106,121 @@ class ImportsStatus(BaseHandler):
                 temp_dict['import_status'] = import_status
                 temp_dict['import_date'] = str(import_date_utc)
                 temp_dict['msg'] = "" if msg == "None" else msg
+                if record['l5_id'] is not None:
+                    temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
             return self.write(escape.json_encode(all_imports))
 
     @userLevel6
     async def post(self):
-        '''
-        API Handler to Update Import Status.   
-            import_id       :  stores the unique import id.
-            import_status   :  stores the import status in numeric format.
-        '''         
-        import_id = int(self.get_argument('import_id'))
-        import_status = int(self.get_argument('import_status'))
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_all_imports SET import_status = $1 WHERE ID = $2";
-                await connection.execute(q, import_status, import_id)
-        self.write_api_response(1)
-
-
-class ImportFromDoc(BaseHandler):
-    '''
-    Below code is responsible to:
-        1. Rendor Import From Docx Page in wl_admin (If Request type is GET)
-        2. Upload Docx file and forward to next step for import (If Request type is POST)
-    '''
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_doc.html", rdata=self.eg_hosttable_meta)
-
-    @userLevel6
-    async def post(self):
-        resposne_ds = dict()
-
-        L0_id               = self.get_body_argument('L0')
-        L1_id               = self.get_body_argument('L1')
-        L2_id               = self.get_body_argument('L2')
-        L3_id               = self.get_body_argument('L3')
-        L4_id               = self.get_body_argument('L4')
-        test_name           = self.get_body_argument('test_name')
-        section_name        = self.get_body_argument('section_name')
-        duration            = self.get_body_argument('duration')
-        lang_supported      = self.get_body_argument('lang_supported')
-        positiveMarks       = self.get_body_argument('positiveMarks')
-        negativeMarks       = self.get_body_argument('negativeMarks')
-        origin_source       = self.get_body_argument('origin_source')
-        base_api_url        = self.get_body_argument('base_api_url')
-        uploadDocFile       = self.request.files['uploadDocFile'][0]
-        eg_hosttable_prefix = self.eg_hosttable_prefix
-
-        fname = uploadDocFile['filename']
-        extn = os.path.splitext(fname)[1]
-        if extn != ".docx":
-            resposne_ds['status'] = False
-            resposne_ds['msg'] = "Invalid File. Please select a Doc File."
-        else:
-            origin_wl_id = self.eg_hosttable_prefix
-            import_status = 0
-            import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+        action = self.get_argument('action', None)
+        if action == "update_import_status":
+            '''
+            API Handler to Update Import Status.   
+                import_id       :  stores the unique import id.
+                import_status   :  stores the import status in numeric format.
+            '''         
+            import_id = int(self.get_argument('import_id'))
+            import_status = int(self.get_argument('import_status'))
+            import_msg = self.get_argument('import_msg', '')
             async with self.settings['pool'].acquire() as connection:
-                q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
-                import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
+                async with connection.transaction():
+                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3";
+                    await connection.execute(q, import_status, import_msg, import_id)
+            self.write_api_response(1)
+        elif action == "update_l5_id":
+            '''
+            API Handler to Update Import Status.   
+                import_id       :  stores the unique import id.
+                L5_id           :  stores the L5 ID.
+            '''         
+            import_id = int(self.get_argument('import_id'))
+            L5_id = int(self.get_argument('L5_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2";
+                    await connection.execute(q, L5_id, import_id)
+            self.write_api_response(1)
+        elif action == "submit_docx_to_import":
+            resposne_ds = dict()
+            L0_id               = self.get_body_argument('L0')
+            L1_id               = self.get_body_argument('L1')
+            L2_id               = self.get_body_argument('L2')
+            L3_id               = self.get_body_argument('L3')
+            L4_id               = self.get_body_argument('L4')
+            test_name           = self.get_body_argument('test_name')
+            section_name        = self.get_body_argument('section_name')
+            duration            = self.get_body_argument('duration')
+            lang_supported      = self.get_body_argument('lang_supported')
+            positiveMarks       = self.get_body_argument('positiveMarks')
+            negativeMarks       = self.get_body_argument('negativeMarks')
+            origin_source       = self.get_body_argument('origin_source')
+            base_api_url        = self.get_body_argument('base_api_url')
+            uploadDocFile       = self.request.files['uploadDocFile'][0]
+            eg_hosttable_prefix = self.eg_hosttable_prefix
 
-            import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
-            docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
+            fname = uploadDocFile['filename']
+            extn = os.path.splitext(fname)[1]
+            if extn != ".docx":
+                resposne_ds['status'] = False
+                resposne_ds['msg'] = "Invalid File. Please select a Doc File."
+            else:
+                origin_wl_id = self.eg_hosttable_prefix
+                import_status = 0
+                import_date = datetime.now(tz.gettz('Asia/Kolkata'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "INSERT INTO eg_all_imports (origin_wl_id, import_type, import_status, import_date) VALUES ($1, $2, $3, $4) RETURNING ID;"
+                    import_id =  await connection.fetchval(q, origin_wl_id, origin_source, import_status, import_date)
 
-            if not os.path.exists(import_docx_folder_path):
-                os.mkdir(import_docx_folder_path)
-            if not os.path.exists(docx_file_folder_path):
-                os.mkdir(docx_file_folder_path)
+                import_docx_folder_path = os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")
+                docx_file_folder_path = import_docx_folder_path + "/%s/" % (str(import_id))
 
-            uploadDocFileData = uploadDocFile['body']
+                if not os.path.exists(import_docx_folder_path):
+                    os.mkdir(import_docx_folder_path)
+                if not os.path.exists(docx_file_folder_path):
+                    os.mkdir(docx_file_folder_path)
 
-            finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                uploadDocFileData = uploadDocFile['body']
 
-            docx_file_path = docx_file_folder_path + finalFname
+                finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
 
-            with open(docx_file_path, 'wb') as fh:
-                fh.write(uploadDocFileData)
+                docx_file_path = docx_file_folder_path + finalFname
 
-            testData = {
-                    "L0_id" : L0_id,
-                    "L1_id" : L1_id,
-                    "L2_id" : L2_id,
-                    "L3_id" : L3_id,
-                    "L4_id" : L4_id,
-                    "test_name" : test_name,
-                    "section_name" : section_name,
-                    "duration" : duration,
-                    "lang_supported" : lang_supported,
-                    "positiveMarks" : positiveMarks,
-                    "negativeMarks" : negativeMarks,
-                    "origin_source" : origin_source,
-                    "docx_file_folder_path" : docx_file_folder_path,
-                    "finalFname" : finalFname,
-                    "docx_file_path" : docx_file_path,
-                    "base_api_url" : base_api_url,
-                    "eg_hosttable_prefix" : eg_hosttable_prefix
+                with open(docx_file_path, 'wb') as fh:
+                    fh.write(uploadDocFileData)
+
+                testData = {
+                        "L0_id" : L0_id,
+                        "L1_id" : L1_id,
+                        "L2_id" : L2_id,
+                        "L3_id" : L3_id,
+                        "L4_id" : L4_id,
+                        "test_name" : test_name,
+                        "section_name" : section_name,
+                        "duration" : duration,
+                        "lang_supported" : lang_supported,
+                        "positiveMarks" : positiveMarks,
+                        "negativeMarks" : negativeMarks,
+                        "origin_source" : origin_source,
+                        "docx_file_folder_path" : docx_file_folder_path,
+                        "finalFname" : finalFname,
+                        "docx_file_path" : docx_file_path,
+                        "base_api_url" : base_api_url,
+                        "eg_hosttable_prefix" : eg_hosttable_prefix
+                        }
+
+                data = {
+                    'import_id'     : import_id,
+                    'testDataJson'  : escape.json_encode(testData),
+                    'user_cookie'   : self.get_cookie("eg_user")
                     }
 
-            data = {
-                'import_id'     : import_id,
-                'testDataJson'  : escape.json_encode(testData),
-                'user_cookie'   : self.get_cookie("eg_user")
-                }
-
-            # This url is used here to convert doc file in json  
-            agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
-            await externalServices(self.settings['log'], agent_url, data)
-            resposne_ds['status'] = True
-            resposne_ds['msg'] = "File is uploaded Successfully!!"
-        self.write_api_response(resposne_ds)
+                # This url is used here to convert doc file in json  
+                agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
+                await externalServices(self.settings['log'], agent_url, data)
+                resposne_ds['status'] = True
+                resposne_ds['msg'] = "File is uploaded Successfully!!"
+            self.write_api_response(resposne_ds)
 
 class PackagesView(BaseHandler):
     @userLevel6
@@ -1031,10 +1044,9 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
 
-                    if str(self.eg_hosttable_prefix) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-                        q = "INSERT INTO eg_1_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);"
-                        await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
-                        self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
+                    q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
+                    self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
                     
                     # Update test meta
                     if update_passage_key_in_test_meta:
@@ -1883,6 +1895,16 @@ class RecentExams(BaseHandler):
 
 
 class ExamsCalendar(BaseHandler):
+    def initialize(self):
+        # Below are the various events related to the exam
+        self.event_type_definition = {
+            '1': 'Application date',
+            '2': 'Payment date',
+            '3': 'Admit card date',
+            '4': 'Exam date',
+            '5': 'Result date',
+        }
+
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -1890,8 +1912,11 @@ class ExamsCalendar(BaseHandler):
         if action is None:
             return self.render("wl_admin/content/exams_calendar.html", rdata=self.eg_hosttable_meta)
 
+        if action == 'get_event_details':
+            return self.write_api_response(self.event_type_definition)
+
         if action == 'existing_upcoming_exams':
-            max_row_per_page = 20
+            max_row_per_page = 25
             response_ds = {
                 'count': 0,
                 'paged_results': [],
@@ -1899,57 +1924,65 @@ class ExamsCalendar(BaseHandler):
             }
 
             exam_name = self.get_argument('exam_name', None)
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
             page = int(self.get_argument('page'))
             offset = (page - 1) * max_row_per_page
 
-            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
-            current_date = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
             ###################################################
             optional_q = []
             optional_q_args = []
 
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+2)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
+            # CASE: Date
+            if from_date:
+                q = 'EEC.date_start >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EEC.date_end <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
+
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE EEC.date_end >= $1 %s
-                    ORDER BY EEC.date_start DESC, l2_name LIMIT %s OFFSET %s;
+                    %s
+                    ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, max_row_per_page, offset)
-
-                res = await connection.fetch(q_data, current_date, *optional_q_args)
+                res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
-            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id']] for _ in res]
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id'], _['event_type']] for _ in res]
             response_ds['count'] = count
             return self.write_api_response(response_ds)
 
         if action == 'get_upcoming_exam_data_by_id':
             exam_id = int(self.get_argument('exam_id'))
-
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type AS event_id, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date, EEC.reference_url
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID=EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
                     WHERE EEC.ID=$1;
                     '''
-                res = await connection.fetchrow(q, exam_id)
-                response_ds = [res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url']]
+                results = await connection.fetch(q, exam_id)
+            response_ds = [[res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url'], res['event_id']] for res in results]
             return self.write_api_response(response_ds)
 
     @userLevel6
@@ -1959,6 +1992,7 @@ class ExamsCalendar(BaseHandler):
         if action == 'create_upcoming_exam':
             l2_id = int(self.get_body_argument('l2_id'))
             reference_url = self.get_body_argument('reference_url')
+            event_id = int(self.get_body_argument('event_type'))
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
             date_start = self.get_body_argument('from_date')
             date_end = self.get_body_argument('to_date')
@@ -1967,27 +2001,39 @@ class ExamsCalendar(BaseHandler):
             date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S %z")
             date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S %z")
 
+            # Below response_ds to make it easy for handling the "true" and "false" cases without writing an "if-else"
+            response_ds = {'status': False, 'msg': None}
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Create Upcoming Exam
-                    q = '''
-                        INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url)
-                        VALUES ($1, $2, $3, $4, $5)
-                        RETURNING ID;
-                        '''
-                    exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url)
+                    q = 'SELECT COUNT(1) FROM eg_exams_calendar WHERE l2_id = $1 AND event_type = $2'
+                    same_event_count = await connection.fetchval(q, l2_id, event_id)
+                    if same_event_count == 0:
+                        # Update the exam calendar table
+                        q = '''
+                            INSERT INTO eg_exams_calendar (l2_id, date_start, date_end, tentative_date, reference_url, event_type)
+                            VALUES ($1, $2, $3, $4, $5, $6)
+                            RETURNING ID;
+                            '''
+                        exam_id = await connection.fetchval(q, l2_id, date_start, date_end, tentaive_exam_date, reference_url, event_id)
 
-                    # Create a record of user who has created upcoming exam
-                    q = '''
-                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
-                        VALUES ($1, $2);
-                        '''
-                    await connection.execute(q, self.current_user, exam_id)
-            return self.write_api_response(1)
+                        # Update the user history table associated with the exam calendar table
+                        q = '''
+                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                            VALUES ($1, $2);
+                            '''
+                        await connection.execute(q, self.current_user, exam_id)
+                        response_ds['status'] = True
+                        response_ds['msg']="SuccessFully Updated"
+                    else:
+                        response_ds['status'] = False
+                        response_ds['msg']="Cannot add! This event already exists."
+            return self.write_api_response(1, response_ds['status'], response_ds['msg'])
 
         if action == 'edit_upcoming_exam':
             exam_id = int(self.get_body_argument('exam_id'))
             reference_url = self.get_body_argument('reference_url')
+            event_type = int(self.get_body_argument('event_type'))
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
             date_start = self.get_body_argument('from_date')
             date_end = self.get_body_argument('to_date')
@@ -1999,8 +2045,8 @@ class ExamsCalendar(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # Create Upcoming Exam
-                    q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4 WHERE ID=$5;"
-                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, exam_id)
+                    q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4, event_type=$5 WHERE ID=$6;"
+                    await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, event_type, exam_id)
 
                     # Create a record of user who has created upcoming exam
                     q = '''
@@ -2008,111 +2054,323 @@ class ExamsCalendar(BaseHandler):
                         VALUES ($1, $2);
                         '''
                     await connection.execute(q, self.current_user, exam_id)
-            return self.write_api_response(1)
+            return self.write_api_response(1, True, "Successfully Updated")
 
 
-class CurrentAffairs(BaseHandler):
+class TestEditHistory(BaseHandler):
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
+            return self.render("wl_admin/content/test_edit_history.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'test_edit_history':
+            test_id = int(self.get_argument('test_id'))
+            sec_id = self.get_argument('sec_id', None)
+            q_id = self.get_argument('q_id', None)
+            
+            optional_q = []; optional_q_args = []
+            if sec_id:
+                q = 'QIA.sec_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(sec_id)
+            if q_id:
+                q = 'QIA.q_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(q_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id
+                    FROM eg_%s_question_input_analytics AS QIA
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
+                    WHERE QIA.test_id=$1 AND ETM.origin_wl_id=$2
+                    %s
+                    ORDER BY QIA.date_created DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                if test_edit_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                    qdata = await connection.fetchval(q, test_id)
+                else:
+                    qdata = None
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare edit history DS
+            edit_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['date_created']], test_edit_history))
+
+            # Prepare response
+            response_ds = {
+                'edit_history': edit_history,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            self.write_api_response(response_ds)
+
+class CurrentAffairs(BaseHandler):
+    '''
+    This handler is to fetch the existing current affairs & add, edit and delete current affairs
+    '''
+    @userLevel6
+    async def get(self):
+        '''
+        The jobs are distingused by 'action' query argument. These are
+            1. If there is no action argument present in query string then render the current affairs ui.
+            2. If the value of action is 'get_all_current_affairs' then fetch the existing current affairs.
+            3. If the value of action is 'get_single_current_affair_by_id' then fetch the details of a single current affair.
+        '''
+        action = self.get_argument('action', None)
+        if action is None:
             return self.render("wl_admin/customize_website/current_affairs.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_current_affair_by_id':
-            current_affair_id = int(self.get_argument('current_affair_id'))
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT CA.title, CA.l0_id, CA.content, ARRAY_AGG(EX.id) AS tag_ids, ARRAY_AGG(EX.exam_name) AS tag_name
-                    FROM eg_current_affairs AS CA
-                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id=CAT.current_affair_id
-                    INNER JOIN eg_exams AS EX ON EX.id=CAT.l2_id
-                    WHERE CA.id=$1 AND origin_wl_id=$2
-                    GROUP BY CA.id;
-                '''
-                res = await connection.fetch(q, current_affair_id, self.eg_hosttable_prefix)
-            data = [(x['title'], x['l0_id'], x['content'], x['tag_ids'], x['tag_name']) for x in res]
-            return self.write_api_response(data)
+        elif action == 'get_all_current_affairs':
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
 
-        if action == 'get_existing_current_affairs':
             async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT CA.id, CA.title, ARRAY_AGG(EX.exam_name) AS tags, CA.date_created
-                    FROM eg_current_affairs AS CA
-                    INNER JOIN eg_current_affair_tags AS CAT ON CA.id = CAT.current_affair_id
-                    INNER JOIN eg_exams AS EX ON CAT.l2_id=EX.id
-                    WHERE origin_wl_id=$1
-                    GROUP BY CA.id ORDER BY CA.date_created DESC;
-                    '''
-                res = await connection.fetch(q, self.eg_hosttable_prefix)
-            data = [(x['id'], str(x['title']), x['tags'], str(x['date_created'])) for x in res]
-            return self.write_api_response(data)
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created OFFSET $1 LIMIT $2;"
+                res = await connection.fetch(q, offset, max_row_per_page)
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
+
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_single_current_affair_by_id':
+            current_affair_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT title, content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                res = await connection.fetchrow(q, current_affair_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current affair id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
 
     @userLevel6
     async def post(self):
-        action = self.get_argument('action')
+        action = self.get_argument('action', None)
 
-        if action == 'insert_or_update_current_affair':
-            # Check if its getting edited / inserted
-            edit_current_affair_id = self.get_body_argument('edit_current_affair_id')
-            if edit_current_affair_id:
-                edit_current_affair_id = int(edit_current_affair_id)
+        if action == 'add_edit_current_affair':
+            '''
+            Add or edit current affairs distingushed by current_affair_id
+            if current_affair_id is present then update current affair else insert
+            '''
+            current_affair_id = self.get_body_argument('current_affair_id', None)
+            if current_affair_id:
+                current_affair_id = int(current_affair_id)
+            title = self.get_body_argument('title')
+            content = self.get_body_argument('content')
+            origin_source = 'manual'
 
-            # Aggregate the basic data blocks for the current affair
-            l0_id = int(self.get_body_argument('l0_id'))                # L0 id of the current affair
-            title = self.get_body_argument('current_affair_title')      # Title for the current affair
-            tags = self.get_body_arguments('l2_tag')                    # Tags associated with the current affair
-            tags = [int(l2_id) for l2_id in tags]                       # Typecast tags to consumable integer form
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if current_affair_id:
+                        q = "UPDATE eg_current_affairs SET title=$1, content=$2 WHERE ID=$3;"
+                        await connection.execute(q, title, content, current_affair_id)
+                    else:
+                        q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+                        await connection.execute(q, title, content, origin_source, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+        
+        elif action == 'delete_current_affair':
+            # Delete a single current affair
+            current_affair_id = int(self.get_body_argument('current_affair_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_current_affairs WHERE ID=$1;"
+                    await connection.execute(q, current_affair_id)
+            
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+class CurrentNews(BaseHandler):
+    @userLevel6
+    async def get(self):
+        '''
+        The jobs are distingused by 'action' query argument. These are
+            1. If there is no action argument present in query string then render the current news ui.
+            2. If the value of action is 'get_all_current_news' then fetch the existing current news.
+            3. If the value of action is 'get_all_current_news' then fetch the existing current news.
+            4. If the value of action is 'get_single_current_news_by_id' then fetch the details of a single current news.
+        '''
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/current_news.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == 'get_all_current_news_categories':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
+                res = await connection.fetch(q)
+            response_ds = [[_['id'], _['category']] for _ in res]
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_all_current_news':
+            category_id = self.get_argument('category_id', None)
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            
+            optional_q = []; optional_q_args = []
+            if category_id:
+                category_id = int(category_id)
+                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(category_id)
+            
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    %s
+                    ORDER BY ECN.date_created DESC
+                    OFFSET %s LIMIT %s
+                    ''' % (mod_optional_q, offset, max_row_per_page)
+                res = await connection.fetch(q, *optional_q_args)
+
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_single_current_news_by_id':
+            current_news_id = self.get_argument('id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            else:
+                return self.write_api_response("", False, "Current news id is missing!")
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT, ECNM.category_id, ARRAY_AGG(ECNLM.l0_id) AS l0_ids, ECNM.full_article_source
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    INNER JOIN eg_current_news_l0_id_map AS ECNLM ON ECNLM.current_news_id=ECN.ID
+                    WHERE ECN.ID=$1
+                    GROUP BY (ECN.ID, ECNM.ID);
+                    '''
+                res = await connection.fetchrow(q, current_news_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current news id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'add_edit_current_news':
+            '''
+            Add or edit current news distingushed by current_news_id
+            if current_news_id is present then update current news else insert
+            '''
+            current_news_id = self.get_body_argument('current_news_id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            title = self.get_body_argument('title')
+            content = self.get_body_argument('content')
+            category_id = int(self.get_body_argument('category_id'))
+            l0_ids = self.get_body_arguments('l0_ids')
+            full_article_source_name = self.get_body_argument('full_article_source_name', None)
+            full_article_source_link = self.get_body_argument('full_article_source_link', None)
+            
+            full_article_source = dict()
+            if full_article_source_name:
+                full_article_source['name'] = full_article_source_name
+            if full_article_source_name:
+                full_article_source['link'] = full_article_source_link
+            full_article_source = escape.json_encode(full_article_source)
+            
+            origin_source = 'manual'
 
             # "Save new image" / "Re-use existing image URL"
-            if 'current_affair_img' in self.request.files:
+            if 'current_news_img' in self.request.files:
                 # If image was changed / uploaded then save the file
-                file_handle = self.request.files['current_affair_img'][0]
-                img_abs_path = saveImageFileUsingFileHandle("current_affair", self.eg_hosttable_prefix, file_handle)
+                file_handle = self.request.files['current_news_img'][0]
+                img_abs_path = saveImageFileUsingFileHandle("current_news", self.eg_hosttable_prefix, file_handle)
             else:
                 # Re-use the old URL if the image wasn't changed
-                img_abs_path = self.get_body_argument('old_image_url')
+                img_abs_path = self.get_body_argument('old_image_url', None)
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # We extract information for the choosen tags in-order to form the correct "tags_ds"
-                    q = "SELECT id, exam_name FROM eg_exams WHERE id = ANY($1::int[]);"
-                    tags_name = await connection.fetch(q, tags)
-
-                    # The DS structure saved in JSON is very important and shouldn't be tampered. Changing it can break the the Android & Web apps.
-                    tags_ds = [(x['exam_name'], '/tests/%s/%s' % (str(x['id']), seo_transform( x['exam_name']))) for x in tags_name]
-                    content_ds = [self.get_body_argument('current_affair_desc'), img_abs_path, tags_ds]
-                    content_ds = escape.json_encode(content_ds)
-
-                    if edit_current_affair_id:
-                        # Edit case
-                        q = "UPDATE eg_current_affairs SET title=$1, content=$2, user_id=$3 WHERE id=$4 AND origin_wl_id=$5"
-                        await connection.execute(q, title, content_ds, self.current_user, edit_current_affair_id, self.eg_hosttable_prefix)
-                        q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
-                        await connection.execute(q, edit_current_affair_id)
-                        current_affair_id = edit_current_affair_id
+                    if current_news_id:
+                        q = "DELETE FROM eg_current_news_l0_id_map WHERE current_news_id=$1;"
+                        await connection.execute(q, current_news_id)
+                        q = "UPDATE eg_current_news SET title=$1, content=$2, image=$3 WHERE ID=$4;"
+                        await connection.execute(q, title, content, img_abs_path, current_news_id)
+                        q = "UPDATE eg_current_news_meta SET category_id=$1, full_article_source=$2;"
+                        await connection.execute(q, category_id, full_article_source)
+                    
                     else:
-                        # Insert case
-                        q = "INSERT INTO eg_current_affairs (l0_id, title, content, user_id, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
-                        current_affair_id = await connection.fetchval(q, l0_id, title, content_ds, self.current_user, self.eg_hosttable_prefix)
-
-                    # Insert all current affair tags (Because we deleted for edit situation, below will generalize)
-                    q = "INSERT INTO eg_current_affair_tags (current_affair_id, l2_id) VALUES ($1, $2);"
-                    db_rows = [[current_affair_id, l2_id] for l2_id in tags]
-                    await connection.executemany(q, db_rows)
+                        q = "INSERT INTO eg_current_news (title, content, image) VALUES ($1, $2, $3) RETURNING ID;"
+                        current_news_id = await connection.fetchval(q, title, content, img_abs_path)
+                        q = "INSERT INTO eg_current_news_meta (ID, category_id, full_article_source, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4, $5);"
+                        await connection.execute(q, current_news_id, category_id, full_article_source, origin_source, self.eg_hosttable_prefix)
+                    
+                    current_news_l0_ids = [[current_news_id, int(x)] for x in l0_ids]
+                    q = "INSERT INTO eg_current_news_l0_id_map (current_news_id, l0_id) VALUES ($1, $2);"
+                    await connection.executemany(q, current_news_l0_ids)
+            
             return self.write_api_response(1)
 
-        elif action == 'delete_current_affair_by_id':
-            delete_current_affair_id = int(self.get_body_argument('delete_current_affair_id'))
+        elif action == 'delete_current_news':
+            # Delete a single current news
+            current_news_id = int(self.get_body_argument('current_news_id'))
+            
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # Delete current affair tags
-                    q = "DELETE FROM eg_current_affair_tags WHERE current_affair_id=$1;"
-                    await connection.execute(q, delete_current_affair_id)
-                    # Delete current affair data
-                    q = "DELETE FROM eg_current_affairs WHERE id=$1 AND origin_wl_id=$2;"
-                    await connection.execute(q, delete_current_affair_id, self.eg_hosttable_prefix)
+                    q = "DELETE FROM eg_current_news_l0_id_map WHERE current_news_id=$1;"
+                    await connection.execute(q, current_news_id)
+                    q = "DELETE FROM eg_current_news_meta WHERE ID=$1;"
+                    await connection.execute(q, current_news_id)
+                    q = "DELETE FROM eg_current_news WHERE ID=$1;"
+                    await connection.execute(q, current_news_id)
+            
             return self.write_api_response(1)
-
 
 class ExamReordering(BaseHandler):
     @userLevel7
@@ -2137,6 +2395,13 @@ class ExamReordering(BaseHandler):
                         print('Priv exam update')
                         q = "UPDATE eg_exams SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
+
+                        q = '''
+                        INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, level)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+          
             return self.write_api_response(1)
 
         elif data['choosen_order_level'] in [3, 4]:
@@ -2150,6 +2415,23 @@ class ExamReordering(BaseHandler):
                         print('Priv section update')
                         q = "UPDATE eg_sections SET popularity=$2 WHERE ID=$1;"
                         await connection.executemany(q, data['hidden_exam_ids_order'])
+                           
+                        if data['choosen_order_level'] in [3]:
+                            q = '''
+                            INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, level)
+                            VALUES ($1, $2, $3);
+                            '''
+                            await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+
+                        elif data['choosen_order_level'] in [4]:
+                            q = "SELECT exam_id FROM eg_sections WHERE ID = $1;"
+                            examid = await connection.fetchval(q, data['exam_id'])  
+
+                            q = '''
+                                INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, section_id, level)
+                                VALUES ($1, $2, $3,$4);
+                                '''
+                            await connection.execute(q, self.current_user, examid, data['exam_id'], data['choosen_order_level'])
 
             return self.write_api_response(1)
 
@@ -3468,18 +3750,23 @@ class HomePage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 key_name = 'analytics_free_test_attempted_%s_days' % days
                 # Idea of this query is to get all the users who give test without purchasing package
-                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
-                res = await connection.fetchval(q, self.eg_hosttable_prefix, key_name)
-
-            response_ds['free_tests_attempted_distribution'] = escape.json_decode(res)
+                q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
+                res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
+            response_ds['free_tests_attempted_distribution'] = {
+                'data': escape.json_decode(res['key_value']),
+                'last_update_date': res['last_update_date']
+            }
 
         if action in ['user_test_attempted', 'all']:
             async with self.settings['pool'].acquire() as connection:
                 key_name = 'analytics_user_test_attempted_%s_days' % days
                 # Idea of this query is to get all the users who give test without purchasing package
-                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
-                res = await connection.fetchval(q, self.eg_hosttable_prefix, key_name)
-            response_ds['user_test_attempted'] = escape.json_decode(res)
+                q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
+                res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
+            response_ds['user_test_attempted'] = {
+                'data': escape.json_decode(res['key_value']),
+                'last_update_date': res['last_update_date']
+            } 
 
         self.write_api_response(response_ds)
 
@@ -4559,7 +4846,6 @@ class ajaxAllotActivationKey(BaseHandler):
         else:
             return self.write_api_response("", False, "Something went wrong")
 
-
 class PaymentAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
@@ -5060,6 +5346,209 @@ class ajaxRevenueAnalytics(BaseHandler):
             return self.write_api_response(data)
 
 
+class FirebaseFetchSendNotification(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None) # used for checking whether activity list is required or notification template list and None action signifies rendering of notification page
+
+        if action is None:
+            return self.render('wl_admin/firebase_notification/send_notification.html', rdata=self.eg_hosttable_meta)
+
+        elif action == "activity_list": # If activity_list needs to fetched fetching the list and returning the list
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT id, activity_name, activity_label FROM eg_firebase_android_activity;'
+                results = await connection.fetch(q)
+            response_ds = list(map(lambda row: dict(row), results))
+            return self.write_api_response(response_ds)
+
+        elif action == "notification_log":
+            notification_id = self.get_argument('notification_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EFNL.notification_id AS notification_id, EU.user_email AS user_email, EU.user_name AS user, EFNL.date_created::TEXT AS date_created, EFNL.test_notification AS test_notification
+                    FROM eg_firebase_notification_log AS EFNL
+                    LEFT JOIN eg_%s_users AS EU ON EU.id = EFNL.user_id
+                    WHERE EFNL.notification_id = $1
+                    ORDER BY EFNL.date_created DESC
+                    ''' % self.eg_hosttable_prefix
+                notification_log = await connection.fetch(q, int(notification_id))
+            response_ds = list(map(lambda row: dict(row), notification_log))
+            return self.write_api_response(response_ds)
+
+        elif action == "show_extra_data":
+            notification_id = self.get_argument('notification_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT json_each_text(efnd.extra_data ::json) FROM eg_firebase_notification_data AS efnd WHERE efnd.id = $1"
+                extra_data = await connection.fetch(q, int(notification_id))
+            response_ds = list(map(lambda row: dict(row), extra_data))
+            return self.write_api_response(response_ds)
+
+        elif action == "notification_template_list":
+            response_data = []
+            response_ds = {"count":0, "paged_results":[]}
+            page_no = int(self.get_argument('page'))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_id AS activity_id, efnd.activity_data AS activity_data, efnd.notification_type AS notification_type, L2.exam_name AS l2_name, L2.id AS l2_id, L1.exam_name AS l1_name, L1.id AS l1_id, L0.exam_name AS l0_name, L0.id AS l0_id
+                    FROM eg_firebase_notification_data AS efnd
+                    LEFT JOIN eg_exams AS L2 ON efnd.exam_id = L2.id
+                    LEFT JOIN eg_exams AS L1 ON L2.parent_id = L1.id
+                    LEFT JOIN eg_exams AS L0 ON L1.parent_id = L0.id
+                    WHERE efnd.origin_wl_id = $1
+                    ORDER BY efnd.date_created DESC LIMIT $2 OFFSET $3
+                    '''
+                notification_data = await connection.fetch(q, self.eg_hosttable_prefix, 50, offset)
+                response_data = list(map(lambda row: dict(row), notification_data))
+                q = 'SELECT COUNT(1) as count FROM eg_firebase_notification_data WHERE origin_wl_id = $1;'
+                count = await connection.fetchval(q, self.eg_hosttable_prefix)
+            response_ds["count"] = count
+            response_ds["paged_results"] = response_data
+            return self.write_api_response(response_ds)
+
+    @userLevel5
+    async def post(self):
+        # Post request is used for sending Notification to device, removing old notification template and saving new template
+        action = self.get_argument('action')
+        test_notification = self.get_argument('test_notification', 0)
+
+        if action == "send_notification":
+            template_id = int(self.get_body_argument('template_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT efnd.id AS id, efnd.title AS title, efnd.content AS content, efnd.image_path AS image_path, efnd.activity_data AS activity_data, efnd.extra_data AS extra_data, efnd.exam_id AS exam_id, efaa.activity_name AS activity_name
+                    FROM eg_firebase_notification_data AS efnd
+                    INNER JOIN eg_firebase_android_activity AS efaa ON efaa.id = efnd.activity_id
+                    WHERE efnd.origin_wl_id = $1 AND efnd.id = $2;
+                    '''
+                fetched_template = await connection.fetchrow(q, self.eg_hosttable_prefix, template_id)
+
+                if fetched_template["exam_id"] is not None:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id = $2 AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix, fetched_template["exam_id"])
+                else:
+                    q = '''
+                        SELECT COUNT(efnl.id) AS sends 
+                        FROM eg_firebase_notification_data AS efnd
+                        INNER JOIN eg_firebase_notification_log AS efnl ON efnd.id = efnl.notification_id
+                        WHERE efnd.origin_wl_id = $1 AND efnd.exam_id IS NULL AND efnl.test_notification = FALSE AND efnl.date_created >= NOW() - INTERVAL '24 HOURS';
+                        '''
+                    send_count = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            priority = 'normal'
+
+            if send_count < 5: # Setting priority high if send count of the topic is lower than 5 for last 24 hours for live notifications
+                priority = 'high'
+
+            if not fetched_template: # checking whether the passed notification template exists or not
+                return self.write_api_response("", False, "Notification template not found")
+
+            android_activity = fetched_template["activity_name"] # Fetching activity string from activity id for passing it to fcm notification builder.
+            #########################################################################
+            # for topics: hosttable_prefix and exam_id are used to differentiate client wise exam topics
+            if test_notification:
+                send_to = {
+                    "mode" : "topic",
+                    "value" : "eg_%s_firebase_testing_channel" % (self.eg_hosttable_prefix)
+                }
+            else:
+                if fetched_template["exam_id"]:
+                    # Sending notification to l2 exam channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_L2_%s" % (self.eg_hosttable_prefix, fetched_template["exam_id"])
+                    }
+                else:
+                    # Sending notification to general channel as exam_id is null signifying notification needs to be pushed to general channel
+                    send_to = {
+                        "mode" : "topic",
+                        "value" : "eg_%s_general_channel" % (self.eg_hosttable_prefix)
+                    }
+
+            fcmManager = FCMManager()
+            # Calling fcmManager's sendAndroidMessage function asynchronously to send Notification without blocking the main response thread
+            IOLoop.current().run_in_executor(None, fcmManager.sendAndroidMessage, fetched_template["title"], fetched_template["content"], send_to, fetched_template["image_path"], priority, android_activity, fetched_template["activity_data"], fetched_template["extra_data"])
+            # Logging the message template sent above
+            if test_notification:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id, test_notification) VALUES($1, $2, $3, TRUE);' # Query to log test notification
+            else:
+                q = 'INSERT INTO eg_firebase_notification_log (notification_id, origin_wl_id, user_id) VALUES($1, $2, $3);' # Query to log live notification
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    await connection.execute(q, template_id, self.eg_hosttable_prefix, self.current_user)
+            return self.write_api_response("", True, "Notification queued")
+
+        elif action == "remove_template":
+            template_id = int(self.get_body_argument('template_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'DELETE FROM eg_firebase_notification_log WHERE notification_id = $1;' # Deleting logs of template first as it has foreign key reference of notification template id with it
+                    await connection.execute(q, template_id)
+                    q = 'DELETE FROM eg_firebase_notification_data WHERE ID = $1 RETURNING image_path, origin_wl_id;' # Deleting notification template data
+                    deleted_notification = await connection.fetchrow(q, template_id)
+
+            if deleted_notification and deleted_notification['image_path']:
+                image_file_name = deleted_notification['image_path'].split("/")[-1]
+                deleteImageFileUsingIdFilename('firebase_notification', deleted_notification['origin_wl_id'], image_file_name)
+            return self.write_api_response(1)
+
+        elif action == "save_pop_up_image":
+            notification_image = self.request.files.get('file')
+            if notification_image:
+                filehandle = notification_image[0]
+                notification_image_path = saveImageFileUsingFileHandle("firebase_notification", self.eg_hosttable_prefix, filehandle)
+                self.settings['log'].info(" >> Saved new file at location: %s" %notification_image_path)
+                fqdn_image_url = self.eg_hosttable_meta['fqdn'] + notification_image_path
+                return self.write_api_response(fqdn_image_url)
+
+        elif action == "save_template":
+            L2_ID = int(self.get_body_argument('L2_id', 0))
+            notification_title = self.get_body_argument('notification_title')
+            notification_body = self.get_body_argument('notification_body')
+            notification_image = self.request.files.get('notification_image')
+            open_activity = int(self.get_body_argument('notification_activity'))
+            activity_data = self.get_body_argument('notification_activity_data')
+            notification_type = int(self.get_body_argument('notification_type'))
+            android_popup_content = self.get_body_argument('notification_pop_content')
+            analytics_code = self.get_body_argument('ga_code', '')
+            general_channel = int(self.get_body_argument('general_channel', 0))
+            android_popup_data = {}
+
+            if len(android_popup_content.strip()) > 0:
+                android_popup_data["updated_test_popup_html"] = urllib.parse.quote('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>%s</body></html>' % android_popup_content)
+            if len(analytics_code.strip()) > 0:
+                android_popup_data["ga_analytics_code"] = analytics_code
+
+            extra_data = escape.json_encode(android_popup_data)
+            # Saving notification image file in correct location
+            fqdn_image_url = ""
+
+            if notification_image:
+                filehandle = notification_image[0]
+                notification_image_path = saveImageFileUsingFileHandle("firebase_notification", self.eg_hosttable_prefix, filehandle)
+                self.settings['log'].info(" >> Saved new file at location: %s" %notification_image_path)
+                fqdn_image_url = self.eg_hosttable_meta['fqdn'] + notification_image_path
+
+            # Storing notification template in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if general_channel:
+                        # If general channel is 1 making the L2_id NULL to signify that notification needs to be pushed to general channel
+                        q = 'INSERT INTO eg_firebase_notification_data (title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);'
+                        await connection.execute(q, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
+                    else:
+                        q = 'INSERT INTO eg_firebase_notification_data (exam_id, title, content, image_path, activity_id, activity_data, extra_data, notification_type, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);'
+                        await connection.execute(q, L2_ID, notification_title, notification_body, fqdn_image_url, open_activity, activity_data, extra_data, notification_type, self.eg_hosttable_prefix)
+
+            return self.redirect("/wl_admin/firebase_notification/manage")
+
+
 class TestSeriesPrintKit(BaseHandler):
     @userLevel6
     def get(self):
@@ -5153,7 +5642,6 @@ class DiscountCoupons(BaseHandler):
                     await connection.execute(q, coupon_id)
             return self.write_api_response(1)
 
-
 class L2ExamSummary(BaseHandler):
     '''
     Show L2 exam summary for the specific l2_id. The data will be rendered only to the priviledge domain only, no other client should have the priviledge to get such data.
@@ -5180,6 +5668,31 @@ class L2ExamSummary(BaseHandler):
             response_ds = [(_['l2_id'], _['l2_name']) for _ in res]
             return self.write_api_response(response_ds)
 
+        ############################# Freshdesk Ticket Details ################################
+        if action == 'get_fdesk_data':
+            l2_id = int(self.get_argument('l2_id'))
+            page = int(self.get_argument('page', 1))
+            max_rows_per_page = 20
+            offset = (page - 1) * max_rows_per_page
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EFTI.freshdesk_ticket_id as f_id, EFTI.date_created::TEXT as date_created, EFQET.question_error_type as question_error_type ,COUNT(1) OVER() AS total_row_count
+                    FROM eg_freshdesk_ticket_insight AS EFTI
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFTI.l5_question_error_type_id=EFQET.ID
+                    INNER JOIN eg_tests AS L5 ON L5.ID=EFTI.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 AND EFTI.freshdesk_ticket_status=2
+                    ORDER BY date_created DESC LIMIT $2 OFFSET $3;
+                    '''
+                res = await connection.fetch(q, l2_id, max_rows_per_page, offset)
+            response_ds = {
+                'max_rows_per_page': max_rows_per_page,
+                'count': res[0]['total_row_count'] if res else 0,
+                'data': [[_['f_id'], _['date_created'], _['question_error_type']] for _ in res]
+            }
+            return self.write_api_response(response_ds)
+
         if action == 'get_l2_exam_data':
             '''
             Get data for exam summary whose id is "l2_id" for a certian period of time passed in query argument
@@ -5192,17 +5705,59 @@ class L2ExamSummary(BaseHandler):
             response_ds = {
                 'test_count': 0,
                 'user_count': 0,
+                'total_earnings': 0,
+                'transaction_count': 0,
+                'users_attempted_free_tests': 0,
+                'total_installs': None,
+                'total_uninstalls': None,
+                'app_store_rating': None,
+                'app_version_no':None,
+                'average_test_rating':0,
                 'open_freshdesk_tickets': 0,
+                'freshdesk_ticket_details':0,
+                'app_rating_graph':0,
+                'total_app_crash': None,
                 'user_rating': None,
                 'ticket_status': None,
+                'language_breakdown':None,
+                'revenue_data':None,
+                'exam_date':None,
             }
-
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
-                ###############################################
+                ###################################### Exam Date #######################################
+
+                q = '''
+                    SELECT DATE(EEC.date_start at time zone '-05:30')::TEXT AS date_start , DATE(EEC.date_end at time zone '-05:30' ) ::TEXT AS date_end, EEC.tentative_date as tentative_date
+                    FROM eg_exams_calendar AS EEC
+                    WHERE EEC.l2_id=$1 AND EEC.event_type=4
+                    ORDER BY date_start
+                    LIMIT 1
+                    '''
+                res = await connection.fetch(q, l2_id)
+                response_ds['exam_date']=[(_['date_start'], _['date_end'], _['tentative_date']) for _ in res]
+
+                ############################## App Version( Card Data )#################################
+                q = '''
+                    SELECT MAX(version_number) AS rec_version_no
+                    FROM  eg_android_app_package_versions AS APPV
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
+                    '''
+                response_ds['app_version_no']=await connection.fetchval(q, l2_id)
+                ############################ Total Average Test Rating ###############################
+                q = '''
+                    SELECT  AVG(EALER.user_rating)::FLOAT AS avg_rating
+                    FROM eg_analytics_l2_exam_rating AS EALER
+                    WHERE EALER.l2_id=$1;
+                    '''
+                response_ds['average_test_rating'] = await connection.fetchval(q, l2_id)
+
+                ######################################################################################
+                
                 # Get number of tests
                 q = '''
                     SELECT COUNT(1) AS test_count
@@ -5220,11 +5775,10 @@ class L2ExamSummary(BaseHandler):
                 # Get number of user
                 q = '''
                     SELECT COUNT(1) AS user_count
-                    FROM eg_%s_ranker AS ER
-                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-                    WHERE L2.ID=$1;
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_android_app_package_versions AS APPV ON APPV.ID=EU.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
                     ''' % self.eg_hosttable_prefix
                 response_ds['user_count'] = await connection.fetchval(q, l2_id)
 
@@ -5241,8 +5795,84 @@ class L2ExamSummary(BaseHandler):
                 response_ds['open_freshdesk_tickets'] = await connection.fetchval(q, l2_id)
 
                 ###############################################
+                # Get total app installs & total app uninstalls
+                q = '''
+                    SELECT SUM(APPI.daily_user_installs)::INTEGER AS total_installs, SUM(APPI.uninstall_events)::INTEGER AS total_uninstalls
+                    FROM eg_analytics_android_app_installs AS APPI
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPI.app_package_id
+                    WHERE APP.l2_id=$1;
+                    '''
+                res = await connection.fetchrow(q, l2_id)
+                response_ds['total_installs'] = res['total_installs']
+                response_ds['total_uninstalls'] = res['total_uninstalls']
 
-                ###################################################
+                ###############################################
+                # Get total app crash
+                q = '''
+                    SELECT SUM(daily_crash_count)::INTEGER AS total_app_crash
+                    FROM eg_analytics_android_app_crashes AS APPC
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPC.app_package_id
+                    WHERE APP.l2_id=$1; 
+                '''
+                response_ds['total_app_crash'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get android app average rating
+                q = '''
+                    SELECT APPR.total_average_rating::FLOAT
+                    FROM eg_analytics_android_app_rating AS APPR
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPR.app_package_id
+                    WHERE APP.l2_id=$1
+                    ORDER BY date_created DESC LIMIT 1;
+                    '''
+                response_ds['app_store_rating'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                # Get total payment transaction
+                q = '''
+                    SELECT COUNT(1) AS transaction_count, SUM(amount)::FLOAT AS total_earnings
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_android_app_package_versions AS APPV ON APPV.ID=PT.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=APPV.app_package_id
+                    WHERE APP.l2_id=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, l2_id)
+                response_ds['total_earnings'] = res['total_earnings'] if res['total_earnings'] is not None else 0
+                response_ds['transaction_count'] = res['transaction_count']
+
+                ###############################################
+                # Get total free tests
+                q = '''
+                    SELECT COUNT(DISTINCT ER.user_id) AS total_users
+                    FROM eg_%s_ranker AS ER
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=ER.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=ER.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L2.ID=$1 AND ETM.test_free=true;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                response_ds['users_attempted_free_tests'] = await connection.fetchval(q, l2_id)
+
+                ###############################################
+                #Get Language Table Data 
+                q = '''
+                    SELECT L3.ID as id, L3.section_name as section_name, ETM.lang_supported, COUNT(1) AS test_count
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L3.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+                    WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9
+                    GROUP BY ETM.lang_supported, L3.ID, LL4.popularity
+                    ORDER BY LL4.popularity;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                results = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                        
+                response_ds['language_breakdown'] = [[res['id'], res['section_name'], res['lang_supported'], res['test_count']] for res in results]
+                
                 optional_q, optional_q_args = [], []
                 # CASE: Date
                 if from_date:
@@ -5289,8 +5919,58 @@ class L2ExamSummary(BaseHandler):
                     'last_update_date': last_update_date
                 }
 
-                ###############################################
+                ##################################################
 
+                #App Rating Graph Data 
+                optional_q, optional_q_args = [], []
+                # CASE: Date
+                if from_date:
+                    q = 'AAAR.date_created >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'AAAR.date_created <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                
+                ###################################################
+                # Get App Store Rating Graph
+
+                q = "SELECT AAAR.last_update_date::TEXT FROM eg_analytics_android_app_rating AS AAAR ORDER BY ID DESC LIMIT 1;"
+                last_update_date = await connection.fetchval(q)
+                q = '''
+                    SELECT MIN(AAAR.date_created) AS from_date, MAX(AAAR.date_created) AS to_date
+                    FROM eg_analytics_android_app_rating AS AAAR
+                    INNER JOIN eg_android_app_packages AS APP ON APP.ID=AAAR.app_package_id
+                    WHERE APP.l2_id=$1
+                    %s
+                    '''% mod_optional_q
+                result_daterange = await connection.fetchrow(q, l2_id, *optional_q_args)
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+                    # Get App Rating  Data
+                    q = '''
+                        SELECT DATE_TRUNC('%s',AAAR.date_created  at time zone '-05:30')::TEXT AS trunc_date_created, AVG(daily_average_rating)::FLOAT  AS avg_app_rating
+                        FROM eg_analytics_android_app_rating AS AAAR
+                        INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAAR.app_package_id
+                        WHERE AAP.l2_id=$1 AND daily_average_rating is not NULL
+                        %s
+                        GROUP BY trunc_date_created
+                        ORDER BY trunc_date_created
+                        '''% (date_unit, mod_optional_q)
+                    result_dataset = await connection.fetch(q, l2_id, *optional_q_args)
+                    result_dataset = [(_['trunc_date_created'], _['avg_app_rating']) for _ in result_dataset]
+                else:
+                    date_unit, result_dataset = None, []
+
+                response_ds['app_rating_graph'] = {
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+                
                 ###################################################
                 optional_q, optional_q_args = [], []
                 # CASE: Date
@@ -5304,7 +5984,6 @@ class L2ExamSummary(BaseHandler):
                 optional_q = ' AND '.join(optional_q)
                 mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
                 ###################################################
-
                 # Get Freshdesk ticket status data
                 q = "SELECT last_update_date::TEXT FROM eg_analytics_freshdesk_ticket_status ORDER BY ID DESC LIMIT 1;"
                 last_update_date = await connection.fetchval(q)
@@ -5345,5 +6024,139 @@ class L2ExamSummary(BaseHandler):
                     'date_unit': date_unit,
                     'last_update_date': last_update_date
                 }
+                
+                ###################################################
+                optional_q, optional_q_args = [], []
+                #Get Revenue Data
+                # CASE: Date
+                q = '''SELECT date_created::TEXT FROM eg_%s_payment_transactions ORDER BY ID DESC LIMIT 1;'''% (self.eg_hosttable_prefix)
+                last_update_date = await connection.fetchval(q)
+                if from_date:
+                    q = 'PT.date_created >= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = 'PT.date_created <= $%s' % str(len(optional_q)+2)
+                    optional_q.append(q); optional_q_args.append(to_date)
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                ##################################################
+                # Get from_date and to_date from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between from_date and to_date
+                q = '''
+                    SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_android_app_package_versions AS AAPV ON AAPV.ID=PT.android_app_package_version_id
+                    INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAPV.app_package_id
+                    WHERE AAP.l2_id=$1
+                    %s
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                results = await connection.fetchrow(q,l2_id,*optional_q_args)
 
+                if results['from_date'] and results['to_date']:
+                    # Get payment data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    q = '''
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1) AS count
+                        FROM eg_%s_payment_transactions AS PT
+                        INNER JOIN  eg_android_app_package_versions AS AAPV ON AAPV.ID=PT.android_app_package_version_id
+                        INNER JOIN eg_android_app_packages AS AAP ON AAP.ID=AAPV.app_package_id
+                        WHERE AAP.l2_id=$1
+                        %s
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix, mod_optional_q)
+                    results = await connection.fetch(q,l2_id, *optional_q_args)
+                    result_dataset = [(res['truncated_date'], res['amount'], res['count']) for res in results]
+                else:
+                    date_unit, result_dataset = None, []
+                
+                response_ds['revenue_data']={
+                    'data': result_dataset,
+                    'date_unit': date_unit,
+                    'last_update_date': last_update_date
+                }
+                
+            return self.write_api_response(response_ds)
+
+        if action == 'get_user_reviews':
+            l2_id = int(self.get_argument('l2_id'))
+            page = int(self.get_argument('page'))
+            max_rows_per_page = 10
+            offset = (page - 1) * 10
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.user_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_user_report AS UR
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    WHERE L2.ID=$1 AND UR.test_comment IS NOT NULL
+                    ORDER BY UR.ID DESC LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, l2_id, max_rows_per_page, offset)
+
+            response_ds = {
+                'max_rows_per_page': max_rows_per_page,
+                'count': res[0]['total_row_count'] if res else 0,
+                'data': [(_['user_name'], _['test_comment'], _['date_submitted']) for _ in res]
+            }
+            return self.write_api_response(response_ds)
+
+class FreeTestUserDetails(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/free_test_user_details.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'get_user_details':
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            exam_name = self.get_argument('exam_name')
+            page = int(self.get_argument('page'))
+            offset = (page - 1) * 50
+
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+            # CASE: Date
+            if from_date:
+                q = 'UR.date_submitted >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'UR.date_submitted <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.ID, EU.user_name, EU.user_phone, EU.user_email, EU.date_created::TEXT, COUNT(1) AS total_free_test_count, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_ranker AS UR
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    LEFT JOIN (
+                        SELECT user_id, COUNT(1) AS pack_count
+                        FROM eg_%s_payment_transactions
+                        GROUP BY user_id
+                    ) AS purchases ON purchases.user_id = EU.ID
+                    WHERE L2.exam_name=$1 AND ETM.test_free=true AND purchases.pack_count IS NULL %s
+                    GROUP BY EU.ID
+                    ORDER BY EU.ID DESC LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+
+                res = await connection.fetch(q, exam_name, *optional_q_args)
+                count = res[0]['total_row_count'] if res else 0
+            response_ds = dict()
+            response_ds['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['total_free_test_count'], _['id']) for _ in res]
+            response_ds['count'] = count
             self.write_api_response(response_ds)

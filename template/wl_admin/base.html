@@ -96,16 +96,6 @@
                                             <i class="nav-icon fa fa-clone"></i>Import from EduGorilla
                                         </a>
                                     </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/import_from_doc">
-                                            <i class="nav-icon icon-doc"></i>Import from Doc
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" href="/wl_admin/content/imports_status">
-                                            <i class="nav-icon fa fa-flag"></i>Status
-                                        </a>
-                                    </li>
                                     {% if not rdata.get('whitelabel_priviledge_client') %}
                                     <!-- This feature is not shown for priviledged client to prevent them from un-subscribing when actually the content needs to be deleted -->
                                     <li class="nav-item">
@@ -134,6 +124,11 @@
                                             <li class="nav-item">
                                                 <a class="nav-link" href="/wl_admin/content/add_categories">
                                                     <i class="nav-icon icon-tag icons"></i>Categories
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="/wl_admin/content/import_from_doc">
+                                                    <i class="nav-icon icon-doc"></i>Import from Doc. File
                                                 </a>
                                             </li>
                                             <li class="nav-item">
@@ -223,7 +218,7 @@
                                     <i class="nav-icon cui-location-pin"></i>Allot Student
                                 </a>
                             </li>
-                            {% if rdata['id'] in [2, 119] %}
+                            {% if rdata['ft_allow_coupon_menu'] %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/coupons/discount_coupons">
                                     <i class="nav-icon fa fa-percent"></i> Discount Coupons
@@ -312,6 +307,20 @@
                             <i class="nav-icon fa fa-download"></i>Test Series Print Kit
                         </a>
                     </li>
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#">
+                            <i class="nav-icon icon-envelope-letter"></i>App Notifications
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/firebase_notification/manage">
+                                    <i class="nav-icon icon-cursor"></i>Send
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% end %}
                     <li class="nav-item">
                         <a class="nav-link" target="_blank" href="https://edugorilla.freshdesk.com/support/home">
                             <i class="nav-icon icon-earphones-alt"></i>Support

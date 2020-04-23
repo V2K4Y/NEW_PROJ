@@ -847,6 +847,19 @@ body{
     font-size: 15px;
     margin: 0 0 10px 25px;
  }
+
+ #error_modal{
+    position: absolute;
+    justify-content: center;
+    text-align: center;
+ }
+ #error_modal  .modal-dialog{
+    position: absolute; 
+    float: left;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);    
+  }
  @media (min-width: 280px) and (max-width: 767px) {
     #add_phone_no_modal .modal-dialog{
         margin-top: 25%;

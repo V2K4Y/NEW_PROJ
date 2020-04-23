@@ -20,7 +20,7 @@
     }]);
 
     // Homepage controller
-    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', function ($scope, $rootScope, $http, $timeout){
+    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
         
         // Initialized variables inside '$scope'
         $scope.offerData = {};
@@ -38,15 +38,19 @@
         $scope.l0AjaxOngoing = false;
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
+        const observer = lozad();
+        observer.observe();
 
         //############################ EXTERNAL FUNCTIONS ############################
 
         // Auto invoked after page load
         $scope.initialLoading = function() {
-            getOffersData();
-            getPopularExamsData();
-            getAllExamsData();
-            // getVideoSliderData();
+            let promise1 = getOffersData().then(function(_){return _;});
+            let promise2 = getPopularExamsData().then(function(_){return _;});
+            let promise3 = getAllExamsData().then(function(_){return _;});
+            $q.all([promise1, promise2, promise3]).then(function(_){
+                observer.observe();
+            });
         };
 
         // Check if the Object is empty or not
@@ -130,75 +134,86 @@
 
         // Get offers data
         function getOffersData(){
-            let url = '/api/v2/offers';
-            
-            // Do Ajax GET request
-            $http.get(url).then(
-                function(response) {        // Success response
-                    if (response.status) {
-                        $rootScope.root_user_data = response.data.result.user;
-                        $scope.offerData = response.data.result.data;
-                        $timeout(function(){
-                            if ($scope.offerData.length > 1) {
-                                $("#NwBanner-Slider-Offer").lightSlider({
-                                    loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager:true
-                                });
-                            }
-                            else {
-                                $("#NwBanner-Slider-Offer").lightSlider({
-                                    loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager:false
-                                });
-                            }
-                        });
-                        $(".update_loading").fadeOut(1000);
+            return new Promise(function(resolve, reject) {
+                let url = '/api/v2/offers';
+                
+                // Do Ajax GET request
+                $http.get(url).then(
+                    function(response) {        // Success response
+                        if (response.status) {
+                            $rootScope.root_user_data = response.data.result.user;
+                            $scope.offerData = response.data.result.data;
+                            $timeout(function(){
+                                if ($scope.offerData.length > 1) {
+                                    $("#NwBanner-Slider-Offer").lightSlider({
+                                        loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager:true
+                                    });
+                                }
+                                else {
+                                    $("#NwBanner-Slider-Offer").lightSlider({
+                                        loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager:false
+                                    });
+                                }
+                            });
+                            $(".update_loading").fadeOut(1000);
+                        }
+                        resolve(1);
+                    },
+                    function(error) {          // Error response
+                        console.log(error);
                     }
-                },
-                function(error) {          // Error response
-                    console.log(error);
-                }
-            );
+                );
+            });
         }
 
         // Get popular exams data
         function getPopularExamsData() {
-            let url = '/api/v2/live_stats?p=homepage_popular_exams';
-            // Do Ajax GET request
-            $http.get(url).then(
-                function(response) {        // Success response
-                    if (response.status) {
-                        $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+            return new Promise(function(resolve, reject) {
+                let url = '/api/v2/live_stats?p=homepage_popular_exams';
+                // Do Ajax GET request
+                $http.get(url).then(
+                    function(response) {        // Success response
+                        if (response.status) {
+                            if ('trending_l2s' in response.data.result.data) {
+                                $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+                            }
+                        }
+                        modifyAtagForIframe();
+                        resolve(1);
+                    },
+                    function(error) {           // Error response
+                        console.log(error);
                     }
-                    modifyAtagForIframe();
-                },
-                function(error) {           // Error response
-                    console.log(error);
-                }
-            );
+                );
+            });
         }
 
         // Get all exams data
         function getAllExamsData() {
-            let url = '/api/v1/ecatalog/L0';
+            return new Promise(function(resolve, reject) {
+                let url = '/api/v1/ecatalog/L0';
 
-            // Do Ajax GET request
-            $http.get(url).then(
-                function(response) {        // Success response
-                    if (response.status) {
-                        let data = response.data.result.data;
-                        $scope.analyticsData = {
-                            'exams': convertToIndianNumberSystem(data.exams_covered),
-                            'questions_attempted': convertToIndianNumberSystem(data.questions_attempted),
-                            'tests': convertToIndianNumberSystem(data.tests_available),
-                            'users': convertToIndianNumberSystem(data.users_month)
-                        };
-                        $scope.allExamsData = data.L0;
-                        $scope.fetchSingleL0ExamData(0);
+                // Do Ajax GET request
+                $http.get(url).then(
+                    function(response) {        // Success response
+                        if (response.status) {
+                            let data = response.data.result.data;
+                            $scope.analyticsData = {
+                                'exams': convertToIndianNumberSystem(data.exams_covered),
+                                'questions_attempted': convertToIndianNumberSystem(data.questions_attempted),
+                                'tests': convertToIndianNumberSystem(data.tests_available),
+                                'users': convertToIndianNumberSystem(data.users_month)
+                            };
+                            $scope.allExamsData = data.L0;
+                            $scope.fetchSingleL0ExamData(0);
+                        }
+                        resolve(1);
+                    },
+                    function(error) {          // Error response
+                        console.log(error);
                     }
-                },
-                function(error) {          // Error response
-                    console.log(error);
-                }
-            );
+                );
+            });
         }
 
 

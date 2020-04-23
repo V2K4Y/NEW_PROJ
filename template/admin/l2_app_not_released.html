@@ -1,0 +1,74 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>L2 exams app not realeased</h1>
+</div>
+<br />
+<div id="GBTable" style="text-align: center">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    LIVE_AJAX = null;
+    window.onload = getGBtable();
+
+    function getGBtable(page_id=1, search=null) {
+        var url = `admin/l2_app_not_released?action=get_l2_data`;
+        $.getJSON(url, function(resp) {
+            if (resp.result.data.length == 0) {
+                var html = `
+                    <div style="text-align:center;">
+                        <b>No Exams</b>
+                    </div>
+                `;
+                $('#GBTable').html(html);
+                return;
+            }
+            var html =`
+                <tr>
+                    <th>#</th>
+                    <th>Exam Name</th>
+                    <th>Test Count</th>
+                    <th>Page Link</th>
+                </tr>
+            `;
+            
+            $.each(resp.result.data, function(idx, dt) {
+                html += `
+                    <tr>
+                        <td>${idx+1}</td>
+                        <td><small>${dt[0]}</small> → <small>${dt[1]}</small> → ${dt[2]}</td>
+                        <td>${dt[4]}</td>
+                        <td>
+                            <a target="_blank" href="${convertToL2Link(dt[3], dt[2])}">Link</a>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+            
+            $('#GBTable').html(html);
+        }); 
+    }
+
+    function convertToL2Link(id, name) {
+        // Keeping only alphabets, numbers and space
+        let t1 = name.split('').filter(function(ch){
+            if (ch.match(/^[0-9A-Za-z/ ]$/)) {
+                return ch;
+            }
+        }).join('');
+        // Remove consecutive space
+        let t2 = t1.replace(/\s+/g, ' ');
+        // (Converting space and '/' to '-') and (Converting overall to lowercase)
+        let t3 = t2.replace(/\s/g, '-').replace(/\//g, '-');
+        
+        let url = `tests/${id}/${t3}`;
+        return url.toLowerCase();
+    }
+</script>
+{% end %}

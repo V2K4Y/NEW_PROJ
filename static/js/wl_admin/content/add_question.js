@@ -518,6 +518,34 @@ function deleteOption(e) {
     }
 }
 
+function submitLatexInput() {
+    // Get input container id in which the text has to be routed
+    let triggerer_trumbowyg_id = $('#latex_modal_container .triggerer_trumbowyg_id').html();
+    // Earlier below insertion was done using "exec" command. Bu it was having some side-effects like sometimes extra html tags were getting introduced
+    // So currently we are going with appending at end, as a less friendly method, just to preseve the original text formatting.
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    let text_area_html = $('#latex_modal_container textarea').val();
+    // We remove the white-spacing only bwteen "start if tag and first character" and "last chracter and end tag". E.g. <p>\n Hello\nWorld\n </p>
+    // In the example above we remove the new line before "Hello" and after "World" but preserved everything in between.
+    // Its done because we would be converting newlines to <br /> tags. And for that reason we need only valid whitespaces to preserve the real alignment.
+    text_area_html = text_area_html.replace(/(<(pre|script|style|textarea)[^]+?<\/\2)|(^|>)\s+|\s+(?=<|$)/g, "$1$3");           // Regex source: https://stackoverflow.com/a/40026669/6554681
+    // Covert the newline to <br/> tags to preserve alignment in HTML
+    text_area_html = text_area_html.replace(/(?:\r\n|\r|\n)/g, '<br />');
+    // Wrap the content in a HTML tag. Otherwise Trumbowyg will wrap every newline character with a Paragaraph tag through its function "semanticCode()"
+    // That would lead to the destruction of LaTeX code.
+    text_area_html = `<div>${text_area_html}</div>`;
+    // Update the new HTML in textarea
+    let new_html = current_html + text_area_html;
+    $(triggerer_trumbowyg_id).trumbowyg('html', new_html);
+    // Close the modal
+    $('#latex_modal_container').modal('hide');
+}
+
+$('#latex_modal_container').on('shown.bs.modal', function () {
+    // Event listener to automatically highlight the cursor in the text-area
+    $('#latex_modal_container textarea').focus();
+});
+
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');

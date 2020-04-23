@@ -68,11 +68,21 @@ def seo_transform(x):
     return t3
 
 
-async def fetchL2Details(pool, wlc, limit, for_last_four_days=False):
+async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_ids=list()):
     # Get "l2_id", "l2_name", "total_attempted" and "image_url"
-    optional_query = ''
+    
+    optional_q = []; optional_q_args = []
     if for_last_four_days:
-        optional_query = "WHERE UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+        q = "UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
+        optional_q.append(q)
+    
+    if len(escape_l2_ids) > 0:
+        q = "L2.ID != ANY($%s::INT[])" % (len(optional_q_args) + 1)
+        optional_q.append(q); optional_q_args.append(escape_l2_ids)
+
+    # Merge the cases
+    optional_q = ' AND '.join(optional_q)
+    mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
     async with pool.acquire() as connection:
         q = '''
@@ -85,11 +95,11 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False):
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
             %s
             GROUP BY L2.ID
-            ORDER BY attempted_count DESC LIMIT $1
-            ''' % (wlc['id'], wlc['id'], wlc['id'], optional_query)
-        l2s_data = await connection.fetch(q, limit)
+            ORDER BY attempted_count DESC LIMIT %s
+            ''' % (wlc['id'], wlc['id'], wlc['id'], mod_optional_q, limit)
+        l2s_data = await connection.fetch(q, *optional_q_args)
 
-    l2s_formatted_data = []
+    l2s_formatted_data, l2_ids = [], []
     for L2 in l2s_data:
         single_l2 = {
             'name': L2['l2_name'],
@@ -98,7 +108,8 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False):
             'url': '/tests/%s/%s' % (L2['l2_id'], seo_transform(L2['l2_name']))
         }
         l2s_formatted_data.append(single_l2)
-    return l2s_formatted_data
+        l2_ids.append(L2['l2_id'])
+    return (l2s_formatted_data, l2_ids)
 
 
 async def main():
@@ -145,9 +156,9 @@ async def main():
                     ######################################################################
                     # Metric 3: Get trending "l2_id", "l2_name", "total_attempted" and "image_url"
                     l2_limit = 10
-                    trending_l2s_in_last_four_days = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
-                    remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days)
-                    remaining_trending_l2s = await fetchL2Details(pool, wlc, remaining_l2_limit)
+                    trending_l2s_in_last_four_days, trending_l2_ids = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
+                    remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days) 
+                    remaining_trending_l2s, remaining_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=trending_l2_ids)
                     trending_l2s_formatted_data = [*trending_l2s_in_last_four_days, *remaining_trending_l2s]
 
                     ######################################################################
@@ -224,12 +235,13 @@ async def main():
 
                     ######################################################################
                     # INSERT / UPDATE values in database
-                    db_insert_update_data = [(wlc['id'], key_name, key_value) for key_name, key_value in db_keys_data.items()]
+                    current_update_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+                    db_insert_update_data = [(wlc['id'], key_name, key_value, current_update_time) for key_name, key_value in db_keys_data.items()]
                     q = '''
-                        INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value)
-                        VALUES($1, $2, $3)
+                        INSERT INTO eg_cached_data_per_portal(origin_wl_id, key_name, key_value, last_update_date)
+                        VALUES($1, $2, $3, $4)
                         ON CONFLICT (origin_wl_id, key_name)
-                        DO UPDATE SET key_value=$3;
+                        DO UPDATE SET key_value=$3, last_update_date=$4;
                         '''
                     await connection.executemany(q, db_insert_update_data)
 

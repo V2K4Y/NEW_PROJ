@@ -11,6 +11,35 @@ from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
 
 ##############################################
+# Daily News
+
+class DailyNews(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/daily_news.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("daily_news.html", r_data=self.eg_hosttable_meta)
+
+
+##############################################
+# Daily Current Affairs
+
+class CurrentAffairs(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affairs.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("current_affairs.html", r_data=self.eg_hosttable_meta)
+
+class CurrentAffairSingle(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affair_single.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("current_affair_single.html", r_data=self.eg_hosttable_meta)
+
+
+##############################################
 # Login / Signup / Logout
 
 
@@ -74,18 +103,36 @@ class HomePage(BaseHandler):
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
-        # This db call is solely to satisfy the apetite of breadcrumbs.
+        # This db call is solely to satisfy the apetite of breadcrumbs and for meta tags.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
-                res = await connection.fetchval(q, int(L0_id))
+                q = '''
+                    SELECT L0.exam_name, COUNT(1) AS l5_count FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L0.level=0 AND L0.id=$1 AND L5_META.visibility=9 GROUP BY L0.exam_name;
+                    '''
+                res = await connection.fetchrow(q, int(L0_id))
         if res:
-            if seo_transform(res) == L0_name.lower():
-                data = { 'L0_name': res }
+            if seo_transform(res['exam_name']) == L0_name.lower():
+                data = { 
+                    'L0_name': res['exam_name'],
+                    'L5_count': res['l5_count'],
+                    'current_year': datetime.now().year
+                }
+            else: # This will get triggered when url doesn't match with seo_transform output
+                redirect_url = "/exams/%s/%s" % (seo_transform(res), L0_id)
+                return self.redirect(redirect_url) # Redirecting to correct seo_transform url
+
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+        else:
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
@@ -93,21 +140,29 @@ class ECatalog_L1Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_name
+                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.exam_name AS L1_name, COUNT(L5.id) AS L5_count
                     FROM eg_exams AS L0
-                    INNER JOIN (
-                        SELECT LX1.exam_name AS L1_name, LX1.parent_id
-                        FROM eg_exams AS LX1
-                        WHERE LX1.ID = $1
-                    ) AS L1 ON L0.ID = L1.parent_id;
+                    INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L1.id = $1 AND L5_META.visibility=9
+                    GROUP BY L0.ID, L0.exam_name, L1.exam_name;
                     '''
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
+
+        if not res: # Checking whether L1 with given L1_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
-            'L1_name': res['l1_name']
+            'L1_name': res['l1_name'],
+            'L5_count': res['l5_count'],
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -133,6 +188,10 @@ class ECatalog_L2Single(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
         file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
         priv_file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), L2_id)
+
+        if not res: # Checking whether L2 with given L2_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
@@ -143,7 +202,8 @@ class ECatalog_L2Single(BaseHandler):
             'seo_page_title': res['seo_page_title'],
             'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
-            'priv_L2Single_desc_path': priv_file_abspath
+            'priv_L2Single_desc_path': priv_file_abspath,
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -180,6 +240,25 @@ class TestApp(BaseHandler):
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
             self.render('test_application.html', r_data=self.eg_hosttable_meta)
+
+
+##############################################
+# Quiz Application & Report
+
+class QuizApp(BaseHandler):
+    # Quiz Application
+    @authenticated
+    async def get(self, quiz_id):
+        self.render('quiz_application.html', r_data=self.eg_hosttable_meta)
+
+class QuizReport(BaseHandler):
+    # Quiz Report
+    @authenticated
+    async def get(self, quiz_id):
+        if self.isMobile():
+            self.render('mobile/quiz_report.html', r_data=self.eg_hosttable_meta)
+        else:
+            self.render('quiz_report.html', r_data=self.eg_hosttable_meta)
 
 
 ##############################################

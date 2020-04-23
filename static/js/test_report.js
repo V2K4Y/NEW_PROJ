@@ -19,6 +19,29 @@
                 var sec = Math.floor(sec_ - min * 60);
                 return min + " Min " + (sec > 0 ? sec + " Sec" : "");
             };
+
+            $rootScope.convertHMS = function(value) {
+                const sec = parseInt(value, 10); // convert value to number if it's string
+                let hours   = Math.floor(sec / 3600); // get hours
+                let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+                let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+                // add 0 if value < 10
+                if (hours   < 10) {hours   = "0"+hours;}
+                if (minutes < 10) {minutes = "0"+minutes;}
+                if (seconds < 10) {seconds = "0"+seconds;}
+                return ((hours > 0 ? hours+':' : "") +minutes+':'+seconds); // Return is HH : MM : SS
+            }
+            $rootScope.convertHMS_long = function(value) {
+                const sec = parseInt(value, 10); // convert value to number if it's string
+                let hours   = Math.floor(sec / 3600); // get hours
+                let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+                let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+                // add 0 if value < 10
+                if (hours   < 10) {hours   = "0"+hours;}
+                if (minutes < 10) {minutes = "0"+minutes;}
+                if (seconds < 10) {seconds = "0"+seconds;}
+                return ((hours > 0 ? hours+" Hours " : "") +minutes+" Minutes "+seconds + " Seconds"); // Return is HH : MM : SS
+            }
         }
     ]);
 
@@ -88,6 +111,8 @@
             $scope.reviewed = true;
             $scope.show_one = true;
             $scope.report_data = {};
+            $scope.secdata = [];
+            $scope.wastedMinutes = $scope.min_converter(0);
             $scope.your_data = [];
             $scope.show_data = [];
             $scope.p_analytics_data = [];
@@ -138,6 +163,14 @@
             };
             $scope.nu_ex = function(arg) {
                 return isNaN(arg) ? 0 : arg;
+            };
+            $scope.buildQuestionEditHistoryUrl = function() {
+                var test_id = btoa($scope.report_data.test_details.tid);
+                var test_name = btoa($scope.report_data.test_details.L5);
+                var sec_id = btoa($scope.sec_id);
+                var q_id = btoa($scope.show_single_data[12]);
+                var url = `/wl_admin/content/test_edit_history?test_id=${test_id}&test_name=${test_name}&sec_id=${sec_id}&q_id=${q_id}`;
+                window.open(url, '_blank');
             };
             $scope.get_test_details = function(req_method, req_url) {
                 var req = {
@@ -221,7 +254,9 @@
                                 avg_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time / d) ?
                                     ($scope.report_data.overall_performance.total_time / d) : 0
                                 ),
-                                accuracy: $scope.nu_ex(((e * 100) / d).toFixed(2))
+                                accuracy: $scope.nu_ex(((e * 100) / d).toFixed(2)),
+                                total_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time) ?
+                                ($scope.report_data.overall_performance.total_time) : 0),
                             };
                             $scope.topper_data["Overall"] = {
                                 score: g.toFixed(2),
@@ -229,7 +264,9 @@
                                 attempted: h,
                                 correct: hh,
                                 accuracy: $scope.nu_ex(((hh * 100) / h).toFixed(2)),
-                                incorrect: h - hh
+                                incorrect: h - hh,
+                                total_time: $scope.min_converter(isFinite($scope.report_data.comparison.topper_timing) ?
+                                ($scope.report_data.comparison.topper_timing) : 0),
                             };
 
                             $scope.comparison_data = {
@@ -243,66 +280,116 @@
                             $scope.ajaxLoading = false;
                         }
 
+                        //data - scorecard
+                        let scorecard = response.data.result.data.scorecard;
+                        get_attempt_eff(scorecard);
+                        $timeout(() => {
+                            let dataArray =  getFormattedTimeAnalysis($scope.secdata);
+                            
+                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
+                            
+                            var barOptions_stacked = {
+                                tooltips: {
+                                    enabled: false
+                                },
+                                hover :{
+                                    animationDuration:0
+                                },
+                                barThickness: 2,
+                                scales: {
+                                    xAxes: [{
+                                        
+                                        ticks: {
+                                            display: true,
+                                            precision: 0,
+                                            beginAtZero:true,
+                                            fontFamily: "'Nunito', sans-serif",
+                                            fontSize:11
+                                        },
+                                        scaleLabel:{
+                                            display:true
+                                        },
+                                        gridLines: {
+                                        }, 
+                                        stacked: true
+                                    }],
+                                    yAxes: [{
+                                    
+                                        gridLines: {
+                                            display:false,
+                                            color: "#fff",
+                                            zeroLineColor: "#fff",
+                                            zeroLineWidth: 0
+                                        },
+                                        ticks: {
+                                            fontFamily: "'Nunito', sans-serif",
+                                            fontSize:11
+                                        },
+                                        stacked: true
+                                    }]
+                                },
+                                legend:{
+                                    display:false,
+                                },
+                                
+                                animation: {
+                                    onComplete: function () {
+                                        var chartInstance = this.chart;
+                                        var ctx = chartInstance.ctx;
+                                        ctx.textAlign = "left";
+                                        ctx.font = "12px Nunito";
+                                        ctx.fillStyle = "#7C7C7C";
+                                        
+                                        Chart.helpers.each(this.data.datasets.forEach(function (dataset, i) {
+                                            var meta = chartInstance.controller.getDatasetMeta(i);
+                                            Chart.helpers.each(meta.data.forEach(function (bar, index) {
+                                                data = $scope.convertHMS(parseFloat(dataset.data[index] * 60));
+                                                if(i==0){
+                                                    if (parseFloat(dataset.data[index]) > 0.3)
+                                                        ctx.fillText(data, 55, bar._model.y+4);
+                                                } else {
+                                                    if (parseFloat(dataset.data[index]) > 0.3) {
+                                                        ctx.fillText(data, bar._model.x-35, bar._model.y+4);
+                                                    }
+                                                }
+                                            }),this)
+                                        }),this);
+                                    }
+                                },
+                                pointLabelFontFamily : "Quadon Extra Bold",
+                                scaleFontFamily : "Quadon Extra Bold",
+                                maintainAspectRatio: false,
+                            };
+                            
+                            var ctx = document.getElementById("marksChart");
+                            var myChart = new Chart(ctx, {
+                                type: 'horizontalBar',
+                                data: {
+                                    labels: dataArray[0],
+                                    
+                                    datasets: [{
+                                        data: dataArray[2].map(x => (x/60).toFixed(2)),
+                                        label: 'Time wasted',
+                                        backgroundColor: "#f19292",
+                                        barPercentage: 0.5
+                                    },{
+                                        data: dataArray[1].map(x => (x/60).toFixed(2)),
+                                        label: 'Time Utilised',
+                                        backgroundColor: "#baf1a1",
+                                        barPercentage: 0.5
+                                    }]
+                                },
+                            
+                                options: barOptions_stacked,
+                            });
+                        }, 500);
+
+
                         // CHARTS
                         (Chart.defaults.global.defaultFontFamily = "Nunito"),
                         '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
                         Chart.defaults.global.defaultFontColor = "#858796";
                         Chart.defaults.global.legend.labels.usePointStyle = true;
-
-                        // Radar Chart
-                        var marksCanvas = document.getElementById("marksChart");
-                        var marksData = {
-                            labels: ["Score", "Accuracy", "Correct", "Wrong", "Time", "Percentage"],
-                            datasets: [{
-                                    label: "You",
-                                    backgroundColor: "rgba(32, 201, 166, 0.05)",
-                                    borderColor: "rgba(32, 201, 166, 0.6)",
-                                    data: [
-                                        $scope.your_data["Overall"].your_score,
-                                        $scope.your_data["Overall"].accuracy,
-                                        $scope.your_data["Overall"].correct,
-                                        $scope.your_data["Overall"].incorrect,
-                                        parseFloat((response.data.result.data.overall_performance.total_time / 60).toFixed(2)),
-                                        parseFloat(($scope.your_data["Overall"].percentage))
-                                    ]
-                                },
-                                {
-                                    label: "Topper",
-                                    backgroundColor: "rgba(231, 74, 59, 0.05)",
-                                    borderColor: "rgba(231, 74, 59, 0.6)",
-                                    data: [
-                                        $scope.comparison_data.topper.score,
-                                        $scope.comparison_data.topper.accuracy,
-                                        $scope.comparison_data.topper.correct,
-                                        $scope.comparison_data.topper.incorrect,
-                                        parseFloat((response.data.result.data.comparison.topper_timing / 60).toFixed(2)),
-                                        (($scope.comparison_data.topper.score / $scope.your_data["Overall"].total_score) * 100).toFixed(2)
-                                    ]
-                                }
-                            ]
-                        };
-
-
-                        let radarChart = new Chart(marksCanvas, {
-                            type: "radar",
-                            data: marksData,
-                            options: {
-                                scale: {
-                                    ticks: {
-                                        min: 0
-                                    }
-                                },
-                                maintainAspectRatio: false,
-
-                                legend: {
-                                    display: true,
-                                    position: "bottom",
-                                    usePointStyle: true
-                                        // fullWidth: false
-                                }
-                            }
-                        });
-
                         // Donut chart
                         var ctx = document.getElementById("myPieChart");
                         let myPieChart = new Chart(ctx, {
@@ -344,6 +431,44 @@
                                 }]
                             },
                             options: {
+                                animation: {
+                                    duration: 500,
+                                    easing: "easeOutQuart",
+                                    onComplete: function () {
+                                      var ctx = this.chart.ctx;
+                                      ctx.font = ctx.font = "13px Nunito";
+                                      ctx.textAlign = 'center';
+                                      ctx.textBaseline = 'bottom';
+                                
+                                      this.data.datasets.forEach(function (dataset) {
+                                
+                                        for (var i = 0; i < dataset.data.length; i++) {
+                                          var model = dataset._meta[Object.keys(dataset._meta)[0]].data[i]._model,
+                                              total = dataset._meta[Object.keys(dataset._meta)[0]].total,
+                                              mid_radius = model.innerRadius + (model.outerRadius - model.innerRadius)/2,
+                                              start_angle = model.startAngle,
+                                              end_angle = model.endAngle,
+                                              mid_angle = start_angle + (end_angle - start_angle)/2;
+                                
+                                          var x = mid_radius * Math.cos(mid_angle);
+                                          var y = mid_radius * Math.sin(mid_angle);
+                                
+                                          ctx.fillStyle = '#fff';
+                                          if (i == 3){ // Darker text color for lighter background
+                                            ctx.fillStyle = '#7C7C7C';
+                                          }
+                                          var percent = String(Math.round(dataset.data[i]/total*100)) + "%";      
+                                          //Don't Display If Legend is hide or value is 0
+                                          if(dataset.data[i] != 0 && dataset._meta[0].data[i].hidden != true) {
+                                            // ctx.fillText(dataset.data[i], model.x + x, model.y + y);
+                                            // Display percent in another line, line break doesn't work for fillText
+                                            if (Math.round(dataset.data[i]/total*100) > 3)
+                                                ctx.fillText(percent, model.x + x, model.y + y+10);
+                                          }
+                                        }
+                                      });               
+                                    }
+                                  },
                                 maintainAspectRatio: false,
                                 tooltips: {
                                     backgroundColor: "rgb(255,255,255)",
@@ -360,7 +485,7 @@
                                     position: "bottom",
                                     usePointStyle: true
                                 },
-                                cutoutPercentage: 70
+                                cutoutPercentage: 55
                             }
                         });
 
@@ -370,6 +495,141 @@
                             radarChart.render();
                             myPieChart.render();
                         };
+
+                        //SECTION WISE PERFORMANCE
+
+
+                        //helper functions
+
+                        function getFormattedTimeAnalysis(data) {
+                            let secNames = [];
+                            let secGoodTime = [];
+                            let secBadTime = [];
+                            data.forEach( (dataItem) => {
+                                secNames.push(dataItem[0]);
+                                secGoodTime.push(dataItem[1]);
+                                secBadTime.push(dataItem[2]);
+                            } )
+                            return ([secNames, secGoodTime, secBadTime]);
+                        }
+
+                        const getMaxKey = (obj) => Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b)
+
+                        const getMinKey = function(obj) {
+                        return Object.keys(obj).reduce(function(a, b) {
+                            return obj[a] < obj[b] ? a : b
+                            })
+                        }
+
+                        const normalize = function (rmin, rmax, tmin, tmax, m) {
+                        let scaled_m = 0
+                        if ((rmin >= 0) && (rmax >= 0) && isFinite(m)) {
+                            scaled_m = (m-rmin)/(rmax-rmin) * (tmax-rmin) + tmin
+                            scaled_m = scaled_m.toFixed(5)
+                            }
+                        return(scaled_m)
+                        }
+
+
+
+                        // funtion to get the key with max & min gScore from an object.
+                        //ACCEPTS- obj, RETURNS- The key corresponding to the max value from all the keys. 
+                        const getMinMaxScore = (scorecard) => {
+                        let gScore = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            gScore[scorecard[key][0]] = 0.80 * (normalize(0,100,0,1,(scorecard[key][1]/scorecard[key][2])*100)) +
+                            0.15 * (normalize(0,100,0,1,(scorecard[key][5]/scorecard[key][4])*100)) +
+                            0.07 * (normalize(0,100,0,1,(scorecard[key][4]/scorecard[key][3])*100)) -
+                            0.05 * (normalize(0,100,0,1,((scorecard[key][4]-scorecard[key][5])/scorecard[key][4])*100))
+                        } )
+                        let maxSub = getMaxKey(gScore);
+                        let minSub = getMinKey(gScore);
+                        let maxSubPercent = null;
+                        let minSubPercent = null;
+                        Object.keys(scorecard).forEach( (key) => {
+                            if (scorecard[key][0] == maxSub) {
+                            maxSubPercent = Math.round((scorecard[key][5]/scorecard[key][3])*100)
+                            }
+                            if (scorecard[key][0] == minSub) {
+                            minSubPercent = Math.round(((scorecard[key][4]-scorecard[key][5])/scorecard[key][3])*100)
+                            }
+                        } )
+                        return ([[maxSub, maxSubPercent], [minSub, minSubPercent]])
+                        }
+
+                        const getMinTime = (scorecard) => {
+                        let lowestTime = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            lowestTime[scorecard[key][0]] = scorecard[key][8]
+                        } )
+                        let minTimedSub = getMinKey(lowestTime);
+                        return(minTimedSub)
+                        }
+
+                        const getMaxTime = (scorecard) => {
+                        let highestTime = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            highestTime[scorecard[key][0]] = scorecard[key][8]
+                        } )
+                        let maxTimedSub = getMaxKey(highestTime);
+                        return(maxTimedSub)
+                        }
+
+                        $scope.bestWorstSection = getMinMaxScore(scorecard);
+                        $scope.fastestSection = getMinTime(scorecard);
+                        $scope.slowestSection = getMaxTime(scorecard);
+
+                        function get_attempt_eff (scorecard) {
+                            scorecard.forEach( (item) => {
+                                get_time_analytics(item);
+                            })
+                        }
+            
+                        // NEW FUNCTION - 20-3-20 - time analysis
+                        function get_time_analytics (dataItem) {
+                            // $scope.ajaxLoading = true;
+                            
+                            var req = {
+                                method: "GET",
+                                url: "/api/v1/mytests/submitdata?rid=" +
+                                    location.pathname.split("/")[3] +
+                                    "&sid=" +
+                                    dataItem[7],
+            
+                                headers: {
+                                    "Content-Type": "application/json"
+                                }
+                            };
+            
+                            $http(req).then(
+                                function(response) {
+                                    let goodtime = 0;
+                                    let badtime = 0;
+                                    if (response.data.status) {
+                                        var data = response.data.result.data;
+                                        data.sec_questions.forEach((d) => {
+                                            if ((d[1] === 0) || (d[1] === 1)) {
+                                                //d[11] gives time spent; d[1] = 0/1 for wrong/correct.
+                                                //have to iterate over all those sections for values individually.
+                                                goodtime = goodtime + d[11];
+                                            }
+            
+                                            if (d[1] == null) {
+                                                badtime = badtime + d[11];
+                                            }
+                                        })
+                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
+                                    }
+                                },
+                                function(error) {
+                                    console.log("Something went wrong! Please try again later!");
+                                }
+                            );
+                            return $scope.secdata;
+                        };
+            
+                        
+
                     },
                     function(error) {
                         console.log("Something went wrong! Please try again later!");
@@ -377,6 +637,7 @@
                 );
             };
 
+            
             $scope.get_comparison_data = function(sec_name, index) {
                 $scope.comparison_data = {
                     you: $scope.your_data[sec_name],
@@ -462,13 +723,13 @@
 
             $scope.get_details_analytics = function(sec_id, index_id) {
                 $scope.ajaxLoading = true;
+                var report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
+                if ($rootScope.root_user_data.level < 9) {
+                    report_data_url += "&priviledge_user=1";
+                }
                 var req = {
                     method: "GET",
-                    url: "/api/v1/mytests/submitdata?rid=" +
-                        location.pathname.split("/")[3] +
-                        "&sid=" +
-                        sec_id,
-
+                    url: report_data_url,
                     headers: {
                         "Content-Type": "application/json"
                     }
@@ -484,6 +745,17 @@
                             $scope.show_data_passages =
                                 $scope.p_analytics_data[index_id].passages;
                             $scope.show_single_data = $scope.show_data[0];
+                            
+                            if ($rootScope.root_user_data.level < 9) {
+                                var quality_checked_value = $scope.show_single_data[15];
+                                if(!quality_checked_value) {
+                                    quality_checked_value = false;
+                                }
+                                $timeout(function() {
+                                    $("#quality_checked").prop("checked", quality_checked_value);
+                                }, 200);
+                            }
+
                             setMathJax();
                         }
                         $scope.ajaxLoading = false;
@@ -493,6 +765,35 @@
                         console.log("Something went wrong! Please try again later!");
                     }
                 );
+            };
+            $scope.submitQualityChecked = function () {
+                var url = '/api/v1/testapp/testreport/question_quality_check';
+                var checked = $("#quality_checked").prop("checked");
+                var data = {
+                    test_id: $scope.report_data.test_details.tid,
+                    sec_id: $scope.sec_id,
+                    q_id: $scope.show_single_data[12],
+                    checked: checked
+                };
+                $scope.p_analytics_data[$scope.current_sec].data[$scope.current_index][15] = checked;
+                $scope.show_data[$scope.current_index][15] = checked;
+                $http.post(url, data).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                    }
+                    else {
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                },
+                function (error) {
+                    console.log(error);
+                });
             };
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
@@ -504,6 +805,13 @@
                     $scope.show_data_passages =
                         $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
+                    if ($rootScope.root_user_data.level < 9) {
+                        var quality_checked_value = $scope.show_single_data[15];
+                        if(!quality_checked_value) {
+                            quality_checked_value = false;
+                        }
+                        $("#quality_checked").prop("checked", quality_checked_value);
+                    }
                     setMathJax();
                 } else {
                     $scope.get_details_analytics($scope.sec_id, index_id);
@@ -512,6 +820,11 @@
             $scope.next_jump = function(index) {
                 $scope.show_single_data = $scope.show_data[index];
                 $scope.current_index = index;
+                var quality_checked_value = $scope.show_single_data[15];
+                if(!quality_checked_value) {
+                    quality_checked_value = false;
+                }
+                $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJax();
             };
             $scope.toogle_div = function(arg) {

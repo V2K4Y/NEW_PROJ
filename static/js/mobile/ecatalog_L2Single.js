@@ -362,10 +362,20 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
+				$timeout(function() {
+					var meta_title = $('meta[name=title]').attr("content");
+					var meta_description = $('meta[name=description]').attr("content");
+					if (!meta_title) {
+						$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
+					}
+					if (!meta_description) {
+						$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
+					}
+				}, 200);
 			}
 			else {
-				$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
-				$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+				$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
+				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			var page_data = response.data.page_data;
 			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
@@ -438,6 +448,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var l2_id = document.getElementById('L0_id').innerText;
 		var sku_raw = '';
 		var all_reviews = '';
+		var all_offers = '';
 		for(var i=0; i<7; i++) {
 			sku_raw += l2_id;
 			if (i > 3) continue;
@@ -456,6 +467,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			all_reviews += r;
 		}
 		all_reviews = all_reviews.slice(0, all_reviews.length-1);
+		for(let i=0; i<$scope.freshPackageData.length; i++) {
+			let f = `{
+				"@type": "Offer",
+				"url": "${location.origin+location.pathname}",
+				"name": "${$scope.freshPackageData[i].name}",
+				"priceCurrency": "INR",
+				"price": "${$scope.freshPackageData[i].varieties[0][0]}",
+				"priceValidUntil": "2021-05-29",
+				"availability": "http://schema.org/InStock",
+				"seller": {
+					"@type": "Organization",
+					"name": "${brand_name}"
+				}
+			},`;
+			all_offers += f;
+		}
+		all_offers = all_offers.slice(0, all_offers.length-1);
 		var sku = Math.abs(sku_raw).toString(32);
 		var str = new Date().getTime();
 		var a = `<script type = "application/ld+json" > {
@@ -502,21 +530,24 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"image": "${location.origin}/static/images/og_image.png",
 				"headline": "${document.title}",
 				"datePublished": "2019-08-02T07:00:00.000Z",
-				"dateModified": "2019-08-02T07:00:00.000Z",
+				"dateModified": "${new Date(new Date().setDate(new Date().getDate() - 1)).toISOString()}",
 				"author": {
-					"@type": "Organization",
-					"name": "${document.getElementById('brand_name').innerText}"
+					"@type": "Person",
+					"name": "Rohit Manglik",
+					"url": ""
 				},
 				"publisher": {
 					"@type": "Organization",
 					"name": "${document.getElementById('brand_name').innerText}",
+					"url": "https://edugorilla.com/",
 					"logo": {
 						"@type": "ImageObject",
 						"url": "${location.origin}/static/images/og_image.png"
 					}
 				},
-				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now."
-				},
+				"description": "The most expected ${title} mock test questions - ${title} online test series by ${document.getElementById('brand_name').innerText}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!",
+				"keywords": ["${title}","${title} Mock Test","${title} Mock Tests","${title} Test Series","${title} Online Test Series","${title} Practice Test","${title} Syllabus","Notification for ${title}","Application Details of ${title}","${title} Eligibility Criteria","${title} Exam Pattern","Vacancy Details for ${title}","${title} Exam Date","${title} Cut off]"]	
+			},
 				{
 				"@type": "Product",
 				"name": "${$scope.all_test.name}",
@@ -538,14 +569,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
 					"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
 				},
-				"offers": {
-					"@type": "Offer",
-					"url": "${location.origin+location.pathname}",
-					"priceCurrency": "INR",
-					"price": "${$scope.minimumPackPrice}",
-					"priceValidUntil": "2020-05-29",
-					"availability": "http://schema.org/InStock"
-				}
+				"offers": [
+					${all_offers}
+				]
 			}]
 		} </script>`;
 		$scope.schemaGenerated = true;

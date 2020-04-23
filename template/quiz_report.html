@@ -1,0 +1,326 @@
+{% extends base.html %}
+
+{% block head %}
+	<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
+	<link rel="stylesheet" href="{{ static_url('css/test_report.css') }}">
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+	<script src="{{ static_url('js/shuffle.js') }}"></script>
+	<script src="{{ static_url('js/quiz_report.js') }}"></script>
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+{% end %}
+
+{% block body %}
+<div class="IIT_JEELanding page" lang="en" ng-controller="QuizReportCtrl" ng-cloak ng-init="load()">
+	<div ng-if="ajaxLoading" class="update_loading">
+		<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+	</div>
+	<!-- breadcrumb start -->
+	<div class="TSeries_Breadcrumb">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12">
+					<ul class="TS_breadcrumb_div">
+					  	<li><a target="_self" href="/">Home</a></li>
+					  	<li><a target="_self" href="/my_profile">My Tests</a></li>
+						<li>Performance Analysis</li>
+						<li ng-bind="report_data.quiz_details.quiz_name"></li>
+					</ul> 
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- breadcrumb end -->
+	<div class="test_report_start">
+		<div class="container">
+			<div class="row test_perform">
+				<h3 class="tst_report_pr_heading"><span ng-bind="user_name"></span> Performance</h3>
+				<div class="col-xs-12 col-sm-12 col-md-12 test_report_deatils">
+					<h3 class="report_exam_name_heading" ng-bind="report_data.quiz_details.quiz_name"></h3>
+					<div class="test_report_marks_nob">
+						<div class="test_report_marks">
+							<h3><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></h3>
+							<p>Score</p>
+						</div>
+						<div class="test_report_marks">
+							<h3><span ng-bind="your_data['Overall'].accuracy"></span>%</h3>
+							<p>Accuracy</p>
+						</div>
+						<div class="test_report_marks">
+							<h3><span ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span></h3>
+							<p>AIR</p>
+						</div>
+						<div class="test_report_marks">
+							<h3><span ng-bind="your_data['Overall'].percentage"></span>%</h3>
+							<p>Percentage</p>
+						</div>
+						<div class="test_report_marks">
+							<h3><span ng-bind="your_data['Overall'].percentile"></span>%</h3>
+							<p>Percentile</p>
+						</div>
+					</div>
+					<div class="test_report_ques_atmpt">
+						<div class="ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Attempted</h4>
+							<p><span ng-bind="your_data['Overall'].attempted"></span> out of <span ng-bind="your_data['Overall'].total_questions"></span></p>
+						</div>
+						<div class="ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Correct</h4>
+							<p><span ng-bind="your_data['Overall'].correct"></span> out of <span ng-bind="your_data['Overall'].total_questions"></span></p>
+						</div>
+						<div class="ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Incorrect</h4>
+							<p><span ng-bind="your_data['Overall'].incorrect"></span> out of <span ng-bind="your_data['Overall'].total_questions"></span></p>
+						</div>
+						<div class="ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Not Attempted</h4>
+							<p><span ng-bind="your_data['Overall'].not_attempted"></span></p>
+						</div>
+						<div class="ques_atmpt_detail ques_atmpt_seprator">
+							<h4>Not Visited</h4>
+							<p><span ng-bind="your_data['Overall'].not_visited"></span></p>
+						</div>
+						<div class="ques_atmpt_detail">
+							<h4>Time Taken/Ques</h4>
+							<p><span ng-bind="your_data['Overall'].avg_time"></span></p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row report_analysis">
+				<div class="col-xs-12 col-sm-4 col-md-3">
+					<div style="text-align: center; padding-bottom: 20px;">
+						<button type="button" ng-if="show_one" ng-click="toogle_div('close')" class="btn btn-primary btn-lg" style="width:100%;" data-toggle="modal" data-target="#reviewModal">View Solutions</button>
+						<button type="button" ng-if="!show_one" ng-click="toogle_div('open')" class="btn btn-success btn-lg" style="width:100%;">Performance Analysis</button>
+					</div>
+					<div class="test_join_student" ng-if="show_one">
+						<div class="report_leader">
+							<h4>Leaderboard</h4>
+						</div>
+						<div class="student_report_name" ng-repeat="lead in report_data.leaderboard">
+							<div class="student_report_nob">
+								<p ng-bind="1+$index"></p>
+							</div>
+							<div class="student_report_nob_name">
+								<p class="tst_report_stdnt" ng-bind="lead[0]"></p>
+								<p class="tst_report_totalmarks"><span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></span></p>
+							</div>
+						</div>
+					</div>
+					<div class="test_join_student" ng-if="!show_one">
+						<div class="report_leader">
+							<h4>Categories</h4>
+						</div>
+						<div class="exm_report_tab">
+							<div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
+								<h4 ng-bind="z[0]"></h4>
+								<p><span ng-bind="z[3]"></span> Questions</p>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-xs-12 col-sm-8 col-md-9">
+					<div class="ts_report_first" ng-if="show_one">
+						<div class="test_series_score">
+							<div class="series_score_heading">
+								<div class="ts_repo_left_part">
+									<h4>Scorecard</h4>
+								</div>
+								<div class="ts_repo_right_part">
+									<!-- <a ng-click="toogle_div('close')" class="ts_perf_link">View Solution <img src="{{ static_url('images/right-arrow.png') }}"></a> -->
+								</div>
+							</div>
+							<div class="test_series_marks">
+								<table class="table tst_marks_table">
+									<thead>
+										<tr>
+										<th>Section Name</th>
+										<th>Total</th>
+										<th>Attempted</th>
+										<th>Correct</th>
+										<th>Accuracy</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr ng-repeat="x in report_data.scorecard">
+										<td ng-bind="x[0]"></td>
+										<td ng-bind="x[3]"></td>
+										<td ng-bind="x[4]"></td>
+										<td ng-bind="x[5]"></td>
+										<td ng-bind="nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'"></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+						<div class="test_series_score test_series_score_space">
+							<div class="series_score_heading">
+								<h4>Comparison</h4>
+							</div>
+							<div class="series_best_score">
+								<p>Best Score: <span ng-bind="topper_data['Overall'].score"></span>&nbsp;| &nbsp;Your Score: <span ng-bind="your_data['Overall'].your_score"></span></p>
+							</div>
+						</div>
+						<ul class="nav nav-tabs score_camparison_tabs">
+							<li ng-class="((active_class == 'Overall')?'active':'')"><a ng-click="get_comparison_data('Overall', 0)">Overall</a></li>
+							<li ng-class="((active_class == y[0])?'active':'')" ng-repeat="y in sec_home" ng-if="$index<4"><a ng-bind="y[0]" ng-click="get_comparison_data(y[0], $index)"></a></li>
+						</ul>
+						<div ng-if="sec_home.length > 4" class="Explore_modal user_TestS_moreLink" onclick="user_study_M_more()"><img src="{{ static_url('images/more.png') }}" alt="snaks_img" class="img-responsive">
+							<div class="exploreText_open user_TestSpopup" id="user_Study_M_popup">
+								<ul>
+									<li ng-repeat="y in sec_home" ng-if="$index>3" ng-click="get_comparison_data(y[0], $index)"><a ng-bind="y[0]"></a></li>
+								</ul>
+							</div>
+						</div>
+						<div class="test_series_score test_series_score_space">
+							<div class="tab-content">
+								<div id="overall" class="tab-pane fade in active">
+									<div class="test_series_marks">
+										<table class="table tst_marks_table marks_comparison_table">
+											<thead>
+												<tr>
+												<th></th>
+													<th>Score</th>
+													<th>Accuracy</th>
+													<th>Correct</th>
+													<th>Wrong</th>
+													<th>Time</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<th>You</th>
+													<td><span ng-bind="comparison_data.you.your_score"></span>/<span ng-bind="comparison_data.you.total_score | ceil"></span></td>
+													<td ng-bind="comparison_data.you.accuracy+'%'"></td>
+													<td ng-bind="comparison_data.you.correct"></td>
+													<td ng-bind="comparison_data.you.incorrect"></td>
+													<td ng-bind="min_converter(report_data.overall_performance.total_time)"></td>
+												</tr>
+												<tr>
+													<th>Topper</th>
+													<td><span ng-bind="comparison_data.topper.score"></span>/<span ng-bind="comparison_data.topper.total_score | ceil"></span></td>
+													<td ng-bind="comparison_data.topper.accuracy+'%'"></td>
+													<td ng-bind="comparison_data.topper.correct"></td>
+													<td ng-bind="comparison_data.topper.incorrect"></td>
+													<td ng-bind="min_converter(report_data.comparison.topper_timing)"></td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					 <div class="ts_report_second" ng-if="!show_one">
+						<div class="ts_ques_detail">
+							<div class="ts_repo_heading">
+								<div class="ts_repo_left_part">
+									<h3>Questions</h3>
+								</div>
+								<div class="ts_repo_right_part">
+									<!-- <a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a> -->
+								</div>
+							</div>
+							<div class="exm_reporttabcontent" ng-if="show_data.length==0">
+								<center>
+									<h4>NO Data</h4>
+								</center>
+							</div>
+							<div id="Physics" class="exm_reporttabcontent" ng-if="show_data.length>0">
+							  	<div class="ques_analysis_tab">
+								  	<button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span ng-bind="$index+1"></span>
+								  		<span ng-show="x[1]!=null" ng-class="x[1]==1 ? 'ques_attempt_mark ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
+								  	</button>
+								</div>
+								<div>
+								  	<div class="Ts_ques_solution">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
+												<h3>Question <span ng-bind="current_index+1"></span>:</h3>
+											</div>
+											<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
+												<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i class="fa fa-clock-o" aria-hidden="true"></i> <span ng-bind="convert_to_timer(show_single_data[11])"></span></span></h4>
+											</div>
+										</div>
+								  		<div ng-if="show_single_data[8]">
+											<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
+								  				<p>Your browser does not support iframes.</p>
+											</iframe>
+										</div>
+										<div ng-if="show_single_data[14]">
+											<p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])"></p>
+										</div>
+								  		<p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
+								  		<ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
+								  			<li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span> <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span><span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong Answer</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b>Your Answer</b></span></li>
+										</ul>
+										<ul class="Ts_solution_list" ng-if="show_single_data[10] == 2">
+											<li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_right_ans'">Correct Answer</span><span class="solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_wrong_ans'">Wrong Answer</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b>Your Answer</b></span></li>
+										</ul>
+										<ul class="Ts_solution_list" ng-if="show_single_data[10] == 4">
+											<li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
+												<span ng-bind="show_single_data[5][0]"></span>
+												<span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
+												<span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+												<span class="your_ans_tag"><b>Your Answer</b></span>
+											</li>
+											<li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
+												<span ng-if="show_single_data[4][0] != show_single_data[4][1]">The answer is in between <span ng-bind="show_single_data[4][0]"></span> and <span ng-bind="show_single_data[4][1]"></span></span>
+												<span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
+												<span class="solution_right_ans">Correct Answer</span>
+												<span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your Answer</b></span>
+											</li>
+										</ul>
+										<ul class="Ts_solution_list" ng-if="show_single_data[10] == 5">
+											<li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
+												<span ng-bind="show_single_data[5][0]"></span>
+												<span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
+												<span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
+												<span class="your_ans_tag"><b>Your Answer</b></span>
+											</li>
+											<li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
+												<span ng-bind="show_single_data[4][0]"></span>
+												<span class="solution_right_ans">Correct Answer</span>
+												<span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your Answer</b></span>
+											</li>
+										</ul>
+								  		<div class="Ts_ques_explanation" ng-if="show_single_data[6]">
+								  			<h3>Explanation:</h3>
+								  			<p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
+								  		</div>
+								  	</div>
+								</div>
+							</div>
+						</div>
+						<div class="Ts_ques_chnge_btn" ng-if="show_data.length>0">
+							<div class="ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
+								<button type="button" class="btn ques_chnge_btn prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i class="fa fa-angle-left"></i>&nbsp;Previous</button>
+							</div>
+							<div class="ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
+								<button type="button" class="btn ques_chnge_btn next_bttn_ts" ng-click="next_jump(current_index + 1)">Next&nbsp;<i class="fa fa-angle-right"></i></button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Alert -->
+	<div class="reportPageAlert">
+		<div ng-class="postReview.status ? 'alert-success' : 'alert-danger'" class="alert alert-dismissible show" role="alert">
+			<strong ng-bind="postReview.msg"></strong>
+			<button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().fadeOut(500);">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">function user_study_M_more(){var popup=document.getElementById("user_Study_M_popup");popup.classList.toggle("show");}</script>
+<script>
+	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode)return!1})});
+	setInterval(function() {
+		MathJax.typesetPromise();
+	}, 500);
+</script>
+{% end %}

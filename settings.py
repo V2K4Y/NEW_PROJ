@@ -48,7 +48,8 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'current_affair': 'current_affair_images',
-    'offers': 'offer_images'
+    'offers': 'offer_images',
+    'firebase_notification': 'firebase_notification_images'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -166,6 +167,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
     23. sanitizePhoneNo()                 : This function is used to sanitize phone no
     24. generateType3Coupons()          : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
+    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup 
 '''
 
 def seo_transform(x):
@@ -961,6 +963,14 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
     # Return response DS
     return device_ids_ds
 
+def getIPAddress(request_headers):
+    '''
+    Keep a record of IP address of user during Sign-up 
+    '''
+    ip_address = request_headers.get('cf-connecting-ip') or \
+                 request_headers.get('X-Forwarded-For') or \
+                 request_headers.get('X-Real-IP') 
+    return ip_address
 
 def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
     '''
@@ -999,7 +1009,7 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     return 'hour'
 
 
-async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
     '''
     Standard function used to insert a new user in database and return back the newly created entry.
     Also in situations of social-signin when "user_phone" is not known before-hand.
@@ -1027,8 +1037,8 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         password_hash = self.hash_password(password)
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, access_level;" % self.eg_hosttable_prefix
-            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified)
+            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified, ip_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID, access_level;" % self.eg_hosttable_prefix
+            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified, user_ip_address)
             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
                                                                             ($1, 'state', 'Uttar Pradesh'), \
                                                                             ($1, 'qualification', '_ _ _'), \
@@ -1284,6 +1294,12 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     dom = client['domain']
                     if dom not in data:
                         # Inital parameters taken from main table
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features AS EWCF 
+                            WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                            '''
+                        ft_allow_coupon_value = await connection.fetchval(q, client['client_id'])
                         data[dom] = {
                             'id': client['client_id'],
                             'fqdn': client['fqdn'],
@@ -1295,7 +1311,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             'ft_allow_offline_pay': client['ft_allow_offline_pay'],
                             'ft_allow_sso': client['ft_allow_sso'],
                             'ft_allow_l2_single': client['ft_allow_l2_single'],
-                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit']
+                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit'],
+                            'ft_allow_coupon_menu': ft_allow_coupon_value
                         }
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
@@ -1309,6 +1326,13 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
                 q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features AS EWCF 
+                    WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                    '''
+                ft_allow_coupon_value = await connection.fetchval(q, eg_hosttable_prefix) 
+
+                q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
@@ -1316,7 +1340,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                # Inital parameters taken from main table
                 data = {
                     'id': eg_hosttable_prefix,
                     'fqdn': res[0]['fqdn'],
@@ -1328,7 +1351,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
                     'ft_allow_sso': res[0]['ft_allow_sso'],
                     'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
-                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit']
+                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
+                    'ft_allow_coupon_menu': ft_allow_coupon_value
                 }
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True

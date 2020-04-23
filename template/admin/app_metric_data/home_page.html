@@ -1,0 +1,138 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.20/datatables.min.css"/>
+<style>
+    .add-csv {
+        position: absolute;
+        top: 5rem;
+        right: 1rem;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1 style="margin-bottom: 0px;">App Metrics Data</h1>
+    <small id="last_update_date"></small>
+</div>
+<div class="add-csv">
+    <small>
+        <a href="/admin/get_android_app_metrics?action=add_csv">Add CSV data</a>
+    </small>
+</div>
+<br />
+<div id="DataTable" style="text-align: center">
+    <table id="table_id" class="display cell-border compact" style="width:100%">
+        <thead>
+            <tr>
+                <th>App package name</th>
+                <th>Active installs</th>
+                <th>Google play rating </th>
+                <th>Status</th>
+                <th>Version name</th>
+                <th>Version code</th>
+                <th>Publishing account</th>
+                <th>App last update</th>
+            </tr>
+        </thead>
+        <tfoot>
+            <tr style="display: none;">
+                <th>App package name</th>
+                <th>Active installs</th>
+                <th>Google play rating </th>
+                <th>Status</th>
+                <th>Version name</th>
+                <th>Version code</th>
+                <th>Publishing account</th>
+                <th>App last update</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% end %}
+
+{% block footer %}
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.8.4/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.20/datatables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.10.20/sorting/datetime-moment.js"></script>
+<script>
+    $(document).ready(function() {
+        $.fn.dataTable.moment( 'DD/MM/YYYY' );
+        var dataTableCustom = $('#table_id').DataTable( {
+            ajax: {
+                url: "admin/get_android_app_metrics?action=view_data",
+                dataSrc: function(json) {
+                    for (let i=0; i<json.result.data.data.length; i++) {
+                        let active_install = parseInt(json.result.data.data[i][1]);
+                        active_install = isNaN(active_install) ? 0 : active_install
+                        let google_play_rating = parseFloat(json.result.data.data[i][2]);
+                        google_play_rating = isNaN(google_play_rating) ? 0 : google_play_rating
+                        
+                        json.result.data.data[i][1] = active_install;
+                        json.result.data.data[i][2] = google_play_rating;
+                        json.result.data.data[i][7] = localDatetimeString(json.result.data.data[i][7]);
+                    }
+                    if (json.result.data.last_upload_date) {
+                        let last_update_date = localDatetimeString(json.result.data.last_upload_date, true);
+                        $('#last_update_date').html(`(Last Updated: ${last_update_date})`);
+
+                        // Setup - add a text input to each footer cell
+                        $('#table_id tfoot th').each( function (i) {
+                            if (i == 3) return;
+                            var title = $(this).text();
+                            $(this).html( '<input type="text" placeholder="Search '+title+'" />' );
+                        });
+                        $('#table_id tfoot tr').show();
+                        // Apply the search
+                        dataTableCustom.columns().every( function (i) {
+                            if (i == 3) return;
+                            var that = this;
+                    
+                            $( 'input', this.footer() ).on( 'keyup change clear', function () {
+                                if ( that.search() !== this.value ) {
+                                    that
+                                        .search( this.value )
+                                        .draw();
+                                }
+                            } );
+                        } );
+                    }
+                    return json.result.data.data;
+                }
+            },
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+            initComplete: function () {
+                this.api().columns([3]).every( function () {
+                    var column = this;
+                    var select = $('<select><option value=""></option></select>')
+                        .appendTo( $(column.footer()).empty() )
+                        .on( 'change', function () {
+                            var val = $.fn.dataTable.util.escapeRegex(
+                                $(this).val()
+                            );
+    
+                            column
+                                .search( val ? '^'+val+'$' : '', true, false )
+                                .draw();
+                        } );
+    
+                    column.data().unique().sort().each( function ( d, j ) {
+                        select.append( '<option value="'+d+'">'+d+'</option>' )
+                    } );
+                } );
+            }
+        } );
+    } );
+
+    function localDatetimeString(date, upload_date=false) {
+        date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        if (upload_date) {
+            return (new Date(date)).toLocaleString('en-IN');    
+        }
+        else {
+            return (new Date(date)).toLocaleDateString('en-IN');
+        }
+    }
+</script>
+{% end %}

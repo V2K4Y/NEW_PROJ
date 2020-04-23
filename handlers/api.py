@@ -17,10 +17,22 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
+
+async def SamePackageExists(pool, eg_hosttable_prefix, pack_id, curr_user):
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_id_package_map AS EUPM
+            WHERE EUPM.package_id=$1 AND EUPM.user_id =$2;
+            '''% eg_hosttable_prefix
+        res = await connection.fetchval(q, pack_id, curr_user) 
+        if(res > 0):
+            return True
+        return False
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
@@ -265,12 +277,38 @@ class EC_L3(BaseHandler):
             'tests_taken': 0,
             'tests_available': 0,
             'students': 0,
-            'L3': []
+            'L3': [],
+            'quizes': []
         }
         async with self.settings['pool'].acquire() as connection:
+            # Get quiz data
+            if self.current_user is None:
+                q = '''
+                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                    WHERE EQM.visibility=9 AND EQ.l2_id=$1
+                    ORDER BY EQM.popularity;
+                    '''
+                quizes = await connection.fetch(q, L2_id)
+            else:
+                q = '''
+                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                    LEFT JOIN (
+                        SELECT DISTINCT ID AS report_id, quiz_id
+                        FROM eg_%s_quiz_report
+                        WHERE user_id=$1
+                    ) AS UQR ON UQR.quiz_id=EQ.ID
+                    WHERE EQM.visibility=9 AND EQ.l2_id=$2
+                    ORDER BY EQM.popularity;
+                    ''' % self.eg_hosttable_prefix
+                quizes = await connection.fetch(q, self.current_user, L2_id)
+            
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                SELECT L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
@@ -317,11 +355,12 @@ class EC_L3(BaseHandler):
             # Increase the test count & students count
             # The count should be realistic
             calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
-            calculated_total_users = calculated_tests_taken - (calculated_tests_taken//(calculated_tests_taken/10))
+            calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
             stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
         # Preparing Data for standard L3 format
         data['name'] = L3s[0]['l2_name']
+        data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
         data['tests_available'] = stat[0]
         data['tests_taken'] = stat[1]
         data['students'] = stat[2]
@@ -337,6 +376,22 @@ class EC_L3(BaseHandler):
                 'L4': []
             })
         data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
+        ###############################################################
+        for quiz in quizes:
+            sect_data = escape.json_decode(quiz['sect_data'])
+            sect_data_values = list(sect_data.values())[0]
+            single_quiz_data_structured = {
+                'id': quiz['quiz_id'],
+                'name': quiz['quiz_name'],
+                'duration': quiz['duration'],
+                'marks': sect_data_values['max_marks'],
+                'q_count': sect_data_values['q_count'],
+                'lang': quiz['lang_supported']
+            }
+            if self.current_user:
+                single_quiz_data_structured['report_id'] = quiz['report_id']
+            data['quizes'].append(single_quiz_data_structured)
+        ###############################################################
         self.write_api_response(data)
 
 
@@ -607,6 +662,14 @@ class TestEvaluation(BaseHandler):
                 if user_input is None:
                     insight[sec_id]['not_visited'] += 1
                 else:
+                    lang_code = str(user_input['lang_code'])
+                    '''
+                    1, 2, 3 : 4 options, multi-tick, true/false
+                    4       : Subjective numeric
+                    5       : subjective non numeric
+                    '''
+                    qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
+
                     if 'ans_arr' in user_input:
                         '''
                         Some design choices to be aware of regarding 'ans_arr':
@@ -614,13 +677,7 @@ class TestEvaluation(BaseHandler):
                                This is saved as in the same form in report insight.
                                So across all API calls (test evaluation, receiving submitted data later, ...) same idea has to be carried.
                         '''
-                        lang_code = str(user_input['lang_code'])
-                        qtmpl = qdata_reformed[sec_id]['sec_questions'][qid][2]
-                        '''
-                        1, 2, 3 : 4 options, multi-tick, true/false
-                        4       : Subjective numeric
-                        5       : subjective non numeric
-                        '''
+
                         all_correct = True
                         orig_ans_arr_mod = []
                         if qtmpl in [1, 3]:
@@ -670,12 +727,28 @@ class TestEvaluation(BaseHandler):
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
                             insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                    
                     else:
+                        # Getting the original answer or answers of a question according to question template
+                        orig_ans_arr_mod = []
+                        if qtmpl in [1, 3]:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        elif qtmpl == 2:
+                            orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        elif qtmpl == 4:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
+                        elif qtmpl == 5:
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]        
+
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
+                        
+                        insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer']]
+                    
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
+            
             marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
@@ -863,6 +936,8 @@ class TestReportSubmissionData(BaseHandler):
     async def get(self):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
+        priviledge_user = self.get_argument('priviledge_user', None)
+        quality_checked_q_ids = []
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
@@ -873,6 +948,15 @@ class TestReportSubmissionData(BaseHandler):
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
+            if priviledge_user:
+                q = '''
+                    SELECT QQCT.q_id
+                    FROM eg_%s_question_quality_check_tracking AS QQCT
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
+                    WHERE QQCT.sec_id=$1 AND UR.ID=$2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                quality_checked_res = await connection.fetch(q, sec_id, report_id)
+                quality_checked_q_ids = [_['q_id'] for _ in quality_checked_res]
         
         '''
         Content team has splitted the passage part from q_string in some tests.
@@ -952,9 +1036,37 @@ class TestReportSubmissionData(BaseHandler):
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                # This feature is only for priviledge user
+                if priviledge_user:
+                    # Detect quality checked or not
+                    quality_checked = False
+                    if que['qid'] in quality_checked_q_ids:
+                        quality_checked = True
+                    single_question.append(quality_checked)
                 # Update response_ds
-                response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')])
+                response_ds['sec_questions'].append(single_question)
         self.write_api_response(response_ds)
+
+
+class SubmitQuestionQualityCheckData(BaseHandler):
+    @authenticated
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        test_id = data['test_id']
+        sec_id = data['sec_id']
+        q_id = data['q_id']
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                if data['checked']:
+                    q = 'INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, user_id) VALUES ($1, $2, $3, $4);' % self.eg_hosttable_prefix
+                    await connection.execute(q, test_id, sec_id, q_id, self.current_user)
+                else:
+                    q = 'DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id=$1 AND sec_id=$2 AND q_id=$3;' % self.eg_hosttable_prefix
+                    await connection.execute(q, test_id, sec_id, q_id)
+
+        return self.write_api_response(1)
 
 
 class TestReportDataForPdf(BaseHandler):
@@ -1045,6 +1157,10 @@ class SubmitReviewData(BaseHandler):
             # When Boolean for "comment" evaluates to False after all the cleaning, we explicitly keep its value "None".
             # This is to make sure that we don't end with "None" and "" (empty string) cases, when in terms of insight they both represent the same thing.
             comment = None
+
+        if rating == 0:
+            # Rating can be zero in one case when all other fields are selected in android app except this.
+            return self.write_api_response("", False, "Please select all values")
 
         # Check difficulty & rating value
         if difficulty > 3 or rating > 5:
@@ -1171,6 +1287,415 @@ class QuestionErrorReport(BaseHandler):
             self.write_api_response(1)
         else:
             self.write_api_response("", False, DS['msg'])
+
+
+###########################################################################################
+# QUIZ
+
+class QuizLoad(BaseHandler):
+    '''
+    This handler fetches quiz data according to the quiz id.
+    It also sets a quiz session when an user fetches a quiz.
+    '''
+    @authenticated
+    async def get(self, quiz_id):
+        quiz_id = int(quiz_id)
+    
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Check if the quiz already attempted or not
+                q = "SELECT ID FROM eg_%s_quiz_report WHERE quiz_id=$1 AND user_id=$2;" % self.eg_hosttable_prefix
+                report_id = await connection.fetchval(q, quiz_id, self.current_user)
+                if report_id is not None:
+                    data = {
+                        'report_id': report_id
+                    }
+                    return self.write_api_response(data)
+                # Removing the quiz session of the current quiz if it exists in quiz session of same user
+                q = "DELETE FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_id=$2;" % self.eg_hosttable_prefix
+                await connection.execute(q, self.current_user, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Deleted an existing quiz session with same user_id and quiz_id in table eg_quiz_session")
+
+                # Set the quiz session token in eg_quiz_session
+                token = uuid4().hex
+                q = "INSERT INTO eg_%s_quiz_session (user_id, quiz_id, quiz_token) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                await connection.execute(q, self.current_user, quiz_id, token)
+                self.settings['log'].info(" ## DB_CALL: Inserted new quiz tession for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
+                
+                # Get Quiz data
+                q = '''
+                    SELECT EQ.quiz_name, EQ.duration, EQ.qdata, EQ.sect_data, EQM.lang_supported
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                    WHERE EQ.ID=$1;
+                    '''
+                result = await connection.fetchrow(q, quiz_id)
+        
+        response_ds = {
+            'quiz_id': quiz_id,
+            'quiz_name': result['quiz_name'],
+            'duration': result['duration'],
+            'qdata': result['qdata'],
+            'sect_data': result['sect_data'],
+            'languages': result['lang_supported']
+        }
+
+        self.auth_data_set(self.current_user, token, mode=4)    # Setting cookie
+        self.settings['log'].info(" >> Quiz session cookie set for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
+        self.write_api_response(response_ds)
+
+
+class QuizEvaluate(BaseHandler):
+    '''
+    This handler evaluates the submitted quiz by an user and generate raw report data.
+    '''
+    async def post(self):
+        '''
+        This function doesn't checks for authentication because it might happen that the login cookie got
+        expired due to the long quiz duration. Instread it verifies by the eg_quiz_session cookie and its
+        token value present in the database.
+        '''
+        '''
+        For quiz evaluation we use 6 steps:
+            1. Check authenticity of the submitted quiz by an user.
+            2. Get qdata, sect_data & answers from database.
+            3. Reshaping the fetched data for quick evaluation.
+            4. Start to evaluate the submitted questions.
+            5. Delete quiz token, update the quiz submitted count & save evaluated data into database
+            6. Update eg_quiz_ranker
+        '''
+        submitted_data = escape.json_decode(self.request.body)
+
+        #################################################################################################
+        # STEP 1: Quiz submit authenticity check
+        auth_data = self.auth_data_get(mode=4)
+        # Return if cookie data not set
+        if not auth_data:
+            msg = "Cannot submit ! Quiz session cookie expired"
+            self.settings['log'].info(msg)
+            return self.write_api_response("", False, msg)
+        # Ensuring whether quiz_session cookie matches with authenticated values
+        token, user_id, quiz_id = None, None, None
+        c_user_id, c_token = auth_data
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT quiz_token, user_id, quiz_id FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_token=$2;" % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, c_user_id, c_token)
+            self.settings['log'].info(" ## DB_CALL: For quiz submit authentication, getting quiz session cookie from database.")
+        if res:
+            token, user_id, quiz_id = res['quiz_token'], res['user_id'], res['quiz_id']
+            if token != c_token or user_id != c_user_id:
+                msg = 'Cannot submit. quiz session / user_id not matching in cookie'
+                self.settings['log'].info(msg)
+                return self.write_api_response("", False, msg)
+        else:
+            msg = 'Cannot submit. No valid quiz session exists in database'
+            self.settings['log'].info(msg)
+            return self.write_api_response("", False, msg)
+        
+        # STEP 2: DB call to get qdata, sect_data & answers
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT qdata, sect_data, answer FROM eg_quizes WHERE ID=$1;'
+            res = await connection.fetchrow(q, quiz_id)
+            self.settings['log'].info(" ## DB_CALL: For quiz evaluation `qdata` & `answer` queried from database.")
+
+        # STEP 3: Data reshaping for quick evaluation
+        default_language = submitted_data['default_language']
+        quiz_table_column_data = {
+            'qdata': escape.json_decode(res['qdata']),
+            'answer': escape.json_decode(res['answer']),
+            'sect_data': escape.json_decode(res['sect_data'])
+        }
+        # This will be later used to retrieve the order of the section
+        sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(quiz_table_column_data['qdata']['sec_details'])}
+        # This will make the quiz evaluation easy
+        qdata_reformed = {
+            x['sec_id']: {
+                'pos_marks': x['que_pos_marks'],
+                'neg_marks': x['que_neg_marks']
+            } for x in quiz_table_column_data['qdata']['sec_details']
+        }
+        submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
+
+        # STEP 4: Submitted quiz evaluation started
+        report_insight, user_input_insight, marks_scored_total = dict(), dict(), 0
+        for sec_id in quiz_table_column_data['answer'].keys():
+            if sec_id not in submitted_data_reformed:
+                continue
+            # Sectional Loop
+            report_insight[sec_id] = {
+                'not_visited': 0,
+                'not_answered': 0,
+                'solve_later': 0,
+                'correct': 0,
+                'wrong': 0,
+                'marks_scored': 0
+            }
+            '''
+            {
+                'qid_1': [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]
+            }
+            '''
+            user_input_insight[sec_id] = dict()
+            # Question Loop
+            for qid, orig_ans_arr in quiz_table_column_data['answer'][sec_id].items():
+                user_input = submitted_data_reformed.get(sec_id, dict()).get(qid)
+                if user_input is None:
+                    report_insight[sec_id]['not_visited'] += 1
+                else:
+                    if 'ans_arr' in user_input:
+                        '''
+                        Some design choices to be aware of regarding 'ans_arr':
+                            1. For consistency, always array is expected from: user_input['ans_arr']
+                               This is saved as in the same form in report insight.
+                               So across all API calls (quiz evaluation, receiving submitted data later, ...) same idea has to be carried.
+                        '''
+                        lang_code = user_input['lang_code']
+                        
+                        # 1, 3 : 4 options, true/false
+                        all_correct = True
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
+                        if len(orig_ans_arr_mod) != len(user_input['ans_arr']):
+                            all_correct = False
+                        else:
+                            for idx in user_input['ans_arr']:
+                                if int(idx) not in orig_ans_arr_mod:
+                                    all_correct = False
+                                    break
+                        if all_correct:
+                            report_insight[sec_id]['correct'] += 1
+                            report_insight[sec_id]['marks_scored'] += qdata_reformed[sec_id]['pos_marks']
+                            user_input_insight[sec_id][qid] = [1, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                        else:
+                            report_insight[sec_id]['wrong'] += 1
+                            report_insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['neg_marks']
+                            user_input_insight[sec_id][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
+                    else:
+                        if user_input['q_state'] == 1:
+                            report_insight[sec_id]['solve_later'] += 1
+                        elif user_input['q_state'] == 0:
+                            report_insight[sec_id]['not_answered'] += 1
+            marks_scored_total += report_insight[sec_id]['marks_scored']
+        
+        # STEP 5: Delete quiz token, update the quiz submitted count & save evaluated data into database
+        report_insight = escape.json_encode(report_insight)
+        user_input_insight = escape.json_encode(user_input_insight)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Delete active quiz token from eg_quiz_token
+                q = "DELETE FROM eg_%s_quiz_session WHERE user_id=$1 AND quiz_id=$2;" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Deleted quiz_session from database after successfull submission.")
+                # Update the quiz submitted count in eg_quiz_meta
+                q = "UPDATE eg_quiz_meta SET quiz_submitted_count = quiz_submitted_count + 1 WHERE ID=$1;"
+                await connection.execute(q, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Updates quiz submit count in eg_quiz_meta.")
+                # Submit report in eg_quiz_report
+                q = "INSERT INTO eg_%s_quiz_report (user_id, quiz_id, report_insight, user_input_insight, marks_scored, time_taken, default_language) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, date_submitted;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, user_id, quiz_id, report_insight, user_input_insight, marks_scored_total, submitted_data['quiz_time'], default_language)
+                # The significance of variable "date_submitted" is to keep it value same in "eg_quiz_report" and "eg_quiz_ranker" when it finds entry in both
+                report_id, date_submitted = res['id'], res['date_submitted']
+                self.settings['log'].info(" ## DB_CALL: Added quiz report in database.")
+
+        self.auth_data_delete(mode=4)   # delete cookie
+        self.settings['log'].info(" >> Quiz session cookie clear header set.")
+        
+        # STEP 6: Update eg_quiz_ranker
+        '''
+        >> Updating eg_quiz_ranker to later help in rank calculation.
+        Here we have 2 options to consider the score of a quiz for a user:
+            1. Best score
+            2. Latest score
+        We are going by the 2nd because a user wants to evaluate himself on the current given version of a quiz.
+        Also this will make the AIR more dynamic, because even a 1 time topper if scores badly for that quiz will reduce his rank.
+        '''
+        # Update the eg_quiz_ranker if the current quiz is best than the previous best of same quiz
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # First check if it requires update
+                q = '''
+                    SELECT EQRR.report_id
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id
+                    WHERE EQR.user_id=$1 AND EQR.quiz_id=$2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                previous_report_id = await connection.fetchval(q, user_id, quiz_id)
+                self.settings['log'].info(" ## DB_CALL: Getting best score from eg_quiz_ranker for update check.")
+                if previous_report_id is None:
+                    # This means it is the first time this user has given the quiz
+                    q = "INSERT INTO eg_%s_quiz_ranker (report_id, marks_scored, time_taken, date_submitted) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
+                    await connection.execute(q, report_id, marks_scored_total, submitted_data['quiz_time'], date_submitted)
+                    self.settings['log'].info(" ## DB_CALL: First time the quiz was given. Updated in eg_ranker.")
+                else:
+                    q = "UPDATE eg_%s_quiz_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE report_id=$5;" % self.eg_hosttable_prefix
+                    await connection.execute(q, report_id, marks_scored_total, submitted_data['quiz_time'], date_submitted, previous_report_id)
+                    self.settings['log'].info(" ## DB_CALL: Updated in eg_quiz_ranker.")
+        #################################################################################################
+
+        data = {'rid': report_id}
+        return self.write_api_response(data)
+
+
+class QuizReport(BaseHandler):
+    '''
+    Fetch quiz report analytics and solutions
+    '''
+    @authenticated
+    async def get(self, report_id):
+        '''
+        This handler does two jobs distinguished by 'action' query argument which are as follows:
+            • get_page_1_data: Get quiz analytics data and performance related metrics.
+            • get_page_2_data: Get the solutions of the quiz and the user submitted answer of the questions.
+        '''
+        action = self.get_argument('action', None)
+        if not report_id.isdigit():
+            return self.write_api_response("", False, "Invalid data value")
+        report_id = int(report_id)
+
+        if action == 'get_page_1_data':
+            async with self.settings['pool'].acquire() as connection:
+                # Get current report insight from eg_quiz_report
+                q = '''
+                    SELECT EQ.quiz_name, EQ.qdata, EQ.sect_data, UQR.quiz_id, UQR.report_insight, UQR.marks_scored, UQR.time_taken, UQR.default_language, UQR.date_submitted, UQR.quiz_rating::INTEGER
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_%s_quiz_report AS UQR ON EQ.ID=UQR.quiz_id
+                    WHERE UQR.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                res_user_report = await connection.fetchrow(q, report_id)
+                self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_quiz_report.")
+                '''
+                Calculate rank for current user for the given quiz.
+                For users with same score, higher rank is given to the one that submitted lastest
+                This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+
+                Also it can happen that the current report is best of the user, and so its the same in "eg_quiz_ranker" & "eg_quiz_report".
+                In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+                '''
+                q = '''
+                    SELECT COUNT(1)+1 AS rank
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id 
+                    WHERE (EQRR.marks_scored > $1 OR (EQRR.marks_scored = $2 AND EQRR.date_submitted > $3)) AND EQR.quiz_id = $4;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['quiz_id'])
+                self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given quiz.")
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_%s_quiz_ranker AS EQRR
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id
+                    WHERE EQR.quiz_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                total_unique_aspirants = await connection.fetchval(q, res_user_report['quiz_id'])
+
+                # Calculating leaderboard data
+                q = '''
+                    SELECT EU.ID, EU.user_name, EQRR.marks_scored, EQRR.report_id
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.user_id=EU.ID
+                    INNER JOIN eg_%s_quiz_ranker AS EQRR ON EQRR.report_id=EQR.ID
+                    WHERE EQR.quiz_id = $1
+                    ORDER BY EQRR.marks_scored DESC LIMIT $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                leaderboard = await connection.fetch(q, res_user_report['quiz_id'], int(os.getenv('LEADERBOARD_SIZE')))
+
+                # Get topperdata from eg_user_report
+                q = "SELECT report_insight, time_taken FROM eg_%s_quiz_report WHERE id=$1;" % self.eg_hosttable_prefix
+                topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+                self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_quiz_report.")
+
+            DS = {
+                'quiz_details' : {
+                    'quiz_rid': report_id,
+                    'quiz_name': res_user_report['quiz_name']
+                },
+                'overall_performance': {
+                    'air': [rank, total_unique_aspirants],
+                    'total_time': res_user_report['time_taken'],
+                    'topper_time': topper_report['time_taken']
+                },
+                'leaderboard': [],          # [['Shashwat Vikram', 100], ... ]
+                'report_data': {
+                    'sect_data': res_user_report['sect_data'],
+                    'user_report_insight': res_user_report['report_insight'],
+                    'topper_report_insight': topper_report['report_insight'],
+                    'default_language': res_user_report['default_language']
+                }
+            }
+            # Updating leaderboard
+            for lead in leaderboard:
+                DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored'])])
+            
+            self.write_api_response(DS)
+
+        elif action == 'get_page_2_data':
+            sec_id = self.get_argument('sid')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EQ.qdata, EQ.answer, EQM.lang_supported, UQR.user_input_insight, UQR.default_language
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_%s_quiz_report AS UQR ON EQ.ID = UQR.quiz_id
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                    WHERE UQR.ID = $1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, report_id)
+            qdata = escape.json_decode(res['qdata'])
+            answer = escape.json_decode(res['answer'])
+            user_input_insight = escape.json_decode(res['user_input_insight'])
+            
+            response_ds = {
+                'shuffling': None,
+                'sec_questions': []
+            }
+            for sec in qdata['sec_details']:
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
+                rep = user_input_insight[sec_id]
+                # Keep the default language for questions that were not choosen by user
+                default_language = res['default_language']
+                response_ds['shuffling'] = sec['shuffling']
+                
+                for idx, que in enumerate(sec['sec_questions']):
+                    '''
+                    • While choosing to show original answer, its important to give preference to the answer used during quiz evaluation.
+                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                    • Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    • Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                    Hence get is extensively used with proper return types
+                    '''
+                    current_question_language = default_language
+                    if rep.get(que['qid']):
+                        answer_status  = rep[que['qid']][0]
+                        orig_ans_arr = rep[que['qid']][1]
+                        orig_user_input = rep[que['qid']][2]
+                        correct_answer = orig_ans_arr
+                        user_input     = orig_user_input
+                        current_question_language = rep[que['qid']][3]
+                        ques_timer     = rep[que['qid']][4]
+                    else:
+                        answer_status  = None
+                        correct_answer = None
+                        # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                        orig_ans_arr = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
+                        # Original Answer Array Mod will be formed on the basis of question template this can also be reference from test_evaluation part
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        correct_answer = orig_ans_arr_mod
+                        ques_timer = 0
+                        user_input = None
+
+                    # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                    explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+
+                    '''
+                    [
+                        [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, order_sign, ques_timer, qid, lang_code]
+                    ]
+                    '''
+                    response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, que['order_sign'], ques_timer, que['qid'], current_question_language])
+            self.write_api_response(response_ds)
+        
+        else:
+            self.write_api_response("", False, "Invalid request")
 
 
 ###########################################################################################
@@ -1474,6 +1999,25 @@ class PasswordUpdate(BaseHandler):
 
 ###########################################################################################
 
+###########################################################################################
+# Firebase Topic API
+
+class FirebaseAppTopic(BaseHandler):
+    async def get(self):
+        response_ds = []
+        if self.x_device_auth_mech == 'header_based':
+            # Get required arguements if devices is android
+            L2_id = self.get_argument('L2_id', None)
+            L3_id = self.get_argument('L3_id', None)
+            if L3_id:
+                response_ds.append('eg_1_L3_%s' % L3_id)
+            else:
+                response_ds.append('eg_1_L2_%s' % L2_id)
+            return self.write_api_response(response_ds)
+        return self.write_api_response('', False, 'wrong device')
+
+
+###########################################################################################
 
 ###########################################################################################
 # User Profile
@@ -1598,6 +2142,8 @@ class UserProfileHandler(BaseHandler):
                     # If the package covers single exam then show the exam image as package image
                     if len(pack['image_url']) == 1:
                         pack_image_url = pack['image_url'][0]
+                        if pack_image_url is None:
+                            pack_image_url = '/static/images/default_exam.png'
                     else:
                         # Show default image as package image
                         pack_image_url = '/static/images/default_exam.png'
@@ -1830,7 +2376,6 @@ class Signup_GetL1(BaseHandler):
         data = [(x['id'], x['exam_name']) for x in res]
         self.write_api_response(data)
 
-
 class ForgotPassword_ST1(BaseHandler):
     async def post(self):
         # Gather input
@@ -1971,6 +2516,7 @@ class Signup_ST1(BaseHandler):
             async with connection.transaction():
                 q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                 flag = await connection.fetchval(q, mobile_no)
+
                 if flag:
                     msg = 'Phone number already registered with user.'
                     self.settings['log'].info(msg)
@@ -1983,8 +2529,7 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(msg)
                     return self.write_api_response("", False, msg)
 
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
-                
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session                
                 '''
                 Using 'version' to distinguish the behaviour of this handler.
                     > version 1: To give support to the old apps where you have to verify your phone no using OTP.
@@ -2029,7 +2574,8 @@ class Signup_ST1(BaseHandler):
                     self.auth_data_set(0, token, mode=2)
                 
                 elif version == '2':
-                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, dont_hash_password=True,)
+                    ip_address = getIPAddress(self.request.headers)
+                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True)
                     self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                     if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                         # For recruitment portal
@@ -2047,7 +2593,6 @@ class Signup_ST1(BaseHandler):
                         await connection.execute(q)
             
         self.write_api_response(1)
-
 
 class Signup_ST2(BaseHandler):
     async def post(self):
@@ -2068,7 +2613,8 @@ class Signup_ST2(BaseHandler):
                     if res and str(res['otp']) == user_otp:
                         self.settings['log'].info(" >> OTP successfully verified")
                         xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())              # Get the device type used for this session
-                        new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, dont_hash_password=True, phone_verified=True)
+                        ip_address = getIPAddress(self.request.headers)
+                        new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=True)
                         self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                         if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                             q = '''
@@ -2124,6 +2670,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             '''
             async with self.settings['pool'].acquire() as connection:
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                ip_address = getIPAddress(self.request.headers)
                 android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
 
                 if android_package_version_id is not None:
@@ -2217,7 +2764,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                 android_package_version_id = xda_device_ids_ds['android_app_package_version_id']
-
+                ip_address =  getIPAddress(self.request.headers)
                 if android_package_version_id is not None:
                     # FB credentials for android app while registering app
                     q = '''
@@ -2278,7 +2825,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                         user_data = await connection.fetchrow(q, user_email)
                         if not user_data:
                             otp, phone_no, password = 0, '', ''                           # Default values.
-                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, skip_phone_password=True, phone_verified=False)
+                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
@@ -2319,7 +2866,6 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
             else:
                 return self.write_api_response("", False, DS['error'])
 
-
 class LoginSignupGoogleFacebook_ST3(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
@@ -2333,7 +2879,8 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
                     if res:
                         if str(res['otp']) == otp:
                             xda_device_ids_ds = {'xda_device_id': res['xda_device_id'], 'android_app_package_version_id': res['android_app_package_version_id']}
-                            new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, dont_hash_password=True, phone_verified=True)
+                            ip_address =  getIPAddress(self.request.headers)
+                            new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=True)
             if str(res['otp']) == otp:
                 await self.set_current_user(new_user_data['id'], res['user_name'], 9)
                 self.write_api_response(1)
@@ -2398,6 +2945,8 @@ class EC_UnlockAjax(BaseHandler):
 
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
+        # Check if user had purchased this package earlier i.e. Active Package
+        flag=await SamePackageExists(self.settings['pool'], self.eg_hosttable_prefix,  int(pack_id), self.current_user)
         payment_gateway_meta_keys = ['pg_no_razorpay', 'pg_no_paytm']
         async with self.settings['pool'].acquire() as connection:
             # Get active payment gateway info
@@ -2411,9 +2960,9 @@ class PackageDetailsAjax(BaseHandler):
                 WHERE EP.ID=$1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, int(pack_id))
-            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % pack_id)
         payment_gateway_status = [_['meta_key'] for _ in payment_gateway_data]
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status]
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status, flag]
         self.write_api_response(DS)
 
 
@@ -3315,11 +3864,12 @@ class GoogleInAppPostPayment(BaseHandler):
                 google_dev_account_email = await connection.fetchrow(q, xda_package_name) # Fetching primary email id of registered app
 
                 q = '''
-                    SELECT EEP.price FROM eg_%s_payment_temp_session AS EPTS 
-                    INNER JOIN eg_exam_packages AS EEP ON EPTS.package_id = EEP.id
-                    WHERE EPTS.gateway_txnid = $1
+                    SELECT EAAEP.price FROM eg_%s_payment_temp_session AS EPTS
+                    INNER JOIN eg_android_app_exam_packages AS EAAEP ON EPTS.package_id = EAAEP.exam_package_id
+                    INNER JOIN eg_android_app_packages AS EAAP ON EAAP.id = EAAEP.android_app_package_id
+                    WHERE EPTS.gateway_txnid = $1 AND EAAP.package_name = $2
                     ''' % self.eg_hosttable_prefix
-                order_detail = await connection.fetchrow(q, order_id) # Fetching price from order_id
+                order_detail = await connection.fetchrow(q, order_id, xda_package_name) # Fetching price from order_id
 
             ACCESS_TOKEN = await IOLoop.current().run_in_executor(None, getAccessTokenForDevAccount, self, google_dev_account_email['acc_email']) # Generating Access token from the service account json file
 
@@ -3345,15 +3895,22 @@ class GoogleInAppPostPayment(BaseHandler):
                             await connection.execute(q, product_purchase_status["orderId"], order_id)
 
                     if "purchaseState" in product_purchase_status and product_purchase_status["purchaseState"] == 0: # purchaseState 0 means purchase successful
+                        # Documentation for below request can be read here https://developers.google.com/android-publisher/api-ref/purchases/products/acknowledge
                         acknowledge_url = "https://www.googleapis.com/androidpublisher/v3/applications/%s/purchases/products/%s/tokens/%s:acknowledge" % (xda_package_name, product_id, purchase_token)
 
                         async with aiohttp.ClientSession() as session:
                             # Acknowledging in server is required as client can bypass acknowledgment on their end which will result in auto initiation of refund after 3 days.
-                            await session.get(acknowledge_url, headers=AUTH_HEADER)
-
-                        return await awaitPaymentSuccess(**genPaySuccessAttrs(self, product_purchase_status["orderId"], order_detail['price']))
+                            await session.post(acknowledge_url, headers=AUTH_HEADER)
+                            # Documentation for below request can be read here https://developers.google.com/android-publisher/api-ref/purchases/products/get
+                            confirm_acknowledgement_url = "https://www.googleapis.com/androidpublisher/v3/applications/%s/purchases/products/%s/tokens/%s" % (xda_package_name, product_id, purchase_token)
+                            res = await session.get(confirm_acknowledgement_url, headers=AUTH_HEADER)
+                            purchase_data = await res.json()
+                        if purchase_data['acknowledgementState']: # If acknowledgement is successful return success
+                            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, product_purchase_status["orderId"], order_detail['price']))
+                        else:
+                            return self.write_api_response("", False, "purchase unsuccessful, payment if deducted will be refunded in 3 days")
                     else: # purchaseState is not success
-                        return self.write_api_response("", False, "purchase unsuccessful")
+                        return self.write_api_response("", False, "purchase unsuccessful, payment if deducted will be refunded in 3 days")
 
                 else: # Mismatch of orderId received from user and google
                     return self.write_api_response("", False, "order_id and purchase token mismatch")
@@ -3792,22 +4349,6 @@ class LeadsForm1Submit(BaseHandler):
         # Return response
         self.write_api_response(1)
 
-
-class CurrentAffair(BaseHandler):
-    async def get(self):
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT id, title, content, date_created::TEXT
-                FROM eg_current_affairs
-                WHERE origin_wl_id=$1
-                GROUP BY id
-                ORDER BY date_created DESC LIMIT 10;
-                '''
-            res = await connection.fetch(q, self.eg_hosttable_prefix)
-        data = [[x['id'], x['title'], x['content'], x['date_created']] for x in res]
-        self.write_api_response(data)
-
-
 class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
     '''
     This handler was built to handle add phone no of those users whose were signuped using social login.
@@ -4004,3 +4545,116 @@ class LiveStatsHandler(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
         self.write_api_response(response_ds)
+
+class CurrentAffairs(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action == 'get_all_current_affairs':
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY date_created DESC OFFSET $1 LIMIT $2;"
+                res = await connection.fetch(q, offset, max_row_per_page)
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
+
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_single_current_affair_by_id':
+            current_affair_id = int(self.get_argument('id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT title, content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                res = await connection.fetchrow(q, current_affair_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current affair id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+
+class CurrentNews(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        if action == 'get_all_current_news_categories':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
+                res = await connection.fetch(q)
+            response_ds = [[_['id'], _['category']] for _ in res]
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_all_current_news':
+            category_id = self.get_argument('category_id', None)
+            page = int(self.get_argument('page', 1))
+            max_row_per_page = 10
+            offset = (page - 1) * max_row_per_page
+            
+            optional_q = []; optional_q_args = []
+            if category_id:
+                category_id = int(category_id)
+                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
+                optional_q.append(q); optional_q_args.append(category_id)
+            
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            response_ds = {
+                'total_count': 0,
+                'data': []
+            }
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    %s
+                    ORDER BY ECN.date_created DESC
+                    OFFSET %s LIMIT %s
+                    ''' % (mod_optional_q, offset, max_row_per_page)
+                res = await connection.fetch(q, *optional_q_args)
+
+            if res:
+                response_ds['total_count'] = res[0]['total_count']
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], '/static/images/current_news/%s' % _['image'] if _['image'] else None] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_single_current_news_by_id':
+            current_news_id = self.get_argument('id', None)
+            if current_news_id:
+                current_news_id = int(current_news_id)
+            else:
+                return self.write_api_response("", False, "Current news id is missing!")
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT, ECNC.category, ECNM.full_article_source
+                    FROM eg_current_news AS ECN
+                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
+                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
+                    INNER JOIN eg_current_news_l0_id_map AS ECNLM ON ECNLM.current_news_id=ECN.ID
+                    WHERE ECN.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, current_news_id)
+            if res:
+                response_ds = dict(res)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid current news id!")
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")

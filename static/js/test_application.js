@@ -127,6 +127,7 @@
 		$scope.test_time_default = 0;
 		$scope.all_lang_instructions = {}; //Instructions in all Language
 		$scope.custom_features = {};
+		$scope.nonEmptySectionIndexExceptFirst = 0;
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -275,7 +276,7 @@
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
-					$scope.show_questions = $scope.sections[0];
+					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
@@ -321,7 +322,7 @@
 						background_timer();
 					}
 					ckeckRightButton();
-					$scope.user_input_arr[0].sec_data[0].ques_timer = 0;
+					$scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].sec_data[0].ques_timer = 0;
 					per_question_timer();
 
 					//download rest images
@@ -391,10 +392,19 @@
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.custom_features = json_data[3] ? json_data[3] : {};
+					for (let i=0; i<$scope.test_data['sec_details'].length; i++) {
+						if ($scope.test_data['sec_details'][0].sec_questions.length == 0) {
+							if ($scope.test_data['sec_details'][i].sec_questions.length > 0) {
+								$scope.nonEmptySectionIndexExceptFirst = i;
+								$scope.currentSecIndex = i;
+								break;
+							}
+						}
+					}
 					$scope.sections = $scope.test_data['sec_details'];
 		
 					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
-					$scope.show_questions = $scope.sections[0];
+					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));

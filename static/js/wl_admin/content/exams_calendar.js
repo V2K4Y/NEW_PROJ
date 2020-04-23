@@ -1,18 +1,38 @@
 "use strict";
 
 const NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
-
+var EVENT_TYPE_DEFINITION = {};                                                     // Holds the dictionary of the various exam events and is obtained from wl_admin
+var LINK = {};                                                                      
 window.onload = init();
 
 function init() {
     updateL0("L2");
-    updateExisitingUpcomingExamTable();
-    initializeDateRangePicker('card_upcoming_exams');
-    initializeDateRangePicker('card_edit_upcoming_exams');
+    initializeDateRangePicker();
     initializeSelect2();
+    initializeDateRangePickerFilter();
+    updateEventDropdownAndExistingUpcomgExams();
 }
 
 // ######################################### EXISITING UPCOMING EXAMS ##########################################
+
+
+function updateEventDropdownAndExistingUpcomgExams() {
+    // Function to update the event dropdown
+    let url = `/wl_admin/content/exams_calendar?action=get_event_details`;
+    $.get(url, function (resp) {
+        if(resp.status) {
+            let html = "", json_data = resp.result.data;
+            EVENT_TYPE_DEFINITION = json_data;
+            $.each(json_data, function(key, val) {
+                html += `<option value="${key}">${val}</option>`;
+            });
+            $(`#card_upcoming_exams select[name='event_id']`).html(html);               // Update select dropdown
+            $(`#card_upcoming_exams select[name='event_id']`)[0].selectedIndex = -1;    // Remove default selecion
+            updateExisitingUpcomingExamTable();
+        }
+    });
+}
+
 
 function updateExisitingUpcomingExamTable(page_id = 1) {
     function generatePaginationHTML(current_page, data_count, max_row_per_page) {
@@ -62,6 +82,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                 <tr>
                     <td>${idx+1 + (current_page - 1) * max_row_per_page}</td>
                     <td style="min-width:20em">${data.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td>${EVENT_TYPE_DEFINITION[data[6]]}</td>
                     <td style="min-width: 11em">
                         <div>${localDatetimeString(data[3])}</div>
                     </td>
@@ -79,6 +100,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                     <tr>
                         <th>#</th>
                         <th>Exam</th>
+                        <th>Event Type</th>
                         <th>Start Date</th>
                         <th>End Date</th>
                         <th>Action</th>
@@ -92,6 +114,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
     function generateRequestDS() {
         // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for
         let request_ds = {};
+        // Capture exam name
         let search_fields = ['exam_name'];
         $.each(search_fields, function(_, field_name) {
             let cleaned_val = ($(`#card_existing_upcoming_exams input[name="${field_name}"]`).val() || '').trim();
@@ -101,6 +124,17 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
             }
             request_ds[field_name] = cleaned_val;
         });
+
+        // Capture exam date
+        let from_date = null, to_date = null;
+        if($("#date_filter").val()) {
+            let date_range = $("#date_filter").data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+
         return request_ds;
     }
 
@@ -171,6 +205,9 @@ function createSubmitAction(el) {
 
         // Reference URL
         request_ds['reference_url'] = JSON.stringify($(`#${card_id} select[name="reference_url"]`).val());
+
+        //event_type
+        request_ds['event_type'] = $(`#${card_id} select[name="event_id"]`).val();
         return request_ds;
     }
 
@@ -191,39 +228,101 @@ function createSubmitAction(el) {
     let request_ds = generateRequestDS(card_id);
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            generateAlert(true, 'Successfully Created');
+            generateAlert(true, resp.msg);
             updateExisitingUpcomingExamTable();
             resetAllFields(card_id);
         }
+        else {
+            generateAlert(false, resp.msg);
+        }
     });
 }
+
 // ##################################################################################################################
 
 // ########################################## EDIT UPCOMING EXAM ####################################################
 
 function editExistingExam(exam_id) {
+    function generateEventCard(data) {
+        let card_id = `card_event_id_${data[7]}`;
+        let card_html = `
+            <div class="card" id=${card_id} style="display: none;">
+            <div class="card-header text-center">
+                <strong>${EVENT_TYPE_DEFINITION[data[7]]}</strong>
+            </div>
+            <div class="card-body text-center">
+                <form>
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label">Duration</label>
+                        <div class="col-md-6">
+                            <input class="form-control hide-cursor" name="exam_date_range" autocomplete="off" onkeydown="return false" placeholder="Select Exam Duration" required>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label">Tentative Exam Duration</label>
+                        <div class="col-md-6">
+                            <div class="pull-left-md">
+                                <input type="radio" name="tentative_exam_date" value="1" style="vertical-align:middle;" required> <label>Yes</label>
+                                <input type="radio" name="tentative_exam_date" value="0" style="vertical-align:middle; margin-left: 3em;" required><label>No</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-4 col-form-label">Official Verfication Link</label>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url" onchange="openLink(this)">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Store 'exam_id' and 'event_id'. These will later be sent back to server during form-submit -->
+                    <input name="exam_id" value="${exam_id}" style="display: none;">
+                    <input name="event_id" value="${data[7]}" style="display: none;">
+                    <input type="submit" style="display: none;">
+                </form>
+            </div>
+            <div class="card-footer">
+                <div class="text-center">
+                    <button class="btn btn-sm btn-warning" type="button" name="submit_actoin_btn" onclick="backButtonClick()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" name="submit_actoin_btn" onclick="editSubmitAction(this)">
+                        <i class="fa fa-dot-circle-o"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>`;
+        $("#existing_exam_events").append(card_html);
+        initializeDateRangePicker();
+
+        $(`#${card_id} input[name="exam_date_range"]`).data('daterangepicker').setStartDate((new Date(data[3])));     // Update startdate of exam
+        $(`#${card_id} input[name="exam_date_range"]`).data('daterangepicker').setEndDate((new Date(data[4])));       // Update enddate of exam
+        $(`#${card_id} input[name="tentative_exam_date"][value="${data[5] ? 1: 0}"]`).prop('checked', true);          // Update status of exam date
+
+        let option_html = "";
+        let reference_urls = JSON.parse(data[6]);
+        $.each(reference_urls, function(_, url) {
+            option_html += `<option value="${url}" selected>${url}</option>`;
+        });
+        
+        $(`#${card_id} select[name="reference_url"]`).html(option_html);                                              // Update status of exam date
+        $(`#${card_id}`).fadeIn(400);                                                                                 // Show edit upcoming exam card
+        LINK=  $(`#${card_id} select[name="reference_url"]`).val();
+    }
+
+    $('#card_upcoming_exams').hide();
+    $('#card_existing_upcoming_exams').hide();                                                                          // Hide existing upcoming exam card
+
     let url = `/wl_admin/content/exams_calendar?action=get_upcoming_exam_data_by_id&exam_id=${exam_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
-            let data = resp.result.data;
-            $('#card_edit_upcoming_exams .card-header strong').html(data.slice(0, 3).join(NAME_SEPARATORS));                            // Update Header by exam location
-            $('#card_edit_upcoming_exams input[name="exam_date_range"]').data('daterangepicker').setStartDate((new Date(data[3])));     // Update startdate of exam
-            $('#card_edit_upcoming_exams input[name="exam_date_range"]').data('daterangepicker').setEndDate((new Date(data[4])));       // Update enddate of exam
-            $(`#card_edit_upcoming_exams input[name="tentative_exam_date"][value="${data[5] ? 1: 0}"]`).prop('checked', true);          // Update status of exam date
-            $('#card_edit_upcoming_exams input[name="exam_id"]').val(exam_id);                                                          // Store exam_id which will be used in saving the edited data
-
-            let option_html = "";
-            let reference_urls = JSON.parse(data[6]);
-            $.each(reference_urls, function(_, url) {
-                option_html += `<option value="${url}" selected>${url}</option>`;
+            let json_data = resp.result.data;
+            $.each(json_data, function(_, node) {
+                generateEventCard(node);
             });
-            $('#card_edit_upcoming_exams select[name="reference_url"]').html(option_html);                                              // Update status of exam date
-
-            $('#card_existing_upcoming_exams').hide();                                                                                  // Hide existing upcoming exam card
-            $('#card_upcoming_exams').hide();                                                                                           // Hide create upcoming exam card
-            $('#card_edit_upcoming_exams').fadeIn(400);                                                                                 // Show edit upcoming exam card
-            // select2 dropdown does not render completely if it is hidden, hence reinitialize select2 so that it can take its maximum width
-            initializeSelect2();
+        // select2 dropdown does not render completely if it is hidden, hence reinitialize select2 so that it can take its maximum width
+        initializeSelect2();
         }
     });
 }
@@ -247,6 +346,7 @@ function editSubmitAction(el) {
 
         // Upcoming exam id will be present only if update / edit operation is done
         request_ds['exam_id'] = $(`#${card_id} input[name="exam_id"]`).val();
+        request_ds['event_type'] = $(`#${card_id} input[name="event_id"]`).val();
         return request_ds;
     }
 
@@ -261,9 +361,19 @@ function editSubmitAction(el) {
     let request_ds = generateRequestDS(card_id);
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            generateAlert(true, 'Successfully Created');
+            generateAlert(true, resp.msg);
+            backButtonClick();
         }
     });
+}
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilter();
+}
+
+function openLink(){
+    window.open(LINK);
 }
 
 // ##################################################################################################################
@@ -271,13 +381,17 @@ function editSubmitAction(el) {
 // ############################################# EVENT LISTENERS ####################################################
 
 // Make filter form enter button to prevent default submit and choose get
-$('#card_existing_upcoming_exams form').on('keypress', function(e) {
+$('#card_existing_upcoming_exams input[name="exam_name"]').on('keypress', function(e) {
     let keyCode = e.keyCode || e.which;
     if (keyCode === 13) {
         applyFilter();              // Show all existing images
         e.preventDefault();         // Prevent default behaviour
         return false;               // Prevent default behaviour
     }
+});
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilter();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
 // ######################################### Date Range Util ##########################################################
@@ -292,6 +406,27 @@ function initializeDateRangePicker() {
         linkedCalendars: false                  // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
     });
     $(`input[name="exam_date_range"]`).val('');
+}
+
+
+function initializeDateRangePickerFilter() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Next Week': [moment().add(1, 'week').startOf('week'), moment().add(1, 'week').endOf('week')],
+           'Next Month': [moment().add(1, 'month').startOf('month'), moment().add(1, 'month').endOf('month')],
+           'Next 30 days': [moment(), moment().add(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        },
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+    });
 }
 
 // ###########################################################################################################
@@ -309,6 +444,7 @@ function initializeSelect2() {
 function backButtonClick() {
     $('#card_edit_upcoming_exams').hide();  // Hide Edit Upcoming Exam
     $('#card_upcoming_exams').fadeIn(500);  // Show Create Upcoming Exam Table
+    $("#existing_exam_events").html('');    // Hide the existing exam events
     initializeSelect2();                    // Reinitialize select2 so that select2 can take its maximum width
     updateExisitingUpcomingExamTable();     // Update Existing Exam Table
 }

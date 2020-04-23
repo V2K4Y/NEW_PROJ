@@ -1,0 +1,76 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+    <div class="band">
+        <center>
+            <input type="file" value="drop csv file here" id="upload_csv_files" required/>
+            <div id="csv_file_content"></div>
+        </center>
+    </div>
+    <div class="band" style="text-align: center;">
+        <button type="button" id="button" >Upload App Metric Data</button>
+    </div>
+    
+    <br />
+    <div id="show" style="text-align: center">
+    </div>
+{% end %}
+
+
+{% block footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/4.1.2/papaparse.min.js"></script>
+<script>
+    $('#button').click(function(){
+        $('#button').text('Uploading...');
+        $('#button').prop('disabled', true);
+        $("input[type=file]").parse({
+            config: {
+                encoding: "ISO-8859-1",
+                complete: function(results) {
+                    let structured_data = structureData(results.data);
+                    var url='/admin/get_android_app_metrics?action=insert_into_db';
+                    $.post(url, JSON.stringify(structured_data)).done(function() {
+                        alert('Congrats!Upload Successful');
+                        $("#show").html('<div><a href="/admin/get_android_app_metrics">Click here</a> to view the data</a>');
+                    }).fail(function() {
+                        alert('Oops!Something Went Wrong');
+                    }).always(function() {
+                        $('#button').text('Upload App Metric Data');
+                        $('#button').prop('disabled', false);
+                    });
+                }
+            }
+        });
+    });
+    function structureData(data) {
+        let structuredData = [];
+        $.each(data, function(idx, node) {
+            if (idx == 0 || !node[0]) {
+                return;
+            }
+            let singleAppDetails = [
+                node[1],    //app_package
+                node[2],    //active_installs
+                node[3],    //gplay_rating
+                node[5],    //status
+                node[6],    //version_name
+                node[7],    //version_code
+                node[9],    //publishing_account
+                node[4]     //last_update
+            ]
+            structuredData.push(singleAppDetails);
+        });
+        return structuredData;
+    }
+</script>
+
+{% end %}

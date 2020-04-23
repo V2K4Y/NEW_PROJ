@@ -1,3 +1,9 @@
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recently clicked label of signup/payment distribution graph
     'signup_distribution': {},
     'payment_distribution': {},
@@ -11,6 +17,7 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
     'payment_distribution': '/wl_admin/analytics/payment',
     'signup_distribution': '/wl_admin/analytics/signups',
+    'free_tests_attempted_distribution': '/wl_admin/analytics/free_test_user_details',
 };
 var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
 var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js refernce for bar chart
@@ -104,11 +111,11 @@ function updateGlobalLineChartDataset(api_response) {
     }
 
     // process data of api_response to replace duplicate L2 exam by unique name
-    api_response['data'] = createDatasetOfUniqueLabels(api_response['data']);
-    var unit = api_response['date_unit'];
+    api_response['data']['data'] = createDatasetOfUniqueLabels(api_response['data']['data']);
+    var unit = api_response['data']['date_unit'];
     let date_format = getDateFormatFromDateUnit(unit);
     var dataset_clubbed_by_exam = {}, total_dataset = {}, total_count = 0;
-    $.each(api_response['data'], function(_, node) {
+    $.each(api_response['data']['data'], function(_, node) {
         if(!(node[0] in dataset_clubbed_by_exam)) {
             dataset_clubbed_by_exam[node[0]] = [];
         }
@@ -144,6 +151,8 @@ function updateGlobalLineChartDataset(api_response) {
         data.push({ x: date, y: value });
     });
     pushDataInMultiLineDataset(1, data, 'Total Test Attempted', total_count);
+    // Update last_update_date
+    updateLastUpdateDate('user_test_attempted', api_response['last_update_date'])
 
     // sort line series by total signup value. It will help to draw legends with some sense of ordering
     MULTI_LINE_CHART_DS['data'][0].sort(function(a, b) {
@@ -261,6 +270,13 @@ function updateGlobalBarChartDataset(api_response) {
         return device;
     }
 
+    function packageNameInterpret(package_name) {
+        if(package_name == null) {
+            return null;
+        }
+        return package_name == '-'? UNKNOWN_ANDROID: package_name.trim().split('.').slice(-1)[0];
+    }
+
     function aggregateDataByDeviceName(dataset) {
         function createDatasetOfUniqueLabels(dataset) {
             // Dataset may contain L2 exams of same name (if there is any L3 app). That's why it gets necessary to make each L2 exam name unique by appending package_name next to it enclosed in
@@ -278,6 +294,8 @@ function updateGlobalBarChartDataset(api_response) {
             // Create a dataset for unique label of structure, similar to [ [xda_device, new_unique_label, count] ]
             var unique_label_dataset = [];
             $.each(dataset, function(_, node) {
+                // Get last name from the package
+                node[1] = packageNameInterpret(node[1]);
                 if(node[2] == null) {
                     unique_label_dataset.push([node[0], node[1], node[3]]);
                     return;
@@ -564,18 +582,23 @@ function drawSignupPaymentBarChart(plot_direction=0) {
                         stacked: true,
                         ticks: {
                             callback: function(label) {
-                                let max_character_length = 10;
+                                let max_character_length = 15;
                                 if(label.length > max_character_length) {
                                     // Remove every word in brackets
                                     label = label.split('(')[0];
                                     if(label.length > max_character_length) {
                                         // If label length is still greater than allowed length than split the name from space and two only first two words and if the second word is '-' take third word also.
+                                        // Remove "com.edugorilla" from the label name
                                         label = label.split(' ')
                                         let new_label = label[0];
                                         if(label.length > 1) {
                                             new_label = `${new_label}${label[1] != '/'? ` ${label[1]}`: ''}${label[1] == '-' ? ` ${label[2]}`: ''}`;
                                         }
                                         label = new_label;
+                                        // If the label length is still greater than max_character_length then add '...' after certain limit but still making sure that the max character length should remain 15
+                                        if(label.length > max_character_length) {
+                                            label = label.slice(0, max_character_length - 3) + '...';
+                                        }
                                     }
                                 }
                                 return label;
@@ -910,7 +933,9 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Free Test Dataset
     if(api_response['free_tests_attempted_distribution'] != null) {
-        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']);
+        PIE_CHART_DATASETS['free_tests_attempted_distribution'] = prepareFreeTestPieChartDS(api_response['free_tests_attempted_distribution']['data']);
+        // Update last_update_date
+        updateLastUpdateDate('free_tests_attempted_distribution', api_response['free_tests_attempted_distribution']['last_update_date']);
     }
 }
 
@@ -1098,7 +1123,7 @@ function drawPieChart(dataset, canvas_wrapper_node, pointer_on_hover=false) {
 // ####################### UTILITY FUNCTIONS ##################################
 
 
-function redirectToAnalyticsPage(evt, el) {
+function redirectToAnalyticsPage(evt, el, package=true) {
     // This function will redirect to student/payment analytics page with query arguments device and days.
     var id = $(el).parents('.card').attr('id'); 
     var canvas_wrapper_class = $(el).parent()[0].className; 
@@ -1106,14 +1131,18 @@ function redirectToAnalyticsPage(evt, el) {
     var activePoints = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').getElementsAtEvent(evt);
 
     if(activePoints.length) {
-        let clickedElementindex = activePoints[0]["_index"];
-        let app_package = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.packages[clickedElementindex];
-        app_package = app_package.split('.')[2];
-
         let primary_device = PIE_CHART_CLICK_STATE_LABEL[id][0].trim().toLowerCase();
-        window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
+        let clickedElementindex = activePoints[0]["_index"];
+        if(package) {
+            let app_package = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.packages[clickedElementindex];
+            app_package = app_package.split('.')[2];
+            window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&device=${app_package}&days=${no_of_days}`;
+        } else {
+            let exam_name = $(`#${id} .${canvas_wrapper_class} canvas`).data('graph').data.labels[clickedElementindex];
+            exam_name = encodeURIComponent(exam_name);
+            window.location = `${CARD_ID_URL_MAP[id]}?primary_device=${primary_device}&exam=${exam_name}&days=${no_of_days}`;
+        }
     }
-    
 }
 
 function redirectToExamSummary(evt, el) {
@@ -1205,4 +1234,45 @@ function getNiceName(word) {
         return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
     });
     return word;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    var difference_ms = (new Date()).getTime() - date.getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+}
+
+function updateLastUpdateDate(card_id, last_update_date) {
+    let convertToTimestamp = (str_date) => new Date(str_date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    last_updated_date = convertToTimestamp(last_update_date);
+    let message = `(Last Updated: ${getTimeDifferenceFromCurrentTime(last_updated_date)} ago)`;
+    $(`#${card_id} .data_last_fetch`).html(message);
 }
