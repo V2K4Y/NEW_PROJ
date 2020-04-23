@@ -80,6 +80,16 @@
 					$scope.product = response.data.result.data;
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
+					analyticsProductData = {
+						'id': $scope.product[5],
+						'name': $scope.product[0],
+						'price' : $scope.product[2],
+						'brand': 'EG_Test series',
+						'variant': $scope.product[4],
+						'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
+						'quantity': 1
+					}; // Added product detail in a global variable for E-Commerce Analytics Tracking
+					triggerECommerceTracking('view');
 					$scope.refreshDESC($scope.product[0], $scope.product[1]);
 					//if this package is purchased earlier by user and it is currently active
 					if($scope.product[7]){
@@ -120,6 +130,8 @@
 					$scope.couponResponse.discount = data.discount;
 					$scope.totalPrice = parseFloat(($scope.product[2] - $scope.couponResponse.discount).toFixed(2));
 					$scope.couponID = $scope.couponResponse.id;
+					analyticsProductData['coupon'] = couponCode; // Adding coupon code on E-Commerce analytics data
+					analyticsProductData['price'] = $scope.totalPrice;
 					$scope.couponResponse.discount = parseFloat($scope.couponResponse.discount.toFixed(2));
 				}
 				else {
@@ -141,6 +153,8 @@
 			$scope.coupon_code = null;
 			$scope.couponID = null;
 			$scope.couponError = "";
+			analyticsProductData['coupon'] = ""; // removed coupon code
+			analyticsProductData['price'] = $scope.product[2];
 		};
 		$scope.login = function(username, password) {
 			$scope.loginMSG = "Please Wait...";
@@ -247,10 +261,11 @@
 			},1000);
 		}
 		$scope.send_payment = function (arg) {
+			gateway_type = arg;
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
-			gateway_type = arg;
+			triggerECommerceTracking('checkout', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -318,6 +333,7 @@
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
+			triggerECommerceTracking('checkout', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -335,6 +351,7 @@
 				if(response.data.status){
 					$("#signupLoadingPayment").hide();
 					var data = response.data.result.data;
+					$scope.eg_order_id = data.order_id;
 					var options = {
 						'key': data.key,
 						'amount': data.amount,
@@ -606,3 +623,32 @@
 		}
 	}]);
 })(angular);
+var analyticsProductData = {};
+async function triggerECommerceTracking(tracking_option="view", extra_param="") { // Purpose of making this function async is that it loads ec google analytics plugin and blocks the code below it, So calling it in async with main function
+	// extra_param is used for tracking payment gateway
+	if (location.host != 'testseries.edugorilla.com' || typeof ga != "function") { // Tracking is only supposed to happen for our site, additional test to check whether ga(google analytics) is used or not
+		return;
+	}
+	if (tracking_option == "view") {
+		ga('create', 'UA-77283231-2'); // This needs to added
+		ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
+
+		ga('ec:addImpression', analyticsProductData);
+		ga('ec:setAction', 'detail', {'list': 'Package Page'});
+		ga('send', 'pageview');
+		/* ***** Since Product Page View and Add to Cart are the same action hence triggering add to cart as well ******/
+		ga('ec:addProduct', analyticsProductData);
+		ga('ec:setAction', 'add', {'list': 'Package Page'});
+		ga('send', 'event', 'E-Commerce', 'Click', 'Add to Cart');
+	}
+	else if (tracking_option == "checkout") {
+		ga('ec:addProduct', analyticsProductData);
+		if (extra_param) {
+			ga('ec:setAction', 'checkout', {'list': 'Package Page'}, {'option': extra_param}); // using extra_param for payment gateway
+		}
+		else {
+			ga('ec:setAction', 'checkout', {'list': 'Package Page'});
+		}
+		ga('send', 'event', 'E-Commerce', 'Click', 'Checkout');
+	}
+}

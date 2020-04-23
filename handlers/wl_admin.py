@@ -2400,7 +2400,7 @@ class ExamReordering(BaseHandler):
                         INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, level)
                         VALUES ($1, $2, $3);
                         '''
-                    await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+                        await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
           
             return self.write_api_response(1)
 

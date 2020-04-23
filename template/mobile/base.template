@@ -39,7 +39,7 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ static_url('css/mobile/base.css') }}">
+        <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
@@ -140,7 +140,7 @@
             <!-- ############################ New Design Starts from here ################################ -->
             <!-- ######### New Menu Design ############ -->
             <div id="menu_overlay"></div>
-            <div id="tsN_sidebar" class="tsN_sidenav">
+            <div id="tsN_sidebar" class="tsN_sidenav lozad" data-background-image="{{ static_url('images/mobile_header/bg_all_object.png') }}">
                 <ul class="tsN_Slide_Menu">
                     <li>
                         <div class="eg_user_section">
@@ -414,7 +414,7 @@
             </div>
         {% block body %}{% end %}
     </content>
-    <script src="{{ static_url('js/mobile/multislider.js') }}"></script>
+    <script src="{{ static_url('js/mobile/multislider.min.js') }}"></script>
     <footer>
         {% block footer %}
         <div class="school_footer">
