@@ -1716,9 +1716,12 @@ class ajaxToggleFeature(BaseHandler):
     @privdomainauthenticated
     @userLevel5
     async def get(self):
-        if self.get_argument('render', None) is not None:
+        action = self.get_argument('action', None)
+
+        if action is None:
             self.render("admin/features_toggle.html")
-        if self.get_argument('get_data', None) is not None:
+        
+        elif action == 'get_data':
             response_ds = list()
             async with self.settings['pool'].acquire() as connection:
                 # Below feature are mentiond in the column of "eg_whitelabel_clients" and values will be set for all clients
@@ -1753,6 +1756,9 @@ class ajaxToggleFeature(BaseHandler):
                 ]
                 response_ds.append(client_ft_row)
             self.write_api_response(response_ds)
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
 
     @privdomainauthenticated
     @userLevel5
