@@ -136,7 +136,7 @@ function tabDetailsAction(client_id, client_name) {
 
     // Show modal
     $('#clients_detail_modal_label').html(client_name);
-    $("#myTab li:first-child a").tab('show');
+    $("#primary_tablist li:first-child a").tab('show');
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
