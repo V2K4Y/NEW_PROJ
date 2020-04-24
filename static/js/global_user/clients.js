@@ -6,7 +6,7 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
-    'tab_transaction': null,
+    'tab_payment_transactions': null,
     'tab_coupon_usage': null,
 };
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
@@ -118,15 +118,15 @@ function tabDetailsAction(client_id, client_name) {
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
-    $('#tab_allotted_coupons').html('');
+    $('#tab_allotted_coupon_group_details').html('');
     // Coupons Group Prices Reset
     $('#tab_coupon_group_prices').html('');
     $('#coupon_group_price_submit_button').fadeOut();
     $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
     // Transaction Graph Reset
-    if (GRAPH['tab_transaction'] != null) {
+    if (GRAPH['tab_payment_transactions'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
-        GRAPH['tab_transaction'].destroy();
+        GRAPH['tab_payment_transactions'].destroy();
     }
     if (GRAPH['tab_coupon_usage'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
@@ -192,7 +192,12 @@ function tabDetailsAction(client_id, client_name) {
     });
 }
 
-function tabAllottedCouponAction() {
+function tabAggregatedCouponsMenu() {
+    // This function should correspond to the first tab in the aggregated coupons sub-menu
+    tabAllottedCouponGroupDetails();
+}
+
+function tabAllottedCouponGroupDetails() {
     let url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
@@ -243,12 +248,12 @@ function tabAllottedCouponAction() {
                     <div class="text-muted">No Coupons Allotted</div>
                 </div>`;
         }
-        $('#tab_allotted_coupons').html(html);
+        $('#tab_allotted_coupon_group_details').html(html);
         $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
     });
 }
 
-function tabCouponGroupPricesAction() {
+function tabCouponGroupPricesViewUpdate() {
     let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
@@ -357,8 +362,8 @@ function tabClientRelationshipAction() {
     });
 }
 
-function tabGraphAction() {
-    let tab_id = 'tab_transaction';
+function tabPaymentTransactions() {
+    let tab_id = 'tab_payment_transactions';
     $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
 
     let url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
@@ -388,43 +393,6 @@ function tabGraphAction() {
         }
         // Draw graph
         drawLineGraph(graph_ds, tab_id);
-    });
-}
-
-function tabRecurrentPaymentGraph() {
-    function roundDecimals(x) {
-        return Number(Math.round(x+'e2')+'e-2');
-    }
-
-    let tab_id = 'tab_recurrent_payment_graph';
-    $(`#${tab_id} .no_data`).hide();
-    let url = `/api/v1/global_user/ajax_clients?action=recurring_payment_graph&client_id=${getCurrentClientId()}`
-    $.get(url, function(resp) {
-        let api_response = resp.result.data;
-        let unit = api_response['date_unit'];
-        let date_format = getDateFormatFromDateUnit(unit);
-
-        let graph_ds = {
-            'data': [],
-            'unit': unit,
-            'date_format': date_format,
-            'yAxis': []
-        };
-
-        if(api_response['data'].length) {
-            let data = [];
-            $.each(api_response['data'], function(_, node) {
-                let percentage_value = roundDecimals((node[1] / node[2]) * 100);
-                data.push({x: node[0], y: node[1], z: percentage_value});
-            });
-            graph_ds['data'].push({
-                label: 'Recurring Payment',
-                data: data,
-                borderColor: "#ff6384",
-                fill: false,
-            });
-        }
-        drawLineGraph(graph_ds, tab_id, true);
     });
 }
 
@@ -702,7 +670,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[2])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadCoupons(${node[0]}, '${node[1]}')">Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[1]}')">Download</button>
                         </td>
                     </tr>`;
             });
@@ -755,14 +723,14 @@ function updateCreatedCouponsTable(page_id = 1) {
                         </nav>`;
                 }
             }
-            $('#created_coupons_table').html(html_table);
-            $('#created_coupons_pagination').html(html_footer);
+            $('#manual_created_coupons_table').html(html_table);
+            $('#manual_created_coupons_pagination').html(html_footer);
         }
     });
 
 }
 
-function tabAllotNewCouponAction() {
+function tabManualAllotCoupon() {
     function updateCouponGroupDropdown() {
         let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
         $.get(url, function(resp) {
@@ -772,53 +740,20 @@ function tabAllotNewCouponAction() {
                 $.each(resp_data, function(_, node) {
                     html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
                 });
-                $(`#tab_allot_coupon select[name="coupon_group"]`).html(html);
-                $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html);
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
             }
         });
     }
 
-    $('#created_coupons_table').html('');
-    $('#tab_allot_coupon input[name="coupon_quantity"]').val('');
-    $('#tab_allot_coupon input[name="coupon_creation_reason"]').val('');
+    $('#manual_created_coupons_table').html('');
+    $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val('');
+    $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val('');
     updateCreatedCouponsTable();                                            // Update Created Coupons Table
     updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
 }
 
-function createCoupons() {
-    // Hide the confirmation modal
-    $('#confirmationModal').modal("hide");
-
-    let coupon_group_id = $(`#tab_allot_coupon select[name="coupon_group"]`).val();
-    let coupon_quantity = $('#tab_allot_coupon input[name="coupon_quantity"]').val();
-    let coupon_creation_reason = $('#tab_allot_coupon input[name="coupon_creation_reason"]').val();
-
-    let request_ds = {
-        'coupon_group': coupon_group_id,
-        'coupon_quantity': coupon_quantity,
-        'coupon_creation_reason': coupon_creation_reason
-    };
-
-    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
-    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
-    $.post(url, request_ds, function(resp) {
-        if(resp.status) {
-            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
-            generateAlert(true, 'Successfully Alloted');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
-            $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;               // Reset coupon_group dropdown
-            $(`#tab_allot_coupon input[name="coupon_quantity"]`).val('');                           // Reset coupon_quantity dropdown
-        } else {
-            generateAlert(false, 'Something went wrong');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
-        }
-    }).fail(function() {
-        generateAlert(false, 'Something went wrong');
-        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
-    });
-}
-
-function downloadCoupons(batch_id, coupon_group_name) {
+function downloadManualAllottedCouponByBatch(batch_id, coupon_group_name) {
     let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
@@ -847,27 +782,46 @@ function downloadCoupons(batch_id, coupon_group_name) {
     });
 }
 
-function selectionsConfirmSubmit() {
-    let form_handle = $('#tab_allot_coupon form');
+function manualAllotCouponFormSubmit() {
+    let form_handle = $('#tab_manual_allot_coupon form');
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;
     }
 
-    let client = $('#clients_detail_modal_label').html();
-    $('#allot_coupon_client_name').html(client);
-    // Activate the modal
-    $('#confirmationModal').modal("show");
+    if(!confirm("Are you sure ?")) {
+        return false;
+    }
+
+    let coupon_group_id = $(`#tab_manual_allot_coupon select[name="coupon_group"]`).val();
+    let coupon_quantity = $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val();
+    let coupon_creation_reason = $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val();
+
+    let request_ds = {
+        'coupon_group': coupon_group_id,
+        'coupon_quantity': coupon_quantity,
+        'coupon_creation_reason': coupon_creation_reason
+    };
+
+    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
+    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
+            generateAlert(true, 'Successfully Alloted');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
+            $(`#tab_manual_allot_coupon input[name="coupon_quantity"]`).val('');                    // Reset coupon_quantity dropdown
+        } else {
+            generateAlert(false, 'Something went wrong');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+        }
+    }).fail(function() {
+        generateAlert(false, 'Something went wrong');
+        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
+    });
 }
 
-function hideConfirmationModal() {
-    $('#confirmationModal').modal("hide");
-}
-
-// If the second modal closes, then the scrolling on first modal does not work, to enable scrolling we have to add "modal-open" class to the existing modal
-$('.modal').on('hidden.bs.modal', function () {
-    $('.modal:visible').length && $(document.body).addClass('modal-open');
-});
 
 // ####################################################################################################
 

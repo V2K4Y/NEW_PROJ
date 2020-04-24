@@ -104,29 +104,17 @@ th, td {
                         <li class="nav-item active">
                             <a class="nav-link active" data-toggle="tab" href="#tab_deatils">Details</a>
                         </li>
+                        <li class="nav-item" onclick="tabAggregatedCouponsMenu()">
+                            <a class="nav-link" href="#tab_aggregated_coupons_menu" data-toggle="tab">Coupons</a>
+                        </li>
+                        <li class="nav-item" onclick="tabPaymentTransactions()">
+                            <a class="nav-link" href="#tab_payment_transactions" data-toggle="tab">Payment Transactions</a>
+                        </li>
                         <!--
                         <li class="nav-item" onclick="tabClientRelationshipAction()">
                             <a class="nav-link" href="#tab_client_relationship" data-toggle="tab" >Client Relationship</a>
                         </li>
                         -->
-                        <li class="nav-item" onclick="tabAllottedCouponAction()">
-                            <a class="nav-link" href="#tab_allotted_coupons" data-toggle="tab">Alloted Coupons</a>
-                        </li>
-                        <li class="nav-item" onclick="tabCouponGroupPricesAction()">
-                            <a class="nav-link" href="#tab_coupon_group_prices" data-toggle="tab">Coupon Group Prices</a>
-                        </li>
-                        <li class="nav-item" onclick="tabGraphAction()">
-                            <a class="nav-link" href="#tab_transaction" data-toggle="tab">Transactions Graph</a>
-                        </li>
-                        <!-- <li class="nav-item" onclick="tabRecurrentPaymentGraph()">
-                            <a class="nav-link" href="#tab_recurrent_payment_graph" data-toggle="tab">Recurring Payment Graph</a>
-                        </li> -->
-                        <li class="nav-item" onclick="tabCouponUsage()">
-                            <a class="nav-link" href="#tab_coupon_usage" data-toggle="tab">Coupon Usage</a>
-                        </li>
-                        <li class="nav-item" onclick="tabAllotNewCouponAction()">
-                            <a class="nav-link" href="#tab_allot_coupon" data-toggle="tab">Allot New Coupons</a>
-                        </li>
                     </ul>
                     <!-- Tab panes -->
                     <div class="tab-content">
@@ -183,14 +171,95 @@ th, td {
                         <!-- Client Relationship tab -->
                         <div class="tab-pane" id="tab_client_relationship">
                         </div>
-                        <!-- Alloted Coupons tab -->
-                        <div class="tab-pane" id="tab_allotted_coupons">
-                        </div>
-                        <!-- Coupon-group Prices tab -->
-                        <div class="tab-pane" id="tab_coupon_group_prices">
+                        <!-- Aggregated Coupons Tab -->
+                        <div class="tab-pane" id="tab_aggregated_coupons_menu">
+                            <ul class="nav nav-tabs">
+                                <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedCouponsMenu()" -->
+                                <li class="nav-item active" onclick="tabAllottedCouponGroupDetails()">
+                                    <a class="nav-link active" href="#tab_allotted_coupon_group_details" data-toggle="tab">Alloted Coupon Groups</a>
+                                </li>
+                                <li class="nav-item" onclick="tabCouponGroupPricesViewUpdate()">
+                                    <a class="nav-link" href="#tab_coupon_group_prices" data-toggle="tab">Coupon Group Prices</a>
+                                </li>
+                                <li class="nav-item" onclick="tabCouponUsage()">
+                                    <a class="nav-link" href="#tab_coupon_usage" data-toggle="tab">Coupon Usage</a>
+                                </li>
+                                <li class="nav-item" onclick="tabManualAllotCoupon()">
+                                    <a class="nav-link" href="#tab_manual_allot_coupon" data-toggle="tab">Manual Allot Coupons</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+                                <!-- Alloted Coupons tab -->
+                                <div class="tab-pane active" id="tab_allotted_coupon_group_details">
+                                </div>
+                                <!-- Coupon-group Prices tab -->
+                                <div class="tab-pane" id="tab_coupon_group_prices">
+                                </div>
+                                <!-- Coupon Usage Graph -->
+                                <div class="tab-pane" id="tab_coupon_usage">
+                                    <!-- This construct allows for scrolling -->
+                                    <div class="canvasWrapper">
+                                        <div class="canvasAreaWrapper">
+                                            <canvas class="chartjs-render-monitor">
+                                            </canvas>
+                                        </div>
+                                        <div style="display: none;" class="no_data text-center">
+                                            <div class="text-center">
+                                                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                                <div class="text-muted">No Coupon Usage</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Manual Allot New Coupons -->
+                                <div class="tab-pane" id="tab_manual_allot_coupon">
+                                    <div class="row">
+                                        <!-- Allot New -->
+                                        <div class="col-12">
+                                            <form>
+                                                <!-- Coupon Group -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Group</label>
+                                                    <div class="col-md-6">
+                                                        <select class="form-control" name="coupon_group" required>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- Coupon Quantity -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Quantity</label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="number" min="1" name="coupon_quantity" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Reason for creating coupons -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Reason</label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
+                                                    </div>
+                                                </div>
+                                                <div class="text-center">
+                                                    <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="manualAllotCouponFormSubmit();">
+                                                        <i class="fa fa-dot-circle-o"></i> Allot
+                                                    </button>
+                                                </div>
+                                                <input type="submit" style="display: none;">
+                                            </form>
+                                        </div>
+                                        <!-- Show existing -->
+                                        <div class="col-12">
+                                            <div id="manual_created_coupons_table">
+                                            </div>
+                                            <div id="manual_created_coupons_pagination" class="row justify-content-center">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <!-- Transactions tab -->
-                        <div class="tab-pane" id="tab_transaction">
+                        <div class="tab-pane" id="tab_payment_transactions">
                             <!-- This construct allows for scrolling -->
                             <div class="canvasWrapper">
                                 <div class="canvasAreaWrapper">
@@ -204,108 +273,12 @@ th, td {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <!-- Recurring Payment tab -->
-                        <div class="tab-pane" id="tab_recurrent_payment_graph">
-                            <!-- This construct allows for scrolling -->
-                            <div class="canvasWrapper">
-                                <div class="canvasAreaWrapper">
-                                    <canvas class="chartjs-render-monitor">
-                                    </canvas>
-                                </div>
-                                <div style="display: none;" class="no_data text-center">
-                                    <div class="text-center">
-                                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                        <div class="text-muted">No Payment Activity</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Coupon Usage -->
-                        <div class="tab-pane" id="tab_coupon_usage">
-                            <!-- This construct allows for scrolling -->
-                            <div class="canvasWrapper">
-                                <div class="canvasAreaWrapper">
-                                    <canvas class="chartjs-render-monitor">
-                                    </canvas>
-                                </div>
-                                <div style="display: none;" class="no_data text-center">
-                                    <div class="text-center">
-                                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                        <div class="text-muted">No Coupon Usage</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="tab-pane" id="tab_allot_coupon">
-                            <div class="row">
-                                <div class="col-12">
-                                    <form>
-                                        <!-- Coupon Group -->
-                                        <div class="form-group row justify-content-center">
-                                            <label class="col-md-3 col-form-label">Coupon Group</label>
-                                            <div class="col-md-6">
-                                                <select class="form-control" name="coupon_group" required>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <!-- Coupon Quantity -->
-                                        <div class="form-group row justify-content-center">
-                                            <label class="col-md-3 col-form-label">Coupon Quantity</label>
-                                            <div class="col-md-6">
-                                                <input class="form-control" type="number" min="1" name="coupon_quantity" required>
-                                            </div>
-                                        </div>
-                                        <!-- Reason for creating coupons -->
-                                        <div class="form-group row justify-content-center">
-                                            <label class="col-md-3 col-form-label">Reason</label>
-                                            <div class="col-md-6">
-                                                <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
-                                            </div>
-                                        </div>
-                                        <div class="text-center">
-                                            <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="selectionsConfirmSubmit();">
-                                                <i class="fa fa-dot-circle-o"></i> Allot
-                                            </button>
-                                        </div>
-                                        <input type="submit" style="display: none;">
-                                    </form>
-                                </div>
-                                <div class="col-12">
-                                    <div id="created_coupons_table">
-                                    </div>
-                                    <div id="created_coupons_pagination" class="row justify-content-center">
-                                    </div>
-                                </div>
-                            <div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal -->
-<div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog" style="display: none;z-index: 999999;" aria-hidden="true">
-    <div class="modal-dialog modal-danger" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">Confirm Allot Coupons</h4>
-                <button class="close" type="button" onclick="hideConfirmationModal();" aria-label="Close">
-                    <span aria-hidden="true">×</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>This will create coupons for the client &nbsp;<span id="allot_coupon_client_name" style="font-weight: bold; text-decoration: underline;"></span>
-                </p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-danger" id = "importbtn" type="button" onclick="createCoupons();">Allot</button>
-                <button class="btn btn-secondary" type="button" onclick="hideConfirmationModal();">Cancel</button>
             </div>
         </div>
     </div>
