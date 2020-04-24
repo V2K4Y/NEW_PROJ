@@ -75,7 +75,7 @@ async def main():
             SELECT EWCF.client_id AS id, EWC.fqdn AS base_url
             FROM eg_whitelabel_client_features AS EWCF
             INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID=EWCF.client_id
-            WHERE EWCF.meta_key ='ft_allow_sitemap'
+            WHERE EWCF.meta_key ='ft_allow_sitemap';
             '''
         wl_clients = await connection.fetch(q)
     
@@ -91,20 +91,20 @@ async def main():
         L0_data.append(stat_dom)
         async with pool.acquire() as connection:
             q = '''
-                    SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name
-                    FROM eg_exams AS L0
-                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
-                    INNER JOIN eg_%s_exam_subscription AS ES_0 ON ES_0.ID = L0.ID
-                    INNER JOIN eg_%s_exam_subscription AS ES_1 ON ES_1.ID = L1.ID
-                    INNER JOIN eg_%s_exam_subscription AS ES_2 ON ES_2.ID = L2.ID
-                    INNER JOIN eg_%s_section_subscription AS ES_3 ON ES_3.ID = L3.ID
-                    INNER JOIN eg_%s_section_subscription AS ES_4 ON ES_4.ID = L4.ID
-                    WHERE L4.level=4
-                    ORDER BY L0.id;
-                    '''%(wlc['id'], wlc['id'], wlc['id'], wlc['id'], wlc['id'])
+                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name
+                FROM eg_exams AS L0
+                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_exam_subscription AS ES_0 ON ES_0.ID = L0.ID
+                INNER JOIN eg_%s_exam_subscription AS ES_1 ON ES_1.ID = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS ES_2 ON ES_2.ID = L2.ID
+                INNER JOIN eg_%s_section_subscription AS ES_3 ON ES_3.ID = L3.ID
+                INNER JOIN eg_%s_section_subscription AS ES_4 ON ES_4.ID = L4.ID
+                WHERE L4.level=4
+                ORDER BY L0.id;
+                '''%(wlc['id'], wlc['id'], wlc['id'], wlc['id'], wlc['id'])
             res = await connection.fetch(q)
         for dt in res:
             # Append url's in L0, L1 and L2 respectively
@@ -127,15 +127,15 @@ async def main():
             child_sitemap_dir = '../../static/sitemaps'
             child_sitemap_base_link = 'static/sitemaps'
         else:
-            wl_sitemap_base_dir = '../../static/wl_sitemaps'
-            child_sitemap_base_link = 'static/wl_sitemaps/%s' % wlc['id']
-            if not os.path.exists(wl_sitemap_base_dir):
-                os.mkdir(wl_sitemap_base_dir)
-            
-            main_sitemap_dir = '%s/%s' % (wl_sitemap_base_dir, wlc['id'])
-            child_sitemap_dir = '%s/%s' % (wl_sitemap_base_dir, wlc['id'])
-            if not os.path.exists(child_sitemap_dir):
-                os.mkdir(child_sitemap_dir)
+            client_folder = wlc['id'] + 251994
+            wl_client_dir = '../../%s/%s' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
+            # If client folder not exists then make a folder
+            if not os.path.exists(wl_client_dir):
+                os.mkdir(wl_client_dir)
+            main_sitemap_dir = child_sitemap_dir = '%s/sitemaps' % wl_client_dir
+            child_sitemap_base_link = '%s/%s/sitemaps' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
+            if not os.path.exists(main_sitemap_dir):
+                os.mkdir(main_sitemap_dir)
 
         create_sitemap(L0_data, "%s/%s" % (child_sitemap_dir, level0_filename))
         create_sitemap(L1_data, "%s/%s" % (child_sitemap_dir, level1_filename))

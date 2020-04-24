@@ -719,8 +719,8 @@ async def userTestAccessEligibility(self, test_id):
         # The re-attempt test feature is true as default.
         # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
         q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-        disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
-        if disallow_test_reattempt:
+        ft_disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
+        if ft_disallow_test_reattempt:
             q = 'SELECT COUNT(1) FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
             previous_report_of_this_test = await connection.fetchval(q, test_id, self.current_user)
             if previous_report_of_this_test:
