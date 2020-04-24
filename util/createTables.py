@@ -1189,15 +1189,30 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in this table would prevent the gateway from showing in app & website.
             Value of this key is of no importance.
-
-        Presence of this key in this table would prevent the gateway from showing in app & website.
-        Value of this key is of no importance.
+    • ft_disallow_test_reattempt
+        Full form of key:
+            Feature (ft) disallow test reattempt
+        Idea:
+            Presence of this key in this table would prevent the user to give a test multiple times.
+            Value of this key is of no importance.
+    • ft_allow_sitemap
+        Full form of key:
+            Feature (ft) allow sitemap
+        Idea:
+            Presence of this key in this table would allow to create & update sitemap of the wl_client.
+            Value of this key is of no importance.
+    • ft_allow_coupon_menu
+        Full form of key:
+            Feature (ft) allow coupon menu
+        Idea:
+            Presence of this key in this table would allow to show discount coupon menu link in sidebar menu.
+            Value of this key is of no importance.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
     ID SERIAL NOT NULL,
     client_id INTEGER NOT NULL,
-    meta_key VARCHAR(25) NOT NULL,
+    meta_key VARCHAR(32) NOT NULL,
     meta_value TEXT NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
