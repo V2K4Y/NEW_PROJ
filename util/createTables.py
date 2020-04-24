@@ -2465,6 +2465,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['url_privacy_policy', ''],
             ['url_blog', ''],
             ['url_advertise_with_us', ''],
+            ['android_main_app_url', ''],
             ['url_facebook', ''],
             ['url_twitter', ''],
             ['url_youtube', ''],
