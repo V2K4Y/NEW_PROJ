@@ -205,7 +205,7 @@ function onChangeUpdateElementsInCurrentRow(html_obj, update_immediately=false) 
             if(html_obj == null) {
                 $.each(REVENUE_RELATIONSHIP_TYPES[1], function(pack_type, node_pack_type) {
                     $.each(node_pack_type, function(validity, base_price) {
-                        let tr_handle = $(`#eg_2_af2_${pack_type}_${validity}`);
+                        let tr_handle = $(`#eg_2_af1_${pack_type}_${validity}`);
                         singleRowUpdater(tr_handle);
                     });
                 });
@@ -274,7 +274,7 @@ function getSettlementModelInput() {
                         <tr>
                             <th rowspan="2">Days</th>
                             <th colspan="2">Client Base Price</th>
-                            <th colspan="4">Example <u class="dotted_underline">Client Selling Price</u> and <u class="dotted_underline">Profit</u></th>
+                            <th colspan="4">Example <kbd>Client Selling Price</kbd> and <kbd>Profit</kbd></th>
                         </tr>
                         <tr>
                             <th>Minimum Allowed</th>
@@ -328,7 +328,7 @@ function getSettlementModelInput() {
                                 <div>Min Client Selling Price at <span class="af_cl_revenue_share_percent">${minimum_revenue_share_percent}</span>%</div>
                                 <div class="small text-muted text-center">Minimum selling price that client must have</div>
                             </th>
-                            <th colspan="4">Example <u class="dotted_underline">Client Selling Price</u> and <u class="dotted_underline">Profit</u></th>
+                            <th colspan="4">Example <kbd>Client Selling Price</kbd> and <kbd>Profit</kbd></th>
                         </tr>
                         <tr>
                             <th>Client Selling Price</th>
@@ -372,18 +372,18 @@ function getSettlementModelInput() {
             let table_html = '';
             $.each(node_pack_type, function(validity, base_price) {
                 table_html += `
-                    <tr id="eg_2_af2_${pack_type}_${validity}">
+                    <tr id="eg_2_af1_${pack_type}_${validity}">
                         <td>${validity}</td>
                         <td style="min-width: 100px;">
                             <form>
-                                <input class="form-control curr_base_price" type="number" step="0.01" min="${REVENUE_RELATIONSHIP_TYPES[1][pack_type][validity]}" value="${REVENUE_RELATIONSHIP_TYPES[1][pack_type][validity]+10}" onclick="onChangeUpdateElementsInCurrentRow(this)" onkeyup="onChangeUpdateElementsInCurrentRow(this)">
+                                <input class="form-control curr_base_price" type="number" step="0.01" min="${REVENUE_RELATIONSHIP_TYPES[1][pack_type][validity]}" value="${REVENUE_RELATIONSHIP_TYPES[1][pack_type][validity]}" onclick="onChangeUpdateElementsInCurrentRow(this)" onkeyup="onChangeUpdateElementsInCurrentRow(this)">
                                 <input type="submit" style="display: none">
                             </form>
                         </td>
-                        <td class="max_selling_price"></td>
                         <td>
                             <input class="form-control client_selling_price" type="number" step="0.01" onclick="onChangeUpdateElementsInCurrentRow(this)" onkeyup="onChangeUpdateElementsInCurrentRow(this)">
                         </td>
+                        <td class="max_selling_price"></td>
                         <td class="affiliate_profit"></td>
                         <td class="client_profit"></td>
                         <td class="edugorilla_profit"></td>
@@ -400,17 +400,18 @@ function getSettlementModelInput() {
                         <tr>
                             <th rowspan="3">Days</th>
                             <th rowspan="3">Base Price</th>
-                            <th colspan="5">Example <u class="dotted_underline">Client Selling Price</u> and <u class="dotted_underline">Profit</u></th>
+                            <th colspan="5">Example <kbd>Client Selling Price</kbd> and <kbd>Profit</kbd></th>
                         </tr>
                         <tr>
-                            <th colspan="2">Selling Price</th>
-                            <th rowspan="2">My Profit</th>
-                            <th rowspan="2">Client's Profit</th>
-                            <th rowspan="2">EduGorilla Profit</th>
+                            <th colspan="2">Client Selling Price</th>
+                            <th colspan="3">Profit</th>
                         </tr>
                         <tr>
-                            <th>Maximum Allowed</th>
                             <th>Current Value</th>
+                            <th>Maximum Allowed</th>
+                            <th>My Profit</th>
+                            <th>Client's Profit</th>
+                            <th>EduGorilla Profit</th>
                         </tr>
                     </thead>
                     <tbody>

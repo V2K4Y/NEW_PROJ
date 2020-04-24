@@ -649,17 +649,23 @@ class AddClient(GlobalUser_BaseHandler):
                     )),
                     # Non-Prestigious
                     ('PT_2', OrderedDict((
-                        ('30', 199),
-                        ('90', 399),
-                        ('180', 599),
-                        ('365', 699))
-                    ))
+                        ('30', 99),
+                        ('90', 199),
+                        ('180', 299),
+                        ('365', 499))
+                    )),
+                    # Mega Package
+                    ('PT_3', OrderedDict((
+                        ('30', 149),
+                        ('90', 249),
+                        ('365', 599)
+                    )))
                 ))
             },
             # % sharing model
             {
                 'model_code': 2,
-                'model_breakdown': 10
+                'model_breakdown': 5
             }
         ]
 
