@@ -75,7 +75,7 @@ async def main():
             SELECT EWCF.client_id AS id, EWC.fqdn AS base_url
             FROM eg_whitelabel_client_features AS EWCF
             INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID=EWCF.client_id
-            WHERE EWCF.meta_key ='ft_allow_sitemap'
+            WHERE EWCF.meta_key ='ft_allow_sitemap';
             '''
         wl_clients = await connection.fetch(q)
     

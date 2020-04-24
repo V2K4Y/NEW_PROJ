@@ -1729,7 +1729,7 @@ class ajaxToggleFeature(BaseHandler):
                 clients_features_1 = await connection.fetch(q)
                 # Below features are set as meta and is not necessary that their values will be set for all clients.
                 q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'])
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'])
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1804,7 +1804,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_allow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 

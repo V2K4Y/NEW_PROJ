@@ -346,7 +346,7 @@ class EC_L3(BaseHandler):
             res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
             # Re-attempt setting of the wl_client
             q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
             
         if res_stat is None:
             # This happens when the L2 is newly created and we don't have any L5s listed in it.
@@ -2106,7 +2106,7 @@ class UserProfileHandler(BaseHandler):
 
                     # Re-attempt setting of the wl_client
                     q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-                    disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+                    disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
 
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
             response_ds_attemped = []
