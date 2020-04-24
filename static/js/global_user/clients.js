@@ -311,56 +311,71 @@ function tabCouponGroupPricesViewUpdate() {
     });
 }
 
-function tabClientRelationshipAction() {
-    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(resp) {
-        let data = JSON.parse(resp.result.data);
-        if (data['model_code'] == 1) {
-            let html = "";
-            // For each table
-            $.each(data['model_breakdown'], function(pack_type, packs) {
-                // For each pack type
-                let temp = "";
-                $.each(packs, function(duration, base_val) {
-                    temp += `
+
+function tabClientRevenueRelationship() {
+    function generateHTMLData(revenue_relationship) {
+        let html = '';
+        if (revenue_relationship['model_code'] == 1) {
+            $.each(revenue_relationship['model_breakdown'], function(pack_type, node_pack_type) {
+                let table_html = '';
+                $.each(node_pack_type, function(validity, base_price) {
+                    table_html += `
                         <tr>
-                            <td>${duration}</td>
-                            <td>${base_val}</td>
-                        </tr>`;
+                            <th>${validity}</th>
+                            <th>${base_price}</th>
+                        </tr>
+                        `;
                 });
-                html += `
-                    <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                        <thead class="thead-light">
-                            <tr>
-                                <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
-                            </tr>
-                        </thead>
-                        <thead>
-                            <tr>
-                                <th>Days</th>
-                                <th>Base Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${temp}
-                        </tbody>
+                table_html = `
+                    <table class="table table-sm table-hover table-bordered text-center">
+                    <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                    </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${table_html}
+                    </tbody>
                     </table>`;
+                html += table_html;
             });
-            $('#tab_client_relationship').html(html);
-        } else if(data['model_code'] == 2) {
-            let html = `
+            // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
+            html = `
+                <p class="text-center font-weight-bold"><u>Base Price Model</u></p>
+                <div class="table-responsive">
+                    ${html}
+                </div>`;
+        } else if(revenue_relationship['model_code'] == 2) {
+            html = `
+                <p class="text-center font-weight-bold"><u>Percent Share Model</u></p>
                 <form class="form-horizontal">
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Revenue Share %</label>
-                        <div class="col-md-9">
-                            <input class="form-control" type="text" disabled="" placeholder=${data['model_breakdown']}>
+                    <div class="form-group row justify-content-center text-center">
+                        <label class="col-lg-2 col-form-label">
+                            <div><strong>Revenue Share %</strong></div>
+                            <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
+                        </label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                         </div>
                     </div>
                 </form>`;
-            $('#tab_client_relationship').html(html);
         }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(resp) {
+        let revenue_relationship = JSON.parse(resp.result.data);
+        $('#tab_client_revenue_relationship').html(generateHTMLData(revenue_relationship));
     });
 }
+
 
 function tabPaymentTransactions() {
     let tab_id = 'tab_payment_transactions';

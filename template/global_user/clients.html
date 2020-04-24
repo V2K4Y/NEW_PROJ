@@ -38,7 +38,7 @@ th, td {
     z-index: 3;
     cursor: pointer;
     background-color: white;
- }
+}
 </style>
 
 {% end %}
@@ -110,11 +110,9 @@ th, td {
                         <li class="nav-item" onclick="tabPaymentTransactions()">
                             <a class="nav-link" href="#tab_payment_transactions" data-toggle="tab">Payment Transactions</a>
                         </li>
-                        <!--
-                        <li class="nav-item" onclick="tabClientRelationshipAction()">
-                            <a class="nav-link" href="#tab_client_relationship" data-toggle="tab" >Client Relationship</a>
+                        <li class="nav-item" onclick="tabClientRevenueRelationship()">
+                            <a class="nav-link" href="#tab_client_revenue_relationship" data-toggle="tab" >Revenue Relationship</a>
                         </li>
-                        -->
                     </ul>
                     <!-- Tab panes -->
                     <div class="tab-content">
@@ -167,9 +165,6 @@ th, td {
                                     </div>
                                 </form>
                             </div>
-                        </div>
-                        <!-- Client Relationship tab -->
-                        <div class="tab-pane" id="tab_client_relationship">
                         </div>
                         <!-- Aggregated Coupons Tab -->
                         <div class="tab-pane" id="tab_aggregated_coupons_menu">
@@ -273,6 +268,9 @@ th, td {
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                        <!-- Client Revenue Relationship tab -->
+                        <div class="tab-pane" id="tab_client_revenue_relationship">
                         </div>
                     </div>
                 </div>
