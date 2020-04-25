@@ -249,7 +249,7 @@
 																</p>
 															</label>
 														</div>
-														<img ng-if="data[2]==365" src="{{ static_url('images/badge.png') }}" class="img-responsive " alt="badge">
+														<img ng-show="data[2]==365" data-src="{{ static_url('images/badge.png') }}" class="img-responsive lozad" alt="badge">
 														<div class="tsUn_pkg_popular_box" ng-if="data[2]==365">
 															<div class="tsUn_pkg_populr_div">
 																<p class="tsUn_pkg_populrText">Recommended</p>
@@ -540,6 +540,6 @@
 			}]
 		}
 	</script>
-	<script async src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 	{% end %}
+	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 {% end %}

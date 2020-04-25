@@ -104,6 +104,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.packPrice = null;
 	$scope.totalTestCount = 0;
 	$scope.minimumPackPrice = 99999;
+	const observer = lozad();
+    observer.observe();
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
@@ -283,6 +285,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$scope.noPackMsg = data.msg;
 			}
+			$timeout(function(){
+				observer.observe();
+			}, 300);
 		},
         function(error) {
             console.log("Something went wrong! Please try again later!");

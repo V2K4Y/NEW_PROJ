@@ -33,6 +33,14 @@
         fbq('init', '237726977141137');
         fbq('track', 'PageView');
     </script>
+    <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+    <script src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-77283231-2');
+    </script>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
     <script>
         function getUrlArgument(arg) {
@@ -52,6 +60,24 @@
             if (time_diff < 5) {
                 fbq('track', 'Purchase', {value: data[0], currency: 'INR'});
             }
+            /* ******* Google E-Commerce Tracking ******* */
+            ga('create', 'UA-77283231-2'); // This needs to added
+            ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
+            var analyticsProductData = {
+                'id': data[3],
+                'name': decodeURIComponent(data[4]), // This is used as the name can contain + symbol and can break the predefined logic, urlencode is also used in server side to maintain consistency
+                'price' : data[0],
+                'brand': 'EG_Test series',
+                'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
+                'quantity': 1
+            };
+            ga('ec:addProduct', analyticsProductData);
+            ga('ec:setAction', 'purchase', {
+                'id': data[2],
+                'list': 'Package Page'
+            });
+            ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
+            /* ******* Google E-Commerce Tracking Ends ******* */
         }
     </script>
     {% end %}

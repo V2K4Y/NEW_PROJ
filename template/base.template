@@ -462,6 +462,11 @@
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
                         </ul>
+                        {% if r_data['android_main_app_url'] %}
+                        <ul class="sub_menu">
+                            <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                        </ul>
+                        {% end %}
                     </div>
                     {% end %}
                 </div>

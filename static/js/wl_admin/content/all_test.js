@@ -194,6 +194,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
@@ -210,7 +211,27 @@ function generateTableHTML(filter_data) {
         </div>`;
     return html;
 }
-
+//####################################### Delete Question ##########################################################
+function DeleteQuestion(level_ids){
+    // This function will redirect to `delete_question` page, where user can delete question of a particular test.
+    // It will first set cookies values for all Taxonomy level so that all levels can be selected before rendering `delete_question` page
+    function setCookie(name, value) {
+        document.cookie = `${name}=${value};`;
+    }
+    function deleteCookie(name) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    }
+    level_ids = level_ids.split('|');
+    // Delete all previously defined cookies
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], function(idx, cookie_id) {
+        deleteCookie(`qs_${cookie_id}`);
+        if(idx <= 5) {
+            // set cookie for all levels
+            setCookie(`qs_${cookie_id}`, level_ids[idx]);
+        }
+    });
+    window.open(`/wl_admin/content/delete_question`, '_blank');
+}
 // ###################################### EDIT TEST PROPERTIES #####################################################
 
 function editTestProperties(l5_id) {

@@ -3915,7 +3915,7 @@ div.our-partners > a > span {
     transition: 0.5s;
     padding-top: 36px;
     overflow-y: auto;
-    background: url(../../images/mobile_header/bg_all_object.png) no-repeat;
+    background-repeat: no-repeat;
     background-size: cover;
     font-family: 'Raleway-Regular';
 }

@@ -346,7 +346,7 @@ class EC_L3(BaseHandler):
             res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
             # Re-attempt setting of the wl_client
             q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
             
         if res_stat is None:
             # This happens when the L2 is newly created and we don't have any L5s listed in it.
@@ -2106,7 +2106,7 @@ class UserProfileHandler(BaseHandler):
 
                     # Re-attempt setting of the wl_client
                     q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-                    disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_test_reattempt')
+                    disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
 
             # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
             response_ds_attemped = []
@@ -4096,7 +4096,15 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
 
     # Write proper resposne to be sent to the client for non-webhook cases
     if gateway_type is not None:
-        success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
+        if eg_hosttable_prefix == 1:
+            # Extra data in success_uri_data needs to be sent only for us. As the data is not being used in front end for clients.
+            async with pool.acquire() as connection:
+                # Purpose of this query is just to satisfy the need of package_name for google e-commerce analytics tacking.
+                q = 'SELECT pack_name FROM eg_%s_exam_package_wl_client WHERE id = $1;' % eg_hosttable_prefix
+                bought_package_name = await connection.fetchval(q, temp_session['package_id'])
+            success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), temp_session['txnid'], temp_session['package_id'], urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
+        else :
+            success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
         if gateway_type in ['payu', 'paytm']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)

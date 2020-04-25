@@ -678,6 +678,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                     <tr>
                         <td>${idx + 1 + (page_id - 1) * 10}</td>
                         <td>${node[1]}</td>
+                        <td>${node[5]}</td>
                         <td>${node[4]}</td>
                         <td>${node[3]}</td>
                         <td style="min-width: 17em">
@@ -685,7 +686,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[2])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[1]}')">Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadCoupons(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
                         </td>
                     </tr>`;
             });
@@ -696,6 +697,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <tr>
                                 <th>#</th>
                                 <th>Coupon Group</th>
+                                <th>Validity(Days)</th>
                                 <th>User Name </th>
                                 <th>Coupon Count</th>
                                 <th>Date Created</th>
@@ -768,7 +770,7 @@ function tabManualAllotCoupon() {
     updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
 }
 
-function downloadManualAllottedCouponByBatch(batch_id, coupon_group_name) {
+function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_name) {
     let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
@@ -787,7 +789,7 @@ function downloadManualAllottedCouponByBatch(batch_id, coupon_group_name) {
             let hiddenElement = document.getElementById("csvHiddenLink");
             hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);               // Add the string formated payment data into the href in encoded URI format
             hiddenElement.target = '_blank';
-            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}.csv`;                 // File name
+            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;                 // File name
             hiddenElement.click();                                                                  // Auto click the hidden link to generate the CSV file
         } else {
             generateAlert(false, "Something went wrong");

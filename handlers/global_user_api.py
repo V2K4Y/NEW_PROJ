@@ -331,7 +331,7 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, COUNT(1) OVER() AS total_row_count
+                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, ECG.validity::INTEGER AS validity, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
                     LEFT JOIN eg_global_tracking_allot_new_coupons AS TANC ON TANC.batch_id = EC.batch_id
@@ -342,7 +342,7 @@ class Clients(GlobalUser_BaseHandler):
                     ''' % client_id
                 res = await connection.fetch(q, 10, offset, client_id)
             count = res[0]['total_row_count'] if res else 0
-            paged_results = [(_['batch_id'], _['group_name'], _['date_created'], _['total_coupons'],_['user_name']) for _ in res]
+            paged_results = [(_['batch_id'], _['group_name'],  _['date_created'], _['total_coupons'], _['user_name'], _['validity']) for _ in res]
             response_ds = {
                 'count': count,
                 'paged_results': paged_results
