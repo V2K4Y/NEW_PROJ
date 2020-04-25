@@ -1890,8 +1890,8 @@ class OpenFreshdeskTickets(BaseHandler):
             self.write_api_response(response_ds)
 
         elif action == 'get_fdesk_data':
+            origin_wl_id = int(self.get_argument('clientID'))
             page = int(self.get_argument('page', 1))
-            clientId=int(self.get_argument('clientID'))
             max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
 
@@ -1899,11 +1899,12 @@ class OpenFreshdeskTickets(BaseHandler):
                 q = '''
                     SELECT ERP.freshdesk_ticket_id As f_id, EFQET.question_error_type AS question_error_type,ERP.date_submitted ::TEXT as date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_report_question AS ERP
-                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
-                    WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
+                    INNER JOIN eg_freshdesk_ticket_insight AS EFTI ON EFTI.freshdesk_ticket_id=ERP.freshdesk_ticket_id
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFQET.ID=EFTI.l5_question_error_type_id
+                    WHERE EFTI.freshdesk_ticket_status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
                     ORDER BY date_created DESC LIMIT $1 OFFSET $2;
-                    '''%(clientId)
-                res = await connection.fetch(q,max_items_per_page, offset)
+                    ''' % origin_wl_id
+                res = await connection.fetch(q, max_items_per_page, offset)
                 self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
 
             response_ds ={
