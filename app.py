@@ -130,7 +130,6 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
             (r"/wl_admin/content/delete_question", handlers.wl_admin.DeleteQuestion),
-
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
