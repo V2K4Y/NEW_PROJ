@@ -4308,6 +4308,7 @@ class ContentAllTest(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
+        
         if action == 'get_table_data_l5_tests':
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
@@ -4472,6 +4473,7 @@ class DeleteQuestion(BaseHandler):
         if not self.get_cookie('qs_L5').isnumeric():
             return self.write("<h1>Incorrect L5_id</h1>")
         return self.render("wl_admin/content/delete_question.html", rdata=self.eg_hosttable_meta)
+    
     @userLevel8    
     async def post(self):
         action = self.get_argument('action')
@@ -4480,9 +4482,8 @@ class DeleteQuestion(BaseHandler):
             L5_Section = self.get_body_argument('L5_Section')
             qid = self.get_body_argument('qid')
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
-                    res = await connection.fetchrow(q, int(L5_id))
+                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
+                res = await connection.fetchrow(q, int(L5_id))
             # JSON parse
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])

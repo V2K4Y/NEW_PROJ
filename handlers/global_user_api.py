@@ -329,7 +329,7 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, ECG.validity::INTEGER AS validity, COUNT(1) OVER() AS total_row_count
+                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, ECG.validity::INTEGER, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_coupons AS EC
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
                     LEFT JOIN eg_global_tracking_allot_new_coupons AS TANC ON TANC.batch_id = EC.batch_id

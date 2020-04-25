@@ -6,7 +6,6 @@
     html [type="button"] {
         -webkit-appearance: none;
     }
-
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -14,23 +13,20 @@
         left: 50%;
         transform: translateX(-50%);
     }
-
-    @media (min-width: 768px) {
-        .pull-left-md {
-            float: left;
-            margin-top: 0.7rem;
-        }
-    }
-
     select {
         border: none;
     }
-
     /* Remove dropdown icon from select */
     .no-dropdown-select {
         -moz-appearance: none;
         -webkit-appearance: none;
         appearance: none;
+    }
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+            margin-top: 0.7rem;
+        }
     }
 </style>
 {% end %}
@@ -146,8 +142,8 @@
     </div>
 </div>
 {% end %}
+
 {% block resources_footer %}
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/delete_question.js') }}"></script>
-
 {% end %}
