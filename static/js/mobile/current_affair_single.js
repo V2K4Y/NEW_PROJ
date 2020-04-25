@@ -1,37 +1,17 @@
 (function() {
 
     function format_html_content(str) {
-        // check to proceed only if html is in desired format.
-        if ((str===null) || (str==='') || (str.search(/.\u2022./) == -1)) {
-            return str;
-        }
-
-        else {
-            str = str.toString();
-            //remove all html tags
-            str = str.replace(/<[^>]*>/g, '');
-
-            //replace all occ. of "\u2022[any whitespace]" with just "\u2022"
-            str = str.replace(/\u2022\s*\t*\r*\n*/g, '\u2022');
-            str = str.replace(/\u2022\u2028/g, '\u2022');
-            str = str.replace(/\u2022\u2029/g, '\u2022');
-
-            // format and enclose in a div
-            let final_element= '<div class= "ca_html_content">';
-            str.split('\u2022').forEach((text, index, array) => {
-                if (text != "") {
-                    if (index < array.length - 1) {
-                        final_element += `<p>${text}<\/p><hr>`;
-                    }
-                    else if (index === array.length - 1) {
-                        final_element += `<p>${text}<\/p>`;
-                    }
-                }
-            })
+        try {
+            var final_element= '<div class= "ca_html_content">';
+            var json_str = JSON.parse(str);
+            json_str.forEach(element => {
+                final_element += `<p>${element}<\/p><hr>`;
+            });
             final_element += '<\/div>';
             return final_element;
+        } catch (error) {
+            return str;
         }
-        
     }
       
     TestSeries.controller("CurrentAffairSingleCtrl", [
