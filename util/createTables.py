@@ -1937,7 +1937,7 @@ eg_tracking_exams_reordering = '''
         date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
         PRIMARY KEY (ID),
         FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
-        FOREIGN KEY (section_id) REFERENCES eg_sections (ID)
+        FOREIGN KEY (section_id) REFERENCES eg_sections (ID),
         FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
     );
     '''
