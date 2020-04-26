@@ -122,10 +122,8 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Hide/show optional tabs based on client enabled features
     if(ft_allow_runtime_revenue_sharing) {
         $('#nav_item_aggregated_revenue_sharing_menu').show();
-        $('#tab_aggregated_revenue_sharing_menu').show();
     } else {
         $('#nav_item_aggregated_revenue_sharing_menu').hide();
-        $('#tab_aggregated_revenue_sharing_menu').hide();
     }
 
     // ###################################################
