@@ -30,6 +30,10 @@ function getClientsDetails(page_id = 1) {
             }
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
+        let html_runtime_revenue_sharing = `
+            <button class="btn btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Runtime revenue settlement is enabled for this client">
+                <i class="font-weight-bold nav-icon icon-energy"></i>
+            </button>`;
         $.each(api_response['clients'], function(idx, node){
             html += `
                 <tr>
@@ -38,7 +42,10 @@ function getClientsDetails(page_id = 1) {
                             <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
                         </div>
                     </td>
-                    <td>${clients_meta_reformed[node[0]].name_brand}</td>
+                    <td>
+                        ${clients_meta_reformed[node[0]].name_brand}
+                        ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing ? html_runtime_revenue_sharing:''}
+                    </td>
                     <td>
                         <div>${showFormattedDate(node[1])}</div>
                         <div class="small text-muted">${getTimeDifference(node[1])}</div>
@@ -106,6 +113,8 @@ function getClientsDetails(page_id = 1) {
         $("#client_table").html(html_table);
         $('#client_table').parent().parent().find('.card-footer').html(html_footer);
         $("#client_table").parent().parent().fadeIn();
+        // We have added some occasional tooltips to show features like "ft_allow_runtime_revenue_sharing". Below line is to enable tooltips for them.
+        $('[data-toggle="tooltip"]').tooltip(); 
     });
 }
 
@@ -371,8 +380,21 @@ function tabClientRevenueRelationship() {
 
     let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(resp) {
-        let revenue_relationship = JSON.parse(resp.result.data);
-        $('#tab_client_revenue_relationship').html(generateHTMLData(revenue_relationship));
+        let html = "";
+        if(resp.status) {
+            let revenue_relationship = {
+                'model_code': resp.result.data['revenue_relationship_model_code'],
+                'model_breakdown': JSON.parse(resp.result.data['revenue_relationship_breakdown'])
+            }
+            html = generateHTMLData(revenue_relationship);
+        } else {
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">${resp.msg}</div>
+                </div>`;
+        }
+        $('#tab_client_revenue_relationship').html(html);
     });
 }
 

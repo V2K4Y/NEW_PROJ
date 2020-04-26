@@ -195,9 +195,17 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
-                response_ds = await connection.fetchval(q, client_id)
-            return self.write_api_response(response_ds)
+                q = '''
+                    SELECT revenue_relationship_model_code, revenue_relationship_breakdown, date_created::TEXT
+                    FROM eg_affiliate_client_revenue_relationship
+                    WHERE origin_wl_id=$1 AND currently_active=true;
+                    '''
+                db_result = await connection.fetchrow(q, client_id)
+            if db_result:
+                response_ds = dict(db_result)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "No revenue relationship added for the client")
 
         elif action == 'payment_details':
             client_id = int(self.get_argument('client_id'))
@@ -474,8 +482,18 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in res], ['logo_header', 'name_brand'])
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
+
+                # Get features data saved for client
+                q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
+                features_meta = await connection.fetch(q, [cl['id'] for cl in res], ['ft_allow_runtime_revenue_sharing'])
+
             clients = [(cl['id'], str(cl['date_created'])) for cl in res]
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+            if features_meta:
+                # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
+                # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
+                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
+
             data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
             return self.write_api_response(data)
 
