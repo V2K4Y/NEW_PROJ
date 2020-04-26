@@ -7,6 +7,8 @@ from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 from dateutil import tz
 import calendar
+from collections import OrderedDict
+
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
 
@@ -193,9 +195,17 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='revenue_relationship';"
-                response_ds = await connection.fetchval(q, client_id)
-            return self.write_api_response(response_ds)
+                q = '''
+                    SELECT revenue_relationship_model_code, revenue_relationship_breakdown, date_created::TEXT
+                    FROM eg_affiliate_client_revenue_relationship
+                    WHERE origin_wl_id=$1 AND currently_active=true;
+                    '''
+                db_result = await connection.fetchrow(q, client_id)
+            if db_result:
+                response_ds = dict(db_result)
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "No revenue relationship added for the client")
 
         elif action == 'payment_details':
             client_id = int(self.get_argument('client_id'))
@@ -361,6 +371,30 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = [(_['coupon_code'], _['validity']) for _ in res]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_revenue_settlement_transactions':
+            client_id = self.get_argument('client_id')
+            page_no = int(self.get_argument('page'))
+            max_rows_per_page = 25
+            offset = (page_no - 1) * max_rows_per_page
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
+                    ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
+                    ''' % (client_id, client_id)
+                db_result_array = await connection.fetch(q, max_rows_per_page, offset)
+            count = db_result_array[0]['total_row_count'] if db_result_array else 0
+            paged_results = [(_['user_name'], _['pack_name'],  _['validity'], _['pack_type'], _['amount'], _['client_earning'], _['date_created']) for _ in db_result_array]
+            response_ds = {
+                'count': count,
+                'paged_results': paged_results
+            }
+            return self.write_api_response(response_ds)
+
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
@@ -472,8 +506,18 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in res], ['logo_header', 'name_brand'])
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
+
+                # Get features data saved for client
+                q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
+                features_meta = await connection.fetch(q, [cl['id'] for cl in res], ['ft_allow_runtime_revenue_sharing'])
+
             clients = [(cl['id'], str(cl['date_created'])) for cl in res]
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+            if features_meta:
+                # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
+                # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
+                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
+
             data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
             return self.write_api_response(data)
 
@@ -628,15 +672,58 @@ class Revenue(GlobalUser_BaseHandler):
 
 
 class AddClient(GlobalUser_BaseHandler):
+    def initialize(self):
+        # Some parts are written using "OrderedDict" so that when clint parses it, the order is displayed properly
+        self.revenue_relationship_types = [
+            # Base price model
+            {
+                'model_code': 1,
+                # If you add any newvalues to the below dictionary make sure to also update them for all the affiliates 
+                # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
+                # their EduGorilla relationship, but the affiliate would be able to offer for a client.
+                'model_breakdown': OrderedDict((
+                    # Prestigious
+                    ('PT_1', OrderedDict((
+                        ('30', 199),
+                        ('90', 399),
+                        ('180', 599),
+                        ('365', 699))
+                    )),
+                    # Non-Prestigious
+                    ('PT_2', OrderedDict((
+                        ('30', 99),
+                        ('90', 199),
+                        ('180', 299),
+                        ('365', 499))
+                    )),
+                    # Mega Package
+                    ('PT_3', OrderedDict((
+                        ('30', 149),
+                        ('90', 249),
+                        ('365', 599)
+                    )))
+                ))
+            },
+            # % sharing model
+            {
+                'model_code': 2,
+                'model_breakdown': 5
+            }
+        ]
+
     @userAccessRoleManager
     async def get(self):
-        if self.get_argument('revenue_relationship', None) is not None:
+        action = self.get_argument("action")
+        if action == "get_current_affiliate_relationship":
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Get the Edugorilla settlement relationship from which his current offerings can be estimated
-                    q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
-                    revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
+                # Get the Edugorilla settlement relationship from which his current offerings can be estimated
+                q = "SELECT meta_value FROM eg_global_user_meta WHERE user_id=$1 AND meta_key=$2;"
+                revenue_relationship = await connection.fetchval(q, self.current_user, 'revenue_relationship')
             return self.write_api_response(revenue_relationship)
+
+        elif action == "get_relationship_types":
+            return self.write_api_response(self.revenue_relationship_types)
+
 
     @userAccessRoleManager
     async def post(self):

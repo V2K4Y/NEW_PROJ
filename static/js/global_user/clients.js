@@ -6,7 +6,7 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
-    'tab_transaction': null,
+    'tab_payment_transactions': null,
     'tab_coupon_usage': null,
 };
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
@@ -30,6 +30,10 @@ function getClientsDetails(page_id = 1) {
             }
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
+        let html_runtime_revenue_sharing = `
+            <button class="btn btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Runtime revenue settlement is enabled for this client">
+                <i class="font-weight-bold nav-icon icon-energy"></i>
+            </button>`;
         $.each(api_response['clients'], function(idx, node){
             html += `
                 <tr>
@@ -38,14 +42,17 @@ function getClientsDetails(page_id = 1) {
                             <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
                         </div>
                     </td>
-                    <td>${clients_meta_reformed[node[0]].name_brand}</td>
+                    <td>
+                        ${clients_meta_reformed[node[0]].name_brand}
+                        ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing ? html_runtime_revenue_sharing:''}
+                    </td>
                     <td>
                         <div>${showFormattedDate(node[1])}</div>
                         <div class="small text-muted">${getTimeDifference(node[1])}</div>
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`);">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`, ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing});">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -106,10 +113,21 @@ function getClientsDetails(page_id = 1) {
         $("#client_table").html(html_table);
         $('#client_table').parent().parent().find('.card-footer').html(html_footer);
         $("#client_table").parent().parent().fadeIn();
+        // We have added some occasional tooltips to show features like "ft_allow_runtime_revenue_sharing". Below line is to enable tooltips for them.
+        $('[data-toggle="tooltip"]').tooltip(); 
     });
 }
 
-function tabDetailsAction(client_id, client_name) {
+function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_sharing) {
+    // Hide/show optional tabs based on client enabled features
+    if(ft_allow_runtime_revenue_sharing) {
+        $('#nav_item_aggregated_revenue_sharing_menu').show();
+        $('#tab_aggregated_revenue_sharing_menu').show();
+    } else {
+        $('#nav_item_aggregated_revenue_sharing_menu').hide();
+        $('#tab_aggregated_revenue_sharing_menu').hide();
+    }
+
     // ###################################################
     // Make sure to reset to old state
     // Details Tab Reset (below can happen when user exits the modal without saving)
@@ -118,25 +136,35 @@ function tabDetailsAction(client_id, client_name) {
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
-    $('#tab_allotted_coupons').html('');
+    $('#tab_allotted_coupon_group_details').html('');
     // Coupons Group Prices Reset
     $('#tab_coupon_group_prices').html('');
     $('#coupon_group_price_submit_button').fadeOut();
     $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
     // Transaction Graph Reset
-    if (GRAPH['tab_transaction'] != null) {
+    if (GRAPH['tab_payment_transactions'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
-        GRAPH['tab_transaction'].destroy();
+        GRAPH['tab_payment_transactions'].destroy();
     }
     if (GRAPH['tab_coupon_usage'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         GRAPH['tab_coupon_usage'].destroy();
     }
+    // Revenue relationship Tab
+    $('#tab_client_revenue_relationship').html('');
+    $('#tab_client_revenue_settlement_transactions').html('');
     // ###################################################
+
+    // For all the aggregated menus reset to first tab, otherwise old menu will be, and the triggered onClick function's data wouldn't be shown
+    let aggregated_menu_ids = ['#tab_aggregated_revenue_sharing_menu', '#tab_aggregated_coupons_menu'];
+    $.each(aggregated_menu_ids, function(_, node_id) {
+        // Click on the first tab
+        $(node_id).find('.nav-tabs').find('.nav-link')[0].click()
+    });
 
     // Show modal
     $('#clients_detail_modal_label').html(client_name);
-    $("#myTab li:first-child a").tab('show');
+    $("#primary_tablist li:first-child a").tab('show');
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
@@ -192,7 +220,103 @@ function tabDetailsAction(client_id, client_name) {
     });
 }
 
-function tabAllottedCouponAction() {
+function tabAggregatedCouponsMenu() {
+    // This function should correspond to the first tab in the aggregated coupons sub-menu
+    tabAllottedCouponGroupDetails();
+}
+
+function tabAggregatedRevenueSharingMenu() {
+    // This function should correspond to the first tab in the aggregated revenue sharing sub-menu
+    tabClientRevenueRelationship();
+}
+
+function tabClientRevenueSettlementTransactions(page_id=1) {
+    function generateRevenueSharingTransactionsTableHTML(data) {
+        let html = "";
+        if(data.length) {
+            $.each(data, function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${node[0]}</td>
+                        <td>
+                            <div>${node[1]}</div>
+                            <div class="small text-muted">Validity: ${node[2]} days</div>
+                        </td>
+                        <td>${node[3]}</td>
+                        <td>${node[4]}</td>
+                        <td>${node[5] === null ? '-' : node[5]}</td>
+                        <td style="min-width: 17em">
+                            <div>${showFormattedDate(node[6])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[6])}</div>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Package Name</th>
+                                <th>Package Type</th>
+                                <th>Amount</th>
+                                <th>Client Earning</th>
+                                <th>Date Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>`;
+        }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=get_revenue_settlement_transactions&client_id=${getCurrentClientId()}&page=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data, html='';
+            if(json_data['paged_results'].length) {
+                let html_table = "", html_footer = "";
+                html_table = generateRevenueSharingTransactionsTableHTML(json_data['paged_results']);
+                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="tabClientRevenueSettlementTransactions(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <div class="row justify-content-center mt-3">
+                            <nav aria-label="...">
+                                <ul class="pagination flex-wrap">
+                                    ${html_footer}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+                html = html_table + html_footer;
+            } else {
+                html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No payment transactions happened for this client</div>
+                    </div>`;
+            }
+            $('#tab_client_revenue_settlement_transactions').html(html);
+        }
+    });
+}
+
+function tabAllottedCouponGroupDetails() {
     let url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
@@ -243,12 +367,12 @@ function tabAllottedCouponAction() {
                     <div class="text-muted">No Coupons Allotted</div>
                 </div>`;
         }
-        $('#tab_allotted_coupons').html(html);
+        $('#tab_allotted_coupon_group_details').html(html);
         $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
     });
 }
 
-function tabCouponGroupPricesAction() {
+function tabCouponGroupPricesViewUpdate() {
     let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
@@ -306,59 +430,87 @@ function tabCouponGroupPricesAction() {
     });
 }
 
-function tabClientRelationshipAction() {
-    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(resp) {
-        let data = JSON.parse(resp.result.data);
-        if (data['model_code'] == 1) {
-            let html = "";
-            // For each table
-            $.each(data['model_breakdown'], function(pack_type, packs) {
-                // For each pack type
-                let temp = "";
-                $.each(packs, function(duration, base_val) {
-                    temp += `
+
+function tabClientRevenueRelationship() {
+    function generateHTMLData(revenue_relationship) {
+        let html = '';
+        if (revenue_relationship['model_code'] == 1) {
+            $.each(revenue_relationship['model_breakdown'], function(pack_type, node_pack_type) {
+                let table_html = '';
+                $.each(node_pack_type, function(validity, base_price) {
+                    table_html += `
                         <tr>
-                            <td>${duration}</td>
-                            <td>${base_val}</td>
-                        </tr>`;
+                            <th>${validity}</th>
+                            <th>${base_price}</th>
+                        </tr>
+                        `;
                 });
-                html += `
-                    <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                        <thead class="thead-light">
-                            <tr>
-                                <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
-                            </tr>
-                        </thead>
-                        <thead>
-                            <tr>
-                                <th>Days</th>
-                                <th>Base Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${temp}
-                        </tbody>
+                table_html = `
+                    <table class="table table-sm table-hover table-bordered text-center">
+                    <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                    </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${table_html}
+                    </tbody>
                     </table>`;
+                html += table_html;
             });
-            $('#tab_client_relationship').html(html);
-        } else if(data['model_code'] == 2) {
-            let html = `
+            // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
+            html = `
+                <p class="text-center font-weight-bold"><u>Base Price Model</u></p>
+                <div class="table-responsive">
+                    ${html}
+                </div>`;
+        } else if(revenue_relationship['model_code'] == 2) {
+            html = `
+                <p class="text-center font-weight-bold"><u>Percent Share Model</u></p>
                 <form class="form-horizontal">
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Revenue Share %</label>
-                        <div class="col-md-9">
-                            <input class="form-control" type="text" disabled="" placeholder=${data['model_breakdown']}>
+                    <div class="form-group row justify-content-center text-center">
+                        <label class="col-lg-2 col-form-label">
+                            <div><strong>Revenue Share %</strong></div>
+                            <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
+                        </label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
                         </div>
                     </div>
                 </form>`;
-            $('#tab_client_relationship').html(html);
         }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(resp) {
+        let html = "";
+        if(resp.status) {
+            let revenue_relationship = {
+                'model_code': resp.result.data['revenue_relationship_model_code'],
+                'model_breakdown': JSON.parse(resp.result.data['revenue_relationship_breakdown'])
+            }
+            html = generateHTMLData(revenue_relationship);
+        } else {
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">${resp.msg}</div>
+                </div>`;
+        }
+        $('#tab_client_revenue_relationship').html(html);
     });
 }
 
-function tabGraphAction() {
-    let tab_id = 'tab_transaction';
+
+function tabPaymentTransactions() {
+    let tab_id = 'tab_payment_transactions';
     $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
 
     let url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
@@ -388,43 +540,6 @@ function tabGraphAction() {
         }
         // Draw graph
         drawLineGraph(graph_ds, tab_id);
-    });
-}
-
-function tabRecurrentPaymentGraph() {
-    function roundDecimals(x) {
-        return Number(Math.round(x+'e2')+'e-2');
-    }
-
-    let tab_id = 'tab_recurrent_payment_graph';
-    $(`#${tab_id} .no_data`).hide();
-    let url = `/api/v1/global_user/ajax_clients?action=recurring_payment_graph&client_id=${getCurrentClientId()}`
-    $.get(url, function(resp) {
-        let api_response = resp.result.data;
-        let unit = api_response['date_unit'];
-        let date_format = getDateFormatFromDateUnit(unit);
-
-        let graph_ds = {
-            'data': [],
-            'unit': unit,
-            'date_format': date_format,
-            'yAxis': []
-        };
-
-        if(api_response['data'].length) {
-            let data = [];
-            $.each(api_response['data'], function(_, node) {
-                let percentage_value = roundDecimals((node[1] / node[2]) * 100);
-                data.push({x: node[0], y: node[1], z: percentage_value});
-            });
-            graph_ds['data'].push({
-                label: 'Recurring Payment',
-                data: data,
-                borderColor: "#ff6384",
-                fill: false,
-            });
-        }
-        drawLineGraph(graph_ds, tab_id, true);
     });
 }
 
@@ -714,7 +829,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <tr>
                                 <th>#</th>
                                 <th>Coupon Group</th>
-                                <th>Validity(Days)</th>                               
+                                <th>Validity(Days)</th>
                                 <th>User Name </th>
                                 <th>Coupon Count</th>
                                 <th>Date Created</th>
@@ -757,14 +872,14 @@ function updateCreatedCouponsTable(page_id = 1) {
                         </nav>`;
                 }
             }
-            $('#created_coupons_table').html(html_table);
-            $('#created_coupons_pagination').html(html_footer);
+            $('#manual_created_coupons_table').html(html_table);
+            $('#manual_created_coupons_pagination').html(html_footer);
         }
     });
 
 }
 
-function tabAllotNewCouponAction() {
+function tabManualAllotCoupon() {
     function updateCouponGroupDropdown() {
         let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
         $.get(url, function(resp) {
@@ -774,53 +889,20 @@ function tabAllotNewCouponAction() {
                 $.each(resp_data, function(_, node) {
                     html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
                 });
-                $(`#tab_allot_coupon select[name="coupon_group"]`).html(html);
-                $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html);
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
             }
         });
     }
 
-    $('#created_coupons_table').html('');
-    $('#tab_allot_coupon input[name="coupon_quantity"]').val('');
-    $('#tab_allot_coupon input[name="coupon_creation_reason"]').val('');
+    $('#manual_created_coupons_table').html('');
+    $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val('');
+    $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val('');
     updateCreatedCouponsTable();                                            // Update Created Coupons Table
     updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
 }
 
-function createCoupons() {
-    // Hide the confirmation modal
-    $('#confirmationModal').modal("hide");
-
-    let coupon_group_id = $(`#tab_allot_coupon select[name="coupon_group"]`).val();
-    let coupon_quantity = $('#tab_allot_coupon input[name="coupon_quantity"]').val();
-    let coupon_creation_reason = $('#tab_allot_coupon input[name="coupon_creation_reason"]').val();
-
-    let request_ds = {
-        'coupon_group': coupon_group_id,
-        'coupon_quantity': coupon_quantity,
-        'coupon_creation_reason': coupon_creation_reason
-    };
-
-    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
-    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
-    $.post(url, request_ds, function(resp) {
-        if(resp.status) {
-            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
-            generateAlert(true, 'Successfully Alloted');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
-            $(`#tab_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;               // Reset coupon_group dropdown
-            $(`#tab_allot_coupon input[name="coupon_quantity"]`).val('');                           // Reset coupon_quantity dropdown
-        } else {
-            generateAlert(false, 'Something went wrong');
-            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
-        }
-    }).fail(function() {
-        generateAlert(false, 'Something went wrong');
-        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
-    });
-}
-
-function downloadCoupons(batch_id, validity, coupon_group_name) {
+function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_name) {
     let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
@@ -849,27 +931,46 @@ function downloadCoupons(batch_id, validity, coupon_group_name) {
     });
 }
 
-function selectionsConfirmSubmit() {
-    let form_handle = $('#tab_allot_coupon form');
+function manualAllotCouponFormSubmit() {
+    let form_handle = $('#tab_manual_allot_coupon form');
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
         return false;
     }
 
-    let client = $('#clients_detail_modal_label').html();
-    $('#allot_coupon_client_name').html(client);
-    // Activate the modal
-    $('#confirmationModal').modal("show");
+    if(!confirm("Are you sure ?")) {
+        return false;
+    }
+
+    let coupon_group_id = $(`#tab_manual_allot_coupon select[name="coupon_group"]`).val();
+    let coupon_quantity = $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val();
+    let coupon_creation_reason = $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val();
+
+    let request_ds = {
+        'coupon_group': coupon_group_id,
+        'coupon_quantity': coupon_quantity,
+        'coupon_creation_reason': coupon_creation_reason
+    };
+
+    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
+    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
+            generateAlert(true, 'Successfully Alloted');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
+            $(`#tab_manual_allot_coupon input[name="coupon_quantity"]`).val('');                    // Reset coupon_quantity dropdown
+        } else {
+            generateAlert(false, 'Something went wrong');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+        }
+    }).fail(function() {
+        generateAlert(false, 'Something went wrong');
+        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
+    });
 }
 
-function hideConfirmationModal() {
-    $('#confirmationModal').modal("hide");
-}
-
-// If the second modal closes, then the scrolling on first modal does not work, to enable scrolling we have to add "modal-open" class to the existing modal
-$('.modal').on('hidden.bs.modal', function () {
-    $('.modal:visible').length && $(document.body).addClass('modal-open');
-});
 
 // ####################################################################################################
 
