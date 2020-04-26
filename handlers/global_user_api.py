@@ -371,6 +371,30 @@ class Clients(GlobalUser_BaseHandler):
             response_ds = [(_['coupon_code'], _['validity']) for _ in res]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_revenue_settlement_transactions':
+            client_id = self.get_argument('client_id')
+            page_no = int(self.get_argument('page'))
+            max_rows_per_page = 25
+            offset = (page_no - 1) * max_rows_per_page
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
+                    ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
+                    ''' % (client_id, client_id)
+                db_result_array = await connection.fetch(q, max_rows_per_page, offset)
+            count = db_result_array[0]['total_row_count'] if db_result_array else 0
+            paged_results = [(_['user_name'], _['pack_name'],  _['validity'], _['pack_type'], _['amount'], _['client_earning'], _['date_created']) for _ in db_result_array]
+            response_ds = {
+                'count': count,
+                'paged_results': paged_results
+            }
+            return self.write_api_response(response_ds)
+
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')

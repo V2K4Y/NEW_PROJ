@@ -102,7 +102,7 @@ th, td {
                     <!-- Nav tabs -->
                     <ul class="nav nav-tabs" id="primary_tablist">
                         <li class="nav-item active">
-                            <a class="nav-link active" data-toggle="tab" href="#tab_deatils">Details</a>
+                            <a class="nav-link" data-toggle="tab" href="#tab_deatils">Details</a>
                         </li>
                         <li class="nav-item" onclick="tabAggregatedCouponsMenu()">
                             <a class="nav-link" href="#tab_aggregated_coupons_menu" data-toggle="tab">Coupons</a>
@@ -110,8 +110,8 @@ th, td {
                         <li class="nav-item" onclick="tabPaymentTransactions()">
                             <a class="nav-link" href="#tab_payment_transactions" data-toggle="tab">Payment Transactions</a>
                         </li>
-                        <li class="nav-item" onclick="tabClientRevenueRelationship()">
-                            <a class="nav-link" href="#tab_client_revenue_relationship" data-toggle="tab" >Revenue Relationship</a>
+                        <li class="nav-item" id="nav_item_aggregated_revenue_sharing_menu" onclick="tabAggregatedRevenueSharingMenu()">
+                            <a class="nav-link" href="#tab_aggregated_revenue_sharing_menu" data-toggle="tab">Revenue Sharing</a>
                         </li>
                     </ul>
                     <!-- Tab panes -->
@@ -170,7 +170,7 @@ th, td {
                         <div class="tab-pane" id="tab_aggregated_coupons_menu">
                             <ul class="nav nav-tabs">
                                 <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedCouponsMenu()" -->
-                                <li class="nav-item active" onclick="tabAllottedCouponGroupDetails()">
+                                <li class="nav-item" onclick="tabAllottedCouponGroupDetails()">
                                     <a class="nav-link active" href="#tab_allotted_coupon_group_details" data-toggle="tab">Alloted Coupon Groups</a>
                                 </li>
                                 <li class="nav-item" onclick="tabCouponGroupPricesViewUpdate()">
@@ -269,8 +269,24 @@ th, td {
                                 </div>
                             </div>
                         </div>
-                        <!-- Client Revenue Relationship tab -->
-                        <div class="tab-pane" id="tab_client_revenue_relationship">
+                        <!-- Aggregated Revenue Sharing Tab -->
+                        <div class="tab-pane" id="tab_aggregated_revenue_sharing_menu">
+                            <ul class="nav nav-tabs">
+                                <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedRevenueSharingMenu()" -->
+                                <li class="nav-item" onclick="tabClientRevenueRelationship()">
+                                    <a class="nav-link active" href="#tab_client_revenue_relationship" data-toggle="tab">Current Revenue Relationship</a>
+                                </li>
+                                <li class="nav-item" onclick="tabClientRevenueSettlementTransactions()">
+                                    <a class="nav-link" href="#tab_client_revenue_settlement_transactions" data-toggle="tab">Revenue Settlement Transactions</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+                                <!-- Client Current Revenue Relationship tab -->
+                                <div class="tab-pane active" id="tab_client_revenue_relationship">
+                                </div>
+                                <div class="tab-pane" id="tab_client_revenue_settlement_transactions">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

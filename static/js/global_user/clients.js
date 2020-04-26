@@ -52,7 +52,7 @@ function getClientsDetails(page_id = 1) {
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`);">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`, ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing});">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -118,7 +118,16 @@ function getClientsDetails(page_id = 1) {
     });
 }
 
-function tabDetailsAction(client_id, client_name) {
+function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_sharing) {
+    // Hide/show optional tabs based on client enabled features
+    if(ft_allow_runtime_revenue_sharing) {
+        $('#nav_item_aggregated_revenue_sharing_menu').show();
+        $('#tab_aggregated_revenue_sharing_menu').show();
+    } else {
+        $('#nav_item_aggregated_revenue_sharing_menu').hide();
+        $('#tab_aggregated_revenue_sharing_menu').hide();
+    }
+
     // ###################################################
     // Make sure to reset to old state
     // Details Tab Reset (below can happen when user exits the modal without saving)
@@ -141,7 +150,17 @@ function tabDetailsAction(client_id, client_name) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         GRAPH['tab_coupon_usage'].destroy();
     }
+    // Revenue relationship Tab
+    $('#tab_client_revenue_relationship').html('');
+    $('#tab_client_revenue_settlement_transactions').html('');
     // ###################################################
+
+    // For all the aggregated menus reset to first tab, otherwise old menu will be, and the triggered onClick function's data wouldn't be shown
+    let aggregated_menu_ids = ['#tab_aggregated_revenue_sharing_menu', '#tab_aggregated_coupons_menu'];
+    $.each(aggregated_menu_ids, function(_, node_id) {
+        // Click on the first tab
+        $(node_id).find('.nav-tabs').find('.nav-link')[0].click()
+    });
 
     // Show modal
     $('#clients_detail_modal_label').html(client_name);
@@ -204,6 +223,97 @@ function tabDetailsAction(client_id, client_name) {
 function tabAggregatedCouponsMenu() {
     // This function should correspond to the first tab in the aggregated coupons sub-menu
     tabAllottedCouponGroupDetails();
+}
+
+function tabAggregatedRevenueSharingMenu() {
+    // This function should correspond to the first tab in the aggregated revenue sharing sub-menu
+    tabClientRevenueRelationship();
+}
+
+function tabClientRevenueSettlementTransactions(page_id=1) {
+    function generateRevenueSharingTransactionsTableHTML(data) {
+        let html = "";
+        if(data.length) {
+            $.each(data, function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${node[0]}</td>
+                        <td>
+                            <div>${node[1]}</div>
+                            <div class="small text-muted">Validity: ${node[2]} days</div>
+                        </td>
+                        <td>${node[3]}</td>
+                        <td>${node[4]}</td>
+                        <td>${node[5] === null ? '-' : node[5]}</td>
+                        <td style="min-width: 17em">
+                            <div>${showFormattedDate(node[6])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[6])}</div>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Package Name</th>
+                                <th>Package Type</th>
+                                <th>Amount</th>
+                                <th>Client Earning</th>
+                                <th>Date Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>`;
+        }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=get_revenue_settlement_transactions&client_id=${getCurrentClientId()}&page=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data, html='';
+            if(json_data['paged_results'].length) {
+                let html_table = "", html_footer = "";
+                html_table = generateRevenueSharingTransactionsTableHTML(json_data['paged_results']);
+                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="tabClientRevenueSettlementTransactions(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <div class="row justify-content-center mt-3">
+                            <nav aria-label="...">
+                                <ul class="pagination flex-wrap">
+                                    ${html_footer}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+                html = html_table + html_footer;
+            } else {
+                html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No payment transactions happened for this client</div>
+                    </div>`;
+            }
+            $('#tab_client_revenue_settlement_transactions').html(html);
+        }
+    });
 }
 
 function tabAllottedCouponGroupDetails() {
