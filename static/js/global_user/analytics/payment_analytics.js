@@ -1,4 +1,4 @@
-var TRANSACTION_GRAPH_RECURRING_PAYMENT = null, TRANSACTION_GRAPH_NEW_USER_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null;
+var TRANSACTION_GRAPH_RECURRING_PAYMENT = null, TRANSACTION_GRAPH_NEW_USER_PAYMENT = null, TRANSACTION_GRAPH_PACKAGE = null, TRANSACTION_COUPON_GRAPH = null;
 
 window.onload = init();
 
@@ -9,6 +9,7 @@ function init() {
         ['transaction_recurring_payment_date_filter', updateRecurringPaymentTransactions],
         ['transaction_new_user_payment_date_filter', updateNewUsersPaymentTransactions],
         ['transaction_package_date_filter', updatePackageTransactions],
+        ['card_coupon_purchase_date_filter', updatePurchasedCouponTransactions],
     ];
     // Initialize all daterangepicker
     date_filter_card_init_function_mapping.map(x => initializeDateRangePicker(x[0], x[1]));
@@ -164,6 +165,155 @@ function updateRecurringPaymentGraphCanvas(payments_graph_ds, date_format, unit,
         }
     });
 
+    removeLoadingAnimationCallback();
+}
+
+// ############################################# Purchase Coupon Analytics ####################################
+
+function  updatePurchasedCouponTransactions() {
+    function generateRequestDS() {
+        let request_ds = {};
+        let from_date = null, to_date = null;       // empty should always be null
+        if($('#card_coupon_purchase_date_filter').val() != '') {
+            var date_range = $('#card_coupon_purchase_date_filter').data('daterangepicker');
+            from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        }
+        request_ds['from_date'] = from_date;
+        request_ds['to_date'] = to_date;
+        return request_ds;
+    }
+
+    let load_animation_node = $('#card_coupon_purchase .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
+    let url = "/api/v1/global_user/analytics/payment?action=purchased_coupons_data_for_graph";
+    let request_ds = generateRequestDS();
+
+    $.post(url, request_ds, function(resp) {
+        let json_data = resp.result.data;
+        let unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
+        let coupon_graph_ds = {
+            'total_coupons': [],
+            'amount': [],
+            'date': [],
+        };
+
+        // Prepare "coupon_graph_ds", this will be used by "updatePurchasedCouponTransactionsCanvas()"
+        $.each(json_data['data'], function(_, data) {
+            coupon_graph_ds['date'].push(data[0]);
+            coupon_graph_ds['total_coupons'].push(data[1]);
+            coupon_graph_ds['amount'].push(data[2]);
+        });
+        // Draw graph
+        updatePurchasedCouponTransactionsCanvas(coupon_graph_ds, date_format, unit, function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
+   });
+}
+
+function  updatePurchasedCouponTransactionsCanvas(coupon_graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+    if ( TRANSACTION_COUPON_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        TRANSACTION_COUPON_GRAPH.destroy();
+    }
+
+    if(!coupon_graph_ds['date'].length) {
+        // Handler No data case
+        removeLoadingAnimationCallback();
+        $('#card_coupon_purchase .canvasAreaWrapper').hide();
+        $('#card_coupon_purchase .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_coupon_purchase .canvasAreaWrapper').fadeIn();                      // Show canvas
+    $('#card_coupon_purchase .no_data').hide();                                  // Hide no-data message
+    $('#card_coupon_purchase .canvasAreaWrapper canvas').prop('height', 300);    // Explicit height setting
+
+    // Prepare chart
+    TRANSACTION_COUPON_GRAPH = new Chart($('#card_coupon_purchase canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: coupon_graph_ds['date'],
+            datasets: [
+                {
+                    label: "Total Amount",
+                    data: coupon_graph_ds['amount'],
+                    fill: false,
+                    borderColor: "#ff6384",
+                    yAxisID: 'y-axis-1'
+                },
+                {
+                    label: "No. of Coupons",
+                    data: coupon_graph_ds['total_coupons'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-2'
+                },
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Total Amount (₹)',
+                        }
+                    },
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        id: 'y-axis-2',
+                        gridLines: {
+                            drawOnChartArea: false,             // only want the grid lines for one axis to show up
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'No. of Coupons',
+                        }
+                    }
+                ],
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                callbacks: {
+                    label: function(tooltipItem, data) {
+                        if (tooltipItem.datasetIndex == 1) {
+                            // index 1 corresponds to Total Transaction dataset. 
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: ${tooltipItem.yLabel}`;
+                        } else {
+                            // index 0 corresponds to total Amount dataset
+                            return `${data.datasets[tooltipItem.datasetIndex].label}: ₹ ${tooltipItem.yLabel}`;
+                        }
+                    }
+                }
+            },
+            maintainAspectRatio: false,      
+           }   // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        });
     removeLoadingAnimationCallback();
 }
 

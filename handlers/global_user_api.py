@@ -869,6 +869,42 @@ class PaymentAnalytics(GlobalUser_BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == 'purchased_coupons_data_for_graph':
+
+            result_dataset=[]  
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT MIN(date_created) AS from_date, MAX(date_created) AS to_date
+                    FROM eg_coupon_group_payments 
+                    %s
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                        # Get date unit
+                        date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                        # Get coupon payment data
+                        q = '''
+                            SELECT DATE_TRUNC('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(quantity)::INTEGER AS total_coupons, SUM(amount)::FLOAT AS amount
+                            FROM eg_coupon_group_payments
+                            WHERE date_created BETWEEN $1 AND $2 
+                            GROUP BY truncated_date
+                            ORDER BY truncated_date;
+                            ''' % date_unit
+
+                        result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                else:
+                    date_unit, result_dataset = None, []
+
+                remodelled_dataset = list(map(lambda row: (row['truncated_date'], row['total_coupons'], row['amount']), result_dataset))
+                # Return response
+                response_ds = {
+                    'data': remodelled_dataset,
+                    'date_unit': date_unit
+                }
+                return self.write_api_response(response_ds)
+
         elif action == 'package_transaction_analytics':
             sub_action = self.get_body_argument('package_type')
 

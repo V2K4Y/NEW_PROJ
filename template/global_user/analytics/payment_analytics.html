@@ -141,6 +141,46 @@
                 </div>
             </div>
         </div>
+
+        <!-- CARD 4: Coupon Purchase Analytics -->
+        <div class="card" id="card_coupon_purchase">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Purchased Coupons by Wl_clients</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                    <!-- This construct allows for scrolling -->
+                        <div class="canvasWrapper">
+                            <div class="canvasAreaWrapper">
+                                <canvas class="chartjs-render-monitor">
+                                </canvas>
+                            </div>
+                            <div class="no_data text-center" style="display: none;">
+                                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                <div class="text-muted">No Activity</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr/>
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 offset-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Date</small>
+                            <div class="input-group">
+                                <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                <input class="form-control hide-cursor" id="card_coupon_purchase_date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter(this);">
+                                    <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
