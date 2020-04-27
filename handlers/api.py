@@ -151,6 +151,13 @@ async def L5Details(self, connection, L4_ids, package_bought):
             ORDER BY  ETM.popularity;
             ''' % self.eg_hosttable_prefix
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
+        L5_ids = [_['id'] for _ in L5_res]
+        q = 'SELECT ID, test_id FROM eg_%s_user_report WHERE test_id=ANY($1::INT[]) AND user_id=$2 ORDER BY date_submitted DESC;' % self.eg_hosttable_prefix
+        report_res = await connection.fetch(q, L5_ids, self.current_user)
+        report_ids = {}
+        for r in report_res:
+            if r['test_id'] not in report_ids:
+                report_ids[r['test_id']] = r['id']
     # Preparing data in standard L5 format
     data = dict()
     for lr in L5_res:
@@ -158,18 +165,21 @@ async def L5Details(self, connection, L4_ids, package_bought):
         questions, marks = 0, 0
         if self.current_user is not None and lr['attempted']:
             attempted = True
-        else: attempted = False
+            report_id = report_ids[lr['id']] if lr['id'] in report_ids else None
+        else: 
+            attempted = False
+            report_id = None
         # Caluctate total questions & marks
         for val in sect_data.values():
             questions += val['q_count']
             marks += val['max_marks']
         # Generate test element and decide visibility
         if package_bought or lr['test_free']:
-            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted)
+            # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id)
         else:
-            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted)
+            # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id)
         # Update DS
         if lr['section_id'] not in data:
             data[lr['section_id']] = []
