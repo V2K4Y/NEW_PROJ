@@ -1722,14 +1722,42 @@ class ajaxToggleFeature(BaseHandler):
             self.render("admin/features_toggle.html")
         
         elif action == 'get_data':
+            page = int(self.get_argument('page', 1))
+            search = self.get_argument('search', None)
+            optional_args = []
+            mod_optional_q =  ""
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            if search:
+                # Search for the client's domain
+                mod_optional_q = "WHERE EWC.domain ILIKE $3"
+                keyword = await self.sanitize_input(search)
+                keyword = '%'+keyword.lower()+'%'
+                optional_args.append(keyword)
+
             response_ds = list()
             async with self.settings['pool'].acquire() as connection:
                 # Below feature are mentiond in the column of "eg_whitelabel_clients" and values will be set for all clients
-                q = "SELECT * FROM eg_whitelabel_clients ORDER BY ID;"
-                clients_features_1 = await connection.fetch(q)
+                q = '''
+                    SELECT EWC.id , EWC.domain, EWC.payu_exclusive, EWC.show_poweredby, EWC.ft_allow_clap, EWC.ft_allow_offers, EWC.ft_allow_offline_pay, EWC.ft_allow_sso, EWC.ft_allow_l2_single, EWC.ft_allow_package_l5_test_limit, COUNT(1) OVER() AS total_row_count
+                    FROM eg_whitelabel_clients AS EWC
+                    %s
+                    ORDER BY EWC.ID
+                    LIMIT $1 OFFSET $2;
+                    '''% mod_optional_q
+                clients_features_1 = await connection.fetch(q, max_items_per_page, offset, *optional_args)
+                client_ids = []
+                for _ in clients_features_1:
+                    client_ids.append(_['id'])
                 # Below features are set as meta and is not necessary that their values will be set for all clients.
-                q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu'])
+                q = '''
+                    SELECT EWCF.client_id AS client_id, EWCF.meta_key AS meta_key, EWCF.meta_value  AS meta_value
+                    FROM eg_whitelabel_client_features  AS EWCF
+                    WHERE EWCF.meta_key = ANY($1::text[])
+                    AND EWCF.client_id = ANY($2::INT[]);
+                    '''
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1755,7 +1783,11 @@ class ajaxToggleFeature(BaseHandler):
                     clients_features_2_remodelled.get(row_ft_1['id'], dict())   # Dictionary
                 ]
                 response_ds.append(client_ft_row)
-            self.write_api_response(response_ds)
+            response={
+                'total_clients':clients_features_1[0]['total_row_count'] if clients_features_1 else 0,
+                'clients_data':response_ds
+            }
+            self.write_api_response(response)
         
         else:
             return self.write_api_response("", False, "Invalid request!")
