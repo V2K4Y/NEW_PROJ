@@ -119,7 +119,7 @@
                 <!-- </div> -->
 				<div class="row mb-4">
 					<div class="col">
-						<button ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-alt text-white-50"
+						<button ng-click="toogle_div('close')" ng-if="show_one" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-alt text-white-50"
 										style="font-size: 2rem; padding-right: 8px;"></i> View Solution </button>
 					</div>
 				</div>
@@ -171,61 +171,6 @@
                                         <div class="small-col-5 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
                                             <h3>Question <span ng-bind="current_index+1"></span>:</h3>
                                             <!-- report popup start -->
-                                            <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
-                                                <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
-                                                    <div class="modal-dialog marginConf">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <div class="Ts_report_blog">
-                                                                    <form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
-                                                                        <div class="ts_select_reprt">
-                                                                            <select class="Select_report" ng-model="reportType" required="required">
-																					<option></option>
-																					<option value="1">Wrong Question
-																					</option>
-																					<option value="2">Wrong Options
-																					</option>
-																					<option value="3">Incomplete
-																						Question</option>
-																					<option value="4">Incorrect Grammar
-																					</option>
-																					<option value="5">Question out of
-																						syllabus</option>
-																					<option value="6">Question on old
-																						pattern</option>
-																					<option value="7">Repeated Question
-																					</option>
-																				</select>
-                                                                        </div>
-                                                                        <div class="form-group Ts_report_input">
-                                                                            <textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
-                                                                        </div>
-                                                                        <div class="report_submit">
-                                                                            <b ng-if="reportOn">
-																					<span class="text-success"
-																						ng-if="reportStatus"><i
-																							class="fa fa-check-circle-o"></i>
-																						Success</span>
-
-																					<span class="text-danger"
-																						ng-if="!reportStatus"><i
-																							class="fa fa-times-circle-o"></i>
-																						<span
-																							ng-bind="errorMSG"></span></span>
-																				</b>
-                                                                            <button type="submit">Submit
-																					Report</button>
-                                                                        </div>
-                                                                    </form>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
                                             <!-- report popup end -->
                                         </div>
                                         <div class="small-col-7 col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
@@ -233,9 +178,6 @@
 															class="fas fa-hourglass-half"></i> <span
 															ng-bind="convert_to_timer(show_single_data[11])"></span></span>
                                             </h4>
-                                            <div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><img
-															src="{{ static_url('images/report-Icon.png') }}"
-															alt="report"></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -315,63 +257,6 @@
 
     </div>
 
-</div>
-<div id="reviewModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel" aria-hidden="true" ng-if="reviewed && !report_data.test_details.rating">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                <div class="tsTop-image">
-                    <img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="logo">
-                </div>
-            </div>
-            <div class="modal-body">
-                <form method="POST" name="reviewForm" ng-submit="send_review_data(report_data.test_details.rid, difficulty_value, rating_value, comment_value)">
-                    <div class="test_rating">
-                        <h3 class="TsRt_heading">Rate your quiz experience <span class="theTooltip small" id="rating_required">*Required</span></h3>
-                        <div class="ts_stars">
-                            <input class="star star-5" id="star-5" type="radio" value="5" name="star" ng-model="rating_value" />
-                            <label class="star star-5" for="star-5"></label>
-                            <input class="star star-4" id="star-4" type="radio" value="4" name="star" ng-model="rating_value" />
-                            <label class="star star-4" for="star-4"></label>
-                            <input class="star star-3" id="star-3" type="radio" value="3" name="star" ng-model="rating_value" />
-                            <label class="star star-3" for="star-3"></label>
-                            <input class="star star-2" id="star-2" type="radio" value="2" name="star" ng-model="rating_value" />
-                            <label class="star star-2" for="star-2"></label>
-                            <input class="star star-1" id="star-1" type="radio" value="1" name="star" ng-model="rating_value" />
-                            <label class="star star-1" for="star-1"></label>
-                        </div>
-                    </div>
-                    <div class="que_Label">
-                        <h3 class="TsRt_heading">Difficulty Level <span class="theTooltip small" id="difficulty_required">*Required</span></h3>
-                        <div class="smileyFace">
-                            <label class="smileyF_div">
-									<span class="emoText">Easy</span>
-									<input type="radio" name="face" value="1" ng-model="difficulty_value" />
-									<span class="cnfrm_text_FTs">&#128515;</span>
-								</label>
-                            <label class="smileyF_div">
-									<span class="emoText">Medium</span>
-									<input type="radio" name="face" value="2" ng-model="difficulty_value" />
-									<span class="cnfrm_text_FTs">&#128543;</span>
-								</label>
-                            <label class="smileyF_div">
-									<span class="emoText">Hard</span>
-									<input type="radio" name="face" value="3" ng-model="difficulty_value" />
-									<span class="cnfrm_text_FTs">&#128560;</span>
-								</label>
-                        </div>
-                    </div>
-                    <div class="tS_suggDiv">
-                        <div class="form-group">
-                            <textarea class="form-control" rows="4" placeholder="Type your feedback here..." ng-model="comment_value"></textarea>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn feedbk_btn center-block">Send Feedback</button>
-                </form>
-            </div>
-        </div>
-    </div>
 </div>
 <!-- Alert -->
 <div class="reportPageAlert">
