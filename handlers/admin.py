@@ -124,6 +124,7 @@ class EditUserDetails(BaseHandler):
             
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    update_type = 4  # Default both email_id and phone_no is updated
                     q = 'SELECT ID, user_email, user_phone FROM eg_1_users WHERE user_email=$1 OR user_phone=$2;'
                     result = await connection.fetch(q, user_email, user_phone)
                     for res in result:
@@ -132,8 +133,19 @@ class EditUserDetails(BaseHandler):
                                 return self.write_api_response("", False, "Email is already used for another user!")
                             elif res['user_phone'] == user_phone:
                                 return self.write_api_response("", False, "Phone no is already used for another user!")
+                        else:
+                            # Only  Phone number is updated
+                            if(res['user_phone'] != user_phone):
+                                update_type = 2
+                            # Only email_id is updated
+                            else:
+                                update_type = 1
+                            
                     q = 'UPDATE eg_1_users SET user_email=$1, user_phone=$2 WHERE ID=$3;'
-                    await connection.execute(q, user_email, user_phone, user_id);
+                    await connection.execute(q, user_email, user_phone, user_id)
+
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
+                    await connection.fetchval(q, user_id, self.current_user, update_type)                    
             self.write_api_response(1)
         
         #If we want to reset password 
@@ -156,6 +168,10 @@ class EditUserDetails(BaseHandler):
                     
                     q = "UPDATE eg_1_users SET user_pass=$1 WHERE ID=$2;"
                     await connection.fetchval(q, hpassword, user_id)  
+
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
+                    await connection.fetchval(q, user_id, self.current_user, 3)  
+
             await sendPassword(password, user_phone)
             self.settings['log'].info(" >> Password Sent to registered  Mobile Number.")
             self.write_api_response(1)
