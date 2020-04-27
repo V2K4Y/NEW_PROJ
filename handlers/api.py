@@ -308,8 +308,9 @@ class EC_L3(BaseHandler):
             
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
-                FROM eg_exams AS L2
+                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
                 LEFT JOIN (
@@ -365,6 +366,7 @@ class EC_L3(BaseHandler):
         data['tests_taken'] = stat[1]
         data['students'] = stat[2]
         data['disallow_reattempt'] = disallow_reattempt
+        data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
         ##############################################################
         for L3 in L3s:
             data['L3'].append({
