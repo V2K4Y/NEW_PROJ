@@ -8,12 +8,24 @@
         $rootScope.toTrustedHTML = function(html) {
             return $sce.trustAsHtml(html);
         };
-    
+        
         $rootScope.min_converter = function(sec_) {
             var min = Math.floor(sec_/60);
             var sec = Math.floor(sec_ - (min*60));
             return min + " Min " + ((sec>0) ? sec + " Sec": "");
         };
+
+        $rootScope.convertHMS = function(value) {
+            const sec = parseInt(value, 10); // convert value to number if it's string
+            let hours   = Math.floor(sec / 3600); // get hours
+            let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+            let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+            // add 0 if value < 10
+            if (hours   < 10) {hours   = "0"+hours;}
+            if (minutes < 10) {minutes = "0"+minutes;}
+            if (seconds < 10) {seconds = "0"+seconds;}
+            return ((hours > 0 ? hours+':' : "") +minutes+':'+seconds); // Return is HH : MM : SS
+        }
     }]);
     
     TestSeries.filter("ucwords", function () {
@@ -84,8 +96,10 @@
         $scope.current_sec = 0;
         $scope.sec_home = [];
         $scope.user_name = 'My';
+        $scope.user_name_rep = '';
         $scope.sec_id;
         $scope.sec_name;
+        $scope.total_time_taken = '';
         $scope.showReport = false;
         $scope.reportType = "";
         $scope.commentBox = "";
@@ -132,6 +146,8 @@
                 if (result.data.status) {
                     $scope.report_data = structureAnalyticsToOldFormat(result.data.result.data);
                     $rootScope.root_user_data = result.data.result.user;
+                    $scope.user_name_rep = result.data.result.user.name;
+
                     for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                         $scope.p_analytics_data[i] = {
                             "name": $scope.report_data.scorecard[i][0],
@@ -157,13 +173,16 @@
                     }
                     $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
                     $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
-                    
+                    $scope.total_time_taken = $scope.convertHMS($scope.report_data.overall_performance.total_time);
+                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? 'Nicely done, ' : 'Good attempt, ';
+
                     $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
     
                     if ($scope.report_data.quiz_details.rating) {
                         $scope.reviewed = false;
                     }
                     $scope.ajaxLoading = false;
+                    $scope.get_sec_details(0);
                 }
               
             },
@@ -195,6 +214,10 @@
             };
             $http(req).then(function (response) {
                 if (response.data.status) {
+                    $scope.expand_sol = function() {
+                        $("#chevvy").toggleClass("down");
+                        $( "#Physics" ).slideToggle();
+                      };
                     var data = structureSolutionsToOldFormat(response.data.result.data);
                     shuffle(data);
                     $scope.p_analytics_data[index_id].data = data.sec_questions;
@@ -226,6 +249,9 @@
             }
         };
         $scope.next_jump = function (index) {
+            $('html, body').animate({
+                scrollTop: $(".ts_report_second").offset().top - 70
+            }, 'fast');
             $scope.show_single_data = $scope.show_data[index];
             $scope.current_index = index;
         };
