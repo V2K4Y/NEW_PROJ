@@ -17,66 +17,124 @@
 <div style="text-align: center">
     <h1>Toggle Features</h1>
 </div>
-<div id="WCTable">
+<div id="search" style="text-align: center;">
+    <p>Search Client: <input type="text" name="search_txt" id="search_txt" onkeyup="clientSearch(this.value)" placeholder="Enter Client's Domain.."></p>
+    <div id="WCTable"></div>
 </div>
 {% end %}
 
 {% block footer %}
 <script>
+let XHR = null;
 window.onload = getWCtable();
 
-function getWCtable() {
-    var url = "/admin/ajaxtogglefeature?action=get_data";
-    $.getJSON(url, function(resp) {
-        var html =
-        `
-        <tr>
-            <th>ID</th>
-            <th>Domain Name</th>
-            <th>Payu Exclusive</th>
-            <th>Show PoweredBy</th>
-            <th>Classroom Assistance</th>
-            <th>Offers</th>
-            <th>Offline Pay</th>
-            <th>SSO</th>
-            <th>L2 Singlepage</th>
-            <th>Allow Test Limit</th>
-            <th>Allow Test Re-attempt</th>
-            <th>Allow SiteMap</th>
-            <th>Allow Coupon Menu</th>
-            <th>Online Pay</th>
-        </tr>
-        `;
-        $.each(resp.result.data, function(idx, dt) {
-            html += `
+function clientSearch(text){
+    getWCtable(page_id=1, text);
+}
+
+function getWCtable(page_id=1, text=null) {
+    let url = `/admin/ajaxtogglefeature?action=get_data&page=${page_id}`;
+    if (XHR) {
+        //kill the previous request
+        XHR.abort();
+    }
+    if (text){
+        url +=`&search=${text}`;
+    }
+    XHR = $.getJSON(url, function(resp) {
+        if(resp.result.data.clients_data.length > 0) {
+            var html =
+            `
             <tr>
-                <td>${dt[0]}</td>
-                <td>${dt[1]}</td>
-                <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
-                <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
-                <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
-                <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
-                <td style="text-align:left;">
-                    <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
-                    <label for="pg_no_razorpay">Razorpay</label>
-                    <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
-                    <label for="pg_no_paytm">PayTM</label>
-                </td>
-            </tr>`;
-        });
-        html = `
-            <table border="1" width="1000" align="center">
-                ${html}
-            </table>`;
-        $('#WCTable').html(html);
+                <th>ID</th>
+                <th>Domain Name</th>
+                <th>Payu Exclusive</th>
+                <th>Show PoweredBy</th>
+                <th>Classroom Assistance</th>
+                <th>Offers</th>
+                <th>Offline Pay</th>
+                <th>SSO</th>
+                <th>L2 Singlepage</th>
+                <th>Allow Test Limit</th>
+                <th>Allow Test Re-attempt</th>
+                <th>Allow SiteMap</th>
+                <th>Allow Coupon Menu</th>
+                <th>Online Pay</th>
+            </tr>
+            `;
+            $.each(resp.result.data.clients_data, function(idx, dt) {
+                html += `
+                <tr>
+                    <td>${dt[0]}</td>
+                    <td>${dt[1]}</td>
+                    <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
+                    <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
+                    <td style="text-align:left;">
+                        <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
+                        <label for="pg_no_razorpay">Razorpay</label>
+                        <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
+                        <label for="pg_no_paytm">PayTM</label>
+                    </td>
+                </tr>`;
+            });
+            html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+            html_footer = "";
+            var no_of_pages = Math.ceil(resp.result.data.total_clients / 50);
+            var pages_with_pagination = pagination(page_id, no_of_pages);
+            
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
+                    html_footer += `<span class="page-link dot-pagination">${data}</span>`;
+                } else {
+                    html_footer += `
+                        <button onclick="getWCtable(${data})"class="page-item ${(page_id == data ) ? 'active' : ''}">
+                            <span class="page-link">${data}</span>
+                        </button>`;
+                }
+            });
+            html_footer = `
+                <br />
+                <div aria-label="..." style="text-align:center;">
+                    <div class="pagination flex-wrap">
+                        ${html_footer}
+                    </div>
+                </div>
+                <br />
+                <br />`;
+            html=html+html_footer
+        }
+        else{
+            html = `<b>No Clients Found.</b>`
+        }
+        $('#WCTable').html(html).fadeIn();;
     }); 
+}
+
+function pagination(current, last) {
+    // pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }
 
 function submitForm(obj, new_feature=false, allow_opposite=false) {
