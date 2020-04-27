@@ -124,6 +124,7 @@ class EditUserDetails(BaseHandler):
             
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    update_type = 4  # Default both email_id and phone_no is updated
                     q = 'SELECT ID, user_email, user_phone FROM eg_1_users WHERE user_email=$1 OR user_phone=$2;'
                     result = await connection.fetch(q, user_email, user_phone)
                     for res in result:
@@ -132,8 +133,19 @@ class EditUserDetails(BaseHandler):
                                 return self.write_api_response("", False, "Email is already used for another user!")
                             elif res['user_phone'] == user_phone:
                                 return self.write_api_response("", False, "Phone no is already used for another user!")
+                        else:
+                            # Only  Phone number is updated
+                            if(res['user_phone'] != user_phone):
+                                update_type = 2
+                            # Only email_id is updated
+                            else:
+                                update_type = 1
+                            
                     q = 'UPDATE eg_1_users SET user_email=$1, user_phone=$2 WHERE ID=$3;'
-                    await connection.execute(q, user_email, user_phone, user_id);
+                    await connection.execute(q, user_email, user_phone, user_id)
+
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
+                    await connection.fetchval(q, user_id, self.current_user, update_type)                    
             self.write_api_response(1)
         
         #If we want to reset password 
@@ -156,6 +168,10 @@ class EditUserDetails(BaseHandler):
                     
                     q = "UPDATE eg_1_users SET user_pass=$1 WHERE ID=$2;"
                     await connection.fetchval(q, hpassword, user_id)  
+
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
+                    await connection.fetchval(q, user_id, self.current_user, 3)  
+
             await sendPassword(password, user_phone)
             self.settings['log'].info(" >> Password Sent to registered  Mobile Number.")
             self.write_api_response(1)
@@ -1722,14 +1738,42 @@ class ajaxToggleFeature(BaseHandler):
             self.render("admin/features_toggle.html")
         
         elif action == 'get_data':
+            page = int(self.get_argument('page', 1))
+            search = self.get_argument('search', None)
+            optional_args = []
+            mod_optional_q =  ""
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            if search:
+                # Search for the client's domain
+                mod_optional_q = "WHERE EWC.domain ILIKE $3"
+                keyword = await self.sanitize_input(search)
+                keyword = '%'+keyword.lower()+'%'
+                optional_args.append(keyword)
+
             response_ds = list()
             async with self.settings['pool'].acquire() as connection:
                 # Below feature are mentiond in the column of "eg_whitelabel_clients" and values will be set for all clients
-                q = "SELECT * FROM eg_whitelabel_clients ORDER BY ID;"
-                clients_features_1 = await connection.fetch(q)
+                q = '''
+                    SELECT EWC.id , EWC.domain, EWC.payu_exclusive, EWC.show_poweredby, EWC.ft_allow_clap, EWC.ft_allow_offers, EWC.ft_allow_offline_pay, EWC.ft_allow_sso, EWC.ft_allow_l2_single, EWC.ft_allow_package_l5_test_limit, COUNT(1) OVER() AS total_row_count
+                    FROM eg_whitelabel_clients AS EWC
+                    %s
+                    ORDER BY EWC.ID
+                    LIMIT $1 OFFSET $2;
+                    '''% mod_optional_q
+                clients_features_1 = await connection.fetch(q, max_items_per_page, offset, *optional_args)
+                client_ids = []
+                for _ in clients_features_1:
+                    client_ids.append(_['id'])
                 # Below features are set as meta and is not necessary that their values will be set for all clients.
-                q = "SELECT client_id, meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::text[]);"
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'])
+                q = '''
+                    SELECT EWCF.client_id AS client_id, EWCF.meta_key AS meta_key, EWCF.meta_value  AS meta_value
+                    FROM eg_whitelabel_client_features  AS EWCF
+                    WHERE EWCF.meta_key = ANY($1::text[])
+                    AND EWCF.client_id = ANY($2::INT[]);
+                    '''
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1755,7 +1799,11 @@ class ajaxToggleFeature(BaseHandler):
                     clients_features_2_remodelled.get(row_ft_1['id'], dict())   # Dictionary
                 ]
                 response_ds.append(client_ft_row)
-            self.write_api_response(response_ds)
+            response={
+                'total_clients':clients_features_1[0]['total_row_count'] if clients_features_1 else 0,
+                'clients_data':response_ds
+            }
+            self.write_api_response(response)
         
         else:
             return self.write_api_response("", False, "Invalid request!")
@@ -1804,7 +1852,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt','ft_allow_sitemap', 'ft_allow_coupon_menu'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -1890,8 +1938,8 @@ class OpenFreshdeskTickets(BaseHandler):
             self.write_api_response(response_ds)
 
         elif action == 'get_fdesk_data':
+            origin_wl_id = int(self.get_argument('clientID'))
             page = int(self.get_argument('page', 1))
-            clientId=int(self.get_argument('clientID'))
             max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
 
@@ -1899,11 +1947,12 @@ class OpenFreshdeskTickets(BaseHandler):
                 q = '''
                     SELECT ERP.freshdesk_ticket_id As f_id, EFQET.question_error_type AS question_error_type,ERP.date_submitted ::TEXT as date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_report_question AS ERP
-                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON ERP.dropdown_code=EFQET.ID
-                    WHERE ERP.status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
+                    INNER JOIN eg_freshdesk_ticket_insight AS EFTI ON EFTI.freshdesk_ticket_id=ERP.freshdesk_ticket_id
+                    INNER JOIN eg_freshdesk_l5_question_error_types  AS EFQET ON EFQET.ID=EFTI.l5_question_error_type_id
+                    WHERE EFTI.freshdesk_ticket_status=2 AND ERP.freshdesk_ticket_id is NOT NULL 
                     ORDER BY date_created DESC LIMIT $1 OFFSET $2;
-                    '''%(clientId)
-                res = await connection.fetch(q,max_items_per_page, offset)
+                    ''' % origin_wl_id
+                res = await connection.fetch(q, max_items_per_page, offset)
                 self.settings['log'].info("## DB_CALL: Checking For Freshdesk Data ")
 
             response_ds ={

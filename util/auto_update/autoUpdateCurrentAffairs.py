@@ -17,9 +17,18 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+def restructureCAcontent(content):
+    '''
+    Restructure data into a constant format.
+    We are storing the data dividing into points in json encoded array format
+    '''
+    content_point_list = content.replace('<p>', '').replace('</p>', '').replace('\n', ' ').replace('\u2022 ', '').split('<br/>')
+    content_point_list = [x.strip() for x in content_point_list]
+    return json.dumps(content_point_list)
+
 async def gkduniyaScrapper(pool):
     # Get today's date
-    yesterday_datetime = (datetime.now() - timedelta(days=1)).strftime("%d,%B,%Y").split(',')
+    yesterday_datetime = (datetime.now() - timedelta(days=1)).strftime("%-d,%B,%Y").split(',')
     day = yesterday_datetime[0]
     month = yesterday_datetime[1]
     year = yesterday_datetime[2]
@@ -49,7 +58,11 @@ async def gkduniyaScrapper(pool):
         # Use BS to find content
         soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
         content = soup.find(id="content")
-        h5_title = content.find('h5', text="%sth %s, Current Affairs:" % (day, month))
+        
+        day = int(day)
+        # The identifing text is like this: '25th March, Current Affairs':
+        day_suffix = "th" if 4 <= day <= 20 or 24 <= day <= 30 else ["st", "nd", "rd"][day % 10 - 1]
+        h5_title = content.find('h5', text="%s%s %s, Current Affairs:" % (day, day_suffix, month))
         
         # If the the current affair of the current day is not found then wait for 60 min
         if h5_title is None:
@@ -58,6 +71,7 @@ async def gkduniyaScrapper(pool):
             continue
         
         CA_CONTENT = str(h5_title.next_sibling)
+        CA_CONTENT = restructureCAcontent(CA_CONTENT)
         CA_TITLE = 'Current Affairs Daily Digest - %s %s %s' % (day, month, year)
         ca_data_for_insert = [CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1]
         break

@@ -308,8 +308,9 @@ class EC_L3(BaseHandler):
             
             # Get a general list
             q = '''
-                SELECT L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
-                FROM eg_exams AS L2
+                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
                 LEFT JOIN (
@@ -365,6 +366,7 @@ class EC_L3(BaseHandler):
         data['tests_taken'] = stat[1]
         data['students'] = stat[2]
         data['disallow_reattempt'] = disallow_reattempt
+        data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
         ##############################################################
         for L3 in L3s:
             data['L3'].append({
@@ -4133,7 +4135,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 await connection.execute(q, temp_session['user_id'], temp_session['package_id'], transaction_id)
             else:
                 # Check whether payment is already completed. Otherwise return control from this point as the "gateway_txnid" is invalid
-                q = "SELECT gateway_type, ID FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
+                q = "SELECT gateway_type, ID, txnid, package_id FROM eg_%s_payment_transactions WHERE gateway_txnid=$1;" % eg_hosttable_prefix
                 result = await connection.fetchrow(q, gateway_txnid)
                 if result:
                     payment_already_completed = True
@@ -4169,11 +4171,17 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
     if gateway_type is not None:
         if eg_hosttable_prefix == 1:
             # Extra data in success_uri_data needs to be sent only for us. As the data is not being used in front end for clients.
+            if temp_session:
+                package_id = temp_session['package_id']
+                txn_id = temp_session['txnid']
+            else:
+                package_id = result['package_id']
+                txn_id = result['txnid']
             async with pool.acquire() as connection:
                 # Purpose of this query is just to satisfy the need of package_name for google e-commerce analytics tacking.
                 q = 'SELECT pack_name FROM eg_%s_exam_package_wl_client WHERE id = $1;' % eg_hosttable_prefix
-                bought_package_name = await connection.fetchval(q, temp_session['package_id'])
-            success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), temp_session['txnid'], temp_session['package_id'], urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
+                bought_package_name = await connection.fetchval(q, package_id)
+            success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
         if gateway_type in ['payu', 'paytm']:

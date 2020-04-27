@@ -1859,6 +1859,37 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
 );
 '''
 
+'''
+This table is used to track user whose data has been updated and by whom through admin dashboard.
+
+Columns description:
+    • user_id_updated                   
+        ID of user whose data has been updated  
+    • user_id                           
+        ID of user who has updated the data 
+    • update_type                      
+        Update Type would be based on the data  which has been updated .Following are the update type with their Integer Keys:
+            1. Email_id                     : 1
+            2. Phone no.                    : 2
+            3. Reset Password               : 3
+            4. Both Email_id and Phone no.  : 4
+    • date_created                      
+        UTC time at which the user has updated the data
+'''
+
+eg_tracking_edit_user_details = '''
+    CREATE TABLE eg_tracking_edit_user_details (
+    ID SERIAL NOT NULL,
+    user_id_updated  INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    update_type INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id_updated) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    );
+    '''
+
 ######################################### UPCOMING EXAMS TABLES ################################################
 
 '''
@@ -1914,7 +1945,7 @@ eg_tracking_exams_reordering = '''
         date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
         PRIMARY KEY (ID),
         FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
-        FOREIGN KEY (section_id) REFERENCES eg_sections (ID)
+        FOREIGN KEY (section_id) REFERENCES eg_sections (ID),
         FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
     );
     '''
@@ -2457,6 +2488,7 @@ async def addMainTables(pool):
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
+            await connection.execute(eg_tracking_edit_user_details)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)
