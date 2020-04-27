@@ -3309,24 +3309,71 @@ class PaymentHandler(BaseHandler):
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
 
-        # Get user and package details
+        # Get user, package details and check if run-time payment settlement is needed
+        allow_runtime_revenue_sharing, affiliate_client_revenue_relationship = False, None
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
-                user = await connection.fetchrow(q, self.current_user)
-                self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+            q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+            user = await connection.fetchrow(q, self.current_user)
+            self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+            
+            q = '''
+                SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price, EP.pack_type, EP.validity::INTEGER
+                FROM eg_exam_packages AS EP
+                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                WHERE EP.ID=$1;
+                ''' % self.eg_hosttable_prefix
+            package = await connection.fetchrow(q, pack_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+
+            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
+            allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if allow_runtime_revenue_sharing:
                 q = '''
-                    SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price
-                    FROM eg_exam_packages AS EP
-                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                    WHERE EP.ID=$1;
-                    ''' % self.eg_hosttable_prefix
-                package = await connection.fetchrow(q, pack_id)
-                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % pack_id)
+                    SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, razor_pay_account_id
+                    FROM eg_affiliate_client_revenue_relationship
+                    WHERE origin_wl_id=$1 AND currently_active=true;
+                    '''
+                affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
         # Initiate transaction
         if package:
             final_amount = max(0, float(package['pack_curr_price']) - coupon_discount)          # Calculate final amount if discount was applied
+
+            ###########################################################################################################
+            '''
+            Calculate Revenue Share for the Client
+            --------------------------------------
+            If gateway type is razorpay and payment split feature is enabled then we calculate the revenue share for client
+            The variable "affiliate_client_revenue_relationship" is only updated when the "allow_runtime_revenue_sharing" feature is enabled.
+            This kind of design makes sure that even when features is enabled by mistake, but the settlement relationship is not set, this process won't get started.
+
+            "razor_pay_route_ds" consists of 2 keys:
+                • razor_pay_account_id
+                    Razorpay reference ID of the client's registered bank account
+                • client_revenue
+                    The revenue share of the client
+            '''
+            razor_pay_route_ds = None
+            if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
+                client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
+                if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
+                    # Base Price Model
+                    pack_type, pack_validity = package['pack_type'], str(package['validity'])
+                    if pack_validity not in revenue_relationship_breakdown.get(pack_type, dict()):
+                        return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
+                    curr_pack_base_price = revenue_relationship_breakdown[pack_type][pack_validity]
+                    client_revenue = max(0, final_amount - curr_pack_base_price)
+                elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
+                    # % Sharing Model
+                    client_revenue = revenue_relationship_breakdown * 0.01 * final_amount
+
+                if client_revenue:
+                    razor_pay_route_ds = {
+                        'razor_pay_account_id': affiliate_client_revenue_relationship['razor_pay_account_id'],
+                        'client_revenue': client_revenue
+                    }
+            ###########################################################################################################
+
             # Max 16 chars allowed. This is in accordance to code senf in mail in short_code_getter.py
             txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))                  # Local reference order id generated from random token
 
@@ -3336,7 +3383,7 @@ class PaymentHandler(BaseHandler):
                 if gateway_type == 'payu':
                     gateway_txnid = await payUmoneyPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'razor':
-                    gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user)
+                    gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay_route_ds)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user, version)
                 elif gateway_type == 'paypl':
@@ -3361,14 +3408,23 @@ class PaymentHandler(BaseHandler):
             '''
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
-                    # Update "eg_payment_temp_session"
+                    # Get device headers
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+
+                    # Get earning values if applicable
+                    client_earning, client_earning_relationship_id = None, None
+                    if razor_pay_route_ds is not None:
+                        client_earning = razor_pay_route_ds['client_revenue']
+                        client_earning_relationship_id = affiliate_client_revenue_relationship['id']
+
+                    # Update details in "eg_payment_temp_session"
                     q = '''
                         INSERT INTO eg_%s_payment_temp_session
-                            (txnid, gateway_txnid, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, txnid, gateway_txnid, gateway_type, self.current_user, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, self.current_user, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+
                     if gateway_type != '-':
                         # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
                         q = "INSERT INTO eg_payment_webhook_temp_session(origin_wl_id, gateway_txnid) VALUES($1, $2);"
@@ -3427,7 +3483,7 @@ async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
     return txnid
 
 
-async def razorPayPrePayment(self, txnid, package, final_amount, user):
+async def razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay_route_ds):
     '''
     Compliances for payment gateway handler:
         1. They should either "render" or "write_api_response" in their lifetime.
@@ -3435,6 +3491,12 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
         2. They should return "gateway_txnid" which is their refernce for the current order.
             Its exact counterpart on our server is "txnid" which is our reference for the current order.
         3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
+
+    "razor_pay_route_ds" DS consists of 2 keys:
+        • razor_pay_account_id
+            Razorpay reference ID of the client's registered bank account
+        • client_revenue
+            The revenue share of the client
 
     Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
     '''
@@ -3446,32 +3508,40 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user):
     params["notes"] =  {
         "brand_name": self.eg_hosttable_meta['name_brand']
         }
+
+    if razor_pay_route_ds is not None:
+        params["transfers"] = [{
+            "account": razor_pay_route_ds["razor_pay_account_id"],
+            "currency": "INR",
+            "amount": int(razor_pay_route_ds["client_revenue"]*100)
+        }]
+
     headers = {'Content-type': 'application/json'}
     create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
     async with aiohttp.ClientSession() as session:
         res = await session.post(create_order_url, data=escape.json_encode(params), headers=headers)
-    if res:
-        response_data = await res.json()
-        if 'error' in response_data:
-            return None
-        else:
-            data = {
-                'key': os.getenv('RAZORPAY_API_KEY'),
-                'amount': params["amount"],
-                'name': self.eg_hosttable_meta['name_registered'],
-                'description': package['pack_name'],
-                'prefil': {
-                    'name': user['user_name'],
-                    'email': user['user_email'],
-                    'phone': user['user_phone']
-                },
-                'order_id': response_data['id'],
-                'notes': {
-                    'brand_name': self.eg_hosttable_meta['name_brand']
+        if res:
+            response_data = await res.json()
+            if 'error' in response_data:
+                return None
+            else:
+                data = {
+                    'key': os.getenv('RAZORPAY_API_KEY'),
+                    'amount': params["amount"],
+                    'name': self.eg_hosttable_meta['name_registered'],
+                    'description': package['pack_name'],
+                    'prefil': {
+                        'name': user['user_name'],
+                        'email': user['user_email'],
+                        'phone': user['user_phone']
+                    },
+                    'order_id': response_data['id'],
+                    'notes': {
+                        'brand_name': self.eg_hosttable_meta['name_brand']
+                    }
                 }
-            }
-            self.write_api_response(data)
-            return response_data['id']
+                self.write_api_response(data)
+                return response_data['id']
 
 
 async def payTmPrePayment(self, txnid, package, final_amount, user, version):
@@ -3726,6 +3796,7 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature):
             res = await session.get(payment_fetch_url)
         if res:
             decode_res = await res.json()
+
             if 'error' in decode_res:
                 resp['msg'] = 'Invalid Transaction'
             elif decode_res['status'] == 'captured':
@@ -4048,11 +4119,11 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])

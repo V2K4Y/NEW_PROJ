@@ -764,6 +764,14 @@ The idea of the following fields are expressed below:
     • txnid             : Local transaction id for edugorilla shared to users
     • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type      : Name of payment gateway used
+    • amount            : Price for the package. Currently its alolows for "NULL" value because of a design mistake.
+                          Earlier there was no "amount" column in the table. Later it was added, and until we don't fill it the values,
+                          "NOT NULL" contraint can't be set. Now not all transactions succeed to the payment transactions, and hence we might not know the exact
+                          value of an order.
+                          TODO: Add "NOT NULL" contraint
+    • client_earning    : Earnings made by client on the sales amount
+    • client_earning_relationship_id
+                        : The revenue realtionship id that client has with the affiliate
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -775,6 +783,9 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
+    amount NUMERIC(7, 2),
+    client_earning NUMERIC(7, 2),
+    client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -783,7 +794,8 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
-    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
 );
 '''
 
@@ -823,6 +835,8 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
+    client_earning NUMERIC(7, 2),
+    client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -831,30 +845,11 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
-    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
 );
 '''
 
-'''
-This stores settlements transferred from affiliate to the client.
-Currently we support 2 types of settlements:
-    1. Base Price Model
-        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
-        • Based on that any sales made by client, amount above base price gets transferred to the client
-    2. % Revenue Sharing
-        • A base percentage is agrred upon for all the sales happening. And a cut from that
-          gets tranferred to the client
-'''
-eg_revenue_settlement = '''
-CREATE TABLE eg_%s_revenue_settlement (
-    ID SERIAL NOT NULL,
-    revenue_relationship TEXT NOT NULL,
-    settlement_breakdown TEXT NOT NULL,
-    revenue NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
-);
-'''
 
 ############################
 
@@ -1178,35 +1173,40 @@ The main idea for the table below is to keep those client related information th
 
 Currently below are the defined feature keys:
     • pg_no_razorpay
-        Full form of key:
-            Payment gateway (pg) no razorpay
+        Payment gateway (pg) no razorpay
         Idea:
             Presence of this key in this table would prevent the gateway from showing in app & website.
             Value of this key is of no importance.
+
     • pg_no_paytm
-        Full form of key:
-            Payment gateway (pg) no razorpay
+        Payment gateway (pg) no paytm
         Idea:
             Presence of this key in this table would prevent the gateway from showing in app & website.
             Value of this key is of no importance.
+
     • ft_disallow_test_reattempt
-        Full form of key:
-            Feature (ft) disallow test reattempt
+        Feature (ft) disallow test reattempt
         Idea:
             Presence of this key in this table would prevent the user to give a test multiple times.
             Value of this key is of no importance.
+
     • ft_allow_sitemap
-        Full form of key:
-            Feature (ft) allow sitemap
+        Feature (ft) allow sitemap
         Idea:
             Presence of this key in this table would allow to create & update sitemap of the wl_client.
             Value of this key is of no importance.
+
     • ft_allow_coupon_menu
-        Full form of key:
-            Feature (ft) allow coupon menu
+        Feature (ft) allow coupon menu
         Idea:
             Presence of this key in this table would allow to show discount coupon menu link in sidebar menu.
             Value of this key is of no importance.
+
+    • ft_allow_runtime_revenue_sharing
+        Idea:
+            Presence of this key in table would enable the runtime settlement of revenue with the client.
+            Revenue share of the client, is calculated from their relationship model present in table "eg_affiliate_client_revenue_relationship"
+
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -1264,29 +1264,6 @@ CREATE TABLE eg_global_login_session (
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
-);
-'''
-
-'''
-This stores settlements transferred from EduGorilla to Affiliate.
-Currently we support 2 types of settlements:
-    1. Base Price Model
-        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
-        • Based on that any sales made by client, amount above base price gets transferred to the client
-    2. % Revenue Sharing
-        • A base percentage is agrred upon for all the sales happening. And a cut from that
-          gets tranferred to the client
-'''
-eg_global_revenue_settlement = '''
-CREATE TABLE eg_global_revenue_settlement (
-    ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
-    revenue_relationship TEXT NOT NULL,
-    settlement_breakdown TEXT NOT NULL,
-    revenue NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
@@ -2335,6 +2312,59 @@ CREATE TABLE eg_book_data(
 );'''
 
 ################################################################################################################
+
+
+################################ REVENUE RELATIONSHIP TABLES ###################################################
+
+'''
+This table is meant to hold the revenue relation details between the "Affiliate" and "Client".
+Based on the settlement reationship modell defined here, payment is split to the client.
+
+Now this table is also meant to hold the history of client revenue relationship as well.
+This means that, it can happen that a client operated today with a 15% revenue sharing, and then later after
+re-negotiating, it became 20%, then this table will have entries for both the scenarios.
+But only one of them can be active at any given point. Therefor we have the column "currently_active".
+
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of pack types (corresponds to "pack_type" column in eg_exam_packages table) is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+
+Column details:
+    • razor_pay_account_id
+        The razor pay account id string obtained from razorpay dashboard after registering the client
+
+    • revenue_relationship_model_code
+        Revenue relationship model codes. Currently it can have 2 values: 1 and 2.
+            >> 1 implies "Base Price Model"
+            >> 2 implies "% Revenue Sharing"
+    
+    • revenue_relationship_breakdown
+        Details of the model
+
+    • currently_active
+        Whether the plan is currently active for the client
+'''
+eg_affiliate_client_revenue_relationship = '''
+CREATE TABLE eg_affiliate_client_revenue_relationship (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    razor_pay_account_id TEXT NOT NULL,
+    revenue_relationship_model_code INTEGER NOT NULL,
+    revenue_relationship_breakdown TEXT NOT NULL,
+    currently_active BOOLEAN NOT NULL DEFAULT FALSE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(origin_wl_id, currently_active)
+);
+'''
+
+################################################################################################################
+
 
 def getRandomPassword():
     pwd = "%s%s" % (random.randint(1000, 9999), random.randint(1000, 9999))
