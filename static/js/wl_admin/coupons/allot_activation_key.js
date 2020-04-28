@@ -101,10 +101,16 @@ function couponGroupSelect(coupongroup_id) {
 
         // STEP 2: Update dropdown data for packages
         html = "";
+        // School level pack ids
+        let school_level_packages_ids = [961, 962, 1000, 1506];
         $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'], function(_, pack) {
             // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
             // Hence we show "All" instead of showing a very big name
-            html += `<option value=${pack[0]}>${pack[1].length > 1 ? "All" : pack[1]}</option>`;
+            // There is an exception for school level packages.
+            // Previouly school level was a single L0 then it was splitted into two L0s but they both come under one package.
+            // Hence the previous condition to show 'All' when "pack[1].length" is greater than 1 is not matching with this scenario.
+            // So we are adding one more condition to bypass the previous condition for school level package
+            html += `<option value=${pack[0]}>${pack[1].length > 1 ? (school_level_packages_ids.includes(pack[0]) ? pack[1] : "All") : pack[1]}</option>`;
         });
         $('#select_package select').html(html);
 

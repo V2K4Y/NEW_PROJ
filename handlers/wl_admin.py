@@ -4740,6 +4740,7 @@ class CouponsStatus(BaseHandler):
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
                     WHERE CG.activation_code_only=true
