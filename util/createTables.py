@@ -2513,6 +2513,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
         return
     # meta values
     meta = [
+            ['homepage_title', ''],
             ['name_brand', brand_name],
             ['name_registered', 'Testing'],
             ['contact_no', '1234567890'],

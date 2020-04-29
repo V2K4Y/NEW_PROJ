@@ -15,8 +15,8 @@
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
-	{% if r_data.get('id') == 159 %}
-	<title>Free Test Series, Mock Papers for Competitive Exams 2020</title>
+	{% if r_data.get('homepage_title')  %}
+	<title> {{ r_data['homepage_title'] }}</title>
 	{% else %}
 	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
 	{% end %}
