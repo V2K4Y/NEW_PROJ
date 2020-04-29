@@ -17,12 +17,13 @@ function resetTitleDetails() {
 
     $.getJSON(url, function (json_data) {
         // Update card
-        $(`#homepage_title`).val(json_data.homepage_title)
+        $(`#homepage_title`).val(json_data.result.data.homepage_title)
         $(`#${card_id}`).fadeIn(500);
     });
 }
 
 function sendTitleDetails() {
+    $('#meta_submit').prop('disabled', true);
     var formData = new FormData($('#form_3')[0]);
     var url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
     $.ajax({
@@ -37,6 +38,9 @@ function sendTitleDetails() {
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
+        },
+        complete: function (xhr, status, err) {
+            $('#meta_submit').prop('disabled', false);
         }
     });
 }
