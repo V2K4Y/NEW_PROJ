@@ -2,6 +2,7 @@
 
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+let XHR = null;
 
 window.onload = init();
 
@@ -145,11 +146,16 @@ function packageSelect() {
 
 function studentSearch(text) {
     function highlighter(str) {
-        return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
+        if(str != null){
+            return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
+        }
+    }
+    if(XHR){
+        XHR.abort();
     }
     if(text.length >= 3) {
         var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=student_ajax_search&search_text=${text}`;
-        $.getJSON(url, function(resp) {
+        XHR = $.getJSON(url, function(resp) {
             var html = "";
             if(resp.result.data.length) {
                 $.each(resp.result.data, function(idx, student) {
@@ -177,6 +183,8 @@ function studentSelect() {
 }
 
 function allotCoupon() {
+    // Disable Allot Button until the request is Completed
+    $(`#allot_button`).prop('disabled', true);
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
@@ -199,6 +207,8 @@ function allotCoupon() {
         }
     }).fail(function() {
         alert('Server side error');
+    }).always(function() {
+        $(`#allot_button`).prop('disabled', false)
     });
 }
 
