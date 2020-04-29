@@ -389,12 +389,56 @@
 					</div>
 				</div>
 				{% end %}
+
+				{% if r_data.get('whitelabel_priviledge_client') %}
+				<!-- EduGorilla Features SLider -->
 				<div class="row">
-					<div class="col-xs-12 col-sm-12">
+					<div class="col-xs-12">
+						<h4 class="text-center Nw_mbH-heading">Personalized Test Experience</h4>
+						<div class="NwH-bottomLine"></div>
+					</div>
+					<div class="col-xs-12">
+						<div class="NwH_featSlide EduG_featSlide_cnt">
+							<ul id="EduG_features_slider_list">
+								
+								<li>
+									<div class="Edug_featSlide EduG_featSlide_card">
+										<h4>Complete Performance Analysis</h4>
+										<p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on EduGorilla Test Series!</p>
+										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" alt="Overall Performance">
+									</div>
+								</li>
+								<li>
+									<div class="Edug_featSlide EduG_featSlide_card">
+										<h4>Section Wise Analysis</h4>
+										<p>Get detailed section wise analysis of your performace in each test. Our sophisticated algorithms identifiy your strongest, fastest, weakest, and slowest sections of your test so you get to know how to proceed with your preparations.</p>
+										<p>Know your strong and weak sections and prepare better with EduGorilla Test Series!</p>
+									
+										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" alt="Section Analysis">
+									</div>
+								</li>
+								<li>
+									<div class="Edug_featSlide EduG_featSlide_card">
+										<h4>Attempted Analysis</h4>
+										<p>Get detailed analysis of the time you spend in each section of your test. Get to know how much time you spend on deciding the questions you want to attempt, the time you utilise in solving questions, and more.</p>
+										<p>Get all these insights of your performance and much more only with EduGorilla Test Series!</p>
+									
+										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" alt="Attempted Efficiency">
+									</div>
+								</li>
+
+							</ul>
+						</div>
+					</div>
+				</div>
+
+				{% else %}
+				<div class="row">
+					<div class="col-xs-12">
 						<h4 class="text-center Nw_mbH-heading">{% raw r_data['homepage_banner']['title'] %}</h4>
 						<div class="NwH-bottomLine"></div>
 					</div>
-					<div class="col-xs-12 col-sm-12">
+					<div class="col-xs-12">
 						<div class="item NwH_featSlide">
 							<div class="NwH_tsDetails">
 								<img class="NwH_tsDetails_img lozad" data-src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
@@ -404,6 +448,8 @@
 						</div>
 					</div>
 				</div>
+				{% end %}
+
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<div class="row">
 					<div class="col-xs-12 col-sm-12">
@@ -571,7 +617,20 @@
 				speed:1000,
 				pauseOnHover:true
 			});
-            
+
+            // EduG TS features slider
+			$("#EduG_features_slider_list").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:1,
+				auto:true,
+				speed:500,
+				controls: false,
+				pause: 3000,
+				pauseOnHover: true,
+				pager: true,
+			});
+
             $("#NwVideos").lightSlider({
                 loop:true,
                 keyPress:true,
