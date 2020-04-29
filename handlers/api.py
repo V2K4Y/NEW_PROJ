@@ -3368,16 +3368,18 @@ class PaymentHandler(BaseHandler):
             razor_pay_route_ds = None
             if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
                 client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
+                payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
+
                 if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                     # Base Price Model
                     pack_type, pack_validity = package['pack_type'], str(package['validity'])
                     if pack_validity not in revenue_relationship_breakdown.get(pack_type, dict()):
                         return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
                     curr_pack_base_price = revenue_relationship_breakdown[pack_type][pack_validity]
-                    client_revenue = max(0, final_amount - curr_pack_base_price)
+                    client_revenue = max(0, final_amount - payment_gateway_charge - curr_pack_base_price)
                 elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                     # % Sharing Model
-                    client_revenue = revenue_relationship_breakdown * 0.01 * final_amount
+                    client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
 
                 if client_revenue:
                     razor_pay_route_ds = {
@@ -3504,7 +3506,8 @@ async def razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay
             Its exact counterpart on our server is "txnid" which is our reference for the current order.
         3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
 
-    "razor_pay_route_ds" DS consists of 2 keys:
+    "razor_pay_route_ds" holds the revenue sharing data for the client. When its applicable for a client it's value is "None".
+    Otherwise its DS consists of 2 keys:
         • razor_pay_account_id
             Razorpay reference ID of the client's registered bank account
         • client_revenue
