@@ -825,6 +825,7 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
+			angular.element('#submitTestProgressModal').modal('show');
 			$scope.onGoingTestSubmit = true;
 			var data = {
 				"test_id": $scope.test_data['test_id'],
@@ -855,8 +856,10 @@
 					else {
 						$scope.test_submit_error = data.msg;
 					}
+					angular.element('#submitTestProgressModal').modal('hide');
 				},
 	            function(error) {
+					angular.element('#submitTestProgressModal').modal('hide');
 	            	$scope.test_submit_error = "Something went wrong! Please try again!";
 	                console.log("Something went wrong! Please try again later!");
 	            });	
