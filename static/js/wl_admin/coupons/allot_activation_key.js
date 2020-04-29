@@ -2,6 +2,7 @@
 
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
 var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+let XHR = null;
 
 window.onload = init();
 
@@ -101,10 +102,16 @@ function couponGroupSelect(coupongroup_id) {
 
         // STEP 2: Update dropdown data for packages
         html = "";
+        // School level pack ids
+        let school_level_packages_ids = [961, 962, 1000, 1506];
         $.each(PURCHASABLE_COUPON_GROUP_DETAILS[coupongroup_id]['coverage_with_pack_ids'], function(_, pack) {
             // "pack[1].length" is greater than 1 when multiple exams at same level are covered by the current "pack".
             // Hence we show "All" instead of showing a very big name
-            html += `<option value=${pack[0]}>${pack[1].length > 1 ? "All" : pack[1]}</option>`;
+            // There is an exception for school level packages.
+            // Previouly school level was a single L0 then it was splitted into two L0s but they both come under one package.
+            // Hence the previous condition to show 'All' when "pack[1].length" is greater than 1 is not matching with this scenario.
+            // So we are adding one more condition to bypass the previous condition for school level package
+            html += `<option value=${pack[0]}>${pack[1].length > 1 ? (school_level_packages_ids.includes(pack[0]) ? pack[1] : "All") : pack[1]}</option>`;
         });
         $('#select_package select').html(html);
 
@@ -139,11 +146,16 @@ function packageSelect() {
 
 function studentSearch(text) {
     function highlighter(str) {
-        return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
+        if(str != null){
+            return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
+        }
+    }
+    if(XHR){
+        XHR.abort();
     }
     if(text.length >= 3) {
         var url = `/api/v1/wl_admin/ajax_allot_activation_key?action=student_ajax_search&search_text=${text}`;
-        $.getJSON(url, function(resp) {
+        XHR = $.getJSON(url, function(resp) {
             var html = "";
             if(resp.result.data.length) {
                 $.each(resp.result.data, function(idx, student) {
@@ -171,6 +183,8 @@ function studentSelect() {
 }
 
 function allotCoupon() {
+    // Disable Allot Button until the request is Completed
+    $(`#allot_button`).prop('disabled', true);
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
@@ -193,6 +207,8 @@ function allotCoupon() {
         }
     }).fail(function() {
         alert('Server side error');
+    }).always(function() {
+        $(`#allot_button`).prop('disabled', false)
     });
 }
 

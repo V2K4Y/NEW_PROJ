@@ -160,6 +160,57 @@
 	width: 44px;
 	height: 44px;
 }
+
+/* EduG_featSlide_cnt */
+.EduG_featSlide_cnt .EduG_featSlide_card {
+	background: unset;
+	box-shadow: unset;
+	margin: 0;
+}
+
+/* Edug_featSlide */
+.Edug_featSlide {
+	background: #fff;
+}
+.Edug_featSlide {
+	padding: 15px 15px;
+	box-shadow: 0px 1px 6px 0px rgba(100, 100, 100, 0.12);
+	text-align: center;
+	margin: 4px 4px;
+}
+.Edug_featSlide h4 {
+	color: #272727;
+	font-size: 16px;
+	margin: 6px 0 8px 0;
+	border-bottom: 1px solid #f4f4f4;
+	padding: 0 0px 9px 0px;
+}
+.Edug_featSlide p {
+	color: #454545;
+	margin: 0 0 0 0;
+}
+
+/* EduG_featSlide_card */
+.EduG_featSlide_card {
+	text-align: left;
+}
+.EduG_featSlide_cnt .EduG_featSlide_card {
+	background: white;
+	box-shadow: unset;
+	margin: 0;
+}
+.EduG_featSlide_card h4 {
+	color: #c04d4d;
+	border-bottom: none;
+	padding: 0 0px 0px 0px;
+}
+.EduG_featSlide_card p {
+	color: #707070;
+	margin: 0 0 18px 0;
+	font-size: 13px;
+}
+
+
 .explore-Icon-1 {
 	background-position: 0px 0px;
 }
@@ -426,7 +477,6 @@
 	text-align: left;
 }
 .NwH_QuaDiv .NwH_Quality {
-	background: unset;
 	box-shadow: unset;
 	margin: 0;
 }

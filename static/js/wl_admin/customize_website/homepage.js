@@ -4,10 +4,45 @@ const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 8
 
 window.onload = init();
 function init() {
+    resetTitleDetails();
     updatePercentDropdownOptions();
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
+}
+
+function resetTitleDetails() {
+    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
+    var card_id = "title";
+
+    $.getJSON(url, function (json_data) {
+        // Update card
+        $(`#homepage_title`).val(json_data.result.data.homepage_title)
+        $(`#${card_id}`).fadeIn(500);
+    });
+}
+
+function sendTitleDetails() {
+    $('#meta_submit').prop('disabled', true);
+    var formData = new FormData($('#form_3')[0]);
+    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong");
+        },
+        complete: function (xhr, status, err) {
+            $('#meta_submit').prop('disabled', false);
+        }
+    });
 }
 
 function showHideMastheadBannerDetails (e) {

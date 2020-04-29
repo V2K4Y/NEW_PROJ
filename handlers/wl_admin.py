@@ -32,6 +32,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         # usm_so        : User Metric Show Original,
         # usm_cceg      : User Metric Current Count EduGorilla
         # show_actv_key : Show Activation Key
+        'meta': ('homepage_title'),
         'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img')
@@ -3472,6 +3473,15 @@ class ajaxCW_Homepage(BaseHandler):
                     res = await connection.fetchval(q, self.eg_hosttable_prefix)
             return self.write(res)
 
+        elif self.get_argument('homepage_title', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_title';"
+                homepage_title = await connection.fetchval(q, self.eg_hosttable_prefix)
+                response_ds = {
+                    'homepage_title': homepage_title
+                }
+            return self.write_api_response(response_ds)
+
         elif self.get_argument('slider', None) is not None:
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -3552,7 +3562,7 @@ class ajaxCW_Homepage(BaseHandler):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
-        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip'
+        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, title_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'homepage_title'
 
         if self.get_argument(banner_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -3573,6 +3583,15 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_banner';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+
+        elif self.get_argument(title_handle, None) is not None:
+            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['meta']
+            homepage_title = self.get_body_argument(non_file_keys)
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_title';"
+                    await connection.execute(q, homepage_title, self.eg_hosttable_prefix)
 
         elif self.get_argument(slider_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -4190,6 +4209,20 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                     current_parent_ids = [x['id'] for x in await connection.fetch(q, curr_level, current_parent_ids)]
                 print('>> Deleted descendents at L%ss:' % curr_level, current_parent_ids)
 
+            # BEFORE STEP 4 :Delete the offer slider of L0  during unsubscribing.
+            q = '''
+                DELETE FROM eg_%s_offers
+                WHERE package_id NOT IN (
+                    SELECT EEP.ID FROM eg_exam_packages AS EEP
+                    INNER JOIN eg_examid_package_map_theoretical AS EPLM ON EPLM.package_id = EEP.ID
+                    LEFT JOIN eg_%s_exam_subscription AS EES ON EES.ID = EPLM.exam_id
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPLM.section_id
+                    WHERE EES.level = 0 
+                ) RETURNING package_id;
+                ''' % (eg_hosttable_prefix ,eg_hosttable_prefix, eg_hosttable_prefix)
+            res = await connection.fetch(q)
+            print('>> Deleted from eg_offers:', res)
+
             # STEP 4: Deleting non-required L0, L2, L3 packages
             q = '''
                 DELETE FROM eg_%s_exam_package_wl_client
@@ -4740,6 +4773,7 @@ class CouponsStatus(BaseHandler):
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
                     WHERE CG.activation_code_only=true

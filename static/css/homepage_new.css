@@ -62,6 +62,15 @@ html {
     font-size: 18px;
     margin: 7px 0 0 0;
 } 
+
+.features-slider-cnt {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.features-slider-cnt .NwH_Quality h4{
+  font-family: inherit !important;
+}
+
 .Nhm_explore.daily-news-card {
 	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(../images/new_desktop_homepage/world-md.png) no-repeat; 
   background-size: cover;
@@ -192,6 +201,7 @@ html {
     width: 208px;
     display: inline-flex;
     padding: 18px 11px;
+    background: white;
     border: 1px solid #e5e5e5;
     border-radius: 3px;
     margin: 2px 8px 5px 8px;
@@ -654,6 +664,7 @@ html {
 .ts_QualitySlide .lSPager.lSpg {
   text-align: left !important;
 }
+
 .ts_QualitySlide .lSSlideOuter .lSPager.lSpg > li a {
   background: #6f6f6f;
   width: 8px;
@@ -661,9 +672,21 @@ html {
   border-radius: 50%;
   z-index: 9;
 }
+
+.features-slider-cnt .lSPager.lSpg {
+  text-align: left !important;
+  padding-left: 15px !important;
+}
+
+.features-slider-cnt .lSPager.lSpg > li.active a,
+.features-slider-cnt .lSPager.lSpg > li:hover a {
+  background: #cd5b5b !important;
+  border-radius: 2px !important;
+}
+
 .ts_QualitySlide .lSSlideOuter .lSPager.lSpg > li:hover a, 
 .ts_QualitySlide .lSSlideOuter .lSPager.lSpg > li.active a {
-  background: #cd5b5b;
+  background: #cd5b5b !important;
   border-radius: 2px !important;
 }
 @media (min-width: 300px) and (max-width: 767px) {
