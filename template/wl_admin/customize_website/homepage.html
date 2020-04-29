@@ -74,7 +74,7 @@
         <div id ="title" class="card" style="display: none">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Title</b>
+                <b>Meta</b>
             </div>
             <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_3">
                 <div class="card-body">
@@ -83,13 +83,13 @@
                             <label class="col-md-3 col-form-label" for="homepage_title">Homepage Title</label>
                             <div class="col-md-9">
                                     <input class="form-control" id="homepage_title" type="text" name="homepage_title" required>
-                                <div class="help-block text-muted">Title displayed on Homepage Tab</div>
+                                <div class="help-block text-muted">Will be displayed as Homepage Title</div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="sendTitleDetails();">
+                    <button class="btn btn-sm btn-primary" id="meta_submit" type="button" onclick="sendTitleDetails();">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
                     <button class="btn btn-sm btn-danger" type="button" onclick="resetTitleDetails();">
