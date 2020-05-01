@@ -78,6 +78,9 @@
             });
             ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
             /* ******* Google E-Commerce Tracking Ends ******* */
+
+            let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[3]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[3]}" width="1" height="1" border="0" alt=""></iframe>`;
+            $('head').append(ts_tradetracker_code);
         }
     </script>
     {% end %}

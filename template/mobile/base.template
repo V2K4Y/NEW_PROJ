@@ -213,7 +213,7 @@
                                               <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
                                               <div class="testS_examSearch_list">
                                                     <div ng-show="examSearchLoadingHead">
-                                                        <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="">
+                                                        <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="loader_img">
                                                     </div>
                                                     <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
                                                         <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
@@ -410,7 +410,7 @@
     </header>
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
-                <img src="{{ static_url('images/gif/loading.gif') }}" />
+                <img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
             </div>
         {% block body %}{% end %}
     </content>
@@ -562,7 +562,9 @@
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
+                    {% if r_data.get('url_sitemap')%}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
+                    {% end %}
                     {% end %}
                 </ul>
                 <hr>
