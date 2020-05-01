@@ -816,7 +816,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[2])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadCoupons(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
                         </td>
                     </tr>`;
             });
