@@ -562,7 +562,9 @@
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
+                    {% if r_data.get('url_sitemap')%}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
+                    {% end %}
                     {% end %}
                 </ul>
                 <hr>

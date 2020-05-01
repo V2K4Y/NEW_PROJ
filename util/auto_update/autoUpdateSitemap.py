@@ -124,6 +124,7 @@ async def main():
 
         if wlc['id'] == 1:
             main_sitemap_dir = '../..'
+            main_sitemap_base_link = ''
             child_sitemap_dir = '../../static/sitemaps'
             child_sitemap_base_link = 'static/sitemaps'
         else:
@@ -132,6 +133,7 @@ async def main():
             # If client folder not exists then make a folder
             if not os.path.exists(wl_client_dir):
                 os.mkdir(wl_client_dir)
+            main_sitemap_base_link = '/%s/%s' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
             main_sitemap_dir = child_sitemap_dir = '%s/sitemaps' % wl_client_dir
             child_sitemap_base_link = '%s/%s/sitemaps' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
             if not os.path.exists(main_sitemap_dir):
@@ -146,6 +148,11 @@ async def main():
             "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level2_filename) 
         ]
         create_main_sitemap(data, "%s/sitemap.xml" % main_sitemap_dir)
+        url_sitemap_value = "%s%s/sitemap.xml" %(stat_dom , main_sitemap_base_link)
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key ='url_sitemap';"
+                await connection.execute(q, url_sitemap_value, wlc['id'])
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
