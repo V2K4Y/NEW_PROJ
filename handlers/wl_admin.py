@@ -3348,25 +3348,45 @@ class ajaxL2SinglePageDescription(BaseHandler):
             # For filling existing L2 Single Description
             # Get all the json files in the folder
             DS = {
+                'count':0,
                 'l2_info': [],          # [[l0_name, l1_name, l2_name, l2_id], ...]
                 'base_folder': None     # Base folder path. This is sent so that the client app can automatically form the URL of the JSON
             }
+            exam_name = self.get_argument('exam_name', None)
+            page = int(self.get_argument('page'))
+            offset = (page - 1) * 20
             folder_name = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
             DS['base_folder'] = "/" + folder_name   # Baclslask is appended to conform with URL standards
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+            
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
             if os.path.exists(folder_name):
                 l2_files = os.listdir(folder_name)
-                l2_ids = [int(l2f.split('.')[0]) for l2f in l2_files]
+                l2_ids = {int(l2f.split('.')[0]) for l2f in l2_files}
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
-                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id
+                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count
                             FROM eg_exams AS L2
                             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                            WHERE L2.id = ANY($1::int[]);
-                            '''
-                        res = await connection.fetch(q, l2_ids)
+                            %s AND L2.id = ANY('%s'::int[]) 
+                            LIMIT %s OFFSET %s;
+                            '''%(mod_optional_q, l2_ids, 20, offset)
+                        res = await connection.fetch(q, *optional_q_args)
                 DS['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id']] for _ in res]
+                DS['count'] = res[0]['total_count'] if res else 0
             return self.write_api_response(DS)
 
         elif action == "get_l2_single_page_url":
