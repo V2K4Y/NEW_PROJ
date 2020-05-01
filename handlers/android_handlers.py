@@ -220,3 +220,26 @@ class COIBasedOffers(BaseHandler):
         results = sorted(results, key=lambda x: x['popularity'])
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)
+
+
+class GetL0DetailFromL2(BaseHandler):
+    '''
+    This handler is used for analytics purpose to get the L0_id from L2_id hardcoded in app.
+    This handler was supposed to be called from Splash Screeen Hence it was 
+    '''
+    async def get(self, L2_id):
+        if not L2_id:
+            return self.write_api_response("", False, "Invalid L2 Id.")
+        L2_id = int(L2_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT L0.id FROM eg_exams AS L2
+                INNER JOIN eg_exams AS L1 ON L2.parent_id = L1.id
+                INNER JOIN eg_exams AS L0 ON L1.parent_id = L0.id
+                WHERE L2.id = $1
+                '''
+            l0_id = await connection.fetchval(q, L2_id)
+
+        response_ds = {'l0_id': l0_id}
+        self.write_api_response(response_ds)
