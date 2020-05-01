@@ -11,51 +11,117 @@ function init() {
     listAllExistingL2Desc();
 }
 
-function listAllExistingL2Desc(show_after_update=true) {
-    // List all existing L2 Single Description Page added till now
-    var html = "";
-    var url = "/api/v1/wl_admin/ajax_L2_single_page_description?action=get_l2_single_desc";
-    $.getJSON(url, function (resp) {
+function listAllExistingL2Desc(page_id=1, show_after_update=true) {
+    function generateRequestDS() {
+        // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for
+        let request_ds = {};
+        let search_fields = ['exam_name'];
+        $.each(search_fields, function(_, field_name) {
+            let cleaned_val = ($(`input[name="${field_name}"]`).val() || '').trim();
+            if(!cleaned_val) {
+                // empty should always be null
+                cleaned_val = null;
+            }
+            request_ds[field_name] = cleaned_val;
+        });
+        return request_ds;
+    }
+
+    var url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_l2_single_desc&page=${page_id}`;
+    let request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+    $.getJSON(url, request_ds, function (resp) {
         // Update the global variable `CLIENT_JSON_BASE_FOLDER`. This will be used to form the full path of JSON
         CLIENT_JSON_BASE_FOLDER = resp.result.data.base_folder;
-        if (resp.result.data.l2_info.length) {
-            // Separator for l0_name, l1_name & l2_name
-            $.each(resp.result.data.l2_info, function (idx, l2_info) {
-                html += `
-                    <tr>
-                        <td class="align-middle">${idx+1}</td>
-                        <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-1).join(NAME_SEPARATORS)}</td>
-                        <td class="align-middle">
-                            <button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>
-                            <button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>
-                        </td>
-                    </tr>`;
-            });
-            html = `
-                <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
-                    <thead class="thead-light">
-                        <tr>
-                            <th class="align-middle">#</th>
-                            <th class="align-middle">Page Location</th>
-                            <th class="align-middle">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>${html}</tbody>
-                </table>`;
-        } else {
-            html = `
-                <div class="text-center">
-                    <div>
-                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
-                    </div>
-                    <div class="text-muted">No customizations created</div>
-                </div>`;
+        let json_data_for_table = resp.result.data; 
+        let html_table ="";
+        if (json_data_for_table['l2_info'].length) {
+            html_table = generateL2DescTableHTML(json_data_for_table['l2_info'], page_id)
+        }else {
+            noDataAction();
         }
-        $('#existing_l2_single_desc').html(html);
-        if(show_after_update) {
-            $('#card_3').fadeIn(500);
+        if(show_after_update=true){
+        $('#card_3').fadeIn(500);
+        $('#existing_l2_single_desc').html(html_table);
+        updatePaginationFooter(page_id, json_data_for_table['count']);
         }
     });
+}
+    function generateL2DescTableHTML(filter_data, current_page) {
+        let html = "";
+        let search_keyword = ($(`input[name="exam_name"]`).val() || '').trim().toLowerCase();           // We turn it to lower case for case-insensitive highlighting
+        function serachKeyHighlighter(full_name) {
+            // This function highlights the "search_keyword" in the "full_name" via HTML syntax in case in-sensitive way.
+            // And if there was no "search_keyword" it returns the original "full_name".
+            if(search_keyword) {
+                let start_index = full_name.toLowerCase().indexOf(search_keyword);                                  // We turn it to lower case for case-insensitive highlighting
+                if (start_index != -1) {
+                    return full_name.substring(0, start_index) + 
+                            `<span style="background-color: #fbe54e;">${full_name.substring(start_index, start_index + search_keyword.length)}</span>` +
+                            full_name.substring(start_index + search_keyword.length, full_name.length);
+                }
+            }
+            return full_name;
+        }
+        // Separator for l0_name, l1_name & l2_name
+        $.each(filter_data, function (idx, l2_info) {
+            html += `
+                <tr>
+                    <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
+                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-2).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td class="align-middle">
+                        <button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>
+                        <button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>
+                    </td>
+                </tr>`;
+        });
+        html = `
+            <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="align-middle">#</th>
+                        <th class="align-middle">Page Location</th>
+                        <th class="align-middle">Action</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>`;
+        return html;    
+    } 
+          
+function updatePaginationFooter(page_id, data_count) {
+    if(data_count == 0) {
+        noDataAction();
+        $('.pagination_footer').hide();             // Hide pagination footer
+        return;
+    }
+
+    var no_of_pages = Math.ceil(data_count / 20);
+    if(no_of_pages == 1) {
+        $('.pagination_footer').hide();             // If there is only one page data then don't show pagination
+        return;
+    }
+
+    var html_footer = "";
+    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+    $.each(pages_with_pagination, function(_, data){
+        if(isNaN(data)) {
+            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+        } else {
+            html_footer += `
+                <li onclick="listAllExistingL2Desc(${data});" class="page-item ${page_id == data ? 'active' : ''}">
+                    <a class="page-link">${data}</a>
+                </li>`;
+        }
+    });
+    html_footer = `
+        <nav aria-label="..." style="float:right; margin-top:10px;">
+            <ul class="pagination flex-wrap">
+                ${html_footer}
+            </ul>
+        </nav>`;
+    $('.pagination_footer').html(html_footer);
+    $('.pagination_footer').fadeIn(500);
 }
 
 function createNewL2SingleDescription(called_via_modal=false) {
@@ -321,7 +387,63 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     $('#submitModal').modal('hide');
 }
 
+function noDataAction() {
+    let html = `
+            <div class="text-center">
+                <div>
+                    <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                </div>
+                <div class="text-muted">No customizations created Exams</div>
+            </div>`;
+    $(`#existing_l2_single_desc`).html(html);
+}
+
+function showHideCrossBtn(el) {
+    let card_id = $(el).closest('.callout')[0].id;
+    if($(`#${card_id} input[name="exam_name"]`).val().trim() == '') {
+        $(`#${card_id} .cross`).fadeOut(400);
+    } else {
+        $(`#${card_id} .cross`).fadeIn(400);
+    }
+}
+
+function resetFilter(el) {
+    let card_id = $(el).closest('.callout')[0].id;
+    $(`#${card_id} input[name="exam_name"]`).val('');
+    $(`#${card_id} .cross`).fadeOut(400);
+    applyFilter();
+}
+
+function applyFilter() {
+    listAllExistingL2Desc();        
+}
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    let keyCode = e.keyCode || e.which;
+    if (keyCode === 13) {
+        applyFilter(this);    
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
 // ################################################### UTILITIES ##################################################
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (let i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
 
 function showL2Description(l2_id, l2_name) {
     // When user clicks to show L2 description, then this function gets its URL and opens it in new window
