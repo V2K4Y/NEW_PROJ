@@ -4835,7 +4835,7 @@ class CouponsStatus(BaseHandler):
                     'pack_name': ''
                 }
                 # Use payment gateway
-                gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user)
+                gateway_txnid = await razorPayPrePayment(self, txnid, pack, final_amount, user, None)
                 if not gateway_txnid:
                     return self.write_api_response("", False, "No gateway_txnid received")
                 else:
