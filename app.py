@@ -236,6 +236,7 @@ class Application(tornado.web.Application):
             (r"/admin/ajaxtogglegooglebilling", handlers.admin.ajaxToggleGoogleBilling),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
             (r"/admin/map_app_packages_to_exams", handlers.admin.mapAppPackagesToExams),
+            (r"/admin/que_location_from_string_and_l4", handlers.admin.QueLocationFromStringAndL4),
             ##########################################################################################
             # Android popup form submit
             (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),

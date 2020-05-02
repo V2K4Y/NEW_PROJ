@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, vaibhav)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav)
 
 
 # Function to send Password to registered Mobile Number
@@ -2748,3 +2748,80 @@ class mapAppPackagesToExams(BaseHandler):
                     q = "UPDATE eg_android_app_packages SET l2_id=$1 WHERE ID=$2;"
                     await connection.execute(q, l2_id, package_id)
             self.write_api_response(1)
+
+
+class QueLocationFromStringAndL4(BaseHandler):
+    '''
+    This is an expensive API call, and hence is nit made to be visible in admin panel as of now.
+    Its selectively given to people who need it.
+
+    Also its being used from careerbreeder as well. Hence "privdomainauthenticated" decorator is not added yet.
+    '''
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/que_location_from_l4_and_string.html")
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'get_que_location':
+            l4_id = int(self.get_body_argument('l4_id'))
+            que_search_string = self.get_body_argument('que_search_string').strip()
+
+            if len(que_search_string) < 20:
+                return self.write_api_response("", False, "Search text length less than 20 characters is not allowed!")
+
+            # Currently we are limiting the search to only English, because direct Unicode character search is not tested yet.
+            # Also because this is an imprompt need, hence not too much of time is invested
+            lang_code = '1'
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id,
+                           L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
+                    WHERE L4.ID = $1
+                    AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2
+                    ORDER BY L4.ID, L5.ID;
+                    ''' % self.eg_hosttable_prefix
+                l5_nodes_array = await connection.fetch(q, l4_id, self.eg_hosttable_prefix)
+
+            search_insight = []
+            for l5_node in l5_nodes_array:
+                if l5_node['updated_qdata_for_passage']:
+                    qdata = l5_node['updated_qdata_for_passage']
+                else:
+                    qdata = l5_node['qdata']
+
+                qdata = escape.json_decode(qdata)
+                answer = escape.json_decode(l5_node['answer'])
+                lang_supported = escape.json_decode(l5_node['lang_supported'])
+                if lang_code not in lang_supported:
+                    continue
+
+                for sec_node in qdata['sec_details']:
+                    sec_name = sec_node['sec_name'][lang_code]
+                    for idx_que, que_node in enumerate(sec_node['sec_questions']):
+                        q_string = que_node['que'][lang_code]['q_string']
+                        opt_string = ' '.join(que_node['que'][lang_code]['q_option'])
+                        ans_handle = answer[sec_node['sec_id']][que_node['qid']][lang_code]
+                        explanation_string = ans_handle[1]
+
+                        if que_search_string in q_string or que_search_string in opt_string or que_search_string in explanation_string:
+                            cookie_location_data = [l5_node['l0_id'], l5_node['l1_id'], l5_node['l2_id'], l5_node['l3_id'], l5_node['l4_id'], l5_node['l5_id'], sec_node['sec_id']]
+                            que_data = [que_node['que'][lang_code], ans_handle]
+                            human_read_location_data = [l5_node['l5_name'], sec_name, str(idx_que+1)]
+                            search_insight.append((cookie_location_data, que_data, human_read_location_data, idx_que+1))
+
+            self.write_api_response(search_insight)

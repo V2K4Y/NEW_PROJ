@@ -1,0 +1,208 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+<style>
+    .heading {
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 1.1em;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div id="search_interface">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+                <th style="text-align: center;">Level 4</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <br/>
+    <div style="text-align: center;">
+        <p>
+            <!-- Question String -->
+            Question Search Data: <input type="text" id="que_search_string" name="que_search_string">
+
+            <!-- Language Code -->
+            <select>
+                <option value="1">English</option>
+            </select>
+        </p>
+        <p><button type="button" id="search_button" onclick="serach()">Search</button></p>
+        <p>
+            <table align="center" border="1">
+                <tr><td>Search will be done in Question, Option and Explanation</td></tr>
+                <tr><td>Don't pase any text having style data like Underline, Text Bold, Math Equation, etc.</td></tr>
+                <tr><td>Don't pase any text that spans to 2 different lines having a line gap in between</td></tr>
+                <tr><td>Very small text (less than 20 characters) is not allowed</td></tr>
+                <tr><td>If the question has passage, then the changes made in wl_admin will not be visible here immediately</td></tr>
+            </table>
+        </p>
+    </div>
+</div>
+<br/>
+<div id="serach_result" style="display: none">
+</div>
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = init();
+
+    function init() {
+        updateL0("L4");
+    }
+
+    function redirectToEditQuestion(cookie_location_data, que_number) {
+        function setCookie(name, value) {
+            document.cookie = `${name}=${value}; path=/wl_admin/content`;
+        }
+        function deleteCookie(name) {
+            document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/wl_admin/content';
+        }
+        // "cookie_location_data" was converted to base64 as native JSON string wasn't fit enough to be passed via parameter
+        cookie_location_data = JSON.parse(atob(cookie_location_data));
+
+        $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'], function(idx, cookie_id) {
+            deleteCookie(`qs_${cookie_id}`);
+            // set cookie for all levels
+            setCookie(`qs_${cookie_id}`, cookie_location_data[idx]);
+        });
+        let edit_question_url = `/wl_admin/content/add_question?q_no=${que_number}`;
+        window.open(edit_question_url, '_blank_1');
+    }
+
+    function renderTest(l5_id) {
+        let url = `/testapp/${l5_id}?render=test_mode`;
+        window.open(url, '_blank_2');
+    }
+
+    function getSingleInsightHTML(cookie_location_data, que_data, human_read_location_data, que_number) {
+        let test_location_name_seaparator = "&nbsp;&rarr;&nbsp;"
+        
+        // Prepare option HTML
+        let option_html = '';
+        $.each(que_data[0]['q_option'], function(_, opt) {
+            option_html += `<li>${opt}</li>`;
+        });
+        option_html = `<ol>${option_html}</ol>`;
+
+        // Prepare answer HTML
+        let correct_options = [];
+        $.each(que_data[1][0], function(idx, value) {
+            if(value) {
+                correct_options.push(idx+1);
+            }
+        });
+        let answer_html = correct_options.join(', ')
+
+        // Prepare full serach result HTML
+        let html = `
+            <hr />
+            <br />
+            <!-- Question Location -->
+            <div style="font-weight: bold; text-align: center;">${human_read_location_data.join(test_location_name_seaparator)}</div>
+            <br />
+
+            <!-- Question -->
+            <div>
+                <!-- Question String -->
+                <div class="heading">Question:</div>
+                <div>${que_data[0]['q_string']}</div>
+                <div>${option_html}</div>
+            </div>
+
+            <!-- Answer & Explanation -->
+            <div>
+                <div class="heading">Answer:</div>
+                <div>${answer_html}</div>
+                <div>${que_data[1][1]}</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="text-align: center;">
+                <button onclick="redirectToEditQuestion('${btoa(JSON.stringify(cookie_location_data))}', ${que_number})">Edit Question</button>
+                <button onclick="renderTest(${cookie_location_data[5]})">Render Test</button>
+            </div>
+            <br />`;
+        return html;
+    }
+
+    function serach() {
+        function getRequestDS() {
+            let que_search_string = $('#que_search_string').val().trim();
+            let l4_id = $("#L4").val();
+            return {'que_search_string': que_search_string, 'l4_id': l4_id};
+        }
+
+        // Control can come because of Enter key press as well. Hence checking property in general.
+        if($('#search_button').prop('disabled')) {
+            return;
+        }
+
+        // Get request DS and validate
+        let request_ds = getRequestDS();
+        if (request_ds['l4_id'] === null) {
+            return alert("Please choose names till level 4 in the dropdown");
+        }
+        if (request_ds['que_search_string'].length < 20) {
+            return alert("Search text length less than 20 characters is not allowed!");
+        }
+
+        // Disable button to prevent consecutive click API calls
+        $('#search_button').prop('disabled', true);
+
+        // Search via API and update HTML
+        let url = "/admin/que_location_from_string_and_l4?action=get_que_location";
+        $.post(url, request_ds, function(resp) {
+            if(resp.status) {
+                let search_html = '';
+                $.each(resp.result.data, function(_, data_node) {
+                    search_html += getSingleInsightHTML(data_node[0], data_node[1], data_node[2], data_node[3])
+                });
+                $('#serach_result').html(search_html);
+                $('#serach_result').fadeIn();
+
+                setTimeout(function() {
+                    // Queue MathJax reprocessing as dynamic content is loaded
+                    MathJax.Hub.Queue(["Typeset",MathJax.Hub]);
+                }, 250);
+
+                // Enable button
+                $('#search_button').prop('disabled', false);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function() {
+            alert("Server side error");
+        });
+    }
+
+    // Set event listener for enter key press on serach input box
+    $('#que_search_string').on('keypress', function(e) {
+        let keyCode = e.keyCode || e.which;
+        if (keyCode === 13) { 
+            serach();                   // Call the custom filter handler
+            e.preventDefault();         // Prevent default behaviour
+            return false;               // Prevent default behaviour
+        }
+    });
+
+</script>
+{% end %}
