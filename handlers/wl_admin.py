@@ -4799,7 +4799,7 @@ class CouponsStatus(BaseHandler):
                     WHERE CG.activation_code_only=true
                     GROUP BY (CG.ID, EPMT.package_id)
                     ORDER BY CG.ID
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
