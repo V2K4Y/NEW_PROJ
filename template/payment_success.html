@@ -30,7 +30,7 @@
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '237726977141137');
+        fbq('init', '234225377664211');
         fbq('track', 'PageView');
     </script>
     <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
@@ -41,7 +41,15 @@
         gtag('js', new Date());
         gtag('config', 'UA-77283231-2');
     </script>
-    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
+    <!-- Global site tag (gtag.js) - Google Ads: 765902704 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'AW-765902704');
+    </script>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1"/></noscript>
     <script>
         function getUrlArgument(arg) {
             var vars = {};
@@ -79,7 +87,14 @@
             ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
             /* ******* Google E-Commerce Tracking Ends ******* */
 
-            let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[3]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[3]}" width="1" height="1" border="0" alt=""></iframe>`;
+            /* ******* Google Ads Conversion Tracking ******* */
+             gtag('event', 'conversion', {
+                'send_to': 'AW-765902704/riPXCJCWhc8BEPD-mu0C',
+                'transaction_id': data[2]
+            });
+            /* ******* Google Ads Conversion Tracking Ends ******* */
+
+            let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[2]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[2]}" width="1" height="1" border="0" alt=""></iframe>`;
             $('head').append(ts_tradetracker_code);
         }
     </script>
