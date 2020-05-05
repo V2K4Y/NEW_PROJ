@@ -1,5 +1,6 @@
 "use strict";
 
+let XHR = null;
 window.onload = init();
 var BUNDLE_ID_INFO = null;
 var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
@@ -12,32 +13,45 @@ function init() {
     })
 }
 
-function getPackagesData(page_id = 1) {
+function packageSearch(page_id){
+    let text = $('#search_pack_name').val();
+    getPackagesData(page_id=1, text);
+}
+
+function getPackagesData(page_id = 1, text=null) {
     var url = `/api/v1/wl_admin/ajax_packages?action=view&page=${page_id}`;
-    $.getJSON(url, function (resp) {
-        var json_data = resp.result.data;
-        if (json_data['paged_results'].length) {
-            $('.data_area').html("");                               // Remove previous data that already exist
-            FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
-            $.each(json_data['paged_results'], function (_, node) {
-                // Create bundle id, if non-existent
-                if ($(`#${node[1]}`).length == 0) {
-                    $(`.data_area`).append(getCardElement(node));
-                }
-                // Append on bundle id
-                $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
-            });
-        }
-        updatePaginationFooter(page_id, json_data['count']);
+    if (text){
+        url +=`&search_pack_name=${text}`;
+    }
+    if (XHR) {
+        //kill the previous request
+        XHR.abort();
+    }
+    XHR = $.getJSON(url, function (resp) {
+            var json_data = resp.result.data;
+            if (json_data['paged_results'].length) {
+                $('.data_area').html("");                               // Remove previous data that already exist
+                FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
+                $.each(json_data['paged_results'], function (_, node) {
+                    // Create bundle id, if non-existent
+                    if ($(`#${node[1]}`).length == 0) {
+                        $(`.data_area`).append(getCardElement(node));
+                    }
+                    // Append on bundle id
+                    $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
+                });
+            }
+        
+        updatePaginationFooter(page_id, json_data['total_no_of_packages']);
     });
 }
 
 function updatePaginationFooter(page_id, data_count) {
     if(data_count == 0) {
         var html = `
-            <div class="text-center">
+            <div class = "text-center" style="width:100%;">
                 <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                <div class="text-muted">No Packages</div>
+                <div class="text-muted">No Packages Available</div>
             </div>`;
         $('.data_area').html(html);
         $('.pagination_footer').hide();             // Hide pagination footer
