@@ -6,10 +6,26 @@
         background-color: #d3d3d34f;
         cursor: default !important;
     }
+    #s-card{
+        border-width:0 0 0 4px;
+    }
 </style>
 {% end %}
 
 {% block main %}
+<div class="card">
+    <div class="row justify-content-center">
+        <div class="col-sm-12 col-md-5 mt-3">
+            <div class="card callout callout-info mt-0" id="s-card">
+                <small class="text-muted">Search By Package Name</small>
+                <div class="input-group" id = "search">
+                    <input class="form-control" type="text" id ="search_pack_name" onkeyup="packageSearch(this.value)">
+                    <span class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px; cursor: auto;"><i class="fa fa-search"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="row data_area">
 </div>
 
