@@ -312,49 +312,49 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.theeverestacademy.in
         145: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.bigsadda.com
         149: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.tdarenwal.com
         150: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # drlokeshbali.com
         163: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # onlinetest.gatesmashers.com
         169: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # studybharat.co.in
         174: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # partheducation.online
         181: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # englishbyrahulsir.com
         185: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],   # Client doesn't want mega package
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.smartprepindia.com
@@ -362,7 +362,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *premium_packages
+                *premium_packages,
+                [9446, 9447]                              # Custom created package for the client (UG, PG)
             ]
         }
     }
