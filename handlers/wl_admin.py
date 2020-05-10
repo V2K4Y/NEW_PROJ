@@ -3091,11 +3091,17 @@ class ajaxClassroomCreateUser(BaseHandler):
                     GROUP BY CG.ID;
                     ''' % self.eg_hosttable_prefix
                 coupon_groups = await connection.fetch(q, aggregate_all_coupon_group_ids.keys())
-            # Append the error message for those remain user's data where the coupon group code was mentioned.
-            for coupon_group in coupon_groups:
-                if aggregate_all_coupon_group_ids[coupon_group['group_code']] > coupon_group['active_count']:
-                    filtered_data = list(filter(lambda x: x[1] == res['user_email'] or x[1] == res['user_phone'], data))
-                    duplicate_data = [[*x, msg] for x in filtered_data[coupon_group['active_count']:]]
+            if coupon_groups:
+                # Append the error message for those remain user's data where the coupon group code was mentioned.
+                for coupon_group in coupon_groups:
+                    if aggregate_all_coupon_group_ids[coupon_group['group_code']] > coupon_group['active_count']:
+                        filtered_data = list(filter(lambda x: x[8] == coupon_group['group_code'], data))
+                        duplicate_data = [[*x, msg] for x in filtered_data[coupon_group['active_count']:]]
+                        error_data.extend(duplicate_data)
+            else:
+                for single_coupon_group_id in aggregate_all_coupon_group_ids.keys():
+                    filtered_data = list(filter(lambda x: x[8] == single_coupon_group_id, data))
+                    duplicate_data = [[*x, msg] for x in filtered_data]
                     error_data.extend(duplicate_data)
             
             # If any type of error found in the data then return the request
