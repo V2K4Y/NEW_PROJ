@@ -81,12 +81,7 @@
 							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
 								if (response.data.status) {
-									if (location.host == 'recruitment.edugorilla.com') {
-										$window.location.href = '/tests/576/round-1';
-									}
-									else {
-										$window.location.href = getUrlArgument("next");
-									}
+									$window.location.href = getUrlArgument("next");
 								}
 							},
 							function(error) {

@@ -129,10 +129,20 @@
 										<div class="form-group ts_lg_seePass">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
 										</div>
+										<div class="form-group">
+											<select class="form-control" name="clg_name" ng-model="clg_name" required>
+												<option value="" disabled selected hidden>College Name*</option>
+												<option value="Babu Banarsi Das University(BBDU)">Babu Banarsi Das University(BBDU)</option>
+												<option value="Babu Banarsi Das Engineering College(BBDEC)">Babu Banarsi Das Engineering College(BBDEC)</option>
+												<option value="Babu Banarsi Das Northern India Institute of Technology.(BBDNIIT)">Babu Banarsi Das Northern India Institute of Technology.(BBDNIIT)</option>
+												<option value="Babu Banarsi Das National Institute of Technology & Management (BBDNITM)">Babu Banarsi Das National Institute of Technology & Management (BBDNITM)</option>
+												<option value="Integral university">Integral university</option>
+												<option value="Shri Ramswaroop memorial university">Shri Ramswaroop memorial university</option>
+												<option value="Shri Ramswaroop memorial group of professional colleges.">Shri Ramswaroop memorial group of professional colleges.</option>
+												<option value="SR Insitute of Management & technology">SR Insitute of Management & technology</option>
+											</select>
+										</div>
 										<div ng-if="false">
-											<div class="form-group">
-												<input type="text" pattern="[a-zA-Z0-9_\.\- ]{1,40}" name="clg_name" ng-model="clg_name" value="{{!clg_name}}" autocomplete="clg_name" class="form-control" placeholder="College Name*" required>
-											</div>
 											<div class="form-group">
 												<select class="form-control" ng-model="job_profile" required>
 													<option value="" disabled selected hidden>Job Profile*</option>
@@ -153,7 +163,7 @@
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password) || !clg_name) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span class="ts_lg_text ts_lgAccText">Already have an account? <a target="_self" ng-href="{{! createLogin() }}"> Login</a></span>
 								</div>
