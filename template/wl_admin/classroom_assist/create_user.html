@@ -26,6 +26,24 @@
     th, td {
         vertical-align: middle !important;
     }
+    /* Medium devices (desktops, 768px and up) */
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+        }
+        .pull-right-md {
+            float: right;
+        }
+        .right-border-md {
+            border-right: 1px dashed #333;
+        }
+    }
+    /* Small devices  (767px and low) */
+    @media (max-width: 767px) {
+        .margin-top-sm {
+            margin-top: 0.3rem;
+        }
+    }
 </style>
 {% end %}
 
@@ -33,10 +51,20 @@
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-10">
         <div class="card">
-            <form>
-                <div class="card-header">
-                    <i class="fa fa-align-justify"></i><strong>Create New User</strong>
+            <div class="card-header">
+                <div class="pull-left-md">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>Create New User</strong>
                 </div>
+                {% if rdata['id'] == 189 %}
+                <div class="pull-right-md">
+                    <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="showImportUsersModal()">
+                        <i class="fa fa-upload"></i> Bulk Import Users
+                    </button>
+                </div>
+                {% end %}
+            </div>
+            <form>
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label text-left" for="text-input">Name <sup class="red">*</sup></label>
@@ -70,6 +98,62 @@
                             <span class="small text-muted">An email will be sent to the user with the above login details</span>
                         </div>
                     </div>
+
+                    {% if rdata['id'] == 189 %}
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">Branch <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="user_branch" name="user_branch" onchange="selectUserBranch(this)" required>
+                                <option value="Kohat (Pitampura/Rohini)">Kohat (Pitampura/Rohini)</option>
+                                <option value="Vikaspuri">Vikaspuri</option>
+                                <option value="Dwarka">Dwarka</option>
+                                <option value="Patel Nagar">Patel Nagar</option>
+                                <option value="South Ex.">South Ex.</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" style="display: none;">
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">Other branch <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <input class="form-control" id="user_branch_custom" type="text" name="user_branch_custom">
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">School / College <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <input class="form-control" id="user_school_college" type="text" name="user_school_college" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">Course Enrolled <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="user_course" name="user_course" required>
+                                <option value="UG2-2020 Crash Course">UG2-2020 Crash Course</option>
+                                <option value="UG-19-20 One Year Program">UG-19-20 One Year Program</option>
+                                <option value="UG-18-20 Two Year Program">UG-18-20 Two Year Program</option>
+                                <option value="UG-19-21 Two Year Program">UG-19-21 Two Year Program</option>
+                                <option value="UG-20-21 One Year Program">UG-20-21 One Year Program</option>
+                                <option value="UG-20-22 Two Year Program">UG-20-22 Two Year Program</option>
+                                <option value="PG-Program">PG-Program</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center">
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">Qualification <sup class="red">*</sup></label>
+                        <div class="col-md-6">
+                            <select class="form-control" id="user_qualification" name="user_qualification" required>
+                                <option value="Class 12th 2018-20">Class 12th 2018-20</option>
+                                <option value="Class 12th 2019-21">Class 12th 2019-21</option>
+                                <option value="Class 12th 2019-22">Class 12th 2019-22</option>
+                                <option value="Graduate">Graduate</option>
+                                <option value="Post Graduate">Post Graduate</option>
+                                <option value="Diploma Holder">Diploma Holder</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% end %}
+
                     {% if rdata['ft_allow_clap'] %}
                     <div class="form-group row justify-content-center">
                         <label class="col-md-3 col-form-label text-left" for="text-input">User Batch <sup class="optional">optional</sup></label>
@@ -101,6 +185,7 @@
                                 <select class="form-control" id="user_city" name="user_city"></select>
                             </div>
                         </div>
+                        {% if rdata['id'] != 189 %}
                         <div class="form-group row justify-content-center">
                             <label class="col-md-3 col-form-label  text-left" for="text-input">Qualification <sup class="optional">optional</sup></label>
                             <div class="col-md-6">
@@ -113,6 +198,7 @@
                                 </select>
                             </div>
                         </div>
+                        {% end %}
                     </div>
                     {% if rdata['ft_allow_clap'] %}
                     <!-- 
@@ -175,6 +261,45 @@
     </div>
 </div>
 
+<!-- Modal -->
+<div class="modal fade" id="importUsersModal" tabindex="-1" role="dialog" aria-labelledby="importUsersModal" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Bulk Import Users</h5>
+                <button type="button" class="close" onclick="closeImportUsersModal()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Initial text data -->
+                <p><a href='/static/demo-files/import-user-demo-file.csv'>Download</a> the sample file. Please edit that file to import your users.</p>
+                <div class="form-group row justify-content-center mb-0" id="select_package">
+                    <label class="col-md-3 col-form-label">Users CSV file <sup class="red">*</sup></label>
+                    <div class="col-md-9">
+                        <input type="file" id="users_data_file">
+                    </div>
+                </div>
+                <br>
+                <!-- Coupon group availability data -->
+                <div id="bulk_import_coupon_availibility_data">
+                </div>
+                <!-- Table data that gets filled when error comes -->
+                <div class="col-12 table-responsive" id="failed_to_insert_table">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="importUsersRetryBtn" class="btn btn-sm btn-warning" onclick="showImportUsersModal()" style="display: none;">
+                    <i class="fa fa-repeat"></i> Retry & Clean
+                </button>
+                <button type="button" id="importUsersBtn" class="btn btn-sm btn-primary" onclick="importUsers()" data-loading-text="<i class='fa fa-circle-o-notch fa-spin'></i> Submit">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -188,5 +313,6 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/4.1.2/papaparse.min.js"></script>
 <script src="{{ static_url('js/wl_admin/classroom_assist/create_user.js') }}"></script>
 {% end %}

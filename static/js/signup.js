@@ -10,6 +10,7 @@
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
 		$scope.hostName = $location.host();
+		$scope.customFields = {};
 
 		$scope.load = function(){
 			$scope.get_states_cities('states');
@@ -44,7 +45,22 @@
 			$scope.otp_data.error = "";
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
-			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
+			var signup_data = {
+				'full_name':$scope.full_name,
+				'phone':$scope.phone_no,
+				'email':$scope.email,
+				'password':$scope.password,
+				'conf_pass':$scope.confirm_password
+			};
+			if ($scope.coaching_branch && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
+				$scope.customFields = {
+					coaching_branch: ($scope.coaching_branch == 'Other') ? $scope.custom_coaching_branch : $scope.coaching_branch,
+					school_college_name: $scope.school_college_name,
+					course_enrolled_for: $scope.course_enrolled_for,
+					qualification: $scope.qualification
+				}
+				signup_data.custom_fields = $scope.customFields;
+			}
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
 				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
 				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';

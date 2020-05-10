@@ -1,4 +1,4 @@
-import os
+import os, re
 import random, copy
 from collections import OrderedDict
 from datetime import datetime, timedelta
@@ -15,12 +15,12 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices)
+                      externalServices, sanitizePhoneNo)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
-from .sso_utils import allotActivationKeyFunc
+from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
 import urllib.parse
@@ -2905,79 +2905,261 @@ class ClassroomAssistUsers(BaseHandler):
 
 class ajaxClassroomCreateUser(BaseHandler):
     @userLevel5
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_bulk_import_coupon_availability_data':
+            # Get coupons that are active and are only activation code type
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CG.ID, CG.group_name , CG.group_code, COUNT(coupongroup_id) AS active_count
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                    WHERE EC.activation_count < EC.total_issueable AND CG.activation_code_only = true
+                    AND EC.expiry_date > now() AT TIME ZONE 'UTC'
+                    GROUP BY CG.ID;
+                    ''' % self.eg_hosttable_prefix
+                db_result_array = await connection.fetch(q)
+            response_ds = [[_['group_name'], _['group_code'], _['active_count']] for _ in db_result_array]
+            return self.write_api_response(response_ds)
+
+
+    @userLevel5
     async def post(self):
-        # Below are compulsory fields
-        user_name = await self.sanitize_input(self.get_body_argument('user_name'))
-        user_phone = await self.sanitize_input(self.get_body_argument('user_phone'))
-        user_email = await self.sanitize_input(self.get_body_argument('user_email'))
-        user_pass = await self.sanitize_input(self.get_body_argument('user_password'))
-        # Below are optional fields, and should follow a constant default value convention
-        # so that we can later figure out automatically and notify users to update.
-        # The convention of the vaues are strictky the same as used in 'createTables.py'. Even 'api.py' should tally with that convention.
-        state = await self.sanitize_input(self.get_body_argument('user_state', '_ _ _'))
-        city = await self.sanitize_input(self.get_body_argument('user_city', '_ _ _'))
-        qualification = await self.sanitize_input(self.get_body_argument('user_qualification', '_ _ _'))
-        user_batch = await self.sanitize_input(self.get_body_argument('user_batch', None))
-        # Check if coupon was also getting alloted to the user
-        coupongroup_id = await self.sanitize_input(self.get_body_argument('coupongroup_id', None))
-        if coupongroup_id is not None:
-            pack_id = await self.sanitize_input(self.get_body_argument('pack_id'))
-
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Phone Check
-                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                if await connection.fetchval(q, user_phone):
-                    self.settings['log'].info(" >> Phone number already registered with user.")
-                    return self.write_api_response("", False, 'Phone number already registered with user.')
-                # Email Check
-                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
-                if await connection.fetchval(q, user_email):
-                    self.settings['log'].info(" >> Email already registered with user.")
-                    return self.write_api_response("", False, 'Email already registered with user.')
-                ####################################
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
-                # Insert into eg_users
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                # Insert into eg_usermeta
-                q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', $2), \
-                                                                                    ($1, 'state', $3), \
-                                                                                    ($1, 'qualification', $4), \
-                                                                                    ($1, 'coi', '[]'), \
-                                                                                    ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
-                await connection.execute(q, uid, city, state, qualification)
-                # Update user_batch if it was choosen for the user
-                if user_batch is not None:
-                    user_batch = int(user_batch)
-                    q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
-                    await connection.execute(q, uid, user_batch)
-
-        # Send email to user, updating about the above login credentials
-        ds_userdetails = {'user_id': uid, 'user_password': user_pass}
-        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_USERCREATION", "USER", ds_userdetails)
-
-        # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
-        # user won't be visible to the new connection, if the current connection changes are not committed
-        if coupongroup_id is not None:
-            post_data = {
-                'coupongroup_id': coupongroup_id,
-                'user_id': uid,
-                'pack_id': pack_id
+        action = self.get_argument('action')
+        
+        if action == 'insert_single_user':
+            # Below are compulsory fields
+            user_name = await self.sanitize_input(self.get_body_argument('user_name'))
+            user_phone = await self.sanitize_input(self.get_body_argument('user_phone'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            user_pass = await self.sanitize_input(self.get_body_argument('user_password'))
+            # Below are optional fields, and should follow a constant default value convention
+            # so that we can later figure out automatically and notify users to update.
+            # The convention of the vaues are strictky the same as used in 'createTables.py'. Even 'api.py' should tally with that convention.
+            state = await self.sanitize_input(self.get_body_argument('user_state', '_ _ _'))
+            city = await self.sanitize_input(self.get_body_argument('user_city', '_ _ _'))
+            qualification = await self.sanitize_input(self.get_body_argument('user_qualification', '_ _ _'))
+            user_batch = await self.sanitize_input(self.get_body_argument('user_batch', None))
+            # Check if coupon was also getting alloted to the user
+            coupongroup_id = await self.sanitize_input(self.get_body_argument('coupongroup_id', None))
+            if coupongroup_id is not None:
+                pack_id = await self.sanitize_input(self.get_body_argument('pack_id'))
+            
+            # Below are custom fields requested by a client
+            user_branch = self.get_body_argument('user_branch', None)
+            user_school_college = self.get_body_argument('user_school_college', None)
+            user_course = self.get_body_argument('user_course', None)
+            user_meta_key_value_pair = {
+                'city': city,
+                'state': state,
+                'qualification': qualification,
+                'coi': '[]',
+                'profile_pic': ''
             }
-            coupon_activation_url = "%s/api/v1/wl_admin/ajax_allot_activation_key" % self.eg_hosttable_meta['fqdn']
-            user_cookie_name = "eg_user"
-            admin_cookie_value = self.get_cookie(user_cookie_name)
-            headers = {
-                'cookie': "%s=%s" % (user_cookie_name, admin_cookie_value),
-                'User-Agent': "post_user_creation_coupon_activation_serever_request"
-            }
-            async with aiohttp.ClientSession() as session:
-                resp = await session.post(coupon_activation_url, data=post_data, headers=headers)
-                if resp.status != 200:
-                    # In case if any error happens during coupon allotment, update the user accordingly
-                    return self.write_api_response("", False, "User successfully created, but an error occured during package allotment")
-        return self.write_api_response(1)
+            
+            if user_branch:
+                user_meta_key_value_pair['coaching_branch'] = await self.sanitize_input(user_branch)
+            if user_school_college:
+                user_meta_key_value_pair['school_college_name'] = await self.sanitize_input(user_school_college)
+            if user_course:
+                user_meta_key_value_pair['course_enrolled_for'] = await self.sanitize_input(user_course)
+            
+            optional_q = []
+            for (key, value) in user_meta_key_value_pair.items():
+                optional_q.append("({0}, '%s', '%s')" % (key, value))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Phone Check
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    if await connection.fetchval(q, user_phone):
+                        self.settings['log'].info(" >> Phone number already registered with user.")
+                        return self.write_api_response("", False, 'Phone number already registered with user.')
+                    # Email Check
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    if await connection.fetchval(q, user_email):
+                        self.settings['log'].info(" >> Email already registered with user.")
+                        return self.write_api_response("", False, 'Email already registered with user.')
+                    ####################################
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                    # Insert into eg_users
+                    q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                    uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    
+                    optional_q = ', '.join(optional_q).format(uid)
+                    # Insert into eg_usermeta
+                    q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
+                    await connection.execute(q)
+                    # Update user_batch if it was choosen for the user
+                    if user_batch is not None:
+                        user_batch = int(user_batch)
+                        q = "INSERT INTO eg_%s_group_user_map(user_id, user_group_id) VALUES($1, $2);" % self.eg_hosttable_prefix
+                        await connection.execute(q, uid, user_batch)
+
+            # Send email to user, updating about the above login credentials
+            ds_userdetails = {'user_id': uid, 'user_password': user_pass}
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_USERCREATION", "USER", ds_userdetails)
+
+            # Allot activation key if it was choosen for the the user. This should happen outside above block, the current
+            # user won't be visible to the new connection, if the current connection changes are not committed
+            if coupongroup_id is not None:
+                post_data = {
+                    'coupongroup_id': coupongroup_id,
+                    'user_id': uid,
+                    'pack_id': pack_id
+                }
+                coupon_activation_url = "%s/api/v1/wl_admin/ajax_allot_activation_key" % self.eg_hosttable_meta['fqdn']
+                user_cookie_name = "eg_user"
+                admin_cookie_value = self.get_cookie(user_cookie_name)
+                headers = {
+                    'cookie': "%s=%s" % (user_cookie_name, admin_cookie_value),
+                    'User-Agent': "post_user_creation_coupon_activation_serever_request"
+                }
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.post(coupon_activation_url, data=post_data, headers=headers)
+                    if resp.status != 200:
+                        # In case if any error happens during coupon allotment, update the user accordingly
+                        return self.write_api_response("", False, "User successfully created, but an error occured during package allotment")
+            return self.write_api_response(1)
+
+        elif action == 'import_bulk_users':
+            data = escape.json_decode(self.get_body_argument('users_data'))
+            if len(data) == 0:
+                return self.write_api_response("", False, "Empty file!")
+            
+            error_data = []
+            aggregate_all_user_emails, aggregate_all_user_phones, aggregate_all_coupon_group_ids = [], [], {}
+            for single_user in data:
+                # sanitize all inputs
+                user_name = await self.sanitize_input(single_user[0])
+                user_email = await self.sanitize_input(single_user[1].lower())
+                user_phone = await sanitizePhoneNo(single_user[2])
+                user_pass = await self.sanitize_input(single_user[3])
+                coaching_branch = await self.sanitize_input(single_user[4])
+                school_college_name = await self.sanitize_input(single_user[5])
+                course_enrolled_for = await self.sanitize_input(single_user[6])
+                qualification = await self.sanitize_input(single_user[7])
+                coupon_group_code = await self.sanitize_input(single_user[8])
+
+                # Validating email & phone no & coupon group code
+                if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', user_email):
+                    msg = "Invalid email"
+                    error_data.append([*single_user, msg])
+                    continue
+                if user_phone is None:
+                    msg = "Invalid phone"
+                    error_data.append([*single_user, msg])
+                    continue
+                if not coupon_group_code.isnumeric():
+                    msg = "Invalid coupon group code"
+                    error_data.append([*single_user, msg])
+                    continue
+
+                # Save the validated data
+                single_user[0], single_user[1], single_user[2], single_user[3], single_user[4], single_user[5], single_user[6], single_user[7], single_user[8] = user_name, user_email, user_phone, user_pass, coaching_branch, school_college_name, course_enrolled_for, qualification, coupon_group_code
+                # Aggregating the valid email & phone no to check if that email or phone no already is in database or not
+                aggregate_all_user_emails.append(user_email)
+                aggregate_all_user_phones.append(user_phone)
+                # Aggregating the valid coupon group ids with the count to check if the available coupons count is not less than the count of mentailed in the user's file
+                if coupon_group_code in aggregate_all_coupon_group_ids:
+                    aggregate_all_coupon_group_ids[coupon_group_code] += 1
+                else:
+                    aggregate_all_coupon_group_ids[coupon_group_code] = 1
+
+            # Check if the email or phone no already in database
+            msg = "Duplicate Data"
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_email, user_phone FROM eg_%s_users WHERE user_email=ANY($1::TEXT[]) OR user_phone=ANY($2::TEXT[])" % self.eg_hosttable_prefix
+                result = await connection.fetch(q, aggregate_all_user_emails, aggregate_all_user_phones)
+            # Get those rows which email or phone no already in database
+            for res in result:
+                filtered_data = list(filter(lambda x: x[1] == res['user_email'] or x[1] == res['user_phone'], data))
+                if len(filtered_data) > 0:
+                    duplicate_data = [[*x, msg] for x in filtered_data]
+                    error_data.extend(duplicate_data)
+            
+            # Check the available coupons count is not less than the count of mentailed in the user's file
+            msg = "Coupon not available"
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CG.group_code, COUNT(coupongroup_id) AS active_count
+                    FROM eg_%s_coupons AS EC
+                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                    WHERE EC.activation_count < EC.total_issueable AND CG.activation_code_only = true
+                    AND EC.expiry_date > now() AT TIME ZONE 'UTC' AND CG.group_code = ANY($1::TEXT[])
+                    GROUP BY CG.ID;
+                    ''' % self.eg_hosttable_prefix
+                coupon_groups = await connection.fetch(q, aggregate_all_coupon_group_ids.keys())
+            # Append the error message for those remain user's data where the coupon group code was mentioned.
+            for coupon_group in coupon_groups:
+                if aggregate_all_coupon_group_ids[coupon_group['group_code']] > coupon_group['active_count']:
+                    filtered_data = list(filter(lambda x: x[1] == res['user_email'] or x[1] == res['user_phone'], data))
+                    duplicate_data = [[*x, msg] for x in filtered_data[coupon_group['active_count']:]]
+                    error_data.extend(duplicate_data)
+            
+            # If any type of error found in the data then return the request
+            if len(error_data) > 0:
+                custom_error_msg = {
+                    'data': error_data,
+                    'msg': 'Import failed due to some bad data in file!'
+                }
+                return self.write_api_response("", False, escape.json_encode(custom_error_msg))
+
+            # Statically defining these user_meta due to dependency
+            city, state, coi = '___', '___', '[]'
+            data_for_package_activation = []
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                    for single_user in data:
+                        user_name = single_user[0]
+                        user_email = single_user[1]
+                        user_phone = single_user[2]
+                        user_pass = single_user[3]
+                        hpassword = self.hash_password(user_pass)
+                        coaching_branch = single_user[4]
+                        school_college_name = single_user[5]
+                        course_enrolled_for = single_user[6]
+                        qualification = single_user[7]
+                        coupon_group_code = single_user[8]
+                        
+                        # Insert into eg_users
+                        q = '''
+                            INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        uid = await connection.fetchval(q, user_name, user_email, hpassword, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        # Insert into eg_usermeta
+                        q = '''
+                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                            VALUES 
+                                ({0}, 'city', '{1}'),
+                                ({0}, 'state', '{2}'),
+                                ({0}, 'coi', '{3}'),
+                                ({0}, 'coaching_branch', '{4}'),
+                                ({0}, 'school_college_name', '{5}'),
+                                ({0}, 'course_enrolled_for', '{6}'),
+                                ({0}, 'qualification', '{7}');
+                            '''.format(uid, city, state, coi, coaching_branch, school_college_name, course_enrolled_for, qualification) % self.eg_hosttable_prefix
+                        await connection.execute(q)
+
+                        # Get package id using the coupon group code
+                        q = '''
+                            SELECT CPM.package_id, CG.ID AS coupon_group_id
+                            FROM eg_coupongroup_package_map AS CPM
+                            INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
+                            WHERE CG.group_code=$1
+                            LIMIT 1;
+                            '''
+                        package_with_coupon = await connection.fetchrow(q, coupon_group_code)
+                        data_for_package_activation.append([uid, package_with_coupon['coupon_group_id'], package_with_coupon['package_id']])
+            
+            # Allot package for all users one by one
+            for single_data in data_for_package_activation:
+                await allotActivationKeyWithoutNetworkCall(self, single_data[0], single_data[1], single_data[2])
+
+            return self.write_api_response(1)
 
 
 class ClassroomAssistSchedules(BaseHandler):
@@ -5377,6 +5559,7 @@ class SignupsAnalytics(BaseHandler):
         elif action == "get_student_details":
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
+            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification']
 
             async with self.settings['pool'].acquire() as connection:
                 # Below query is written to first extract the users in current page of pagination,
@@ -5392,7 +5575,7 @@ class SignupsAnalytics(BaseHandler):
                     ORDER BY U.id DESC LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
                 q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name, EUM.custom_meta
                     FROM eg_%s_users AS U
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
@@ -5409,19 +5592,25 @@ class SignupsAnalytics(BaseHandler):
                         WHERE user_id = ANY($1::int[])
                         GROUP BY user_id
                     ) AS tests ON tests.user_id = U.ID
+                    LEFT JOIN (
+                        SELECT user_id, json_agg(json_build_object(meta_key::TEXT, meta_value::TEXT)) AS custom_meta
+                        FROM eg_%s_usermeta
+                        WHERE user_id = ANY($1::int[]) AND meta_key = ANY($2::TEXT[])
+                        GROUP BY user_id
+                    ) AS EUM ON EUM.user_id = U.ID
                     WHERE U.ID = ANY($1::int[])
                     ORDER BY U.ID DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
                 # Get user ids in this page first, so that "GROUP BY" can be done optimally
                 res = await connection.fetch(q_user_ids, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
                 user_ids = list(map(lambda user: user['id'], res))
                 # Get user data, attempted tests and packages purchased
-                res = await connection.fetch(q_data, user_ids)
+                res = await connection.fetch(q_data, user_ids, custom_meta_keys)
 
             DS = dict()
-            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name']) for _ in res]
+            DS['paged_results'] = [(_['user_name'], _['user_phone'], _['user_email'], _['pack_count'], _['test_count'], _['date_created'], _['id'], _['device_name'], _['package_name'], _['custom_meta']) for _ in res]
             DS['count'] = count
             self.settings['log'].info(" ## DB_CALL: Gathering data")
             return self.write_api_response(DS)

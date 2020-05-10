@@ -2523,6 +2523,12 @@ class Signup_ST1(BaseHandler):
         # Hash the password
         hpassword = self.hash_password(password)
 
+        # Handling custom fields data
+        if 'custom_fields' in data:
+            custom_fields_data = data['custom_fields']
+        else:
+            custom_fields_data = None
+
         # Checking if email / phone already exist with any user
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -2587,7 +2593,7 @@ class Signup_ST1(BaseHandler):
                 
                 elif version == '2':
                     ip_address = getIPAddress(self.request.headers)
-                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True)
+                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data)
                     self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                     if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
                         # For recruitment portal
