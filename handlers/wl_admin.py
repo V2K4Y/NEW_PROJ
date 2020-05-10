@@ -3154,10 +3154,11 @@ class ajaxClassroomCreateUser(BaseHandler):
                         q = '''
                             SELECT CPM.package_id, CG.ID AS coupon_group_id
                             FROM eg_coupongroup_package_map AS CPM
+                            INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
                             INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
                             WHERE CG.group_code=$1
                             LIMIT 1;
-                            '''
+                            ''' self.eg_hosttable_prefix
                         package_with_coupon = await connection.fetchrow(q, coupon_group_code)
                         data_for_package_activation.append([uid, package_with_coupon['coupon_group_id'], package_with_coupon['package_id']])
             
