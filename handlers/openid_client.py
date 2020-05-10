@@ -3,7 +3,9 @@ from authlib.client.errors import MismatchingStateError
 
 from tornado.web import escape
 
-from .sso_utils import (autoLoginSignupSSO, validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt)
+from .sso_utils import (
+    autoLoginSignupSSO, validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt,
+    allotActivationKeyWithoutNetworkCall)
 from .base import BaseHandler
 
 from uuid import uuid4
@@ -277,52 +279,14 @@ class SSO_ActivatePackage(BaseHandler):
 
         #####################################################################
         # STAGE 6: Allot activation key and return response
-        txnid         = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
-        gateway_type  = '-'
-        xda_device    = 'sso'
-        amount        = 0
-
-        # To reduce the latency of an API call we are currently replicating the service provided in "api.py" for payment
-        async with self.settings['pool'].acquire() as connection:
-            # Get xda_device_id from eg_xda_devices
-            q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
-            xda_device_id = await connection.fetchval(q, xda_device)
-
-            # Get coupon code for this coupon group
-            q = '''
-                SELECT ID
-                FROM eg_%s_coupons
-                WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
-                ORDER BY ID DESC LIMIT 1;
-                ''' % self.eg_hosttable_prefix
-            coupon_id = await connection.fetchval(q, coupongroup_id)
-
-            '''
-            TODO: It should be noted that the below logic will have a concurrency problem, where the same coupon might get activated twice
-                  and needs to to be fixed
-            '''
-            async with connection.transaction():
-                # Update transactions table
-                q = '''
-                    INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-                    RETURNING ID;
-                    ''' % self.eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, user_id, package_id, coupon_id, txnid, txnid, gateway_type, amount, xda_device_id, None)
-
-                # Update coupon used count
-                q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
-                await connection.execute(q, coupon_id)
-
-                # Updating eg_user_id_package_map
-                # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
-                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
-                await connection.execute(q, user_id, package_id, transaction_id)
-
-        handler_response['status'] = True
-        handler_response['msg'] = "Coupon allotted successfully"
-        handler_response['transaction_id'] = txnid
-
-        self.set_status(200)
-        return self.write(handler_response)
+        activation_response = await allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, package_id)
+        if activation_response['status']:
+            handler_response['status'] = True
+            handler_response['msg'] = "Coupon allotted successfully"
+            handler_response['transaction_id'] = activation_response['txnid']
+            self.set_status(200)
+            return self.write(handler_response)
+        else:
+            handler_response['msg'] = "Error while allotting coupon"
+            self.set_status(400)
+            return self.write(handler_response)
