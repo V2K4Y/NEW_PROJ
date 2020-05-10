@@ -286,6 +286,9 @@ function importUsers() {
                 data.shift();
 
                 data.forEach(element => {
+                    if (element.length < 9) {
+                        return;
+                    }
                     let name = element[0],
                         email = element[1],
                         phone = element[2],
