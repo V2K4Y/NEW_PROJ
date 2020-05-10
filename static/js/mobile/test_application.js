@@ -251,6 +251,7 @@
         	$scope.ajaxLoading = true;
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
+					$scope.test_status = 1;
 					$scope.watchCheater();
 					$scope.ajaxLoading = false;
 					
@@ -341,7 +342,6 @@
 						}
 					}
 				}
-				$scope.test_status = 1;
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
 			    		placeholder: "Select your problem",
