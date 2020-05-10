@@ -1,7 +1,7 @@
 .WhitelabelPage{
     font-family:Raleway-Regular;
     font-size:16px
-}
+} 
 .Wt_color_Bg, .Wt_white_Bg {
     padding: 80px 0;
 }
@@ -119,6 +119,56 @@
     margin-right: 13px;
     transform: translateY(1px);
 }
+
+.shadow-0 {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+.mb--1 {
+    margin-bottom: -1px !important;
+}
+.border-b-0 {
+    border-bottom: 0 !important;
+}
+.mt-1 {
+    margin-top: 1rem;
+}
+.my-0 {
+    margin-top: 0 !important; 
+    margin-bottom: 0 !important;
+}
+.d-none {
+    display: none;
+}
+.faq_col {
+    padding: 0 15rem 0 15rem;
+}
+.qlist-q:hover {
+    background-color: white !important;
+    /* cursor: pointer; */
+}
+.qlist-q {
+    cursor: pointer !important;
+}
+.qlist-ques {
+    font-size: larger;
+    justify-content: space-between; 
+    display: flex; 
+    align-items: center;
+}
+.fa-chevron-right{
+    -moz-transition: all 0.3s linear;
+    -webkit-transition: all 0.3s linear;
+    transition: all 0.3s linear;
+}
+
+.fa-chevron-right.down{
+    -ms-transform: rotate(90deg);
+    -moz-transform: rotate(90deg);
+    -webkit-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+
 .adW_CoachingSlide {
     position: relative;
 }
