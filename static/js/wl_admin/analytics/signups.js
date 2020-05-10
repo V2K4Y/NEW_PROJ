@@ -334,7 +334,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <td>${'coaching_branch' in custom_meta ? custom_meta.coaching_branch : ''}</td>
                     <td>${'school_college_name' in custom_meta ? custom_meta.school_college_name : ''}</td>
                     <td>${'course_enrolled_for' in custom_meta ? custom_meta.course_enrolled_for : ''}</td>
-                    <td>${'qualification' in custom_meta ? custom_meta.qualification : ''}</td>
+                    <td>${'qualification' in custom_meta ? custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification : ''}</td>
                     ` : ''
                 }
                 <td>${data[3]}</td>
