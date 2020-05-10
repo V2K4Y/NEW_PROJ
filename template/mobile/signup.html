@@ -60,6 +60,48 @@
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)">Minimum length should be 6</span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)">Confirm password does not match</span>
 										</div>
+										{% if r_data['id'] == 189 %}
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.coaching_branch" required>
+													<option value="" disabled selected>Select Branch</option>
+													<option value="Kohat (Pitampura/Rohini)">Kohat (Pitampura/Rohini)</option>
+													<option value="Vikaspuri">Vikaspuri</option>
+													<option value="Dwarka">Dwarka</option>
+													<option value="Patel Nagar">Patel Nagar</option>
+													<option value="South Ex.">South Ex.</option>
+													<option value="Other">Other</option>
+												</select>
+											</div>
+											<div class="form-group has-error" ng-if="coaching_branch == 'Other'">
+												<input type="text" class="form-control" name="custom_coaching_branch" ng-model="$parent.$parent.custom_coaching_branch" placeholder="Specify the branch name" required />
+											</div>
+											<div class="form-group has-error">
+												<input type="text" class="form-control" name="school_college_name" ng-model="$parent.school_college_name" placeholder="School / College Name" required />
+											</div>
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.course_enrolled_for" required>
+													<option value="" disabled selected>Select Course Enrolled For</option>
+													<option value="UG2-2020 Crash Course">UG2-2020 Crash Course</option>
+													<option value="UG-19-20 One Year Program">UG-19-20 One Year Program</option>
+													<option value="UG-18-20 Two Year Program">UG-18-20 Two Year Program</option>
+													<option value="UG-19-21 Two Year Program">UG-19-21 Two Year Program</option>
+													<option value="UG-20-21 One Year Program">UG-20-21 One Year Program</option>
+													<option value="UG-20-22 Two Year Program">UG-20-22 Two Year Program</option>
+													<option value="PG-Program">PG-Program</option>
+												</select>
+											</div>
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.qualification" required>
+													<option value="" disabled selected>Select Qualification</option>
+													<option value="Class 12th 2018-20">Class 12th 2018-20</option>
+													<option value="Class 12th 2019-21">Class 12th 2019-21</option>
+													<option value="Class 12th 2019-22">Class 12th 2019-22</option>
+													<option value="Graduate">Graduate</option>
+													<option value="Post Graduate">Post Graduate</option>
+													<option value="Diploma Holder">Diploma Holder</option>
+												</select>
+											</div>
+										{% end %}
 										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">

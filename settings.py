@@ -1009,7 +1009,7 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     return 'hour'
 
 
-async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False, custom_fields_data=None):
     '''
     Standard function used to insert a new user in database and return back the newly created entry.
     Also in situations of social-signin when "user_phone" is not known before-hand.
@@ -1035,16 +1035,32 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     else:
         # Hashing the password
         password_hash = self.hash_password(password)
+
+    user_meta_key_value_pair = {
+        'city': 'Lucknow',
+        'state': 'Uttar Pradesh',
+        'qualification': '_ _ _',
+        'coi': '[]',
+        'profile_pic': ''
+    }
+    if custom_fields_data:
+        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification']
+        for (key, value) in custom_fields_data.items():
+            if key in supported_custom_fields:
+                user_meta_key_value_pair[key] = await self.sanitize_input(value)
+    
+    optional_q = []
+    for (key, value) in user_meta_key_value_pair.items():
+        optional_q.append("({0}, '%s', '%s')" % (key, value))
+
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified, ip_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID, access_level;" % self.eg_hosttable_prefix
             new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified, user_ip_address)
-            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
-                                                                            ($1, 'state', 'Uttar Pradesh'), \
-                                                                            ($1, 'qualification', '_ _ _'), \
-                                                                            ($1, 'coi', '[]'), \
-                                                                            ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
-            await connection.execute(q1, new_user_data['id'])
+            
+            optional_q = ', '.join(optional_q).format(new_user_data['id'])
+            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
+            await connection.execute(q1)
     return new_user_data
 
 
