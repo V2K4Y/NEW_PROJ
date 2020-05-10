@@ -312,7 +312,7 @@ function generateTableHTML(filter_data, page_id = 1) {
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
-    let special_client = $('#wlc_id').text() == '1' ? true: false;
+    let special_client = $('#wlc_id').text() == '189' ? true: false;
     let additional_html = special_client ? `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>` : '';
 
     var html = "";
