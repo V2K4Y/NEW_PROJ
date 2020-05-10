@@ -312,14 +312,31 @@ function generateTableHTML(filter_data, page_id = 1) {
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
+    let special_client = $('#wlc_id').text() == '189' ? true: false;
+    let additional_html = special_client ? `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>` : '';
+
     var html = "";
     $.each(filter_data, function (index, data) {
+        let custom_meta = {};
+        if (special_client) {
+            JSON.parse(data[9]).forEach(element => {
+                custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+            });
+        }
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
                 <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
+                ${
+                    special_client ? `
+                    <td>${'coaching_branch' in custom_meta ? custom_meta.coaching_branch : ''}</td>
+                    <td>${'school_college_name' in custom_meta ? custom_meta.school_college_name : ''}</td>
+                    <td>${'course_enrolled_for' in custom_meta ? custom_meta.course_enrolled_for : ''}</td>
+                    <td>${'qualification' in custom_meta ? custom_meta.qualification : ''}</td>
+                    ` : ''
+                }
                 <td>${data[3]}</td>
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
@@ -342,6 +359,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <th>Name</th>
                     <th>Phone</th>
                     <th>Email</th>
+                    ${additional_html}
                     <th>No of Packages Bought</th>
                     <th>No of Test Attempted</th>
                     <th>Date Joined</th>
