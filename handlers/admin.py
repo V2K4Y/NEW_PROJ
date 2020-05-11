@@ -2157,7 +2157,7 @@ class AndroidAppMetrics(BaseHandler):
  
 
 class CreateBookTestDataZip(BaseHandler):
-    @userLevel5
+    @userLevel8
     async def get(self):
         action = self.get_argument('action')
         if action == 'get_test_json_data':
@@ -2174,7 +2174,7 @@ class CreateBookTestDataZip(BaseHandler):
 
 
 class ManageBookDetails(BaseHandler):
-    @userLevel5
+    @userLevel8
     async def get(self):
         action = self.get_argument('action')
         if action == 'get_book_data':
