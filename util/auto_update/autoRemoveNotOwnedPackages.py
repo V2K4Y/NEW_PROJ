@@ -359,10 +359,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # testseries.smartprepindia.com
         189: {
-            'allow_only_owned_packs': False,
+            'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *premium_packages,
                 [9446, 9447]                              # Custom created package for the client (UG, PG)
             ]
         }
