@@ -96,6 +96,10 @@
 
             let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[2]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[2]}" width="1" height="1" border="0" alt=""></iframe>`;
             $('head').append(ts_tradetracker_code);
+
+            let omgpm_tracker_code = `<script src="https://track.in.omgpm.com/2115628/e/ss/?APPID=${data[2]}&MID=2115628&PID=38603&status=${data[0]}"><\/script>
+                <noscript><img src="https://track.in.omgpm.com/e/si/?APPID=${data[2]}&MID=2115628&PID=38603&status=${data[0]}" border="0" height="1" width="1"><\/noscript>`;
+            $('head').append(omgpm_tracker_code);
         }
     </script>
     {% end %}
