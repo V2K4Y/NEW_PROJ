@@ -4,7 +4,7 @@
             return $sce.trustAsHtml(html);
         };
     }]);
-
+ 
     TestSeries.controller('whitelabelLandingPg_cntrl',['$scope', '$rootScope', '$http', function($scope, $rootScope, $http){
         $scope.msg = "";
         $scope.errorMsg = "";
@@ -24,6 +24,17 @@
                 }
             }, function(error){});
         };
+
+        $scope.expand_ans = function(ev) {
+            if (ev.target.className == 'list-group-item-heading qlist-ques') {
+                $(ev.target).next().slideToggle();
+                $(ev.target).find(".fa-chevron-right").toggleClass('down');
+            }
+            else {
+                $(ev.target).parent().next().slideToggle();
+                $(ev.target).parent().find(".fa-chevron-right").toggleClass('down');
+            }
+        }
 
         $scope.whitelabel_enquiry = function () {
         	jQuery('#submitBtn').button('loading');
