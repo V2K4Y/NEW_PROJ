@@ -1,4 +1,4 @@
-import os, json, asyncpg, asyncio, aiohttp
+import os, json, asyncpg, asyncio, aiohttp, random
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
@@ -54,8 +54,10 @@ async def daytodayGkScrapper(pool):
     print('>> Last Inserted Article Date: %s' % last_article_date)
     response_status = None
     url = DAYTODAYGK_BASE_URL %  year
+    random_q = str(random.randint(0,1000000))
+    CA_DATA_FOR_INSERT = []
     async with aiohttp.ClientSession() as session:
-        res = await session.get(url)
+        res = await session.get(url+"?"+random_q)
         response_status = res.status
         RAW_DATA = await res.text()
     
@@ -72,47 +74,49 @@ async def daytodayGkScrapper(pool):
             h2 = heading.find('h2', {'class': 'entry-title'})
             CURRENT_CA_URL = h2.find('a').get('href')
             CURRENT_CA_DATE = heading.find('span',{'class':'updated'}).text
-
+            CA_DATE_GROUP = unidecode(str(h2.find('a').get('title'))).split("-")
             if FIRST_CALL:
                 updated_last_article_date = CURRENT_CA_DATE
                 FIRST_CALL = False
             if is_past(last_article_date, CURRENT_CA_DATE):
-                CA_TITLE = 'Current Affairs Daily Digest - %s ' % CURRENT_CA_DATE
-                print(">> Current Affairs Data for %s" % CURRENT_CA_DATE)
-
-                async with aiohttp.ClientSession() as session:
-                    res = await session.get(DAYTODAYGK_CA_URL + CURRENT_CA_URL)
-                    res_status = res.status
-                    CA_RAW_DATA = await res.text()
-                if res_status != 200:
-                    print('  | Did not get data for %s' % CURRENT_CA_DATE)
-                    continue
-                print("  | Fetched the Data ")
-                
-                # Use BS to find content
-                _soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
-                # Find Heading in the content to extract current Affairs
-                _content = _soup.find_all("span", {"style": "color: #0000ff;"})
-                if _content is None:
-                    print('  | Did not get data.')
-                    continue
-                CA_CONTENT = []
-                
-                print('  | Restructured the data ')
-                for ca_heading in _content:
-                    CA_CONTENT.append(restructureCAcontent(ca_heading.parent.next_sibling.text, ca_heading))
-                CA_CONTENT = json.dumps(CA_CONTENT)
-                ca_data_for_insert = [CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1]
-
-                async with pool.acquire() as connection:
-                    async with connection.transaction():
-                        q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
-                        await connection.execute(q, *ca_data_for_insert)
-                        print('  | Current Affairs inserted Successfully!')
+                # Only Daily Digest card needs to be parsed
+                if('Daily Digest' in CA_DATE_GROUP[0]):
+                    # Sometimes CA are grouped according to  dates
+                    CA_TITLE = 'Current Affairs Daily Digest - %s ' % CA_DATE_GROUP[1]
+                    async with aiohttp.ClientSession() as session:
+                        res = await session.get(DAYTODAYGK_CA_URL + CURRENT_CA_URL)
+                        res_status = res.status
+                        CA_RAW_DATA = await res.text()
+                    if res_status != 200:
+                        print('  | Did not get data for %s' % CURRENT_CA_DATE)
+                        continue
+                    
+                    # Use BS to find content
+                    _soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
+                    # Find Heading in the content to extract current Affairs
+                    _content = _soup.find_all("span", {"style": "color: #0000ff;"})
+                    if _content is None:
+                        print('  | Did not get data.')
+                        continue
+                    CA_CONTENT = []
+                    
+                    for ca_heading in _content:
+                        if( ca_heading.parent and ca_heading.parent.next_sibling):
+                            CA_CONTENT.append(restructureCAcontent(ca_heading.parent.next_sibling.text, ca_heading))
+                    CA_CONTENT = json.dumps(CA_CONTENT)
+                    ca_data_for_insert = (CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1)
+                    CA_DATA_FOR_INSERT.append(ca_data_for_insert)
+                    print("  | "+CA_TITLE +" : Aggregated")
+                continue
             else:
-                print('>> No More Current Affairs to Insert.')
+                print('>> No More Current Affairs to parse.')
                 break
-
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+                # To presrve the Order reverse the list
+                await connection.executemany(q, CA_DATA_FOR_INSERT[::-1])
+                print('>> All Aggregated Current Affairs are inserted Successfully!')
         history_data['last_article_date'] = updated_last_article_date
         with open(DAYTODAYGK_HISTORY, 'w') as f:
             f.write(json.dumps(history_data))
