@@ -3867,12 +3867,12 @@ class PayTMPostPayment(BaseHandler):
         }
         async with aiohttp.ClientSession() as session:
             res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
-        if res:
-            res_data = await res.json()
-            if res_data['STATUS'] == 'TXN_SUCCESS':
-                return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
-            else:
-                return self.write_api_response("", False, "paytm error")
+            if res:
+                res_data = await res.json()
+                if res_data['STATUS'] == 'TXN_SUCCESS':
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
+                else:
+                    return self.write_api_response("", False, "paytm error")
 
 
 class PaypalPostPayment(BaseHandler):
