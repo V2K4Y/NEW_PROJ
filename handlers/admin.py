@@ -2274,7 +2274,7 @@ class ManageBookDetails(BaseHandler):
         else:
             return self.write_api_response("Access denied!")
 
-    @userLevel5
+    @userLevel8
     async def post(self):
         action = self.get_argument('action', None)
         if action is not None:
