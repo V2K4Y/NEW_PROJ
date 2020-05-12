@@ -22,18 +22,6 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
 
-async def SamePackageExists(pool, eg_hosttable_prefix, pack_id, curr_user):
-    async with pool.acquire() as connection:
-        q = '''
-            SELECT COUNT(1)
-            FROM eg_%s_user_id_package_map AS EUPM
-            WHERE EUPM.package_id=$1 AND EUPM.user_id =$2;
-            '''% eg_hosttable_prefix
-        res = await connection.fetchval(q, pack_id, curr_user) 
-        if(res > 0):
-            return True
-        return False
-
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
@@ -2963,24 +2951,30 @@ class EC_UnlockAjax(BaseHandler):
 
 class PackageDetailsAjax(BaseHandler):
     async def get(self, pack_id):
-        # Check if user had purchased this package earlier i.e. Active Package
-        flag=await SamePackageExists(self.settings['pool'], self.eg_hosttable_prefix,  int(pack_id), self.current_user)
-        payment_gateway_meta_keys = ['pg_no_razorpay', 'pg_no_paytm']
+        # Payment gateways meta keys maped with view keys
+        payment_gateway_metas = {
+            'pg_no_razorpay': 'razorpay',
+            'pg_no_paytm': 'paytm'
+        }
         async with self.settings['pool'].acquire() as connection:
             # Get active payment gateway info
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
-            payment_gateway_data = await connection.fetch(q, payment_gateway_meta_keys, self.eg_hosttable_prefix)
-            # Get package details
+            payment_gateway_data = await connection.fetch(q, payment_gateway_metas.keys(), self.eg_hosttable_prefix)
+            # Get package details with confirmation of the package is alreay active for the user or not
             q = '''
-                SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER
+                SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER, EUPM.package_id IS NOT NULL AS package_active
                 FROM eg_exam_packages AS EP
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                LEFT JOIN (
+                    SELECT package_id FROM eg_%s_user_id_package_map WHERE package_id=$1 AND user_id=$2
+                ) AS EUPM ON EUPM.package_id = EP.ID
                 WHERE EP.ID=$1;
-                ''' % self.eg_hosttable_prefix
-            res = await connection.fetchrow(q, int(pack_id))
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            res = await connection.fetchrow(q, int(pack_id), self.current_user)
             self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % pack_id)
-        payment_gateway_status = [_['meta_key'] for _ in payment_gateway_data]
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status, flag]
+        # Restructure the payment gateway status
+        payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
+        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status, res['package_active']]
         self.write_api_response(DS)
 
 
@@ -3867,12 +3861,12 @@ class PayTMPostPayment(BaseHandler):
         }
         async with aiohttp.ClientSession() as session:
             res = await session.post(os.getenv('PAYTM_PAYMENT_VERIFY_URL'), data=escape.json_encode(data), headers=headers)
-        if res:
-            res_data = await res.json()
-            if res_data['STATUS'] == 'TXN_SUCCESS':
-                return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
-            else:
-                return self.write_api_response("", False, "paytm error")
+            if res:
+                res_data = await res.json()
+                if res_data['STATUS'] == 'TXN_SUCCESS':
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
+                else:
+                    return self.write_api_response("", False, "paytm error")
 
 
 class PaypalPostPayment(BaseHandler):

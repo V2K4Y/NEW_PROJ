@@ -9,10 +9,17 @@ var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshde
 var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
 var TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
 var APP_RATING_GRAPH = null;                        // Holds instance of App Rating Line Graph
+var LANG_MAP ={};
 
 window.onload = init();
 
 function init() {
+    var url = '/static/json/languages_map.json';
+    $.getJSON(url, function(json_data) {
+        $.each(json_data, function(key, value) {
+            LANG_MAP[key] = value['fullname'];
+        });
+    });
     initializeSelect2(updateExamSummaryElements);
     initializeDateRangePicker(updateL2ExamSummary);
     updateFieldByURLArgument();
@@ -149,44 +156,37 @@ function restructureJson(res){
     }
     return temp;
 }
-//###################################### FETCH LANGUAGE FROM languages_map.json #####################
-async function fetch_lang(lang) {
+//###################################### FETCH LANGUAGE FROM LANG_MAP #####################
+function fetch_lang(lang) {
     let l="";
-
-    await $.getJSON('/static/json/languages_map.json',function(json){
-        let json_data=(json);
-        $.each(JSON.parse(lang),function(_,k){
-            let mm=JSON.stringify(json_data[k]);
-            l+=(JSON.parse(mm)['fullname'])+",";
-        });
-        });
-        return l;
-    };
-
+    $.each(JSON.parse(lang),function(_,k){
+        l+=LANG_MAP[k]+",";
+    });
+    return l;
+};
 //########################################  EXAM TABLE DATA  #########################################
 async function updateExamLanguageTable(dataset){
     let html = "";
-    let k;
+    let lang_data;
     let node;
-    let index=0;
+    let index = 0;
     for (node in dataset){
         let nested_data="";
         for( let ll=0;ll< dataset[node].lang.length;ll++){
-            await fetch_lang(dataset[node].lang[ll]).then(function (value){
-            k=value;
+            lang_data = fetch_lang(dataset[node].lang[ll]);
             if(ll==0){  
             nested_data+=`
-                        <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                        <td style="vertical-align: middle;">${lang_data.substring(0,k.length-1)}</td>
                         <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
                         ` 
             }
             else{
             nested_data+=`<tr>
-                            <td style="vertical-align: middle;">${k.substring(0,k.length-1)}</td>
+                            <td style="vertical-align: middle;">${lang_data.substring(0,k.length-1)}</td>
                             <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
                           </tr>`                
-            }});
-        };
+            }
+        }
         html += `
             <tr>
                 <td rowspan="${dataset[node].lang.length}"style="vertical-align: middle;">${index+1}</td>
