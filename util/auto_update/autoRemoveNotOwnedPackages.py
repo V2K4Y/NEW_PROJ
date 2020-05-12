@@ -364,6 +364,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 [9446, 9447]                              # Custom created package for the client (UG, PG)
             ]
+        },
+        # dkgurututorial.in
+        193: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
         }
     }
 
