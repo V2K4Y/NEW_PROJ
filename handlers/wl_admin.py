@@ -2967,7 +2967,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             
             optional_q = []
             for (key, value) in user_meta_key_value_pair.items():
-                optional_q.append("({0}, '%s', '%s')" % (key, value))
+                optional_q.append('({0}, "%s", "%s")' % (key, value))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -3140,15 +3140,15 @@ class ajaxClassroomCreateUser(BaseHandler):
                         q = '''
                             INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
                             VALUES 
-                                ({0}, 'city', '{1}'),
-                                ({0}, 'state', '{2}'),
-                                ({0}, 'coi', '{3}'),
-                                ({0}, 'coaching_branch', '{4}'),
-                                ({0}, 'school_college_name', '{5}'),
-                                ({0}, 'course_enrolled_for', '{6}'),
-                                ({0}, 'qualification', '{7}');
-                            '''.format(uid, city, state, coi, coaching_branch, school_college_name, course_enrolled_for, qualification) % self.eg_hosttable_prefix
-                        await connection.execute(q)
+                                ($1, 'city', $2),
+                                ($1, 'state', $3),
+                                ($1, 'coi', $4),
+                                ($1, 'coaching_branch', $5),
+                                ($1, 'school_college_name', $6),
+                                ($1, 'course_enrolled_for', $7),
+                                ($1, 'qualification', $8);
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, uid, city, state, coi, coaching_branch, school_college_name, course_enrolled_for, qualification)
 
                         # Get package id using the coupon group code
                         q = '''
