@@ -176,13 +176,13 @@ async function updateExamLanguageTable(dataset){
             lang_data = fetch_lang(dataset[node].lang[ll]);
             if(ll==0){  
             nested_data+=`
-                        <td style="vertical-align: middle;">${lang_data.substring(0,k.length-1)}</td>
+                        <td style="vertical-align: middle;">${lang_data.substring(0, lang_data.length-1)}</td>
                         <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
                         ` 
             }
             else{
             nested_data+=`<tr>
-                            <td style="vertical-align: middle;">${lang_data.substring(0,k.length-1)}</td>
+                            <td style="vertical-align: middle;">${lang_data.substring(0,lang_data.length-1)}</td>
                             <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
                           </tr>`                
             }
