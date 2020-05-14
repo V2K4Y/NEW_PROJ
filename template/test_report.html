@@ -856,14 +856,4 @@
         popup.classList.toggle("show");
     }
 </script>
-<script>
-    jQuery(document).ready(function(b) {
-        b(document).on("contextmenu", function(a) {
-            a.preventDefault()
-        });
-        b(window).on("keydown", function(a) {
-            if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode) return !1
-        })
-    });
-</script>
 {% end %}
