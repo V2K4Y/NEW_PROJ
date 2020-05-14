@@ -3113,7 +3113,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                 return self.write_api_response("", False, escape.json_encode(custom_error_msg))
 
             # Statically defining these user_meta due to dependency
-            city, state, coi = '___', '___', '[]'
+            city, state, coi, profile_pic = '___', '___', '[]', ''
             data_for_package_activation = []
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -3143,12 +3143,13 @@ class ajaxClassroomCreateUser(BaseHandler):
                                 ($1, 'city', $2),
                                 ($1, 'state', $3),
                                 ($1, 'coi', $4),
-                                ($1, 'coaching_branch', $5),
-                                ($1, 'school_college_name', $6),
-                                ($1, 'course_enrolled_for', $7),
-                                ($1, 'qualification', $8);
+                                ($1, 'profile_pic', $5),
+                                ($1, 'coaching_branch', $6),
+                                ($1, 'school_college_name', $7),
+                                ($1, 'course_enrolled_for', $8),
+                                ($1, 'qualification', $9);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, uid, city, state, coi, coaching_branch, school_college_name, course_enrolled_for, qualification)
+                        await connection.execute(q, uid, city, state, coi, profile_pic, coaching_branch, school_college_name, course_enrolled_for, qualification)
 
                         # Get package id using the coupon group code
                         q = '''
