@@ -136,6 +136,7 @@
                 status: true,
                 msg: null
             };
+            $scope.test_mode = false;
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
@@ -153,6 +154,9 @@
             };
 
             $scope.load = function() {
+                if ($location.search().render == 'test_mode') {
+                    $scope.test_mode = true;
+                }
                 if ($location.search().user) {
                     $scope.user_name = decodeURI($location.search().user) + "'s";
                 }
@@ -160,6 +164,22 @@
                     "GET",
                     "/api/v1/testapp/testreport/" + location.pathname.split("/")[3]
                 );
+                if (!$scope.test_mode) {
+                    jQuery(document).ready(function(b) {
+                        b(document).on("contextmenu", function(a) {
+                            a.preventDefault()
+                        });
+                        b(window).on("keydown", function(a) {
+                            if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode) return !1
+                        })
+                        b('body').css({
+                            '-webkit-user-select': 'none',
+                            '-moz-user-select': '-moz-none',
+                            '-ms-user-select': 'none',
+                            'user-select': 'none'
+                        });
+                    });
+                }
             };
             $scope.nu_ex = function(arg) {
                 return isNaN(arg) ? 0 : arg;
