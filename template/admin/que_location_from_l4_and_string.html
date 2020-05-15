@@ -93,6 +93,54 @@
         window.open(url, '_blank_2');
     }
 
+    function downloadDOCX(current_object, que_data, human_read_location_data) {
+        // Check property in general to disallow continuous click.
+        if($(current_object).prop('disabled')) {
+            return;
+        }
+        // Disable button
+        $(current_object).prop('disabled', true);
+        // Update button text
+        $(current_object).html("Please wait...");
+
+        que_data = JSON.parse(atob(que_data));
+        human_read_location_data = JSON.parse(atob(human_read_location_data));
+
+        let request_ds = {
+            'q_string': que_data[0]['q_string'],
+            'q_option': que_data[0]['q_option'],
+            'explanation': que_data[1][1]
+        }
+        let url = 'http://20.186.96.102/get_docx'           // Its an experimental project at the moment.
+        let docx_fname = human_read_location_data.join('_').replace(/[^a-z0-9]/gi, '_').toLowerCase() + ".docx";
+
+        // Below code is written in Javascript instad of jQuery, because the string conversion happeneing in jQuery destroys binary data
+        let xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+        xhr.responseType = 'blob';
+        let formData = new FormData();
+        formData.append('data', JSON.stringify(request_ds));
+        xhr.send(formData);
+        xhr.onload = function(e) {
+            if (this.status == 200) {
+                var blob = new Blob([this.response]);
+                let hidden_object = document.createElement("a");
+                hidden_object.style = "display: none";
+                document.body.appendChild(hidden_object);
+                let url = window.URL.createObjectURL(blob);
+                hidden_object.href = url;
+                hidden_object.download = docx_fname;
+                hidden_object.click();
+                window.URL.revokeObjectURL(url);
+                hidden_object.remove();
+                // Update button text
+                $(current_object).html("File Downloaded");
+            } else {
+                alert("Server error");
+            }
+        };
+    }
+
     function getSingleInsightHTML(cookie_location_data, que_data, human_read_location_data, que_number) {
         let test_location_name_seaparator = "&nbsp;&rarr;&nbsp;"
         
@@ -139,6 +187,7 @@
             <div style="text-align: center;">
                 <button onclick="redirectToEditQuestion('${btoa(JSON.stringify(cookie_location_data))}', ${que_number})">Edit Question</button>
                 <button onclick="renderTest(${cookie_location_data[5]})">Render Test</button>
+                <button onclick="downloadDOCX(this, '${btoa(JSON.stringify(que_data))}', '${btoa(JSON.stringify(human_read_location_data))}')">Download DOCX</button>
             </div>
             <br />`;
         return html;
