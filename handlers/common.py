@@ -124,7 +124,7 @@ class ECatalog_L0Single(BaseHandler):
                     'current_year': datetime.now().year
                 }
             else: # This will get triggered when url doesn't match with seo_transform output
-                redirect_url = "/exams/%s/%s" % (seo_transform(res), L0_id)
+                redirect_url = "/exams/%s/%s" % (seo_transform(res['exam_name']), L0_id)
                 return self.redirect(redirect_url) # Redirecting to correct seo_transform url
 
             if self.isMobile():
