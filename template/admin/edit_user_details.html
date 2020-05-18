@@ -41,8 +41,8 @@
                         <tr>
                             <td >${(student[1])}</td>
                             <td>${(student[2])}</td>
-                            <td >${(student[3])}</td>
-                            <td ><button onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}','${(student[3])}');">Edit User Details</button></td>
+                            <td >${(student[3]==null ? 'N/A':student[3])}</td>
+                            <td ><button onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', ${(student[3])});">Edit User Details</button></td>
                         </tr>`;
                 });
                 html = `
@@ -65,6 +65,7 @@
     }
 
     function fillDetails(user_id, user_name, user_email, user_phone){
+        user_phone = user_phone== null ? '' : user_phone;
         let html = `
             <table  border="1" align="center">
                 <tr>
