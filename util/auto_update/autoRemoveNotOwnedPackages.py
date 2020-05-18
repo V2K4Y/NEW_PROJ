@@ -88,6 +88,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
         *premium_packages,
+        [2121, 2153],                   # Combo L2 packages
         [2163, 2183],                   # Combo L2 packages
         [2257, 2277],                   # Combo L2 packages
         [2278, 2301],                   # Combo Tri Packages
@@ -121,7 +122,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
                     [1556, 2114],                   # Complimentary packages with 4 days validity
-                    [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
                     *np_6_month_package_range,
