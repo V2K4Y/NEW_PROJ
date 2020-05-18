@@ -137,6 +137,7 @@
                 msg: null
             };
             $scope.test_mode = false;
+            $scope.quality_checked_data = {};
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
@@ -767,9 +768,11 @@
                             $scope.show_single_data = $scope.show_data[0];
                             
                             if ($rootScope.root_user_data.level < 9) {
-                                var quality_checked_value = $scope.show_single_data[15];
-                                if(!quality_checked_value) {
-                                    quality_checked_value = false;
+                                $scope.p_analytics_data[index_id].qc_ids = data.qc_ids;
+                                $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
+                                var quality_checked_value = false;
+                                if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                                    quality_checked_value = true;
                                 }
                                 $timeout(function() {
                                     $("#quality_checked").prop("checked", quality_checked_value);
@@ -787,19 +790,29 @@
                 );
             };
             $scope.submitQualityChecked = function () {
-                var url = '/api/v1/testapp/testreport/question_quality_check';
-                var checked = $("#quality_checked").prop("checked");
-                var data = {
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_sce_id = $scope.sec_id;
+                let url = '/api/v1/testapp/testreport/question_quality_check';
+                let checked = $("#quality_checked").prop("checked");
+                let data = {
                     test_id: $scope.report_data.test_details.tid,
-                    sec_id: $scope.sec_id,
-                    q_id: $scope.show_single_data[12],
+                    sec_id: current_sce_id,
+                    q_id: current_q_id,
+                    qc_id: $scope.quality_checked_data[current_q_id] ? $scope.quality_checked_data[current_q_id] : null,
                     checked: checked
                 };
-                $scope.p_analytics_data[$scope.current_sec].data[$scope.current_index][15] = checked;
-                $scope.show_data[$scope.current_index][15] = checked;
                 $http.post(url, data).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
+                        if (checked) {
+                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = response.data.result.data;
+                            $scope.quality_checked_data[current_q_id] = response.data.result.data;
+                        }
+                        else {
+                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
+                            delete $scope.quality_checked_data[current_q_id];
+                        }
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                     }
@@ -826,9 +839,10 @@
                         $scope.p_analytics_data[index_id].passages;
                     $scope.show_single_data = $scope.show_data[0];
                     if ($rootScope.root_user_data.level < 9) {
-                        var quality_checked_value = $scope.show_single_data[15];
-                        if(!quality_checked_value) {
-                            quality_checked_value = false;
+                        $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
+                        var quality_checked_value = false;
+                        if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                            quality_checked_value = true;
                         }
                         $("#quality_checked").prop("checked", quality_checked_value);
                     }
@@ -840,9 +854,9 @@
             $scope.next_jump = function(index) {
                 $scope.show_single_data = $scope.show_data[index];
                 $scope.current_index = index;
-                var quality_checked_value = $scope.show_single_data[15];
-                if(!quality_checked_value) {
-                    quality_checked_value = false;
+                var quality_checked_value = false;
+                if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                    quality_checked_value = true;
                 }
                 $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJax();
