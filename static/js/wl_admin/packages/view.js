@@ -15,7 +15,9 @@ function init() {
 
 function packageSearch(page_id){
     let text = $('#search_pack_name').val();
-    getPackagesData(page_id=1, text);
+    if (text.length>=3 || text.length==0){
+        getPackagesData(page_id=1, text);
+    }
 }
 
 function getPackagesData(page_id = 1, text=null) {
@@ -28,21 +30,21 @@ function getPackagesData(page_id = 1, text=null) {
         XHR.abort();
     }
     XHR = $.getJSON(url, function (resp) {
-            var json_data = resp.result.data;
-            if (json_data['paged_results'].length) {
-                $('.data_area').html("");                               // Remove previous data that already exist
-                FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
-                $.each(json_data['paged_results'], function (_, node) {
-                    // Create bundle id, if non-existent
-                    if ($(`#${node[1]}`).length == 0) {
-                        $(`.data_area`).append(getCardElement(node));
-                    }
-                    // Append on bundle id
-                    $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
-                });
-            }
-        
+        var json_data = resp.result.data;
+        if (json_data['paged_results'].length) {
+            $('.data_area').html("");                               // Remove previous data that already exist
+            FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
+            $.each(json_data['paged_results'], function (_, node) {
+                // Create bundle id, if non-existent
+                if ($(`#${node[1]}`).length == 0) {
+                    $(`.data_area`).append(getCardElement(node));
+                }
+                // Append on bundle id
+                $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
+            });
+        }
         updatePaginationFooter(page_id, json_data['total_no_of_packages']);
+        $('#search_card').fadeIn(500);
     });
 }
 
