@@ -352,7 +352,7 @@ class WhitelabelEnquiryLandingPage(BaseHandler):
             self.render("whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
-# Handler for whitelabel landing page
+# Handler for promotional landing page
 
 class PromotionalLandingPage(BaseHandler):
     def get(self):
