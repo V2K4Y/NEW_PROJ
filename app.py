@@ -35,6 +35,8 @@ class Application(tornado.web.Application):
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
+            # Route for promotional landing page
+            (r"/free-tests", handlers.common.PromotionalLandingPage),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
