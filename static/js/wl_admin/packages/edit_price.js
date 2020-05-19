@@ -15,7 +15,9 @@ function init() {
 
 function packageSearch(page_id){
     let text = $('#search_pack_name').val();
-    getPackagesData(page_id=1, text);
+    if (text.length>=3 || text.length==0){
+        getPackagesData(page_id=1, text);
+    }
 }
 
 function getPackagesData(page_id = 1, text=null) {
@@ -43,6 +45,7 @@ function getPackagesData(page_id = 1, text=null) {
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize tooltips in all the card elements
         }
         updatePaginationFooter(page_id, json_data['total_no_of_packages']);
+        $('#search_card').fadeIn(500);
     });
 }
 
