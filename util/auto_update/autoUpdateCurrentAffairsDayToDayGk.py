@@ -45,8 +45,6 @@ async def daytodayGkScrapper(pool):
 
     # Get today's date
     today = datetime.now().strftime("%d,%B,%Y").split(',')
-    day = today[0]
-    month = today[1]
     year = today[2]
     response_status = None
     last_article_date = history_data.get('last_article_date')
@@ -111,12 +109,15 @@ async def daytodayGkScrapper(pool):
             else:
                 print('>> No More Current Affairs to parse.')
                 break
+        print(">> Insertion Started..")
+        
         async with pool.acquire() as connection:
             async with connection.transaction():
-                q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
-                # To presrve the Order reverse the list
-                await connection.executemany(q, CA_DATA_FOR_INSERT[::-1])
-                print('>> All Aggregated Current Affairs are inserted Successfully!')
+                # To preserve the Order reverse the list
+                for row in reversed(CA_DATA_FOR_INSERT):
+                    q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+                    await connection.execute(q, *row)
+        print('>> All Aggregated Current Affairs are inserted Successfully!')
         history_data['last_article_date'] = updated_last_article_date
         with open(DAYTODAYGK_HISTORY, 'w') as f:
             f.write(json.dumps(history_data))
