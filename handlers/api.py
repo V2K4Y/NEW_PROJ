@@ -1714,7 +1714,7 @@ class PackageInfoByTransaction(BaseHandler):
         # Aggregates transaction details & L2_ids unlockable by package id bought by user, using the transaction id
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EP.validity::INTEGER, PT.txnid, PT.date_created, L2.ID AS l2_id
+                SELECT EP.validity::INTEGER, PT.txnid, PT.date_created, L2.ID AS l2_id, EP.ID as pack_id
                 FROM eg_l3_id_package_map AS EPM
                 INNER JOIN eg_exam_packages AS EP ON EP.ID=EPM.package_id
                 INNER JOIN eg_%s_payment_transactions AS PT ON EP.id=PT.package_id
@@ -1731,6 +1731,7 @@ class PackageInfoByTransaction(BaseHandler):
         validity = res[0]['validity']
         date_bought_utc_aware = res[0]['date_created']
         txnid = res[0]['txnid']
+        pack_id = res[0]['pack_id']
         date_bought_ist = date_bought_utc_aware.astimezone(tz.gettz('Asia/Kolkata')).strftime("%d %b %Y, %I:%M:%S %p")
         date_expires_utc_aware = date_bought_utc_aware + timedelta(days=validity)
         rem_timedelta = date_expires_utc_aware - datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
@@ -1742,7 +1743,8 @@ class PackageInfoByTransaction(BaseHandler):
                 ['Purchased Date', date_bought_ist],
                 ['Validity', "%s days" % validity],
                 ['Remaining Time', rem_time],
-                ['Transaction ID', txnid]
+                ['Transaction ID', txnid],
+                ['Pack ID', pack_id]
             ]
 
         if self.eg_hosttable_prefix == 72:
