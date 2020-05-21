@@ -103,7 +103,7 @@
                                 ca_item.push(item[1]);  
 
                                 //extract the date from the title
-                                let dateString = item[1].split(" - ")[1] || item[1].split(" \u2013 ")[1];
+                                let dateString = item[2];
                                 let date = new Date(dateString);
                                 
                                 //push date only if it is a valid date.
