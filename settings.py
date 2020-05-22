@@ -1035,12 +1035,25 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     else:
         # Hashing the password
         password_hash = self.hash_password(password)
-
+    
+    coi =[]
+    if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix: 
+        async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT AAP.l2_id 
+                    FROM eg_android_app_packages AS AAP
+                    INNER JOIN eg_android_app_package_versions AS AAPV ON AAP.ID = AAPV.app_package_id
+                    WHERE AAPV.ID=$1;
+                    '''
+                l2_id = await connection.fetchval(q, xda_device_ids_ds['android_app_package_version_id']) 
+        if l2_id:
+            coi.append(l2_id)    
+    coi = json.dumps(coi)   
     user_meta_key_value_pair = {
         'city': 'Lucknow',
         'state': 'Uttar Pradesh',
         'qualification': '_ _ _',
-        'coi': '[]',
+        'coi': coi,
         'profile_pic': ''
     }
     if custom_fields_data:
