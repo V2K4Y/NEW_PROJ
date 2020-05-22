@@ -357,6 +357,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
+        # testseries.bsiacademy.in
+        188: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # testseries.smartprepindia.com
         189: {
             'allow_only_owned_packs': True,
