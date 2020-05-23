@@ -2965,9 +2965,10 @@ class ajaxClassroomCreateUser(BaseHandler):
             if user_course:
                 user_meta_key_value_pair['course_enrolled_for'] = await self.sanitize_input(user_course)
             
-            optional_q = []
-            for (key, value) in user_meta_key_value_pair.items():
-                optional_q.append('({0}, "%s", "%s")' % (key, value))
+            optional_q = []; optional_q_args = []
+            for idx, (key, value) in enumerate(user_meta_key_value_pair.items()):
+                optional_q.append("({0}, '%s', $%s)" % (key, idx+1))
+                optional_q_args.append(value)
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -2990,7 +2991,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                     optional_q = ', '.join(optional_q).format(uid)
                     # Insert into eg_usermeta
                     q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
-                    await connection.execute(q)
+                    await connection.execute(q, *optional_q_args)
                     # Update user_batch if it was choosen for the user
                     if user_batch is not None:
                         user_batch = int(user_batch)
