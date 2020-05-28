@@ -211,7 +211,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.pfda.in (Vipul)
         95: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [],
+            'exclude_packages': [981, 982, 3807, 1018],
             'package_owned_ranges': [
                 *np_6_month_package_range
             ]
@@ -353,6 +353,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # englishbyrahulsir.com
         185: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # ugcnet.live
+        186: {
             'allow_only_owned_packs': False,
             'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
