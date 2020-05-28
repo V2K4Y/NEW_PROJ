@@ -197,6 +197,7 @@ class Application(tornado.web.Application):
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
             (r"/admin/l2_app_not_released",handlers.admin.L2AppNotReleased),
             (r"/admin/get_android_app_metrics",handlers.admin.AndroidAppMetrics),
+            (r"/admin/get_all_exam_details",handlers.admin.AllExamDetails),
             (r"/admin/get_openfreshdesk_tickets",handlers.admin.OpenFreshdeskTickets),
 
             # Admin handlers : Coupons
