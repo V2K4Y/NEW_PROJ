@@ -116,17 +116,19 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
                             full_article_info = dict()
                             if full_article_source:
                                 full_article_info = {'name': full_article_source.string, 'link': full_article_source['href']}
-                            single_article_info = {
-                                'title': title,
-                                'content': content,
-                                'image': image_name,
-                                'date_created': article_datetime,
-                                'category_id': single_category['id'],
-                                'source_name': SOURCE_NAME,
-                                'full_article_info': json.dumps(full_article_info)
-                            }
-                            news_data.append(single_article_info)
-                            article_count += 1
+                            if not any(data['title'] == title for data in news_data):                                
+                                single_article_info = {
+                                    'title': title,
+                                    'content': content,
+                                    'image': image_name,
+                                    'date_created': article_datetime,
+                                    'category_id': single_category['id'],
+                                    'source_name': SOURCE_NAME,
+                                    'full_article_info': json.dumps(full_article_info)
+                                }
+                                
+                                news_data.append(single_article_info)
+                                article_count += 1
 
                 rotation_count += 1
 
