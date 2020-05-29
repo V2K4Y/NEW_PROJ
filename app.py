@@ -98,6 +98,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
             (r"/payment/gateways/googleInApp", handlers.api.GoogleInAppPostPayment),
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
+            (r"/payment/gateways/mobikwik", handlers.api.MobiKwikPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
