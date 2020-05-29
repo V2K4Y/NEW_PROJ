@@ -134,7 +134,8 @@ async def dumpTestInsightData(connection, test_ids):
                     key = 'marked_correct'
                 else:
                     key = 'marked_wrong'
-                curr_l5_handle['insight_ds'][sec_id]['sec_questions'][que_id][key] += 1
+                if sec_id in curr_l5_handle['insight_ds'] and que_id in curr_l5_handle['insight_ds'][sec_id]['sec_questions']:
+                    curr_l5_handle['insight_ds'][sec_id]['sec_questions'][que_id][key] += 1
         curr_l5_handle['l5_attempted_count'] += 1
 
     # Dump analytics
