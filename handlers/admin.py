@@ -1568,14 +1568,13 @@ class updateAjaxQuePreload(BaseHandler):
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
-                    '''
-                res = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
+            q = '''
+                SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
+                '''
+            res = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
         if res:
             lang_supported = escape.json_decode(res['lang_supported'])
             # Default cases happen when page is reloaded without any language selection being made.
@@ -2811,7 +2810,53 @@ class QueLocationFromStringAndL4(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
 
-        if action == 'get_que_location':
+        if action == 'get_question_data_by_location':
+            L5_id = int(self.get_body_argument('l5_id'))
+            L5_Section = self.get_body_argument('sec_id')
+            q_no = int(self.get_body_argument('q_no'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id,
+                           L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
+                    WHERE L5.ID = $1 AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                l5_node = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
+
+            if l5_node['updated_qdata_for_passage']:
+                qdata = l5_node['updated_qdata_for_passage']
+            else:
+                qdata = l5_node['qdata']
+            qdata = escape.json_decode(qdata)
+            answer = escape.json_decode(l5_node['answer'])
+
+            response_ds = None
+            for sec_node in qdata['sec_details']:
+                if sec_node['sec_id'] != L5_Section:
+                    continue
+                que_node = sec_node['sec_questions'][q_no]
+
+                cookie_location_data = [l5_node['l0_id'], l5_node['l1_id'], l5_node['l2_id'], l5_node['l3_id'], l5_node['l4_id'], l5_node['l5_id'], sec_node['sec_id']]
+                que_data = [que_node['que'], answer[sec_node['sec_id']][que_node['qid']]]
+                human_read_location_data = [l5_node['l5_name'], sec_node['sec_name'], str(q_no+1)]
+                response_ds = [cookie_location_data, que_data, human_read_location_data, q_no+1]
+                break
+
+            if response_ds:
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid question data")
+
+        elif action == 'get_que_location':
             l4_id = int(self.get_body_argument('l4_id'))
             que_search_string = self.get_body_argument('que_search_string').strip()
 
