@@ -283,6 +283,12 @@
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
+											<li class="Pay_CoD">
+												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobikwik')">
+													<span class="payMethodTabs"></span>
+														Pay via Mobikwik
+												</a>
+											</li>
 											<!-- <li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
 												<a data-toggle="tab" href="#COD" aria-expanded="false">
 													<span class="payMethodTabs"></span>
@@ -296,11 +302,11 @@
 														e-Pay Later
 												</a>
 											</li>
-											{% if r_data['id'] == 1 %}
+											{% if False %}
 											<li id="paypal-button-container" style="width: 153px; height:98px;"></li>
 											{% end %}
 										</ul>
-										{% if r_data['id'] == 1 %}
+										{% if False %}
 										<div class="TS_specialOff">
 											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> Special Offers</p>
 											<div class="TS_paypal_add">
@@ -405,62 +411,6 @@
 	<script src="{{static_url('js/select2.min.js')}}"></script>	
 	<script type="text/javascript">
 		$(document).ready(function() {
-			{% if r_data['id'] == 1 %}
-			paypal.Buttons({
-				style: {
-					layout: 'vertical',
-					Shape: 'rect',
-					size: 'responsive',
-					height: 25,
-					color: 'gold',
-					label: 'pay',
-					tagline: false,
-					fundingicons: false
-				},
-				createOrder: function (data, actions) {
-					return fetch('/payment', {
-						method: 'post',
-						body: JSON.stringify({
-							'coupon_code': $("#coupon_code").val(),
-							'pack_id': $("#pack_id").val(),
-							'gateway_type': 'paypl'
-						})
-					}).then(function(res) {
-						return res.json();
-					}).then(function(data) {
-						return data.result.data.orderId;
-					});
-				},
-				onApprove: function (data, actions) {
-					$("#signupLoadingPayment").show();
-					return fetch('/payment/gateways/paypal', {
-						method: 'post',
-						body: JSON.stringify({
-							'gateway_type': 'paypl',
-							'order_id': data.orderID,
-							'payer_id': data.payerID
-						})
-					}).then(function(res) {
-						return res.json();
-					}).then(function(data) {
-						$("#signupLoadingPayment").hide();
-						if(data.status) {
-							if(data.result.data.status == 1) {
-								location.href = '/payment/success?q=' + data.result.data.uri;
-							}
-							else {
-								$('body').append(`
-									<form method='post' id='paypal_pay_form' action='/payment/failure' hidden>
-										<input type='submit'>
-									</form>
-								`);
-								$("#paypal_pay_form").submit();
-							}
-						}
-					});
-				}
-			}).render('#paypal-button-container');
-			{% end %}
 
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
