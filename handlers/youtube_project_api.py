@@ -8,13 +8,13 @@ from .services import yt_qdata_interpreter, yt_utils
 
 
 def getCleanDataWithDynamicSpacingValueChecks(question, answer, language_code, base_img_size, font_ds, normal_absolute_values, explanation_required_absolute_parameters):
-    data_dict_ds = yt_qdata_interpreter.parseSanitizeQuestionAnswerData(question, answer, language_code)
+    data_dict_ds = yt_qdata_interpreter.parseSanitizeQuestionAnswerData(question, answer, str(language_code))
     # Remove data_dict_ds which are not suitable for video page or not follow the option structure
     if not data_dict_ds:
         return None
 
     clean_data_dict_ds_array = []
-    dynamic_spacing_values_ds = yt_utils.calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_absolute_values, explanation_required_absolute_parameters)
+    dynamic_spacing_values_ds = yt_utils.calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_absolute_values, explanation_required_absolute_parameters, language_code)
     if dynamic_spacing_values_ds is None:
         return None
     elif len(data_dict_ds["options"]) > 4:
@@ -224,6 +224,12 @@ class General(BaseHandler):
                 'normal': yt_utils.loadFontObject(font_name_normal, font_size_normal),
                 'explanation': yt_utils.loadFontObject(font_name_normal, font_size_explanation)
             }
+            if int(language_code) == 2:
+                font_ds = {
+                'normal': {"font_file": font_name_normal, "font_size": font_size_normal},
+                'explanation': {"font_file": font_name_normal, "font_size": font_size_explanation}
+            }
+
             skip_current_l2 = False
 
             async with self.settings['pool'].acquire() as connection:

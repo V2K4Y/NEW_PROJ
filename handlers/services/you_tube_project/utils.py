@@ -1,5 +1,7 @@
 from PIL import ImageFont
 from .qdata_interpreter import TAGS_KEY
+from pyvips import Image as pyImage
+import cgi
 
 BASE_FONT_PATH = 'handlers/services/you_tube_project/fonts'
 LOCAL_PRESENT_FONTS = {
@@ -22,21 +24,21 @@ def loadFontObject(font_name, font_size):
 ####################################################################################################################
 
 
-def getOptionMaxSize(options_text_array, font, allowed_max_width_per_option, box_internal_padding):
+def getOptionMaxSize(options_text_array, font, allowed_max_width_per_option, box_internal_padding, language_code):
     option_min_width = 510                                                                                                # option min width constant value
     option_max_width, option_max_height = 0, 0
     # If the values are not known previously, calculate the max width & height to be allocated to each option box
     # This is done so that the final width & height of all options are same.
     for full_text in options_text_array:
-        wrapped_line_text_array = textWrapper(full_text, font, allowed_max_width_per_option)
-        curr_option_max_width = max(map(lambda line: font.getsize(line)[0], wrapped_line_text_array))                     # Find the max width among all the lines
-        curr_option_max_height = font.getsize('hg')[1] * len(wrapped_line_text_array)                                     # Find the total height of all the lines
+        wrapped_line_text_array = textWrapper(full_text, font, allowed_max_width_per_option, language_code)
+        curr_option_max_width = max(map(lambda line: getFontSizeByLanguage(line, font, language_code)[0], wrapped_line_text_array))                     # Find the max width among all the lines
+        curr_option_max_height = getFontSizeByLanguage("hg", font, language_code)[1] * len(wrapped_line_text_array)                                     # Find the total height of all the lines
         # Update global max, if current is greater
         option_max_width = curr_option_max_width if curr_option_max_width > option_max_width else option_max_width
         option_max_height = curr_option_max_height if curr_option_max_height > option_max_height else option_max_height
 
     # Add the internal padding. This should be done only after its already calculated from above.
-    option_max_width += 2*box_internal_padding + font.getsize("a.")[0]
+    option_max_width += 2*box_internal_padding + getFontSizeByLanguage("a.", font, language_code)[0]
     option_max_height += 2*box_internal_padding
     
     if option_max_width<option_min_width:
@@ -45,7 +47,7 @@ def getOptionMaxSize(options_text_array, font, allowed_max_width_per_option, box
     return option_max_width, option_max_height
 
 
-def textWrapper(text, font, writing_space_width, first_line_offset_width=0):
+def textWrapper(text, font, writing_space_width, language_code, first_line_offset_width=0):
     """
     Break given text into lines when the width of text in given font on that line gets bigger than the allowed max-width
     """
@@ -59,7 +61,7 @@ def textWrapper(text, font, writing_space_width, first_line_offset_width=0):
                 lines.append("")
         else:
             # Calculate "current_line_width"
-            current_line_width = font.getsize(lines[-1] + word)[0]
+            current_line_width = getFontSizeByLanguage(lines[-1] + word, font, language_code)[0]
             if len(lines) == 1:
                 current_line_width += first_line_offset_width
 
@@ -74,18 +76,18 @@ def textWrapper(text, font, writing_space_width, first_line_offset_width=0):
     return lines
 
 
-def calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_absolute_values, explanation_required_absolute_paraters):
+def calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_absolute_values, explanation_required_absolute_paraters, language_code):
     """ Calculate dynamic spacing to set video contents offsets dynamically """
     # Page max width
     max_width  = base_img_size[0] * (1 - 2*normal_absolute_values['page_margin_percent_x'])
 
     # Calculate question height requirements
     question_start_padding_value = base_img_size[1]*normal_absolute_values['que_offset_percent_y']
-    question_height = font_ds['normal'].getsize("hg")[1] * len(textWrapper(data_dict_ds["question"], font_ds['normal'], max_width))
+    question_height = getFontSizeByLanguage("hg", font_ds["normal"], language_code)[1] * len(textWrapper(data_dict_ds["question"], font_ds["normal"], max_width, language_code))
 
     # Calculate option height requirements
     allowed_max_width_per_option = max_width*normal_absolute_values['option_max_width_offset']
-    option_max_height = getOptionMaxSize(data_dict_ds['options'], font_ds['normal'], allowed_max_width_per_option, explanation_required_absolute_paraters['box_internal_padding'])[1]
+    option_max_height = getOptionMaxSize(data_dict_ds['options'], font_ds["normal"], allowed_max_width_per_option, explanation_required_absolute_paraters['box_internal_padding'], language_code)[1]
     option_1_3_y_padding = option_max_height + 0.02*max_width
     options_height = option_max_height*2 + (option_1_3_y_padding - option_max_height)
 
@@ -93,9 +95,9 @@ def calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_a
     ans_height = option_max_height
 
     # Calculate explanation height requirements
-    explanation_label_box_height = font_ds['normal'].getsize(explanation_required_absolute_paraters['explanation_label_text'])[1] + 2*explanation_required_absolute_paraters['box_internal_padding']
-    explanation_wrapped_line_text_array = textWrapper(data_dict_ds['explanation'], font_ds['explanation'], max_width - 2*explanation_required_absolute_paraters['box_internal_padding'])
-    explanation_height = font_ds['explanation'].getsize("hg")[1] * len(explanation_wrapped_line_text_array) + 2*explanation_required_absolute_paraters['box_internal_padding']
+    explanation_label_box_height = getFontSizeByLanguage(explanation_required_absolute_paraters['explanation_label_text'], font_ds["normal"], language_code)[1] + 2*explanation_required_absolute_paraters['box_internal_padding']
+    explanation_wrapped_line_text_array = textWrapper(data_dict_ds['explanation'], font_ds["normal"], max_width - 2*explanation_required_absolute_paraters['box_internal_padding'], language_code)
+    explanation_height = getFontSizeByLanguage("hg", font_ds['explanation'], language_code)[1] * len(explanation_wrapped_line_text_array) + 2*explanation_required_absolute_paraters['box_internal_padding']
 
     # SPACE ESTIMATE 1: Padding between Question & Option for frame layout 1 (variable: padding_between_que_opt)
     option_extra_padding_from_question = 40
@@ -122,3 +124,16 @@ def calculateDynamicSpacingValues(base_img_size, data_dict_ds, font_ds, normal_a
             'explanation_height': explanation_height
         }
         return dynamic_spacing_values_ds
+
+
+def getFontSizeByLanguage(string, font, language_code, remove_height_offset=False):
+    # get fontsize according to language
+    string = cgi.escape(string)                   # Here preparing string to render if any special symbol found then convert into html code for render like(& to &amp;)
+    if int(language_code) == 1:
+        size = font.getsize(string)
+        if remove_height_offset:
+            size[1] -= font.getoffset(string)[1]
+    else:
+        size = pyImage.text(string, dpi=font['font_size'], font=font['font_file']).width, pyImage.text(string, dpi=font['font_size'], font=font['font_file']).height
+    
+    return size
