@@ -3900,9 +3900,10 @@ class PayTMPostPayment(BaseHandler):
 class MobiKwikPostPayment(BaseHandler):
     async def post(self):
         def generateChecksumHash(data, secret_key):
+            ordered_data_keys = ['amount', 'bank', 'bankid', 'cardId', 'cardScheme', 'cardToken', 'cardhashid', 'doRedirect', 'orderId', 'paymentMethod', 'paymentMode', 'responseCode', 'responseDescription', 'productDescription', 'product1Description', 'product2Description', 'product3Description', 'product4Description', 'pgTransId', 'pgTransTime']
             final_string = ''
-            for key, value in data.items():
-                final_string += '%s=%s&' % (key, value)
+            for key in ordered_data_keys:
+                final_string += '%s=%s&' % (key, data[key])
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(final_string.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
 
@@ -4154,6 +4155,7 @@ class PaymentWebhook(BaseHandler):
 
             gateway_txnid = txn_data['txns'][0]['orderId']
             amount = txn_data['txns'][0]['amount']
+            amount = int(amount)/100
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
