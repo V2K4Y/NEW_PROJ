@@ -1,0 +1,145 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>All Exam Details</h1>
+</div>
+<div class="band" style="text-align: center;">
+    <button type="button" id="button" onclick = "getCsvDownload()">Download Data &#11123;</button>
+</div>
+<br />
+<div id="GBTable" style="text-align: center">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    window.onload = getGBtable();   
+    function getGBtable(page_id=1) {
+        var url = `/admin/get_all_exam_details?action=get_details&page=${page_id}`;
+        let html =`
+                <tr>
+                    <th>#</th>
+                    <th>L0 Name</th>
+                    <th>L1 Name</th>
+                    <th>L2 Name</th>
+                </tr>
+            `;
+        $.getJSON(url, {'download_file':0}, function(resp) {
+            if (resp.result.data.exam_data.length == 0) {
+                html = `
+                    <div style="text-align:center;">
+                        <b>No Exams</b>
+                    </div>
+                `;
+                $('#GBTable').html(html);
+                return;
+            }           
+
+            $.each(resp.result.data.exam_data, function(idx, dt) {
+                let link2 = convertToL2Link(dt[3], dt[2], 2)
+                let link1 = convertToL2Link(dt[5], dt[1], 1)
+                let link0 = convertToL2Link(dt[4], dt[0], 0)
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 50}</td>
+                        <td><a target="_blank" href="${link0}">${dt[0]}</a></td>
+                        <td><a target="_blank" href="${link1}">${dt[1]}</a></td> 
+                        <td><a target="_blank" href="${link2}">${dt[2]}</a></td>
+                    </tr>`;
+            });
+        html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+        html_footer = "";
+        var no_of_pages = Math.ceil(resp.result.data.total_rows / 50);
+        var pages_with_pagination = pagination(page_id, no_of_pages);
+        
+        $.each(pages_with_pagination, function(_, data){
+            if(isNaN(data)) {
+                html_footer += `<span class="page-link dot-pagination">${data}</span>`;
+            } 
+            else {
+                html_footer += `
+                    <button onclick="getGBtable(${data})"class="page-item ${(page_id == data ) ? 'active' : ''}">
+                        <span class="page-link">${data}</span>
+                    </button>`;
+            }
+        });
+
+        html_footer = `
+            <br />
+            <div aria-label="..." style="text-align:center;">
+                <div class="pagination flex-wrap">
+                    ${html_footer}
+                </div>
+            </div>
+            <br />
+            <br />`;
+        html = html + html_footer;
+        $('#GBTable').html(html);
+    }); 
+    }
+    
+    function getCsvDownload(){
+        let csvData = 'L0 Name,L0_link,L1 Name,L1_link,L2 Name,L2_Link\n';
+        let url = `/admin/get_all_exam_details?action=get_details`;
+        $.getJSON(url, {'download_file':1}, function(resp) {
+            $.each(resp.result.data, function(idx, dt) {
+                let link2 = convertToL2Link(dt[3], dt[2], 2)
+                let link1 = convertToL2Link(dt[5], dt[1], 1)
+                let link0 = convertToL2Link(dt[4], dt[0], 0)
+                csvData += `"${dt[0]}", ${'https://testseries.edugorilla.com/'+link0}, ${dt[1]}, ${'https://testseries.edugorilla.com/'+link1}, ${dt[2]}, ${'https://testseries.edugorilla.com/'+link2}\n`
+            })
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+            }
+            var hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = 'All_Exam_Details.csv';                         // File name
+            hiddenElement.click(); 
+        });        
+    }
+
+    function convertToL2Link(id, name, level) {
+        // Keeping only alphabets, numbers and space
+        let t1 = name.split('').filter(function(ch){
+            if (ch.match(/^[0-9A-Za-z/ ]$/)) {
+                return ch;
+            }
+        }).join('');
+
+        // Remove consecutive space
+        let t2 = t1.replace(/\s+/g, ' ');
+        // (Converting space and '/' to '-') and (Converting overall to lowercase)
+        let t3 = t2.replace(/\s/g, '-').replace(/\//g, '-');
+
+        if (level==2){
+        url = `tests/${id}/${t3}`;
+        }
+        else if(level==1){
+            url = `ecatalog/${id}/${t3}`;
+        }
+        else{
+            url = `exams/${t3}/${id}`;
+        }
+        return url.toLowerCase();
+    }
+    function pagination(current, last) {
+    // pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+    }
+</script>
+{% end %}

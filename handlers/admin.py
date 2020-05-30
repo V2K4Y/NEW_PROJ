@@ -1874,6 +1874,46 @@ class ajaxToggleFeature(BaseHandler):
             self.write_api_response(1)
 
 
+class AllExamDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        page = int(self.get_argument('page', 1))
+        download_file = int(self.get_argument('download_file', 0))
+        max_items_per_page = 50
+        offset = (page - 1) * max_items_per_page  
+        opt_args, mod_q = [], ""
+        if not download_file :
+            mod_q = "LIMIT $1 OFFSET $2"
+            opt_args.extend((max_items_per_page, offset)) 
+        if action is None:
+            self.render("admin/get_all_exam_details.html")
+        
+        elif action == 'get_details':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, L1.ID AS l1_id,  L0.ID AS l0_id, COUNT(1) OVER() AS total_row_count
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id=L0.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                    WHERE L2.level=2 
+                    ORDER BY L2.ID
+                    %s;
+                    '''% mod_q
+                res = await connection.fetch(q, *opt_args)
+                self.settings['log'].info("## DB_CALL: Getting all L0 to L2 Data")
+            response = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['l0_id'], _['l1_id']] for _ in res]
+            if not download_file:
+                response_ds = {
+                    'exam_data':response,
+                    'total_rows':res[0]['total_row_count'] if res else 0,
+                }
+                return self.write_api_response(response_ds)
+
+            else:
+                return self.write_api_response(response)
+
 class getSortingGroupSignature(BaseHandler):
     @privdomainauthenticated
     @userLevel6

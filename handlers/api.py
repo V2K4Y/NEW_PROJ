@@ -3314,7 +3314,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'paypl', 'googl']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobikwik', 'paypl', 'googl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -3405,6 +3405,8 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay_route_ds)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user, version)
+                elif gateway_type == 'mobikwik':
+                    gateway_txnid = await mobikwikPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paypl':
                     gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'googl':
@@ -3749,6 +3751,28 @@ async def payGoogleInAppPrePayment(self, txnid, pack_id):
         self.write_api_response("", False, "No relevant package found") # product_id is the id of in app purchase product
     return txnid
 
+async def mobikwikPrePayment(self, txnid, package, final_amount, user):
+    def generateChecksumHash(data, secret_key):
+        final_string = ''
+        for key in sorted(data.keys()):
+            value = data[key]
+            final_string += '%s=%s&' % (key, value)
+        hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(final_string.encode('utf-8')), digestmod=sha256).hexdigest()
+        return hash_string
+
+    data = dict()
+    data['amount'] = int(final_amount * 100)            # Convert to paisa
+    data['buyerEmail'] = user['user_email']
+    data['currency'] = 'INR'
+    data['merchantIdentifier'] = os.getenv('MOBIKWIK_MERCHANT_IDENTIFIER')
+    data['orderId'] = txnid
+    data['returnUrl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/mobikwik'
+    checksum_hash =  await IOLoop.current().run_in_executor(None, generateChecksumHash, data, os.getenv('MOBIKWIK_SECRET_KEY'))
+    data['checksum'] = checksum_hash
+    data['mobikwik_gateway_url'] = os.getenv('MOBIKWIK_GATEWAY_URL')
+    self.write_api_response(data)
+    return txnid
+
 
 class ZeroAmountPostPayment(BaseHandler):
     async def post(self):
@@ -3872,6 +3896,48 @@ class PayTMPostPayment(BaseHandler):
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, data['ORDERID'], res_data['TXNAMOUNT']))
                 else:
                     return self.write_api_response("", False, "paytm error")
+
+class MobiKwikPostPayment(BaseHandler):
+    async def post(self):
+        def generateChecksumHash(data, secret_key):
+            final_string = ''
+            for key, value in data.items():
+                final_string += '%s=%s&' % (key, value)
+            hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(final_string.encode('utf-8')), digestmod=sha256).hexdigest()
+            return hash_string
+
+        return_data = dict()
+        return_data['amount'] = self.get_body_argument('amount')
+        return_data['bank'] = self.get_body_argument('bank', strip=False)
+        return_data['bankid'] = self.get_body_argument('bankid', strip=False)
+        return_data['cardId'] = self.get_body_argument('cardId', strip=False)
+        return_data['cardScheme'] = self.get_body_argument('cardScheme', strip=False)
+        return_data['cardToken'] = self.get_body_argument('cardToken', strip=False)
+        return_data['cardhashid'] = self.get_body_argument('cardhashid', strip=False)
+        return_data['doRedirect'] = self.get_body_argument('doRedirect', strip=False)
+        return_data['orderId'] = await self.sanitize_input(self.get_body_argument('orderId'))
+        return_data['paymentMethod'] = self.get_body_argument('paymentMethod', strip=False)
+        return_data['paymentMode'] = self.get_body_argument('paymentMode', strip=False)
+        return_data['responseCode'] = self.get_body_argument('responseCode')
+        return_data['responseDescription'] = self.get_body_argument('responseDescription', strip=False)
+        return_data['productDescription'] = self.get_body_argument('productDescription', strip=False)
+        return_data['product1Description'] = self.get_body_argument('product1Description', strip=False)
+        return_data['product2Description'] = self.get_body_argument('product2Description', strip=False)
+        return_data['product3Description'] = self.get_body_argument('product3Description', strip=False)
+        return_data['product4Description'] = self.get_body_argument('product4Description', strip=False)
+        return_data['pgTransId'] = self.get_body_argument('pgTransId', strip=False)
+        return_data['pgTransTime'] = self.get_body_argument('pgTransTime', strip=False)
+        return_checksum_hash = self.get_body_argument('checksum')
+
+        generated_checksum_hash = await IOLoop.current().run_in_executor(None, generateChecksumHash, return_data, os.getenv('MOBIKWIK_SECRET_KEY'))
+        if return_checksum_hash != generated_checksum_hash:
+            return self.write_api_response("", False, "Invalid payment data!")
+
+        if int(return_data['responseCode']) == 100:
+            amount = int(return_data['amount'])/100
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, return_data['orderId'], amount))
+        else:
+            return self.write_api_response("", False, "Payment failed")
 
 
 class PaypalPostPayment(BaseHandler):
@@ -4016,7 +4082,11 @@ class GoogleInAppPostPayment(BaseHandler):
 # Webhook for payment confirmation
 class PaymentWebhook(BaseHandler):
     async def post(self, gateway_type):
-        if gateway_type not in ['razor', 'paytm']:
+        def generateChecksumHashForMobikwik(data, secret_key):
+            hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
+            return hash_string
+
+        if gateway_type not in ['razor', 'paytm', 'mobikwik']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -4068,6 +4138,22 @@ class PaymentWebhook(BaseHandler):
                     return
             else:
                 return
+
+        elif gateway_type == 'mobikwik':
+            # Webhook Doc:- https://github.com/Mobikwik/Integration-Documents/blob/master/PG-Integration-Document/Mobikwik%20Payment%20Gateway%20Push%20Notifications%20Document.pdf
+            txn_data = self.get_body_argument('txnData')
+            received_checksum = self.get_body_argument('checksum')
+            
+            generated_checksum = await IOLoop.current().run_in_executor(None, generateChecksumHashForMobikwik, txn_data, os.getenv('MOBIKWIK_SECRET_KEY'))
+            if received_checksum != generated_checksum:
+                return
+            
+            txn_data = escape.json_decode(txn_data)
+            if txn_data['merchantIdentifier'] != os.getenv('MOBIKWIK_MERCHANT_IDENTIFIER'):
+                return
+
+            gateway_txnid = txn_data[0]['orderId']
+            amount = txn_data[0]['amount']
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
@@ -4202,7 +4288,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
-        if gateway_type in ['payu', 'paytm']:
+        if gateway_type in ['payu', 'paytm', 'mobikwik']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:

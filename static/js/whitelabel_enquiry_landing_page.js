@@ -69,7 +69,7 @@
 				if (response.data.status) {
                     if (typeof ga != "undefined") { // checks to call ga event only if available to prevent errors
                         if (ga.getAll().length > 0 && typeof ga.getAll()[0].send != "undefined") {
-                            ga.getAll()[0].send('event', 'Launch your own Online Test Series Form', 'Submit', 'Lead'); // Calling ga event tracking as signup is successful
+                            ga.getAll()[0].send('event', 'Launch your own Online Test Series Form', 'Enquiry', 'Lead'); // Calling ga event tracking when form submit is successful
                         }
                     }
                     $scope.query_response = "Thanks for contacting us. We will get back to you shortly.";

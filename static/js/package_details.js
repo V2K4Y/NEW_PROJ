@@ -320,6 +320,19 @@
 						</form>
 						`;
 					}
+					else if(gateway_type == 'mobikwik') {
+						payment_form_html = `
+						<form action="${payment_data.mobikwik_gateway_url}" method="post" name="payment_form" style="display: none;">
+							<input type="hidden" name="amount" value="${payment_data.amount}" />
+							<input type="hidden" name="buyerEmail" value="${payment_data.buyerEmail}" />
+							<input type="hidden" name="currency" value="${payment_data.currency}" />
+							<input type="hidden" name="merchantIdentifier" value="${payment_data.merchantIdentifier}" />
+							<input type="hidden" name="orderId" value="${payment_data.orderId}" />
+							<input type="hidden" name="returnUrl" value="${payment_data.returnUrl}" />
+							<input type="hidden" name="checksum" value="${payment_data.checksum}" />
+						</form>
+						`;
+					}
 					$("#payment_form_id").html(payment_form_html);
 					document.payment_form.submit();
 				}
