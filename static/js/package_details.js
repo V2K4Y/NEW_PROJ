@@ -320,7 +320,7 @@
 						</form>
 						`;
 					}
-					else if(gateway_type == 'mobikwik') {
+					else if(gateway_type == 'mobik') {
 						payment_form_html = `
 						<form action="${payment_data.mobikwik_gateway_url}" method="post" name="payment_form" style="display: none;">
 							<input type="hidden" name="amount" value="${payment_data.amount}" />

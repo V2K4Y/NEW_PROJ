@@ -3314,7 +3314,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobikwik', 'paypl', 'googl']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -3405,7 +3405,7 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay_route_ds)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user, version)
-                elif gateway_type == 'mobikwik':
+                elif gateway_type == 'mobik':
                     gateway_txnid = await mobikwikPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paypl':
                     gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
@@ -4086,7 +4086,7 @@ class PaymentWebhook(BaseHandler):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
 
-        if gateway_type not in ['razor', 'paytm', 'mobikwik']:
+        if gateway_type not in ['razor', 'paytm', 'mobik']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -4139,7 +4139,7 @@ class PaymentWebhook(BaseHandler):
             else:
                 return
 
-        elif gateway_type == 'mobikwik':
+        elif gateway_type == 'mobik':
             # Webhook Doc:- https://github.com/Mobikwik/Integration-Documents/blob/master/PG-Integration-Document/Mobikwik%20Payment%20Gateway%20Push%20Notifications%20Document.pdf
             txn_data = self.get_body_argument('txnData')
             received_checksum = self.get_body_argument('checksum')
@@ -4288,7 +4288,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
-        if gateway_type in ['payu', 'paytm', 'mobikwik']:
+        if gateway_type in ['payu', 'paytm', 'mobik']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
