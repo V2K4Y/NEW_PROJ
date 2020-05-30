@@ -4152,8 +4152,8 @@ class PaymentWebhook(BaseHandler):
             if txn_data['merchantIdentifier'] != os.getenv('MOBIKWIK_MERCHANT_IDENTIFIER'):
                 return
 
-            gateway_txnid = txn_data[0]['orderId']
-            amount = txn_data[0]['amount']
+            gateway_txnid = txn_data['txns'][0]['orderId']
+            amount = txn_data['txns'][0]['amount']
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
