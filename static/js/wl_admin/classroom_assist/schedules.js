@@ -277,19 +277,42 @@ $("test_end_time").on('keydown paste', function(e){
 });
 
 $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
-    $('.bucket-body').parent().show();
-    var html = "";
-    $("#L5 option").each(function()
-    {
-        var vl = $(this).val();
-        var nm = $(this).text();
-        html +=
-            `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
-                <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)" style="vertical-align: middle;">
-                <span style="vertical-align: middle;"> ${nm}</span>
-            </label>`;
+    // This code is written to overright the updateL5 function in qs_taxonomy_update.js
+    // updateL5 only show the tests created by client but in classroom assistant we need all L5 which belong to the whitelabel priviledge client or the current client.
+    L4_id = document.getElementById("L4").value;
+    if (!L4_id) return;
+    var url = `/wl_admin/classroom_assist/schedules?action=get_l5&L4_id=${L4_id}`;
+    $.getJSON(url, function(data) {
+        var myArr = data.result.data;
+        var options = "";
+        for (var idx = 0; idx < myArr.length; ++idx) {
+            child = myArr[idx];
+            options += `<option value="${child[0]}"> ${child[1]}</option>`;
+        }
+        obj = document.getElementById('L5');
+        obj.innerHTML = options;
+
+        console.log(">> 68 :", 'L5', "cookie value", getCookies()["qs_L5"])
+        c_val = getCookies()["qs_L5"];
+        if (c_val) {
+            obj.value = c_val;
+        } else {
+            obj.selectedIndex = -1;
+        }
+        $('.bucket-body').parent().show();
+        var html = "";
+        $("#L5 option").each(function()
+        {
+            var vl = $(this).val();
+            var nm = $(this).text();
+            html +=
+                `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
+                    <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)" style="vertical-align: middle;">
+                    <span style="vertical-align: middle;"> ${nm}</span>
+                </label>`;
+        });
+        $('.bucket-body').html(html);
     });
-    $('.bucket-body').html(html);
 });
 
 // ####################### UTILITY FUNCTIONS ##################################
