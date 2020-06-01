@@ -4859,11 +4859,10 @@ class InsertStudentLead(BaseHandler):
     If it already exists in eg_1_users then he is Old Lead otherwise New Lead.
     '''
     async def post(self):
-        AUTHORIZATION_KEY = self.request.headers.get('authorization_key', None)
+        AUTHORIZATION_KEY = self.get_body_argument('authorization_key')
         if AUTHORIZATION_KEY != os.getenv('STUDENT_LEAD_AUTHORIZATION_KEY'):
             return self.write_api_response("", False, "Invalid Authorization key!")
 
-        new_lead = True
         user_name = await self.sanitize_input(self.get_body_argument('name'))
         user_email = await self.sanitize_input(self.get_body_argument('email'))
         user_phone = await sanitizePhoneNo(self.get_body_argument('phone_no'))
@@ -4881,6 +4880,7 @@ class InsertStudentLead(BaseHandler):
             q = 'SELECT COUNT(1) FROM eg_1_users WHERE user_email = $1 OR user_phone = $2;'           
             res = await connection.fetchval(q, user_email, user_phone)
 
+        new_lead = True
         if res:
             # If user_email or user_phone already exists in eg_1_users then he's old user therefore new_lead = False
             new_lead = False

@@ -1906,7 +1906,7 @@ Columns description:
 '''
 
 eg_tracking_student_leads = '''
-    CREATE TABLE eg_tracking_student_leads (
+CREATE TABLE eg_tracking_student_leads (
     ID SERIAL NOT NULL,
     user_name VARCHAR(255) UNIQUE NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
@@ -1916,8 +1916,8 @@ eg_tracking_student_leads = '''
     new_lead BOOLEAN DEFAULT TRUE NOT NULL,
     source VARCHAR(20) NOT NULL,
     PRIMARY KEY (ID)
-    );
-    '''
+);
+'''
 
 
 ######################################### UPCOMING EXAMS TABLES ################################################
