@@ -3178,7 +3178,22 @@ class ClassroomAssistSchedules(BaseHandler):
         if action is None:
             return self.render("wl_admin/classroom_assist/schedules.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'get_all_schedules':
+        if action == 'get_l5':
+            L4_id = self.get_argument('L4_id')
+            allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ET.ID, ET.test_name
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
+                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]);
+                    '''
+                res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
+            data = [(x['id'], x['test_name']) for x in res]
+            return self.write_api_response(data)
+        
+        elif action == 'get_all_schedules':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT TS.id AS sch_id, TS.name AS sch_name, TS.description AS sch_descr, TS.sch_start::TEXT, TS.sch_end::TEXT, UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
