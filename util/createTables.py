@@ -1890,6 +1890,36 @@ eg_tracking_edit_user_details = '''
     );
     '''
 
+
+'''
+This table is used to  track student leads.
+
+Columns description:
+    • user_name                     : name of the user
+    • user_email                    : email_id of the user   
+    • user_phone                    : phone no of the user    
+    • city                          : city name to which  user belongs
+    • exam_name                     : exam_name for which user is preparing         
+    • new_lead                      : boolean value which denotes if the user is new or old 
+                                      depending if it exists in eg_1_user then he is old user and it's value is false      
+    • source                        : name of the source                   
+'''
+
+eg_tracking_student_leads = '''
+    CREATE TABLE eg_tracking_student_leads (
+    ID SERIAL NOT NULL,
+    user_name VARCHAR(255) UNIQUE NOT NULL,
+    user_email VARCHAR(255) UNIQUE NOT NULL,
+    user_phone VARCHAR(10) NOT NULL,
+    city VARCHAR(255) NOT NULL,
+    exam_name VARCHAR(255) NOT NULL,
+    new_lead BOOLEAN DEFAULT TRUE NOT NULL,
+    source VARCHAR(20) NOT NULL,
+    PRIMARY KEY (ID)
+    );
+    '''
+
+
 ######################################### UPCOMING EXAMS TABLES ################################################
 
 '''
@@ -2489,6 +2519,7 @@ async def addMainTables(pool):
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)
+            await connection.execute(eg_tracking_student_leads)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)

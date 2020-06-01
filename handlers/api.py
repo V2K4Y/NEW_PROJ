@@ -4849,3 +4849,48 @@ class CurrentNews(BaseHandler):
         
         else:
             return self.write_api_response("", False, "Invalid request!")
+
+
+class InsertStudentLead(BaseHandler):
+    '''
+    This handler is used for inserting lead from college_duniya. It also checks whether the inserted lead is new_lead or not. 
+    If it already exists in eg_1_users then he is Old Lead otherwise New Lead.
+    '''
+    async def post(self):
+        AUTHORIZATION_KEY = self.request.headers.get('authorization_key', None)
+        if AUTHORIZATION_KEY != os.getenv('STUDENT_LEAD_AUTHORIZATION_KEY'):
+            return self.write_api_response("", False, "Invalid Authorization key!")
+
+        new_lead = True
+        user_name = await self.sanitize_input(self.get_body_argument('name'))
+        user_email = await self.sanitize_input(self.get_body_argument('email'))
+        user_phone = await sanitizePhoneNo(self.get_body_argument('phone_no'))
+        city = await self.sanitize_input(self.get_body_argument('city'))
+        exam_name = await self.sanitize_input(self.get_body_argument('exam_name'))
+
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT COUNT(1) FROM eg_tracking_student_leads WHERE user_email = $1 OR user_phone = $2;'           
+            res = await connection.fetchval(q, user_email, user_phone)
+
+        if res:
+            return self.write_api_response("", False, "This lead already exists")
+
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT COUNT(1) FROM eg_1_users WHERE user_email = $1 OR user_phone = $2;'           
+            res = await connection.fetchval(q, user_email, user_phone)
+
+        if res:
+            # If user_email or user_phone already exists in eg_1_users then he's old user therefore new_lead = False
+            new_lead = False
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():                                   
+                q = "INSERT INTO eg_tracking_student_leads(user_name, user_email, user_phone, city, exam_name, new_lead, source) VALUES($1, $2, $3, $4, $5, $6, $7)"
+                await connection.execute(q, user_name, user_email, user_phone, city, exam_name, new_lead, 'college_dunia')
+
+        if new_lead:
+            msg = "New Lead Inserted Successfully"
+        else:
+            msg = "Old Lead Inserted Successfully"
+
+        return self.write_api_response("", True, msg)
