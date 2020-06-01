@@ -296,7 +296,9 @@ class Application(tornado.web.Application):
             (r"/api/v1/book/manage_book_details", handlers.admin.ManageBookDetails),
             ##########################################################################################
             # handlers to manage local service data
-            (r"/api/v1/local_service_operation", handlers.admin.LocalServiceOperation)
+            (r"/api/v1/local_service_operation", handlers.admin.LocalServiceOperation),
+            # API to insert  student lead from college_dunia
+            (r"/api/insert_student_lead", handlers.api.InsertStudentLead)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
