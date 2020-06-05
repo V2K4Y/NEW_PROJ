@@ -306,11 +306,14 @@
 											<li id="paypal-button-container" style="width: 153px; height:98px;"></li>
 											{% end %}
 										</ul>
-										{% if False %}
+										{% if r_data.get('whitelabel_priviledge_client') %}
 										<div class="TS_specialOff">
 											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> Special Offers</p>
 											<div class="TS_paypal_add">
-												<img src="{{ static_url('images/paypal_offer.png') }}" class="img-responsive" alt="Paypal">
+												<ul>
+													<li style="padding-bottom:15px; cursor:unset; color:#333;">Use code <b>KWIK10</b> on MobiKwik payment page to get 10% SuperCash*</li>
+												</ul>
+												<small style="font-size: 12px;">* Max SuperCash is capped at Rs.50, KWIK10 is valid once per month from 2nd June'20 till 31st July'20</small>
 											</div>
 										</div>
 										{% end %}

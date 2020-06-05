@@ -302,6 +302,8 @@
 											<div style="width: 50%; background: white; box-shadow: 0 0 2px #fff, 0 2px 2px #a2a2a2;" id="paypal-button-container"></div>
 										<!-- </center> -->
 										</div>
+										{% end %}
+										{% if r_data.get('whitelabel_priviledge_client') %}
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
 												<div id="onlinePay" class="tab-pane fade active in">
@@ -309,59 +311,6 @@
 												</div>
 												<div id="paytm" class="tab-pane fade">
 												</div>
-												{% if r_data.get('whitelabel_priviledge_client') %}
-												<!-- <div id="COD" class="tab-pane fade" ng-show="totalPrice >= 499">
-													<h3 class="paymentHeading">Cash on delivery (CoD)</h3>
-													<form class="Ts_paylogin_Form offline_payment" ng-submit="init_COD(user_name, user_email, user_address, user_city, user_pincode, user_state, user_phone)">
-														<div class="row">
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Name</label>
-																<input type="text" class="form-control" ng-model="user_name" required="required">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-5 form-group">
-																<label>E-mail</label>
-																<input type="text" class="form-control" placeholder="xyz@example.com" ng-model="user_email" required="required">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Address</label>
-																<textarea class="form-control" rows="2" ng-model="user_address" required="required"></textarea>
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
-																<label>City</label>
-																<input type="text" class="form-control" ng-model="user_city" required="required">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Postal code</label>
-																<input type="number" class="form-control" ng-model="user_pincode" required="required">
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-5 form-group Ts_paymentCity">
-																<label>Region/State</label>
-																<select class="Coach_select" ng-model="user_state" required="required" ng-options="state.name for state in allSTATES">
-																</select>
-															</div>
-															<div class="col-xs-12 col-sm-6 col-md-7 form-group">
-																<label>Contact Number</label>
-																<div class="input-group">
-																	<div class="input-group-addon">
-																		<span>91</span> 
-																	</div>
-																	<input class="form-control" id="COD_phone_no" name="COD_phone_no" type="number" ng-model="user_phone" required="required"/>
-																</div>
-															</div>
-														</div>
-														<button type="submit" class="btn center-block Ts_paylogin_btn Ts_placeOr_btn">Place Order</button>
-													</form>
-													<div class="offline_conf" style="display:none;">
-														<center>
-															<img src="{{ static_url('images/checked-symbol.svg') }}" width="10%" />
-															<h4 class="text-primary" style="line-height:1.3em;">Transaction id is <mark class="text-dark txn_id" data-toggle="tooltip" data-placement="right" title="Click to copy!" ng-bind="offlineTXNID" style="font-family:auto;"></mark></h4>
-															<h4 class="text-success">Your order has been placed successfully. We will call you shortly for confirmation.</h4>
-															<h4 class="text-success"><a href="/my_tests?type=offline_purchases">Goto order status</a></h4>
-															<br /><br />
-														</center>
-													</div>
-												</div> -->
-												{% end %}
 												<div id="epay" class="tab-pane fade">
 													
 												</div>
@@ -371,7 +320,10 @@
 										<div class="TS_specialOff">
 											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> Special Offers</p>
 											<div class="TS_paypal_add">
-												<img src="{{ static_url('images/paypal_offer.png') }}" class="img-responsive" alt="Paypal">
+												<ul>
+													<li style="padding-bottom:15px; cursor:unset; color:#333;">Use code <b>KWIK10</b> on MobiKwik payment page to get 10% SuperCash*</li>
+												</ul>
+												<small style="font-size: 12px;">* Max SuperCash is capped at Rs.50, KWIK10 is valid once per month from 2nd June'20 till 31st July'20</small>
 											</div>
 										</div>
 										<!--  -->
