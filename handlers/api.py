@@ -3314,7 +3314,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobikwik', 'paypl', 'googl']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         # Validate coupon & discout if applicable
@@ -3405,7 +3405,7 @@ class PaymentHandler(BaseHandler):
                     gateway_txnid = await razorPayPrePayment(self, txnid, package, final_amount, user, razor_pay_route_ds)
                 elif gateway_type == 'paytm':
                     gateway_txnid = await payTmPrePayment(self, txnid, package, final_amount, user, version)
-                elif gateway_type == 'mobikwik':
+                elif gateway_type == 'mobik':
                     gateway_txnid = await mobikwikPrePayment(self, txnid, package, final_amount, user)
                 elif gateway_type == 'paypl':
                     gateway_txnid = await payPalPrePayment(self, txnid, package, final_amount, user)
@@ -3900,9 +3900,10 @@ class PayTMPostPayment(BaseHandler):
 class MobiKwikPostPayment(BaseHandler):
     async def post(self):
         def generateChecksumHash(data, secret_key):
+            ordered_data_keys = ['amount', 'bank', 'bankid', 'cardId', 'cardScheme', 'cardToken', 'cardhashid', 'doRedirect', 'orderId', 'paymentMethod', 'paymentMode', 'responseCode', 'responseDescription', 'productDescription', 'product1Description', 'product2Description', 'product3Description', 'product4Description', 'pgTransId', 'pgTransTime']
             final_string = ''
-            for key, value in data.items():
-                final_string += '%s=%s&' % (key, value)
+            for key in ordered_data_keys:
+                final_string += '%s=%s&' % (key, data[key])
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(final_string.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
 
@@ -4086,7 +4087,7 @@ class PaymentWebhook(BaseHandler):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
 
-        if gateway_type not in ['razor', 'paytm', 'mobikwik']:
+        if gateway_type not in ['razor', 'paytm', 'mobik']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -4139,7 +4140,7 @@ class PaymentWebhook(BaseHandler):
             else:
                 return
 
-        elif gateway_type == 'mobikwik':
+        elif gateway_type == 'mobik':
             # Webhook Doc:- https://github.com/Mobikwik/Integration-Documents/blob/master/PG-Integration-Document/Mobikwik%20Payment%20Gateway%20Push%20Notifications%20Document.pdf
             txn_data = self.get_body_argument('txnData')
             received_checksum = self.get_body_argument('checksum')
@@ -4152,8 +4153,9 @@ class PaymentWebhook(BaseHandler):
             if txn_data['merchantIdentifier'] != os.getenv('MOBIKWIK_MERCHANT_IDENTIFIER'):
                 return
 
-            gateway_txnid = txn_data[0]['orderId']
-            amount = txn_data[0]['amount']
+            gateway_txnid = txn_data['txns'][0]['orderId']
+            amount = txn_data['txns'][0]['amount']
+            amount = int(amount)/100
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"
@@ -4288,7 +4290,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
-        if gateway_type in ['payu', 'paytm', 'mobikwik']:
+        if gateway_type in ['payu', 'paytm', 'mobik']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
@@ -4857,11 +4859,10 @@ class InsertStudentLead(BaseHandler):
     If it already exists in eg_1_users then he is Old Lead otherwise New Lead.
     '''
     async def post(self):
-        AUTHORIZATION_KEY = self.request.headers.get('authorization_key', None)
+        AUTHORIZATION_KEY = self.get_body_argument('authorization_key')
         if AUTHORIZATION_KEY != os.getenv('STUDENT_LEAD_AUTHORIZATION_KEY'):
             return self.write_api_response("", False, "Invalid Authorization key!")
 
-        new_lead = True
         user_name = await self.sanitize_input(self.get_body_argument('name'))
         user_email = await self.sanitize_input(self.get_body_argument('email'))
         user_phone = await sanitizePhoneNo(self.get_body_argument('phone_no'))
@@ -4879,6 +4880,7 @@ class InsertStudentLead(BaseHandler):
             q = 'SELECT COUNT(1) FROM eg_1_users WHERE user_email = $1 OR user_phone = $2;'           
             res = await connection.fetchval(q, user_email, user_phone)
 
+        new_lead = True
         if res:
             # If user_email or user_phone already exists in eg_1_users then he's old user therefore new_lead = False
             new_lead = False
