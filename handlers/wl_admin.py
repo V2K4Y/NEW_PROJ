@@ -5175,16 +5175,20 @@ class PaymentAnalytics(BaseHandler):
             show_zero_transaction = int(self.get_argument('show_zero_transaction'))
             duration_option = self.get_argument('duration')
             # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
-            datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            current_day_datetime = datetime.now(tz.gettz('Asia/Kolkata'))
+            current_day_datetime_start = current_day_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
             if duration_option == 'this_week':                                   # CASE : This week
-                datetime_end = getCurrentTime()
-                datetime_start -= timedelta(days=datetime_start.weekday())         
+                this_week_first_day_datetime_start = current_day_datetime_start - timedelta(days=current_day_datetime_start.weekday())
+                datetime_end = current_day_datetime
+                datetime_start = this_week_first_day_datetime_start        
             elif duration_option == 'this_month':                                # CASE : This Month
-                datetime_end = getCurrentTime()
-                datetime_start -= timedelta(days=datetime_start.day)      
+                this_month_first_day_datetime_start = current_day_datetime_start - timedelta(days=1)      
+                datetime_end = current_day_datetime
+                datetime_start = this_month_first_day_datetime_start.replace(day=1)
             elif duration_option == 'last_month':                                # CASE : Last Month
-                datetime_end = datetime_start.today().replace(day=1) - timedelta(days=1)
-                datetime_start = datetime_start.today().replace(day=1) - timedelta(days=datetime_end.day)
+                prev_month_last_day_datetime_start = current_day_datetime_start.replace(day=1) - timedelta(days=1)
+                datetime_end = prev_month_last_day_datetime_start.replace(hour=23, minute=59, second=59, microsecond=999999)
+                datetime_start = prev_month_last_day_datetime_start.replace(day=1)
             else:
                 return self.write_api_response("", False, "Invalid duration")
             ###################################################
