@@ -5171,15 +5171,28 @@ class PaymentAnalytics(BaseHandler):
         if action is None:
             return self.render("wl_admin/analytics/payment.html", rdata=self.eg_hosttable_meta)
 
-        if action == '30_days_report':
-            # Fetch last 30 days payment details
+        if action == 'get_payment_report':
             show_zero_transaction = int(self.get_argument('show_zero_transaction'))
+            duration_option = self.get_argument('duration')
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            if duration_option == 'this_week':                                   # CASE : This week
+                datetime_end = getCurrentTime()
+                datetime_start -= timedelta(days=datetime_start.weekday())         
+            elif duration_option == 'this_month':                                # CASE : This Month
+                datetime_end = getCurrentTime()
+                datetime_start -= timedelta(days=datetime_start.day)      
+            elif duration_option == 'last_month':                                # CASE : Last Month
+                datetime_end = datetime_start.today().replace(day=1) - timedelta(days=1)
+                datetime_start = datetime_start.today().replace(day=1) - timedelta(days=datetime_end.day)
+            else:
+                return self.write_api_response("", False, "Invalid duration")
             ###################################################
             optional_q, optional_q_args = [], []
 
             # CASE: Zero Transaction
             if not show_zero_transaction:
-                q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+                q = 'PT.amount != $%s' % str(len(optional_q) + 3)
                 optional_q.append(q); optional_q_args.append(0)
 
             # Merge the cases
@@ -5195,10 +5208,10 @@ class PaymentAnalytics(BaseHandler):
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
-                    WHERE PT.date_created > current_date - interval '30 day' %s
+                    WHERE PT.date_created BETWEEN $1 AND $2 %s
                     ORDER BY PT.date_created DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                results = await connection.fetch(q, *optional_q_args)
+                results = await connection.fetch(q, datetime_start, datetime_end, *optional_q_args)
             DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
             self.write_api_response(DS)
 
