@@ -294,6 +294,7 @@ $('form').on('keypress', function(e) {
 // ################################### UTILITY FUNCTIONS ##############################################
 
 function toggleTransactionOfNoMoney() {
+    $("#report_dropdown").val('');          // Reset download payment data dropdown
     applyFilters();
 }
 
