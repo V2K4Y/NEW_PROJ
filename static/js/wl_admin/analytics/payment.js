@@ -69,12 +69,14 @@ function updatePaymentTable(page_id=1) {
 }
 
 // Get last 30 days payment data
-function get30DaysPaymentReport() {
+function getPaymentReport() {
+    let report_option_value = $("#report_dropdown").val();
+    if (!report_option_value) return;
     let show_zero_transaction = $('#no_money_transaction_checkbox').prop('checked') == true? 1: 0;
-    let url = `/wl_admin/analytics/payment?action=30_days_report&show_zero_transaction=${show_zero_transaction}`;
-
+    let url = `/wl_admin/analytics/payment?action=get_payment_report&show_zero_transaction=${show_zero_transaction}&duration=${report_option_value}`;
+    let filename = `payment_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
-        // Generate last 30 days payment details CSV file
+        // Generate payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
         var csvData = csvColumnTitle;
@@ -89,7 +91,7 @@ function get30DaysPaymentReport() {
         var hiddenElement = document.getElementById("csvHiddenLink");
         hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
         hiddenElement.target = '_blank';
-        hiddenElement.download = 'payment_report_last_30_days.csv';                         // File name
+        hiddenElement.download = filename;                                                  // File name
         hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
     }).fail(function() {
         generateAlert(false, 'You are not allowed to download!');
