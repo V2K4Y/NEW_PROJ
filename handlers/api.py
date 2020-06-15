@@ -2830,6 +2830,10 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                                 data_verified = True
 
             if data_verified:
+                # Data Structure which app expects to know the social login type
+                response_ds = {
+                    'type':''
+                }
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
@@ -2837,13 +2841,15 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                         if not user_data:
                             otp, phone_no, password = 0, '', ''                           # Default values.
                             new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
+                            response_ds['type'] = 'signup'
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            response_ds['type'] = 'login'
                 if not user_data:
                     # Login the new user
                     await self.set_current_user(new_user_data['id'], user_name, new_user_data['access_level'])
-                return self.write_api_response(1)
+                return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "Corrupted data!")
         else:
