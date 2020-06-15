@@ -278,7 +278,7 @@ function tabClientRevenueSettlementTransactions(page_id=1) {
             if(json_data['paged_results'].length) {
                 let html_table = "", html_footer = "";
                 html_table = generateRevenueSharingTransactionsTableHTML(json_data['paged_results']);
-                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                let no_of_pages = json_data['page_count'];
                 if(no_of_pages > 1) {
                     // Show Pagination only if "no_of_pages" is more than 1
                     let pages_with_pagination = pagination(page_id, no_of_pages);

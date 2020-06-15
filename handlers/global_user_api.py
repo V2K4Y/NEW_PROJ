@@ -6,7 +6,7 @@ from tornado.web import escape
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 from dateutil import tz
-import calendar
+import calendar, math
 from collections import OrderedDict
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
@@ -386,10 +386,10 @@ class Clients(GlobalUser_BaseHandler):
                     ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
                     ''' % (client_id, client_id)
                 db_result_array = await connection.fetch(q, max_rows_per_page, offset)
-            count = db_result_array[0]['total_row_count'] if db_result_array else 0
+            page_count = math.ceil(db_result_array[0]['total_row_count']/max_rows_per_page) if db_result_array else 0
             paged_results = [(_['user_name'], _['pack_name'],  _['validity'], _['pack_type'], _['amount'], _['client_earning'], _['date_created']) for _ in db_result_array]
             response_ds = {
-                'count': count,
+                'page_count':  page_count,
                 'paged_results': paged_results
             }
             return self.write_api_response(response_ds)
