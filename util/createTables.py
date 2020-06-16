@@ -1463,6 +1463,26 @@ CREATE TABLE eg_android_app_metrics (
 '''
 
 '''
+This table is used for saving version code, version name and version feature for the app version whose force update needs to be sent.
+Column definitions:
+    • ID is the primary key
+    • version_code it is a numerical version code used in android to distinguish between the app versions
+    • version_name is the name with which the app is identified can be or alphanumerical type currently it is in the form of 01.01.132
+    • version_feature contains features unique to the app with forced update.
+    • is_single_app is used to determine whether the version code belongs to single app or not
+'''
+eg_app_force_update_version_detail = '''
+CREATE TABLE eg_android_force_update_version_detail (
+    ID SERIAL NOT NULL,
+    version_code NUMERIC(4) NOT NULL,
+    version_name VARCHAR(15) NOT NULL,
+    version_feature TEXT NOT NULL,
+    is_single_app BOOLEAN DEFAULT FALSE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
 This table is populated by either fetching data from google play console when android_app_analytics tables are populated
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
@@ -1495,10 +1515,12 @@ CREATE TABLE eg_android_app_packages (
     package_type NUMERIC(1),
     social_signin_credentials JSONB,
     active_google_billing BOOLEAN NOT NULL DEFAULT FALSE,
+    force_update_version_id INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
-    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
+    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID),
+    FOREIGN KEY (force_update_version_id) REFERENCES eg_android_force_update_version_detail(ID)
 );
 '''
 

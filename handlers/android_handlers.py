@@ -75,6 +75,30 @@ class CheckIfExamPrestigioius(BaseHandler):
                 return self.write_api_response(False)
 
 
+class AppVersionCheck(BaseHandler):
+    '''
+    The idea of this handler is to get the last force update version details of app for the given package name
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature FROM eg_android_force_update_version_detail AS EAFUVD
+                INNER JOIN eg_android_app_packages AS EAAP ON EAFUVD.ID = EAAP.force_update_version_id
+                WHERE EAAP.package_name = $1
+                '''
+            app_version_detail = await connection.fetchrow(q, xda_package_name)
+
+        return_ds = {
+            'features_updated': json.loads(app_version_detail['version_feature']),
+            'latest_version': app_version_detail['version_name'],
+            'build_number': int(app_version_detail['version_code'])
+        }
+        self.write_api_response(return_ds)
+
+
 class AndroidLandingAfterAuthentication(BaseHandler):
     '''
     This handler is used to fetch L1 and L2 data of a specific L0 according to coi.
