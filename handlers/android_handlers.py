@@ -210,6 +210,21 @@ class GoogleInAppBillingStatus(BaseHandler):
         self.write_api_response(response_ds)
         
 
+class AppFeatureStatus(BaseHandler):
+    '''
+    The idea of this handler is to return the state of toggleable features like currentAffairs. That is whether these features are enabled in app or not.
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT active_current_affairs FROM eg_android_app_packages WHERE package_name = $1;"
+            is_active = await connection.fetchval(q, xda_package_name)
+        response_ds = {'active_current_affairs':is_active}
+        self.write_api_response(response_ds)
+
+
 class COIBasedOffers(BaseHandler):
     '''
     The idea of this handler is to return offers relvent to a user's COI. Hence its independant of app.
