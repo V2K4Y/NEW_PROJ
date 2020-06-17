@@ -2758,6 +2758,64 @@ class ajaxToggleGoogleBilling(BaseHandler):
         # Return response
         self.write_api_response(1)
 
+
+class ajaxToggleCurrentAffairs(BaseHandler):
+    '''
+    This handler enable/disable current affairs in app
+    '''
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("admin/toggle_current_affairs.html")
+        elif action == 'get_data':
+            page = int(self.get_argument('page', 1))
+            search = self.get_argument('search', None)
+
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            optional_q, optional_q_args = [], []
+            if search:
+                search = await self.sanitize_input(search)
+                q = 'WHERE package_name ILIKE $1'
+                search = '%{0}%'.format(search)
+                optional_q.append(q); optional_q_args.append(search)
+
+            # Merge the cases
+            optional_q = ''.join(optional_q)
+
+            response_ds = list()
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT COUNT(1) FROM eg_android_app_packages %s;' % optional_q
+                total_apps_count = await connection.fetchval(q, *optional_q_args)
+
+                q = 'SELECT ID, package_name, active_current_affairs FROM eg_android_app_packages %s ORDER BY active_current_affairs DESC, package_name LIMIT %s OFFSET %s;' % (optional_q, max_items_per_page, offset)
+                res = await connection.fetch(q, *optional_q_args)
+            response_ds = {
+                'total_apps': total_apps_count,
+                'app_data': [[_['id'],  _['package_name'], _['active_current_affairs']] for _ in res]
+            }
+            return self.write_api_response(response_ds)
+        else:
+            return self.write_api_response('', False, 'Invalid request')
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        app_id = int(self.get_body_argument('app_id'))
+
+        # Update key in database
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_android_app_packages SET active_current_affairs = NOT active_current_affairs WHERE ID=$1;"
+                await connection.execute(q, app_id)
+
+        # Return response
+        self.write_api_response(1)
+
+
 class mapAppPackagesToExams(BaseHandler):
     @userLevel6
     async def get(self):
