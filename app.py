@@ -238,6 +238,7 @@ class Application(tornado.web.Application):
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
             (r"/admin/ajaxtogglegooglebilling", handlers.admin.ajaxToggleGoogleBilling),
+            (r"/admin/ajaxtogglecurrentaffairs", handlers.admin.ajaxToggleCurrentAffairs),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
             (r"/admin/map_app_packages_to_exams", handlers.admin.mapAppPackagesToExams),
             (r"/admin/que_location_from_string_and_l4", handlers.admin.QueLocationFromStringAndL4),
@@ -291,6 +292,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/cronservices", handlers.admin.CronServicesList),
             ##########################################################################################
             (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
+            (r"/api/v1/android/app_feature_status", handlers.android_handlers.AppFeatureStatus),
             ##########################################################################################
             # handlers to manage the Test JSON zip
             (r"/api/v1/book/create_book_test_data_zip", handlers.admin.CreateBookTestDataZip),
