@@ -1081,7 +1081,7 @@ class TestReportDataForPdf(BaseHandler):
         if not os.path.exists(report_file_directory_location):
             os.makedirs(report_file_directory_location)
         report_file_name = 'report_%s_%s.pdf' % (self.current_user, report_id)
-        report_file_path = report_file_directory_location + report_file_name
+        report_file_path = '%s/%s' % (report_file_directory_location, report_file_name)
         response_ds['report_file_path'] = report_file_path
         
         if not os.path.exists(report_file_path):
