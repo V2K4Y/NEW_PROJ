@@ -681,7 +681,8 @@
     </div>
     <div class="col-xs-12 my-5">
         <div style="text-align: center; padding-bottom: 20px; padding-top: 10px;">
-            <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Download Report</button>
+            <!-- <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Download Report</button> -->
+            <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF">Download Report</button>
         </div>
 
     </div>
