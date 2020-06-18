@@ -49,6 +49,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'current_affair': 'current_affair_images',
     'offers': 'offer_images',
+    'reports': 'pdf_reports',
     'firebase_notification': 'firebase_notification_images'
 }
 
