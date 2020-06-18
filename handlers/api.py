@@ -17,7 +17,7 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -1075,72 +1075,93 @@ class SubmitQuestionQualityCheckData(BaseHandler):
 class TestReportDataForPdf(BaseHandler):
     @authenticated
     async def get(self):
+        response_ds = dict()
         report_id = int(self.get_argument('rid'))
-        async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                FROM eg_tests AS ET
-                INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                WHERE UR.ID = $1;
-                ''' % self.eg_hosttable_prefix
-            res = await connection.fetchrow(q, report_id)
-        qdata = escape.json_decode(res['qdata'])
-        answer = escape.json_decode(res['answer'])
-        report_insight = escape.json_decode(res['report_insight'])
-        # Keep the default language for questions that were not choosen by user
-        default_language = res['default_language']
-        '''
-        [
-            [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
-        ]
-        '''
-        response_ds = {
-            'passages': None,
-            'sec_questions': []
-            }
-        for sec in qdata['sec_details']:
-            
-            response_ds['sec_questions'].append([sec['sec_name'][default_language], []])
-            sec_id = sec['sec_id']
-            rep = report_insight[sec_id]['user_input']
-            # Skip non-sections-of-interest
-            if sec['sec_id'] != sec_id:
-                continue
-            if 'passages' in sec:
-                response_ds['passages'] = sec['passages']
-            for idx, que in enumerate(sec['sec_questions']):
-                fid = que.get('fid', None)
-                '''
-                > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
-                    because when later in case original answer is rectified, then it would make the current report analysis wrong.
-                > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
-                    the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
-                > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
-                  Hence get is extensively used with proper return types
-                '''
-                current_question_language = default_language
-                if rep.get(que['qid']):
-                    answer_status               = rep[que['qid']][0]
-                    correct_answer              = rep[que['qid']][1]
-                    user_input                  = rep[que['qid']][2]
-                    current_question_language   = rep[que['qid']][3]
-                    ques_timer                  = rep[que['qid']][4]
-                    fname                       = que['que'][current_question_language].get('fname', None)
-                else:
-                    answer_status  = None
-                    correct_answer = None
+        report_file_directory_location = getWhitelabelClientMediaLocation('reports', self.eg_hosttable_prefix)
+        if not os.path.exists(report_file_directory_location):
+            os.makedirs(report_file_directory_location)
+        report_file_name = 'report_%s_%s.pdf' % (self.current_user, report_id)
+        report_file_path = report_file_directory_location + report_file_name
+        response_ds['report_file_path'] = report_file_path
+        
+        if not os.path.exists(report_file_path):
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ET.test_name, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE UR.ID = $1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, report_id)
+            qdata = escape.json_decode(res['qdata'])
+            answer = escape.json_decode(res['answer'])
+            report_insight = escape.json_decode(res['report_insight'])
+            # Keep the default language for questions that were not choosen by user
+            default_language = res['default_language']
+            '''
+            [
+                [qno, 0/1 (wrong/right), qstring, [option1, ...], correct_answer, user_input, explanation, fid, fname, qtmpl, ques_timer]
+            ]
+            '''
+            question_data = {
+                'test_name': res['test_name'],
+                'passages': None,
+                'sec_questions': []
+                }
+            for sec in qdata['sec_details']:
+                
+                question_data['sec_questions'].append([sec['sec_name'][default_language], []])
+                sec_id = sec['sec_id']
+                rep = report_insight[sec_id]['user_input']
+                # Skip non-sections-of-interest
+                if sec['sec_id'] != sec_id:
+                    continue
+                if 'passages' in sec:
+                    question_data['passages'] = sec['passages']
+                for idx, que in enumerate(sec['sec_questions']):
+                    fid = que.get('fid', None)
+                    '''
+                    > While choosing to show original answer, its important to give preference to the answer used during test evaluation.
+                        because when later in case original answer is rectified, then it would make the current report analysis wrong.
+                    > Also we are not sending the answer the way its stored internally. The way answer is stored internally is less effecient in terms of space required.
+                        the pending change is to convert all the answers into 'orig_ans_arr_mod'. Then below conversion will not be required.
+                    > Finally in case of no user submission, answers are extracted in a way to not produce exceptions when answers are missing.
+                    Hence get is extensively used with proper return types
+                    '''
+                    current_question_language = default_language
+                    if rep.get(que['qid']):
+                        answer_status               = rep[que['qid']][0]
+                        correct_answer              = rep[que['qid']][1]
+                        user_input                  = rep[que['qid']][2]
+                        current_question_language   = rep[que['qid']][3]
+                        ques_timer                  = rep[que['qid']][4]
+                        fname                       = que['que'][current_question_language].get('fname', None)
+                    else:
+                        answer_status  = None
+                        correct_answer = None
+                        # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
+                        orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
+                        orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
+                        correct_answer   = orig_ans_arr_mod
+                        ques_timer = 0
+                        user_input       = None
+                        fname            = que['que'][current_question_language].get('fname', None)
                     # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                    orig_ans_arr     = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[0]
-                    orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr) if val]
-                    correct_answer   = orig_ans_arr_mod
-                    ques_timer = 0
-                    user_input       = None
-                    fname            = que['que'][current_question_language].get('fname', None)
-                # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
-                explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                # Update response_ds
-                response_ds['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, current_question_language, que.get('pid')])
+                    explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
+                    # Update question_data
+                    question_data['sec_questions'][-1][1].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['qtmpl'], ques_timer, current_question_language, que.get('pid')])
+            # Generate report pdf
+            create_report_pdf_url = 'http://20.186.96.102/get_test_report_pdf'
+            req_headers = {'Origin': 'http://localhost:8001'}
+            req_ds = {'data': escape.json_encode(question_data)}
+            async with aiohttp.ClientSession() as session:
+                res = await session.post(create_report_pdf_url, headers = req_headers, data = req_ds)
+                if res.status == 200:
+                    with open(report_file_path, 'wb') as f:
+                        f.write(await res.read())
+                else:
+                    return self.write_api_response("", False, "Report file creation failed!")
         self.write_api_response(response_ds)
 
 
