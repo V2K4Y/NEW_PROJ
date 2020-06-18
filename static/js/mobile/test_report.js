@@ -132,6 +132,7 @@
             $scope.commentBox = "";
             $scope.errorMSG = "";
             $scope.reportOn = false;
+            $scope.ongoingDownloadPDF = false;
             $scope.postReview = {
                 status: true,
                 msg: null
@@ -887,6 +888,22 @@
                 $timeout(function() {
                     MathJax.typesetPromise();
                 }, 200);
+            }
+            $scope.downloadReportPDF = function() {
+                $scope.ongoingDownloadPDF = true;
+                let report_id = location.pathname.split("/")[3]
+                let url = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
+                $http.get(url).then(function(response) {
+                    if (response.data.status) {
+                        let pdfURL = response.data.result.data.report_file_path;
+                        window.open(pdfURL);
+                    }
+                },
+                function(error) {
+                    console.log(error);
+                }).then(function(res) {
+                    $scope.ongoingDownloadPDF = false;
+                });
             }
         }
     ]);
