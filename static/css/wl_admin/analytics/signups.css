@@ -98,4 +98,17 @@ th, td {
     }
 }
 
+/* Medium devices (desktops, 768px and up) */
+@media (min-width: 768px) {
+    .pull-left-md {
+        float: left;
+    }
+    .pull-right-md {
+        float: right;
+    }
+    .right-border-md {
+        border-right: 1px dashed #333;
+    }
+}
+
 /*******************************************************************************/
