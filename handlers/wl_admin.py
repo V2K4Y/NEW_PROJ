@@ -5449,7 +5449,7 @@ class SignupsAnalytics(BaseHandler):
         if action is None:
             return self.render("wl_admin/analytics/signups.html", rdata=self.eg_hosttable_meta)
 
-        if action == "get_student_test_details":
+        elif action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             async with self.settings['pool'].acquire() as connection:
                 # Get topper score of all tests in which user of id "user_id" has also taken part
@@ -5482,17 +5482,47 @@ class SignupsAnalytics(BaseHandler):
                 res = await connection.fetch(q, user_id)
             response_ds = [[_['test_name'], _['marks_scored'], topper_scores[_['test_id']], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
 
-        if action == 'get_xda_devices':
+        elif action == 'get_xda_devices':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT ID, device_name FROM eg_xda_devices ORDER BY device_name;"
                 res = await connection.fetch(q)
             response_ds = [(_['id'], _['device_name']) for _ in res]
 
-        if action == 'get_android_packages':
+        elif action == 'get_android_packages':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT ID, package_name FROM eg_android_app_packages WHERE origin_wl_id=$1 ORDER BY package_name;"
                 res = await connection.fetch(q, self.eg_hosttable_prefix)
             response_ds = [(_['id'], _['package_name']) for _ in res]
+
+        elif action == 'get_students_data':
+            duration_option = self.get_argument('duration')
+            # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
+            current_day_datetime = datetime.now(tz.gettz('Asia/Kolkata'))
+            current_day_datetime_start = current_day_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
+            if duration_option == 'this_week':                                   # CASE : This week
+                this_week_first_day_datetime_start = current_day_datetime_start - timedelta(days=current_day_datetime_start.weekday())
+                datetime_end = current_day_datetime
+                datetime_start = this_week_first_day_datetime_start        
+            elif duration_option == 'this_month':                                # CASE : This Month
+                this_month_first_day_datetime_start = current_day_datetime_start - timedelta(days=1)      
+                datetime_end = current_day_datetime
+                datetime_start = this_month_first_day_datetime_start.replace(day=1)
+            elif duration_option == 'last_month':                                # CASE : Last Month
+                prev_month_last_day_datetime_start = current_day_datetime_start.replace(day=1) - timedelta(days=1)
+                datetime_end = prev_month_last_day_datetime_start.replace(hour=23, minute=59, second=59, microsecond=999999)
+                datetime_start = prev_month_last_day_datetime_start.replace(day=1)
+            else:
+                return self.write_api_response("", False, "Invalid duration")
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT user_name, user_email, user_phone, date_created::TEXT
+                    FROM eg_%s_users
+                    WHERE date_created BETWEEN $1 AND $2
+                    ORDER BY ID DESC;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, datetime_start, datetime_end)
+            response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created']] for _ in res]
 
         self.write_api_response(response_ds)
 
