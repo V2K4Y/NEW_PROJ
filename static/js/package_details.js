@@ -83,13 +83,15 @@
 					analyticsProductData = {
 						'id': $scope.product[5],
 						'name': $scope.product[0],
-						'price' : $scope.product[2],
+						'original_price' : $scope.product[2],
+						'price' : $scope.product[2], // This price can change if coupon code is applied
 						'brand': 'EG_Test series',
 						'variant': $scope.product[4],
 						'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
 						'quantity': 1
 					}; // Added product detail in a global variable for E-Commerce Analytics Tracking
 					triggerECommerceTracking('view');
+					triggerMoenageTracking('Click_offer_Package');
 					$scope.refreshDESC($scope.product[0], $scope.product[1]);
 					//if this package is purchased earlier by user and it is currently active
 					if($scope.product[7]){
@@ -266,6 +268,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', gateway_type);
+			triggerMoenageTracking('Payment_Initiate', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -347,6 +350,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', 'razor');
+			triggerMoenageTracking('Payment_Initiate', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -664,4 +668,38 @@ async function triggerECommerceTracking(tracking_option="view", extra_param="") 
 		}
 		ga('send', 'event', 'E-Commerce', 'Click', 'Checkout');
 	}
+}
+
+// function to decode and get query argument in url based on key, if present
+function getUrlArgument(arg) {
+	var vars = {};
+	var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+		vars[key] = value;
+	});
+	if (arg in vars) {
+		return decodeURIComponent(vars[arg]);
+	}
+	return "";
+}
+
+async function triggerMoenageTracking(event, extra_param="") {
+	let source = getUrlArgument("source");
+	let event_param = {
+		'Package_Id' : analyticsProductData['id'],
+		'Pakage_Name' : analyticsProductData['name'],
+		'Package_Value' : analyticsProductData['original_price'],
+		'Package_Validity' : analyticsProductData['variant'],
+	};
+
+	if (source == "homepage_banner") {
+		event_param['View_Offer'] = 'Banner';
+	}
+	else if (source == "exam") {
+		event_param['View_Offer'] = 'Exam';
+		event_param['Parent_L2_value'] = getUrlArgument('id');
+	}
+	else {
+		event_param['View_Offer'] = 'Other';
+	}
+	Moengage.track_event(event, event_param);
 }

@@ -255,13 +255,7 @@
 					console.log('Fired!!');
 				});
 				if(data.status) {
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
-					}
-					else {
-						window.location.href = '/';
-					}
+					notify_mo_engage_user_login_signup("google", data.result.data.type);
 				}
 			}
 		};
@@ -304,13 +298,7 @@
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
-					}
-					else {
-						window.location.href = '/';
-					}
+					notify_mo_engage_user_login_signup("facebook", data.result.data.type);
 				}
 			};
 			xhttp.open("POST", url, true);

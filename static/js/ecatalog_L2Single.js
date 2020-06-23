@@ -336,6 +336,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.redirectPack = function () {
 		var val = $("input:radio[name=radio-group-normal]:checked").val();
+		var l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		if (val.includes('?')) {
+			val += "&source=exam&id="+l2_id;
+		}
+		else {
+			val += "?source=exam&id="+l2_id;
+		}
 		if(val){
 			location.href = val;
 		}

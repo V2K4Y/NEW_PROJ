@@ -121,6 +121,7 @@ class ECatalog_L0Single(BaseHandler):
                 data = { 
                     'L0_name': res['exam_name'],
                     'L5_count': res['l5_count'],
+                    'L0_id': L0_id,
                     'current_year': datetime.now().year
                 }
             else: # This will get triggered when url doesn't match with seo_transform output
@@ -160,6 +161,7 @@ class ECatalog_L1Single(BaseHandler):
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
+            'L1_id': L1_id,
             'L1_name': res['l1_name'],
             'L5_count': res['l5_count'],
             'current_year': datetime.now().year
@@ -198,6 +200,7 @@ class ECatalog_L2Single(BaseHandler):
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
+            'L2_id': L2_id,
             'L2_name': res['l2_name'],
             'seo_page_title': res['seo_page_title'],
             'seo_l2_name': res['seo_exam_name'],
@@ -367,7 +370,7 @@ class PromotionalLandingPage(BaseHandler):
 class PaymentSuccess(BaseHandler):
     @authenticated
     def get(self):
-        self.render("payment_success.html")
+        self.render("payment_success.html", r_data=self.eg_hosttable_meta)
 
 
 class PaymentFailure(BaseHandler):

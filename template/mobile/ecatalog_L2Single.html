@@ -19,6 +19,14 @@
 	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}" media="print" onload="this.media='all'">
+	<script>
+		Moengage.track_event("View_Category_L2", {
+			"Name": "{{ data['L2_name'] }}",
+			"L2_id": "{{ data['L2_id'] }}",
+			"Parent_L1": "{{ data['L1_name'] }}",
+			"Parent_L0": "{{ data['L0_name'] }}"
+		});
+	</script>
 {% end %}
 
 {% block body %}
