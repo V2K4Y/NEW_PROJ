@@ -3,7 +3,6 @@
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>{{ data['L1_name'] }} Mock Test {{ data['current_year'] }} | {{ data['L1_name'] }} Practice Test | Updated</title>
-
   <meta property="og:title" content="Are you Ready to Crack {{ data['L1_name'] }}? Try {{ r_data['name_brand'] }}'s mock tests">
   <meta property="og:description" content="Are you worried about preparation of {{ data['L1_name'] }}? Enhance your efficiency with {{ r_data['name_brand'] }}'s {{data['L5_count']}} Mock Tests">
 
@@ -17,6 +16,13 @@
 	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L1Single.css') }}">
 	<script src="{{ static_url('js/ecatalog_L1Single.js') }}"></script>
+  <script>
+    Moengage.track_event("View_Category_L1", {
+      "Name": "{{ data['L1_name'] }}",
+      "L1_id": "{{ data['L1_id'] }}",
+      "Parent_L0": "{{ data['L0_name'] }}"
+    });
+  </script>
 {% end %}
 
 {% block body %}

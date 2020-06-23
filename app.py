@@ -67,6 +67,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v(\d)/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            # API: Miscellaneous
+            (r"/api/v1/get_parent_data", handlers.api.GetParentData),
             # User Profile
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),

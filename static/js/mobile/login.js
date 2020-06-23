@@ -1,3 +1,4 @@
+var notify_mo_engage_user_login_signup;
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.load = function () {
@@ -52,6 +53,27 @@
             else {
                 return false;
             }
+        }
+        notify_mo_engage_user_login_signup = function(source="edugorilla", event="login"){
+            // source can also be equal to "google","facebook" this is used to differentiate the type of login
+            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
+            $.get("/api/v2/mytests/profilecard", function(response){
+                if (response.status) {
+                    Moengage.add_user_name(response.result.data.name);
+                    Moengage.add_email(response.result.data.email);
+                    Moengage.add_mobile(response.result.data.phone_no);
+                    Moengage.add_user_attribute("address", response.result.data.address);
+                    Moengage.add_unique_user_id(response.response.result.data.user_id);
+                    Moengage.track_event(event, {
+                        "source": source
+                    });
+                }
+                setTimeout(function() {
+                    window.location.href = getUrlArgument("next");
+                }, 500); // Timeout to let the above moengage request complete.
+            }).fail(function() {
+                console.log("Something went wrong! Please try again later!");
+            });
         }
         $scope.send_otp = function (){
             $scope.forgot_pwd_error_msg = ''; 
