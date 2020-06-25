@@ -906,7 +906,10 @@
                 $http.get(url).then(function(response) {
                     if (response.data.status) {
                         let pdfURL = response.data.result.data.report_file_path;
-                        window.open(pdfURL);
+                        var link = document.createElement('a');
+                        link.href = pdfURL;
+                        link.download = `report_${report_id}.pdf`;
+                        link.dispatchEvent(new MouseEvent('click'));
                     }
                 },
                 function(error) {
