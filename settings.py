@@ -808,18 +808,21 @@ async def userTestAccessEligibility(self, test_id):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
                     if not test_alloted:
-                        error_code = 412
-                        if self.x_device_auth_mech == 'header_based':
-                            # For android based
-                            msg = "This test hasn't been scheduled to you by the administrator yet."
-                        else:
-                            # For browser based
-                            msg = '''
-                                  <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
-                                  <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
-                                  <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
-                                  ''' % self.eg_hosttable_meta['contact_email']
-                        return (False, error_code, msg)
+                        q = "SELECT COUNT(1) FROM eg_%s_classroom_assistance_open_tests as CAOT WHERE CAOT.ID = $1;" % self.eg_hosttable_prefix
+                        testOpen = await connection.fetchval(q, test_id)
+                        if not testOpen:
+                            error_code = 412
+                            if self.x_device_auth_mech == 'header_based':
+                                # For android based
+                                msg = "This test hasn't been scheduled to you by the administrator yet."
+                            else:
+                                # For browser based
+                                msg = '''
+                                    <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
+                                    <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
+                                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
+                                    ''' % self.eg_hosttable_meta['contact_email']
+                            return (False, error_code, msg)
 
                 # Return positive response, if no other condition above could return "False"
                 return (True, "", "")

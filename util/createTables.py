@@ -225,6 +225,15 @@ CREATE TABLE eg_%s_test_schedule_l5_map (
 );
 '''
 
+# Holds open test ids
+eg_classroom_assistance_open_test = '''
+CREATE TABLE eg_%s_classroom_assistance_open_tests (
+    ID INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+);
+'''
+
 ############################
 
 # For temporary token generated during signups
@@ -2646,6 +2655,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_user_groups % eg_hosttable_prefix)
             await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_classroom_assistance_open_test % eg_hosttable_prefix)
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
