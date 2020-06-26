@@ -1928,6 +1928,34 @@ class MyTestsProfileCard(BaseHandler):
         self.write_api_response(DS)
 
 
+class GetParentData(BaseHandler):
+    async def get(self):
+        '''
+        This handler is used for fetching parent data of L5 exam id.
+        '''
+        level_id = self.get_argument('level_id', None)
+        if level_id:
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name FROM eg_tests AS L5
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L5.ID=$1;
+                    '''
+                res = await connection.fetchrow(q, int(level_id))
+            response_ds = {
+                "l0_name" : res['l0_name'],
+                "l1_name" : res['l1_name'],
+                "l2_id" : res['l2_id'],
+                "l2_name" : res['l2_name'],
+            }
+            return self.write_api_response(response_ds)
+        else:
+            return self.write_api_response('', False, 'Invalid data supplied')
+
+
 class ProfileUpdate(BaseHandler):
     '''
     Regarding the user profile if an old file exists, and the user uploads the new file,
@@ -2212,7 +2240,7 @@ class UserProfileHandler(BaseHandler):
                 # Getting exam name as we had only ids stored
                 if coi_raw:
                     q = '''
-                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L0.ID AS l0_id
+                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -2225,7 +2253,7 @@ class UserProfileHandler(BaseHandler):
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
                 'address'       : "%s, %s" % (meta_dictionary['city'], meta_dictionary['state']),
-                'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id']] for _ in coi_exam_name_enriched],
+                'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
@@ -4311,10 +4339,19 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 package_id = result['package_id']
                 txn_id = result['txnid']
             async with pool.acquire() as connection:
-                # Purpose of this query is just to satisfy the need of package_name for google e-commerce analytics tacking.
-                q = 'SELECT pack_name FROM eg_%s_exam_package_wl_client WHERE id = $1;' % eg_hosttable_prefix
-                bought_package_name = await connection.fetchval(q, package_id)
-            success_uri_data = b64encode(("%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name))).encode()).decode() # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
+                # Purpose of this query is to satisfy the need of package_name and validity for google e-commerce analytics tacking and mo engage tracking.
+                q = '''
+                    SELECT EEPWC.pack_name, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EEP ON EEPWC.id = EEP.id
+                    WHERE EEPWC.id = $1;
+                    ''' % eg_hosttable_prefix
+                bought_package_data = await connection.fetchrow(q, package_id)
+
+            bought_package_name = bought_package_data['pack_name']
+            bought_package_validity = bought_package_data['validity']
+
+            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name), bought_package_validity, gateway_type)).encode()).decode()
+            # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
         if gateway_type in ['payu', 'paytm', 'mobik']:

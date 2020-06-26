@@ -116,7 +116,10 @@
         $scope.generateOfferUrl = function(pack_id, coupon_code) {
             var url = "/cart/exam_package/" + pack_id;
             if(coupon_code) {
-                url += "?q=" + btoa(coupon_code)
+                url += "?q=" + btoa(coupon_code) + "&source=homepage_banner";
+            }
+            else {
+                url += "?source=homepage_banner";
             }
             return url;
         };

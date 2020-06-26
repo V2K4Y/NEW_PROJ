@@ -117,6 +117,7 @@
 		$scope.allLang = [];
 		$scope.allSectionsID = [];
 		var json_data = [];
+		var parent_data = {}; // This will contain the parent data of the l5_id, this is being used for mo engage
 		$scope.optionalCats = [];
 		$scope.checkedItems = [];
 		$scope.checkedCount = 0;
@@ -247,6 +248,7 @@
 		};
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
+			$scope.moengageEvent("Start_test");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
 					$scope.test_status = 1;
@@ -822,6 +824,7 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
+			$scope.moengageEvent("Submit_test");
 			angular.element('#submitTestProgressModal').modal('show');
 			$scope.onGoingTestSubmit = true;
 			var data = {
@@ -1168,6 +1171,31 @@
 		$scope.autoResizeTextArea = function () {
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
+		}
+
+		$scope.moengageEvent = function(event_name) {
+			if (Object.keys(parent_data).length < 1) {
+				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+					console.log(response.data.result.data);
+					parent_data = response.data.result.data;
+					Moengage.track_event(event_name, {
+						"Name": json_data[0].test_name,
+						"Parent_L2": parent_data.l2_name,
+						"Parent_L2_value": parent_data.l2_id,
+						"Parent_L1_name": parent_data.l1_name,
+						"Parent_L0_name": parent_data.l0_name,
+					});
+				});
+			}
+			else {
+				Moengage.track_event(event_name, {
+					"Name": json_data[0].test_name,
+					"Parent_L2": parent_data.l2_name,
+					"Parent_L2_value": parent_data.l2_id,
+					"Parent_L1_name": parent_data.l1_name,
+					"Parent_L0_name": parent_data.l0_name,
+				});
+			}
 		}
 	}]);
 })(angular);

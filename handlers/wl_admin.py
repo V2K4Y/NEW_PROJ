@@ -3349,7 +3349,61 @@ class ClassroomAssistSchedules(BaseHandler):
 
         self.redirect("/wl_admin/classroom_assist/schedules")
 
+class ClassroomAssistAddOpenTests(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/classroom_assist/add_open_tests.html", rdata=self.eg_hosttable_meta)
 
+        elif action == 'get_l5':
+            L3_id = int(self.get_argument('L3_id'))
+            allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L5.ID AS test_id, L5.test_name AS test_name, CAOT.ID IS NOT NULL AS open_test
+                    FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L5.section_id = L4.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    LEFT JOIN eg_%s_classroom_assistance_open_tests AS CAOT ON CAOT.ID = L5.ID
+                    WHERE L4.parent_id = $1 AND LL5.origin_wl_id = ANY($2::INT[]) AND NOT LL5.test_free
+                    ORDER BY LL4.popularity;;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, L3_id, allowed_origin_wl_ids)
+            response_ds = [[_['test_id'], _['test_name'], _['open_test']] for _ in res]
+            return self.write_api_response(response_ds)
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'update_l5_ids':
+            data = escape.json_decode(self.request.body)
+            add_l5_ids = data['add_l5_ids']
+            remove_l5_ids = data['remove_l5_ids']
+            if len(add_l5_ids) == 0 and len(remove_l5_ids) == 0:
+                return self.write_api_response("", False, "Blank request!")
+            add_l5_ids = [[int(x)] for x in add_l5_ids]
+            remove_l5_ids = [int(x) for x in remove_l5_ids]
+        
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if len(add_l5_ids) > 0:
+                        q = "INSERT INTO eg_%s_classroom_assistance_open_tests(ID) VALUES ($1) ON CONFLICT (ID) DO NOTHING;;" % self.eg_hosttable_prefix
+                        await connection.executemany(q, add_l5_ids)
+                    if len(remove_l5_ids) > 0:
+                        q = "DELETE FROM eg_%s_classroom_assistance_open_tests  WHERE ID = ANY($1::INT[]);" % self.eg_hosttable_prefix
+                        await connection.execute(q, remove_l5_ids)
+            return self.write_api_response(1)
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+        
 class ajaxOffers(BaseHandler):
     @userLevel5
     async def get(self):

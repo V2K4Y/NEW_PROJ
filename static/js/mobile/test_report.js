@@ -279,6 +279,16 @@
                                 $scope.reviewed = false;
                             }
                             $scope.ajaxLoading = false;
+
+                            /************** Mo Engage event *************/
+                            let test_name = $scope.report_data['test_details']['L5'];
+                            let test_id = $scope.report_data['test_details']['tid'];
+                            Moengage.track_event("View_results", {
+                                "test_name": test_name,
+                                "test_id": test_id,
+                            });
+                            /************** Mo Engage event end *************/
+
                         }
 
                         //data - scorecard

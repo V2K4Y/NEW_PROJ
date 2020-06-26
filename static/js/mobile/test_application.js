@@ -249,6 +249,7 @@
 		};
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
+			$scope.moengageEvent("Start_test");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
 					$scope.test_status = 1;
@@ -825,6 +826,7 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
+			$scope.moengageEvent("Submit_test");
 			angular.element('#submitTestProgressModal').modal('show');
 			$scope.onGoingTestSubmit = true;
 			var data = {
@@ -1173,6 +1175,16 @@
 		var fetchLangData = function () {
 			$http({method:'GET',url:'/static/json/l5_instruction_lang_data.json', headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
 				$scope.all_lang_instructions = response.data;
+			});
+		}
+
+		$scope.moengageEvent = function(event_name) {
+			Moengage.track_event(event_name, {
+				"Name": json_data[0].test_name,
+				"Parent_L2": json_data[3].l2_name,
+				"Parent_L2_value": json_data[3].l2_id,
+				"Parent_L1_name": json_data[3].l1_name,
+				"Parent_L0_name": json_data[3].l0_name,
 			});
 		}
 	}]);
