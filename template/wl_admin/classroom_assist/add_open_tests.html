@@ -1,0 +1,143 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<style>
+    #test_start_time, #test_end_time {
+        background-color: #e4e7ea;
+    }
+    .modal-lg {
+        max-width: 1200px;
+    }
+    th, td {
+        vertical-align: middle !important;
+    }
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
+        <!-- In case of editing, JS will modify the action to "sch_edit". The main idea is to re-use the existing built form handler. -->
+        <form id="test_add_form" action="/wl_admin/classroom_assist/add_open_tests?action=test_add" method="POST" enctype="multipart/form-data" onsubmit="return addScheduleSubmitCheck();">
+            <div class="card" id="card_1" style="display: none;">
+                <div class="card-header">
+                    <i class="nav-icon fa fa-edit"></i><strong>Choose Schedule Independent Tests</strong>
+                </div>
+                <div class="card-body text-center" style="overflow-x: auto;">
+                    <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                            <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                                <select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required>
+                                </select>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                            <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                <select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required>
+                                </select>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                            <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                <select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required>
+                                </select>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                            <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                                <select id='L3' name='L3' onchange="showL5Tests()" required>
+                                </select>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="btn-group mb-1 animated_long fadeIn">
+                        <div class="btn-group-vertical">
+                                <select id='L5' name='L5' style="display: none;">
+                                </select>
+                        </div>
+                    </div>
+                    <br>
+                </div>
+                <div class="card-footer text-center">
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-10 col-lg-10 col-xl-10">
+        <div class="card" id="card_2" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i><strong>Tests List</strong>
+            </div>
+            <div class="card-body">
+                <div id="open_test_table">
+                </div>
+            </div>
+            <div class="card-footer text-center" id="test_footer">
+                <button type="button" class="btn btn-sm btn-primary" onclick="updateOpenTest()" style="display: none;">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Successfully Updated</strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+<!--Modal-->
+<div class="row">
+    <div class="modal fade order-modal-lg" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-info modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body justify-content-center">
+                    <div class="form-group row">
+                        <div class="col-sm-12 col-md-12" id="sch_tests_table">
+                        </div>
+                        <div class="col-sm-12 col-md-12 mt-2" id="schedule_report_page">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/classroom_assist/add_open_tests.js') }}"></script>
+{% end %}
