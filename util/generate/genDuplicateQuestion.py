@@ -42,10 +42,12 @@ def restructureJSON(json_data, restructured_data, counter):
 
 
 def findDuplicateQuestion(restructured_data):
+    # NOTE: Single row of generated CSV file would contain details of all duplicates of a particular question in that L3
     duplicate_ques_data = []
     visited = []     # It will store unique_id of question, So that if once a question is visited, it won't be visited again 
     for k in restructured_data.keys():
         flag = 0
+        # Initialise each csv row with l3_name 
         row = [restructured_data[k][0]]
         # Checking for duplicates
         duplicate_ids = list(filter(lambda x:restructured_data[k][4] == restructured_data[x][4], restructured_data))
@@ -53,8 +55,8 @@ def findDuplicateQuestion(restructured_data):
             if i != k and i not in visited:
                 flag = 1
                 visited.append(i)
-                # Adding it's location for every question [l3_name, l5_name( l5 id ), section]
-                row.extend((restructured_data[i][2]+" ( " + str(restructured_data[k][1]) + " )", restructured_data[i][3], restructured_data[i][5]))
+                # Adding location for every duplicate question : [l5_name( l5 id ), section, QuestionNo]
+                row.extend((restructured_data[i][2]+" ( " + str(restructured_data[i][1]) + " )", restructured_data[i][3], restructured_data[i][5]))
         # Insert the original question for which all comparisons are made if it's repetition is Found
         if flag:
             row.extend((restructured_data[k][2]+" (" + str(restructured_data[k][1]) + " )", restructured_data[k][3], restructured_data[k][5]))
