@@ -119,6 +119,7 @@
 		$scope.allLang = [];
 		$scope.allSectionsID = [];
 		var json_data = [];
+		var parent_data = {}; // This will contain the parent data of the l5_id, this is being used for mo engage
 		$scope.optionalCats = [];
 		$scope.checkedItems = [];
 		$scope.checkedCount = 0;
@@ -1179,13 +1180,27 @@
 		}
 
 		$scope.moengageEvent = function(event_name) {
-			Moengage.track_event(event_name, {
-				"Name": json_data[0].test_name,
-				"Parent_L2": json_data[3].l2_name,
-				"Parent_L2_value": json_data[3].l2_id,
-				"Parent_L1_name": json_data[3].l1_name,
-				"Parent_L0_name": json_data[3].l0_name,
-			});
+			if (Object.keys(parent_data).length < 1) {
+				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+					parent_data = response.data.result.data;
+					Moengage.track_event(event_name, {
+						"Name": json_data[0].test_name,
+						"Parent_L2": parent_data.l2_name,
+						"Parent_L2_value": parent_data.l2_id,
+						"Parent_L1_name": parent_data.l1_name,
+						"Parent_L0_name": parent_data.l0_name,
+					});
+				});
+			}
+			else {
+				Moengage.track_event(event_name, {
+					"Name": json_data[0].test_name,
+					"Parent_L2": parent_data.l2_name,
+					"Parent_L2_value": parent_data.l2_id,
+					"Parent_L1_name": parent_data.l1_name,
+					"Parent_L0_name": parent_data.l0_name,
+				});
+			}
 		}
 	}]);
 })(angular);

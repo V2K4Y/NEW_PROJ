@@ -1176,7 +1176,6 @@
 		$scope.moengageEvent = function(event_name) {
 			if (Object.keys(parent_data).length < 1) {
 				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
-					console.log(response.data.result.data);
 					parent_data = response.data.result.data;
 					Moengage.track_event(event_name, {
 						"Name": json_data[0].test_name,

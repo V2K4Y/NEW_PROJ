@@ -22,6 +22,7 @@
 	<script src="{{ static_url('js/calculator.js') }}"></script>
 	<!-- Global site tag (gtag.js) - Google Analytics -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+	<script>MathJax = {};</script>
 	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 	<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 	<script>
@@ -879,7 +880,9 @@
 		});
 	});
 	setInterval(function() {
-		MathJax.typesetPromise();
+		if (Object.keys(MathJax).length > 0) {
+			MathJax.typesetPromise();
+		}
 	}, 500);
 </script>	
 </body>
