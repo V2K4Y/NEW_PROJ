@@ -109,7 +109,7 @@ var notify_mo_engage_user_login_signup;
                     Moengage.add_email(response.result.data.email);
                     Moengage.add_mobile(response.result.data.phone_no);
                     Moengage.add_user_attribute("address", response.result.data.address);
-                    Moengage.add_unique_user_id(response.response.result.data.user_id);
+                    Moengage.add_unique_user_id(response.result.data.user_id);
                     Moengage.track_event(event, {
                         "source": source
                     });
