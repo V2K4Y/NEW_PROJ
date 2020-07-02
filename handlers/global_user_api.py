@@ -638,18 +638,37 @@ class Transactions(GlobalUser_BaseHandler):
             max_rows_per_page = 50
             offset = (page_no - 1) * max_rows_per_page
             async with self.settings['pool'].acquire() as connection:
+                # Get transactions data
                 q_data = '''
-                    SELECT PT.amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT PT.origin_wl_id, PT.amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
 
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);
+                    '''
+                clients_meta = await connection.fetch(q, [pr['origin_wl_id'] for pr in paged_results], ['logo_header', 'name_brand'])
+
+            # Inittially my thought was to not re-organize it. But if you think about it, anyway you had to iterate and make
+            # a list out of it before sending back as response. So anyway if an iteration is supposed to happen, we invest those CPU cycles for 'dict'
+            clients_meta_organized = dict()
+            for cm in clients_meta:
+                if cm['client_id'] not in clients_meta_organized:
+                    clients_meta_organized[cm['client_id']] = dict()
+                clients_meta_organized[cm['client_id']][cm['meta_key']] = cm['meta_value']
+
             page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
             response_ds = {
-                'paged_results': [[_['amount'], _['date_created']] for _ in paged_results],
-                'page_count': page_count
+                'paged_results': [[_['amount'], _['date_created'], _['origin_wl_id']] for _ in paged_results],
+                'page_count': page_count,
+                'clients_meta': clients_meta_organized
             }
         self.write_api_response(response_ds)
 

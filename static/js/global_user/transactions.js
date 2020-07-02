@@ -65,7 +65,7 @@ function getPaymentDetails(page_id=1) {
         var json_data = response.result.data;
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            var html_table = generateTableHTML(json_data['paged_results'], page_id);
+            var html_table = generateTableHTML(json_data['paged_results'], json_data['clients_meta'], page_id);
             // Update pagination numbers with correct URLs
             var html_footer = "";
             var no_of_pages = json_data['page_count'];
@@ -116,13 +116,19 @@ function resetFilters() {
     getPaymentDetails();
 };
 
-function generateTableHTML(filter_data, page_id = null) {
+function generateTableHTML(filter_data, clients_meta, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
+                <td class="text-center">
+                    <div class="avatar">
+                    <img class="img-avatar" src="${clients_meta[da[2]]['logo_header']}">
+                    </div>
+                </td>
+                <td>${clients_meta[da[2]]['name_brand']}</td>
                 <td>${da[0]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[1])}</div>
@@ -136,6 +142,8 @@ function generateTableHTML(filter_data, page_id = null) {
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>
+                        <th><i class="icon-people"></i></th>
+                        <th>Client</th>
                         <th>Amount</th>
                         <th>Date</th>
                     </tr>
