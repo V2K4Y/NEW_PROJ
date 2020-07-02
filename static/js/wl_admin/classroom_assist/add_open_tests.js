@@ -1,6 +1,7 @@
 "use strict";
 
 var L5_DATA = [];
+let NAME_SEPARATOR = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `; 
 
 window.onload = init()
 
@@ -20,7 +21,7 @@ function generateTableHTML(l5_data) {
         html += `
             <tr>
                 <td><input type="checkbox" id="l5_${data[0]}" name="l5_${data[0]}" value="${data[0]}" ${data[2] ? 'checked' : ''} onchange="changeInOpenTest(this)"></td>
-                <td>${data[1]}</td>
+                <td><small>${data[3]}${NAME_SEPARATOR}</small>${data[1]}</td>
             </tr>`;
     });
     html = `

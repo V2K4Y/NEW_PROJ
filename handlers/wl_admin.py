@@ -3361,17 +3361,17 @@ class ClassroomAssistAddOpenTests(BaseHandler):
             allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L5.ID AS test_id, L5.test_name AS test_name, CAOT.ID IS NOT NULL AS open_test
+                    SELECT L4.section_name AS l4_name, L5.ID AS test_id, L5.test_name AS test_name, CAOT.ID IS NOT NULL AS open_test
                     FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L5.section_id = L4.ID
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     LEFT JOIN eg_%s_classroom_assistance_open_tests AS CAOT ON CAOT.ID = L5.ID
                     WHERE L4.parent_id = $1 AND LL5.origin_wl_id = ANY($2::INT[]) AND NOT LL5.test_free
-                    ORDER BY LL4.popularity;;
+                    ORDER BY LL4.popularity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, L3_id, allowed_origin_wl_ids)
-            response_ds = [[_['test_id'], _['test_name'], _['open_test']] for _ in res]
+            response_ds = [[_['test_id'], _['test_name'], _['open_test'], _['l4_name']] for _ in res]
             return self.write_api_response(response_ds)
         
         else:
