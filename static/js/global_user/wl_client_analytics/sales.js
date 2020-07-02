@@ -16,7 +16,7 @@ function init() {
 }
 
 function getPaymentDetails(page_id=1) {
-    var url = "/api/v1/global_user/transactions";
+    var url = "/api/v1/global_user/wl_client_analytics/sales";
     // #########################################################################
     // Aggregate DS
     var request_ds = generateRequestDS();

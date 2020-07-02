@@ -1,7 +1,7 @@
-{% extends base.html %}
+{% extends ../base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" href="{{ static_url('css/global_user/transactions.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <style>
     .egAlertTop {
@@ -154,5 +154,5 @@
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="{{ static_url('js/global_user/transactions.js') }}"></script>
+<script src="{{ static_url('js/global_user/wl_client_analytics/sales.js') }}"></script>
 {% end %}

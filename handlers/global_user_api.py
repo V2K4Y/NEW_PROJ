@@ -571,7 +571,7 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
         return self.write_api_response(data)
 
 
-class Transactions(GlobalUser_BaseHandler):
+class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
