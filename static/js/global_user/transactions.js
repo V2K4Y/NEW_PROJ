@@ -34,14 +34,12 @@ function getPaymentDetails(page_id=1) {
     if(page_id == 1) {
         // Update graph only if its page 1
        $.post(url+"?action=get_graph_data", request_ds, function(response) {
-            var json_data = response.result.data;
-            var dataset = json_data['data'];
+            let json_data = response.result.data;
+            let dataset = json_data['data'];
             let unit = json_data['date_unit'];
             let date_format = getDateFormatFromDateUnit(unit);
-            var total_amount = 0, total_volume = 0;
-            var sales_graph_ds = {
-                'total_amount': 0,
-                'total_volume': 0,
+            let total_sales = 0, total_volume = 0;
+            let sales_graph_ds = {
                 'amount': [],
                 'volume': [],
                 'date': [],
@@ -52,12 +50,12 @@ function getPaymentDetails(page_id=1) {
                 sales_graph_ds['date'].push(data[0]);
                 sales_graph_ds['amount'].push(data[1]);
                 sales_graph_ds['volume'].push(data[2]);
-                total_amount += data[1];
+                total_sales += data[1];
                 total_volume += data[2];
             });
             // Draw graph
             createGraph(sales_graph_ds, date_format, unit);
-            $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+            $("#total_sales").html('&#8377;' + total_sales.toLocaleString("en-IN"));
             $("#total_volume").html(total_volume.toLocaleString("en-IN"));
        });
     }
@@ -70,7 +68,7 @@ function getPaymentDetails(page_id=1) {
             var html_table = generateTableHTML(json_data['paged_results'], page_id);
             // Update pagination numbers with correct URLs
             var html_footer = "";
-            var no_of_pages = Math.ceil(json_data['count'] / 50);
+            var no_of_pages = json_data['page_count'];
             var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
             $.each(pages_with_pagination, function(_, data){
                 if(isNaN(data)) {
