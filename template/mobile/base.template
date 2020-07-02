@@ -236,12 +236,14 @@
                                                     <div ng-show="examSearchLoadingHead">
                                                         <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="loader_img">
                                                     </div>
-                                                    <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                        <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
-                                                    </ul>
-                                                    <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
-                                                        <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
-                                                    </ul>
+                                                    <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
+                                                        <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
+                                                            <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
+                                                        </ul>
+                                                        <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
+                                                            <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
+                                                        </ul>
+                                                    </div>
                                               </div>
                                               <div class="input-group-btn">
                                                 <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
