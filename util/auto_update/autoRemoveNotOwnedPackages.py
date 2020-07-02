@@ -298,7 +298,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 3807, 1018, 953, 954, 994, 1512],      # Mega & Gate packages
             'package_owned_ranges': [
                 *all_l2_packages,
-                [7907, 7909]                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
+                [7907, 7909],                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
+                [7912, 7912],                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
             ]
         },
         # globalagricultureacademy.in
