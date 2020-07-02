@@ -101,7 +101,7 @@ async def L4Details(self, L3_id):
                     AND EPM.l3_id = $2;
                     ''' % self.eg_hosttable_prefix
                 package_bought = (await connection.fetchval(q, self.current_user, L3_id)) > 0
-            
+
             if res:
                 # reusing the same connection opened by this function
                 L5 = await L5Details(self, connection, [x['id'] for x in res], package_bought)
@@ -154,7 +154,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
         if self.current_user is not None and lr['attempted']:
             attempted = True
             report_id = report_ids[lr['id']] if lr['id'] in report_ids else None
-        else: 
+        else:
             attempted = False
             report_id = None
         # Caluctate total questions & marks
@@ -303,7 +303,7 @@ class EC_L3(BaseHandler):
                     ORDER BY EQM.popularity;
                     ''' % self.eg_hosttable_prefix
                 quizes = await connection.fetch(q, self.current_user, L2_id)
-            
+
             # Get a general list
             q = '''
                 SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
@@ -346,7 +346,7 @@ class EC_L3(BaseHandler):
             # Re-attempt setting of the wl_client
             q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
             disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
-            
+
         if res_stat is None:
             # This happens when the L2 is newly created and we don't have any L5s listed in it.
             stat = [0, 0, 0]
@@ -402,6 +402,46 @@ class EC_L4(BaseHandler):
         L2_id, L3_id = int(L2_id), int(L3_id)
         data = await L4Details(self, L3_id)
         self.write_api_response(data)
+
+#L2 to L5 API
+async def L2_L5(self,L2_id):
+    async with self.settings['pool'].acquire() as connection:
+        q='''
+            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
+            FROM eg_tests AS ET
+            INNER JOIN eg_test_meta AS ETM ON ET.ID=ETM.ID
+            INNER JOIN eg_sections AS L4 ON ET.section_id=L4.ID
+            INNER JOIN eg_sections AS L3 ON L4.parent_id=L3.ID
+            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+            WHERE L3.exam_id=$1 AND ETM.test_free
+            ORDER BY ETM.popularity DESC LIMIT 5
+            '''% self.eg_hosttable_prefix
+        L5_res = await connection.fetch(q, L2_id)
+    data = dict()
+    for lr in L5_res:
+        sect_data = escape.json_decode(lr['sect_data'])
+        questions, marks = 0, 0
+
+        # Caluctate total questions & marks
+        for val in sect_data.values():
+            questions += val['q_count']
+            marks += val['max_marks']
+        # Generate test element and decide visibility
+        tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'])
+        # Update DS
+        if lr['section_id'] not in data:
+            data[lr['section_id']] = []
+        data[lr['section_id']].append(tdata)
+    return (data)
+
+class EC_L2_L5(BaseHandler):
+    async def get(self, L2_id):
+        if not L2_id.isdigit():
+            return self.write_api_response("", False, "Invalid Value")
+        L2_id=int(L2_id)
+        data = await L2_L5(self, L2_id)
+        self.write_api_response(data)
+
 
 ###########################################################################################
 ###########################################################################################
@@ -727,7 +767,7 @@ class TestEvaluation(BaseHandler):
                             insight[sec_id]['wrong'] += 1
                             insight[sec_id]['marks_scored'] -= qdata_reformed[sec_id]['sec_questions'][qid][1]
                             insight[sec_id]['user_input'][qid] = [0, orig_ans_arr_mod, user_input['ans_arr'], lang_code, user_input['ques_timer']]
-                    
+
                     else:
                         # Getting the original answer or answers of a question according to question template
                         orig_ans_arr_mod = []
@@ -738,17 +778,17 @@ class TestEvaluation(BaseHandler):
                         elif qtmpl == 4:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0]
                         elif qtmpl == 5:
-                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]        
+                            orig_ans_arr_mod = orig_ans_arr[lang_code][0]
 
                         if user_input['q_state'] == 1:
                             insight[sec_id]['solve_later'] += 1
                         elif user_input['q_state'] == 0:
                             insight[sec_id]['not_answered'] += 1
-                        
+
                         insight[sec_id]['user_input'][qid] = [None, orig_ans_arr_mod, None, lang_code, user_input['ques_timer']]
-                    
+
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
-            
+
             marks_scored_total += insight[sec_id]['marks_scored']
         ##########################
 
@@ -957,7 +997,7 @@ class TestReportSubmissionData(BaseHandler):
                     WHERE QQCT.sec_id=$1 AND UR.ID=$2;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
-        
+
         '''
         Content team has splitted the passage part from q_string in some tests.
         So we have to give support to the old android apps which updates were rejected.
@@ -966,7 +1006,7 @@ class TestReportSubmissionData(BaseHandler):
             qdata = res['updated_qdata_for_passage']
         else:
             qdata = res['qdata']
-        
+
         qdata = escape.json_decode(qdata)
         answer = escape.json_decode(res['answer'])
         report_insight = escape.json_decode(res['report_insight'])
@@ -1083,7 +1123,7 @@ class TestReportDataForPdf(BaseHandler):
         report_file_name = 'report_%s_%s.pdf' % (self.current_user, report_id)
         report_file_path = '%s/%s' % (report_file_directory_location, report_file_name)
         response_ds['report_file_path'] = report_file_path
-        
+
         if not os.path.exists(report_file_path):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -1110,7 +1150,7 @@ class TestReportDataForPdf(BaseHandler):
                 'sec_questions': []
                 }
             for sec in qdata['sec_details']:
-                
+
                 question_data['sec_questions'].append([sec['sec_name'][default_language], []])
                 sec_id = sec['sec_id']
                 rep = report_insight[sec_id]['user_input']
@@ -1324,7 +1364,7 @@ class QuizLoad(BaseHandler):
     @authenticated
     async def get(self, quiz_id):
         quiz_id = int(quiz_id)
-    
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if the quiz already attempted or not
@@ -1345,7 +1385,7 @@ class QuizLoad(BaseHandler):
                 q = "INSERT INTO eg_%s_quiz_session (user_id, quiz_id, quiz_token) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
                 await connection.execute(q, self.current_user, quiz_id, token)
                 self.settings['log'].info(" ## DB_CALL: Inserted new quiz tession for user_id = %s and quiz_id = %s" % (self.current_user, quiz_id))
-                
+
                 # Get Quiz data
                 q = '''
                     SELECT EQ.quiz_name, EQ.duration, EQ.qdata, EQ.sect_data, EQM.lang_supported
@@ -1354,7 +1394,7 @@ class QuizLoad(BaseHandler):
                     WHERE EQ.ID=$1;
                     '''
                 result = await connection.fetchrow(q, quiz_id)
-        
+
         response_ds = {
             'quiz_id': quiz_id,
             'quiz_name': result['quiz_name'],
@@ -1415,7 +1455,7 @@ class QuizEvaluate(BaseHandler):
             msg = 'Cannot submit. No valid quiz session exists in database'
             self.settings['log'].info(msg)
             return self.write_api_response("", False, msg)
-        
+
         # STEP 2: DB call to get qdata, sect_data & answers
         async with self.settings['pool'].acquire() as connection:
             q = 'SELECT qdata, sect_data, answer FROM eg_quizes WHERE ID=$1;'
@@ -1474,7 +1514,7 @@ class QuizEvaluate(BaseHandler):
                                So across all API calls (quiz evaluation, receiving submitted data later, ...) same idea has to be carried.
                         '''
                         lang_code = user_input['lang_code']
-                        
+
                         # 1, 3 : 4 options, true/false
                         all_correct = True
                         orig_ans_arr_mod = [idx for idx, val in enumerate(orig_ans_arr[lang_code][0]) if val]
@@ -1499,7 +1539,7 @@ class QuizEvaluate(BaseHandler):
                         elif user_input['q_state'] == 0:
                             report_insight[sec_id]['not_answered'] += 1
             marks_scored_total += report_insight[sec_id]['marks_scored']
-        
+
         # STEP 5: Delete quiz token, update the quiz submitted count & save evaluated data into database
         report_insight = escape.json_encode(report_insight)
         user_input_insight = escape.json_encode(user_input_insight)
@@ -1522,7 +1562,7 @@ class QuizEvaluate(BaseHandler):
 
         self.auth_data_delete(mode=4)   # delete cookie
         self.settings['log'].info(" >> Quiz session cookie clear header set.")
-        
+
         # STEP 6: Update eg_quiz_ranker
         '''
         >> Updating eg_quiz_ranker to later help in rank calculation.
@@ -1597,7 +1637,7 @@ class QuizReport(BaseHandler):
                 q = '''
                     SELECT COUNT(1)+1 AS rank
                     FROM eg_%s_quiz_ranker AS EQRR
-                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id 
+                    INNER JOIN eg_%s_quiz_report AS EQR ON EQR.ID=EQRR.report_id
                     WHERE (EQRR.marks_scored > $1 OR (EQRR.marks_scored = $2 AND EQRR.date_submitted > $3)) AND EQR.quiz_id = $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['quiz_id'])
@@ -1647,7 +1687,7 @@ class QuizReport(BaseHandler):
             # Updating leaderboard
             for lead in leaderboard:
                 DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored'])])
-            
+
             self.write_api_response(DS)
 
         elif action == 'get_page_2_data':
@@ -1664,7 +1704,7 @@ class QuizReport(BaseHandler):
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])
             user_input_insight = escape.json_decode(res['user_input_insight'])
-            
+
             response_ds = {
                 'shuffling': None,
                 'sec_questions': []
@@ -1677,7 +1717,7 @@ class QuizReport(BaseHandler):
                 # Keep the default language for questions that were not choosen by user
                 default_language = res['default_language']
                 response_ds['shuffling'] = sec['shuffling']
-                
+
                 for idx, que in enumerate(sec['sec_questions']):
                     '''
                     • While choosing to show original answer, its important to give preference to the answer used during quiz evaluation.
@@ -1717,7 +1757,7 @@ class QuizReport(BaseHandler):
                     '''
                     response_ds['sec_questions'].append([idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, que['order_sign'], ques_timer, que['qid'], current_question_language])
             self.write_api_response(response_ds)
-        
+
         else:
             self.write_api_response("", False, "Invalid request")
 
@@ -2123,7 +2163,7 @@ class UserProfileHandler(BaseHandler):
 
                     '''
                     Get active package details of the user and images of the exam related to that package.
-                    Some packages cover multiple exams. For those packages we use default image to show as package image. 
+                    Some packages cover multiple exams. For those packages we use default image to show as package image.
                     '''
                     q = '''
                         SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
@@ -2493,7 +2533,7 @@ class ForgotPassword_ST2(BaseHandler):
             password = self.hash_password(user_otp + user_otp[::-1])[:10]
         if reset_type == 'update_password':
             password = await self.sanitize_input(data["password"])
-        # Get token data from cookie, and obtain corresponding OTP 
+        # Get token data from cookie, and obtain corresponding OTP
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
             token = auth_data[1]
@@ -2589,7 +2629,7 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(msg)
                     return self.write_api_response("", False, msg)
 
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session                
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
                 '''
                 Using 'version' to distinguish the behaviour of this handler.
                     > version 1: To give support to the old apps where you have to verify your phone no using OTP.
@@ -2632,7 +2672,7 @@ class Signup_ST1(BaseHandler):
 
                     # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
                     self.auth_data_set(0, token, mode=2)
-                
+
                 elif version == '2':
                     ip_address = getIPAddress(self.request.headers)
                     new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data)
@@ -2651,7 +2691,7 @@ class Signup_ST1(BaseHandler):
                                 ({0}, 'clg_name', '{3}');
                             '''.format(new_user_data['id'], job_profile, emp_type, clg_name) % self.eg_hosttable_prefix
                         await connection.execute(q)
-            
+
         self.write_api_response(1)
 
 class Signup_ST2(BaseHandler):
@@ -2659,7 +2699,7 @@ class Signup_ST2(BaseHandler):
         # Get otp submitted in the form
         data = escape.json_decode(self.request.body)
         user_otp = await self.sanitize_input(data["otp"])
-        # Get token data from cookie, and obtain corresponding OTP 
+        # Get token data from cookie, and obtain corresponding OTP
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
             token = auth_data[1]
@@ -2719,7 +2759,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             name_r = await self.sanitize_input(self.get_body_argument('name'))
             email_r = await self.sanitize_input(self.get_body_argument('email'))
             idToken_r = await self.sanitize_input(self.get_body_argument('idToken'))
-            
+
             # saving email in lower format
             email_r = email_r.lower()
 
@@ -2841,7 +2881,7 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                         if social_signin_credentials.get('fb_app_id') and social_signin_credentials.get('fb_app_secret'):
                             FB_ID = social_signin_credentials['fb_app_id']
                             FB_SECRET = social_signin_credentials['fb_app_secret']
-                        
+
                         # Get GOOGLE credientials
                         if social_signin_credentials.get('google_client_id'):
                             GOOGLE_CLIENT_ID = social_signin_credentials['google_client_id']
@@ -3066,7 +3106,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 5. Check if 'per_user_count' is within total activations made by the current user
                 6. Check if given package id is applicable on given coupon
             '''
-            
+
             # Check 1
             q = "SELECT * FROM eg_%s_coupons WHERE coupon_code=$1;" % eg_hosttable_prefix
             coupon = await connection.fetchrow(q, coupon_code.lower())
@@ -3074,7 +3114,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
             if not coupon:
                 DS['error'] = "Invalid coupon code"
                 return DS
-            
+
             # Check 2
             if coupon['coupon_type'] == 4 and current_user is None:
                 DS['error'] = "User login required"
@@ -3200,7 +3240,7 @@ class PackageActivationCodeAjax(BaseHandler):
         # Check 5
         if coupon['activation_count'] >= coupon['total_issueable']:
             return self.write_api_response("", False, "Activation code already used")
-        
+
         json_url = '/static/json/coupon_menu/coupgrp_%s_%s.json' % (self.eg_hosttable_prefix, coupon['coupongroup_id'])
         return self.write_api_response(json_url)
 
@@ -3387,7 +3427,7 @@ class PaymentHandler(BaseHandler):
             q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
             user = await connection.fetchrow(q, self.current_user)
             self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
-            
+
             q = '''
                 SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price, EP.pack_type, EP.validity::INTEGER
                 FROM eg_exam_packages AS EP
@@ -3525,7 +3565,7 @@ async def payUmoneyPrePayment(self, txnid, package, final_amount, user):
         2. They should return "gateway_txnid" which is their refernce for the current order.
             Its exact counterpart on our server is "txnid" which is our reference for the current order.
         3. In case of any error when no "gateway_txnid" is obtained, None should be returned.
-    
+
     Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
     '''
     data = dict()
@@ -3696,27 +3736,27 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
         }
         STC_data = {
             'tracking_id': txnid,
-            'additional_data':[{  
+            'additional_data':[{
                 'key':'sender_account_id',
                 'value': self.current_user
             },
-            {  
+            {
                 'key': 'sender_email',
                 'value': user['user_email']
             },
-            {  
+            {
                 'key':'sender_phone',
                 'value':user['user_phone']
             },
-            {  
+            {
                 'key':'sender_first_name',
                 'value':user['user_name']
             },
-            {  
+            {
                 'key':'sender_country_code',
                 'value':'IN'
             },
-            {  
+            {
                 'key':'sender_create_date',
                 'value':datetime.now().strftime('%Y-%m-%d')
             }]
@@ -3738,17 +3778,17 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
                     'brand_name':'EduGorilla',
                     'user_action':'PAY_NOW',
                     'shipping_preference':'NO_SHIPPING',
-                    'payment_method':{  
+                    'payment_method':{
                         'payer_selected':'PAYPAL'
                     }
                 },
-                'payer':{  
-                    'name':{  
+                'payer':{
+                    'name':{
                         'given_name':user['user_name'],
                         'surname':''
                     },
                     'email_address':user['user_email'],
-                    'phone':{  
+                    'phone':{
                         'phone_number':{
                             'national_number':user['user_phone']
                         }
@@ -3758,8 +3798,8 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
                     'amount': {
                         'currency_code': 'INR',
                         'value': str(final_amount),
-                        'breakdown':{  
-                            'item_total':{  
+                        'breakdown':{
+                            'item_total':{
                                 'currency_code':'INR',
                                 'value':str(final_amount)
                             }
@@ -3767,7 +3807,7 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
                     },
                     'invoice_id': txnid,
                     'soft_descriptor':'EduGorilla',
-                    'items':[{  
+                    'items':[{
                         'name':'EduGorilla TestSeries %s Payment' % package['pack_name'],
                         'description':'EduGorilla TestSeries %s Payment' % package['pack_name'],
                         'quantity':'1',
@@ -3796,7 +3836,7 @@ async def payPalPrePayment(self, txnid, package, final_amount, user):
 
 async def payGoogleInAppPrePayment(self, txnid, pack_id):
     async with self.settings['pool'].acquire() as connection:
-        # eg_android_app_exam_packages table stores the mapping of google in app_products's id with pack_id, and is being generated by the 
+        # eg_android_app_exam_packages table stores the mapping of google in app_products's id with pack_id, and is being generated by the
         q = "SELECT package_id FROM eg_android_app_exam_packages WHERE exam_package_id = $1"
         package = await connection.fetchrow(q, pack_id)
     if package:
@@ -4067,7 +4107,7 @@ class GoogleInAppPostPayment(BaseHandler):
 
         if 'android' in xda_device:
             xda_package_name = xda_device.split(" | ")[2]
-            
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT GDA.acc_email FROM eg_googleplay_dev_accounts AS GDA
@@ -4199,11 +4239,11 @@ class PaymentWebhook(BaseHandler):
             # Webhook Doc:- https://github.com/Mobikwik/Integration-Documents/blob/master/PG-Integration-Document/Mobikwik%20Payment%20Gateway%20Push%20Notifications%20Document.pdf
             txn_data = self.get_body_argument('txnData')
             received_checksum = self.get_body_argument('checksum')
-            
+
             generated_checksum = await IOLoop.current().run_in_executor(None, generateChecksumHashForMobikwik, txn_data, os.getenv('MOBIKWIK_SECRET_KEY'))
             if received_checksum != generated_checksum:
                 return
-            
+
             txn_data = escape.json_decode(txn_data)
             if txn_data['merchantIdentifier'] != os.getenv('MOBIKWIK_MERCHANT_IDENTIFIER'):
                 return
@@ -4757,7 +4797,7 @@ class WhitelabelSendEnquiry(BaseHandler):
         phone = data.get("phone")
         ins_name = data.get("ins_name")
         msg = data.get("msg")
-        if name and email and phone and ins_name and msg:           
+        if name and email and phone and ins_name and msg:
             url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
             headers = {'Content-Type':'application/json'}
             ticket = {
@@ -4779,17 +4819,17 @@ class WhitelabelSendEnquiry(BaseHandler):
 
 class LiveStatsHandler(BaseHandler):
     '''
-    API Handler to fetch Live Stats of the site.   
+    API Handler to fetch Live Stats of the site.
         page    :  stores the information of the requesting page.
         keys    :  Array to store the key names to be queried.
-    '''         
+    '''
     async def get(self):
         page = self.get_argument('p', None)
-        keys = [] 
+        keys = []
         q = '''
-            SELECT key_name, key_value 
-            FROM eg_cached_data_per_portal 
-            WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id=$2 
+            SELECT key_name, key_value
+            FROM eg_cached_data_per_portal
+            WHERE key_name = ANY($1::TEXT[]) AND origin_wl_id=$2
             '''
         if page == 'homepage_stats':
             keys = ['total_exams']
@@ -4824,7 +4864,7 @@ class CurrentAffairs(BaseHandler):
                 response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
 
             return self.write_api_response(response_ds)
-        
+
         elif action == 'get_single_current_affair_by_id':
             current_affair_id = int(self.get_argument('id'))
             async with self.settings['pool'].acquire() as connection:
@@ -4835,7 +4875,7 @@ class CurrentAffairs(BaseHandler):
                 return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "Invalid current affair id!")
-        
+
         else:
             return self.write_api_response("", False, "Invalid request!")
 
@@ -4843,26 +4883,26 @@ class CurrentAffairs(BaseHandler):
 class CurrentNews(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
-        
+
         if action == 'get_all_current_news_categories':
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT ID, category FROM eg_current_news_categories ORDER BY ID;'
                 res = await connection.fetch(q)
             response_ds = [[_['id'], _['category']] for _ in res]
             return self.write_api_response(response_ds)
-        
+
         elif action == 'get_all_current_news':
             category_id = self.get_argument('category_id', None)
             page = int(self.get_argument('page', 1))
             max_row_per_page = 10
             offset = (page - 1) * max_row_per_page
-            
+
             optional_q = []; optional_q_args = []
             if category_id:
                 category_id = int(category_id)
                 q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
                 optional_q.append(q); optional_q_args.append(category_id)
-            
+
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
@@ -4871,7 +4911,7 @@ class CurrentNews(BaseHandler):
                 'total_count': 0,
                 'data': []
             }
-            
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
@@ -4896,7 +4936,7 @@ class CurrentNews(BaseHandler):
                 current_news_id = int(current_news_id)
             else:
                 return self.write_api_response("", False, "Current news id is missing!")
-            
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT, ECNC.category, ECNM.full_article_source
@@ -4912,14 +4952,14 @@ class CurrentNews(BaseHandler):
                 return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "Invalid current news id!")
-        
+
         else:
             return self.write_api_response("", False, "Invalid request!")
 
 
 class InsertStudentLead(BaseHandler):
     '''
-    This handler is used for inserting lead from college_duniya. It also checks whether the inserted lead is new_lead or not. 
+    This handler is used for inserting lead from college_duniya. It also checks whether the inserted lead is new_lead or not.
     If it already exists in eg_1_users then he is Old Lead otherwise New Lead.
     '''
     async def post(self):
@@ -4934,14 +4974,14 @@ class InsertStudentLead(BaseHandler):
         exam_name = await self.sanitize_input(self.get_body_argument('exam_name'))
 
         async with self.settings['pool'].acquire() as connection:
-            q = 'SELECT COUNT(1) FROM eg_tracking_student_leads WHERE user_email = $1 OR user_phone = $2;'           
+            q = 'SELECT COUNT(1) FROM eg_tracking_student_leads WHERE user_email = $1 OR user_phone = $2;'
             res = await connection.fetchval(q, user_email, user_phone)
 
         if res:
             return self.write_api_response("", False, "This lead already exists")
 
         async with self.settings['pool'].acquire() as connection:
-            q = 'SELECT COUNT(1) FROM eg_1_users WHERE user_email = $1 OR user_phone = $2;'           
+            q = 'SELECT COUNT(1) FROM eg_1_users WHERE user_email = $1 OR user_phone = $2;'
             res = await connection.fetchval(q, user_email, user_phone)
 
         new_lead = True
@@ -4950,7 +4990,7 @@ class InsertStudentLead(BaseHandler):
             new_lead = False
 
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():                                   
+            async with connection.transaction():
                 q = "INSERT INTO eg_tracking_student_leads(user_name, user_email, user_phone, city, exam_name, new_lead, source) VALUES($1, $2, $3, $4, $5, $6, $7)"
                 await connection.execute(q, user_name, user_email, user_phone, city, exam_name, new_lead, 'college_dunia')
 

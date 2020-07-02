@@ -44,6 +44,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
+            (r"/api/v1/ecatalog/L2_L5/(\d+)", handlers.api.EC_L2_L5),
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
