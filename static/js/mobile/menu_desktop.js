@@ -266,6 +266,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                             method: 'GET',
                             url: data.result.data,
                             headers: {
+                                'Cache-Control': 'no-cache',
                                 'Content-Type': 'application/json'
                             }
                         };
