@@ -677,8 +677,18 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument("action")
+
         from_date = self.get_body_argument('from_date')
         to_date   = self.get_body_argument('to_date')
+        display_mode = self.get_body_argument('display_mode')
+
+        # 'display_mode'
+        if display_mode == 'aggregated':
+            group_by_clause = 1
+        elif display_mode == 'individual':
+            group_by_clause = 'origin_wl_id'
+        else:
+            return self.write_api_response("", False, "Inavlid display_mode")
 
         optional_q, optional_q_args = [], []
 
@@ -713,22 +723,38 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
 
                     # Get data
                     q = '''
-                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(edugorilla_earning)::FLOAT AS edugorilla_earning
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(edugorilla_earning)::FLOAT AS edugorilla_earning
                         FROM all_wl_client_payment_transactions AS WCPT
                         WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.edugorilla_earning > 0
-                        GROUP BY truncated_date
+                        GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
-                        ''' % date_unit
+                        ''' % (date_unit, group_by_clause, group_by_clause)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+
+                    # Get clients meta
+                    q = '''
+                        SELECT client_id, meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = ANY($1::int[])
+                        AND meta_key = ANY($2::text[]);
+                        '''
+                    clients_meta = await connection.fetch(q, {rd['origin_wl_id'] for rd in result_dataset}, ['name_brand'])
                 else:
                     date_unit, result_dataset = None, []
 
-            remodelled_dataset = [(res['truncated_date'], 'Total', res['edugorilla_earning']) for res in result_dataset]
+            if date_unit is not None:
+                if group_by_clause == 1:
+                    clients_meta_organized = {1: 'Total'}
+                else:
+                    clients_meta_organized = {cm['client_id']:cm['meta_value']  for cm in clients_meta}
+                remodelled_dataset = [(res['truncated_date'], clients_meta_organized[res['origin_wl_id']], res['edugorilla_earning']) for res in result_dataset]
+            else:
+                remodelled_dataset = []
 
             # Return response
             response_ds = {
                 'data': remodelled_dataset,
-                'date_unit': date_unit
+                'date_unit': date_unit,
             }
             return self.write_api_response(response_ds)
 

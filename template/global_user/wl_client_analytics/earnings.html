@@ -29,11 +29,15 @@
                                 <div class="text-muted">No Activity</div>
                             </div>
                         </div>
+                        <!-- Below gets filled when we show only the top trending legends -->
+                        <div class="text-center">
+                            <span class="small text-muted" id="trending_legend_text"></span>
+                        </div>
                     </div>
                 </div>
                 <hr />
                 <div class="row">
-                    <div class="col-sm-12 col-md-4 offset-md-4">
+                    <div class="col-sm-12 col-md-4 offset-md-2">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Date</small>
                             <div class="input-group">
@@ -43,6 +47,15 @@
                                     <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                 </span>
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Display Mode</small>
+                            <select class="form-control" id="eg_earnings_display_mode" onchange="updateEduGorillaEarning();">
+                                <option value="aggregated">Aggregated</option>
+                                <option value="individual">Individual</option>
+                            </select>
                         </div>
                     </div>
                 </div>
