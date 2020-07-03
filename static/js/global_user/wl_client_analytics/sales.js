@@ -12,11 +12,36 @@ window.onload = init();
 
 function init() {
     initializeDateRangePicker();
-    getPaymentDetails();
+    loadAllClientNames();
+    getTransactionDetails();
 }
 
-function getPaymentDetails(page_id=1) {
-    var url = "/api/v1/global_user/transactions";
+
+function loadAllClientNames() {
+    // Only do API call when not loaded
+    let url = '/api/v1/global_user/wl_client_analytics/sales?action=get_all_client_names';
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let input_ds = resp.result.data.map((node) => { return {'label': node[1], 'value': node[0]}});
+            new Awesomplete($('#wl_client_name')[0], {
+                list: input_ds,
+                replace: function(suggestion) {
+                    this.input.value = suggestion.label;
+                    $('#wl_client_id').val(suggestion.value);
+                    applyFilters();
+                }
+            });
+        } else {
+            generateAlert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+
+function getTransactionDetails(page_id=1) {
+    var url = "/api/v1/global_user/wl_client_analytics/sales";
     // #########################################################################
     // Aggregate DS
     var request_ds = generateRequestDS();
@@ -38,7 +63,7 @@ function getPaymentDetails(page_id=1) {
             let dataset = json_data['data'];
             let unit = json_data['date_unit'];
             let date_format = getDateFormatFromDateUnit(unit);
-            let total_sales = 0, total_volume = 0;
+            let total_sales = 0, total_earnings=0, total_volume = 0;
             let sales_graph_ds = {
                 'amount': [],
                 'volume': [],
@@ -52,11 +77,13 @@ function getPaymentDetails(page_id=1) {
                 sales_graph_ds['volume'].push(data[2]);
                 total_sales += data[1];
                 total_volume += data[2];
+                total_earnings += data[3]
             });
             // Draw graph
             createGraph(sales_graph_ds, date_format, unit);
             $("#total_sales").html('&#8377;' + total_sales.toLocaleString("en-IN"));
             $("#total_volume").html(total_volume.toLocaleString("en-IN"));
+            $("#total_earnings").html('&#8377;' + total_earnings.toLocaleString("en-IN"));
        });
     }
 
@@ -65,7 +92,7 @@ function getPaymentDetails(page_id=1) {
         var json_data = response.result.data;
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            var html_table = generateTableHTML(json_data['paged_results'], page_id);
+            var html_table = generateTableHTML(json_data['paged_results'], json_data['clients_meta'], page_id);
             // Update pagination numbers with correct URLs
             var html_footer = "";
             var no_of_pages = json_data['page_count'];
@@ -75,7 +102,7 @@ function getPaymentDetails(page_id=1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="getPaymentDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="getTransactionDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -101,29 +128,28 @@ function getPaymentDetails(page_id=1) {
     });
 }
 
+
 function applyFilters() {
     // If any filter is appliled, render graph and table data for that filter
-    getPaymentDetails();
+    getTransactionDetails();
 }
 
-function resetFilters() {
-    // Remove query arguments from URL
-    window.history.pushState({}, document.title, window.location.pathname);
-    // Reset no_money_transaction_checkbox
-    $('#no_money_transaction_checkbox').prop('checked', false);
-    // Reset date filter
-    updateDatedaterangepickerValue();
-    getPaymentDetails();
-};
 
-function generateTableHTML(filter_data, page_id = null) {
+function generateTableHTML(filter_data, clients_meta, page_id = null) {
     var html = "";
     var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
+                <td class="text-center">
+                    <div class="avatar">
+                    <img class="img-avatar" src="${clients_meta[da[2]]['logo_header']}">
+                    </div>
+                </td>
+                <td>${clients_meta[da[2]]['name_brand']}</td>
                 <td>${da[0]}</td>
+                <td>${da[3] === null ? '-' : da[3]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[1])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[1])}</div>
@@ -136,7 +162,10 @@ function generateTableHTML(filter_data, page_id = null) {
                 <thead class="thead-light">
                     <tr>
                         <th>#</th>
-                        <th>Amount</th>
+                        <th><i class="icon-people"></i></th>
+                        <th>Client</th>
+                        <th>Sale Amount</th>
+                        <th>EduGorilla Earning</th>
                         <th>Date</th>
                     </tr>
                 </thead>
@@ -175,7 +204,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    "label": "Earnings",
+                    "label": "Sales",
                     "data": sales_graph_ds['amount'],
                     "fill": false,
                     "borderColor": "#ff6384",
@@ -213,7 +242,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earnings',
+                            labelString: 'Sales',
                         }
                     },
                     {
@@ -252,6 +281,7 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    request_ds['wl_client_id'] = $('#wl_client_id').val();
     // Convert show_zero_transaction boolean value to integer which is processed by the server easily
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
     return request_ds;
@@ -281,6 +311,17 @@ $('form').on('keypress', function(e) {
 
 
 // ################################### UTILITY FUNCTIONS ##############################################
+
+
+function clearClientName() {
+    // Empty the visible client name
+    $('#wl_client_name').val('');
+    // Empty the invisible client id
+    $('#wl_client_id').val('');
+    // Update the data
+    applyFilters();
+}
+
 
 function updateDatedaterangepickerValue(days=null) {
     // update daterange in daterangepicker

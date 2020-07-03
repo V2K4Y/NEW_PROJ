@@ -35,10 +35,16 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
         self.render("global_user/clients_pending_settlement.html")
 
 
-class Transactions(GlobalUser_BaseHandler):
+class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
-        self.render("global_user/transactions.html")
+        self.render("global_user/wl_client_analytics/sales.html")
+
+
+class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        self.render("global_user/wl_client_analytics/earnings.html")
 
 
 class Revenue(GlobalUser_BaseHandler):
