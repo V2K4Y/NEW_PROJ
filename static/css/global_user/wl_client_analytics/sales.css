@@ -51,3 +51,8 @@
     cursor: pointer;
     background-color: white;
 }
+
+/* We are making the width of the awsomecomplete input box 100%.*/
+.awesomplete {
+    width: 100%;
+}

@@ -573,12 +573,35 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
 
 class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_all_client_names':
+            async with self.settings['pool'].acquire() as connection:
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = 'name_brand';
+                    '''
+                clients_meta = await connection.fetch(q)
+            response_ds = [[cm['client_id'], cm['meta_value']] for cm in clients_meta]
+            return self.write_api_response(response_ds)
+
+
+    @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
 
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
         show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
+        wl_client_id = self.get_body_argument('wl_client_id').strip()
+        if wl_client_id:
+            wl_client_id = int(wl_client_id)
+        else:
+            wl_client_id = None
+
 
         optional_q, optional_q_args = [], []
 
@@ -591,6 +614,11 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
+
+        # CASE: Client ID
+        if wl_client_id:
+            q = 'PT.origin_wl_id =  $%s' % str(len(optional_q)+1)
+            optional_q.append(q); optional_q_args.append(wl_client_id)
 
         # CASE: Zero Transaction
         if not show_zero_transaction:

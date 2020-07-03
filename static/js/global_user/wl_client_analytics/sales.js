@@ -12,10 +12,35 @@ window.onload = init();
 
 function init() {
     initializeDateRangePicker();
-    getPaymentDetails();
+    loadAllClientNames();
+    getTransactionDetails();
 }
 
-function getPaymentDetails(page_id=1) {
+
+function loadAllClientNames() {
+    // Only do API call when not loaded
+    let url = '/api/v1/global_user/wl_client_analytics/sales?action=get_all_client_names';
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let input_ds = resp.result.data.map((node) => { return {'label': node[1], 'value': node[0]}});
+            new Awesomplete($('#wl_client_name')[0], {
+                list: input_ds,
+                replace: function(suggestion) {
+                    this.input.value = suggestion.label;
+                    $('#wl_client_id').val(suggestion.value);
+                    applyFilters();
+                }
+            });
+        } else {
+            generateAlert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
+
+function getTransactionDetails(page_id=1) {
     var url = "/api/v1/global_user/wl_client_analytics/sales";
     // #########################################################################
     // Aggregate DS
@@ -77,7 +102,7 @@ function getPaymentDetails(page_id=1) {
                     html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                 } else {
                     html_footer += `
-                        <li onclick="getPaymentDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <li onclick="getTransactionDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <a class="page-link">${data}</a>
                         </li>`;
                 }
@@ -103,20 +128,12 @@ function getPaymentDetails(page_id=1) {
     });
 }
 
+
 function applyFilters() {
     // If any filter is appliled, render graph and table data for that filter
-    getPaymentDetails();
+    getTransactionDetails();
 }
 
-function resetFilters() {
-    // Remove query arguments from URL
-    window.history.pushState({}, document.title, window.location.pathname);
-    // Reset no_money_transaction_checkbox
-    $('#no_money_transaction_checkbox').prop('checked', false);
-    // Reset date filter
-    updateDatedaterangepickerValue();
-    getPaymentDetails();
-};
 
 function generateTableHTML(filter_data, clients_meta, page_id = null) {
     var html = "";
@@ -264,6 +281,7 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    request_ds['wl_client_id'] = $('#wl_client_id').val();
     // Convert show_zero_transaction boolean value to integer which is processed by the server easily
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
     return request_ds;
@@ -293,6 +311,17 @@ $('form').on('keypress', function(e) {
 
 
 // ################################### UTILITY FUNCTIONS ##############################################
+
+
+function clearClientName() {
+    // Empty the visible client name
+    $('#wl_client_name').val('');
+    // Empty the invisible client id
+    $('#wl_client_id').val('');
+    // Update the data
+    applyFilters();
+}
+
 
 function updateDatedaterangepickerValue(days=null) {
     // update daterange in daterangepicker

@@ -1,8 +1,9 @@
 {% extends ../base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
 <style>
     .egAlertTop {
         position: fixed;
@@ -106,13 +107,27 @@
                 <!-- Filters -->
                 <form>
                     <div class="row justify-content-center">
-                        <div class="col-sm-12 col-md-6">
+                        <div class="col-sm-12 col-md-5">
                             <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Filter By Date</small>
                                 <div class="input-group">
                                     <!-- Cursor for date_filter will not be visible by applying inline styling -->
                                     <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
                                     <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info margin-tb">
+                                <small class="text-muted">Client</small>
+                                <div class="input-group">
+                                    <!-- Below holds the actual clientname -->
+                                    <input class="form-control dropdown-input" id="wl_client_name">
+                                    <!-- Below holds the ID that is hidden but will be used in API call -->
+                                    <input type="number" id="wl_client_id" style="display: none;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearClientName();">
                                         <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                     </span>
                                 </div>
@@ -147,6 +162,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js" async></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/global_user/wl_client_analytics/sales.js') }}"></script>
 {% end %}

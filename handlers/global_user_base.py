@@ -69,7 +69,7 @@ USER_ROLES = {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
                 'UpcomingExams': {'get', 'post'},
-                'WL_Client_Analytics_Sales': {'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
                 'WL_Client_Analytics_Earnings': {'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
