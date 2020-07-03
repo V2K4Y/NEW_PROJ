@@ -37,7 +37,7 @@
                 </div>
                 <hr />
                 <div class="row">
-                    <div class="col-sm-12 col-md-4 offset-md-2">
+                    <div class="col-sm-12 col-md-4">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Date</small>
                             <div class="input-group">
@@ -52,9 +52,18 @@
                     <div class="col-sm-12 col-md-4">
                         <div class="callout callout-info mb-0 mt-0">
                             <small class="text-muted">Display Mode</small>
-                            <select class="form-control" id="eg_earnings_display_mode" onchange="updateEduGorillaEarning();">
+                            <select class="form-control" id="display_mode" onchange="updateEduGorillaEarning();">
                                 <option value="aggregated">Aggregated</option>
-                                <option value="individual">Individual</option>
+                                <option value="individual" selected>Individual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info mb-0 mt-0">
+                            <small class="text-muted">Metric Type</small>
+                            <select class="form-control" id="metric_type" onchange="updateEduGorillaEarning();">
+                                <option value="earnings" selected>Earnings</option>
+                                <option value="sales">Sales</option>
                             </select>
                         </div>
                     </div>

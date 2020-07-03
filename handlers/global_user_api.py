@@ -681,6 +681,7 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         from_date = self.get_body_argument('from_date')
         to_date   = self.get_body_argument('to_date')
         display_mode = self.get_body_argument('display_mode')
+        metric_type = self.get_body_argument('metric_type')
 
         # 'display_mode'
         if display_mode == 'aggregated':
@@ -689,6 +690,14 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
             group_by_clause = 'origin_wl_id'
         else:
             return self.write_api_response("", False, "Inavlid display_mode")
+
+        # 'metric_type'
+        if metric_type == 'earnings':
+            metric_type = 'edugorilla_earning'
+        elif metric_type == 'sales':
+            metric_type = 'sale_amount'
+        else:
+            return self.write_api_response("", False, "Inavlid metric_type")
 
         optional_q, optional_q_args = [], []
 
@@ -723,12 +732,12 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
 
                     # Get data
                     q = '''
-                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(edugorilla_earning)::FLOAT AS edugorilla_earning
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(%s)::FLOAT AS edugorilla_earning
                         FROM all_wl_client_payment_transactions AS WCPT
-                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.edugorilla_earning > 0
+                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.%s > 0
                         GROUP BY truncated_date, %s
                         ORDER BY truncated_date;
-                        ''' % (date_unit, group_by_clause, group_by_clause)
+                        ''' % (date_unit, group_by_clause, metric_type, metric_type, group_by_clause)
                     result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
 
                     # Get clients meta

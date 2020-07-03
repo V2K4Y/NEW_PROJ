@@ -23,7 +23,8 @@ function updateEduGorillaEarning() {
             from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
             to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         }
-        request_ds['display_mode'] = $('#eg_earnings_display_mode').val();
+        request_ds['display_mode'] = $('#display_mode').val();
+        request_ds['metric_type'] = $('#metric_type').val();
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
         return request_ds;
@@ -130,7 +131,7 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, max_legend_c
                 labels: {
                     filter: function (item, data) {
                         // Allow legends only when we are showing for individual clients, as in aggergated it will be meaningless
-                        if ($('#eg_earnings_display_mode').val() == 'individual')
+                        if ($('#display_mode').val() == 'individual')
                         {
                             // Allow only top trending legends
                             if (item.datasetIndex < max_legend_count) {
@@ -190,7 +191,7 @@ function initializeDateRangePicker(card_id, callback) {
     let date_filter_handle = $(`#${card_id} [name='date_filter']`);
     // Convert input object to daterangepicker object allowing to pick date range graphically
     date_filter_handle.daterangepicker({
-        startDate: moment().subtract(29, 'days'),
+        startDate: moment().startOf('year'),
         endDate: moment(),
         ranges: {
             'Today': [moment(), moment()],
