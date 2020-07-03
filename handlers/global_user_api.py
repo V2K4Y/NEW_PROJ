@@ -594,7 +594,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
         # CASE: Zero Transaction
         if not show_zero_transaction:
-            q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+            q = 'PT.sale_amount != $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(0)
 
         # Merge the cases
@@ -618,14 +618,14 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit,  mod_optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
             if db_result:
-                graph_data_ds = [(res['truncated_date'], res['amount'], res['count']) for res in db_result]
+                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count']) for res in db_result]
 
             response_ds = {
                 'data': graph_data_ds,
@@ -640,7 +640,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get transactions data
                 q_data = '''
-                    SELECT PT.origin_wl_id, PT.amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
@@ -666,11 +666,71 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
             page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
             response_ds = {
-                'paged_results': [[_['amount'], _['date_created'], _['origin_wl_id']] for _ in paged_results],
+                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id']] for _ in paged_results],
                 'page_count': page_count,
                 'clients_meta': clients_meta_organized
             }
         self.write_api_response(response_ds)
+
+
+class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument("action")
+        from_date = self.get_body_argument('from_date')
+        to_date   = self.get_body_argument('to_date')
+
+        optional_q, optional_q_args = [], []
+
+        # CASE: Date
+        if from_date:
+            q = 'date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+        if action == 'edugorilla_earnings':
+            async with self.settings['pool'].acquire() as connection:
+                # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between user choosen "from_date" and "to_date"
+                q = '''
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM all_wl_client_payment_transactions
+                    %s;
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                    # Get data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(edugorilla_earning)::FLOAT AS edugorilla_earning
+                        FROM all_wl_client_payment_transactions AS WCPT
+                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.edugorilla_earning > 0
+                        GROUP BY truncated_date
+                        ORDER BY truncated_date;
+                        ''' % date_unit
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+                else:
+                    date_unit, result_dataset = None, []
+
+            remodelled_dataset = [(res['truncated_date'], 'Total', res['edugorilla_earning']) for res in result_dataset]
+
+            # Return response
+            response_ds = {
+                'data': remodelled_dataset,
+                'date_unit': date_unit
+            }
+            return self.write_api_response(response_ds)
 
 
 class Revenue(GlobalUser_BaseHandler):
