@@ -38,7 +38,7 @@ function getPaymentDetails(page_id=1) {
             let dataset = json_data['data'];
             let unit = json_data['date_unit'];
             let date_format = getDateFormatFromDateUnit(unit);
-            let total_sales = 0, total_volume = 0;
+            let total_sales = 0, total_earnings=0, total_volume = 0;
             let sales_graph_ds = {
                 'amount': [],
                 'volume': [],
@@ -52,11 +52,13 @@ function getPaymentDetails(page_id=1) {
                 sales_graph_ds['volume'].push(data[2]);
                 total_sales += data[1];
                 total_volume += data[2];
+                total_earnings += data[3]
             });
             // Draw graph
             createGraph(sales_graph_ds, date_format, unit);
             $("#total_sales").html('&#8377;' + total_sales.toLocaleString("en-IN"));
             $("#total_volume").html(total_volume.toLocaleString("en-IN"));
+            $("#total_earnings").html('&#8377;' + total_earnings.toLocaleString("en-IN"));
        });
     }
 
@@ -130,6 +132,7 @@ function generateTableHTML(filter_data, clients_meta, page_id = null) {
                 </td>
                 <td>${clients_meta[da[2]]['name_brand']}</td>
                 <td>${da[0]}</td>
+                <td>${da[3] === null ? '-' : da[3]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[1])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[1])}</div>
@@ -144,7 +147,8 @@ function generateTableHTML(filter_data, clients_meta, page_id = null) {
                         <th>#</th>
                         <th><i class="icon-people"></i></th>
                         <th>Client</th>
-                        <th>Amount</th>
+                        <th>Sale Amount</th>
+                        <th>EduGorilla Earning</th>
                         <th>Date</th>
                     </tr>
                 </thead>
@@ -183,7 +187,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
             labels: sales_graph_ds['date'],
             datasets: [
                 {
-                    "label": "Earnings",
+                    "label": "Sales",
                     "data": sales_graph_ds['amount'],
                     "fill": false,
                     "borderColor": "#ff6384",
@@ -221,7 +225,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Earnings',
+                            labelString: 'Sales',
                         }
                     },
                     {

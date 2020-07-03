@@ -618,14 +618,14 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, COUNT(1)
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit,  mod_optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
             if db_result:
-                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count']) for res in db_result]
+                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['edugorilla_earning']) for res in db_result]
 
             response_ds = {
                 'data': graph_data_ds,
@@ -640,7 +640,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get transactions data
                 q_data = '''
-                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
@@ -666,7 +666,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
             page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
             response_ds = {
-                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id']] for _ in paged_results],
+                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning']] for _ in paged_results],
                 'page_count': page_count,
                 'clients_meta': clients_meta_organized
             }

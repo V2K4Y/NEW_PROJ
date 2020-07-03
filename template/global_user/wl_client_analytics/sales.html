@@ -85,28 +85,22 @@
                 </div>
             </div>
             <div class="card-body">
-                <!-- Total Amount -->
-                <div class="row text-center">
-                    <div class="col-sm-12 col-md-6 right-border-md">
-                        <div class="pull-right-md">
-                            <span class="h5">
-                                <!-- Earning is verb where Earnings is Noun.That's why we are using 'Total Earnings' instead of 'Total Earning' -->
-                                <strong>Total Sales: </strong>
-                                <span id="total_sales"></span>
-                            </span>
-                        </div>
-                    </div>
+                <div class="row text-center justify-content-center">
                     <div class="col-sm-12 col-md-6">
-                        <div class="pull-left-md">
-                            <span class="h5">
-                                <!-- 
-                                    Transaction is treated as a single entity, hence it require its plural form while grouping.
-                                    That's why we are using 'Total Transactions' instead of 'Total Transaction'
-                                 -->
-                                <strong>Total Transactions: </strong>
-                                <span id="total_volume"></span>
-                            </span>
-                        </div>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>Total Sales: <span id="total_sales"></span></td>
+                                    <td>
+                                        <div>Total EduGorilla Earnings: <span id="total_earnings"></span></div>
+                                        <div><small class="text-muted">earnings from only clients' are considered</small></div>
+                                    </td>
+                                    <td>Total Transactions: <span id="total_volume"></span></td>
+                                </tr>
+                                <tr class="small text-muted">
+                                    <td colspan="3">Earning = Sale - Gateway Charge - Client Commission</tr></td>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
                 <!-- Filters -->
