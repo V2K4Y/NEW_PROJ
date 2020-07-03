@@ -1,6 +1,8 @@
+import os, json
+from datetime import datetime, timezone
+
 from dotenv import load_dotenv
 import asyncpg, asyncio
-import os
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -16,27 +18,117 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-
+async def updateTransactions(pool):
     async with pool.acquire() as connection:
-            wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
-            for wlc in wl_clients:
-                print('>> Taking data from domain: %s' % wlc['domain'])
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO all_wl_client_payment_transactions(
-                            local_primary_key, origin_wl_id, amount, date_created
-                            )
-                            SELECT ID, $1, amount, date_created
-                            FROM eg_%s_payment_transactions
-                            WHERE ID NOT IN (
-                                SELECT local_primary_key
-                                FROM all_wl_client_payment_transactions
-                                WHERE origin_wl_id=$1
-                            )
-                        ''' % wlc['id']
-                    await connection.execute(q, wlc['id'])
+        wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
+        for wlc in wl_clients:
+            print('>> Taking data from domain: %s' % wlc['domain'])
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO all_wl_client_payment_transactions(
+                        local_primary_key, origin_wl_id, sale_amount, date_created
+                        )
+                        SELECT ID, $1, amount, date_created
+                        FROM eg_%s_payment_transactions
+                        WHERE ID NOT IN (
+                            SELECT local_primary_key
+                            FROM all_wl_client_payment_transactions
+                            WHERE origin_wl_id=$1
+                        )
+                    ''' % wlc['id']
+                await connection.execute(q, wlc['id'])
+
+
+async def updateRevenueEarning(pool):
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT WC.ID, WC.domain, WC.fqdn, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown
+            FROM eg_affiliate_client_revenue_relationship CRR
+            INNER JOIN eg_whitelabel_clients AS WC ON WC.ID = CRR.origin_wl_id
+            WHERE CRR.currently_active=true
+            ORDER BY WC.ID;
+            '''
+        wl_clients = await connection.fetch(q)
+
+    for wlc in wl_clients:
+        async with pool.acquire() as connection:
+            revenue_relationship_model_code = wlc['revenue_relationship_model_code']
+            revenue_relationship_breakdown = json.loads(wlc['revenue_relationship_breakdown'])
+            curr_client_all_rows_ds = []
+
+            # Get only those rows for which the client earning is not calculated
+            q = '''
+                SELECT WCPT.ID, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created, EP.pack_type, EP.validity::TEXT
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID
+                WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL
+                ORDER BY PT.date_created
+                ''' % wlc['id']
+            all_transactions = await connection.fetch(q, wlc['id'])
+            if len(all_transactions) == 0:
+                continue
+
+            print('>> Checking for client:', wlc['domain'], "|", wlc['id'])
+            print('   | Client total rows:', len(all_transactions))
+            for row in all_transactions:
+                if not row['amount']:
+                    continue
+
+                sales_amount = row['amount']
+                payment_gateway_charge = 0.02 * sales_amount
+                unaccounted_sales, client_earning, edugorilla_earning = None, None, None
+
+                if row['client_earning']:
+                    client_revenue_released_by_edugorilla = row['client_earning']
+                else:
+                    # Control here implies that these are old transactions when the payment settlement relationship was not activated
+                    pack_type = row['pack_type']
+                    validity = row['validity']
+
+                    if revenue_relationship_model_code == 1:
+                        if pack_type not in revenue_relationship_breakdown:
+                            unaccounted_sales = sales_amount
+                        else:
+                            if validity not in revenue_relationship_breakdown[pack_type]:
+                                # In case you are thinking why its not written with if-else, please jump out of any window nearest to you
+                                unaccounted_sales = sales_amount
+                            else:
+                                curr_pack_base_price = revenue_relationship_breakdown[pack_type][validity]
+                                client_revenue_released_by_edugorilla = max(0, sales_amount - payment_gateway_charge - curr_pack_base_price)
+                    elif revenue_relationship_model_code == 2:
+                        client_revenue_released_by_edugorilla = (sales_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
+                    else:
+                        msg = "Invalid revenue relationship model: %s" % repr(revenue_relationship_model_code)
+                        raise Exception(msg)
+
+                if unaccounted_sales is None:
+                    client_revenue_released_by_edugorilla = round(client_revenue_released_by_edugorilla, 2)
+                    dynamic_settlement_charge = round(client_revenue_released_by_edugorilla * 0.00295, 2)
+                    client_earning = round(client_revenue_released_by_edugorilla - dynamic_settlement_charge, 2)
+                    edugorilla_earning = round(sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla, 2)
+
+                curr_row_ds = [
+                    client_earning,
+                    edugorilla_earning,
+                    unaccounted_sales,
+                    row['id']
+                ]
+                curr_client_all_rows_ds.append(curr_row_ds)
+
+            async with connection.transaction():
+                q = '''
+                    UPDATE all_wl_client_payment_transactions
+                    SET client_earning=$1, edugorilla_earning=$2, unaccounted_sales=$3
+                    WHERE ID=$4
+                    '''
+                await connection.executemany(q, curr_client_all_rows_ds)
+
+
+async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    await updateTransactions(pool)
+    await updateRevenueEarning(pool)
 
 
 if __name__ == '__main__':
