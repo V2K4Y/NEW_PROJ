@@ -3,7 +3,7 @@
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test</title>
-	
+
 	<meta property="og:title" content="Are you ready for this year's {{ data['L0_name'] }} exams? Check Your Chances with {{ r_data['name_brand'] }}'s Mock Tests"/>
 	<meta property="og:description" content="Are you worried about {{ data['L0_name'] }} exams' preparation? Here are {{ data['L5_count'] }}+ mock tests available"/>
 
@@ -38,7 +38,7 @@
 						<ul class="TS_breadcrumb_div">
 						  	<li><a target="_self" href="/">Home</a></li>
 						  	<li><a target="_self">{{ data['L0_name'] }}</a></li>
-						</ul> 
+						</ul>
 					</div>
 				</div>
 			</div>
@@ -54,7 +54,7 @@
 					<a ng-repeat="x in allData" target="_self" ng-href="{{!x.url}}">
 						<span class="slct_exam_series_exam">
 							<span class="tst_exam_center">
-								<h4 ng-bind="x.name"></h4>
+								<h4 title="{{!x.name}}"ng-bind="x.name"></h4>
 							</span>
 						</span>
 					</a>
