@@ -57,6 +57,11 @@ body{
 .slct_exam_series_exam h4 {
   color: #555555;
   font-size: 18px;
+  overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 .slct_exam_series_exam p {
   color: #96a4b6;
@@ -149,7 +154,7 @@ ul.TS_breadcrumb_div li a:hover {
     color: #fff;
 }
 /*breadcrumb end*/
-@media (min-width: 280px) and (max-width: 767px){ 
+@media (min-width: 280px) and (max-width: 767px){
 .slct_exam_heading {
   font-size: 25px;
 }
@@ -190,10 +195,11 @@ ul.TS_breadcrumb_div li a:hover {
 .buttom_space {
   margin-bottom: 100px;
 }
-.slct_exam_series_exam {
-  display: table;
-}
+
 .tst_exam_center {
-   display: table-cell;
-   vertical-align: middle;
+
+    align-items: center;
+    margin: auto;
+    justify-content: center;
+
 }

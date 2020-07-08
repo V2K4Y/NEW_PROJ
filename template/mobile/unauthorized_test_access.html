@@ -41,6 +41,12 @@
                             <h3 class="nfp_headingText">Re-attempt now allowed</h3>
                             {% raw error_msg %}
                         </div>
+                        {% elif error_code == 415 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">Previous test was not submitted!</h3>
+                            {% raw error_msg %}
+                        </div>
                         {% end %}
                     </div>
                 </div>
