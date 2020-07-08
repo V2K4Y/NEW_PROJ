@@ -238,7 +238,32 @@ class TestApp(BaseHandler):
                 else:
                     return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
         ############################################################################################
-
+        # If any test session active already in database then show error first time
+        # Check if a previous test exists in test session of same user
+        if self.x_device_auth_mech != 'header_based':
+            user_consent = self.get_argument('attempt_current_test', None)
+            if user_consent:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # If user want to proceed for current test then delete the remaining sessions 
+                        q = "DELETE FROM eg_%s_test_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user)
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(1) FROM eg_%s_test_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                    previous_token = await connection.fetchval(q, self.current_user)
+                if previous_token:
+                    error_code = 415
+                    error_msg = '''
+                        <p class="nfp_P_Text">You have not subbmitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
+                        <b><a href="/testapp/%s?attempt_current_test=1">Click Here</a> To attempt this test</b>
+                        ''' % l5_id
+                    if self.isMobile():
+                        return self.render("mobile/unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
+                    else:
+                        return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
+        ############################################################################################
+                
         if self.isMobile():
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
