@@ -64,6 +64,7 @@ class Homepage(GlobalUser_BaseHandler):
                     AND meta_key = ANY($2::text[]);
                     '''
                 clients_meta = await connection.fetch(q, [cl['id'] for cl in clients], ['logo_header', 'name_brand'])
+
                 # Calculate total sales figures  (TODO: Query design highly unoptimized. Design change needed ASAP)
                 qp1 = ["SELECT %s AS client_id, COALESCE( SUM(amount) , 0 ) AS total FROM eg_%s_payment_transactions" % (cl['id'], cl['id'])
                         for cl in clients]
@@ -570,7 +571,24 @@ class ClientsPendingSettlement(GlobalUser_BaseHandler):
         return self.write_api_response(data)
 
 
-class Transactions(GlobalUser_BaseHandler):
+class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_all_client_names':
+            async with self.settings['pool'].acquire() as connection:
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = 'name_brand';
+                    '''
+                clients_meta = await connection.fetch(q)
+            response_ds = [[cm['client_id'], cm['meta_value']] for cm in clients_meta]
+            return self.write_api_response(response_ds)
+
+
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
@@ -578,6 +596,12 @@ class Transactions(GlobalUser_BaseHandler):
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
         show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
+        wl_client_id = self.get_body_argument('wl_client_id').strip()
+        if wl_client_id:
+            wl_client_id = int(wl_client_id)
+        else:
+            wl_client_id = None
+
 
         optional_q, optional_q_args = [], []
 
@@ -591,9 +615,14 @@ class Transactions(GlobalUser_BaseHandler):
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
 
+        # CASE: Client ID
+        if wl_client_id:
+            q = 'PT.origin_wl_id =  $%s' % str(len(optional_q)+1)
+            optional_q.append(q); optional_q_args.append(wl_client_id)
+
         # CASE: Zero Transaction
         if not show_zero_transaction:
-            q = 'PT.amount != $%s' % str(len(optional_q) + 1)
+            q = 'PT.sale_amount != $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(0)
 
         # Merge the cases
@@ -601,10 +630,7 @@ class Transactions(GlobalUser_BaseHandler):
         mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
         if action == 'get_graph_data':
-            response_ds = {
-                'data': [],
-                'date_unit': None,
-            }
+            graph_data_ds, date_unit = [], None
 
             async with self.settings['pool'].acquire() as connection:
                 # Get from_date and to_date from the server and aggregate data according to date_unit
@@ -614,43 +640,160 @@ class Transactions(GlobalUser_BaseHandler):
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ''' %  mod_optional_q
-                results = await connection.fetchrow(q, *optional_q_args)
-
-                if results['from_date'] and results['to_date']:
+                calibrated_date_range = await connection.fetchrow(q, *optional_q_args)
+                db_result = []
+                if calibrated_date_range['from_date'] and calibrated_date_range['to_date']:
                     # Get payment data in required timeframe
-                    date_unit = getDateUnitUsingDaysgap(None, [results['from_date'], results['to_date']])
+                    date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.amount)::FLOAT AS amount, COUNT(1)
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit,  mod_optional_q)
-                    results = await connection.fetch(q, *optional_q_args)
-                    response_ds['data'] = [(res['truncated_date'], res['amount'], res['count']) for res in results]
-                    response_ds['date_unit'] = date_unit
+                    db_result = await connection.fetch(q, *optional_q_args)
+            if db_result:
+                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['edugorilla_earning']) for res in db_result]
+
+            response_ds = {
+                'data': graph_data_ds,
+                'date_unit': date_unit
+            }
             return self.write_api_response(response_ds)
 
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
-            offset = (page_no - 1) * 50
+            max_rows_per_page = 50
+            offset = (page_no - 1) * max_rows_per_page
             async with self.settings['pool'].acquire() as connection:
-                q_count = '''
-                    SELECT COUNT(1)
-                    FROM all_wl_client_payment_transactions AS PT
-                    %s
-                    ''' %  mod_optional_q
+                # Get transactions data
                 q_data = '''
-                    SELECT PT.amount::FLOAT, PT.date_created::TEXT
+                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
-                count = await connection.fetchval(q_count, *optional_q_args)
-            DS = dict()
-            DS['paged_results'] = [[_['amount'], _['date_created']] for _ in paged_results]
-            DS['count'] = count
-        self.write_api_response(DS)
+
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);
+                    '''
+                clients_meta = await connection.fetch(q, [pr['origin_wl_id'] for pr in paged_results], ['logo_header', 'name_brand'])
+
+            # Inittially my thought was to not re-organize it. But if you think about it, anyway you had to iterate and make
+            # a list out of it before sending back as response. So anyway if an iteration is supposed to happen, we invest those CPU cycles for 'dict'
+            clients_meta_organized = dict()
+            for cm in clients_meta:
+                if cm['client_id'] not in clients_meta_organized:
+                    clients_meta_organized[cm['client_id']] = dict()
+                clients_meta_organized[cm['client_id']][cm['meta_key']] = cm['meta_value']
+
+            page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
+            response_ds = {
+                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning']] for _ in paged_results],
+                'page_count': page_count,
+                'clients_meta': clients_meta_organized
+            }
+        self.write_api_response(response_ds)
+
+
+class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument("action")
+
+        from_date = self.get_body_argument('from_date')
+        to_date   = self.get_body_argument('to_date')
+        display_mode = self.get_body_argument('display_mode')
+        metric_type = self.get_body_argument('metric_type')
+
+        # 'display_mode'
+        if display_mode == 'aggregated':
+            group_by_clause = 1
+        elif display_mode == 'individual':
+            group_by_clause = 'origin_wl_id'
+        else:
+            return self.write_api_response("", False, "Inavlid display_mode")
+
+        # 'metric_type'
+        if metric_type == 'earnings':
+            metric_type = 'edugorilla_earning'
+        elif metric_type == 'sales':
+            metric_type = 'sale_amount'
+        else:
+            return self.write_api_response("", False, "Inavlid metric_type")
+
+        optional_q, optional_q_args = [], []
+
+        # CASE: Date
+        if from_date:
+            q = 'date_created >= $%s' % str(len(optional_q)+1)
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(from_date)
+        if to_date:
+            q = 'date_created <= $%s' % str(len(optional_q)+1)
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+            optional_q.append(q); optional_q_args.append(to_date)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+        if action == 'edugorilla_earnings':
+            async with self.settings['pool'].acquire() as connection:
+                # Get actual datapoint "from_date" and "to_date" from the server and aggregate data according to date_unit
+                # which is calculated from days_gap between user choosen "from_date" and "to_date"
+                q = '''
+                    SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
+                    FROM all_wl_client_payment_transactions
+                    %s;
+                    ''' % mod_optional_q
+                result_daterange = await connection.fetchrow(q, *optional_q_args)
+
+                if result_daterange['from_date'] and result_daterange['to_date']:
+                    # Get date unit
+                    date_unit = getDateUnitUsingDaysgap(None, [result_daterange['from_date'], result_daterange['to_date']])
+
+                    # Get data
+                    q = '''
+                        SELECT DATE_TRUNC('%s', WCPT.date_created at time zone '-05:30')::TEXT AS truncated_date, %s AS origin_wl_id, SUM(%s)::FLOAT AS edugorilla_earning
+                        FROM all_wl_client_payment_transactions AS WCPT
+                        WHERE WCPT.date_created BETWEEN $1 AND $2 AND WCPT.%s > 0
+                        GROUP BY truncated_date, %s
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, group_by_clause, metric_type, metric_type, group_by_clause)
+                    result_dataset = await connection.fetch(q, result_daterange['from_date'], result_daterange['to_date'])
+
+                    # Get clients meta
+                    q = '''
+                        SELECT client_id, meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = ANY($1::int[])
+                        AND meta_key = ANY($2::text[]);
+                        '''
+                    clients_meta = await connection.fetch(q, {rd['origin_wl_id'] for rd in result_dataset}, ['name_brand'])
+                else:
+                    date_unit, result_dataset = None, []
+
+            if date_unit is not None:
+                if group_by_clause == 1:
+                    clients_meta_organized = {1: 'Total'}
+                else:
+                    clients_meta_organized = {cm['client_id']:cm['meta_value']  for cm in clients_meta}
+                remodelled_dataset = [(res['truncated_date'], clients_meta_organized[res['origin_wl_id']], res['edugorilla_earning']) for res in result_dataset]
+            else:
+                remodelled_dataset = []
+
+            # Return response
+            response_ds = {
+                'data': remodelled_dataset,
+                'date_unit': date_unit,
+            }
+            return self.write_api_response(response_ds)
 
 
 class Revenue(GlobalUser_BaseHandler):

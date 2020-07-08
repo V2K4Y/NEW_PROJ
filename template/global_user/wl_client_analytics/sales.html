@@ -1,8 +1,9 @@
-{% extends base.html %}
+{% extends ../base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" href="{{ static_url('css/global_user/transactions.css') }}">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
 <style>
     .egAlertTop {
         position: fixed;
@@ -85,40 +86,48 @@
                 </div>
             </div>
             <div class="card-body">
-                <!-- Total Amount -->
-                <div class="row text-center">
-                    <div class="col-sm-12 col-md-6 right-border-md">
-                        <div class="pull-right-md">
-                            <span class="h5">
-                                <!-- Earning is verb where Earnings is Noun.That's why we are using 'Total Earnings' instead of 'Total Earning' -->
-                                <strong>Total Earnings: </strong>
-                                <span id="total_amount"></span>
-                            </span>
-                        </div>
-                    </div>
+                <div class="row text-center justify-content-center">
                     <div class="col-sm-12 col-md-6">
-                        <div class="pull-left-md">
-                            <span class="h5">
-                                <!-- 
-                                    Transaction is treated as a single entity, hence it require its plural form while grouping.
-                                    That's why we are using 'Total Transactions' instead of 'Total Transaction'
-                                 -->
-                                <strong>Total Transactions: </strong>
-                                <span id="total_volume"></span>
-                            </span>
-                        </div>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>Total Sales: <span id="total_sales"></span></td>
+                                    <td>
+                                        <div>Total EduGorilla Earnings: <span id="total_earnings"></span></div>
+                                        <div><small class="text-muted">earnings from only clients' are considered</small></div>
+                                    </td>
+                                    <td>Total Transactions: <span id="total_volume"></span></td>
+                                </tr>
+                                <tr class="small text-muted">
+                                    <td colspan="3">Earning = Sale - Gateway Charge - Client Commission</tr></td>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
                 <!-- Filters -->
                 <form>
                     <div class="row justify-content-center">
-                        <div class="col-sm-12 col-md-6">
+                        <div class="col-sm-12 col-md-5">
                             <div class="callout callout-info margin-tb">
                                 <small class="text-muted">Filter By Date</small>
                                 <div class="input-group">
                                     <!-- Cursor for date_filter will not be visible by applying inline styling -->
                                     <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
                                     <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info margin-tb">
+                                <small class="text-muted">Client</small>
+                                <div class="input-group">
+                                    <!-- Below holds the actual clientname -->
+                                    <input class="form-control dropdown-input" id="wl_client_name">
+                                    <!-- Below holds the ID that is hidden but will be used in API call -->
+                                    <input type="number" id="wl_client_id" style="display: none;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearClientName();">
                                         <i class="cui-circle-x" style="font-size: 1.2em;"></i>
                                     </span>
                                 </div>
@@ -153,6 +162,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js" async></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="{{ static_url('js/global_user/transactions.js') }}"></script>
+<script src="{{ static_url('js/global_user/wl_client_analytics/sales.js') }}"></script>
 {% end %}

@@ -1591,16 +1591,31 @@ CREATE TABLE eg_xda_devices (
 
 '''
 This is a temporary solution to list transactions happening across all wl_clients and plot a corresponding graph in global user dashboard.
-And in this process only the "amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
+And in this process only the "sale_amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
 for that "origin_wl_id" so that later when we need to get back to the actual details, we can easily do so.
 Again this table will get updated occassionally with a script at day-end.
+
+Idea of other columns:
+    • sale_amount      : Value of the actual package sold
+    • client_earning    : Amount that the client earned from the package sale. This is calculated from the revenue relationship we have with the client.
+                          Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
+                          As of now these are calculated from a script triggered by cron.
+    • edugorilla_earning: Amount that EduGorilla earned from the package sale. This is calculated from the revenue relationship we have with the client.
+                          Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
+                          As of now these are calculated from a script triggered by cron.
+    • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
+                          And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
+                          it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
 '''
 all_wl_clients_transactions = '''
 CREATE TABLE all_wl_client_payment_transactions (
     ID SERIAL NOT NULL,
     local_primary_key INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    amount NUMERIC(7, 2) NOT NULL,
+    sale_amount NUMERIC(7, 2) NOT NULL,
+    client_earning NUMERIC(7, 2),
+    edugorilla_earning NUMERIC(7, 2),
+    unaccounted_sales NUMERIC(7, 2),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
