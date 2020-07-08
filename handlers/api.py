@@ -515,16 +515,39 @@ class ClassroomAssistance(BaseHandler):
         date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
         date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
         async with self.settings['pool'].acquire() as connection:
+            '''
+            If two or more schedules have same start and end time then sch_id is used for ordering the result
+            '''
             q = '''
                 SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, T.id as test_id, T.test_name
                 FROM eg_%s_group_user_map AS GUM
                 INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
                 INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
                 INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
-                WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3;
+                WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3
+                ORDER BY sch_start DESC, sch_end ASC, sch_id ASC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             schedules = await connection.fetch(q, self.current_user, date_start, date_end)
-        DS = [ [_['sch_id'], _['sch_name'], _['sch_desp'], _['sch_start'], _['sch_end'], _['test_id'], _['test_name'] ] for _ in schedules ]
+
+        DS = []
+        prev_sch_id = -1
+        for row in schedules:
+            '''
+            If sch_id changes between tests it means a new schedule group needs to be created as sch_id is also used for ordering the results
+            '''
+            if prev_sch_id != row['sch_id']:
+                DS.append({
+                    'sch_id' : row['sch_id'],
+                    'sch_name' : row['sch_name'],
+                    'sch_start' : row['sch_start'],
+                    'sch_end' : row['sch_end'],
+                    'test_details' : [{
+                            'test_id': row['test_id'], 'test_name': row['test_name']
+                        }]
+                    })
+            else:
+                DS[-1]['test_details'].append({'test_id': row['test_id'], 'test_name': row['test_name']})
+            prev_sch_id = row['sch_id']
         self.write_api_response(DS)
 
 
