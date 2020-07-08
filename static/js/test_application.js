@@ -374,9 +374,13 @@
 		$scope.get_test = function () {
 			$scope.ajaxLoading = true;
 			$scope.test_summ = [{"id":1, "name":"test1"}];
+			let test_url = `/api/v1/testapp/testget/${location.pathname.split('/')[2]}`;
+			if ($location.search().attempt_current_test) {
+				test_url += '?attempt_current_test=1'
+			}
 			var req = {
 				method: 'GET',
-				url: '/api/v1/testapp/testget/' + location.pathname.split('/')[2],
+				url: test_url,
 				data: angular.toJson($scope.test_summ),
 				headers: {
 					'Content-Type': 'application/json'
