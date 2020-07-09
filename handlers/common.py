@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from dateutil import tz
 from urllib.parse import urlencode
 
 import tornado.ioloop
@@ -250,14 +251,27 @@ class TestApp(BaseHandler):
                         await connection.execute(q, self.current_user)
             else:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT COUNT(1) FROM eg_%s_test_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                    previous_token = await connection.fetchval(q, self.current_user)
-                if previous_token:
+                    q = "SELECT test_name FROM eg_tests WHERE ID=$1;"
+                    current_test_name = await connection.fetchval(q, l5_id)
+                    q = '''
+                        SELECT ET.test_name, ETS.date_created::TEXT
+                        FROM eg_%s_test_session AS ETS
+                        INNER JOIN eg_tests AS ET ON ET.ID=ETS.test_id
+                        WHERE user_id=$1
+                        ORDER BY ETS.date_created DESC;
+                        ''' % self.eg_hosttable_prefix
+                    previous_test = await connection.fetchrow(q, self.current_user)
+                if previous_test:
+                    date_created_utc = datetime.strptime(previous_test['date_created'], '%Y-%m-%d %H:%M:%S.%f')
+                    date_created_local = date_created_utc.replace(tzinfo=tz.gettz('UTC')).astimezone(tz.gettz('Asia/Kolkata'))
+                    date_created_local = date_created_local.strftime('%d-%m-%Y %H:%M %p')
                     error_code = 415
                     error_msg = '''
-                        <p class="nfp_P_Text">You have not subbmitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
-                        <b><a href="/testapp/%s?attempt_current_test=1">Click Here</a> To attempt this test</b>
-                        ''' % l5_id
+                        <p class="nfp_P_Text">You have not submitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
+                        <h4><a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success">Click Here</button></a> to attempt the current test: <i>%s</i></h4>
+                        <hr class="hr-line"><h4>Previous Test Details</h4><div class="table-responsive">
+                        <table class="table table-bordered"><thead><tr><th class="text-center">Test Name</th><th class="text-center">Date Started</th></tr></thead><tbody><tr><td>%s</td><td>%s</td></tr></tbody></table></div>
+                        ''' % (l5_id, current_test_name, previous_test['test_name'], date_created_local)
                     if self.isMobile():
                         return self.render("mobile/unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
                     else:
