@@ -149,10 +149,37 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_meta
                     WHERE meta_key = ANY($1::text[]) AND client_id = $2;
                     '''
-                res = await connection.fetch(q, keys, client_id)
+                db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
-            response_ds = {x['meta_key']: x['meta_value'] for x in res}
+
+                # Get assigned representative details
+                q = '''
+                    SELECT GU.ID
+                    FROM eg_global_user_assigned_clients AS UAC
+                    INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
+                    WHERE UAC.origin_wl_id = $1;
+                    '''
+                assigned_sales_representative = await connection.fetchval(q, client_id)
+
+            response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
             response_ds['fqdn'] = fqdn
+            if assigned_sales_representative:
+                response_ds['assigned_sales_representative'] = assigned_sales_representative
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_organization_sales_representatives':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, user_name
+                    FROM eg_global_users
+                    WHERE access_level=7 AND origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    );
+                    '''
+                db_result = await connection.fetch(q, self.current_user)
+            response_ds = [[user['id'], user['user_name']] for user in db_result]
             return self.write_api_response(response_ds)
 
         elif action == 'allotted_coupon_detail':
@@ -419,6 +446,22 @@ class Clients(GlobalUser_BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                     await connection.executemany(q, data)
+            self.write_api_response(1)
+
+        elif action == 'sales_representative_details_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            representative_id = int(json_data['reprsentative_id'])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Below statement is useful to insert as well as update. Update might be needed when we want to change the assigned representative
+                    q = '''
+                        INSERT INTO eg_global_user_assigned_clients(global_user_id, origin_wl_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(origin_wl_id) DO UPDATE
+                        SET global_user_id=$1;
+                        '''
+                    await connection.execute(q, representative_id, client_id)
             self.write_api_response(1)
 
         elif action == 'coupon_group_prices_submit':

@@ -1231,15 +1231,21 @@ CREATE TABLE eg_whitelabel_client_features (
 
 
 '''
-This is meant for following global users:
-    1. Affiliates
-       These are individuals which can sell Whitelabel Product to other clients.
-       It has following priviledges
-           • It should be able to track the sales made by its clients
-    
-    2. Sales & Marketing
+This is meant for following global users. As of now following kinds of users exist in global user dashboards:
+    1. Only analytics view access meant for extrenal team usage / or for access of EduGorilla based analytics that are currently shown
+       in Global User (there is a separate section for EduGorilla B2C analytics in Global user dashboard)
+       user level: 8
+
+    2. Ground Sales Reprsentative
+        These are people for sales, to whom whitelabel clients are assigned.
+        user level: 7
+
+    3. Sales team managers who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 6
 
     3. Super Admins (above whitelabel admins)
+       user level: 0
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -1250,7 +1256,27 @@ CREATE TABLE eg_global_users (
     user_phone VARCHAR(10) UNIQUE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    origin_wl_id INTEGET NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table holds the mapping for the representative assigned to whitelabel clients.
+Eventually this would help to track/manage the sales target achieved by the representative through the sales of whitelabel client.
+
+Note: We keep a UNIQUE conraint on "origin_wl_id" because 1 whitelabel client can have only 1 representative.
+      However 1 representative can be assigned to multiple whitelabel clients.
+'''
+eg_global_user_assigned_clients = '''
+CREATE TABLE eg_global_user_assigned_clients (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL UNIQUE,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 

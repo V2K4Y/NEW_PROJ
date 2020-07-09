@@ -10,12 +10,14 @@ var GRAPH = {                                       // Store Instance of Transac
     'tab_coupon_usage': null,
 };
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
+var ORGANIZATION_SALES_REPRESENTATIVE = [];         // This DS will be used when the client details popup is opened, and a sales resentative will need to be allotted
 
-window.onload = init();
+window.onload = init;
 
 function init() {
     initializeDateRangePicker();
     initializePurchasableCouponGroupsDetails();     // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
+    updateGlobalVariableSalesRepresentatives();     // This will update the global variable 
     getClientsDetails();
     $('[data-toggle="tooltip"]').tooltip();
 }
@@ -171,11 +173,25 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Update remainig details
     let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(resp) {
-        let json_data = resp.result.data;
-        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
+        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false, select_input=false) {
             // This is areally awesome function
             let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
             let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
+            let html_select_input = '';
+            if(select_input) {
+                let representative_exists = false;
+                ORGANIZATION_SALES_REPRESENTATIVE.map(node => {
+                    if(node[0] == form_key_value) {
+                        representative_exists = true;
+                    }
+                    html_select_input += `<option value='${node[0]}' ${node[0] == form_key_value ? 'selected':''}>${node[1]}</option>`;
+                });
+                if(!representative_exists) {
+                    // We need to keep the disable selected option at the top otherwise the required attribute doesn't works
+                    html_select_input = `<option value='' selected disabled>-- No representative assigned --</option>` + html_select_input;
+                }
+                html_select_input = `<div class="col-md-9"><select class="form-control" name="${form_key_name}" required disabled>${html_select_input}</select></div>`;
+            }
             let html_body = '';
             if(fontawesome_class) {
                 html_body = `<i class="fa fa-${fontawesome_class} fa-lg"></i><div class="small text-muted">${form_name}</div>`;
@@ -184,14 +200,16 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             }
             let html = `
             <div class="form-group row">
-                <label class="col-md-3 col-form-label text-center">
-                    ${html_body}
-                </label>
-                ${textarea ? html_textarea : html_input}
+            <label class="col-md-3 col-form-label text-center">
+            ${html_body}
+            </label>
+            ${textarea ? html_textarea : (select_input ? html_select_input : html_input)}
             </div>`;
             return html;
         }
-        let website_details_html="", owner_details_html = "", account_details_html = "";
+
+        let json_data = resp.result.data;
+        let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -213,9 +231,14 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         account_details_html += genFormHTML(null, "A/c Number", "bank_ac_no", json_data['bank_ac_no']);
         account_details_html += genFormHTML(null, "IFSC Code", "bank_ifsc", json_data['bank_ifsc']);
         account_details_html += genFormHTML(null, "Bank Name", "bank_name", json_data['bank_name']);
+        /* Sales representative details */
+        sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
+
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
+        $('#sales_representative_details').html(sales_representative_details_html);
+
         // Add a onlcick action to open website in new tab
         $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
     });
@@ -270,6 +293,17 @@ function tabPaymentTransactions() {
 
 // ####################################### Client's Details Page Functions ############################
 
+function ownerDetailsEdit() {
+    // Remove diabled
+    $('#owner_details').find('input').removeAttr('disabled');
+    $('#owner_details').find('textarea').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Add submit button
+    $('#owner_details_submit_button').fadeIn();
+}
+
 function submitOwnerDetails() {
     // Check form validity
     let form_handle = $('#owner_details').parent();
@@ -312,17 +346,6 @@ function submitOwnerDetails() {
     });
 }
 
-function ownerDetailsEdit() {
-    // Remove diabled
-    $('#owner_details').find('input').removeAttr('disabled');
-    $('#owner_details').find('textarea').removeAttr('disabled');
-    // Fade out the pencil icon (hiding would shake elements. hence fading out
-    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
-    $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
-    // Add submit button
-    $('#owner_details_submit_button').fadeIn();
-}
-
 function bankAccountDetailsEdit() {
     // Remove diabled
     $('#bank_account_details').find('input').removeAttr('disabled');
@@ -343,10 +366,53 @@ function submitBankAccountDetails() {
         if(resp.status) {
             // Disable the input form fields
             $('#bank_account_details').find('input').attr('disabled', true);
-            // Fade in the pencil icon
+            // Fade in the pencil icon and enable the tooltip
             $('#bank_account_details_edit_icon').fadeTo(400, 1).tooltip('enable');
             // Hide the submit button
             $('#bank_account_details_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+
+function salesRepresentativeDetailsEdit(enable_forms_edit=true) {
+    if(enable_forms_edit) {
+        // Remove diabled
+        $('#sales_representative_details').find('select').removeAttr('disabled');
+        // Fade out the pencil icon (hiding would shake elements. hence fading out
+        // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+        $('#sales_representative_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+        // Add submit button
+        $('#sales_representative_details_submit_button').fadeIn();
+    } else {
+        $('#sales_representative_details').find('select').prop('disabled', true);
+        $('#sales_representative_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+        $('#sales_representative_details_submit_button').fadeOut();
+    }
+}
+
+function salesRepresentativeDetailsSubmit(btn_node) {
+    let form_node = $(btn_node).parents('form')
+    if(!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let reprsentative_id = form_node.find("select[name='assigned_sales_representative']").val();
+    let url = `/api/v1/global_user/ajax_clients?action=sales_representative_details_submit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'reprsentative_id': reprsentative_id,
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            // Disable form edits
+            salesRepresentativeDetailsEdit(false);
             // Show notification
             generateAlert(true, "Updated Successfully !");
         } else {
@@ -436,6 +502,13 @@ function tabCouponUsage() {
 }
 
 function tabAllottedCouponGroupDetails() {
+    if(!getCurrentClientId()) {
+        // Their is a weird behaviour that need investigation. When the client details menu is popped out some API call for the
+        // aggregated menu are made automatically, even befor the client id is set. Until that issue is not investoigated futher,
+        // I am returnign back the control, without going further
+        return
+    }
+
     let url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
         let html = "", data = response.result.data;
@@ -901,6 +974,13 @@ function tabClientRevenueRelationship() {
         return html;
     }
 
+    if(!getCurrentClientId()) {
+        // Their is a weird behaviour that need investigation. When the client details menu is popped out some API call for the
+        // aggregated menu are made automatically, even befor the client id is set. Until that issue is not investoigated futher,
+        // I am returnign back the control, without going further
+        return
+    }
+
     let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(resp) {
         let html = "";
@@ -1011,6 +1091,21 @@ function drawLineGraph(graph_ds, tab_id, tooltip_callback=false) {
 
 
 //################################### UTILITY FUNCTIONS ###############################################
+
+
+function updateGlobalVariableSalesRepresentatives() {
+    let url =  '/api/v1/global_user/ajax_clients?action=get_organization_sales_representatives'
+    $.get(url, function(resp) {
+        if(resp.status) {
+            ORGANIZATION_SALES_REPRESENTATIVE = resp.result.data;
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
+
 
 function applyFilters() {
     // If any filter is appliled, render graph and table data for that filter
