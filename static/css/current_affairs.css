@@ -9,7 +9,7 @@ li.page-item.active .page-link:hover {
   color: white !important;
 }
 
-/* 
+/*
   Narrow conatiner to decrease effective-width on large screens.
 */
 @media (min-width: 576px) {
@@ -46,18 +46,18 @@ li.page-item.active .page-link:hover {
 }
 
 
-@media (min-width: 576px) { 
+@media (min-width: 576px) {
   .edith .pagination-md .page-link {
       padding: 0.5rem 1.25rem;
       font-size: 1.35rem;
       line-height: 1.25;
   }
-  
+
   .edith .pagination-md .page-item:first-child .page-link {
       border-top-left-radius: 0.3rem;
       border-bottom-left-radius: 0.3rem;
   }
-  
+
   .edith .pagination-md .page-item:last-child .page-link {
       border-top-right-radius: 0.3rem;
       border-bottom-right-radius: 0.3rem;
@@ -69,19 +69,19 @@ li.page-item.active .page-link:hover {
       font-size: 0.875rem;
       line-height: 1.5;
   }
-  
+
   .edith .pagination-md .page-item:first-child .page-link {
       border-top-left-radius: 0.2rem;
       border-bottom-left-radius: 0.2rem;
   }
-  
+
   .edith .pagination-md .page-item:last-child .page-link {
       border-top-right-radius: 0.2rem;
       border-bottom-right-radius: 0.2rem;
   }
 }
 
-/* 
+/*
   Styling for dynamic icon on each CA card corresponding to its date.
 */
 .edith .dynamic-cal-icon .fa-calendar {
@@ -93,9 +93,10 @@ li.page-item.active .page-link:hover {
 }
 
 .edith .dynamic-cal-icon .fa-stack-1x .icon-date{
-  font-size:26px; 
-  margin-top: 11px; 
+  font-size:26px;
+  margin-top: 11px;
   display:block;
+  white-space: nowrap;
 }
 
 .edith .lead {
@@ -106,8 +107,8 @@ li.page-item.active .page-link:hover {
 /* =============== */
 /*
 Using CSS transitions for when the enter and move events
-are triggered for the element that has the `ca-repeated-elem` class. 
-In this case, the CA item cards. 
+are triggered for the element that has the `ca-repeated-elem` class.
+In this case, the CA item cards.
 */
 /* Animations currently set to 0s for desktop. May change later. */
 .ca-repeated-elem.ng-enter, .ca-repeated-elem.ng-move {
@@ -136,7 +137,7 @@ In this case, the CA item cards.
 }
 
 
-/* 
+/*
   The animations are defined here.
 */
 @keyframes my_animation_show {
@@ -158,7 +159,7 @@ In this case, the CA item cards.
   30% {
     transform: scale(1.02);
   }
-  100% { 
+  100% {
     opacity:0;
     transform: scale(0.5);
   }
@@ -172,7 +173,7 @@ In this case, the CA item cards.
   30% {
     transform: scale(1.02);
   }
-  100% { 
+  100% {
     opacity:0;
     transform: scale(0.5);
   }
@@ -187,7 +188,7 @@ In this case, the CA item cards.
   70% {
     transform: scale(1.02);
   }
-  100% { 
+  100% {
     opacity:1;
     transform: scale(1);
   }
@@ -201,7 +202,7 @@ In this case, the CA item cards.
   70% {
     transform: scale(1.02);
   }
-  100% { 
+  100% {
     opacity:1;
     transform: scale(1);
   }
@@ -302,4 +303,7 @@ In this case, the CA item cards.
 }
 .loading-cards .mid-loader-stripe {
   width: 40%;
+}
+.overflowing{
+  font-size: 12px !important;
 }
