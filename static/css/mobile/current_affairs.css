@@ -32,7 +32,7 @@
 }
 
 .btn-outline-grey-faded {
-    border-color: lightgray !important; 
+    border-color: lightgray !important;
     color: #4e4e4e !important;
 }
 
@@ -49,7 +49,7 @@
     color: #4e4e4e !important;
 }
 
-/* 
+/*
     Styling for dynamic date icons
 */
 
@@ -62,9 +62,10 @@
 }
 
 .edith .dynamic-cal-icon .fa-stack-1x .icon-date{
-    font-size:26px; 
-    margin-top: 11px; 
+    font-size:26px;
+    margin-top: 11px;
     display:block;
+    white-space: nowrap;
 }
 
 .edith .lead {
@@ -82,7 +83,7 @@
     -webkit-animation:0.1s my_animation;
     animation:0.1s my_animation;
   }
-  
+
   /*
     `.ng-enter-active` and `.ng-move-active` are where the transition destination
     properties are set so that the animation knows what to animate
@@ -93,12 +94,12 @@
     animation:0.1s my_animation;
   }
 
-  
+
   .ca-repeated-elem.ng-leave {
     -webkit-animation:0.1s hide;
     animation:0.1s hide;
   }
-  
+
   @keyframes my_animation {
     from { opacity: 0; }
     to   { opacity: 1; }
@@ -111,7 +112,7 @@
  max-height: 94.5px;
  overflow: hidden;
   border: 1px lightgray solid;
-  border-radius: 2px;} 
+  border-radius: 2px;}
 
 .card-loader {
     background-color: #fff;
@@ -178,4 +179,7 @@
         -webkit-transform: translate3d(100%, 0, 0);
         transform: translate3d(100%, 0, 0);
    }
+}
+.overflowing{
+  font-size: 12px !important;
 }

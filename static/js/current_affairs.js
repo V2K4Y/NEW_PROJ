@@ -1,6 +1,6 @@
 (function() {
 
-    //function to get a casual time diff. between a date and todays date. 
+    //function to get a casual time diff. between a date and todays date.
     // casual_time_arr holds the time diff. strings.
     let toCasualTimeDiff = function(timeval) {
         let today = Date.now();
@@ -8,17 +8,17 @@
         let timeDiff = (Math.abs(today - thatDay) / (1000 * 60 * 60 * 24));
         let casual_time_diff = 'a little while ago';
         let casual_time_arr = [
-          "less than a day ago", 
-          "less than 2 days ago", 
-          "less than 3 days ago", 
-          "less than 4 days ago", 
-          "less than a week ago", 
-          "less than 2 weeks ago", 
-          "less than a month ago", 
-          "less than a six months ago", 
-          "less than a year ago", 
+          "less than a day ago",
+          "less than 2 days ago",
+          "less than 3 days ago",
+          "less than 4 days ago",
+          "less than a week ago",
+          "less than 2 weeks ago",
+          "less than a month ago",
+          "less than a six months ago",
+          "less than a year ago",
           "more than a year ago"];
-      
+
         if (timeDiff <= 1.5 && timeDiff > -1) {
         casual_time_diff = casual_time_arr[0];
         }
@@ -51,7 +51,7 @@
         }
         return casual_time_diff;
       }
-      
+
     TestSeries.controller("CurrentAffairsCtrl", [
         "$scope",
         "$http",
@@ -95,28 +95,47 @@
                             let ca_array = [];
                              //API response data item structure- [0-ID, 1-Title, 2-date_time]
                             response.data.result.data.data.forEach((item) => {
-                               
-                                // current-affairs list view array structure: 
+
+                                // current-affairs list view array structure:
                                 // [id, title, title_date, casual_time_diff ,posted_date, postURL]
                                 let ca_item = [];
-                                ca_item.push(item[0]);  
-                                ca_item.push(item[1]);  
+                                ca_item.push(item[0]);
+                                ca_item.push(item[1]);
 
                                 //extract the date from the title
                                 let dateString = item[2];
                                 let date = new Date(dateString);
-                                
-                                //push date only if it is a valid date.
-                                ca_item.push(isFinite(date.getDate()) ? date.getDate() : '');
 
+                                //push date only if it is a valid date.
+                                // ca_item.push(isFinite(date.getDate()) ? date.getDate() : '');
+                                var hold=item[1].split('-')[1];
+                                hold=hold.split(' ');
+                                var update_date="";
+                                var overflow=hold.includes("&");
+                                if(overflow)
+                                {
+                                      update_date=hold[3]+' '+hold[4]+' '+hold[5];
+                                }
+                                else
+                                {
+                                  update_date=hold[3];
+                                }
+                                ca_item.push(update_date);
                                 //get casual time diff betwenn today and the day article was posted.
                                 ca_item.push(toCasualTimeDiff(date));
                                 ca_item.push(`current_affair/${item[0]}`);
+                                if (overflow)
+                                {
+                                  ca_item.push(1);
+                                }
+                                else {
+                                  ca_item.push(0);
+                                }
                                 ca_array.push(ca_item);
                             })
                             $('#loading-cards').remove();
                             $scope.current_affairs_list = ca_array;
-                                
+
                             let html_footer = '';
                             $.each(pagination(p_num, Math.ceil(response.data.result.data.total_count/10)), function(_, data){
                                 if(isNaN(data)) {
