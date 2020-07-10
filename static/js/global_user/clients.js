@@ -209,7 +209,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         }
 
         let json_data = resp.result.data;
-        let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="";
+        let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -234,10 +234,14 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         /* Sales representative details */
         sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
 
+        /* Client Onboarding Transactions */
+        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false);
+
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
         $('#sales_representative_details').html(sales_representative_details_html);
+        $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
 
         // Add a onlcick action to open website in new tab
         $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
@@ -422,6 +426,55 @@ function salesRepresentativeDetailsSubmit(btn_node) {
         generateAlert(false, "Something went wrong");
     });
 }
+
+function clientOnboardingTransactionsEdit(enable_forms_edit=true) {
+    if(enable_forms_edit) {
+        // Remove diabled
+        $('#client_onboarding_transactions').find('input').removeAttr('disabled');
+        // Fade out the pencil icon (hiding would shake elements. hence fading out
+        // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+        $('#client_onboarding_transactions_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+        // Add submit button
+        $('#client_onboarding_transactions_submit_button').fadeIn();
+    } else {
+        $('#client_onboarding_transactions').find('input').prop('disabled', true);
+        $('#client_onboarding_transactions_edit_icon').fadeTo(400, 1).tooltip('enable');
+        $('#client_onboarding_transactions_submit_button').fadeOut();
+    }
+}
+
+function clientOnboardingTransactionsSubmit(btn_node) {
+    let form_node = $(btn_node).parents('form')
+    if(!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let client_onboard_amount = form_node.find("[name='client_onboard_amount']").val();
+
+    // If no amount was updated, then we don't make any API call and just disable the fields on submit
+    if(!client_onboard_amount) {
+        clientOnboardingTransactionsEdit(false);
+    }
+    // Update server
+    let url = `/api/v1/global_user/ajax_clients?action=client_onboarding_transactions_submit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'client_onboard_amount': client_onboard_amount,
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            // Disable form edits
+            clientOnboardingTransactionsEdit(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
 
 // ####################################################################################################
 

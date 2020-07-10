@@ -138,7 +138,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
-            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name')
+            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name', 'client_onboard_amount')
             async with self.settings['pool'].acquire() as connection:
                 # Get website URL
                 q = "SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1;"
@@ -462,6 +462,25 @@ class Clients(GlobalUser_BaseHandler):
                         SET global_user_id=$1;
                         '''
                     await connection.execute(q, representative_id, client_id)
+            self.write_api_response(1)
+
+        elif action == 'client_onboarding_transactions_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            # We are converting it into float to make sure that a number
+            client_onboard_amount = str(float(json_data['client_onboard_amount']))
+
+            db_meta_key_name = 'client_onboard_amount'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Below statement is useful to insert as well as update. Update might be needed when we want to change the assigned representative
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE
+                        SET meta_value=$3;
+                        '''
+                    await connection.execute(q, client_id, db_meta_key_name, client_onboard_amount)
             self.write_api_response(1)
 
         elif action == 'coupon_group_prices_submit':
@@ -837,6 +856,12 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
                 'date_unit': date_unit,
             }
             return self.write_api_response(response_ds)
+
+
+class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        pass
 
 
 class Revenue(GlobalUser_BaseHandler):

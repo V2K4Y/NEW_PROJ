@@ -2664,6 +2664,13 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # The coupon groups used below are the standard coupon groups created for priviledged client
             ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
+    '''
+    Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
+    Right now the architecture doesn't supports them to not get loaded into memory, but ones the table "eg_whitelabel_client_meta" is updated
+    to have the "autoload" column, the below meta keys would get "autoload" value to be false
+            • client_onboard_amount
+              The amount of rupees paid by client at the time of onboarding
+    '''
 
     async with pool.acquire() as connection:
         async with connection.transaction():
