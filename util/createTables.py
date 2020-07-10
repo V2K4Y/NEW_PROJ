@@ -1280,6 +1280,29 @@ CREATE TABLE eg_global_user_assigned_clients (
 );
 '''
 
+'''
+Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
+day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
+automatically in the query and front-end UI to show sales person performance without any extra logic.
+Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
+a day based target only.
+
+There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
+This allows the sales team to break their targets into the existing allotted clients and from newly created client.
+'''
+eg_global_user_sales_target = '''
+CREATE TABLE eg_global_user_sales_target (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    recurring_sales_target NUMERIC(10, 2) NOT NULL,
+    new_client_sales_target NUMERIC(10, 2) NOT NULL,
+    target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(global_user_id, target_day)
+);
+'''
+
 eg_global_user_meta = '''
 CREATE TABLE eg_global_user_meta (
     ID SERIAL NOT NULL,

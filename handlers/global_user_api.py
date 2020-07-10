@@ -863,6 +863,151 @@ class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
     def get(self):
         pass
 
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        sales_team_memeber_id = self.get_body_argument('user_id')
+
+        # Process the argumnets
+        if sales_team_memeber_id:
+            sales_team_memeber_id = int(sales_team_memeber_id)
+        if from_date and to_date:
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+
+        if action == 'team_members_performance':
+            date_unit = None
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get all the sales people for current organization
+                q = '''
+                    SELECT ID, user_name
+                    FROM eg_global_users
+                    WHERE access_level=7 AND origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    ) %s;
+                    ''' % ('AND ID=%s' % sales_team_memeber_id if sales_team_memeber_id else '')
+                filtered_sales_team_members = await connection.fetch(q, self.current_user)
+                filtered_sales_team_members_ids = [_['id'] for _ in filtered_sales_team_members]
+
+                # The strings targetted to filter data from 2 tables: "all_wl_client_payment_transactions", "eg_global_user_sales_target"
+                # In this the first table will be used to extract edugorilla earnings insight, and the latter to extract sales person target
+                calibration_date_string = [
+                    'AND WCPT.date_created BETWEEN $2 AND $3',
+                    'AND GUST.target_day BETWEEN $2 AND $3'
+                ]
+                calibration_date_args = []
+                if from_date:
+                    # 'from_date' is already a filtered data. Hence if its present it woild also imply that 'to_date' is also present 
+                    calibration_date_args = [from_date, to_date]
+
+                # REVENUE EARNED TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(WCPT.date_created) AS from_date, MAX(WCPT.date_created) AS to_date
+                    FROM eg_global_user_assigned_clients AS GUAC
+                    INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
+                    WHERE GUAC.global_user_id = ANY($1::int[])
+                          %s;
+                    '''
+                q = q % (calibration_date_string[0] if from_date else '')
+                calibrated_date_range_1 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # SALES TARGET TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(GUST.target_day) AS from_date, MAX(GUST.target_day) AS to_date
+                    FROM eg_global_user_assigned_clients AS GUAC
+                    INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
+                    WHERE GUAC.global_user_id = ANY($1::int[])
+                          %s;
+                    '''
+                q = q % (calibration_date_string[1] if from_date else '')
+                calibrated_date_range_2 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # Find the minimum and maximum time range from tables "all_wl_client_payment_transactions" and "eg_global_user_assigned_clients"
+                if calibrated_date_range_1['from_date'] and calibrated_date_range_2['from_date']:
+                    calibrated_date_range = [
+                        min(calibrated_date_range_1['from_date'], calibrated_date_range_2['from_date']),
+                        max(calibrated_date_range_1['to_date'], calibrated_date_range_2['to_date'])
+                    ]
+                elif calibrated_date_range_1['from_date']:
+                    calibrated_date_range = [
+                        calibrated_date_range_1['from_date'],
+                        calibrated_date_range_1['to_date']
+                    ]
+                else:
+                    calibrated_date_range = [
+                        calibrated_date_range_2['from_date'],
+                        calibrated_date_range_2['to_date']
+                    ]
+
+                edugorilla_earnings, sales_target = [], []
+                if calibrated_date_range[0]:
+                    # Get edugorilla earnings data in required timeframe
+                    date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range[0], calibrated_date_range[1]])
+                    q = '''
+                        SELECT date_trunc('%s', WCPT.date_created at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(WCPT.edugorilla_earning)::FLOAT, 0) AS edugorilla_earning
+                        FROM eg_global_user_assigned_clients AS GUAC
+                        INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
+                        WHERE GUAC.global_user_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, global_user_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[0])
+                    edugorilla_earnings = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+                    # Get sales team target data in required timeframe
+                    q = '''
+                        SELECT date_trunc('%s', GUST.target_day at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.recurring_sales_target)::FLOAT, 0) AS recurring_sales_target, SUM(GUST.new_client_sales_target)::FLOAT AS new_client_sales_target
+                        FROM eg_global_user_assigned_clients AS GUAC
+                        INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
+                        WHERE GUAC.global_user_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, GUAC.global_user_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[1])
+                    sales_target = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+            # Combine the individual "earning" and "target" into single DS
+            if edugorilla_earnings or sales_target:
+                combined_earnings_targets_ds = dict()
+                for _ in edugorilla_earnings:
+                    guid, trunc_date = _['global_user_id'], _['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_sales_target, new_client_sales_target]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][0] += _['edugorilla_earning']
+
+                for _ in sales_target:
+                    guid, trunc_date = _['global_user_id'], _['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_sales_target, new_client_sales_target]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][1] += _['recurring_sales_target']
+                    combined_earnings_targets_ds[guid][trunc_date][2] += _['new_client_sales_target']
+
+                # STEP 1: Sort the individual user's date because after merging the dates might go out of order
+                # STEP 2: After sorting convert the into string, otherwise it will create error during JSON conversion
+                for global_uid in combined_earnings_targets_ds.keys():
+                    unsorted_data = combined_earnings_targets_ds[global_uid]
+                    sorted_data = sorted(unsorted_data.items(), key=lambda node: node[0])
+                    combined_earnings_targets_ds[global_uid] = list(map(lambda node: (str(node[0]), node[1]), sorted_data))
+            else:
+                combined_earnings_targets_ds = {global_uid:[] for global_uid in filtered_sales_team_members_ids}
+
+            response_ds = {
+                'date_unit': date_unit,
+                'combined_earnings_targets_ds': combined_earnings_targets_ds,
+                'user_id_name': [(_['id'], _['user_name']) for _ in filtered_sales_team_members]
+            }
+            return self.write_api_response(response_ds)
+
 
 class Revenue(GlobalUser_BaseHandler):
     @userAccessRoleManager
