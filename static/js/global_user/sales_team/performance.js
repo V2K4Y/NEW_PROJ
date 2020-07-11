@@ -37,7 +37,7 @@ function loadSalesTeamPerformanceData(card_id = null) {
         toggleLoadAnimation(load_animation_node, 'on');
     }
 
-    let url = '/api/v1/global_user/wl_client_analytics/sales_team_performance?action=team_members_performance';
+    let url = '/api/v1/global_user/sales_team/performance?action=team_members_performance';
     $.post(url, getRequestDS(), function (resp) {
         if (resp.status) {
             let json_data = resp['result']['data'], user_id_name_mapping = {};
@@ -112,7 +112,7 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, date_format,
     // Showing graph initially makes the graph animation visible
     $(`#${card_id} .canvasAreaWrapper`).fadeIn();                    // Show canvas
     $(`#${card_id} .no_data`).hide();                                // Hide no-data message
-    $(`#${card_id} .canvasAreaWrapper canvas`).prop('height', 300);  // Explicit height setting
+    $(`#${card_id} .canvasAreaWrapper canvas`).prop('height', 280);  // Explicit height setting
 
     // Prepare chart
     LINE_GRAPHS_EARNINGS_TARGETS[card_id] = new Chart($(`#${card_id} canvas`), {

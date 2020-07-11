@@ -858,7 +858,7 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
             return self.write_api_response(response_ds)
 
 
-class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
+class Sales_Team_Performance(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
         pass
@@ -895,7 +895,7 @@ class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
                 filtered_sales_team_members = await connection.fetch(q, self.current_user)
                 filtered_sales_team_members_ids = [_['id'] for _ in filtered_sales_team_members]
 
-                # The strings targetted to filter data from 2 tables: "all_wl_client_payment_transactions", "eg_global_user_sales_target"
+                # Below strings array is targetted to filter data from 2 tables: "all_wl_client_payment_transactions", "eg_global_user_sales_target"
                 # In this the first table will be used to extract edugorilla earnings insight, and the latter to extract sales person target
                 calibration_date_string = [
                     'AND WCPT.date_created BETWEEN $2 AND $3',
@@ -961,7 +961,7 @@ class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
 
                     # Get sales team target data in required timeframe
                     q = '''
-                        SELECT date_trunc('%s', GUST.target_day at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.recurring_sales_target)::FLOAT, 0) AS recurring_sales_target, SUM(GUST.new_client_sales_target)::FLOAT AS new_client_sales_target
+                        SELECT date_trunc('%s', GUST.target_day at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.recurring_revenue_target)::FLOAT, 0) AS recurring_revenue_target, SUM(GUST.new_client_revenue_target)::FLOAT AS new_client_revenue_target
                         FROM eg_global_user_assigned_clients AS GUAC
                         INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
                         WHERE GUAC.global_user_id = ANY($1::int[]) %s
@@ -973,24 +973,24 @@ class WL_Client_Analytics_Sales_Team_Performance(GlobalUser_BaseHandler):
             # Combine the individual "earning" and "target" into single DS
             if edugorilla_earnings or sales_target:
                 combined_earnings_targets_ds = dict()
-                for _ in edugorilla_earnings:
-                    guid, trunc_date = _['global_user_id'], _['truncated_date']
+                for db_row in edugorilla_earnings:
+                    guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_sales_target, new_client_sales_target]
+                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_revenue_target, new_client_revenue_target]
                         combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
-                    combined_earnings_targets_ds[guid][trunc_date][0] += _['edugorilla_earning']
+                    combined_earnings_targets_ds[guid][trunc_date][0] += db_row['edugorilla_earning']
 
-                for _ in sales_target:
-                    guid, trunc_date = _['global_user_id'], _['truncated_date']
+                for db_row in sales_target:
+                    guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_sales_target, new_client_sales_target]
+                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_revenue_target, new_client_revenue_target]
                         combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
-                    combined_earnings_targets_ds[guid][trunc_date][1] += _['recurring_sales_target']
-                    combined_earnings_targets_ds[guid][trunc_date][2] += _['new_client_sales_target']
+                    combined_earnings_targets_ds[guid][trunc_date][1] += db_row['recurring_revenue_target']
+                    combined_earnings_targets_ds[guid][trunc_date][2] += db_row['new_client_revenue_target']
 
                 # STEP 1: Sort the individual user's date because after merging the dates might go out of order
                 # STEP 2: After sorting convert the into string, otherwise it will create error during JSON conversion

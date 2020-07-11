@@ -1294,8 +1294,8 @@ eg_global_user_sales_target = '''
 CREATE TABLE eg_global_user_sales_target (
     ID SERIAL NOT NULL,
     global_user_id INTEGER NOT NULL,
-    recurring_sales_target NUMERIC(10, 2) NOT NULL,
-    new_client_sales_target NUMERIC(10, 2) NOT NULL,
+    recurring_revenue_target NUMERIC(10, 2) NOT NULL,
+    new_client_revenue_target NUMERIC(10, 2) NOT NULL,
     target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
