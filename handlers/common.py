@@ -268,7 +268,7 @@ class TestApp(BaseHandler):
                     error_code = 415
                     error_msg = '''
                         <p class="nfp_P_Text">You have not submitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
-                        <h4><a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success">Click Here</button></a> to attempt the current test: <i>%s</i></h4>
+                        <h4 id="test_confirm_url"><a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success">Click Here</button></a> to attempt the current test: <i>%s</i></h4>
                         <hr class="hr-line"><h4>Previous Test Details</h4><div class="table-responsive">
                         <table class="table table-bordered"><thead><tr><th class="text-center">Test Name</th><th class="text-center">Date Started</th></tr></thead><tbody><tr><td>%s</td><td>%s</td></tr></tbody></table></div>
                         ''' % (l5_id, current_test_name, previous_test['test_name'], date_created_local)
