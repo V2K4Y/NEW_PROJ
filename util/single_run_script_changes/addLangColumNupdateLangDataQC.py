@@ -68,7 +68,7 @@ async def main():
                     q = 'ALTER TABLE eg_%s_question_quality_check_tracking ALTER COLUMN lang_code SET NOT NULL;' % wlc['id']
                     await connection.execute(q)
                 else:
-                    with open('%s.json', 'w', encoding='utf-8') as f:
+                    with open('%s.json' % wlc['domain'], 'w', encoding='utf-8') as f:
                         f.write(json.dumps(qc_ids_1st_lang_n_eng))
                     print(">> Can't add not null constrain: %s" % wlc['domain'])
 
