@@ -783,7 +783,9 @@
                                 $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                                 var quality_checked_value = false;
                                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                                    quality_checked_value = true;
+                                    if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                                        quality_checked_value = true;
+                                    }
                                 }
                                 $timeout(function() {
                                     $("#quality_checked").prop("checked", quality_checked_value);
@@ -803,22 +805,30 @@
             $scope.submitQualityChecked = function () {
                 let current_section = $scope.current_sec,
                     current_q_id = $scope.show_single_data[12],
-                    current_sce_id = $scope.sec_id;
+                    current_sce_id = $scope.sec_id,
+                    current_lang_code = $scope.show_single_data[13];
                 let url = '/api/v1/testapp/testreport/question_quality_check';
                 let checked = $("#quality_checked").prop("checked");
                 let data = {
                     test_id: $scope.report_data.test_details.tid,
                     sec_id: current_sce_id,
                     q_id: current_q_id,
-                    qc_id: $scope.quality_checked_data[current_q_id] ? $scope.quality_checked_data[current_q_id] : null,
-                    checked: checked
+                    qc_id: $scope.quality_checked_data[current_q_id] ? $scope.quality_checked_data[current_q_id].id : null,
+                    checked: checked,
+                    lang_code: current_lang_code
                 };
                 $http.post(url, data).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
                         if (checked) {
-                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = response.data.result.data;
-                            $scope.quality_checked_data[current_q_id] = response.data.result.data;
+                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {
+                                id: response.data.result.data,
+                                lang_code: current_lang_code
+                            };
+                            $scope.quality_checked_data[current_q_id] = {
+                                id: response.data.result.data,
+                                lang_code: current_lang_code
+                            };
                         }
                         else {
                             delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
@@ -853,7 +863,9 @@
                         $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                         var quality_checked_value = false;
                         if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                            quality_checked_value = true;
+                            if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                                quality_checked_value = true;
+                            }
                         }
                         $("#quality_checked").prop("checked", quality_checked_value);
                     }
@@ -867,7 +879,9 @@
                 $scope.current_index = index;
                 var quality_checked_value = false;
                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                    quality_checked_value = true;
+                    if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                        quality_checked_value = true;
+                    }
                 }
                 $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJax();

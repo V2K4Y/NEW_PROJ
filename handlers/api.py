@@ -991,7 +991,7 @@ class TestReportSubmissionData(BaseHandler):
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
-                    SELECT QQCT.q_id, QQCT.ID
+                    SELECT QQCT.q_id, QQCT.ID, QQCT.lang_code
                     FROM eg_%s_question_quality_check_tracking AS QQCT
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
                     WHERE QQCT.sec_id=$1 AND UR.ID=$2;
@@ -1083,7 +1083,12 @@ class TestReportSubmissionData(BaseHandler):
         if priviledge_user:
             quality_checked_q_ids = {}
             if quality_checked_res:
-                quality_checked_q_ids = dict(quality_checked_res)
+                quality_checked_q_ids = {
+                    _['q_id']: {
+                        'id': _['id'],
+                        'lang_code': _['lang_code']
+                    } for _ in quality_checked_res
+                }
             response_ds['qc_ids'] = quality_checked_q_ids
         self.write_api_response(response_ds)
 
@@ -1096,6 +1101,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
         sec_id = data['sec_id']
         q_id = data['q_id']
         qc_id = data['qc_id']
+        lang_code = data.get('lang_code')
         if qc_id:
             qc_id = int(qc_id)
 
@@ -1103,8 +1109,8 @@ class SubmitQuestionQualityCheckData(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if data['checked']:
-                    q = 'INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, user_id) VALUES ($1, $2, $3, $4) RETURNING ID;' % self.eg_hosttable_prefix
-                    qc_retun_id =await connection.fetchval(q, test_id, sec_id, q_id, self.current_user)
+                    q = 'INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, user_id, lang_code) VALUES ($1, $2, $3, $4, $5) RETURNING ID;' % self.eg_hosttable_prefix
+                    qc_retun_id =await connection.fetchval(q, test_id, sec_id, q_id, self.current_user, lang_code)
                 else:
                     q = 'DELETE FROM eg_%s_question_quality_check_tracking WHERE ID=$1;' % self.eg_hosttable_prefix
                     await connection.execute(q, qc_id)
