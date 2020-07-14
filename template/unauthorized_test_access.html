@@ -55,4 +55,14 @@
             </div>
         </div>
     </div>
+    <script>
+        jQuery(document).ready(function($) {
+            if($('#test_confirm_url').length > 0) {
+                let urlParams = new URLSearchParams(window.location.search);
+                urlParams.append('attempt_current_test', '1')
+                let final_url = `${window.location.pathname}?${urlParams}`;
+                $('#test_confirm_url > a').attr('href', final_url);
+            }
+        });
+    </script>
 {% end %}
