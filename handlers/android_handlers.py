@@ -212,18 +212,45 @@ class GoogleInAppBillingStatus(BaseHandler):
         self.write_api_response(response_ds)
         
 
-class AppFeatureStatus(BaseHandler):
+class AppFeatureAndFeatureStatus(BaseHandler):
     '''
     The idea of this handler is to return the state of toggleable features like currentAffairs. That is whether these features are enabled in app or not.
+    and data which can be used in app once loaded in splash screen like contact_no and contact_email
+    '''
+    '''
+    TODO : remove the handler for GoogleInAppBillingStatus after a forced update has been sent for the version containing this endpoint.
     '''
     async def get(self):
         xda_device = getFormattedXDAHeaders(self)
         xda_package_name = xda_device.split(" | ")[2]
 
+        response_ds = {
+            'active_current_affairs' : False,
+            'active_google_billing' : False,
+            'active_classroom_assistant' : False,
+            'contact_no' : None,
+            'contact_email' : None
+        }
+
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT active_current_affairs FROM eg_android_app_packages WHERE package_name = $1;"
-            is_active = await connection.fetchval(q, xda_package_name)
-        response_ds = {'active_current_affairs':is_active}
+            q = "SELECT active_current_affairs, active_google_billing FROM eg_android_app_packages WHERE package_name = $1;"
+            app_data = await connection.fetchrow(q, xda_package_name)
+            response_ds['active_current_affairs'] = app_data['active_current_affairs']
+            response_ds['active_google_billing'] = app_data['active_google_billing']
+
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+            meta_keys = ['contact_no', 'contact_email']
+            res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+
+            for row in res:
+                if row['meta_key'] == 'contact_no' and row['meta_value'] != '':
+                    response_ds['contact_no'] = row['meta_value']
+                elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
+                    response_ds['contact_email'] = row['meta_value']
+
+            q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
+            ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
+            response_ds['active_classroom_assistant'] = ft_allow_clap
         self.write_api_response(response_ds)
 
 
