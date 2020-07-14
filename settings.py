@@ -1252,16 +1252,16 @@ async def generate_menu(pool):
     menu_mobile = menu_mobile % tmp_mob
 
     #####################
-    with open('template/base.template', 'r') as f:
+    with open('template/base.template', 'r', encoding='utf-8') as f:
         html = f.read()
-    with open('template/mobile/base.template', 'r') as f_m:
+    with open('template/mobile/base.template', 'r', encoding='utf-8') as f_m:
         html_m = f_m.read()
     html = html.replace('##$$%%_desktop', menu_desktop)
     html = html.replace('##$$%%%_desktop_model', menu_desktop_model)
     html_m = html_m.replace('##$$%%_mobile', menu_mobile)
-    with open('template/base.html', 'w') as f:
+    with open('template/base.html', 'w', encoding='utf-8') as f:
         f.write(html)
-    with open('template/mobile/base.html', 'w') as f_m:
+    with open('template/mobile/base.html', 'w', encoding='utf-8') as f_m:
         f_m.write(html_m)
 #################################################################
 
