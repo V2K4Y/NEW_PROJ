@@ -22,16 +22,16 @@
 					<div class="usrTS_sidebarFixed">
 					
 						<div class="usrTS_tab">
-							<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen" ng-click="showFilter = true;"><span class="tabLink_icon"> </span>My Tests</button>
-							<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span class="tabLink_icon"> </span>Attempted Tests</button>
-							<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false"><span class="tabLink_icon"> </span>Upcoming Exams</button>
-							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span>Order History</button>
-							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false"><span class="tabLink_icon"> </span>My Account</button>
+							<button class="usrTS_Tab_links tabLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen" ng-click="showFilter = true;"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][0]"></span></button>
+							<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></button>
+							<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span</button>
+							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span></button>
+							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></button>
 						</div>
 						{% if r_data.get('whitelabel_priviledge_client') %}
 						<div class="usrTS_tab MTSt_downloadApp">
-							<h3 class="ts_MT_textH">Download Our App</h3>
-							<p class="ts_MT_Ptext">Now you can take <span>FREE </span> mock tests and test series anytime anywhere with the help of our free Android App.</p>
+							<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
+							<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span> {{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
 							<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en"><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
 						</div>
 						{% end %}
@@ -42,12 +42,12 @@
 						<div id="TS_MyTests" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">My Tests</h3>
-									<p class="ts_MT_Ptext">The tests are ready. Start practicing!</p>
+									<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['TS_MyTests'][0]"></h3>
+									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_MyTests'][1]"></p>
 								</div>
 								<div class="Mtest_MobileFilter">
 									<div class="Mtest_filterSlct">
-										<p class="Mb_filterOpen">Exam Category <span class="Mb_filterArrow"><i class="fa fa-angle-down" aria-hidden="true"></i></span></p>
+										<p class="Mb_filterOpen"><span ng-bind="vernacularStaticTextContent['TS_MyTests'][2]"></span> <span class="Mb_filterArrow"><i class="fa fa-angle-down" aria-hidden="true"></i></span></p>
 										<div class="MB_filter_listToggle" id="target">
 											<div class="input-group add-on MtestSearch">
 												<div class="input-group-btn">
@@ -65,14 +65,14 @@
 													<input type="checkbox" ng-click="filterTests(course)" value="{{!course}}">
 													<span class="cnfrm_text_Ts"></span>
 												</label>
-												<a href="javascript:void(0)" class="mtSt_addExam" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam">Add more exams</a>
+												<a href="javascript:void(0)" class="mtSt_addExam" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam" ng-bind="vernacularStaticTextContent['TS_MyTests'][3]"></a>
 										    </div>
 										</div>
 									</div>
 								</div>
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
-									   <li ng-if="__freeMockTests.length > 0" ng-class="__freeMockTests.length > 0?'active':''"><a data-toggle="tab" href="#Free_mock_test">Free Mock Tests ({{!__freeMockTests.length}})</a></li>
+									   <li ng-if="__freeMockTests.length > 0" ng-class="__freeMockTests.length > 0?'active':''"><a data-toggle="tab" href="#Free_mock_test"><span ng-bind="vernacularStaticTextContent['TS_MyTests'][4]"></span> ({{!__freeMockTests.length}})</a></li>
 									   <li ng-class="__freeMockTests.length > 0?'':'active'"><a data-toggle="tab" href="#TS_Pack_bought" ng-bind="'Active Packages ('+boughtPackages.length+')'"></a></li>
 									</ul>
 									<div class="tab-content">
@@ -82,14 +82,14 @@
 													<div class="tsMt_examLeft_p">
 														<ul class="tsMt_tags">
 															<li ng-bind="tests[0]"></li>
-															<li class="tsmt_freeTag">FREE</li>
+															<li class="tsmt_freeTag" ng-bind="vernacularStaticTextContent['TS_MyTests'][5]"></li>
 														</ul>
 														<h3 ng-bind="tests[2]"></h3>
 														<p ng-bind="tests[3] + ' Questions&nbsp;|&nbsp; '+tests[4]+' Marks&nbsp;|&nbsp;'+min_converter(tests[5])"></p>
 													</div>
 													<div class="tsMt_examRight_p">
 														<p class="tsMt_lang"><span ng-repeat="l in parseYourJSON(tests[7])" ng-bind="langData[l].symbol+' '"></span></p>
-														<a ng-href="{{!tests[6]}}" target="_self" class="tsMt_startLink">Start Test</a>
+														<a ng-href="{{!tests[6]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_MyTests'][6]"></a>
 													</div>
 												</div>
 											</div>
@@ -119,7 +119,7 @@
 																<p ng-bind="list[2] + ' Tests'"></p>
 															</div>
 															<div class="tsMt_examRight_p">
-																<a ng-href="{{!list[1]}}" target="_self" class="tsMt_startLink">Attempt</a>
+																<a ng-href="{{!list[1]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_MyTests'][7]"></a>
 															</div>
 														</div>
 													</div>
@@ -134,8 +134,8 @@
 						<div id="TS_AttemptTests" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">Attempted Tests</h3>
-									<p class="ts_MT_Ptext">Analyze all the tests you have attempted</p>
+									<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][0]"></h3>
+									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][1]"></p>
 								</div>
 								<div class="ts_MT_content">
 									<div class="tsMt_exam_details" ng-repeat = "exams in attemptedExams">
@@ -148,24 +148,24 @@
 											<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
 										</div>
 										<div class="tsMt_examRight_p">
-											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt">Re-attempt</a>
-											<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink">Result</a>
+											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
+											<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
 										</div>
 									</div>
-									<div id="load_more_test" ng-show="toLoad"><a href="" ng-click="getAttemptedExams(1)">Load More</a></div>
+									<div id="load_more_test" ng-show="toLoad"><a href="" ng-click="getAttemptedExams(1)" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][4]"></a></div>
 								</div>
 							</div>
 						</div>
 						<div id="Upcoming_exam" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">Upcoming Exams</h3>
-									<p class="ts_MT_Ptext">Have a look at the exams approaching soon</p>
+									<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['Upcoming_exam'][0]"></h3>
+									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['Upcoming_exam'][1]"></p>
 								</div>
 								
 								<div class="ts_MT_content">
 									<ul class="nav nav-tabs ts_MT_examTabs">
-										<li ng-show="upcomingTests.length > 0"><a data-toggle="tab" href="#classAssistant">Classroom Assistant</a></li>
+										<li ng-show="upcomingTests.length > 0"><a data-toggle="tab" href="#classAssistant" ng-bind="vernacularStaticTextContent['Upcoming_exam'][2]"></a></li>
 									   <!-- <li class="active"><a data-toggle="tab" href="#upcomingExam">Upcoming Exams</a></li> -->
 									</ul>
 									<div class="tab-content">
@@ -173,7 +173,7 @@
 											<div class="UpC_calender">
 												<div class="Upc_exmView">
 													<div class="exmView_Nob">
-														<p class="View_upC_exams">August 2019 <span>8 Exams</span></p>
+														<p class="View_upC_exams"><span ng-bind="vernacularStaticTextContent['Upcoming_exam'][3]"></span> <span ng-bind="vernacularStaticTextContent['Upcoming_exam'][4]"></span></p>
 													</div>
 													<div class="exmView_More">
 														<p class="tsMt_arrow"><i class="fa fa-angle-down"></i></p>
@@ -181,7 +181,7 @@
 												</div>
 												<div class="Upc_exmView">
 													<div class="exmView_Nob">
-														<p class="View_upC_exams">September 2019 <span>4 Exams</span></p>
+														<p class="View_upC_exams"><span ng-bind="vernacularStaticTextContent['Upcoming_exam'][5]"></span> <span ng-bind="vernacularStaticTextContent['Upcoming_exam'][6]"></span></p>
 													</div>
 													<div class="exmView_More">
 														<p class="tsMt_arrow"><i class="fa fa-angle-down" style=""></i></p>
@@ -195,9 +195,9 @@
 																			<img src="{{ static_url('images/my_test_page/side_icon2.png')}}" class="img-responsive" alt="ExamLogo">
 																		</div>
 																		<div class="tsMt_examLeft_p">
-																			<span class="Upc_viewTags">Government Exams</span>
-																			<h3 class="ts_MT_textH">UPSSC Mandiparishad</h3>
-																			<p class="ts_Upc_date"><i class="fa fa-calendar" aria-hidden="true"></i> 18 Aug - 20 Aug 2019</p>
+																			<span class="Upc_viewTags" ng-bind="vernacularStaticTextContent['Upcoming_exam'][7]"></span>
+																			<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['Upcoming_exam'][8]"></h3>
+																			<p class="ts_Upc_date"><i class="fa fa-calendar" aria-hidden="true"></i> <span ng-bind="vernacularStaticTextContent['Upcoming_exam'][9]"></span> </p>
 																		</div>
 																	</div>
 																</div>
@@ -207,9 +207,9 @@
 																			<img src="{{ static_url('images/my_test_page/side_icon2.png')}}" class="img-responsive" alt="ExamLogo">
 																		</div>
 																		<div class="tsMt_examLeft_p">
-																			<span class="Upc_viewTags">Government Exams</span>
-																			<h3 class="ts_MT_textH">UPSSC Mandiparishad</h3>
-																			<p class="ts_Upc_date"><i class="fa fa-calendar" aria-hidden="true"></i> 18 Aug - 20 Aug 2019</p>
+																			<span class="Upc_viewTags" ng-bind="vernacularStaticTextContent['Upcoming_exam'][7]"></span>
+																			<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['Upcoming_exam'][8]"></h3>
+																			<p class="ts_Upc_date"><i class="fa fa-calendar" aria-hidden="true"></i> <span ng-bind="vernacularStaticTextContent['Upcoming_exam'][9]"></span> </p>
 																		</div>
 																	</div>
 																</div>
@@ -222,9 +222,8 @@
 										<div id="classAssistant" class="tab-pane fade in active">
 											<div class="UpC_no-data" ng-show="upcomingTests.length == 0">
 												<img ng-src="static/images/my_test_page/no-event.png" class="img-responsive" alt="Find-Image">
-												<p class="no-data-text">
-													No more exams as of now? Some are approaching soon.
-													We will keep you updated with the exam calendar and other notifications.
+												<p class="no-data-text" ng-bind="vernacularStaticTextContent['classAssistant'][0]">
+													
 												</p>
 											</div>
 											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests" ng-init="s_index = $index;" ng-show="upcomingTests.length > 0">
@@ -234,12 +233,12 @@
 													</div>
 													<div class="tsMt_UpC_Time">
 														<p class="tsMt_Timer" ng-show="!tests[6]">
-															<span class="tsMt_TimerBox">{{!days[$index]}}<br> <span class="Timer_Text">Days</span> </span> :
-															<span class="tsMt_TimerBox">{{!hours[$index]}}<br> <span class="Timer_Text">Hours</span> </span> :
-															<span class="tsMt_TimerBox">{{!mins[$index]}}<br> <span class="Timer_Text">Min</span> </span> :
-															<span class="tsMt_TimerBox">{{!secs[$index]}}<br> <span class="Timer_Text">Sec</span> </span> 
+															<span class="tsMt_TimerBox">{{!days[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][1]"></span> </span> :
+															<span class="tsMt_TimerBox">{{!hours[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][2]"></span> </span> :
+															<span class="tsMt_TimerBox">{{!mins[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][3]"></span> </span> :
+															<span class="tsMt_TimerBox">{{!secs[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][4]"></span> </span> 
 														</p>
-														<h3 ng-show="tests[6]" class="text-danger" style="float: right;">Expired!!</h3>
+														<h3 ng-show="tests[6]" class="text-danger" style="float: right;" ng-bind="vernacularStaticTextContent['classAssistant'][5]"></h3>
 													</div>
 													<h3 class="UpC_examH2" ng-bind="tests[1]"></h3>
 												</div>
@@ -249,7 +248,7 @@
 														<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 													</div>
 													<div class="tsMt_examRight_p">
-														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'">Attempt</a>
+														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'" ng-bind="vernacularStaticTextContent['classAssistant'][6]"></a>
 													</div>
 												</div>
 											</div>
@@ -261,8 +260,8 @@
 						<div id="package_info" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">Order History</h3>
-									<p class="ts_MT_Ptext">Manage your payment options and check your package</p>
+									<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['package_info'][0]"></h3>
+									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['package_info'][1]"></p>
 								</div>
 								<div class="ts_MT_content">
 									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages">
@@ -277,28 +276,28 @@
 											<div class="mtSt_bottom_line"></div>
 											<table class="ts_MTpkg_table">
 												<tr>
-											        <td>Purchased Date:</td>
+											        <td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
 											        <td ng-bind="packages[3].split(', ')[0]"></td>
 										      	</tr>
 										      	<tr>
-										        	<td>Validity:</td>
+										        	<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
 										        	<td ng-bind="packages[4] + ' days'"></td>
 										      	</tr>
 										      	<tr>
-											       	<td>Expires On:</td>
+											       	<td ng-bind="vernacularStaticTextContent['package_info'][4]"></td>
 											        <td ng-bind="packages[6]"></td>
 												</tr>
 												<tr>
-													<td>Remaining Time:</td>
+													<td ng-bind="vernacularStaticTextContent['package_info'][5]"></td>
 													<td ng-bind="(packages[7] < 0)?'Expired':packages[7]+' Days Remaining'"></td>
 											    </tr>
 										      	<tr>
-											       	<td>Transaction ID:</td>
+											       	<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
 											        <td ng-bind="packages[5]"></td>
 										      	</tr>
 											</table>
 											<div class="expired_pack" ng-if="(packages[7] < 0)">
-												<b>EXPIRED</b>
+												<b ng-bind="vernacularStaticTextContent['package_info'][7]"></b>
 											</div>
 											<!-- <button class="btn btn-default pkgPrint_btn">Print info <i class="fa fa-print" aria-hidden="true"></i></button> -->
 										</div>
@@ -309,8 +308,8 @@
 						<div id="my_account" class="usrTS_tab_open">
 							<div class="ts_MT_blog">
 								<div class="ts_MT_heading">
-									<h3 class="ts_MT_textH">My Account</h3>
-									<p class="ts_MT_Ptext">Edit, update and manage your account details</p>
+									<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['my_account'][0]"></h3>
+									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['my_account'][1]"></p>
 								</div>
 								<div class="ts_MT_content">
 									<div class="tsMt_exam_details tsMT_profileEdit">
@@ -319,41 +318,41 @@
 											<img id="TS_student_img" ng-src="{{!updated_image}}" class="img-responsive" alt="profileImage">
 										</div>
 										<div class="tsMt_examLeft_p">
-											<h3 class="ts_MT_textH">Change your profile picture</h3>
-											<p class="ts_MT_Pkgnob">Size should be less than 500kb, only PNG/JPEG supported</p>
-											<label for="file-upload" class="custom-file-upload">
-			    								Browse
+											<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['my_account'][2]"></h3>
+											<p class="ts_MT_Pkgnob" ng-bind="vernacularStaticTextContent['my_account'][3]"></p>
+											<label for="file-upload" class="custom-file-upload" ng-bind="vernacularStaticTextContent['my_account'][4]">
+			    								
 											</label>
 											<input id="file-upload" onchange="angular.element(this).scope().upload_image(event)" type="file" onchange="readURL(this);" />
 										</div>
 										<div class="row tsMT_EditForm">
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-													<label>Full Name*</label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][5]"></label>
 													<input type="text" ng-model="userName" class="form-control">
 												</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
 													<div class="form-group">
-														<label>Password</label>
-														<input type="password" placeholder="***********" class="form-control" readonly><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;">Change</span>
+														<label ng-bind="vernacularStaticTextContent['my_account'][6]"></label>
+														<input type="password" placeholder="***********" class="form-control" readonly><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;" ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
 													</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-												    <label>Mobile number*</label>
+												    <label ng-bind="vernacularStaticTextContent['my_account'][8]"></label>
 												    <input type="text" ng-model="userData.phone" class="form-control" readonly>
 												</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-												    <label>Email Address*</label>
+												    <label ng-bind="vernacularStaticTextContent['my_account'][9]"></label>
 												    <input type="email" ng-model="userData.email" class="form-control" readonly>
 												</div>
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
-													<label>State*</label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][10]"></label>
 													<!-- <h1 ng-bind="stateID"></h1>
 													<b ng-repeat="x in statesList" ng-bind="x.name" ng-if="stateID==x.name"></b> -->
 												  	<select ng-model="stateID" class="Userform_select" ng-options="x.name for x in statesList" ng-change="loadCities(stateID)">
@@ -363,7 +362,7 @@
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
-													<label>City*</label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][11]"></label>
 												  	<select ng-model="cityID" class="Userform_select">
 														  <option ng-repeat="city in showCity" value="{{!city.name}}" ng-bind="city.name"></option>
 													</select>
@@ -371,9 +370,9 @@
 											</div>
 											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
-													<label>Course Of Interest</label>
+													<label ng-bind="vernacularStaticTextContent['my_account'][12]"></label>
 													<ul class="ts_courseIntrList">
-														<li ng-repeat="coi in userData.coi">{{!coi[1]}} <span class="courseIntrRemove" ng-click="remove_coi(coi[0], coi[2])">Remove</span></li>
+														<li ng-repeat="coi in userData.coi">{{!coi[1]}} <span class="courseIntrRemove" ng-click="remove_coi(coi[0], coi[2])" ng-bind="vernacularStaticTextContent['my_account'][13]"></span></li>
 														<!-- <li>SSC CGL <span class="courseIntrRemove">Remove</span></li>
 														<li>SBI PO/Clerk <span class="courseIntrRemove">Remove</span></li>
 														<li>JEE (Mains & Advance) <span class="courseIntrRemove">Remove</span></li>
@@ -385,7 +384,7 @@
 											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MTEdit_link">
 												<!-- <button type="button" class="btn usrS_MT_formBtn usrS_MT_Discard">Discard Changes</button> -->
 												<span ng-class="(profileUPdateResult == 'Success!')?'text-success':'text-danger'" ng-bind="profileUPdateResult"></span>
-												<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update" ng-click="update_data($event)">Update Profile</button>
+												<button type="button" class="btn usrS_MT_formBtn usrS_MT_Update" ng-click="update_data($event)" ng-bind="vernacularStaticTextContent['my_account'][14]"></button>
 											</div>
 										</div>
 										</form>
@@ -403,7 +402,7 @@
 									<!-- <div class="input-group-btn">
 							        	<button class="btn btn-default" type="submit"><i class="glyphicon glyphicon-search"></i></button>
 									  </div> -->
-									  <h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/list-01.png')}}" class="img-responsive" alt="Icon"></span> Exam Category</h3>
+									  <h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/list-01.png')}}" class="img-responsive" alt="Icon"></span> {{!vernacularStaticTextContent['Mtest_sidebar'][0]}} </h3>
 							      	<!-- <input class="form-control" placeholder="Exam Category" name="srch-term" type="text" readonly> -->
 								</div>
 								<div class="mtSt_bottom_line"></div>
@@ -419,12 +418,12 @@
 											<span class="cnfrm_text_Ts"></span>
 										</label>
 									</div>
-									<a href="javascript:void(0)" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam">Add more exams</a>
+									<a href="javascript:void(0)" ng-click="getL0(); showCOIpopup = true;" class="mtSt_addExam" ng-bind="vernacularStaticTextContent['Mtest_sidebar'][1]"></a>
 							    </div>
 							</div>
 						</div>
 						<div class="mtSt_liveCount Mtest_filterSlct" ng-show="liveData">
-					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/live_count.png')}}" class="img-responsive" alt="Icon"></span> Live Count</h3>
+					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/live_count.png')}}" class="img-responsive" alt="Icon"></span> <span ng-bind="vernacularStaticTextContent['Mtest_sidebar'][2]"></span> </h3>
 					    	<div class="mtSt_bottom_line"></div>
 					    	<div class="Mtest_Count_nob">
 					    		<div class="Count_nobLeft">
@@ -432,7 +431,7 @@
 					    		</div>
 					    		<div class="Count_nobRight">
 					    			<h3 ng-bind="liveData.total_exams"></h3>
-					    			<p>Exams Available</p>
+					    			<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][3]"></p>
 					    		</div>
 					    	</div>
 					    	<div class="mtSt_bottom_line"></div>
@@ -442,7 +441,7 @@
 					    		</div>
 					    		<div class="Count_nobRight">
 					    			<h3 ng-bind="liveData.total_tests"></h3>
-					    			<p>Mock Tests Available</p>
+					    			<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][4]"></p>
 					    		</div>
 					    	</div>
 					    	<div class="mtSt_bottom_line"></div>
@@ -452,12 +451,12 @@
 					    		</div>
 					    		<div class="Count_nobRight">
 					    			<h3 ng-bind="liveData.total_question_attempted"></h3>
-					    			<p>Questions Attempted</p>
+					    			<p ng-bind="vernacularStaticTextContent['Mtest_sidebar'][5]"></p>
 					    		</div>
 					    	</div>
 					    </div>
 					    <div class="mtSt_liveCount Mtest_filterSlct" ng-show="trendingEx">
-					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/trending.png')}}" class="img-responsive" alt="Icon"></span> Trending Exams</h3>
+					    	<h3 class="mtStCount_heading"><span><img src="{{ static_url('images/my_test_page/trending.png')}}" class="img-responsive" alt="Icon"></span> <span ng-bind="vernacularStaticTextContent['Mtest_sidebar'][6]"></span> </h3>
 					    	<div class="mtSt_bottom_line"></div>
 					    	
 							<!-- <div class="mtSt_bottom_line"></div> -->
@@ -469,7 +468,7 @@
 									</div>
 									<div class="Count_nobRight trend_Details">
 										<h3 ng-bind="tr.name"></h3>
-										<p><span>Attempted by</span> {{!tr.attempted}} students</p>
+										<p><span ng-bind="vernacularStaticTextContent['Mtest_sidebar'][7]"></span> {{!tr.attempted}} {{!vernacularStaticTextContent['Mtest_sidebar'][8]}}</p>
 									</div>
 								</div>
 							</div>
@@ -493,7 +492,7 @@
 						<div class="exmSlt_blockFirst" ng-show="!show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
-									<h3>Tell us what are the exams you are preparing for...</h3>
+									<h3 ng-bind="vernacularStaticTextContent['exam_preP_Modal'][0]"></h3>
 								</div>
 							</div>
 							<div class="usrMT_exam_select">
@@ -526,7 +525,7 @@
 						<div class="exmSlt_blockSecond" ng-show="show_l2_div">
 							<div class="usrMT_modal-header">
 								<div class="usrMT_MheaderLeft">
-									<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left" aria-hidden="true"></i>Back </p>
+									<p class="chk_examsMain" ng-click="show_l2_div = false"><i class="fa fa-angle-left" aria-hidden="true"></i><span ng-bind="vernacularStaticTextContent['exam_preP_Modal'][1]"></span> </p>
 								</div>
 							</div>
 							<div class="usrMT_exam_select">
@@ -547,10 +546,10 @@
 							</div>
 						</div>
 						<div class="PrepFixedBtn" ng-show="show_l2">
-							<button class="btn center-block" ng-click="updateCOI(); show_prep = true">Add Exams</button>
+							<button class="btn center-block" ng-click="updateCOI(); show_prep = true" ng-bind="vernacularStaticTextContent['exam_preP_Modal'][2]">Add Exams</button>
 						</div>
 						<div class="PrepFixedBtn" ng-show="show_prep">
-							<a href="/my_profile" target="_self" class="btn center-block">Start Preparation</a>
+							<a href="/my_profile" target="_self" class="btn center-block" ng-bind="vernacularStaticTextContent['exam_preP_Modal'][3]">Start Preparation</a>
 						</div>
 					</div> 
 				</div> 
@@ -563,7 +562,7 @@
 					<span onclick="document.getElementById('Usr_changePswd').style.display='none'" class="usrMT_close" title="Close Modal">×</span>
 					<div class="usrMT_modal-header">
 						<div class="usrMT_MheaderLeft">
-							<h3>Change Password</h3>
+							<h3 ng-bind="vernacularStaticTextContent['Usr_changePswd'][0]">Change Password</h3>
 						</div>
 					</div>
 					<div class="mtSt_bottom_line"></div>
@@ -579,7 +578,7 @@
 							<div class="form-group chngPswd_input">
 								<input type="password" ng-model="new_conf_pass" class="form-control" placeholder="Confirm New Password*">
 							</div>
-							<button class="btn center-block" ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()">SAVE</button>
+							<button class="btn center-block" ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()" ng-bind="vernacularStaticTextContent['Usr_changePswd'][1]">SAVE</button>
 							<p ng-bind="passUpdateStr" style="text-align: center; margin-top: 3%;"></p>
 						</form>
 					</div> 

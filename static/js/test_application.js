@@ -129,6 +129,7 @@
 		$scope.all_lang_instructions = {}; //Instructions in all Language
 		$scope.custom_features = {};
 		$scope.nonEmptySectionIndexExceptFirst = 0;
+		$scope.vernacularStaticTextContent = null;
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -168,6 +169,7 @@
 		}
 		
 		$scope.load = function () {
+			getVernacularTextContent(getLanguageCode())
 			if($location.host() == 'recruitment.edugorilla.com') {
 				$scope.specialHost = true;
 				$scope.security = true;
@@ -1177,6 +1179,28 @@
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
 		}
 
+		// Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/test_app_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
+		
 		$scope.moengageEvent = function(event_name) {
 			if (Object.keys(parent_data).length < 1) {
 				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {

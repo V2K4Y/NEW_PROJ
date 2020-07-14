@@ -10,10 +10,12 @@ var notify_mo_engage_user_login_signup;
         $scope.fb_go_otp_verified = false;
         $scope.forgot_pwd_error_msg = "";
         $scope.msg = '';
+        $scope.vernacularStaticTextContent = null;
         $scope.load = function () {
             $scope.loadder();
         }
         $scope.loadder = function () {
+            getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
@@ -180,6 +182,28 @@ var notify_mo_engage_user_login_signup;
         $scope.togglePass = false;
         $scope.togglePassword = function () {
             $scope.togglePass = !$scope.togglePass;
+        }
+
+        // Get text data for different languages from json file to use on page
+        function getVernacularTextContent(lang_code) {
+            var json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
+            $http.get(json_file_path).then(function Success(response) {
+                $scope.vernacularStaticTextContent = response.data;
+            },
+            function Error(response) {
+                if (response.status == 404) {
+                    getVernacularTextContent("1")
+                }
+            });
+        }
+
+        // initialize language code
+        function getLanguageCode() {
+            var languageCode = $.cookie("lang");
+            if (!languageCode) {
+                languageCode = "1"
+            }
+            return languageCode
         }
     }]);
 })(angular);

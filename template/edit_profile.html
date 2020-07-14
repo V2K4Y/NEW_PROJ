@@ -19,8 +19,8 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12">
 							<ul class="TS_breadcrumb_div">
-							  	<li><a href="/">Home</a></li>
-							  	<li>Edit Profile</li>
+							  	<li><a href="/" ng-bind="vernacularStaticTextContent['breadcrumb'][0]"></a></li>
+							  	<li ng-bind="vernacularStaticTextContent['breadcrumb'][1]"></li>
 							</ul> 
 						</div>
 					</div>
@@ -30,18 +30,18 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-offset-2 col-sm-8 col-md-offset-3 col-md-6">
-						<h3 class="TS_edit_heading">UPDATE PROFILE</h3>
-						<p class="TS_edit_textline">*Click on the item you want to edit or modify </p>
+						<h3 class="TS_edit_heading" ng-bind="vernacularStaticTextContent['sign_up_user'][0]"></h3>
+						<p class="TS_edit_textline" ng-bind="vernacularStaticTextContent['sign_up_user'][1]"></p>
 						<form id="sign_up_user" class="form_first" >
 					      	<div class="TS_edit_upload_img">
 					      		<div class="TS_edit_uploadPic">
 										<img id="TS_student_img" ng-src="{{!updated_image}}" alt="your image" />
 									</div>
 					      		<div class="TS_edit_upload_btn">
-									  <p>Change your Profile Picture</p>
-									  <span class="small text-warning">Size should be less than 500 kB, Only PNG/JPEG supported</span>
-					      			<label for="file-upload" class="custom-file-upload">
-	    								Browse
+									  <p ng-bind="vernacularStaticTextContent['sign_up_user'][2]"></p>
+									  <span class="small text-warning" ng-bind="vernacularStaticTextContent['sign_up_user'][3]"></span>
+					      			<label for="file-upload" class="custom-file-upload" ng-bind="vernacularStaticTextContent['sign_up_user'][4]">
+	    								
 									</label>
 									<input type="file" id="file-upload" onchange="angular.element(this).scope().upload_image(event)" name="file" accept="image/jpeg, image/png" />
 					      		</div>
@@ -50,49 +50,49 @@
 						      	<input type="text" ng-model="u_name" pattern=".{1,80}" required>
 						      	<span class="sign_up_highlight"></span>
 						      	<span class="sign_up_bar"></span>
-						      	<label>Name*</label>
+						      	<label ng-bind="vernacularStaticTextContent['sign_up_details'][0]"></label>
 							</div>
 							<div class="TS_edit_group select_box edit_group_select">
 								<select class="slct" name="state" ng-model="state" ng-options="x.name for x in allStates" ng-change="loadCities(state)">
 								</select>
 								<span class="select-highlight"></span>
 								<span class="select-bar"></span>
-								<label class="select-label">Your State *</label>
+								<label class="select-label" ng-bind="vernacularStaticTextContent['sign_up_details'][1]"></label>
 							</div>
 							<div class="TS_edit_group select_box edit_group_select">    <select class="slct" name="city" ng-model="city" ng-options="y.name for y in showCities">
 								</select>
 								<span class="select-highlight"></span>
 								<span class="select-bar"></span>
-								<label class="select-label">Your City *</label>
+								<label class="select-label" ng-bind="vernacularStaticTextContent['sign_up_details'][2]"></label>
 							</div>
 							<div class="TS_edit_group select_box Course_interest_box">
 								<select class="slct" name="COI" ng-model="COI" ng-options="cc[1] for cc in allCOI" multiple>
 								</select>
 								<span class="select-highlight"></span>
 								<span class="select-bar"></span>
-								<label>Course Of Interest *</label>
+								<label ng-bind="vernacularStaticTextContent['sign_up_details'][3]"></label>
 							</div>
 							<div class="TS_edit_group edit_group_select uneditable_field">      
 						      	<input type="text" ng-value="user_data.email" disabled="disabled">
 						      	<span class="sign_up_highlight"></span>
 						      	<span class="sign_up_bar"></span>
-						      	<label>Email (uneditable) * <span><i class="fa fa-ban" aria-hidden="true"></i></span></label>
+						      	<label><span ng-bind="vernacularStaticTextContent['sign_up_details'][4]"></span><span><i class="fa fa-ban" aria-hidden="true"></i></span></label>
 							</div>
 							<div class="TS_edit_group edit_group_select uneditable_field">      
 						      	<input type="text" ng-value="user_data.phone_no" disabled="disabled">
 						      	<span class="sign_up_highlight"></span>
 						      	<span class="sign_up_bar"></span>
-						      	<label>Mobile no. (uneditable) * <span><i class="fa fa-ban" aria-hidden="true"></i></span></label>
+						      	<label><span ng-bind="vernacularStaticTextContent['sign_up_details'][5]"></span><span><i class="fa fa-ban" aria-hidden="true"></i></span></label>
 							</div>
 							<div class="TS_edit_group TS_edit_password">      
 						      	<input type="password" autocomplete="off" disabled="disabled" value="*************">
 						      	<span class="sign_up_highlight"></span>
 						      	<span class="sign_up_bar"></span>
-						      	<label>Password</label>
-						      	<button type="button" class="btn error_bttn matched_password" ng-click="toggle_password()">Change</button>
+						      	<label ng-bind="vernacularStaticTextContent['sign_up_details'][6]"></label>
+						      	<button type="button" class="btn error_bttn matched_password" ng-click="toggle_password()" ng-bind="vernacularStaticTextContent['sign_up_details'][7]"></button>
 							</div>
 							<p ng-bind="profileUPdateResult"></p>
-							<button type="button" class="btn Edit_save center-block" ng-click="update_data($event)">Submit</button>
+							<button type="button" class="btn Edit_save center-block" ng-click="update_data($event)" ng-bind="vernacularStaticTextContent['sign_up_details'][8]"></button>
 						</form>
 						<div class="TS_edit_psw_open" ng-show="toggleStatus">
 							<div class="TS_edit_psw-content">
@@ -101,7 +101,7 @@
 								</div>
 							  	<div class="TS_edit_pswheader">
 							      <span class="PasswordChange_close" ng-click="toggle_password()">&times;</span>
-							      <h2>Change Password</h2>
+							      <h2 ng-bind="vernacularStaticTextContent['sign_up_details'][9]"></h2>
 							    </div>
 							    <div class="TS_edit_psw-body">
 							    	<form>
@@ -109,21 +109,21 @@
 									      	<input type="password" ng-model="old_pass" placeholder="******" pattern=".{1,80}" autocomplete="off" minlength="6" required>
 									      	<span class="sign_up_highlight"></span>
 									      	<span class="sign_up_bar"></span>
-									      	<label>Old Password*</label>
+									      	<label ng-bind="vernacularStaticTextContent['sign_up_details'][10]"></label>
 										</div>
 							    		<div class="TS_edit_group TS_edit_password ts_edit_new_pws">      
 									      	<input type="password" ng-model="new_pass" placeholder="******" pattern=".{1,80}" autocomplete="off" minlength="6" required>
 									      	<span class="sign_up_highlight"></span>
 									      	<span class="sign_up_bar"></span>
-									      	<label>New Password*</label>
+									      	<label ng-bind="vernacularStaticTextContent['sign_up_details'][11]"></label>
 										</div>
 										<div class="TS_edit_group TS_edit_password ts_edit_new_pws">      
 									      	<input type="password" ng-model="new_conf_pass" placeholder="******"  pattern=".{1,80}" autocomplete="off" minlength="6" required>
 									      	<span class="sign_up_highlight"></span>
 									      	<span class="sign_up_bar"></span>
-									      	<label>Conform Password*</label>
+									      	<label ng-bind="vernacularStaticTextContent['sign_up_details'][12]"></label>
 										</div>
-										<button ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()">Submit</button>
+										<button ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()" ng-bind="vernacularStaticTextContent['sign_up_details'][8]"></button>
 										<p ng-bind="passUpdateStr"></p>
 							    	</form>
 								</div>
