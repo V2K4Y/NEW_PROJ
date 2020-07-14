@@ -298,7 +298,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/cronservices", handlers.admin.CronServicesList),
             ##########################################################################################
             (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
-            (r"/api/v1/android/app_feature_status", handlers.android_handlers.AppFeatureStatus),
+            (r"/api/v1/android/app_feature_status", handlers.android_handlers.AppFeatureAndFeatureStatus),
             (r"/api/v1/android/my_tests", handlers.android_handlers.MyTestsList),
             ##########################################################################################
             # handlers to manage the Test JSON zip

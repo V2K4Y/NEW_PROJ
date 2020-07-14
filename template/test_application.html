@@ -13,6 +13,7 @@
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
@@ -67,7 +68,7 @@
 					<button type="button" class="close" ng-click="close_optional_sec_error()">&times;</button>
 				</div>
 				<div class="modal-body">
-					<p class="text-danger text-center">Choose optional section</p>
+					<p class="text-danger text-center" ng-bind="vernacularStaticTextContent['para_text_1']"></p>
 				</div>
 			</div>
 		</div>
@@ -77,11 +78,11 @@
 			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
 			<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
 		</div>
-		<p ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time">Time Left: <span ng-bind="display_time"></span></p>
-		<p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time">Section Time Left: <span ng-bind="display_time"></span></p>
+		<p ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][0]"></span><span ng-bind="display_time"></span></p>
+		<p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][1]"></span><span ng-bind="display_time"></span></p>
 		<div class="NwQs_langS" ng-show="test_status != 0">
-			<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator">Calculator</a>
-			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()">Enter Full Screen</span><span ng-if="isFullScreen()">Exit Full Screen</span></a>
+			<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
+			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
 		</div>
 	</div>
 	<div class="SectionFirst" ng-show="test_status != 0">
@@ -94,15 +95,15 @@
 						<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
 					</div>
 					<ul class="ques_ans_details">
-						<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>Attempted</li>
-						<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>Marked</li>
-						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>Not Visited</li>
-						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>Not Answered</li>
-						<li style="width:100%;"><span class="yellow-ans" ng-bind="show_questions.counterN.counterSLA"></span>Marked & Answered</li>
+						<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>{{!vernacularStaticTextContent['ques_ans_details'][0]}}</span></li>
+						<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>{{!vernacularStaticTextContent['ques_ans_details'][1]}}</span></li>
+						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>{{!vernacularStaticTextContent['ques_ans_details'][2]}}</span></li>
+						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>{{!vernacularStaticTextContent['ques_ans_details'][3]}}</span></li>
+						<li style="width:100%;"><span class="yellow-ans" ng-bind="show_questions.counterN.counterSLA"></span>{{!vernacularStaticTextContent['ques_ans_details'][4]}}</span></li>
 					</ul>
 				</div>
 				<div class="section_name_class">
-    				<b>Section: </b> <span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
+    				<b ng-bind="vernacularStaticTextContent['feature_text'][5]"></b> <span ng-bind="show_questions.sec_name[defaultLangINT]"></span>
 				</div>
 				<div class="quest_nobs_details">
 					<ul class="question_nob_list">
@@ -114,7 +115,7 @@
 					<div class="NwQs_report_submit">
 						<div class="question_NextBtn">
 							<!-- <button>Question Paper</button> -->
-							<button ng-click="showHideInstruction()">Instructions</button>
+							<button ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
 						</div>
 						<button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'SUBMIT TEST' : 'SUBMITTED!!'"></button>
 					</div>
@@ -124,7 +125,7 @@
 		<div id="main">
 			<div class="NwQs_ExamTopic">
 				<div class="NwQs_ExamNameTab">
-					<span class="NwQs_sectionText">Sections | </span>
+					<span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
 					<div class="NwQs_ExamName_scroll">
 						<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
 							<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
@@ -142,7 +143,7 @@
 				</div>
 				<div class="NwQs_langS NwQs_langSelectOption" ng-if="totalLang.length > 1">
 					<div class="form-group NwQsSelect_Lang">
-						<label for="sel1">View in:</label>
+						<label for="sel1" ng-bind="vernacularStaticTextContent['feature_text'][8]"></label>
 						<select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width:35%;">
 							<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 						</select>
@@ -153,19 +154,19 @@
 			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction">
 				<div class="NwQs_ExamNameTab">
 					<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
-						<li><h4><b>Question <span ng-bind="q_no_count"></span>:</b></h4></li>
+						<li><h4><b><span ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
 						<!-- <li ng-bind="show_questions['sec_name'][viewLangInt]"></li> -->
 					</ul>
 				</div>
 				<div class="NwQs_langS">
-					<p class="NwQs_marking">Time: <span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
-					<p class="NwQs_marking">Marks: <span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
+					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
+					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 					<!-- <p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time" style="font-family:roboto;"></span></p> -->
-					<div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span>Report</div>
+					<div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
 				</div>
 			</div>
 			<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
-				<h4><b>Instructions</b></h4>
+				<h4><b ng-bind="vernacularStaticTextContent['feature_text'][6]"></b></h4>
 			</div>
 			<div class="container-fluid" ng-show="!insideInstruction">
 				<div class="row">
@@ -220,17 +221,17 @@
 							</div>
 							<div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname'] || show_single_question['pid']" >
 								<div class="NwQs_FormatLeftPart" ng-if="show_single_question['que'][viewLangInt]['fname']">
-									<h5><b><u>Comprehension:</u></b></h5>
+									<h5><b><u ng-bind="vernacularStaticTextContent['comprehension']"></u></b></h5>
 									<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
-										<p>Your browser does not support iframes.</p>
+										<p ng-bind="vernacularStaticTextContent['browser_not_support_1']"></p>
 									</iframe>
 								</div>
 								<div class="NwQs_FormatLeftPart" ng-if="show_single_question['pid']">
-									<h5><b><u>Comprehension:</u></b></h5>
+									<h5><b><u ng-bind="vernacularStaticTextContent['comprehension']"></u></b></h5>
 									<p ng-bind-html="toTrustedHTML(show_questions.passages[show_single_question['pid']][viewLangInt])"></p>
 								</div>
 								<div class="NwQs_FormatLeftRight">
-									<h5 class=""><b><u>Question:</u></b></h5>
+									<h5 class=""><b><u ng-bind="vernacularStaticTextContent['question']"></u></b></h5>
 									<p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 									<ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 										<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><label style="padding-top: 10px; padding-bottom: 9px;"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label></li>
@@ -350,22 +351,22 @@
 		<div class="NwQs_stickyDiv" ng-show="!insideInstruction">
 			<div class="row">
 				<div class="stickyDiv_left">
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Mark for Review & Next</button>
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response(show_single_question.qtmpl)">Clear Response</button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
 				</div>
 				<div class="stickyDiv_right">
-					<button type="button" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)"> Save & Next</button>
+					<button type="button" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
 				</div>
 			</div>
 		</div>
 		<div class="NwQs_stickyDiv" ng-show="insideInstruction">
 			<div class="row">
 				<div class="stickyDiv_left">
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)">Prev</button>
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)">Next</button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>
 				</div>
 				<div class="stickyDiv_right">
-					<button type="button" class="btn NwQs_ResponseBtn" ng-click="showHideInstruction()">Back</button>
+					<button type="button" class="btn NwQs_ResponseBtn" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['change_inst_page'][5]"></button>
 				</div>
 			</div>
 		</div>
@@ -384,13 +385,13 @@
 									<div class="ts_select_reprt">
 										<select class="Select_report" ng-model="reportType" required="required">
 											<option></option>
-											<option value="1">Wrong Question</option>
-											<option value="2">Wrong Options</option>
-											<option value="3">Incomplete Question</option>
-											<option value="4">Incorrect Grammar</option>
-											<option value="5">Question out of syllabus</option>
-											<option value="6">Question on old pattern</option>
-											<option value="7">Repeated Question</option>
+											<option value="1" ng-bind="vernacularStaticTextContent['report_blog'][0]"></option>
+											<option value="2" ng-bind="vernacularStaticTextContent['report_blog'][1]"></option>
+											<option value="3" ng-bind="vernacularStaticTextContent['report_blog'][2]"></option>
+											<option value="4" ng-bind="vernacularStaticTextContent['report_blog'][3]"></option>
+											<option value="5" ng-bind="vernacularStaticTextContent['report_blog'][4]"></option>
+											<option value="6" ng-bind="vernacularStaticTextContent['report_blog'][5]"></option>
+											<option value="7" ng-bind="vernacularStaticTextContent['report_blog'][6]"></option>
 										</select>
 									</div>
 									<div class="form-group Ts_report_input">
@@ -398,11 +399,11 @@
 									</div>
 									<div class="report_submit">
 										<b ng-if="reportOn">
-											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i> Success</span>
+											<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i><span ng-bind="vernacularStaticTextContent['report_status']"></span></span>
 
 											<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle"></i> <span ng-bind="errorMSG"></span></span>
 										</b>
-										<button type="submit" ng-disabled="onGoingReport">Submit Report</button>
+										<button type="submit" ng-disabled="onGoingReport" ng-bind="vernacularStaticTextContent['submit_report']"></button>
 									</div>
 								</form>
 							</div>
@@ -421,14 +422,14 @@
 							<form method="post" ng-submit="checkOnSubmitTestConf(1)">
 								<div class="form-group Ts_report_input">
 									<center>
-										<h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1">You still have <span ng-bind="sections.length - currentSecIndex - 1"></span> section<span ng-if="sections.length - currentSecIndex - 1 > 1">s</span> left.</h4>
-										<h3>Are you sure to submit your test?</h3>
+										<h4 ng-if="test_data.sec_timing && sections.length != currentSecIndex + 1"><span ng-bind="vernacularStaticTextContent['section_text'][0]"></span> <span ng-bind="sections.length - currentSecIndex - 1"></span> <span ng-bind="vernacularStaticTextContent['section_text'][1]"></span><span ng-if="sections.length - currentSecIndex - 1 > 1">s</span> <span ng-bind="vernacularStaticTextContent['section_text'][2]"></span></h4>
+										<h3 ng-bind="vernacularStaticTextContent['section_text'][3]"></h3>
 									</center>
 								</div>
 								<div class="report_submit testConf">
 									<center>
-										<button class="yes_conf yes" type="submit">YES</button>
-										<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)">NO</button>
+										<button class="yes_conf yes" type="submit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
+										<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
 									</center>
 								</div>
 							</form>
@@ -442,58 +443,57 @@
 			<div class="ques_reviewModal" ng-if="testSubmitted">
 				<div class="ques_review_modal-content">
 					<div class="ques_review_modal-header">
-						<h3>Test Summary</h3>
-						<p>Your answer have been saved successfully
-							please take few moments to review this summary
+						<h3 ng-bind="vernacularStaticTextContent['section_text'][6]"></h3>
+						<p ng-bind="vernacularStaticTextContent['section_text'][7]">
 						</p>
 					</div>
 					<div class="ques_review_modal-body">
 						<table class="table ques_review_tabel">
 							<tbody>
 								<tr>
-									<th>No. of questions</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][0]"></th>
 									<td><span ng-bind="total_counter.total"></span></td>
 								</tr>
 								<tr>
-									<th>Answered</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][1]"></th>
 									<td><span ng-bind="total_counter.attempted"></span></td>
 								</tr>
 								<tr>
-									<th>Not Answered</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][2]"></th>
 									<td><span ng-bind="total_counter.not_attempted"></span></td>
 								</tr>
 								<tr>
-									<th>Marked for review</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][3]"></th>
 									<td><span ng-bind="total_counter.solve_later"></span></td>
 								</tr>
 								<tr>
-									<th>Marked & Answered</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][4]"></th>
 									<td><span ng-bind="total_counter.solve_later_answered"></span></td>
 								</tr>
 								<tr>
-									<th>Not visited</th>
+									<th ng-bind="vernacularStaticTextContent['ques_review'][5]"></th>
 									<td><span ng-bind="total_counter.not_visited"></span></td>
 								</tr>
 							</tbody>
 						</table>
-						<button  class="btn center-block review_proceed" ng-click="proceedToMyTest()">Proceed</button>
+						<button  class="btn center-block review_proceed" ng-click="proceedToMyTest()" ng-bind="vernacularStaticTextContent['ques_review'][6]"></button>
 					</div>
 				</div>
 			</div>
-		</div>
+		</div>	
 
 		<div class="modal warning_div_content" ng-show="cheatingAlertStatus && s == 0">
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-body">
-						<h1 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i> Warning!</h1>
+						<h1 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i><span ng-bind="vernacularStaticTextContent['cheating_alert'][0]"></span></h1>
 						<center>
 							<svg ng-if="showWarningTimer && warning_timer != 0"><circle r="18" cx="20" cy="20"></circle></svg>
 							<span ng-if="showWarningTimer && warning_timer != 0" ng-bind="warning_timer"></span>
-							<h3 ng-if="consoleOpenStatus">Please close developer tools to continue.</h3>
-							<h3 ng-if="exitFullScreen">Enable full screen to continue.</h3>
-							<h3 ng-if="hideFocus">Focus on your current tab.</h3>
-							<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)">Enable Full Screen</button>
+							<h3 ng-if="consoleOpenStatus" ng-bind="vernacularStaticTextContent['cheating_alert'][1]"></h3>
+							<h3 ng-if="exitFullScreen" ng-bind="vernacularStaticTextContent['cheating_alert'][2]"></h3>
+							<h3 ng-if="hideFocus" ng-bind="vernacularStaticTextContent['cheating_alert'][3]">.</h3>
+							<button ng-if="exitFullScreen" class="btn btn-warning" type="button" ng-click="toggleFullScreen(document.documentElement)" ng-bind="vernacularStaticTextContent['cheating_alert'][4]"></button>
 						</center>
 					</div>
 				</div>
@@ -506,7 +506,7 @@
 			<div class="NwIns_leftPart">
 				<div class="NwQs_ExamTopic NwQs_instHeading" ng-if="ins_step==0">
 					<div class="NwQs_ExamNameTab">
-						<h4>Instruction</h4>
+						<h4 ng-bind="vernacularStaticTextContent['instruction']"></h4>
 					</div>
 				</div>
 				<div class="NwIns_scroll_Section">
@@ -516,10 +516,10 @@
 						</div>
 						<div class="NwQs_langS NwQs_langSelectOption">
 							<div class="form-group NwQsSelect_Lang">
-							  	<label for="sel1">View in:</label>
+							  	<label for="sel1" ng-bind="vernacularStaticTextContent['view_in'][0]"></label>
 							  	<select class="form-control" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
-									<option value="ENG">English</option>
-									<option value="HIN">हिन्दी</option>
+									<option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
+									<option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
 									<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
 							  </select>
 							</div> 
@@ -570,7 +570,7 @@
 							<div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
 								<table>
 									<tr>
-										<td><b class="text-danger">Choose maximum {{!test_data['mx_non_comp']}} Optional Section{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
+										<td><b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']"></span>{{!test_data['mx_non_comp']}}<span ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b></td>
 										<td>
 											<div class="checkbox" ng-repeat="item in optionalCats">
 												<label>
@@ -592,7 +592,7 @@
 							</ol>
 						</div>
 						<div class="NwIns_startExam">
-							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'">Choose your default language</span><span ng-if="viewLangINS=='HIN'">अपनी डिफ़ॉल्ट भाषा चुनें</span><span ng-if="viewLangINS=='TEL'">మీ డిఫాల్ట్ భాషను ఎంచుకోండి</span><span ng-if="viewLangINS=='BEN'">আপনার ডিফল্ট ভাষা বেছে নিন</span> &nbsp;
+							<div class="NwIns_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp;
 								<select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
 									<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 								</select>
@@ -610,12 +610,12 @@
 				<div class="NwQs_stickyDiv NwIns_stickyDiv">
 					<div class="row">
 						<div class="stickyDiv_left">
-							<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><i class="fa fa-long-arrow-alt-left"></i>Go back</button>
+							<button ng-if="ins_step == 1" ng-click="nis('prev')" type="button" class="btn NwQs_ResponseBtn"><i class="fa fa-long-arrow-alt-left"></i><span ng-bind="vernacularStaticTextContent['instructions'][0]"></span></button>
 						</div>
 						<div class="stickyDiv_right">
-							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')">Next</button>
-							<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
-							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn"> I am ready to begin <img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 0" type="button" class="btn NwQs_ResponseBtn" ng-click="nis('next')" ng-bind="vernacularStaticTextContent['instructions'][1]"></button>
+							<button ng-if="ins_step == 1 && checkedCount < test_data['mn_non_comp']" ng-click="checkOptionalSectionChecked()" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
+							<button ng-if="ins_step == 1 && checkedCount >= test_data['mn_non_comp']" ng-click="start_test();toggleFullScreen();" ng-disabled="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? true : false" ng-class="((checkedCount < test_data['mn_non_comp']) || (checkedCount > test_data['mx_non_comp']) || ajaxLoading || (terms_condition == false || terms_condition == null)) ? '' : 'active'" type="button" class="btn NwQs_ResponseBtn" ng-bind="vernacularStaticTextContent['instructions'][2]"><img ng-if="ajaxLoading" src="{{ static_url('images/gif/spinner.gif') }}" /></button>
 						</div>
 					</div>
 				</div>
@@ -632,8 +632,8 @@
 	<div id="loadCalc" style="position: fixed; z-index: 9999999; padding-top: 1%; top: 121px; left: 747px; display: none;">
 		<div id="keyPad" class="calc_container">
 			<div id="helptopDiv">
-				<span id="scientificText" style="display:none"><b >Scientific</b> <b>Calculator</b></span>
-				<span id="normalText" style="display:none"><b>Normal</b> <b>Calculator</b></span>
+				<span id="scientificText" style="display:none"><b ng-bind="vernacularStaticTextContent['scientific']"></b> <b ng-bind="vernacularStaticTextContent['calc']"></b></span>
+				<span id="normalText" style="display:none"><b ng-bind="vernacularStaticTextContent['normal']"></b> <b ng-bind="vernacularStaticTextContent['calc']"></b></span>
 				<div class="help_back" id="keyPad_Help" href="#nogo"></div>
 				<div class="help_back" id="keyPad_Helpback" href="#nogo" style="display:none;"></div>
 			</div>
@@ -733,43 +733,43 @@
 				<div id="helpContent" style="display:none;">
 					<span id="English" style="display: none;">
 						<h3 style="text-align: center;">
-							<strong>Calculator Instructions</strong>
+							<strong ng-bind="vernacularStaticTextContent['calc_instruction'][0]"></strong>
 						</h3>
-						Allows you to perform basic and complex mathematical operations such as modulus, square root, cube root, trigonometric, exponential, logarithmic, hyperbolic functions, etc. <br> 
-						You can operate the calculator using the buttons provided on screen with your mouse. <br> <br>
-						<h3 style="text-decoration: underline; color: green">Do's:</h3>
+						<span ng-bind="vernacularStaticTextContent['calc_instruction'][1]"></span><br> 
+						<span ng-bind="vernacularStaticTextContent['calc_instruction'][2]"></span><br> <br>
+						<h3 style="text-decoration: underline; color: green" ng-bind="vernacularStaticTextContent['calc_instruction'][3]"></h3>
 						<ul>
-							<li>Be sure to press [C] when beginning a new calculation.</li>
-							<li>Simply an equation using parenthesis and other mathematical operators.</li>
-							<li>Use the predefined operations such as p (Pi), log, Exp to save time during calculation.</li>
-							<li>Use memory function for calculating cumulative totals.</li>
-							<strong> [M+]: Will add displayed value to memory. <br>
-								[MR]: Will recall the value stored in memory. <br> 
-								[M-]: Subtracts the displayed value from memory.
+							<li ng-bind="vernacularStaticTextContent['calc_instruction'][4]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_instruction'][5]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_instruction'][6]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_instruction'][7]"></li>
+							<strong><span ng-bind="vernacularStaticTextContent['calc_instruction'][8]"></span><br>
+								<span ng-bind="vernacularStaticTextContent['calc_instruction'][9]"></span><br> 
+								<span ng-bind="vernacularStaticTextContent['calc_instruction'][10]"></span>
 							</strong>
-							<li>Be sure select the angle unit (Deg or Rad) before beginning any calculation.</li>
-							<strong>Note: By default angle unit is set as Degree</strong>
+							<li  ng-bind="vernacularStaticTextContent['calc_instruction'][11]"></li>
+							<strong  ng-bind="vernacularStaticTextContent['calc_instruction'][12]"></strong>
 						</ul>
 						<h3>
-							<span style="text-decoration: underline; color: red">Dont's:</span>
+							<span style="text-decoration: underline; color: red"  ng-bind="vernacularStaticTextContent['calc_instruction'][13]"></span>
 						</h3>
 						<ul>
-							<li>Perform multiple operations together.</li>
-							<li>Leave parenthesis unbalanced.</li>
-							<li>Change the angle unit (Deg or Rad) while performing a calculation..</li>
+							<li  ng-bind="vernacularStaticTextContent['calc_instruction'][14]"></li>
+							<li  ng-bind="vernacularStaticTextContent['calc_instruction'][15]"></li>
+							<li  ng-bind="vernacularStaticTextContent['calc_instruction'][16]"></li>
 						</ul>
 						<h3>
-							<span style="text-decoration: underline;">Limitations:</span>
+							<span style="text-decoration: underline;" ng-bind="vernacularStaticTextContent['calc_limitations'][0]"></span>
 						</h3>
 						<ul>
-							<li>Keyboard operation is disabled.</li>
-							<li>The output for a Factorial calculation is precise up to 14 digits.</li>
-							<li>The output for Logarithmic and Hyperbolic calculations is precise up to 5 digits.</li>
-							<li>4. Modulus (mod) operation performed on decimal numbers with 15 digits would not be precise.</li>
+							<li ng-bind="vernacularStaticTextContent['calc_limitations'][1]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_limitations'][2]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_limitations'][3]"></li>
+							<li ng-bind="vernacularStaticTextContent['calc_limitations'][4]"></li>
 							<br>
-							<strong> Use mod operation only if the number comprises of less than 15 digits i.e. mod operation provides best results for smaller numbers.</strong>
+							<strong ng-bind="vernacularStaticTextContent['calc_limitations'][5]"></strong>
 							<br>
-							<li>The range of value supported by the calculator is 10(-323) to 10(308).0</li>
+							<li ng-bind="vernacularStaticTextContent['calc_limitations'][6]"></li>
 						</ul> 
 						<br> <br>
 					</span>
@@ -788,7 +788,7 @@
 					<div class="progress">
 						<div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%"></div>
 					</div>
-					<p>Submitting Test. Please Wait.</p>
+					<p  ng-bind="vernacularStaticTextContent['submit_test']"></p>
 				</div>
 		  	</div>
 		</div>

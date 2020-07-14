@@ -132,6 +132,7 @@
             $scope.commentBox = "";
             $scope.errorMSG = "";
             $scope.reportOn = false;
+            $scope.vernacularStaticTextContent = null;
             $scope.postReview = {
                 status: true,
                 msg: null
@@ -156,6 +157,7 @@
             };
 
             $scope.load = function() {
+                getVernacularTextContent(getLanguageCode())
                 if ($location.search().render == 'test_mode') {
                     $scope.test_mode = true;
                 }
@@ -999,6 +1001,28 @@
                 $timeout(function() {
                     MathJax.typesetPromise();
                 }, 200);
+            }
+
+            // Get text data for different languages from json file to use on page
+            function getVernacularTextContent(lang_code) {
+                var json_file_path= 'static/json/final_static_text_json/test_report_'+lang_code+'.json'
+                $http.get(json_file_path).then(function Success(response) {
+                    $scope.vernacularStaticTextContent = response.data;
+                },
+                function Error(response) {
+                    if (response.status == 404) {
+                        getVernacularTextContent("1")
+                    }
+                });
+            }
+
+            // initialize language code
+            function getLanguageCode() {
+                var languageCode = $.cookie("lang");
+                if (!languageCode) {
+                    languageCode = "1"
+                }
+                return languageCode
             }
             $scope.downloadReportPDF = function() {
                 $scope.ongoingDownloadPDF = true;

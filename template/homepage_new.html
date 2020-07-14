@@ -117,19 +117,19 @@
 		{% end %}
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
-				<h3 class="tst_banner_text">Save your study time upto 40%</h3>
+				<h3 class="tst_banner_text" ng-bind='vernacularStaticTextContent["tst_banner_text"]'></h3>
 				{% else %}
 				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
 				{% end %}
 				<div class="row tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-						<p>Perform</p>
+						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
-						<p>Analyse</p>
+						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][1]'></p>
 					</div>
 					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
-						<p>Improve</p>
+						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][2]'></p>
 					</div>
 				</div>
 			</div>
@@ -143,28 +143,28 @@
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-1"></span>
 							<h3 ng-bind="analyticsData.users"></h3>
-							<p>Users</p>
+							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][0]'></p>
 						</div>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-2"></span>
 							<h3 ng-bind="analyticsData.questions_attempted"></h3>
-							<p>Questions Attempted</p>
+							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-3"></span>
 							<h3 ng-bind="analyticsData.exams"></h3>
-							<p>Exams</p>
+							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
 						</div>
 					</div>
 					<div class="col-xs-3 col-sm-3 col-md-3">
 						<div class="Nhm_countNob">
 							<span class="countIcon nobs_icon-4"></span>
 							<h3 ng-bind="analyticsData.tests"></h3>
-							<p>Tests</p>
+							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][3]'></p>
 						</div>
 					</div>
 				</div>
@@ -178,27 +178,27 @@
 			<div class="container">
 				<div class="row multi-sec-cards">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1">We have it all covered</h2>
+						<h2 class="Nhm_heading-1" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
 						<div class="Nhm_explore exp-cards daily-news-card">
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/news-gradient-eg.svg">
-							<h4 class="text-eg-red">Daily News</h4>
-							<p>Minute-short reads, delivered everyday</p>
+							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></h4>
+							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
 						<div class="Nhm_explore exp-cards test-series-card">
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/test-gradient-eg.svg">
-							<h4 class="text-eg-red">Explore Test Series</h4>
-							<p>The best preparation for your exam</p>
+							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'></h4>
+							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'></p>
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
 						<div class="Nhm_explore exp-cards ca-card">
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
-							<h4 class="text-eg-red">Current Affairs</h4>
-							<p>Stay updated with the latest trends</p>
+							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][2]'></h4>
+							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][2]'></p>
 						</div>
 					</div>
 				</div>
@@ -210,7 +210,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Popular Exams</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
@@ -231,7 +231,7 @@
 			<div class="container">
 				<div class="row" ng-show="allVerticalData.length>0">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head">Explore your Exam</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
 					</div>
 					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allVerticalData" ng-init="vDataL0Index = $index; $index > 0 ? showVerticleData = false : showVerticleData = true" ng-click="showVerticleData = !showVerticleData">
 						<h3 class="Jp_heading" ng-style="{'border-bottom':showVerticleData?'unset':''}">
@@ -273,7 +273,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Explore your Exam</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm_ExlistSlide">
@@ -468,7 +468,7 @@
 				<div class="row">
 					{% if r_data['id'] == 69 %}				
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Courses</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text_69"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<ul id="NwBanner_offer">
@@ -489,7 +489,7 @@
 					</div>
 					{% else %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">With Collection of Expected Questions</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item ts_QualitySlide">
@@ -515,7 +515,7 @@
 					{% if r_data.get('whitelabel_priviledge_client') %}
 					<!-- EduGorilla TS Features Slider -->
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Personalized Test Experience</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_5_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 ">
 						<div class="row NwH_ExmExplore NwH_Ts-about">
@@ -523,8 +523,8 @@
 								<ul id="EduG_features_slider">
 									<li>
 										<div class=""><div class="col-xs-6 NwH_Quality">
-											<h4>Complete Performance Analysis</h4>
-											<p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on EduGorilla Test Series!</p>
+											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" style="width: 100%;" alt="performance">
@@ -532,9 +532,9 @@
 									</li>
 									<li>
 										<div class=""><div class="col-xs-6 NwH_Quality">
-											<h4>Section Wise Analysis</h4>
-											<p>Get detailed section wise analysis of your performace in each test. Our sophisticated algorithms identifiy your strongest, fastest, weakest, and slowest sections of your test so you get to know how to proceed with your preparations.</p>
-											<p>Know your strong and weak sections and prepare better with EduGorilla Test Series!</p>
+											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" style="width: 100%;" alt="sections">
@@ -542,15 +542,14 @@
 									</li>
 									<li>
 										<div class=""><div class="col-xs-6 NwH_Quality">
-											<h4>Attempted Analysis</h4>
-											<p>Get detailed analysis of the time you spend in each section of your test. Get to know how much time you spend on deciding the questions you want to attempt, the time you utilise in solving questions, and more.</p>
-											<p>Get all these insights of your performance and much more only with EduGorilla Test Series!</p>
+											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" style="width: 100%;">
 										</div></div>
 									</li>
-									
 								</ul>
 							</div>
 						</div>
@@ -580,7 +579,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">OWN A COACHING CENTRE?</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_6_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="row NwH_ExmExplore NwH_Ts-about">
@@ -591,14 +590,14 @@
 							</div>
 							<div class="col-xs-12 col-sm-7 col-md-7">
 								<div class="whIblDiv-right">
-									<h3 class="wht-heading">Get customized Testseries Website and App</h3>
+									<h3 class="wht-heading" ng-bind='vernacularStaticTextContent["block_6_sub_headings"][0]'></h3>
 									<div class="wht-bottomLine"></div>
 									<ul class="whtlbl-point">
-										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl2.png') }}" class="img-responsive lozad" alt="icon"></span>Setup in 30 Minutes</li>
-										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="icon"></span>Your chosen domain</li>
-										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="icon"></span>Content + Technology + Support</li>
+										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl2.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][0]'></span></li>
+										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
+										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
 									</ul>
-									<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/whitelabel_enquiry?ref=homepage_desktop" class="wht_moreLink">Know more</a>
+									<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/whitelabel_enquiry?ref=homepage_desktop" class="wht_moreLink" ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></a>
 								</div>
 							</div>
 						</div>
@@ -610,7 +609,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Students Love Us</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_7_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item Nwh_showPartnr">
@@ -618,57 +617,57 @@
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/test1-06022020.png') }}" alt="student"/>
-										<h4>Pradeep Tripathi</h4>
-										<p class="stuExam-Name">UGC NET Commerce 2019 </p>
-										<p class="testimonialReadMore">I am glad to have invested in NTA UGC-NET Test Series. The mocks were quite pertinent and offered the same questions that I got in the exam. Grateful to EG Test Series for helping me clear NET. Would recommend to all! Roll No: UP0305211390</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_1_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_1_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_1_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/test2-06022020.png') }}" alt="student"/>
-										<h4>Kaanad Wanchoo</h4>
-										<p class="stuExam-Name">UPSC CDS 1 2019 (AIR-3), AFCAT 2 2019 (246/300) </p>
-										<p class="testimonialReadMore">The thorough content offered by EduGorilla Test Series helped me a lot while preparing for the armed forces. Their Defence package is highly recommended.</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_2_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_2_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_2_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
-										<h4>Ayushi Agarwal</h4>
-										<p class="stuExam-Name">NCHM JEE 2019 </p>
-										<p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_3_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_3_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_3_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/gaurav.png') }}" alt="student">
-										<h4>Gourav Kumawat</h4>
-										<p class="stuExam-Name">IISER Bhopal </p>
-										<p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_4_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_4_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_4_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
-										<h4>Reena Raj</h4>
-										<p class="stuExam-Name">SSC CGL 2017</p>
-										<p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_5_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_5_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_5_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
-										<h4>Aman Rai</h4>
-										<p class="stuExam-Name">IIT-JEE 2018</p>
-										<p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_6_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_6_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_6_testimonial"]'></p>
 									</div>
 								</li>
 								<li>
 									<div class="NwH_studentComnt">
 										<img class="img-responsive lozad" data-src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
-										<h4>Prerna Yadav</h4>
-										<p class="stuExam-Name">UPSC Aspirant</p>
-										<p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+										<h4 ng-bind='vernacularStaticTextContent["student_7_name"]'></h4>
+										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_7_exam_name"]'></p>
+										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_7_testimonial"]'></p>
 									</div>
 								</li>
 							</ul>
@@ -681,7 +680,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">Our Partners</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_8_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item Nwh_showPartnr">
@@ -717,7 +716,7 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2">As Seen on</h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_9_heading_text"]'></h2>
 					</div>
 					<div class="row Nhm_Mda">
 						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">

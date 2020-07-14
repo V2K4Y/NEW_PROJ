@@ -104,6 +104,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.packPrice = null;
 	$scope.totalTestCount = 0;
 	$scope.minimumPackPrice = 99999;
+	$scope.vernacularStaticTextContent = null;
 	const observer = lozad();
     observer.observe();
 
@@ -112,6 +113,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	
 	$scope.load = function() {
+		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
@@ -596,6 +598,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.readMore = function () {
 		$("#firstAbout").css('max-height', 'unset');
 		$('#read_more').hide();
+	};
+
+	// Get text data for different languages from json file to use on page
+	function getVernacularTextContent(lang_code) {
+		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
+		$http.get(json_file_path).then(function Success(response) {
+			$scope.vernacularStaticTextContent = response.data;
+		},
+		function Error(response) {
+			if (response.status == 404) {
+				getVernacularTextContent("1")
+			}
+		});
+	}
+
+	// initialize language code
+	function getLanguageCode() {
+		var languageCode = $.cookie("lang");
+		if (!languageCode) {
+			languageCode = "1"
+		}
+		return languageCode
 	};
 }]);
 })(angular);

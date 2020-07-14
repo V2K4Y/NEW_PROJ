@@ -43,6 +43,7 @@
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
@@ -458,6 +459,11 @@
                         <ul class="sub_menu">
                             <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
                         </ul>
+                        <p id="langSwitcherHeading" style="display:none; color: white;margin-top: 15px;">Change Language</p>
+                        <select name="langSwitcher" id="langSwitcher" onchange="changeLang()"  class="form-control" style="display:none;">
+                            <option value="1">English</option>
+                            <option value="2">हिन्दी</option>
+                        </select>
                     </div>
                     {% else %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
@@ -570,6 +576,25 @@
             });
         });
     </script>
+    {% if r_data.get('whitelabel_priviledge_client') %}
+    <script>
+        function changeLang(){
+            $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
+            location.reload(true);
+        }
+        function setLang(){
+            if (typeof $.cookie('lang') === 'undefined'){
+                    $.cookie("lang","1",{path:"/"});     
+            }
+        }
+        jQuery(document).ready(function($) {
+            setLang();
+            $("#langSwitcher").val($.cookie("lang"));
+            $("#langSwitcherHeading").show();
+            $("#langSwitcher").show();
+        });
+    </script>
+    {% end %}
 </body>
 
 </html>

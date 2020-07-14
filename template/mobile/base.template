@@ -45,6 +45,7 @@
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
         <!-- Mo Engage Start -->
         <script type="text/javascript">
@@ -590,6 +591,14 @@
                     {% end %}
                     {% end %}
                 </ul>
+                {% if r_data.get('whitelabel_priviledge_client') %}
+                <div style="text-align: center;">
+                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
+                        <option value="1">English</option>
+                        <option value="2">हिन्दी</option>
+                    </select>
+                </div>
+                {% end %}
                 <hr>
                 <div class="eg_copyright_text">
                     <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
@@ -678,6 +687,24 @@
             });
     
     </script>
+    {% if r_data.get('whitelabel_priviledge_client') %}
+    <script>
+        function changeLang(){
+            $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
+            location.reload(true);
+        }
+        function setLang(){
+            if (typeof $.cookie('lang') === 'undefined'){
+                    $.cookie("lang","1",{path:"/"});     
+            }
+        }
+        jQuery(document).ready(function($) {
+            setLang();
+            $("#langSwitcher").val($.cookie("lang"));
+            $("#langSwitcher").show();
+        });
+    </script>
+    {% end %}
 </body>
 
 </html>

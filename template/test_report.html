@@ -38,9 +38,9 @@
             <div class="row">
                 <div class="col-xs-12 col-sm-12 col-md-12">
                     <ul class="TS_breadcrumb_div">
-                        <li><a target="_self" href="/">Home</a></li>
-                        <li><a target="_self" href="/my_profile">My Tests</a></li>
-                        <li>Performance Analysis</li>
+                        <li><a target="_self" href="/" ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][0]"></a></li>
+                        <li><a target="_self" href="/my_profile" ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][1]"></a></li>
+                        <li ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][2]"></li>
                         <li ng-bind="report_data.test_details.L5"></li>
                     </ul>
                 </div>
@@ -54,21 +54,20 @@
             <div id="content" class="edith" style="font-family: Nunito, Roboto, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;">
 
                 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
-                    <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one">Your performance
-                            report</span> <span ng-show="!show_one">Solution</span> for <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
+                    <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
                     <div>
                         <!-- <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])"><i
                                 class="fas fa-download" style="font-size: 2rem; padding-right: 8px;"></i>
                             Download Report </button> -->
                         <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF"><i
                             class="fas fa-download" style="font-size: 2rem; padding-right: 8px;"></i>
-                            Download Report </button>
+                            <span ng-bind="vernacularStaticTextContent['content'][3]"></span> </button>
                         <button ng-click="toogle_div('close');" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
                                 class="fas fa-file-alt text-white-50" style="font-size: 2rem; padding-right: 8px;"></i>
-                            View Solution </button>
+                            <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
                         <button ng-click="toogle_div('open'); refresh_charts()" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
                                 class="fas fa-chart-pie text-white-50" style="font-size: 2rem; padding-right: 8px;"></i>
-                            View Analysis </button>
+                            <span ng-bind="vernacularStaticTextContent['content'][5]"></span> </button>
                     </div>
                 </div>
                 <!-- Content Row -->
@@ -79,7 +78,7 @@
                                 <div class="card-body">
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Score
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][6]">
                                             </div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div>
                                         </div>
@@ -96,7 +95,7 @@
                                 <div class="card-body">
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Accuracy
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][7]">
                                             </div>
                                             <div class="row no-gutters align-items-center">
                                                 <div class="col-auto">
@@ -118,7 +117,7 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Rank (AIR)
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][8]">
                                     </div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span>
                                     </div>
@@ -136,8 +135,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                                        Percentage</div>
+                                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][9]">
+                                        </div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].percentage"></span>%</div>
                                 </div>
                                 <div class="col-auto">
@@ -153,8 +152,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                        Percentile</div>
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][10]">
+                                        </div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].percentile"></span>%</div>
                                 </div>
                                 <div class="col-auto">
@@ -172,7 +171,7 @@
                 <!-- Area Chart -->
                 <div class="col-xl-4">
                     <div class="card shadow mb-4">
-                        <h6 class="d-block card-header py-3 m-0 nunito text-primary">Leaderboard</h6>
+                        <h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['area_chart'][0]"></h6>
                         <div class="collapse show" id="collapsableCardsRow1">
                             <div class="card-body">
                                 <ul class="list-group list-group-flush customScrollBar" style="height: 385px !important; overflow-y: scroll !important;">
@@ -180,7 +179,7 @@
                                         <div class="d-inline-block my-auto">
                                             <p class="h6 font-weight-bold" style="font-family: Nunito; margin-top: 5px;" ng-bind="lead[0]">
                                             </p>
-                                            <p class="font-weight-light" style="margin-bottom: 0px;">Marks:
+                                            <p class="font-weight-light" style="margin-bottom: 0px;"> <span ng-bind="vernacularStaticTextContent['area_chart'][1]"></span>
                                                 <span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></p>
 												</div>
 												<span ng-if = "1+$index > 0 && 1+$index < 4" class="fa-stack fa-1x">
@@ -204,7 +203,7 @@
                     <div class="col-xl-4">
                         <div class="card shadow mb-4">
                             <!-- Card Header  -->
-                            <h6 class="d-block card-header py-3 m-0 text-primary">Overview</h6>
+                            <h6 class="d-block card-header py-3 m-0 text-primary" ng-bind="vernacularStaticTextContent['area_chart'][2]"></h6>
                             <!-- </a> -->
                             <!-- Card Content  -->
                             <div class="collapse show" id="collapsableCardsRow1">
@@ -213,7 +212,7 @@
                                         <canvas id="myPieChart"></canvas>
                                     </div>
                                 </div>
-                                <div class="card-footer"><span class="nunito text-muted">Your overall performance for the test. Click or hover over an area to view its value.</span>
+                                <div class="card-footer"><span class="nunito text-muted" ng-bind="vernacularStaticTextContent['area_chart'][3]"></span>
                                 </div>
                             </div>
                         </div>
@@ -223,41 +222,41 @@
                     <!--  -->
                     <div class="col-xl-4">
                         <div class="card shadow mb-4">
-                            <h6 class="d-block card-header py-3 m-0 nunito text-primary">You vs Topper
+                            <h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['score_block'][0]">
                             </h6>
                             <div class="collapse show" id="collapsableCardsRow1">
                                 <div class="card-body" style="min-height: 350px;">
                                     <table class="table">
                                             <thead>
                                               <tr class="border-bottom-my">
-                                                <th class = "pt-0 pb-3 px-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">Name</th>
-                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">You</th>
-                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col">Topper</th>
+                                                <th class = "pt-0 pb-3 px-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col" ng-bind="vernacularStaticTextContent['score_block'][1]"></th>
+                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col" ng-bind="vernacularStaticTextContent['score_block'][2]"></th>
+                                                <th class = "pt-0 pb-3 t-lbig border-bottom-my rounded-top text-info font-weight-light" scope="col" ng-bind="vernacularStaticTextContent['score_block'][3]"></th>
                                               </tr>
                                             </thead>
                                             <tbody>
                                               <tr class="py-3">
-                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-clipboard text-info-faded mr-3"></i>Score</th>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-clipboard text-info-faded mr-3"></i><span ng-bind="vernacularStaticTextContent['score_block'][4]"></span></th>
                                                 <td ng-bind = "your_data['Overall'].your_score" class="py-3 t-lbig font-weight-light"></td>
                                                 <td ng-bind = "comparison_data.topper.score" class="py-3 t-lbig font-weight-light"></td>
                                             </tr>
                                               <tr>
-                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-bullseye text-info-faded mr-3"></i>Accuracy</th>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-bullseye text-info-faded mr-3"></i><span ng-bind="vernacularStaticTextContent['score_block'][5]"></span></th>
                                                 <td ng-bind = "your_data['Overall'].accuracy" class="py-3 t-lbig font-weight-light"></td>
                                                 <td ng-bind = "comparison_data.topper.accuracy" class="py-3 t-lbig font-weight-light"></td>
                                               </tr>
                                               <tr>
-                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-check text-info-faded mr-3"></i>Correct</th>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-check text-info-faded mr-3"></i><span ng-bind="vernacularStaticTextContent['score_block'][6]"></span></th>
                                                 <td ng-bind = "your_data['Overall'].correct" class="py-3 t-lbig font-weight-light"></td>
                                                 <td ng-bind = "comparison_data.topper.correct" class="py-3 t-lbig font-weight-light"></td>
                                               </tr>
                                               <tr>
-                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-times text-info-faded mr-3"></i>Incorrect</th>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-times text-info-faded mr-3"></i><span ng-bind="vernacularStaticTextContent['score_block'][7]"></span></th>
                                                 <td ng-bind = "your_data['Overall'].incorrect" class="py-3 t-lbig font-weight-light"></td>
                                                 <td ng-bind = "comparison_data.topper.incorrect" class="py-3 t-lbig font-weight-light"></td>
                                               </tr>
                                               <tr>
-                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-stopwatch text-info-faded mr-3"></i>Time</th>
+                                                <th scope="row" class="py-3 px-3 t-lbig font-weight-light text-info"><i class="fas fa-stopwatch text-info-faded mr-3"></i><span ng-bind="vernacularStaticTextContent['score_block'][8]"></span></th>
                                                 <td ng-bind = "your_data['Overall'].total_time" class="py-3 font-weight-light"></td>
                                                 <td ng-bind = "topper_data['Overall'].total_time" class="py-3 font-weight-light"></td>
                                               </tr>
@@ -265,7 +264,7 @@
                                           </table>
                                           
                                     </div>
-                                    <div class="card-footer"><span class="nunito text-muted">Your overall performance vs topper's performance for this test.</span></div>
+                                    <div class="card-footer"><span class="nunito text-muted" ng-bind="vernacularStaticTextContent['score_block'][9]"></span></div>
                                 </div>
                             </div>
                         </div>
@@ -281,7 +280,7 @@
                         <!-- Secrion Wise table -->
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
-                                <h6 class="m-0 nunito text-primary">Section wise distribution</h6>
+                                <h6 class="m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['section_wise_table'][0]"></h6>
                             </div>
                             <div class="card-body">
                                 <div class="row" ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]">
@@ -290,7 +289,7 @@
                                             <div class="card-body">
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col mr-2">
-                                                        <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;">Strongest
+                                                        <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][1]">
                                                         </div>
                                                         <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[0][0]"></span></div>
                                                     </div>
@@ -311,7 +310,7 @@
                                             <div class="card-body">
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col mr-2">
-                                                        <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;">Weakest
+                                                        <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][2]">
                                                         </div>
                                                         <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[1][0]"></span></div>
                                                     </div>
@@ -332,7 +331,7 @@
                                             <div class="card-body">
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col mr-2">
-                                                        <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;">Fastest
+                                                        <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][3]">
                                                         </div>
                                                         <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "fastestSection"></span></div>
                                                     </div>
@@ -353,7 +352,7 @@
                                             <div class="card-body">
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col mr-2">
-                                                        <div class="text-primary font-weight-light text-uppercase mb-1" style="font-size: large;">Slowest
+                                                        <div class="text-primary font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][4]">
                                                         </div>
                                                         <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "slowestSection"></span></div>
                                                     </div>
@@ -372,21 +371,21 @@
                                 </div>
                                 <div class="row">
                                     <div class="lead nunito col-xs-12">
-                                    You attempted <span class="text-success"><span ng-bind = "bestWorstSection[0][1]"></span>% questions correct in <span ng-bind = "bestWorstSection[0][0]"></span></span>
-                                    <span ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]"> and <span class="text-danger"><span ng-bind = "bestWorstSection[1][1]"></span>% questions wrong in <span ng-bind = "bestWorstSection[1][0]"></span></span></span>. Keep praticing to increase your score!
+                                    <span ng-bind="vernacularStaticTextContent['section_wise_table'][5]"></span> <span class="text-success"><span ng-bind = "bestWorstSection[0][1]"></span>% <span ng-bind="vernacularStaticTextContent['section_wise_table'][6]"></span> <span ng-bind = "bestWorstSection[0][0]"></span></span>
+                                    <span ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]"> <span ng-bind="vernacularStaticTextContent['section_wise_table'][7]"></span> <span class="text-danger"><span ng-bind = "bestWorstSection[1][1]"></span>% <span ng-bind="vernacularStaticTextContent['section_wise_table'][8]"></span> <span ng-bind = "bestWorstSection[1][0]"></span></span></span><span ng-bind="vernacularStaticTextContent['section_wise_table'][9]"></span>
                                 </div>
 
-                                <div class="nunito text-secondary my-3 col-xs-12">Your detailed section performance is shown below</div>
+                                <div class="nunito text-secondary my-3 col-xs-12" ng-bind="vernacularStaticTextContent['detail_section'][0]"></div>
                                 
                                 <div class = "col-xs-12" style="overflow-x: scroll;">
                                 <table class="table table-bordered table-grid section-table customScrollBar">
                                     <thead>
                                         <tr>
-                                            <th scope="col">Section</th>
-                                            <th scope="col" class="progressTr">Attempted</th>
-                                            <th scope="col" class="progressTr">Correct</th>
-                                            <th scope="col" class="progressTr">Accuracy</th>
-                                            <th scope="col">Time</th>
+                                            <th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][1]"></th>
+                                            <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][2]"></th>
+                                            <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][3]"></th>
+                                            <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][4]"></th>
+                                            <th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][5]"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -430,7 +429,7 @@
                     <div class="col">
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
-                            <h6 class="m-0 nunito text-primary">Attempted efficiency
+                            <h6 class="m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['attempt_efficiency'][0]">
                             </h6>
                             </div>
 
@@ -443,9 +442,9 @@
                                                 <div class="card-body">
                                                     <div class="row no-gutters align-items-center">
                                                         <div class="col mr-2">
-                                                            <div class="text-info font-weight-light text-uppercase mb-1" style="font-size: large;">Attempted
+                                                            <div class="text-info font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]">
                                                             </div>
-                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].attempted"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></div>
                                                         </div>
                                                         <div class="col-auto">
                                                             <div class="text-info" style="font-size: x-small; ">
@@ -464,10 +463,10 @@
                                                 <div class="card-body">
                                                     <div class="row no-gutters align-items-center">
                                                         <div class="col mr-2">
-                                                            <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;">Correct
+                                                            <div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]">
                                                             </div>
                                                             <!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
-                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].correct"></span> of <span ng-bind="your_data['Overall'].total_questions"></span></div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></div>
                                                         </div>
                                                         <div class="col-auto">
                                                             <div  class="text-success" style="font-size: x-small;">
@@ -486,9 +485,9 @@
                                                 <div class="card-body">
                                                     <div class="row no-gutters align-items-center">
                                                         <div class="col mr-2">
-                                                            <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;">Incorrect
+                                                            <div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]">Incorrect
                                                             </div>
-                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].incorrect"></span> of <span ng-bind="your_data['Overall'].total_questions"></div>
+                                                            <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></div>
                                                         </div>
                                                         <div class="col-auto">
                                                             <div class="text-danger" style="font-size: x-small;">
@@ -507,7 +506,7 @@
                                                 <div class="card-body">
                                                     <div class="row no-gutters align-items-center">
                                                         <div class="col mr-2">
-                                                            <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;">Time/Ques
+                                                            <div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][5]">
                                                             </div>
                                                             <div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].avg_time"></span></div>
                                                         </div>
@@ -527,9 +526,9 @@
                                     <div class="row">
                                         <div class="col-xs-12">
                                             <div class="lead nunito">
-                                                You spent <span class="text-warning"><span ng-bind = "wastedMinutes"></span></span> on deciding the questions you don't want to attempt.
+                                                <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][6]"></span> <span class="text-warning"><span ng-bind = "wastedMinutes"></span></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][7]"></span> 
                                             </div>
-                                            <div class="nunito text-secondary">Your detailed section performance is shown below</div>
+                                            <div class="nunito text-secondary" ng-bind="vernacularStaticTextContent['attempt_efficiency'][8]"></div>
                                             <hr>
                                         </div>
                                     </div>
@@ -539,10 +538,10 @@
                                     </div>
                                     <div class="text-center small text-gray-700">
                                         <span class="mr-3 mb-3">
-                                          <i class="fas fa-circle text-pale-red"></i> Time spent on un-attempted
+                                          <i class="fas fa-circle text-pale-red"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][9]"></span> 
                                         </span>
                                         <span class="mr-3 mb-3">
-                                          <i class="fas fa-circle text-pale-green"></i> Time utillised
+                                          <i class="fas fa-circle text-pale-green"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][10]"></span> 
                                         </span>
                                       </div>
                                 </div>
@@ -561,13 +560,13 @@
                         <div class="text-white">
                             <img class="" src="https://testseries.edugorilla.com/static/media/wl_client_images/3dccabc15acb4412a9a40dd8826b0670.png" alt="">
                         </div>
-                        <h1 class="font-weight-bolder text-white" style="font-size: 3rem;">Get access to 24,000+ tests
+                        <h1 class="font-weight-bolder text-white" style="font-size: 3rem;" ng-bind="vernacularStaticTextContent['footer_section'][0]">
                         </h1>
-                        <h1 class="font-weight-bolder text-white" style="font-size: 3rem;">for 980+ exams anywhere!
+                        <h1 class="font-weight-bolder text-white" style="font-size: 3rem;" ng-bind="vernacularStaticTextContent['footer_section'][1]">
                         </h1>
                     </div>
                     <div class="col-sm-4">
-                        <h2 class="text-white font-weight-light font-weight-bold mb-4" style="font-size: 2rem;">Buy now to save 50% on your purchase! Limited time offer exclusively for you</h2>
+                        <h2 class="text-white font-weight-light font-weight-bold mb-4" style="font-size: 2rem;" ng-bind="vernacularStaticTextContent['footer_section'][2]"></h2>
                         <a target="blank" href='https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img style="width: 90%; height: auto;" alt='Get it on Google Play' src="{{ static_url('images/gplay_banner.png') }}" /></a>
                     </div>
 
@@ -580,12 +579,12 @@
                 <div class="col col-md-3">
                     <div class="test_join_student">
                         <div class="report_leader">
-                            <h4 class="text-primary font-weight-bold">Categories</h4>
+                            <h4 class="text-primary font-weight-bold" ng-bind="vernacularStaticTextContent['no_show'][0]"></h4>
                         </div>
                         <div class="exm_report_tab">
                             <div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
                                 <h4 ng-bind="z[0]"></h4>
-                                <p><span ng-bind="z[3]"></span> Questions</p>
+                                <p><span ng-bind="z[3]"></span> <span ng-bind="vernacularStaticTextContent['no_show'][1]"></span></p>
                             </div>
                         </div>
                     </div>
@@ -595,7 +594,7 @@
                         <div class="ts_ques_detail">
                             <div class="ts_repo_heading">
                                 <div class="ts_repo_left_part">
-                                    <h4 class="text-primary font-weight-bold">Questions</h4>
+                                    <h4 class="text-primary font-weight-bold" ng-bind="vernacularStaticTextContent['no_show'][1]"></h4>
                                 </div>
                                 <div class="ts_repo_right_part">
                                     <!-- <a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a> -->
@@ -603,7 +602,7 @@
                             </div>
                             <div class="exm_reporttabcontent" ng-if="show_data.length==0">
                                 <center>
-                                    <h4>NO Data</h4>
+                                    <h4 ng-bind="vernacularStaticTextContent['no_show'][2]"></h4>
                                 </center>
                             </div>
                             <div id="Physics" class="exm_reporttabcontent" ng-if="show_data.length>0">
@@ -621,7 +620,7 @@
                                     <div class="Ts_ques_solution">
                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
                                             <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
-                                                <h3 class="mt-3">Question <span ng-bind="current_index+1"></span>:
+                                                <h3 class="mt-3"><span ng-bind="vernacularStaticTextContent['no_show'][3]"></span> <span ng-bind="current_index+1"></span>:
                                                 </h3>
                                             </div>
                                             <div style="" class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
@@ -633,10 +632,10 @@
                                                     <span class="icon_nob_cirle">
                                                         <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
                                                     </span>
-                                                    <span>Report</span>
+                                                    <span ng-bind="vernacularStaticTextContent['no_show'][4]"></span>
                                                 </div>
                                                 <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()">Question Edit History</button>
+                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
                                                 </div>
                                                 <div ng-if="root_user_data.level < 9" style="display: inline-block;">
                                                     <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()">
@@ -656,20 +655,16 @@
                                                                             <div class="ts_select_reprt">
                                                                                 <select class="Select_report" ng-model="reportType" required="required">
                                                                                         <option></option>
-                                                                                        <option value="1">Wrong Question
+                                                                                        <option value="1" ng-bind="vernacularStaticTextContent['report_popup'][0]">
                                                                                         </option>
-                                                                                        <option value="2">Wrong Options
+                                                                                        <option value="2" ng-bind="vernacularStaticTextContent['report_popup'][1]">
                                                                                         </option>
-                                                                                        <option value="3">Incomplete
-                                                                                            Question</option>
-                                                                                        <option value="4">Incorrect
-                                                                                            Grammar</option>
-                                                                                        <option value="5">Question out
-                                                                                            of syllabus</option>
-                                                                                        <option value="6">Question on
-                                                                                            old pattern</option>
-                                                                                        <option value="7">Repeated
-                                                                                            Question</option>
+                                                                                        <option value="3" ng-bind="vernacularStaticTextContent['report_popup'][2]"></option>
+                                                                                        <option value="4" ng-bind="vernacularStaticTextContent['report_popup'][3]">
+                                                                                            </option>
+                                                                                        <option value="5" ng-bind="vernacularStaticTextContent['report_popup'][4]"></option>
+                                                                                        <option value="6" ng-bind="vernacularStaticTextContent['report_popup'][5]"></option>
+                                                                                        <option value="7" ng-bind="vernacularStaticTextContent['report_popup'][6]"></option>
                                                                                     </select>
                                                                             </div>
                                                                             <div class="form-group Ts_report_input">
@@ -680,7 +675,7 @@
                                                                                         <span class="text-success"
                                                                                             ng-if="reportStatus"><i
                                                                                                 class="fa fa-check-circle-o"></i>
-                                                                                            Success</span>
+                                                                                            <span ng-bind="vernacularStaticTextContent['report_popup'][7]"></span></span>
 
                                                                                         <span class="text-danger"
                                                                                             ng-if="!reportStatus"><i
@@ -688,8 +683,8 @@
                                                                                             <span
                                                                                                 ng-bind="errorMSG"></span></span>
                                                                                     </b>
-                                                                                <button type="submit">Submit
-                                                                                        Report</button>
+                                                                                <button type="submit" ng-bind="vernacularStaticTextContent['report_popup'][8]">
+                                                                                        </button>
                                                                             </div>
                                                                         </form>
                                                                     </div>
@@ -703,7 +698,7 @@
                                         </div>
                                         <div ng-if="show_single_data[8]">
                                             <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
-                                                    <p>Your browser does not support iframes.</p>
+                                                    <p ng-bind="vernacularStaticTextContent['show_single_data'][0]"></p>
                                                 </iframe>
                                         </div>
                                         <div ng-if="show_single_data[14]">
@@ -713,51 +708,51 @@
                                         <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
                                         <ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
                                             <li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
-                                                <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])">Correct Answer</span>
-                                                <span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])">Wrong
-                                                        Answer</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b>Your Answer</b></span>
+                                                <span class="solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                                <span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
+                                                        </span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
                                             </li>
                                         </ul>
                                         <ul class="Ts_solution_list" ng-if="show_single_data[10] == 2">
-                                            <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_right_ans'">Correct
-                                                        Answer</span>
-                                                <span class="solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_wrong_ans'">Wrong
-                                                        Answer</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b>Your
-                                                            Answer</b></span></li>
+                                            <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]">
+                                                </span>
+                                                <span class="solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
+                                                        </span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
+                                                        </b></span></li>
                                         </ul>
                                         <ul class="Ts_solution_list" ng-if="show_single_data[10] == 4">
                                             <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
                                                 <span ng-bind="show_single_data[5][0]"></span>
-                                                <span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
-                                                <span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
-                                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                                                <span class="solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                                <span class="solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                                <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
                                             </li>
                                             <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
-                                                <span ng-if="show_single_data[4][0] != show_single_data[4][1]">The
-                                                        answer is in between <span
-                                                            ng-bind="show_single_data[4][0]"></span> and <span ng-bind="show_single_data[4][1]"></span></span>
+                                                <span ng-if="show_single_data[4][0] != show_single_data[4][1]"><span ng-bind="vernacularStaticTextContent['show_single_data'][4]"></span>
+                                                         <span
+                                                            ng-bind="show_single_data[4][0]"></span> <span ng-bind="vernacularStaticTextContent['show_single_data'][5]"></span> <span ng-bind="show_single_data[4][1]"></span></span>
                                                 <span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
-                                                <span class="solution_right_ans">Correct Answer</span>
-                                                <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your
-                                                            Answer</b></span>
+                                                <span class="solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                                <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
+                                                            </b></span>
                                             </li>
                                         </ul>
                                         <ul class="Ts_solution_list" ng-if="show_single_data[10] == 5">
                                             <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'ts_right_ans' : (show_single_data[1] == 0 ? 'ts_wrong_ans' : '')">
                                                 <span ng-bind="show_single_data[5][0]"></span>
-                                                <span class="solution_right_ans" ng-if="show_single_data[1] == 1">Correct Answer</span>
-                                                <span class="solution_wrong_ans" ng-if="show_single_data[1] == 0">Wrong Answer</span>
-                                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                                                <span class="solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                                <span class="solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                                <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
                                             </li>
                                             <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
                                                 <span ng-bind="show_single_data[4][0]"></span>
-                                                <span class="solution_right_ans">Correct Answer</span>
-                                                <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b>Your
-                                                            Answer</b></span>
+                                                <span class="solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                                <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
+                                                            </b></span>
                                             </li>
                                         </ul>
                                         <div class="Ts_ques_explanation" ng-if="show_single_data[6]">
-                                            <h3 class="mt-3">Explanation:</h3>
+                                            <h3 class="mt-3" ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
                                             <p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
                                         </div>
                                     </div>
@@ -767,10 +762,10 @@
                         <div class="Ts_ques_chnge_btn mt-3" ng-if="show_data.length>0">
                             <div class="ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
                                 <button type="button" class="btn btn-secondary btn-sm my-2" ng-click="next_jump(current_index - 1)"><i
-                                            class="fa fa-angle-left"></i>&nbsp;Previous</button>
+                                            class="fa fa-angle-left"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['show_single_data'][7]"></span></button>
                             </div>
                             <div class="ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
-                                <button type="button" class=" btn btn-info btn-sm my-2" ng-click="next_jump(current_index + 1)">Next&nbsp;<i
+                                <button type="button" class=" btn btn-info btn-sm my-2" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['show_single_data'][8]"></span>&nbsp;<i
                                             class="fa fa-angle-right"></i></button>
                             </div>
                         </div>
@@ -795,7 +790,7 @@
             <div class="modal-body">
                 <form method="POST" name="reviewForm" ng-submit="send_review_data(report_data.test_details.rid, difficulty_value, rating_value, comment_value)">
                     <div class="test_rating">
-                        <h3 class="TsRt_heading">Rate your test experience <span class="theTooltip small" id="rating_required">*Required</span></h3>
+                        <h3 class="TsRt_heading"><span ng-bind="vernacularStaticTextContent['alert'][0]"></span> <span class="theTooltip small" id="rating_required" ng-bind="vernacularStaticTextContent['alert'][1]"></span></h3>
                         <div class="ts_stars">
                             <input class="star star-5" id="star-5" type="radio" value="5" name="star" ng-model="rating_value" />
                             <label class="star star-5" for="star-5"></label>
@@ -810,20 +805,20 @@
                         </div>
                     </div>
                     <div class="que_Label">
-                        <h3 class="TsRt_heading">Difficulty Level <span class="theTooltip small" id="difficulty_required">*Required</span></h3>
+                        <h3 class="TsRt_heading"><span ng-bind="vernacularStaticTextContent['alert'][2]"></span> <span class="theTooltip small" id="difficulty_required" ng-bind="vernacularStaticTextContent['alert'][1]"></span></h3>
                         <div class="smileyFace">
                             <label class="smileyF_div">
-                                        <span class="emoText">Easy</span>
+                                        <span class="emoText" ng-bind="vernacularStaticTextContent['alert'][3]"></span>
                                         <input type="radio" name="face" value="1" ng-model="difficulty_value" />
                                         <span class="cnfrm_text_FTs">&#128515;</span>
                                     </label>
                             <label class="smileyF_div">
-                                        <span class="emoText">Medium</span>
+                                        <span class="emoText" ng-bind="vernacularStaticTextContent['alert'][4]"></span>
                                         <input type="radio" name="face" value="2" ng-model="difficulty_value" />
                                         <span class="cnfrm_text_FTs">&#128543;</span>
                                     </label>
                             <label class="smileyF_div">
-                                        <span class="emoText">Hard</span>
+                                        <span class="emoText" ng-bind="vernacularStaticTextContent['alert'][5]"></span>
                                         <input type="radio" name="face" value="3" ng-model="difficulty_value" />
                                         <span class="cnfrm_text_FTs">&#128560;</span>
                                     </label>
@@ -834,7 +829,7 @@
                             <textarea class="form-control" rows="4" placeholder="Type your feedback here..." ng-model="comment_value"></textarea>
                         </div>
                     </div>
-                    <button type="submit" class="btn feedbk_btn center-block">Send Feedback</button>
+                    <button type="submit" class="btn feedbk_btn center-block" ng-bind="vernacularStaticTextContent['alert'][6]"></button>
                 </form>
             </div>
         </div>

@@ -21,12 +21,10 @@
 				<div class="ts_lg_leftPart">
 					<div class="ts_lgSide_image">
 						{% if r_data['id'] != 116 %}
-						<span>Get 24x7 online access to more than 400 exams.
-							Practice unlimited mock tests and evaluate your performance.
+						<span ng-bind="vernacularStaticTextContent['para_text_1']">
 						</span>
 						{% else %}
-						<span>
-							24*7 helpline no. 9953762308
+						<span ng-bind="vernacularStaticTextContent['para_text_2']">
 							<br>
 						</span>
 						{% end %}
@@ -39,10 +37,10 @@
 								<div class="LogIn_Section_tst">
 									<form class="ts_lgForm" method="post" name="sign_in_user" ng-submit="signin()">
 										<div class="ts_lgText_section">
-											<span class="ts_lg_heading">Welcome back!</span>
-											<span class="ts_lg_text">Please login to your account</span>
+											<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['lg_heading']"></span>
+											<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['lg_text']"></span>
 										</div>
-										<h4 class="text-danger" ng-show="logedin==2">Wrong Credentials!!</h4>
+										<h4 class="text-danger" ng-show="logedin==2" ng-bind="vernacularStaticTextContent['text_danger']"></h4>
 										<div class="form-group">
 											<input type="text" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" required>
 										</div>
@@ -50,19 +48,19 @@
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="Password*" required>
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
-										<a ng-click="fp=1" class="log_Forget_pass fp_cl">Forgot Password?</a>
-										<button type="submit" class="btn ts_log_btn" >Login <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<a ng-click="fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
+										<button type="submit" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText">Don't have an account? <a target="_self" ng-href="{{! createSignup() }}"> Signup</a></span>
+									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
-									<span class="ts_lgConnect">or connect with</span>
+									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset;" {% end %}>
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-										<span class="ts_lg_eduText">Login with {{ r_data['name_brand'] }}</span>
+										<span class="ts_lg_eduText" ><span ng-bind="vernacularStaticTextContent['login_with']"></span> {{ r_data['name_brand'] }}</span>
 									</div>
 								</div>
 								{% end %}
@@ -99,22 +97,22 @@
 							<div class="form-group">
 								<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" placeholder="Enter the Phone No. Please">
 							</div>
-							<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="((!phone_no || rot==1) ? true : false)" type="submit" class="btn btn-default"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==1">
-						<p>We've sent you an OTP on your phone, Please enter the OTP to verify yourself.</p>
+						<p ng-bind="vernacularStaticTextContent['verify_otp']"></p>
 						<form ng-submit="verify_otp()">
 							<div class="form-group">
 								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
 								<p class="text-danger" ng-bind="wrong_otp"></p>
 						</div>
-							<button ng-disabled="((!otp || rot_v==1)? true : false)" type="submit" class="btn btn-default">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
-							<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP<span ng-show="rot_r==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span><span ng-hide="timer === '(0)'" ng-bind="timer"></span></button> <b ng-bind="s"></b>
+							<button ng-disabled="((!otp || rot_v==1)? true : false)" type="submit" class="btn btn-default"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="resend_otp()"><span ng-bind="vernacularStaticTextContent['resend_otp']"></span><span ng-show="rot_r==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span><span ng-hide="timer === '(0)'" ng-bind="timer"></span></button> <b ng-bind="s"></b>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==2">
-						<p>Set New Password</p>
+						<p ng-bind="vernacularStaticTextContent['new_pass']"></p>
 						<form>
 							<div class="form-group">
 								<input type="password" class="form-control" ng-model="new_password" placeholder="Enter new password" pattern=".{6,}">
@@ -123,11 +121,11 @@
 								<input type="password" class="form-control" ng-model="confirm_new_password" placeholder="Confirm new password" pattern=".{6,}">
 								<p class="text-danger" ng-bind="msg"></p>
 							</div>
-							<button ng-disabled="((!new_password || !confirm_new_password || (new_password != confirm_new_password) || rot_v==1)? true : false)" type="button" class="btn btn-default" ng-click="setNewPassword()">Submit<span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
+							<button ng-disabled="((!new_password || !confirm_new_password || (new_password != confirm_new_password) || rot_v==1)? true : false)" type="button" class="btn btn-default" ng-click="setNewPassword()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot_v==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==3">
-						<p>The password has been updated successfully. Kindly <b><a target="_self" href="/login">login</a></b> again.</p>
+						<p><span ng-bind="vernacularStaticTextContent['pass_updated']"></span> <b><a target="_self" href="/login" ng-bind="vernacularStaticTextContent['login']"></a></b> <span ng-bind="vernacularStaticTextContent['again']"></span></p>
 					</div>
 					<div class="test_series_modal-body" ng-show="forgot_pwd_error_msg">
 						<p class="text-danger" ng-bind="forgot_pwd_error_msg"></p>

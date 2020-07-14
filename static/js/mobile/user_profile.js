@@ -74,9 +74,11 @@
         $scope.ajaxLoading = true;
         $scope.toLoad = true; 
         $scope.disallowReattempt = false;
+        $scope.vernacularStaticTextContent = null;
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
+            getVernacularTextContent(getLanguageCode())
             $scope.getLangs();
             // $scope.ajaxLoading = true;
             $scope.getAttemptedExams(0);
@@ -531,5 +533,27 @@
                 }
             }
         }
+
+        // Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/user_profile_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
     }]);
 })(angular);

@@ -68,8 +68,10 @@
             $scope.API_response = {};
             $scope.current_affairs_list = [];
             $scope.loading_items = [0,1,2,3,4,5,6,7];
+            $scope.vernacularStaticTextContent = null;
 
             $scope.load = function(p) {
+                getVernacularTextContent(getLanguageCode)
                 p = p || 1;
                 $scope.page_num = p;
                 $scope.get_ca_list(
@@ -169,6 +171,28 @@
                     }
                 }
                 return paginationData;
+            }
+
+            // Get text data for different languages from json file to use on page
+            function getVernacularTextContent(lang_code) {
+                var json_file_path= 'static/json/final_static_text_json/current_affairs_'+lang_code+'.json'
+                $http.get(json_file_path).then(function Success(response) {
+                    $scope.vernacularStaticTextContent = response.data;
+                },
+                function Error(response) {
+                    if (response.status == 404) {
+                        getVernacularTextContent("1")
+                    }
+                });
+            }
+
+            // initialize language code
+            function getLanguageCode() {
+                var languageCode = $.cookie("lang");
+                if (!languageCode) {
+                    languageCode = "1"
+                }
+                return languageCode
             }
         }
     ]);

@@ -26,7 +26,7 @@
 			<div class="modal-dialog">
 				<div class="modal-content">
 					<div class="modal-header">
-						<h4 class="modal-title">Add your phone no</h4>
+						<h4 class="modal-title" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][0]"></h4>
 					</div>
 					<form ng-submit="addPhoneNo(1, new_phone_no)" ng-show="add_new_phone_no_steps == 1">
 						<div class="modal-body">
@@ -39,12 +39,12 @@
 							</div>
 						</div>
 						<div class="modal-footer">
-							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success">Submit</button>
+							<button id="add_phone_btn" ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing" type="submit" class="btn btn-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][1]"></button>
 						</div>
 					</form>
 					<form ng-submit="addPhoneNo(2, new_phone_no, new_otp)"  ng-show="add_new_phone_no_steps == 2">
 						<div class="modal-body">
-							<p>The OTP has been sent to your phone no.</p>
+							<p ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][2]"></p>
 							<div class="input-group">
 								<input type="hidden" class="form-control" ng-model="new_phone_no" name="new_phone_no">
 								<span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
@@ -55,12 +55,12 @@
 							</div>
 						</div>
 						<div class="modal-footer">
-							<button id="verify_otp_btn" ng-disabled="!new_phone_no || !new_otp || add_new_phone_no_ongoing" type="submit" class="btn btn-success">Submit</button>
-							<button ng-click="addPhoneNo(1, new_phone_no)" id="resend_otp_btn" ng-disabled="!new_phone_no || add_new_phone_no_ongoing || resend_otp_time > 0" type="button" class="btn btn-warning">Resend OTP<span ng-if="resend_otp_time > 0" ng-bind="' ('+resend_otp_time+')'"></span></button>
+							<button id="verify_otp_btn" ng-disabled="!new_phone_no || !new_otp || add_new_phone_no_ongoing" type="submit" class="btn btn-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][1]"></button>
+							<button ng-click="addPhoneNo(1, new_phone_no)" id="resend_otp_btn" ng-disabled="!new_phone_no || add_new_phone_no_ongoing || resend_otp_time > 0" type="button" class="btn btn-warning" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][3]"><span ng-if="resend_otp_time > 0" ng-bind="' ('+resend_otp_time+')'"></span></button>
 						</div>
 					</form>
 					<div class="modal-body" ng-show="add_new_phone_no_steps == 3">
-						<p class="text-success">Phone no added successfully.</p>
+						<p class="text-success" ng-bind="vernacularStaticTextContent['hiddenFie	ldForLogin'][4]"></p>
 					</div>
 					
 				</div>
@@ -69,14 +69,14 @@
 		<!-- Modal End-->
 		<div class="TS_pay_heading">
 			<div class="container">
-				<p>Payment mode</p>
+				<p ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][0]"></p>
 			</div>
 		</div>
 		<div class="container">
 			<div class="row">
 				<div class="col-xs-12 col-sm-4 col-md-3 TS_payRight_Section">
 					<div class="TS_payOrder_Details TS_pay_RightPart ">
-						<p class="pay_orderHeading">Order Summary</p>
+						<p class="pay_orderHeading" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][1]"></p>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_payPkgDetail">
 							<div class="TS_payPkg_Name">
@@ -86,41 +86,41 @@
 									{% if r_data['id'] != 72 %}
 									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
 									{% end %}
-									<p class="TS_pkgDesText">Quantity x 1</p>
+									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag">More Details</span>
+								<span class="TS_desc_Tag" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][3]"></span>
 								<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
 								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
 							</div>
 						</div>
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">
-							<span class="TS_pay_Promotext">Have a coupon code</span>
+							<span class="TS_pay_Promotext" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][4]"></span>
 							<form class="TS_pay_PromoApply">
 								<div class="input-group add-on">
 									<input class="form-control" name="srch-term" type="text" ng-model="coupon_code">
 									<div class="input-group-btn">
-										<button class="btn btn-default" ng-disabled="!coupon_code" type="button" ng-click="applyCoupon(coupon_code)">Apply</button>
+										<button class="btn btn-default" ng-disabled="!coupon_code" type="button" ng-click="applyCoupon(coupon_code)" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][5]"></button>
 									</div>
 								</div>
 							</form>
 						</div>
 						<div class="TS_pay_promoCode" ng-if="couponApplied">
-							<span class="TS_pay_Promotext">Have a coupon code</span>
+							<span class="TS_pay_Promotext" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][4]"></span>
 							<form class="TS_pay_PromoApply">
 								<div class="input-group add-on">
 									<input disabled="disabled" class="form-control" type="text" ng-model="coupon_code">
 									<div class="input-group-btn">
-										<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn">Remove</button>
+										<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][6]"></button>
 									</div>
 								</div>
 							</form>
 							<span class="check_circle_class">
-								<p ng-if="couponResponse.status" class="text-success"><i class="fa fa-check-circle"></i> Coupon Applied!</p>
+								<p ng-if="couponResponse.status" class="text-success"><i class="fa fa-check-circle"></i> <span ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][7]"></span> </p>
 								<p ng-if="!couponResponse.status" class="text-danger"><i class="fa fa-times-circle"></i> <span ng-bind="couponError"></span></p>
 							</span>
 						</div>
@@ -129,15 +129,15 @@
 							<table class="table TS_payTable">
 								<tbody>
 									<tr ng-if="couponResponse.status">
-										<td class="TS_Table_Data">Subtotal</td>
+										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][8]"></td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'₹' + product[2]"></td>
 									</tr>
 									<tr class="text-success" ng-if="couponResponse.status">
-										<td class="TS_Table_Data">Coupon Discount</td>
+										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][9]"></td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'- ₹' + couponResponse.discount"></td>
 									</tr>
 									<tr>
-										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''">Total</td>
+										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][10]"></td>
 										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹'+totalPrice"></td>
 									</tr>
 								</tbody>
@@ -148,11 +148,11 @@
 				<div class="col-xs-12 col-sm-8 col-md-9 TS_payLeft_Section">
 					<div class="TS_pay_leftPart">
 						<ul class="TS_pay_tabHeading">
-							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''"> Login & Sign Up</span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
+							<li ng-style="{'cursor':loggedin?'not-allowed':''}"><span ng-class="loggedin?'disable-card':''"><img src="{{static_url('images/login_icon.png')}}" class="img-responsive" alt="LoginIcon"></span><span ng-class="loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][0]"> </span><span class="pull-right text-success" ng-if="loggedin"><i class="fa fa-check"></i></span>
 								<div class="TS_pay_SignUp" ng-class="loggedin?'toggle_cards':''">
 									<ul class="nav nav-tabs Ts_payloginTabs">
-										<li class="active"><a data-toggle="tab" href="#login" aria-expanded="true">Login</a></li>
-										<li><a data-toggle="tab" href="#signUp" aria-expanded="false">Sign Up</a></li>
+										<li class="active"><a data-toggle="tab" href="#login" aria-expanded="true" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][1]"></a></li>
+										<li><a data-toggle="tab" href="#signUp" aria-expanded="false" ng-bind="vernacularStaticTextContent['Ts_payloginTabs'][2]"></a></li>
 									</ul>
 									<div class="Ts_payform">
 										<div class="Ts_payTabForm Ts_payhalfPart">
@@ -164,16 +164,16 @@
 														</div>
 														<form class="Ts_paylogin_Form" ng-submit="login(loginUserName,loginPassword)">
 															<div class="form-group">
-																<label>E-mail or Number</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][0]"></label>
 																<input type="text" class="form-control" placeholder="xyz@example.com or 1234567890" ng-model="loginUserName" required>
 															</div>
 															<div class="form-group">
-																<label>Password</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][1]"></label>
 																<input autocomplete="password" type="{{! togglePass ? 'text' : 'password' }}" class="form-control" ng-model="loginPassword" required>
 																<span ng-class="togglePass ? 'fa-eye': 'fa-eye-slash'" class="fa tsEyefield-icon" ng-click="passToggle()"></span>
 															</div>
 															<div class="Ts_payButton">
-																<button class="btn center-block Ts_paylogin_btn">Login</button>
+																<button class="btn center-block Ts_paylogin_btn" ng-bind="vernacularStaticTextContent['Ts_payform'][2]"></button>
 															</div>
 														</form>
 													</div>
@@ -181,33 +181,33 @@
 														<p ng-if="signupERROR" ng-bind="signupERROR" class="text-danger"></p>
 														<form class="Ts_paylogin_Form" ng-submit="signup(signupFullName, signupEmail, signupPassword, signupPhoneNo)" ng-if="signup_process==0">
 															<div class="form-group">
-																<label>Full Name</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][3]"></label>
 																<input type="text" class="form-control" ng-model="signupFullName" required>
 															</div>
 															<div class="form-group">
-																<label>Email</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][4]"></label>
 																<input type="email" class="form-control" ng-model="signupEmail" required>
 															</div>
 															<div class="form-group">
-																<label>Password</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][1]"></label>
 																<input type="password" class="form-control" ng-model="signupPassword" required>
 															</div>
 															<div class="form-group">
-																<label>Contact No</label>
+																<label ng-bind="vernacularStaticTextContent['Ts_payform'][5]"></label>
 																<input class="form-control" id="signupPhoneNo" ng-model="signupPhoneNo" type="number" onkeydown="javascript: return event.keyCode === 8 || event.keyCode === 46 ? true : this.value.length > 9 ? false : !isNaN(Number(event.key))" required>
 															</div>
-															<label class="Pkg_cnfrm_text">I agree to all statements in <ins>terms of service</ins>
+															<label class="Pkg_cnfrm_text"><span ng-bind="vernacularStaticTextContent['Ts_payform'][6]"></span> <ins ng-bind="vernacularStaticTextContent['Ts_payform'][7]"></ins>
 																<input type="checkbox" required>
 																<span class="cnfrm_text_checkmark"></span>
 															</label>
 															<div class="Ts_payButton">
-																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn">Sign Up</button>
+																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn" ng-bind="vernacularStaticTextContent['Ts_payform'][8]"></button>
 															</div>
 														</form>
 														
 														<form class="Ts_paylogin_Form" ng-submit="verifyOTP(OTP_1, OTP_2, OTP_3, OTP_4, OTP_5, OTP_6)" ng-if="signup_process==1">
 															<div class="newC_formPart_second">
-																<h3 class="nw_sidebar_heading">Please enter the OTP to verify your mobile number</h3>
+																<h3 class="nw_sidebar_heading" ng-bind="vernacularStaticTextContent['Ts_payform'][9]"></h3>
 																<div id="Nw_OTP_divOuter">
 																	<div id="Nw_OTP_divInner"> 
 																		<input class="Nw_OTP_eg-form-control" id="eg_otp_1" ng-model="OTP_1" data-num="1" placeholder="0" maxlength="1" onkeyup="moveOnMax(this,'eg_otp_2', event);" autofocus="" required>
@@ -219,8 +219,8 @@
 																	</div>
 																</div>
 																<div class="otp_verify_block">
-																	<button type="submit" class="btn center-block Ts_paylogin_btn Ts_paySign_btn">Verify OTP</button> 
-																	<button ng-disabled="resendTime>0" type="button" class="btn center-block Ts_paylogin_btn Ts_paySign_btn signupp_form_resend" ng-click="resendOTP()">Resend OTP <span ng-if="resendTime>0" ng-bind="'(' + resendTime + ')'"></span></button>
+																	<button type="submit" class="btn center-block Ts_paylogin_btn Ts_paySign_btn" ng-bind="vernacularStaticTextContent['Ts_payform'][10]"></button> 
+																	<button ng-disabled="resendTime>0" type="button" class="btn center-block Ts_paylogin_btn Ts_paySign_btn signupp_form_resend" ng-click="resendOTP()"><span ng-bind="vernacularStaticTextContent['Ts_payform'][11]"></span> <span ng-if="resendTime>0" ng-bind="'(' + resendTime + ')'"></span></button>
 																</div>
 																<span ng-if="verifyMSG" ng-bind-html="toTrustedHTML(verifyMSG)"></span>
 																<span ng-if="resendMSG" ng-bind-html="toTrustedHTML(resendMSG)"></span>
@@ -230,7 +230,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="Ts_paySeprator">OR</div>
+										<div class="Ts_paySeprator" ng-bind="vernacularStaticTextContent['Ts_payform'][12]"></div>
 										<div class="Ts_payLogGoogle Ts_payhalfPart" ng-show="!loggedin">
 											<center class="social_signin_btn"><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></center>
 											<!-- <button class="btn center-block Ts_payfb_btn">Sign in with Facebook</button> -->
@@ -252,19 +252,19 @@
 								</div>
 							</li> -->
 							{% end %}
-							<li ng-style="{'cursor':!loggedin?'not-allowed':''}"><span ng-class="!loggedin?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!loggedin?'disable-card':''">Payment Information</span>
+							<li ng-style="{'cursor':!loggedin?'not-allowed':''}"><span ng-class="!loggedin?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!loggedin?'disable-card':''" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][0]"></span>
 								<div class="TS_pay_SignUp" ng-class="!loggedin?'toggle_cards':''">
 									<div class="TS_Payment_Method">
 										<div class="TS_PayMethod_text">
-											<h3>Payment Info</h3>
-											<p>Choose a payment option below and fillout the appropriate information</p>	
+											<h3 ng-bind="vernacularStaticTextContent['TS_Payment_Method'][1]"></h3>
+											<p ng-bind="vernacularStaticTextContent['TS_Payment_Method'][2]"></p>	
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">
 											<li class="" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
 												<!-- <a data-toggle="tab" aria-expanded="true" target="_self"> -->
 													<span class="payMethodTabs"></span>
 													<div id="activation_code_payment_form_div"></div>
-													<button type="button" class="btn btn-success" ng-click="unlock_full_coupon()">Unlock Package</button>
+													<button type="button" class="btn btn-success" ng-click="unlock_full_coupon()" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][3]"></button>
 												<!-- </a> -->
 											</li>
 										</ul>
@@ -273,20 +273,20 @@
 											<li class="payOnline" ng-if="product[6].razorpay">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
-														Online Payment
+														<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
 												</a>
 											</li>
 											<li class="Pay_paytm" ng-if="product[6].paytm">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
-														Pay via PayTM
+														<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][5]"></span>
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<li class="Pay_CoD">
 												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobik')">
 													<span class="payMethodTabs"></span>
-														Pay via Mobikwik
+														<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][6]"></span>
 												</a>
 											</li>
 											<!-- <li class="Pay_CoD" ng-if="totalPrice >= 499" ng-click="get_user_data()">
@@ -299,7 +299,7 @@
 											<li class="Pay_ePay" ng-if="false">
 												<a data-toggle="tab" href="#epay" aria-expanded="false">
 													<span class="payMethodTabs"></span>
-														e-Pay Later
+														<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][7]"></span>
 												</a>
 											</li>
 											{% if False %}
@@ -308,12 +308,12 @@
 										</ul>
 										{% if r_data.get('whitelabel_priviledge_client') %}
 										<div class="TS_specialOff">
-											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> Special Offers</p>
+											<p class="S_offText_First"><img src="{{ static_url('images/offer_slice.png') }}" class="img-responsive" alt="OfferIcon"> <span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][8]"></span></p>
 											<div class="TS_paypal_add">
 												<ul>
-													<li style="padding-bottom:15px; cursor:unset; color:#333;">Use code <b>KWIK10</b> on MobiKwik payment page to get 10% SuperCash*</li>
+													<li style="padding-bottom:15px; cursor:unset; color:#333;"><span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][9]"></span> <b ng-bind="vernacularStaticTextContent['TS_Payment_Method'][10]"></b> <span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][11]"></span></li>
 												</ul>
-												<small style="font-size: 12px;">* Max SuperCash is capped at Rs.50, KWIK10 is valid once per month from 2nd June'20 till 31st July'20</small>
+												<small style="font-size: 12px;" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][12]"></small>
 											</div>
 										</div>
 										{% end %}
@@ -402,11 +402,11 @@
 		<div class="modal-dialog">
 		  <div class="modal-content">
 			  <div class="modal-header">
-				<h4 class="modal-title text-danger"><span style="vertical-align:middle">Warning !</span>
+				<h4 class="modal-title text-danger"><span style="vertical-align:middle" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][13]"></span>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span >&times;</span></button>
 					</h4>
 			  </div>
-			  <div class="modal-body " >You have already purchased this package.</div>
+			  <div class="modal-body " ng-bind="vernacularStaticTextContent['TS_Payment_Method'][14]"></div>
 		  </div>
 		</div>
 	</div>
@@ -539,16 +539,16 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<div class="TS_payment_head">
-						<h3 class="TS_payment_heading">Order Summary</h3>
-						<a onclick="history.back()"><i class="fa fa-angle-left"></i>  Back to Pricing Plan</a>
+						<h3 class="TS_payment_heading" ng-bind="vernacularStaticTextContent['TS_payment_Page'][0]"></h3>
+						<a onclick="history.back()"><i class="fa fa-angle-left"></i>  <span ng-bind="vernacularStaticTextContent['TS_payment_Page'][1]"></span></a>
 					</div>
 					<table class="table table-bordered Ts_Item_table">
 						<thead>
 								<tr>
-									<th>Product</th>
-								<th class="Item_table_center">Price</th>
+									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][2]"></th>
+								<th class="Item_table_center" ng-bind="vernacularStaticTextContent['TS_payment_Page'][3]"></th>
 								{% if r_data['id'] != 72 %}
-								<th class="Item_table_center">Validity(Days)</th>
+								<th class="Item_table_center" ng-bind="vernacularStaticTextContent['TS_payment_Page'][4]"></th>
 								{% end %}
 								</tr>
 						</thead>
@@ -561,7 +561,7 @@
 											<p class="TS_pay_paper_price"><span class="TS_pay_priceless"><sup>₹</sup><span ng-bind="product[2]"></span></span>
 											<span class="TS_pay_realprice" ng-if="product[2] != product[3]"><sup>₹</sup><span class="TS_pay_realprice_line"><span ng-bind="product[3]"></span></span></span> </p>
 											<p class="TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(product[2], product[3]) + '%'" ng-if="product[2] != product[3]"></p>
-											<p class="TS_item_valid">For  <ins ng-bind="' '+product[4]+' days '"></ins></p>
+											<p class="TS_item_valid"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][5]"></span>  <ins ng-bind="' '+product[4]+' days '"></ins></p>
 										</div>
 										<div class="payment_item_detail">
 											<h3 ng-bind="product[0]"></h3>
@@ -577,25 +577,25 @@
 
 								<tr>
 									<td class="Ts_pay_code" ng-if="!couponApplied">
-										<span class="paycoupon_text">Got a coupon code</span>
+										<span class="paycoupon_text" ng-bind="vernacularStaticTextContent['TS_payment_Page'][6]"></span>
 										<form class="navbar-form coupon_Apply">
 										<div class="input-group add-on">
 												<input class="form-control" type="text" ng-model="coupon_code">
 												<div class="input-group-btn">
-													<button ng-disabled="!coupon_code" class="btn btn-default" type="button" ng-click="applyCoupon(coupon_code)">Apply</button>
+													<button ng-disabled="!coupon_code" class="btn btn-default" type="button" ng-click="applyCoupon(coupon_code)" ng-bind="vernacularStaticTextContent['TS_payment_Page'][7]"></button>
 												</div>
 										</div>
 										</form>
 									</td>
 
 									<td class="Ts_pay_code" ng-if="couponApplied">
-										<span class="paycoupon_text">Got a coupon code</span>
+										<span class="paycoupon_text" ng-bind="vernacularStaticTextContent['TS_payment_Page'][6]"></span>
 										<form class="navbar-form coupon_Apply">
 										<div class="input-group add-on">
 											<form method="post">
 													<input disabled="disabled" class="form-control" type="text" ng-value="coupon_code">
 													<div class="input-group-btn">
-													<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn">Remove</button>
+													<button ng-click="removeCoupon()" type="button" class="btn btn-default payment_remove_btn" ng-bind="vernacularStaticTextContent['TS_payment_Page'][8]"></button>
 												</div>
 												</form>
 												<span class="check_circle_class">
@@ -607,22 +607,22 @@
 									</td>
 
 									<td colspan="2" class="Ts_pay_total" ng-if="!couponApplied || !couponResponse.status">
-										<p class="TS_total">Total Amount payable: <span ng-bind="'₹ '+totalPrice"></span></p>
+										<p class="TS_total"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][9]"></span> <span ng-bind="'₹ '+totalPrice"></span></p>
 									</td>
 
 									<td colspan="2" class="Ts_pay_total" ng-if="couponApplied && couponResponse.status">
 										<table class="payment_table">
 										<tbody>
 											<tr>
-												<th>Total Amount:</th>
+												<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][10]"></th>
 												<td ng-bind="'₹ '+product[2]" class="ng-binding"></td>
 											</tr>
 											<tr>
-												<th>Coupon Discount:</th>
+												<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][11]"></th>
 												<td ng-bind="'- ₹ '+couponResponse.discount" class="ng-binding"></td>
 											</tr>
 											<tr>
-												<th>Total Amount payable:</th>
+												<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][12]"></th>
 												<td class="ng-binding Coupon_pay"><span ng-bind="'₹ '+totalPrice"></span></td>
 											</tr>
 										</tbody>
@@ -636,12 +636,12 @@
 					<form method="post" ng-submit="send_payment('payu')" ng-if="totalPrice != 0">
 						<input type="hidden" id="pack_id" name="pack_id" ng-value="product[5]">
 						<input type="hidden" id="coupon_code" name="coupon_code" ng-value="coupon_code">
-						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
+						<button type="submit" class="Ts_pay_Proceed" ng-bind="vernacularStaticTextContent['TS_payment_Page'][13]"></button>
 					</form>
 					<form method="post" ng-submit="unlock_full_coupon()" ng-if="totalPrice == 0">
 						<input type="hidden" id="pack_id" name="pack_id" ng-value="product[5]">
 						<input type="hidden" id="coupon_code" name="coupon_code" ng-value="coupon_code">
-						<button type="submit" class="Ts_pay_Proceed">Proceed to Payment</button>
+						<button type="submit" class="Ts_pay_Proceed" ng-bind="vernacularStaticTextContent['TS_payment_Page'][13]"></button>
 					</form>
 					<div id="activation_code_payment_form_div"></div>
 				</div>
