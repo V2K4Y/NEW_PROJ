@@ -229,26 +229,26 @@
 											<div class="tsMt_exam_details" ng-repeat="tests in upcomingTests" ng-init="s_index = $index;" ng-show="upcomingTests.length > 0">
 												<div class="tsMt_upcomingTime">
 													<div class="tsMt_UpC_exam">
-														<p class="UpC_examH1">{{!get_Date(tests[3])}} - {{!get_Date(tests[4])}} <span ng-show="!tests[6]" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'UpC_examTags':'UpC_examTags UpCtag_two'" ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'Ongoing':'Upcoming'"></span></p>
+														<p class="UpC_examH1">{{!get_Date(tests.sch_start)}} - {{!get_Date(tests.sch_end)}} <span ng-show="!tests.expired" ng-class="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'UpC_examTags':'UpC_examTags UpCtag_two'" ng-bind="(days[$index] == 0 && hours[$index] == 0 && mins[$index] == 0 && secs[$index] == 0)?'Ongoing':'Upcoming'"></span></p>
 													</div>
 													<div class="tsMt_UpC_Time">
-														<p class="tsMt_Timer" ng-show="!tests[6]">
+														<p class="tsMt_Timer" ng-show="!tests.expired">
 															<span class="tsMt_TimerBox">{{!days[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][1]"></span> </span> :
 															<span class="tsMt_TimerBox">{{!hours[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][2]"></span> </span> :
 															<span class="tsMt_TimerBox">{{!mins[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][3]"></span> </span> :
 															<span class="tsMt_TimerBox">{{!secs[$index]}}<br> <span class="Timer_Text" ng-bind="vernacularStaticTextContent['classAssistant'][4]"></span> </span> 
 														</p>
-														<h3 ng-show="tests[6]" class="text-danger" style="float: right;" ng-bind="vernacularStaticTextContent['classAssistant'][5]"></h3>
+														<h3 ng-show="tests.expired" class="text-danger" style="float: right;" ng-bind="vernacularStaticTextContent['classAssistant'][5]"></h3>
 													</div>
-													<h3 class="UpC_examH2" ng-bind="tests[1]"></h3>
+													<h3 class="UpC_examH2" ng-bind="tests.sch_name"></h3>
 												</div>
-												<div class="tsMt_upcomeExam" ng-repeat = 'subTest in tests[5]'>
+												<div class="tsMt_upcomeExam" ng-repeat = 'subTest in tests.test_details'>
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="subTest[1]"></h3>
+														<h3 ng-bind="subTest.test_name"></h3>
 														<!-- <p>100 Question&nbsp;|&nbsp; 100 Marks&nbsp;|&nbsp;60 Mins</p> -->
 													</div>
 													<div class="tsMt_examRight_p">
-														<a href="{{!location.host+'/testapp/'+subTest[0]}}" target="_self" class="tsMt_startLink" ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'" ng-bind="vernacularStaticTextContent['classAssistant'][6]"></a>
+														<a href="{{!location.host+'/testapp/'+subTest.test_id}}" target="_self" class="tsMt_startLink" ng-class="(days[s_index] == 0 && hours[s_index] == 0 && mins[s_index] == 0 && secs[s_index] == 0)?'':'upcomC_attLink'" ng-bind="vernacularStaticTextContent['classAssistant'][6]"></a>
 													</div>
 												</div>
 											</div>
