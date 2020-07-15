@@ -614,17 +614,15 @@
                 }
             }
             $http(req).then(function(response){
-                $scope.upcomingTests = refreshData(response.data.result.data);
-                // console.log(new Date($scope.upcomingTests[0][4]) - new Date());
+                $scope.upcomingTests = response.data.result.data;
                 for(var i = 0; i < $scope.upcomingTests.length; i++){
-                    if((new Date($scope.upcomingTests[i][4]) - new Date()) < 0){
-                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = true;
+                    if((new Date($scope.upcomingTests[i].sch_end) - new Date()) < 0){
+                        $scope.upcomingTests[i].expired = true;
                     }
                     else{
-                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = false;
-                        $scope.getTimer($scope.upcomingTests[i][3], i);
+                        $scope.upcomingTests[i].expired = false;
+                        $scope.getTimer($scope.upcomingTests[i].sch_start, i);
                     }
-                    // console.log($scope.upcomingTests);
                 }
             },            
             function(error){
