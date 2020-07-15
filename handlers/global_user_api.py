@@ -858,11 +858,81 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
             return self.write_api_response(response_ds)
 
 
-class Sales_Team_Performance(GlobalUser_BaseHandler):
+class Sales_Team_Target(GlobalUser_BaseHandler):
     @userAccessRoleManager
-    def get(self):
-        pass
+    async def get(self):
+        action = self.get_argument('action')
 
+        if action == 'get_all_sales_representatives':
+            async with self.settings['pool'].acquire() as connection:
+                '''
+                Below query is very beautiful. Every detail is important. Please read it with utmost love and care.
+                    1. We used "DISTINCT" as we want only the latest sale target for a particluar user.
+                       Latest gets ensured because of "DESC" in "ORDER BY" used with column "target_month_start_date"
+                    
+                    2. Ideally we only needed "GU.ID" to be present in "DISTINCT". But there was also a requirement to
+                       sort them by names alphabetically
+                '''
+                q = '''
+                    SELECT DISTINCT ON (GU.user_name, GU.ID)
+                           GU.ID AS user_id, (date_trunc('month', GUST.target_day at time zone '-05:30') at time zone '-05:30')::TEXT AS target_month_start_date,
+                           SUM(target_day_revenue_goal) AS target_month_revenue, GU.user_name, GU.user_phone, GU.date_created::TEXT
+                    FROM eg_global_users AS GU
+                    LEFT JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GU.ID
+                    WHERE GU.access_level=7 AND GU.origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    )
+                    GROUP BY GU.ID, target_month_start_date
+                    ORDER BY GU.user_name, GU.ID, target_month_start_date DESC;
+                    '''
+                db_result = await connection.fetch(q, self.current_user)
+            response_ds = [(user['user_id'], user['user_name'], user['user_phone'], user['date_created'], user['target_month_start_date'], float(user['target_month_revenue']) if user['target_month_revenue'] else None) for user in db_result]
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_representative_sales_target_data_by_id':
+            representative_id = int(self.get_argument('representative_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT (date_trunc('month', target_day at time zone '-05:30') at time zone '-05:30')::TEXT AS target_month_start_date, SUM(target_day_revenue_goal) AS target_month_revenue
+                    FROM eg_global_user_sales_target
+                    WHERE global_user_id = $1
+                    GROUP BY target_month_start_date
+                    ORDER BY target_month_start_date;
+                    '''
+                db_result = await connection.fetch(q, representative_id)
+
+            response_ds = [(node['target_month_start_date'], float(node['target_month_revenue'])) for node in db_result]
+            return self.write_api_response(response_ds)
+
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'save_representative_target_data':
+            user_id = int(self.get_body_argument('user_id'))
+            month_target_value_goal = float(self.get_body_argument('month_target_value'))
+            date_day_ist_array = escape.json_decode(self.get_body_argument('date_day_ist_array'))
+
+            target_day_revenue_goal = month_target_value_goal/len(date_day_ist_array)
+            db_data_ds = [(user_id, datetime.strptime(date, "%Y-%m-%d %H:%M:%S %z"), target_day_revenue_goal) for date in date_day_ist_array]
+            print(db_data_ds)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_global_user_sales_target(global_user_id, target_day, target_day_revenue_goal)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(global_user_id, target_day) DO UPDATE
+                        SET target_day_revenue_goal=$3;
+                        '''
+                    await connection.executemany(q, db_data_ds)
+            self.write_api_response(True)
+
+
+class Sales_Team_Performance(GlobalUser_BaseHandler):
     @userAccessRoleManager
     async def post(self):
         action = self.get_argument('action')
@@ -884,7 +954,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get all the sales people for current organization
                 q = '''
-                    SELECT ID, user_name
+                    SELECT ID, user_name, date_created::TEXT
                     FROM eg_global_users
                     WHERE access_level=7 AND origin_wl_id = (
                         SELECT origin_wl_id
@@ -911,8 +981,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     SELECT MIN(WCPT.date_created) AS from_date, MAX(WCPT.date_created) AS to_date
                     FROM eg_global_user_assigned_clients AS GUAC
                     INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
-                    WHERE GUAC.global_user_id = ANY($1::int[])
-                          %s;
+                    WHERE GUAC.global_user_id = ANY($1::int[]) %s;
                     '''
                 q = q % (calibration_date_string[0] if from_date else '')
                 calibrated_date_range_1 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
@@ -922,8 +991,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     SELECT MIN(GUST.target_day) AS from_date, MAX(GUST.target_day) AS to_date
                     FROM eg_global_user_assigned_clients AS GUAC
                     INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
-                    WHERE GUAC.global_user_id = ANY($1::int[])
-                          %s;
+                    WHERE GUAC.global_user_id = ANY($1::int[]) %s;
                     '''
                 q = q % (calibration_date_string[1] if from_date else '')
                 calibrated_date_range_2 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
@@ -950,7 +1018,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     # Get edugorilla earnings data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range[0], calibrated_date_range[1]])
                     q = '''
-                        SELECT date_trunc('%s', WCPT.date_created at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(WCPT.edugorilla_earning)::FLOAT, 0) AS edugorilla_earning
+                        SELECT (date_trunc('%s', WCPT.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(WCPT.edugorilla_earning)::FLOAT, 0) AS edugorilla_earning
                         FROM eg_global_user_assigned_clients AS GUAC
                         INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
                         WHERE GUAC.global_user_id = ANY($1::int[]) %s
@@ -961,7 +1029,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
 
                     # Get sales team target data in required timeframe
                     q = '''
-                        SELECT date_trunc('%s', GUST.target_day at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.recurring_revenue_target)::FLOAT, 0) AS recurring_revenue_target, SUM(GUST.new_client_revenue_target)::FLOAT AS new_client_revenue_target
+                        SELECT (date_trunc('%s', GUST.target_day at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.target_day_revenue_goal)::FLOAT, 0) AS target_day_revenue_goal
                         FROM eg_global_user_assigned_clients AS GUAC
                         INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
                         WHERE GUAC.global_user_id = ANY($1::int[]) %s
@@ -978,8 +1046,8 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_revenue_target, new_client_revenue_target]
-                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
+                        # The array DS holds 3 types of data: [edugorilla_earning, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0]
                     combined_earnings_targets_ds[guid][trunc_date][0] += db_row['edugorilla_earning']
 
                 for db_row in sales_target:
@@ -987,10 +1055,9 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earning, recurring_revenue_target, new_client_revenue_target]
-                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
-                    combined_earnings_targets_ds[guid][trunc_date][1] += db_row['recurring_revenue_target']
-                    combined_earnings_targets_ds[guid][trunc_date][2] += db_row['new_client_revenue_target']
+                        # The array DS holds 3 types of data: [edugorilla_earning, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][1] += db_row['target_day_revenue_goal']
 
                 # STEP 1: Sort the individual user's date because after merging the dates might go out of order
                 # STEP 2: After sorting convert the into string, otherwise it will create error during JSON conversion
@@ -1004,7 +1071,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
             response_ds = {
                 'date_unit': date_unit,
                 'combined_earnings_targets_ds': combined_earnings_targets_ds,
-                'user_id_name': [(_['id'], _['user_name']) for _ in filtered_sales_team_members]
+                'user_id_name': [(_['id'], _['user_name'], _['date_created']) for _ in filtered_sales_team_members]
             }
             return self.write_api_response(response_ds)
 

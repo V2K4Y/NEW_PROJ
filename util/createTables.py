@@ -1281,22 +1281,26 @@ CREATE TABLE eg_global_user_assigned_clients (
 '''
 
 '''
-Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
-day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
-automatically in the query and front-end UI to show sales person performance without any extra logic.
-Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
-a day based target only.
+1. Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
+   day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
+   automatically in the query and front-end UI to show sales person performance without any extra logic.
+   Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
+   a day based target only.
 
-There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
-This allows the sales team to break their targets into the existing allotted clients and from newly created client.
+2. There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
+   This allows the sales team to break their targets into the existing allotted clients and newly created client.
+
+3. We have kept a very high precision (30 decimal places) for "target_day_revenue_goal" becasue normally we take
+   a montly target value from the Sales team managers and then approximate it to a day-wise value leading to loss of some precision.
+   We bring down the target value for a day unit, to allowe automatically scaling of values when asked for analytics, at the DB level itself.
+   Hence we need to have a high precision so that original values are obtained to their very near values.
 '''
 eg_global_user_sales_target = '''
 CREATE TABLE eg_global_user_sales_target (
     ID SERIAL NOT NULL,
     global_user_id INTEGER NOT NULL,
-    recurring_revenue_target NUMERIC(10, 2) NOT NULL,
-    new_client_revenue_target NUMERIC(10, 2) NOT NULL,
     target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    target_day_revenue_goal NUMERIC(40, 30) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
     UNIQUE(global_user_id, target_day)

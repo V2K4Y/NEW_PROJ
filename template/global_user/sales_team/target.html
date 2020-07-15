@@ -1,0 +1,74 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<style>
+    .btn-group-xs>.btn,
+    .btn-xs {
+        padding: .25rem .4rem;
+        font-size: .875rem;
+        line-height: .5;
+        border-radius: .2rem;
+    }
+    td {
+        vertical-align: middle !important;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-12">
+        <div class="card" id="card_team_members" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Sales Team Members</strong>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" id="container_member_sales_target" style="display: none;">
+    <div class="col-12">
+        <button class="btn btn-xs btn-warning mb-2" type="button" style="font-size: 0.8em;" onclick="backToSalesTeamPage()">
+            <i class="fa fa-arrow-left"></i> Back
+        </button>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong></strong>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive text-center">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Time-Period</th>
+                                <th>Target</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<!-- ChartJS requirements -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<!-- Native JS -->
+<script src="{{ static_url('js/global_user/sales_team/target.js') }}"></script>
+{% end %}

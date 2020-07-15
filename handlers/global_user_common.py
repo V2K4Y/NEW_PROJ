@@ -47,6 +47,12 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
         self.render("global_user/wl_client_analytics/earnings.html")
 
 
+class Sales_Team_Target(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    def get(self):
+        self.render("global_user/sales_team/target.html")
+
+
 class Sales_Team_Performance(GlobalUser_BaseHandler):
     @userAccessRoleManager
     def get(self):
