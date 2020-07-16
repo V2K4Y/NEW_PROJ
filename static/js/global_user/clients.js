@@ -200,7 +200,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             }
             let html = `
             <div class="form-group row">
-            <label class="col-md-3 col-form-label text-center">
+            <label class="col-md-3 text-center">
             ${html_body}
             </label>
             ${textarea ? html_textarea : (select_input ? html_select_input : html_input)}
@@ -235,7 +235,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
 
         /* Client Onboarding Transactions */
-        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false);
+        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false);
 
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
