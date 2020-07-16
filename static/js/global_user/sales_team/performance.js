@@ -1,18 +1,34 @@
 "use strict";
 
-window.onload = init;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC * 60;
+const CONST_HOUR = CONST_MIN * 60;
+const CONST_DAY = CONST_HOUR * 24;
+const CONST_MONTH = CONST_DAY * 30;
+
 let LINE_GRAPHS_EARNINGS_TARGETS = {};
+let GRAPH_START_DATE = moment().startOf('year');
+let GRAPH_END_DATE   = moment();
+
+window.onload = init;
 
 function init() {
     loadSalesTeamPerformanceData();
 }
 
-function loadSalesTeamPerformanceData(card_id = null) {
+function loadSalesTeamPerformanceData(card_id = null, display_mode='aggregated') {
     `
     When "card_id" is "null", then we will be loading data for all the people
     Otherwise it loaded for only the concerned sales person for which the card was
+    
     There is 1 more logic connected with the "card_id" variable and that is, when its "null",
-    it can only happen when page is loaded for the first time. Hence we also use it to update the mail HTML content of page
+    it can only happen when page is loaded for the first time. Hence we also use it to update the mail HTML content of page.
+    Attached to this logic, there is 1 more functionality attached, and that is, we make the "from_date" and "to_date" to tally with
+    global variables "GRAPH_START_DATE" and "GRAPH_END_DATE" as it would imply first time load, and therefore the date-range picker is not
+    initialized and the initial begin and end values will not get passed as its set there.
+
+    "display_mode" is used to toggle the display mode from display new client reveue to recurring revenue in an
+    aggregated way or in a combined way. Make sure that its value corresponds to the ones defined in "select" dropdown.
     `
     function getRequestDS() {
         let from_date = '', to_date = '', user_id = '';
@@ -24,6 +40,9 @@ function loadSalesTeamPerformanceData(card_id = null) {
                 to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
             }
             user_id = getUserIDFromCardId(card_id);
+        } else {
+            from_date = GRAPH_START_DATE.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+            to_date = GRAPH_END_DATE.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         }
         return {
             'from_date': from_date,
@@ -41,9 +60,9 @@ function loadSalesTeamPerformanceData(card_id = null) {
     $.post(url, getRequestDS(), function (resp) {
         if (resp.status) {
             let json_data = resp['result']['data'], user_id_name_mapping = {};
-            json_data['user_id_name'].map(node => { user_id_name_mapping[node[0]] = node[1]; });
+            json_data['user_id_name'].map(node => { user_id_name_mapping[node[0]] = [node[1], node[2]]; });
             $.each(json_data['combined_earnings_targets_ds'], function (user_id, eg_earning_target_ds) {
-                updateSingleUsercard(user_id, user_id_name_mapping[user_id], eg_earning_target_ds, json_data['date_unit']);
+                updateSingleUsercard(user_id, user_id_name_mapping[user_id][0], user_id_name_mapping[user_id][1], eg_earning_target_ds, json_data['date_unit'], display_mode);
             });
         } else {
             alert(resp.msg);
@@ -53,12 +72,12 @@ function loadSalesTeamPerformanceData(card_id = null) {
     });
 }
 
-function updateSingleUsercard(user_id, user_name, eg_earning_target_ds, date_unit) {
+function updateSingleUsercard(user_id, user_name, joinig_date, eg_earning_target_ds, date_unit, display_mode) {
     let card_id = getCardIDFromUserId(user_id);
 
     // If card_id doesn't exist load the card
     if (document.getElementById(card_id) == null) {
-        $('#main_container').append(getCardHTML(card_id, user_name));
+        $('#main_container').append(getCardHTML(card_id, user_name, joinig_date));
         initializeDateRangePicker(card_id, function () {
             loadSalesTeamPerformanceData(card_id)
         });
@@ -66,24 +85,52 @@ function updateSingleUsercard(user_id, user_name, eg_earning_target_ds, date_uni
 
     let graph_dataset = [];
     if (eg_earning_target_ds.length) {
-        graph_dataset = [
-            {
-                'label': 'Earnings',
-                'fill': false,
-                'borderWidth': 2,
-                'data': []
-            },
-            {
-                'label': 'Target',
-                'fill': false,
-                'borderWidth': 2,
-                'data': []
-            }
-        ];
-        $.each(eg_earning_target_ds, function (_, data) {
-            graph_dataset[0]['data'].push({ 'x': data[0], 'y': data[1][0] });
-            graph_dataset[1]['data'].push({ 'x': data[0], 'y': data[1][1] + data[1][2] });
-        });
+        if (display_mode == 'aggregated') {
+            graph_dataset = [
+                {
+                    'label': 'Target',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
+                },
+                {
+                    'label': 'Earnings',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
+                }
+            ];
+            $.each(eg_earning_target_ds, function (_, data) {
+                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][2]) });
+                graph_dataset[1]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][0] + data[1][1]) });
+            });
+        } else {
+            graph_dataset = [
+                {
+                    'label': 'Target',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
+                },
+                {
+                    'label': 'Package Sales Earning',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
+                },
+                {
+                    'label': 'Client Onboarding Earning',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
+                }
+            ];
+            $.each(eg_earning_target_ds, function (_, data) {
+                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][2]) });
+                graph_dataset[1]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][0]) });
+                graph_dataset[2]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][1]) });
+            });
+        }
     }
 
     // Update the graph canvas inside the card
@@ -138,7 +185,8 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, date_format,
                 }],
             },
             tooltips: {
-                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,               // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all time
+                mode: 'index'                   // Show labels for all graph lines plotted on tooltip
             },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
             plugins: {
@@ -151,13 +199,14 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, date_format,
     removeLoadingAnimationCallback();
 }
 
-function getCardHTML(card_id, card_title) {
+function getCardHTML(card_id, card_title, joinig_date) {
     let html = `
         <div class="col-12">
             <div class="card" id="${card_id}">
                 <div class="card-header">
                     <i class="fa fa-align-justify"></i>
                     <strong>${card_title}</strong>
+                    <span class="small text-muted">( joined ${getTimeDifferenceFromCurrentTime(joinig_date)} )</span>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -186,6 +235,15 @@ function getCardHTML(card_id, card_title) {
                                 </div>
                             </div>
                         </div>
+                        <div class="col-sm-12 col-md-4">
+                            <div class="callout callout-info mb-0 mt-0">
+                                <small class="text-muted">Earnings Display Mode</small>
+                                <select class="form-control" id="display_mode" onchange="loadSalesTeamPerformanceData('${card_id}', this.value);">
+                                    <option value="aggregated">Aggregated</option>
+                                    <option value="individual">Individual (Package Sales, Client Onboarding)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -200,15 +258,14 @@ function initializeDateRangePicker(card_id, callback) {
     let date_filter_handle = $(`#${card_id} [name='date_filter']`);
     // Convert input object to daterangepicker object allowing to pick date range graphically
     date_filter_handle.daterangepicker({
-        startDate: moment().startOf('year'),
-        endDate: moment(),
+        startDate: GRAPH_START_DATE,
+        endDate: GRAPH_END_DATE,
         ranges: {
-            'Today': [moment(), moment()],
-            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
-            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
             'Last 7 days': [moment().subtract(6, 'days'), moment()],
             'Last 30 days': [moment().subtract(29, 'days'), moment()],
+            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+            'Last 3 Months': [moment().subtract(3, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
             'This Month': [moment().startOf('month'), moment().endOf('month')],
             'This Year': [moment().startOf('year'), moment().endOf('year')],
         },
@@ -228,6 +285,10 @@ function initializeDateRangePicker(card_id, callback) {
 
 
 // ########################################## UTILS ###################################################
+
+function round2DecimalPlaces(x) { 
+    return Number(Math.round(x+'e2')+'e-2'); 
+}
 
 function toggleLoadAnimation(container_node, state) {
     /*  Add remove loading animation on the given "container_node" */
@@ -256,6 +317,46 @@ function getCardIDFromUserId(user_id) {
 
 function getUserIDFromCardId(card_id) {
     return parseInt(card_id.split('user_id_')[1]);
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function localDatetimeString(date, options=null) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    if(options === null) {
+        options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    }
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if (difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's' : ''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's' : ''} ago`;
+    }
 }
 
 // ####################################################################################################
