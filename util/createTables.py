@@ -1231,15 +1231,21 @@ CREATE TABLE eg_whitelabel_client_features (
 
 
 '''
-This is meant for following global users:
-    1. Affiliates
-       These are individuals which can sell Whitelabel Product to other clients.
-       It has following priviledges
-           • It should be able to track the sales made by its clients
-    
-    2. Sales & Marketing
+This is meant for following global users. As of now following kinds of users exist in global user dashboards:
+    1. Only analytics view access meant for extrenal team usage / or for access of EduGorilla based analytics that are currently shown
+       in Global User (there is a separate section for EduGorilla B2C analytics in Global user dashboard)
+       user level: 8
+
+    2. Ground Sales Reprsentative
+        These are people for sales, to whom whitelabel clients are assigned.
+        user level: 7
+
+    3. Sales team managers who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 6
 
     3. Super Admins (above whitelabel admins)
+       user level: 0
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -1250,7 +1256,54 @@ CREATE TABLE eg_global_users (
     user_phone VARCHAR(10) UNIQUE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    origin_wl_id INTEGET NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table holds the mapping for the representative assigned to whitelabel clients.
+Eventually this would help to track/manage the sales target achieved by the representative through the sales of whitelabel client.
+
+Note: We keep a UNIQUE conraint on "origin_wl_id" because 1 whitelabel client can have only 1 representative.
+      However 1 representative can be assigned to multiple whitelabel clients.
+'''
+eg_global_user_assigned_clients = '''
+CREATE TABLE eg_global_user_assigned_clients (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL UNIQUE,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+1. Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
+   day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
+   automatically in the query and front-end UI to show sales person performance without any extra logic.
+   Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
+   a day based target only.
+
+2. There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
+   This allows the sales team to break their targets into the existing allotted clients and newly created client.
+
+3. We have kept a very high precision (30 decimal places) for "target_day_revenue_goal" becasue normally we take
+   a montly target value from the Sales team managers and then approximate it to a day-wise value leading to loss of some precision.
+   We bring down the target value for a day unit, to allowe automatically scaling of values when asked for analytics, at the DB level itself.
+   Hence we need to have a high precision so that original values are obtained to their very near values.
+'''
+eg_global_user_sales_target = '''
+CREATE TABLE eg_global_user_sales_target (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    target_day_revenue_goal NUMERIC(40, 30) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(global_user_id, target_day)
 );
 '''
 
@@ -2639,6 +2692,13 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # The coupon groups used below are the standard coupon groups created for priviledged client
             ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
+    '''
+    Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
+    Right now the architecture doesn't supports them to not get loaded into memory, but ones the table "eg_whitelabel_client_meta" is updated
+    to have the "autoload" column, the below meta keys would get "autoload" value to be false
+            • client_onboard_amount
+              The amount of rupees paid by client at the time of onboarding
+    '''
 
     async with pool.acquire() as connection:
         async with connection.transaction():

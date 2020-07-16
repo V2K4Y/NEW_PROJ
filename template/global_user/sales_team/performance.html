@@ -1,0 +1,22 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/global_user/sales_team/performance.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+{% end %}
+
+{% block main %}
+<div class="row" id="main_container">
+</div>
+{% end %}
+
+{% block resources_footer %}
+<!-- ChartJS requirements -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<!-- Native JS -->
+<script src="{{ static_url('js/global_user/sales_team/performance.js') }}"></script>
+{% end %}

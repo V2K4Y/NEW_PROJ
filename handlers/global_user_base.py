@@ -21,7 +21,7 @@ from urllib.parse import urlencode
 
 
 USER_ROLES = {
-    # Only analytics access
+    # Only analytics view access meant for extrenal team usage
     8: {
         'allowed_modules': {
             'handlers.global_user_common': {
@@ -37,17 +37,37 @@ USER_ROLES = {
             }
         },
     },
-    # CSM TEAM
+    # Internal sales team access for people at bottom who are only allowed to see their client sales and their performance
     7: {
         'allowed_modules': {
             'handlers.global_user_common': {
                 'Logout': {'get'},
                 'Homepage': {'get'},
-                'Clients': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
-                'Clients': {'get', 'post'}
+            }
+        },
+    },
+    # Internal sales team managers who can update whitelabel client details and have most of the views associated with it visible to them
+    6: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'Homepage': {'get'},
+                'Clients': {'get'},
+                'UpcomingExams': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'},
+                'Sales_Team_Performance': {'get'},
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'Clients': {'get', 'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'WL_Client_Analytics_Earnings': {'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
             }
         },
     },
@@ -60,6 +80,8 @@ USER_ROLES = {
                 'UpcomingExams': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
                 'WL_Client_Analytics_Earnings': {'get'},
+                'Sales_Team_Target': {'get'},
+                'Sales_Team_Performance': {'get'},
                 'PaymentAnalytics': {'get'},
                 'CohortAnalytics': {'get'},
                 'ExamBasedAnalytics': {'get'},
@@ -71,6 +93,8 @@ USER_ROLES = {
                 'UpcomingExams': {'get', 'post'},
                 'WL_Client_Analytics_Sales': {'get', 'post'},
                 'WL_Client_Analytics_Earnings': {'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
                 'ExamBasedAnalytics': {'get', 'post'},
