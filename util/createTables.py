@@ -1937,12 +1937,14 @@ CREATE TABLE eg_tracking_download_test_docx_data (
 
 '''
 This table is used to monitor which user has alloted coupons to which client
-    • origin_wl_id    : Store id of client to which the coupon has been alloted
-    • user_id         : Store id of users who have alloted new coupons to the client
-    • creation_reason : Store reason for creating new coupons
-    • date_created    : Date at which coupons are alloted to the client
-    • batch_id        : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
-                        Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
+    • origin_wl_id              : Store id of client to which the coupon has been alloted
+    • admin_user_id             : Store id of admin user who is carrying out the allotment operation
+    • sales_representative_id   : Store id of sales representative who brought this coupon sale
+    • coupon_sales_amount       : The amount (in rupees exclusive of GST) for this coupon sale
+    • creation_reason           : Store reason for creating new coupons
+    • date_created              : Date at which coupons are alloted to the client
+    • batch_id                  : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+                                  Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
 
 TODO: ADD FOREIGN KEY constraint on batch_id which will reference to the column "batch_id" of table "eg_coupons"
 '''
