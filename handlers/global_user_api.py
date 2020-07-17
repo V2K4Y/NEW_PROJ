@@ -367,18 +367,26 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, ECG.validity::INTEGER, COUNT(1) OVER() AS total_row_count
-                    FROM eg_%s_coupons AS EC
-                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
-                    LEFT JOIN eg_global_tracking_allot_new_coupons AS TANC ON TANC.batch_id = EC.batch_id
-                    LEFT JOIN eg_global_users AS GU ON GU.ID = TANC.user_id
-                    WHERE EC.batch_id IS NOT NULL AND TANC.origin_wl_id = $3
-                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created, GU.user_name
-                    ORDER BY EC.date_created DESC LIMIT $1 OFFSET $2;
+                    SELECT TANC.batch_id, admin_user.user_name AS admin_user_name, sales_representative.user_name AS sales_representative_user_name,
+                           ECG.group_name, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT
+                    FROM eg_global_tracking_allot_new_coupons AS TANC
+                    INNER JOIN eg_global_users AS admin_user ON admin_user.ID = TANC.admin_user_id
+                    INNER JOIN eg_global_users AS sales_representative ON sales_representative.ID = TANC.sales_representative_id
+                    INNER JOIN (
+                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count
+                        FROM eg_global_tracking_allot_new_coupons AS TANC
+                        INNER JOIN eg_%s_coupons AS EC ON EC.batch_id = TANC.batch_id
+                        AND TANC.origin_wl_id = $1
+                        GROUP BY TANC.ID, EC.coupongroup_id
+                        ORDER BY TANC.date_created DESC
+                        LIMIT $2 OFFSET $3
+                    ) AS batches ON batches.transaction_id = TANC.ID
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = batches.coupongroup_id
+                    ORDER BY TANC.date_created DESC;
                     ''' % client_id
-                res = await connection.fetch(q, 10, offset, client_id)
+                res = await connection.fetch(q, client_id, 10, offset)
             count = res[0]['total_row_count'] if res else 0
-            paged_results = [(_['batch_id'], _['group_name'],  _['date_created'], _['total_coupons'], _['user_name'], _['validity']) for _ in res]
+            paged_results = [(_['batch_id'], _['admin_user_name'], _['sales_representative_user_name'], _['date_created'], _['group_name'], _['validity'], _['coupon_count'], _['coupon_sales_amount']) for _ in res]
             response_ds = {
                 'count': count,
                 'paged_results': paged_results
@@ -492,8 +500,10 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'create_coupons':
+            sales_representative_id = int(self.get_body_argument('sales_representative_id'))
             coupon_group_id = int(self.get_body_argument('coupon_group'))
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
+            coupon_sales_amount = float(self.get_body_argument('coupon_sales_amount'))
             coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
 
             async with self.settings['pool'].acquire() as connection:
@@ -509,8 +519,11 @@ class Clients(GlobalUser_BaseHandler):
                     await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
                     # Record which user has created new coupons for which client
-                    q = "INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, user_id, creation_reason, batch_id) VALUES ($1, $2, $3, $4);"
-                    await connection.execute(q, client_id, self.current_user, coupon_creation_reason, batch_id)
+                    q = '''
+                        INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, admin_user_id, sales_representative_id, coupon_sales_amount, creation_reason, batch_id)
+                        VALUES ($1, $2, $3, $4, $5, $6);
+                        '''
+                    await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
 
         elif action == 'all_clients_list':

@@ -269,6 +269,21 @@ th, td {
                                                         <input class="form-control" type="number" min="1" name="coupon_quantity" required>
                                                     </div>
                                                 </div>
+                                                <!-- Amount paid by client -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Sales Amount<div class="small text-muted">Exclusive of GST</div></label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="number" min="0" step="0.01" name="coupon_sales_amount" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Sales Representative -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Sales Representative</label>
+                                                    <div class="col-md-6">
+                                                        <select class="form-control" name="sales_representative_id" required>
+                                                        </select>
+                                                    </div>
+                                                </div>
                                                 <!-- Reason for creating coupons -->
                                                 <div class="form-group row justify-content-center">
                                                     <label class="col-md-3 col-form-label">Reason</label>
