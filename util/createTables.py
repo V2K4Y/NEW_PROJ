@@ -1950,13 +1950,16 @@ eg_global_tracking_allot_new_coupons = '''
 CREATE TABLE eg_global_tracking_allot_new_coupons (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
+    admin_user_id INTEGER NOT NULL,
+    sales_representative_id INTEGER NOT NULL,
+    coupon_sales_amount NUMERIC(7,2) NOT NULL,
     creation_reason TEXT NOT NULL,
     batch_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (sales_representative_id) REFERENCES eg_global_users(ID)
 );
 '''
 

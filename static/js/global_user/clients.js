@@ -173,9 +173,9 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Update remainig details
     let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(resp) {
-        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false, select_input=false) {
+        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false, select_input=false, form_type_number_steps=1) {
             // This is areally awesome function
-            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
+            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" ${form_type == 'number' ? 'step="' + String(form_type_number_steps) + '"':''} disabled></div>`;
             let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
             let html_select_input = '';
             if(select_input) {
@@ -199,12 +199,10 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
                 html_body = `<div><b>${form_name}</b></div>`;
             }
             let html = `
-            <div class="form-group row">
-            <label class="col-md-3 text-center">
-            ${html_body}
-            </label>
-            ${textarea ? html_textarea : (select_input ? html_select_input : html_input)}
-            </div>`;
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">${html_body}</label>
+                    ${textarea ? html_textarea : (select_input ? html_select_input : html_input)}
+                </div>`;
             return html;
         }
 
@@ -235,7 +233,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
 
         /* Client Onboarding Transactions */
-        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false);
+        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false, 0.01);
 
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
@@ -685,10 +683,15 @@ function tabManualAllotCoupon() {
                 $.each(resp_data, function(_, node) {
                     html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
                 });
-                $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html);
-                $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html)[0].selectedIndex = -1;
             }
         });
+        // Update sales representative dropdown
+        let sales_representative_html = '';
+        ORGANIZATION_SALES_REPRESENTATIVE.map(node => {
+            sales_representative_html += `<option value='${node[0]}'>${node[1]}</option>`;
+        });
+        $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).html(sales_representative_html)[0].selectedIndex = -1;
     }
 
     $('#manual_created_coupons_table').html('');
@@ -741,12 +744,14 @@ function updateCreatedCouponsTable(page_id = 1) {
                     <tr>
                         <td>${idx + 1 + (page_id - 1) * 10}</td>
                         <td>${node[1]}</td>
-                        <td>${node[5]}</td>
+                        <td>${node[2]}</td>
                         <td>${node[4]}</td>
-                        <td>${node[3]}</td>
+                        <td>${node[5]}</td>
+                        <td>${node[6]}</td>
+                        <td>${node[7]}</td>
                         <td style="min-width: 17em">
-                            <div>${showFormattedDate(node[2])}</div>
-                            <div class="small text-muted">${getTimeDifference(node[2])}</div>
+                            <div>${showFormattedDate(node[3])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[3])}</div>
                         </td>
                         <td>
                             <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
@@ -759,10 +764,12 @@ function updateCreatedCouponsTable(page_id = 1) {
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
+                                <th>Admin User</th>
+                                <th>Sales Representative</th>
                                 <th>Coupon Group</th>
                                 <th>Validity(Days)</th>
-                                <th>User Name </th>
                                 <th>Coupon Count</th>
+                                <th>Sales Amount</th>
                                 <th>Date Created</th>
                                 <th>Action</th>
                             </tr>
@@ -850,13 +857,17 @@ function manualAllotCouponFormSubmit() {
         return false;
     }
 
+    let sales_representative_id = $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).val();
     let coupon_group_id = $(`#tab_manual_allot_coupon select[name="coupon_group"]`).val();
     let coupon_quantity = $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val();
+    let coupon_sales_amount = $('#tab_manual_allot_coupon input[name="coupon_sales_amount"]').val();
     let coupon_creation_reason = $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val();
 
     let request_ds = {
+        'sales_representative_id': sales_representative_id,
         'coupon_group': coupon_group_id,
         'coupon_quantity': coupon_quantity,
+        'coupon_sales_amount': parseFloat(coupon_sales_amount),
         'coupon_creation_reason': coupon_creation_reason
     };
 
@@ -869,6 +880,9 @@ function manualAllotCouponFormSubmit() {
             $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
             $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
             $(`#tab_manual_allot_coupon input[name="coupon_quantity"]`).val('');                    // Reset coupon_quantity dropdown
+            $(`#tab_manual_allot_coupon input[name="coupon_creation_reason"]`).val('');             // Reset coupon creation reason
+            $(`#tab_manual_allot_coupon input[name="coupon_sales_amount"]`).val('');                // Reset coupon sales amount
+            $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
         } else {
             generateAlert(false, 'Something went wrong');
             $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
