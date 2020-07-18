@@ -982,7 +982,8 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                 calibration_date_string = [
                     'AND WCPT.date_created BETWEEN $2 AND $3',
                     'AND WC.date_created BETWEEN $2 AND $3',
-                    'AND GUST.target_day BETWEEN $2 AND $3'
+                    'AND GTANC.date_created BETWEEN $2 AND $3',
+                    'AND GUST.target_day BETWEEN $2 AND $3',
                 ]
                 calibration_date_args = []
                 if from_date:
@@ -997,7 +998,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     WHERE GUAC.global_user_id = ANY($1::int[]) %s;
                     '''
                 q = q % (calibration_date_string[0] if from_date else '')
-                calibrated_date_range_1 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+                calibrated_date_range_0 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
 
                 # REVENUE EARNED TABLE (CLIENT ONBOARDING): Get from_date and to_date from the server and aggregate data according to date_unit
                 q = '''
@@ -1008,6 +1009,15 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     WHERE WCM.meta_key = 'client_onboard_amount' AND GUAC.global_user_id = ANY($1::int[]) %s;
                     '''
                 q = q % (calibration_date_string[1] if from_date else '')
+                calibrated_date_range_1 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # REVENUE EARNED TABLE (COUPON SALES): Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(GTANC.date_created) AS from_date, MAX(GTANC.date_created) AS to_date
+                    FROM eg_global_tracking_allot_new_coupons AS GTANC
+                    WHERE GTANC.sales_representative_id = ANY($1::int[]) %s;
+                    '''
+                q = q % (calibration_date_string[2] if from_date else '')
                 calibrated_date_range_2 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
 
                 # SALES TARGET TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
@@ -1017,11 +1027,11 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
                     WHERE GUAC.global_user_id = ANY($1::int[]) %s;
                     '''
-                q = q % (calibration_date_string[2] if from_date else '')
+                q = q % (calibration_date_string[3] if from_date else '')
                 calibrated_date_range_3 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
 
-                all_from_date = [_['from_date'] for _ in [calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['from_date']]
-                all_to_date = [_['to_date'] for _ in [calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['to_date']]
+                all_from_date = [_['from_date'] for _ in [calibrated_date_range_0, calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['from_date']]
+                all_to_date = [_['to_date'] for _ in [calibrated_date_range_0, calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['to_date']]
                 calibrated_date_range = [
                    min(all_from_date) if all_from_date else None,
                    max(all_to_date) if all_to_date else None,
@@ -1055,6 +1065,16 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                         ''' % (date_unit, calibration_date_string[1])
                     edugorilla_earnings_client_onboarding = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
 
+                    # Get edugorilla earnings data from new client coupon sales in required timeframe
+                    q = '''
+                        SELECT (date_trunc('%s', GTANC.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date, GTANC.sales_representative_id, SUM(GTANC.coupon_sales_amount)::FLOAT AS coupon_sales_amount
+                        FROM eg_global_tracking_allot_new_coupons AS GTANC
+                        WHERE GTANC.sales_representative_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, sales_representative_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[2])
+                    edugorilla_earnings_coupon_sales = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
                     # Get sales team target data in required timeframe
                     q = '''
                         SELECT (date_trunc('%s', GUST.target_day at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.target_day_revenue_goal)::FLOAT, 0) AS target_day_revenue_goal
@@ -1063,7 +1083,7 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                         WHERE GUAC.global_user_id = ANY($1::int[]) %s
                         GROUP BY truncated_date, GUAC.global_user_id
                         ORDER BY truncated_date;
-                        ''' % (date_unit, calibration_date_string[2])
+                        ''' % (date_unit, calibration_date_string[3])
                     sales_target = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
 
             # Combine the individual "earning" and "target" into single DS
@@ -1074,8 +1094,8 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, target_day_revenue_goal]
-                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
                     combined_earnings_targets_ds[guid][trunc_date][0] += db_row['edugorilla_earnings_package_sales']
 
                 for db_row in edugorilla_earnings_client_onboarding:
@@ -1083,18 +1103,27 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, target_day_revenue_goal]
-                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
                     combined_earnings_targets_ds[guid][trunc_date][1] += db_row['edugorilla_earnings_client_onboarding']
+
+                for db_row in edugorilla_earnings_coupon_sales:
+                    guid, trunc_date = db_row['sales_representative_id'], db_row['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][2] += db_row['coupon_sales_amount']
 
                 for db_row in sales_target:
                     guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
                     if guid not in combined_earnings_targets_ds:
                         combined_earnings_targets_ds[guid] = dict()
                     if trunc_date not in combined_earnings_targets_ds[guid]:
-                        # The array DS holds 3 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, target_day_revenue_goal]
-                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0]
-                    combined_earnings_targets_ds[guid][trunc_date][2] += db_row['target_day_revenue_goal']
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][3] += db_row['target_day_revenue_goal']
 
                 # STEP 1: Sort the individual user's date because after merging the dates might go out of order
                 # STEP 2: After sorting convert the into string, otherwise it will create error during JSON conversion

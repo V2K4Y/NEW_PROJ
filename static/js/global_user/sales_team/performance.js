@@ -7,7 +7,7 @@ const CONST_DAY = CONST_HOUR * 24;
 const CONST_MONTH = CONST_DAY * 30;
 
 let LINE_GRAPHS_EARNINGS_TARGETS = {};
-let GRAPH_START_DATE = moment().startOf('year');
+let GRAPH_START_DATE = moment().subtract(5, 'month').startOf('month');
 let GRAPH_END_DATE   = moment();
 
 window.onload = init;
@@ -101,8 +101,8 @@ function updateSingleUsercard(user_id, user_name, joinig_date, eg_earning_target
                 }
             ];
             $.each(eg_earning_target_ds, function (_, data) {
-                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][2]) });
-                graph_dataset[1]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][0] + data[1][1]) });
+                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][3]) });
+                graph_dataset[1]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][0] + data[1][1] + data[1][2]) });
             });
         } else {
             graph_dataset = [
@@ -123,12 +123,19 @@ function updateSingleUsercard(user_id, user_name, joinig_date, eg_earning_target
                     'fill': false,
                     'borderWidth': 2,
                     'data': []
+                },
+                {
+                    'label': 'Coupon Sales Earning',
+                    'fill': false,
+                    'borderWidth': 2,
+                    'data': []
                 }
             ];
             $.each(eg_earning_target_ds, function (_, data) {
-                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][2]) });
+                graph_dataset[0]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][3]) });
                 graph_dataset[1]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][0]) });
                 graph_dataset[2]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][1]) });
+                graph_dataset[3]['data'].push({ 'x': data[0], 'y': round2DecimalPlaces(data[1][2]) });
             });
         }
     }
@@ -240,7 +247,7 @@ function getCardHTML(card_id, card_title, joinig_date) {
                                 <small class="text-muted">Earnings Display Mode</small>
                                 <select class="form-control" id="display_mode" onchange="loadSalesTeamPerformanceData('${card_id}', this.value);">
                                     <option value="aggregated">Aggregated</option>
-                                    <option value="individual">Individual (Package Sales, Client Onboarding)</option>
+                                    <option value="individual">Individual (Client Onboarding + Package + Coupon)</option>
                                 </select>
                             </div>
                         </div>
