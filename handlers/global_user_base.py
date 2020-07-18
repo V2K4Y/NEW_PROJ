@@ -21,6 +21,12 @@ from urllib.parse import urlencode
 
 
 USER_ROLES = {
+    # As of now these users are the people, who made some actions at some point of time,
+    # and then left the company. So just to preserve their history, and keep things in an organized way
+    # we designated a band for it where they wouldn't have any access but still exist.
+    9: {
+        'allowed_modules': {}
+    },
     # Only analytics view access meant for extrenal team usage
     8: {
         'allowed_modules': {
@@ -38,15 +44,13 @@ USER_ROLES = {
         },
     },
     # Internal sales team access for people at bottom who are only allowed to see their client sales and their performance
+    # Below part is kept empty intentionally and needs to be validated to achieve above mentioned characterestic
     7: {
         'allowed_modules': {
             'handlers.global_user_common': {
                 'Logout': {'get'},
-                'Homepage': {'get'},
             },
-            'handlers.global_user_api': {
-                'Homepage': {'get'},
-            }
+            'handlers.global_user_api': {}
         },
     },
     # Internal sales team managers who can update whitelabel client details and have most of the views associated with it visible to them
@@ -56,10 +60,10 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
-                'UpcomingExams': {'get'},
+                'Sales_Team_Target': {'get'},
+                'Sales_Team_Performance': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
                 'WL_Client_Analytics_Earnings': {'get'},
-                'Sales_Team_Performance': {'get'},
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
