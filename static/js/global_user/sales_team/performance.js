@@ -8,7 +8,7 @@ const CONST_MONTH = CONST_DAY * 30;
 
 let LINE_GRAPHS_EARNINGS_TARGETS = {};
 let GRAPH_START_DATE = moment().subtract(5, 'month').startOf('month');
-let GRAPH_END_DATE   = moment();
+let GRAPH_END_DATE   = moment().endOf('month');
 
 window.onload = init;
 
