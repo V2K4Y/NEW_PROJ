@@ -552,7 +552,8 @@ class Clients(GlobalUser_BaseHandler):
                 # AFFILIATE - Get only registered clients
                 q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
                 optional_q.append(q); optional_q_args.append(self.access_level)
-            elif self.access_level not in [0, 7]:
+            elif self.access_level not in [0, 6]:
+                # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
 
             # Merge the cases
