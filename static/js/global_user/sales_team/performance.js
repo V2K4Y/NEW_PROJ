@@ -162,12 +162,14 @@ function updateEduGorillaEarningGraphCanvas(card_id, graph_dataset, date_format,
     if (!graph_dataset.length) {
         // Handler No data case
         removeLoadingAnimationCallback();
-        $(`#${card_id} .canvasAreaWrapper`).hide();
-        $(`#${card_id} .no_data`).fadeIn();
+        $(`#${card_id} .gst-messsage`).hide();                      // Hide the GST message above canvas
+        $(`#${card_id} .canvasAreaWrapper`).hide();                 // Hide the canvas
+        $(`#${card_id} .no_data`).fadeIn();                         // Show the no-data message
         return;
     }
 
     // Showing graph initially makes the graph animation visible
+    $(`#${card_id} .gst-messsage`).fadeIn();                         // Show the GST message above canvas
     $(`#${card_id} .canvasAreaWrapper`).fadeIn();                    // Show canvas
     $(`#${card_id} .no_data`).hide();                                // Hide no-data message
     $(`#${card_id} .canvasAreaWrapper canvas`).prop('height', 280);  // Explicit height setting
@@ -224,6 +226,7 @@ function getCardHTML(card_id, card_title, joinig_date) {
                         <div class="col-12">
                         <!-- This construct allows for scrolling -->
                             <div class="canvasWrapper">
+                                <div class="small text-muted text-center gst-messsage">Values plotted below are exclusive of GST</div>
                                 <div class="canvasAreaWrapper">
                                     <canvas class="chartjs-render-monitor">
                                     </canvas>

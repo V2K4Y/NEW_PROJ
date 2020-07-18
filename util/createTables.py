@@ -1656,6 +1656,7 @@ Idea of other columns:
     • edugorilla_earning: Amount that EduGorilla earned from the package sale. This is calculated from the revenue relationship we have with the client.
                           Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
                           As of now these are calculated from a script triggered by cron.
+                          (this value is exclusive of GST)
     • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
                           And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
                           it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
@@ -2703,6 +2704,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
     to have the "autoload" column, the below meta keys would get "autoload" value to be false
             • client_onboard_amount
               The amount of rupees paid by client at the time of onboarding
+              (this value is exclusive of GST)
     '''
 
     async with pool.acquire() as connection:

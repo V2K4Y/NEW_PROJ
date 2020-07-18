@@ -743,7 +743,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get transactions data
                 q_data = '''
-                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.client_earning::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
@@ -769,7 +769,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
             page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
             response_ds = {
-                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning']] for _ in paged_results],
+                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning'], _['client_earning']] for _ in paged_results],
                 'page_count': page_count,
                 'clients_meta': clients_meta_organized
             }

@@ -769,7 +769,10 @@ function updateCreatedCouponsTable(page_id = 1) {
                                 <th>Coupon Group</th>
                                 <th>Validity(Days)</th>
                                 <th>Coupon Count</th>
-                                <th>Sales Amount</th>
+                                <th>
+                                    <div>Sales Amount</div>
+                                    <div class="small text-muted">Exclusive of GST</div>
+                                </th>
                                 <th>Date Created</th>
                                 <th>Action</th>
                             </tr>
