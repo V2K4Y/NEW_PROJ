@@ -1023,9 +1023,8 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
                 # SALES TARGET TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
                 q = '''
                     SELECT MIN(GUST.target_day) AS from_date, MAX(GUST.target_day) AS to_date
-                    FROM eg_global_user_assigned_clients AS GUAC
-                    INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
-                    WHERE GUAC.global_user_id = ANY($1::int[]) %s;
+                    FROM eg_global_user_sales_target AS GUST
+                    WHERE GUST.global_user_id = ANY($1::int[]) %s;
                     '''
                 q = q % (calibration_date_string[3] if from_date else '')
                 calibrated_date_range_3 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
@@ -1077,11 +1076,10 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
 
                     # Get sales team target data in required timeframe
                     q = '''
-                        SELECT (date_trunc('%s', GUST.target_day at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(GUST.target_day_revenue_goal)::FLOAT, 0) AS target_day_revenue_goal
-                        FROM eg_global_user_assigned_clients AS GUAC
-                        INNER JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GUAC.global_user_id
-                        WHERE GUAC.global_user_id = ANY($1::int[]) %s
-                        GROUP BY truncated_date, GUAC.global_user_id
+                        SELECT (date_trunc('%s', GUST.target_day at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUST.global_user_id, COALESCE(SUM(GUST.target_day_revenue_goal)::FLOAT, 0) AS target_day_revenue_goal
+                        FROM eg_global_user_sales_target AS GUST
+                        WHERE GUST.global_user_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, GUST.global_user_id
                         ORDER BY truncated_date;
                         ''' % (date_unit, calibration_date_string[3])
                     sales_target = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)

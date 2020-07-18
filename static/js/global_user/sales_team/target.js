@@ -57,7 +57,10 @@ function generateSalesTeamTable() {
                                     <th>Name</th>
                                     <th>Mobile</th>
                                     <th>Joining Date</th>
-                                    <th>Latest Month Target</th>
+                                    <th>
+                                        <div>Latest Month Target</div>
+                                        <div class="small text-muted">Exclusive of GST</div>
+                                    </th>
                                     <th>Target Details</th>
                                 </tr>
                             </thead>
@@ -112,6 +115,7 @@ function generateRepresentativeTargetsCard(btn_node, user_id, user_name, date_of
                         <button type="button" class="btn btn-sm btn-primary" onclick="updateRepresentativeTarget(this)" style="vertical-align: middle;">
                             <i class="fa fa-save"></i> Save
                         </button>
+                        <div class="small text-muted">Please type value exclusive of GST</div>
                         <input type="text" name="hidden_data_field" value="${btoa(JSON.stringify([user_id, month_start_ist.format()]))}" style="display: none;">
                         <!-- Hidden submit field for form validity check -->
                         <input type="submit" style="display: none;">

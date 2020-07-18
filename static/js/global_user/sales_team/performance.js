@@ -91,7 +91,9 @@ function updateSingleUsercard(user_id, user_name, joinig_date, eg_earning_target
                     'label': 'Target',
                     'fill': false,
                     'borderWidth': 2,
-                    'data': []
+                    'data': [],
+                    // Below is an attempt to make the target having a dashed view, making it look different than others as it should be
+                    'borderDash': [10,5]
                 },
                 {
                     'label': 'Earnings',
@@ -110,7 +112,9 @@ function updateSingleUsercard(user_id, user_name, joinig_date, eg_earning_target
                     'label': 'Target',
                     'fill': false,
                     'borderWidth': 2,
-                    'data': []
+                    'data': [],
+                    // Below is an attempt to make the target having a dashed view, making it look different than others as it should be
+                    'borderDash': [10,5]
                 },
                 {
                     'label': 'Package Sales Earning',
