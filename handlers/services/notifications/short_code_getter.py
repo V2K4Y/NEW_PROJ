@@ -121,13 +121,19 @@ async def EVE_TEST_COMPLETE_BY_report_id(connection, eg_hosttable_prefix, report
 async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
     """ Get `PACK_PURCHASE` event shortcodes using `payment_transaction_id` """
     q = '''
-        SELECT EPWC.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount
+        SELECT EPWC.pack_name, EP.validity, EPWC.pack_descr, EPWC.pack_orig_price, EPWC.pack_curr_price, EPWC.l5_test_count, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.amount, PT.client_earning::FLOAT
         FROM eg_%s_payment_transactions AS PT
         INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.id = PT.package_id
         INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
         WHERE PT.ID=$1;
         ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
     res = await connection.fetchrow(q, payment_transaction_id)
+
+    client_earning = None
+    if res['client_earning']:
+        service_charge_gst = round(res['client_earning']*0.00295, 2)
+        client_earning = round(res['client_earning'] - service_charge_gst, 2)
+
     return {
         'pack_name': res['pack_name'],
         'pack_validity': "%s days" % res['validity'],
@@ -135,6 +141,7 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         'pack_curr_price': str(res['pack_curr_price']),
         'pack_orig_price': str(res['pack_orig_price']),
         'pack_final_amount_paid': str(res['amount']),
+        'pack_client_earning': str(client_earning),
         'l5_test_count': str(res['l5_test_count']),
         'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
         'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),

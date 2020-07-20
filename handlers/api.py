@@ -2443,11 +2443,19 @@ class LoginHandler(BaseHandler):
 ###########################################################################################
 # SIGNUP HANDLERS
 
-async def sendOTP(code, mobile_no, m_type):
+async def sendOTP(code, mobile_no, m_type, msg_string=None):
+    '''
+    As of now we have introduced a new concept of "m_type" 3.
+    When sending message of this type, a user can pass the string of hs choice that will be sent to "mobile_no".
+    We can currently do this, because our SMS provider allow sending of random string without registering with the
+    provider beforehand.
+    '''
     if m_type == 1:
         msg = "Your OTP for verification is: %s" % code
     elif m_type == 2:
         msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
+    elif m_type == 3:
+        msg = msg_string
     else:
         return
 
@@ -4338,7 +4346,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         6. Send response based on the payment gateways
     '''
     ############################################### TRANSACTION ########################################################
-    gateway_type, transaction_id = None, None
+    gateway_type, transaction_id, client_earning_initiated_by_edugorilla = None, None, None
     payment_already_completed = False
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -4356,6 +4364,12 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
                 transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
+                if temp_session['client_earning']:
+                    # We check before converting it into float, because if the T+2 is not enabled, then this can be None
+                    # Also there is a reason we are calling "client_earning_initiated_by_edugorilla" instead of "client_earning" because there is a
+                    # service charge levied on this amount, and the actual "client_earning" will be less than it.
+                    # Also we convert in into float as by default it would be of type "Decimal"
+                    client_earning_initiated_by_edugorilla = float(temp_session['client_earning'])
                 # Update coupon used count
                 q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % eg_hosttable_prefix
                 await connection.execute(q, temp_session['coupon_id'])
@@ -4384,8 +4398,46 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
     if not payment_already_completed:
         # Send notification to user
         await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "USER", transaction_id)
-        # Send notification to admin
-        await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+        '''
+        Send notification to admin only if T+2 is enabled. This is because we have updated the template for
+        event "PACK_PURCHASE" and "COMPANY_ADMIN". This new template is intended to let the client know about his
+        earnings. And therefore it has the shortcode for it in the template. Going ahead, we can do this
+        assumption that only those client can avail the max services who have the T+2 enabled.
+        '''
+        if client_earning_initiated_by_edugorilla:
+            await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "COMPANY_ADMIN", transaction_id)
+
+            # Get "client's phone number" and "client's earning" for sending the message
+            meta_keys = ['contact_no', 'json_owner_details']
+            async with pool.acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = ANY($2::text[]);
+                    '''
+                db_result = await connection.fetch(q, eg_hosttable_prefix, meta_keys)
+            db_result = {row['meta_key']: row['meta_value'] for row in db_result}
+
+            # While evaluating, give preference to the keys of owner. When not available, fallback to the website contact number
+            owner_contact_no = None
+            if db_result.get('json_owner_details', "").strip():
+                json_owner_details = escape.json_decode(db_result.get('json_owner_details', "{}"))
+                if "numbers" in json_owner_details and json_owner_details["numbers"][0].strip():
+                    owner_contact_no = json_owner_details["numbers"][0].strip()
+            if not owner_contact_no and db_result.get('contact_no', '').strip():
+                owner_contact_no = db_result['contact_no']
+
+            if owner_contact_no:
+                # There is reason we are not saving actual client earning in the database, as the service commission by Razorpay is
+                # bound to change. Hence by default in DB we save the actual amount initiated by EduGorilla.
+                # As of now the way we arrive at this value is as below = 0.25% + 18% of 0.25%
+                # Also we are using "round" 2 times, to re-create the way razorpay calculates on their end
+                service_charge_gst = round(client_earning_initiated_by_edugorilla*0.00295, 2)
+                client_earning = round(client_earning_initiated_by_edugorilla - service_charge_gst, 2)
+                msg_string = "Dear Client,\nEduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days." % client_earning
+                await sendOTP(None, owner_contact_no, 3, msg_string)
+
+
         if float(amount) > 0:
             # Send notification to affiliate only if amount is greater than 0
             await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
