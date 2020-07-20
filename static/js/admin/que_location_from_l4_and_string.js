@@ -188,7 +188,7 @@ function downloadDOCX(current_object, que_data, human_read_location_data) {
         'q_option': que_data[0]['q_option'],
         'explanation': que_data[1][1]
     }
-    let url = 'http://20.186.96.102/get_docx'           // Its an experimental project at the moment.
+    let url = 'https://mathjaxconversion.edugorilla.com/get_docx'           // Its an experimental project at the moment.
     let docx_fname = human_read_location_data.join('_').replace(/[^a-z0-9]/gi, '_').toLowerCase() + ".docx";
 
     // Below code is written in Javascript instad of jQuery, because the string conversion happeneing in jQuery destroys binary data
