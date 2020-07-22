@@ -2087,6 +2087,31 @@ eg_tracking_exams_reordering = '''
     );
     '''
 
+'''
+This table is used to track, at which book what type of activity was performed at which time.
+    • book_id                   : ID of books at which any activity was performed by the user
+    • user_id                   : ID of user who perform any activity at the book
+    • activity_type             : Store which type of operation was performed. The following are the activity with their integer keys
+                                    1. Generate the images          : 1
+                                    2. Generate the book            : 2
+                                    3. Download the book single PDF : 3
+                                    4. Download the all PDF in ZIP  : 4
+    • date_updated              : The time at which the user perform any activity at the book
+'''
+
+eg_tracking_testseries_book_project_activities = '''
+    CREATE TABLE eg_tracking_testseries_book_project_activities (
+        ID SERIAL NOT NULL,
+        book_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        activity_type NUMERIC(1) NOT NULL,
+        date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY (ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+        FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
+    );
+'''
+
 ######################################### YOUTUBE PROJECT TABLES ################################################
 
 '''
@@ -2631,6 +2656,7 @@ async def addMainTables(pool):
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)
+            await connection.execute(eg_tracking_testseries_book_project_activities)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
