@@ -1,6 +1,7 @@
 from . import common
 from . import api
 from . import admin
+from . import books
 from . import wl_admin
 from . import android_handlers
 from . import broadcast
