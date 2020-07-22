@@ -77,7 +77,7 @@ async def updateRevenueEarning(pool):
 
                 sales_amount = row['amount']
                 payment_gateway_charge = 0.02 * sales_amount
-                unaccounted_sales, client_earning, edugorilla_earning = None, None, None
+                unaccounted_sales, client_earning, edugorilla_earning_without_gst = None, None, None
 
                 if row['client_earning']:
                     client_revenue_released_by_edugorilla = row['client_earning']
@@ -106,11 +106,12 @@ async def updateRevenueEarning(pool):
                     client_revenue_released_by_edugorilla = round(client_revenue_released_by_edugorilla, 2)
                     dynamic_settlement_charge = round(client_revenue_released_by_edugorilla * 0.00295, 2)
                     client_earning = round(client_revenue_released_by_edugorilla - dynamic_settlement_charge, 2)
-                    edugorilla_earning = round(sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla, 2)
+                    edugorilla_earning = sales_amount - payment_gateway_charge - client_revenue_released_by_edugorilla
+                    edugorilla_earning_without_gst = round(edugorilla_earning / 1.18, 2)
 
                 curr_row_ds = [
                     client_earning,
-                    edugorilla_earning,
+                    edugorilla_earning_without_gst,
                     unaccounted_sales,
                     row['id']
                 ]

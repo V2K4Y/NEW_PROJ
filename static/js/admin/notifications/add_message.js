@@ -35,6 +35,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "pack_curr_price": "Package Current Price",
     "pack_orig_price": "Package Original Price",
     "pack_final_amount_paid": "Package Final Amount",
+    "pack_client_earning": "Client Earning",
     "l5_test_count": "Tests Count in Package",
     "purchase_datetime": "Purchase Datetime",
     "payment_gateway_type": "Payment Gateway",
@@ -292,7 +293,7 @@ function initializeQuillEditor() {
     $.each($('.ql-personalize .ql-picker-item'), function(_, node) {
         node.textContent = node.dataset.value;
     });
-    $('.ql-personalize .ql-picker-label').html('Personalize' + $('.ql-personalize .ql-picker-label').html());
+    $('.ql-personalize .ql-picker-label').html('Short Codes' + $('.ql-personalize .ql-picker-label').html());
     // Little more styling for perfect alignment
     $('.ql-personalize .ql-picker-label').css({'padding-right': '18px', 'padding-top': '3px'});
     $('.ql-personalize .ql-picker-options').css({

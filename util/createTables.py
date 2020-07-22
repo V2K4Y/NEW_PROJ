@@ -1231,15 +1231,21 @@ CREATE TABLE eg_whitelabel_client_features (
 
 
 '''
-This is meant for following global users:
-    1. Affiliates
-       These are individuals which can sell Whitelabel Product to other clients.
-       It has following priviledges
-           • It should be able to track the sales made by its clients
-    
-    2. Sales & Marketing
+This is meant for following global users. As of now following kinds of users exist in global user dashboards:
+    1. Only analytics view access meant for extrenal team usage / or for access of EduGorilla based analytics that are currently shown
+       in Global User (there is a separate section for EduGorilla B2C analytics in Global user dashboard)
+       user level: 8
+
+    2. Ground Sales Reprsentative
+        These are people for sales, to whom whitelabel clients are assigned.
+        user level: 7
+
+    3. Sales team managers who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 6
 
     3. Super Admins (above whitelabel admins)
+       user level: 0
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -1250,7 +1256,54 @@ CREATE TABLE eg_global_users (
     user_phone VARCHAR(10) UNIQUE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    origin_wl_id INTEGET NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table holds the mapping for the representative assigned to whitelabel clients.
+Eventually this would help to track/manage the sales target achieved by the representative through the sales of whitelabel client.
+
+Note: We keep a UNIQUE conraint on "origin_wl_id" because 1 whitelabel client can have only 1 representative.
+      However 1 representative can be assigned to multiple whitelabel clients.
+'''
+eg_global_user_assigned_clients = '''
+CREATE TABLE eg_global_user_assigned_clients (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL UNIQUE,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+1. Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
+   day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
+   automatically in the query and front-end UI to show sales person performance without any extra logic.
+   Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
+   a day based target only.
+
+2. There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
+   This allows the sales team to break their targets into the existing allotted clients and newly created client.
+
+3. We have kept a very high precision (30 decimal places) for "target_day_revenue_goal" becasue normally we take
+   a montly target value from the Sales team managers and then approximate it to a day-wise value leading to loss of some precision.
+   We bring down the target value for a day unit, to allowe automatically scaling of values when asked for analytics, at the DB level itself.
+   Hence we need to have a high precision so that original values are obtained to their very near values.
+'''
+eg_global_user_sales_target = '''
+CREATE TABLE eg_global_user_sales_target (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    target_day_revenue_goal NUMERIC(40, 30) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(global_user_id, target_day)
 );
 '''
 
@@ -1603,6 +1656,7 @@ Idea of other columns:
     • edugorilla_earning: Amount that EduGorilla earned from the package sale. This is calculated from the revenue relationship we have with the client.
                           Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
                           As of now these are calculated from a script triggered by cron.
+                          (this value is exclusive of GST)
     • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
                           And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
                           it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
@@ -1884,12 +1938,14 @@ CREATE TABLE eg_tracking_download_test_docx_data (
 
 '''
 This table is used to monitor which user has alloted coupons to which client
-    • origin_wl_id    : Store id of client to which the coupon has been alloted
-    • user_id         : Store id of users who have alloted new coupons to the client
-    • creation_reason : Store reason for creating new coupons
-    • date_created    : Date at which coupons are alloted to the client
-    • batch_id        : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
-                        Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
+    • origin_wl_id              : Store id of client to which the coupon has been alloted
+    • admin_user_id             : Store id of admin user who is carrying out the allotment operation
+    • sales_representative_id   : Store id of sales representative who brought this coupon sale
+    • coupon_sales_amount       : The amount (in rupees exclusive of GST) for this coupon sale
+    • creation_reason           : Store reason for creating new coupons
+    • date_created              : Date at which coupons are alloted to the client
+    • batch_id                  : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+                                  Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
 
 TODO: ADD FOREIGN KEY constraint on batch_id which will reference to the column "batch_id" of table "eg_coupons"
 '''
@@ -1897,13 +1953,16 @@ eg_global_tracking_allot_new_coupons = '''
 CREATE TABLE eg_global_tracking_allot_new_coupons (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
+    admin_user_id INTEGER NOT NULL,
+    sales_representative_id INTEGER NOT NULL,
+    coupon_sales_amount NUMERIC(7,2) NOT NULL,
     creation_reason TEXT NOT NULL,
     batch_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (sales_representative_id) REFERENCES eg_global_users(ID)
 );
 '''
 
@@ -2665,6 +2724,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # The coupon groups used below are the standard coupon groups created for priviledged client
             ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
+    '''
+    Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
+    Right now the architecture doesn't supports them to not get loaded into memory, but ones the table "eg_whitelabel_client_meta" is updated
+    to have the "autoload" column, the below meta keys would get "autoload" value to be false
+            • client_onboard_amount
+              The amount of rupees paid by client at the time of onboarding
+              (this value is exclusive of GST)
+    '''
 
     async with pool.acquire() as connection:
         async with connection.transaction():

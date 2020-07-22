@@ -138,7 +138,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'client_detail':
             client_id = int(self.get_argument('client_id'))
-            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name')
+            keys = ('name_brand', 'contact_no', 'contact_email', 'json_owner_details', 'bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name', 'client_onboard_amount')
             async with self.settings['pool'].acquire() as connection:
                 # Get website URL
                 q = "SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1;"
@@ -149,10 +149,37 @@ class Clients(GlobalUser_BaseHandler):
                     FROM eg_whitelabel_client_meta
                     WHERE meta_key = ANY($1::text[]) AND client_id = $2;
                     '''
-                res = await connection.fetch(q, keys, client_id)
+                db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
-            response_ds = {x['meta_key']: x['meta_value'] for x in res}
+
+                # Get assigned representative details
+                q = '''
+                    SELECT GU.ID
+                    FROM eg_global_user_assigned_clients AS UAC
+                    INNER JOIN eg_global_users AS GU ON GU.ID = UAC.global_user_id
+                    WHERE UAC.origin_wl_id = $1;
+                    '''
+                assigned_sales_representative = await connection.fetchval(q, client_id)
+
+            response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
             response_ds['fqdn'] = fqdn
+            if assigned_sales_representative:
+                response_ds['assigned_sales_representative'] = assigned_sales_representative
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_organization_sales_representatives':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, user_name
+                    FROM eg_global_users
+                    WHERE access_level=7 AND origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    );
+                    '''
+                db_result = await connection.fetch(q, self.current_user)
+            response_ds = [[user['id'], user['user_name']] for user in db_result]
             return self.write_api_response(response_ds)
 
         elif action == 'allotted_coupon_detail':
@@ -340,18 +367,26 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ECG.group_name, EC.batch_id, EC.date_created::TEXT, GU.user_name AS user_name, COUNT(1) AS total_coupons, ECG.validity::INTEGER, COUNT(1) OVER() AS total_row_count
-                    FROM eg_%s_coupons AS EC
-                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID=EC.coupongroup_id
-                    LEFT JOIN eg_global_tracking_allot_new_coupons AS TANC ON TANC.batch_id = EC.batch_id
-                    LEFT JOIN eg_global_users AS GU ON GU.ID = TANC.user_id
-                    WHERE EC.batch_id IS NOT NULL AND TANC.origin_wl_id = $3
-                    GROUP BY ECG.ID, EC.batch_Id, EC.date_created, GU.user_name
-                    ORDER BY EC.date_created DESC LIMIT $1 OFFSET $2;
+                    SELECT TANC.batch_id, admin_user.user_name AS admin_user_name, sales_representative.user_name AS sales_representative_user_name,
+                           ECG.group_name, ECG.validity::INTEGER, batches.coupon_count, batches.total_row_count, TANC.coupon_sales_amount::FLOAT, TANC.date_created::TEXT
+                    FROM eg_global_tracking_allot_new_coupons AS TANC
+                    INNER JOIN eg_global_users AS admin_user ON admin_user.ID = TANC.admin_user_id
+                    INNER JOIN eg_global_users AS sales_representative ON sales_representative.ID = TANC.sales_representative_id
+                    INNER JOIN (
+                        SELECT TANC.ID AS transaction_id, EC.coupongroup_id, COUNT(1) AS coupon_count, COUNT(1) OVER() AS total_row_count
+                        FROM eg_global_tracking_allot_new_coupons AS TANC
+                        INNER JOIN eg_%s_coupons AS EC ON EC.batch_id = TANC.batch_id
+                        AND TANC.origin_wl_id = $1
+                        GROUP BY TANC.ID, EC.coupongroup_id
+                        ORDER BY TANC.date_created DESC
+                        LIMIT $2 OFFSET $3
+                    ) AS batches ON batches.transaction_id = TANC.ID
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = batches.coupongroup_id
+                    ORDER BY TANC.date_created DESC;
                     ''' % client_id
-                res = await connection.fetch(q, 10, offset, client_id)
+                res = await connection.fetch(q, client_id, 10, offset)
             count = res[0]['total_row_count'] if res else 0
-            paged_results = [(_['batch_id'], _['group_name'],  _['date_created'], _['total_coupons'], _['user_name'], _['validity']) for _ in res]
+            paged_results = [(_['batch_id'], _['admin_user_name'], _['sales_representative_user_name'], _['date_created'], _['group_name'], _['validity'], _['coupon_count'], _['coupon_sales_amount']) for _ in res]
             response_ds = {
                 'count': count,
                 'paged_results': paged_results
@@ -421,6 +456,41 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.executemany(q, data)
             self.write_api_response(1)
 
+        elif action == 'sales_representative_details_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            representative_id = int(json_data['reprsentative_id'])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Below statement is useful to insert as well as update. Update might be needed when we want to change the assigned representative
+                    q = '''
+                        INSERT INTO eg_global_user_assigned_clients(global_user_id, origin_wl_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(origin_wl_id) DO UPDATE
+                        SET global_user_id=$1;
+                        '''
+                    await connection.execute(q, representative_id, client_id)
+            self.write_api_response(1)
+
+        elif action == 'client_onboarding_transactions_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            # We are converting it into float to make sure that a number
+            client_onboard_amount = str(float(json_data['client_onboard_amount']))
+
+            db_meta_key_name = 'client_onboard_amount'
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Below statement is useful to insert as well as update. Update might be needed when we want to change the assigned representative
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE
+                        SET meta_value=$3;
+                        '''
+                    await connection.execute(q, client_id, db_meta_key_name, client_onboard_amount)
+            self.write_api_response(1)
+
         elif action == 'coupon_group_prices_submit':
             json_data = self.request.body.decode()
             async with self.settings['pool'].acquire() as connection:
@@ -430,8 +500,10 @@ class Clients(GlobalUser_BaseHandler):
             self.write_api_response(1)
 
         elif action == 'create_coupons':
+            sales_representative_id = int(self.get_body_argument('sales_representative_id'))
             coupon_group_id = int(self.get_body_argument('coupon_group'))
             coupon_quantity = int(self.get_body_argument('coupon_quantity'))
+            coupon_sales_amount = float(self.get_body_argument('coupon_sales_amount'))
             coupon_creation_reason = self.get_body_argument('coupon_creation_reason')
 
             async with self.settings['pool'].acquire() as connection:
@@ -447,8 +519,11 @@ class Clients(GlobalUser_BaseHandler):
                     await generateType3Coupons(connection, client_id, coupon_group_id, group_code, coupon_quantity, batch_id)
 
                     # Record which user has created new coupons for which client
-                    q = "INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, user_id, creation_reason, batch_id) VALUES ($1, $2, $3, $4);"
-                    await connection.execute(q, client_id, self.current_user, coupon_creation_reason, batch_id)
+                    q = '''
+                        INSERT INTO eg_global_tracking_allot_new_coupons (origin_wl_id, admin_user_id, sales_representative_id, coupon_sales_amount, creation_reason, batch_id)
+                        VALUES ($1, $2, $3, $4, $5, $6);
+                        '''
+                    await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
 
         elif action == 'all_clients_list':
@@ -477,7 +552,8 @@ class Clients(GlobalUser_BaseHandler):
                 # AFFILIATE - Get only registered clients
                 q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
                 optional_q.append(q); optional_q_args.append(self.access_level)
-            elif self.access_level not in [0, 7]:
+            elif self.access_level not in [0, 6]:
+                # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
 
             # Merge the cases
@@ -668,7 +744,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get transactions data
                 q_data = '''
-                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.client_earning::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
@@ -694,7 +770,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
 
             page_count = math.ceil(paged_results[0]['total_row_count']/max_rows_per_page) if paged_results else 0
             response_ds = {
-                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning']] for _ in paged_results],
+                'paged_results': [[_['sale_amount'], _['date_created'], _['origin_wl_id'], _['edugorilla_earning'], _['client_earning']] for _ in paged_results],
                 'page_count': page_count,
                 'clients_meta': clients_meta_organized
             }
@@ -792,6 +868,275 @@ class WL_Client_Analytics_Earnings(GlobalUser_BaseHandler):
             response_ds = {
                 'data': remodelled_dataset,
                 'date_unit': date_unit,
+            }
+            return self.write_api_response(response_ds)
+
+
+class Sales_Team_Target(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def get(self):
+        action = self.get_argument('action')
+
+        if action == 'get_all_sales_representatives':
+            async with self.settings['pool'].acquire() as connection:
+                '''
+                Below query is very beautiful. Every detail is important. Please read it with utmost love and care.
+                    1. We used "DISTINCT" as we want only the latest sale target for a particluar user.
+                       Latest gets ensured because of "DESC" in "ORDER BY" used with column "target_month_start_date"
+                    
+                    2. Ideally we only needed "GU.ID" to be present in "DISTINCT". But there was also a requirement to
+                       sort them by names alphabetically
+                '''
+                q = '''
+                    SELECT DISTINCT ON (GU.user_name, GU.ID)
+                           GU.ID AS user_id, (date_trunc('month', GUST.target_day at time zone '-05:30') at time zone '-05:30')::TEXT AS target_month_start_date,
+                           SUM(target_day_revenue_goal) AS target_month_revenue, GU.user_name, GU.user_phone, GU.date_created::TEXT
+                    FROM eg_global_users AS GU
+                    LEFT JOIN eg_global_user_sales_target AS GUST ON GUST.global_user_id = GU.ID
+                    WHERE GU.access_level=7 AND GU.origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    )
+                    GROUP BY GU.ID, target_month_start_date
+                    ORDER BY GU.user_name, GU.ID, target_month_start_date DESC;
+                    '''
+                db_result = await connection.fetch(q, self.current_user)
+            response_ds = [(user['user_id'], user['user_name'], user['user_phone'], user['date_created'], user['target_month_start_date'], float(user['target_month_revenue']) if user['target_month_revenue'] else None) for user in db_result]
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_representative_sales_target_data_by_id':
+            representative_id = int(self.get_argument('representative_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT (date_trunc('month', target_day at time zone '-05:30') at time zone '-05:30')::TEXT AS target_month_start_date, SUM(target_day_revenue_goal) AS target_month_revenue
+                    FROM eg_global_user_sales_target
+                    WHERE global_user_id = $1
+                    GROUP BY target_month_start_date
+                    ORDER BY target_month_start_date;
+                    '''
+                db_result = await connection.fetch(q, representative_id)
+
+            response_ds = [(node['target_month_start_date'], float(node['target_month_revenue'])) for node in db_result]
+            return self.write_api_response(response_ds)
+
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'save_representative_target_data':
+            user_id = int(self.get_body_argument('user_id'))
+            month_target_value_goal = float(self.get_body_argument('month_target_value'))
+            date_day_ist_array = escape.json_decode(self.get_body_argument('date_day_ist_array'))
+
+            target_day_revenue_goal = month_target_value_goal/len(date_day_ist_array)
+            db_data_ds = [(user_id, datetime.strptime(date, "%Y-%m-%d %H:%M:%S %z"), target_day_revenue_goal) for date in date_day_ist_array]
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_global_user_sales_target(global_user_id, target_day, target_day_revenue_goal)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(global_user_id, target_day) DO UPDATE
+                        SET target_day_revenue_goal=$3;
+                        '''
+                    await connection.executemany(q, db_data_ds)
+            self.write_api_response(True)
+
+
+class Sales_Team_Performance(GlobalUser_BaseHandler):
+    @userAccessRoleManager
+    async def post(self):
+        action = self.get_argument('action')
+
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        sales_team_memeber_id = self.get_body_argument('user_id')
+
+        # Process the argumnets
+        if sales_team_memeber_id:
+            sales_team_memeber_id = int(sales_team_memeber_id)
+        if from_date and to_date:
+            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+
+        if action == 'team_members_performance':
+            date_unit = None
+
+            async with self.settings['pool'].acquire() as connection:
+                # Get all the sales people for current organization
+                q = '''
+                    SELECT ID, user_name, date_created::TEXT
+                    FROM eg_global_users
+                    WHERE access_level=7 AND origin_wl_id = (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID=$1
+                    ) %s;
+                    ''' % ('AND ID=%s' % sales_team_memeber_id if sales_team_memeber_id else '')
+                filtered_sales_team_members = await connection.fetch(q, self.current_user)
+                filtered_sales_team_members_ids = [_['id'] for _ in filtered_sales_team_members]
+
+                # Below strings array is targetted to filter data from 3 tables: "all_wl_client_payment_transactions", "eg_global_user_sales_target", "eg_whitelabel_client"
+                # In this the first table will be used to extract edugorilla earnings insight, next to extract sales person target, next to calculate onboarding client sales
+                calibration_date_string = [
+                    'AND WCPT.date_created BETWEEN $2 AND $3',
+                    'AND WC.date_created BETWEEN $2 AND $3',
+                    'AND GTANC.date_created BETWEEN $2 AND $3',
+                    'AND GUST.target_day BETWEEN $2 AND $3',
+                ]
+                calibration_date_args = []
+                if from_date:
+                    # 'from_date' is already a filtered data. Hence if its present it woild also imply that 'to_date' is also present 
+                    calibration_date_args = [from_date, to_date]
+
+                # REVENUE EARNED TABLE (PACKAGE SALES): Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(WCPT.date_created) AS from_date, MAX(WCPT.date_created) AS to_date
+                    FROM eg_global_user_assigned_clients AS GUAC
+                    INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
+                    WHERE GUAC.global_user_id = ANY($1::int[]) %s;
+                    '''
+                q = q % (calibration_date_string[0] if from_date else '')
+                calibrated_date_range_0 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # REVENUE EARNED TABLE (CLIENT ONBOARDING): Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(WC.date_created) AS from_date, MAX(WC.date_created) AS to_date
+                    FROM eg_whitelabel_clients AS WC
+                    INNER JOIN eg_whitelabel_client_meta AS WCM ON WCM.client_id = WC.ID
+                    INNER JOIN eg_global_user_assigned_clients AS GUAC ON GUAC.origin_wl_id = WC.ID
+                    WHERE WCM.meta_key = 'client_onboard_amount' AND GUAC.global_user_id = ANY($1::int[]) %s;
+                    '''
+                q = q % (calibration_date_string[1] if from_date else '')
+                calibrated_date_range_1 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # REVENUE EARNED TABLE (COUPON SALES): Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(GTANC.date_created) AS from_date, MAX(GTANC.date_created) AS to_date
+                    FROM eg_global_tracking_allot_new_coupons AS GTANC
+                    WHERE GTANC.sales_representative_id = ANY($1::int[]) %s;
+                    '''
+                q = q % (calibration_date_string[2] if from_date else '')
+                calibrated_date_range_2 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                # SALES TARGET TABLE: Get from_date and to_date from the server and aggregate data according to date_unit
+                q = '''
+                    SELECT MIN(GUST.target_day) AS from_date, MAX(GUST.target_day) AS to_date
+                    FROM eg_global_user_sales_target AS GUST
+                    WHERE GUST.global_user_id = ANY($1::int[]) %s;
+                    '''
+                q = q % (calibration_date_string[3] if from_date else '')
+                calibrated_date_range_3 = await connection.fetchrow(q, filtered_sales_team_members_ids, *calibration_date_args)
+
+                all_from_date = [_['from_date'] for _ in [calibrated_date_range_0, calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['from_date']]
+                all_to_date = [_['to_date'] for _ in [calibrated_date_range_0, calibrated_date_range_1, calibrated_date_range_2, calibrated_date_range_3] if _['to_date']]
+                calibrated_date_range = [
+                   min(all_from_date) if all_from_date else None,
+                   max(all_to_date) if all_to_date else None,
+                ]
+
+                edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, sales_target = [], [], []
+                if calibrated_date_range[0]:
+                    print(calibrated_date_range)
+                    date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range[0], calibrated_date_range[1]])
+
+                    # Get edugorilla package sales earnings data in required timeframe
+                    q = '''
+                        SELECT (date_trunc('%s', WCPT.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUAC.global_user_id, COALESCE(SUM(WCPT.edugorilla_earning)::FLOAT, 0) AS edugorilla_earnings_package_sales
+                        FROM eg_global_user_assigned_clients AS GUAC
+                        INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.origin_wl_id = GUAC.origin_wl_id
+                        WHERE GUAC.global_user_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, global_user_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[0])
+                    edugorilla_earnings_package_sales = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+                    # Get edugorilla earnings data from new client onboarding in required timeframe
+                    q = '''
+                        SELECT WC.ID AS origin_wl_id, GUAC.global_user_id, WCM.meta_value::FLOAT AS edugorilla_earnings_client_onboarding, (date_trunc('%s', WC.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date
+                        FROM eg_whitelabel_clients AS WC
+                        INNER JOIN eg_whitelabel_client_meta AS WCM ON WCM.client_id = WC.ID
+                        INNER JOIN eg_global_user_assigned_clients AS GUAC ON GUAC.origin_wl_id = WC.ID
+                        WHERE WCM.meta_key = 'client_onboard_amount'
+                              AND GUAC.global_user_id = ANY($1::int[]) %s
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[1])
+                    edugorilla_earnings_client_onboarding = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+                    # Get edugorilla earnings data from new client coupon sales in required timeframe
+                    q = '''
+                        SELECT (date_trunc('%s', GTANC.date_created at time zone '-05:30') at time zone '-05:30') AS truncated_date, GTANC.sales_representative_id, SUM(GTANC.coupon_sales_amount)::FLOAT AS coupon_sales_amount
+                        FROM eg_global_tracking_allot_new_coupons AS GTANC
+                        WHERE GTANC.sales_representative_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, sales_representative_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[2])
+                    edugorilla_earnings_coupon_sales = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+                    # Get sales team target data in required timeframe
+                    q = '''
+                        SELECT (date_trunc('%s', GUST.target_day at time zone '-05:30') at time zone '-05:30') AS truncated_date, GUST.global_user_id, COALESCE(SUM(GUST.target_day_revenue_goal)::FLOAT, 0) AS target_day_revenue_goal
+                        FROM eg_global_user_sales_target AS GUST
+                        WHERE GUST.global_user_id = ANY($1::int[]) %s
+                        GROUP BY truncated_date, GUST.global_user_id
+                        ORDER BY truncated_date;
+                        ''' % (date_unit, calibration_date_string[3])
+                    sales_target = await connection.fetch(q, filtered_sales_team_members_ids, *calibrated_date_range)
+
+            # Combine the individual "earning" and "target" into single DS
+            if edugorilla_earnings_package_sales or edugorilla_earnings_client_onboarding or sales_target:
+                combined_earnings_targets_ds = dict()
+                for db_row in edugorilla_earnings_package_sales:
+                    guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][0] += db_row['edugorilla_earnings_package_sales']
+
+                for db_row in edugorilla_earnings_client_onboarding:
+                    guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][1] += db_row['edugorilla_earnings_client_onboarding']
+
+                for db_row in edugorilla_earnings_coupon_sales:
+                    guid, trunc_date = db_row['sales_representative_id'], db_row['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][2] += db_row['coupon_sales_amount']
+
+                for db_row in sales_target:
+                    guid, trunc_date = db_row['global_user_id'], db_row['truncated_date']
+                    if guid not in combined_earnings_targets_ds:
+                        combined_earnings_targets_ds[guid] = dict()
+                    if trunc_date not in combined_earnings_targets_ds[guid]:
+                        # The array DS holds 4 types of data: [edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, edugorilla_coupon_sales, target_day_revenue_goal]
+                        combined_earnings_targets_ds[guid][trunc_date] = [0, 0, 0, 0]
+                    combined_earnings_targets_ds[guid][trunc_date][3] += db_row['target_day_revenue_goal']
+
+                # STEP 1: Sort the individual user's date because after merging the dates might go out of order
+                # STEP 2: After sorting convert the into string, otherwise it will create error during JSON conversion
+                for global_uid in combined_earnings_targets_ds.keys():
+                    unsorted_data = combined_earnings_targets_ds[global_uid]
+                    sorted_data = sorted(unsorted_data.items(), key=lambda node: node[0])
+                    combined_earnings_targets_ds[global_uid] = list(map(lambda node: (str(node[0]), node[1]), sorted_data))
+            else:
+                combined_earnings_targets_ds = {global_uid:[] for global_uid in filtered_sales_team_members_ids}
+
+            response_ds = {
+                'date_unit': date_unit,
+                'combined_earnings_targets_ds': combined_earnings_targets_ds,
+                'user_id_name': [(_['id'], _['user_name'], _['date_created']) for _ in filtered_sales_team_members]
             }
             return self.write_api_response(response_ds)
 

@@ -164,6 +164,48 @@ th, td {
                                         </button>
                                     </div>
                                 </form>
+                                <hr />
+                                <!-- Sales Representative Details -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <i class="fa fa-user-circle-o"></i>
+                                        <b>Sales Representative</b>
+                                        <button class="btn btn-square" id="sales_representative_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit sales representative details" style="background-color: transparent;" onclick="salesRepresentativeDetailsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form>
+                                    <div id="sales_representative_details">
+                                    </div>
+                                    <div id="sales_representative_details_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="salesRepresentativeDetailsSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                                <hr />
+                                <!-- Client Onboarding Transactions -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <i class="fa fa-suitcase"></i>
+                                        <b>Client Onboarding Transactions</b>
+                                        <button class="btn btn-square" id="client_onboarding_transactions_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit transactions related to client onboarding" style="background-color: transparent;" onclick="clientOnboardingTransactionsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form>
+                                    <div id="client_onboarding_transactions">
+                                    </div>
+                                    <div id="client_onboarding_transactions_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="clientOnboardingTransactionsSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
                             </div>
                         </div>
                         <!-- Aggregated Coupons Tab -->
@@ -225,6 +267,21 @@ th, td {
                                                     <label class="col-md-3 col-form-label">Coupon Quantity</label>
                                                     <div class="col-md-6">
                                                         <input class="form-control" type="number" min="1" name="coupon_quantity" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Amount paid by client -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Sales Amount<div class="small text-muted">Exclusive of GST</div></label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="number" min="0" step="0.01" name="coupon_sales_amount" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Sales Representative -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Sales Representative</label>
+                                                    <div class="col-md-6">
+                                                        <select class="form-control" name="sales_representative_id" required>
+                                                        </select>
                                                     </div>
                                                 </div>
                                                 <!-- Reason for creating coupons -->

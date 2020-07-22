@@ -21,7 +21,13 @@ from urllib.parse import urlencode
 
 
 USER_ROLES = {
-    # Only analytics access
+    # As of now these users are the people, who made some actions at some point of time,
+    # and then left the company. So just to preserve their history, and keep things in an organized way
+    # we designated a band for it where they wouldn't have any access but still exist.
+    9: {
+        'allowed_modules': {}
+    },
+    # Only analytics view access meant for extrenal team usage
     8: {
         'allowed_modules': {
             'handlers.global_user_common': {
@@ -37,17 +43,35 @@ USER_ROLES = {
             }
         },
     },
-    # CSM TEAM
+    # Internal sales team access for people at bottom who are only allowed to see their client sales and their performance
+    # Below part is kept empty intentionally and needs to be validated to achieve above mentioned characterestic
     7: {
         'allowed_modules': {
             'handlers.global_user_common': {
                 'Logout': {'get'},
+            },
+            'handlers.global_user_api': {}
+        },
+    },
+    # Internal sales team managers who can update whitelabel client details and have most of the views associated with it visible to them
+    6: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
                 'Homepage': {'get'},
-                'Clients': {'get'}
+                'Clients': {'get'},
+                'Sales_Team_Target': {'get'},
+                'Sales_Team_Performance': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'},
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
-                'Clients': {'get', 'post'}
+                'Clients': {'get', 'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'WL_Client_Analytics_Earnings': {'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
             }
         },
     },
@@ -60,6 +84,8 @@ USER_ROLES = {
                 'UpcomingExams': {'get'},
                 'WL_Client_Analytics_Sales': {'get'},
                 'WL_Client_Analytics_Earnings': {'get'},
+                'Sales_Team_Target': {'get'},
+                'Sales_Team_Performance': {'get'},
                 'PaymentAnalytics': {'get'},
                 'CohortAnalytics': {'get'},
                 'ExamBasedAnalytics': {'get'},
@@ -71,6 +97,8 @@ USER_ROLES = {
                 'UpcomingExams': {'get', 'post'},
                 'WL_Client_Analytics_Sales': {'get', 'post'},
                 'WL_Client_Analytics_Earnings': {'post'},
+                'Sales_Team_Target': {'get', 'post'},
+                'Sales_Team_Performance': {'get', 'post'},
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
                 'ExamBasedAnalytics': {'get', 'post'},

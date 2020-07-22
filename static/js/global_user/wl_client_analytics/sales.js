@@ -150,6 +150,7 @@ function generateTableHTML(filter_data, clients_meta, page_id = null) {
                 <td>${clients_meta[da[2]]['name_brand']}</td>
                 <td>${da[0]}</td>
                 <td>${da[3] === null ? '-' : da[3]}</td>
+                <td>${da[4] === null ? '-' : da[4]}</td>
                 <td style="min-width: 8em;">
                     <div>${localDatetimeString(da[1])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[1])}</div>
@@ -165,7 +166,11 @@ function generateTableHTML(filter_data, clients_meta, page_id = null) {
                         <th><i class="icon-people"></i></th>
                         <th>Client</th>
                         <th>Sale Amount</th>
-                        <th>EduGorilla Earning</th>
+                        <th>
+                            <div>EduGorilla Earning</div>
+                            <div class="small text-muted">Exclusive of GST</div>
+                        </th>
+                        <th>Client Earning</th>
                         <th>Date</th>
                     </tr>
                 </thead>
