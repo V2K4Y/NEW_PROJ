@@ -1,0 +1,20 @@
+{% extends admin_base.html %}
+
+{% block head %}
+{% end %}
+
+
+{% block body %}
+<div id="main_body">
+    <div>
+        <h1 style="text-align: center;">Client Details</h1>
+    </div>
+    <div id="getTable" style="text-align: center;">
+    </div>
+</div>
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('js/admin/freshdesk_get_client_details.js') }}"></script>
+{% end %}

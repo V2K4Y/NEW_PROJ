@@ -129,6 +129,7 @@ class Application(tornado.web.Application):
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
+            (r"/wl_admin/support", handlers.wl_admin.Support),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
             (r"/wl_admin/content/import_from_doc", handlers.wl_admin.ImportFromDoc),
             (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
@@ -225,6 +226,7 @@ class Application(tornado.web.Application):
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
+            (r"/admin/freshdesk_get_client_details", handlers.admin.FreshDeskGetClientDetails),
             (r"/admin/android_social_login_credentials", handlers.admin.AndroidSocialLoginCredentials),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
