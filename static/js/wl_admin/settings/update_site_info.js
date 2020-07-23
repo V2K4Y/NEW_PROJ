@@ -36,7 +36,7 @@ function sendCompanyDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -68,7 +68,7 @@ function sendUrlDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -122,22 +122,27 @@ function generateAlert(status, msg) {
 }
 
 function sendPaymentInfo () {
-    var formData = new FormData($('#form_3')[0]);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
+    if ($("#bank_ac_holder_name").attr("disabled") && $("#bank_ac_no").attr("disabled") && $("#bank_ifsc").attr("disabled") && $("#bank_name").attr("disabled")) {
+        generateAlert(false, "Please contact Edugorilla to update your bank details");
+    }
+    else {
+        var formData = new FormData($('#form_3')[0]);
+        var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function () {
+                generateAlert(true, "Succesfully Updated");
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Something went wrong");
+            }
+        });
+    }
 }
 
 function resetPaymentInfo() {
@@ -146,6 +151,9 @@ function resetPaymentInfo() {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
                 $(`#${key}`).val(value);
+                if (value.trim() != "nothing") {
+                    $(`#${key}`).attr("disabled", "disabled");
+                }
             }
         })
     });
