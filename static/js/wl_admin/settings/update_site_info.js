@@ -78,6 +78,13 @@ function resetUrlDetails() {
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
+            	if (key == "url_sitemap"){
+                    if (value) {
+                        $('#url_sitemap_link').attr("href", value);
+                        $('#url_sitemap_link').html(value);
+                        $('#sitemap_card').show();
+                    }
+                }
                 $(`#${key}`).val(value);
             }
         })
@@ -215,4 +222,17 @@ function showAddedImage(input) {
         }
         reader.readAsDataURL(file);
     }
+}
+
+function copySitamapUrl(){
+    const href_value = document.getElementById("url_sitemap_link").href;
+    if (!href_value) return;
+    const el = document.createElement('textarea');
+    el.value = document.getElementById("url_sitemap_link").href;
+    console.log(el.value);
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    generateAlert(true, "Coppied!");
 }
