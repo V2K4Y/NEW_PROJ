@@ -36,7 +36,7 @@ function sendCompanyDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -68,7 +68,7 @@ function sendUrlDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -78,6 +78,13 @@ function resetUrlDetails() {
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
+            	if (key == "url_sitemap"){
+                    if (value) {
+                        $('#url_sitemap_link').attr("href", value);
+                        $('#url_sitemap_link').html(value);
+                        $('#sitemap_card').show();
+                    }
+                }
                 $(`#${key}`).val(value);
             }
         })
@@ -122,22 +129,27 @@ function generateAlert(status, msg) {
 }
 
 function sendPaymentInfo () {
-    var formData = new FormData($('#form_3')[0]);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
+    if ($("#bank_ac_holder_name").attr("disabled") && $("#bank_ac_no").attr("disabled") && $("#bank_ifsc").attr("disabled") && $("#bank_name").attr("disabled")) {
+        generateAlert(false, "Please contact Edugorilla to update your bank details");
+    }
+    else {
+        var formData = new FormData($('#form_3')[0]);
+        var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function () {
+                generateAlert(true, "Succesfully Updated");
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Something went wrong");
+            }
+        });
+    }
 }
 
 function resetPaymentInfo() {
@@ -146,6 +158,9 @@ function resetPaymentInfo() {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
                 $(`#${key}`).val(value);
+                if (value.trim() != "nothing") {
+                    $(`#${key}`).attr("disabled", "disabled");
+                }
             }
         })
     });
@@ -207,4 +222,17 @@ function showAddedImage(input) {
         }
         reader.readAsDataURL(file);
     }
+}
+
+function copySitamapUrl(){
+    const href_value = document.getElementById("url_sitemap_link").href;
+    if (!href_value) return;
+    const el = document.createElement('textarea');
+    el.value = document.getElementById("url_sitemap_link").href;
+    console.log(el.value);
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    generateAlert(true, "Coppied!");
 }
