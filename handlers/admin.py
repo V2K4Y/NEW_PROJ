@@ -478,6 +478,37 @@ class FreshDeskGetQuestionDetails(BaseHandler):
             self.write_api_response(response_ds)
 
 
+class FreshDeskGetClientDetails(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("admin/freshdesk_get_client_details.html")
+
+        if action == 'get_client_details':
+            client_id = self.get_argument('client_id')
+            choose_fields = ['contact_email','contact_no','name_brand']
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EWC.id, EWCM.meta_key, EWCM.meta_value, EWC.fqdn
+                    FROM eg_whitelabel_clients as EWC
+                    INNER JOIN eg_whitelabel_client_meta AS EWCM ON EWCM.client_id=EWC.id
+                    WHERE EWC.id = $1 and EWCM.meta_key = ANY($2::text[]);
+                    '''
+                result = await connection.fetch(q, int(client_id), choose_fields)
+                
+            if result:
+                response_ds = dict()
+                for res in result:
+                    response_ds[res['meta_key']] = res['meta_value']
+                response_ds['fqdn'] = result[0]['fqdn']
+                response_ds['id'] = result[0]['id']
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid request!")
+
+
 class RenderTest(BaseHandler):
     '''
     The main idea behind this is to assist the content team in viewing tests,
