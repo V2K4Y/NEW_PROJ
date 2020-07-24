@@ -44,7 +44,6 @@ SETTINGS_META_KEYS = {
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id',),
-        'card_6': ('notif_email', 'notif_delivery_agent'),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
@@ -3702,8 +3701,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_4']
         elif self.get_argument('social_login_info', None) is not None:
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_5']
-        elif self.get_argument('email_service_info', None) is not None:
-            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_6']
         else:
             return
         
@@ -3720,7 +3717,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
     async def post(self):
         data = []
         allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
-                                SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6']
+                                SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4']
         if self.eg_hosttable_meta['payu_exclusive']:
             allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
         for key in self.request.body_arguments.keys():
@@ -3740,12 +3737,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 data.append([file_abspath, fmt, self.eg_hosttable_prefix])
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = """
-                    INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
-                    VALUES($1, $2, $3)
-                    ON CONFLICT(meta_key, client_id) DO UPDATE
-                    SET meta_value=$1;
-                    """
+                q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
                 await connection.executemany(q, data)
         await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
         return self.write("1")
