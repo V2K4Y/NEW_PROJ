@@ -4918,6 +4918,14 @@ class LiveStatsHandler(BaseHandler):
             keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
         elif page == 'homepage_popular_exams':
             keys = ['trending_l2s']
+
+            q_alt = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id=$2'
+            async with self.settings['pool'].acquire() as connection:
+                res = await connection.fetchval(q_alt, 'ft_hide_popular_exams', self.eg_hosttable_prefix)
+
+            if res:
+                return self.write_api_response([])
+                
         else:
             return self.write_api_response("", False, "Invalid Query")
         async with self.settings['pool'].acquire() as connection:

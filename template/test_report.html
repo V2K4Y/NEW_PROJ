@@ -6,6 +6,7 @@
 <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 <link rel="stylesheet" href="{{ static_url('css/test_report_new_classes.css') }}" />
 
+<script src="{{ static_url('node_modules/dom-to-img/dom-to-image-custom.min.js') }}"></script>
 <!-- Chrts JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
 
@@ -29,6 +30,8 @@
 </style>
 {% end %} {% block body %}
 <div class="IIT_JEELanding page" lang="en" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+    <div class="test_data_full">
+    </div>
     <div ng-if="ajaxLoading" class="update_loading">
         <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
     </div>
@@ -56,14 +59,17 @@
                 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
                     <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
                     <div>
+                        <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="show_test_data_in_full_screen()"><i
+                            class="fas fa-expand-alt" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i>
+                            <span>Reading Mode</span> </button>
                         <!-- <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])"><i
                                 class="fas fa-download" style="font-size: 2rem; padding-right: 8px;"></i>
                             Download Report </button> -->
-                        <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF"><i
+                        <!-- <button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF"><i
                             class="fas fa-download" style="font-size: 2rem; padding-right: 8px;"></i>
-                            <span ng-bind="vernacularStaticTextContent['content'][3]"></span> </button>
+                            <span ng-bind="vernacularStaticTextContent['content'][3]"></span> </button> -->
                         <button ng-click="toogle_div('close');" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
-                                class="fas fa-file-alt text-white-50" style="font-size: 2rem; padding-right: 8px;"></i>
+                                class="fas fa-file-alt text-white-50" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i>
                             <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
                         <button ng-click="toogle_div('open'); refresh_charts()" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
                                 class="fas fa-chart-pie text-white-50" style="font-size: 2rem; padding-right: 8px;"></i>
@@ -605,7 +611,7 @@
                                     <h4 ng-bind="vernacularStaticTextContent['no_show'][2]"></h4>
                                 </center>
                             </div>
-                            <div id="Physics" class="exm_reporttabcontent" ng-if="show_data.length>0">
+                            <div id="Physics1" class="exm_reporttabcontent" ng-if="show_data.length>0">
                                 <div class="ques_analysis_tab" id="qnum_button">
                                     <button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
                                                 ng-bind="$index+1"></span>
@@ -854,5 +860,26 @@
         var popup = document.getElementById("user_Study_M_popup");
         popup.classList.toggle("show");
     }
+    function exitFullSecrren() {
+        $('.test_data_full').hide();
+        $('header').hide();
+        $('footer').show();
+        $('.TSeries_Breadcrumb').show();
+        $('.test_report_start').show();
+    }
+    function printTOpdf() {
+        if (window.print()) {
+            console.log(">> Print started")
+        }
+        else {
+            $('.full_screen_btn').show();
+        }
+    }
+    window.onbeforeprint = function() {
+        $('.full_screen_btn').hide();
+    };
+    window.onafterprint = function() {
+        $('.full_screen_btn').show();
+    };
 </script>
 {% end %}
