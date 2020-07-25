@@ -107,6 +107,7 @@
         "$timeout",
         "$rootScope",
         function($scope, $http, $location, $timeout, $rootScope) {
+            $scope.full_screen_opened = false;
             $scope.ajaxLoading = true;
             $scope.reviewed = true;
             $scope.show_one = true;
@@ -164,6 +165,275 @@
                     "/api/v1/testapp/testreport/" + location.pathname.split("/")[3]
                 );
             };
+
+            function generate_single_question_html(single_question, index, q_class, passage) {
+                let html = `
+                <div class="${q_class}">
+                    <div class="mob_pf_Ts_ques_solution">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+                            <div class="row timer_section">
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
+                                    <h3 class="mt-3">Question ${index + 1}:</h3>
+                                </div>
+                `;
+                if (single_question[11]) {
+                    html += `
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
+                            <h4 class="TS_timerWatch">
+                                <span><span>${$scope.convert_to_timer(single_question[11])}</span></span>
+                            </h4>
+                        </div>
+                    `;
+                }
+                html += `
+                    </div>
+                </div>
+                `;
+
+                if (single_question[8]) {
+                    html += `
+                    <div>
+                        <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
+                            <p>Your browser does not support iframes.</p>
+                        </iframe>
+                    </div>`;
+                }
+
+                if (single_question[14]) {
+                    html += `
+                    <div>
+                        <p>${passage}</p>
+                    </div>`;
+                }
+
+                html += `<p><span class="question_class">${single_question[2]}</span></p>`;
+                
+                html += `<ul class="mob_pf_Ts_solution_list">`;
+                if (single_question[10] == 1 || single_question[10] == 3) {
+                    single_question[3].forEach(function(ans, ans_index) {
+                        let ans_class = '';
+                        if (ans_index == single_question[4][0]) ans_class = 'mob_pf_ts_right_ans';
+                        else if (single_question[1]==0 && single_question[5]) {
+                            if (ans_index.toString()==single_question[5][0]) {
+                                ans_class = 'mob_pf_ts_wrong_ans';
+                            }
+                        }
+                        html += `
+                        <li class="${ans_class}">
+                            <span class="mob_pf_solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="mob_pf_TsSolution_Ans">${ans}</span>`;
+                        if (ans_index == single_question[4][0]) {
+                            html += `<span class="mob_pf_solution_right_ans">Correct Answer</span>`;
+                        }
+                        else if (single_question[1]==0 && single_question[5][0]) {
+                            if (ans_index.toString()==single_question[5][0]) {
+                                html += `<span class="mob_pf_solution_wrong_ans">Wrong Answer</span>`;
+                            }
+                        }
+                        if (single_question[5]) {
+                            if (ans_index == single_question[5][0]) {
+                                html += `<span class="your_ans_tag">Your Answer</span>`;
+                            }
+                        }
+                        html += '</li>';
+                    });
+                }
+                else if (single_question[10] == 2) {
+                    single_question[3].forEach(function(ans, ans_index) {
+                        html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
+                        html += `<span class="mob_pf_solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="mob_pf_TsSolution_Ans">${ans}</span>`;
+                        if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='mob_pf_ts_right_ans') {
+                            html += `<span class="mob_pf_solution_right_ans">Correct Answer</span>`;
+                        }
+                        else if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='mob_pf_ts_wrong_ans') {
+                            html += `<span class="mob_pf_solution_wrong_ans">Wrong Answer</span>`;
+                        }
+                        if (single_question[5].indexOf(ans_index.toString()) > -1) {
+                            html += `</span><span class="your_ans_tag" ng-if=""><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    });
+                    
+                }
+                else if (single_question[10] == 4) {
+                    if (single_question[5]) {
+                        let ans_class = '';
+                        if (single_question[1] == 1) {
+                            ans_class = 'mob_pf_ts_right_ans';
+                        }
+                        else if (single_question[1] == 0) {
+                            ans_class = 'mob_pf_ts_wrong_ans';
+                        }
+                        html += `
+                            <li class="${ans_class}">
+                                <span>${single_question[5][0]}</span>
+                        `;
+                        if (single_question[1] == 1) {
+                            html += `<span class="mob_pf_solution_right_ans">Correct Answer</span>`; 
+                        }
+                        else if (single_question[1] == 1) {
+                            html += `<span class="mob_pf_solution_wrong_ans">Wrong Answer</span>`; 
+                        }
+                        html += `
+                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                            </li>
+                        `;
+                    }
+                    else if (single_question[1] == 0 || !single_question[1]) {
+                        html += `<li class="ts_right_ans">`;
+                        if (single_question[4][0] != single_question[4][1]) {
+                            html += `<span>The answer is in between ${single_question[4][0]} and ${single_question[4][1]}</span>`;
+                        }
+                        else if (single_question[4][0] == single_question[4][1]) {
+                            html += `<span>${single_question[4][0]}</span>`;
+                        }
+                        html += `<span class="mob_pf_solution_right_ans">Correct Answer</span>`;
+                        if (single_question[4] == single_question[5]) {
+                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    }
+                }
+                else if (single_question[10] == 5) {
+                    if (single_question[5]) {
+                        let ans_class = '';
+                        if (single_question[1] == 1) {
+                            ans_class = 'mob_pf_ts_right_ans';
+                        }
+                        else if (single_question[1] == 0) {
+                            ans_class = 'mob_pf_ts_wrong_ans';
+                        }
+                        html += `
+                            <li class="${ans_class}">
+                                <span>${single_question[5][0]}</span>
+                        `;
+                        if (single_question[1] == 1) {
+                            html += `<span class="mob_pf_solution_right_ans">Correct Answer</span>`; 
+                        }
+                        else if (single_question[1] == 1) {
+                            html += `<span class="mob_pf_solution_wrong_ans">Wrong Answer</span>`; 
+                        }
+                        html += `
+                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                            </li>
+                        `;
+                    }
+                    else if (single_question[1] == 0 || !single_question[1]) {
+                        html += `
+                            <li class="mob_pf_ts_right_ans">
+                                <span>${single_question[4][0]}</span>
+                                <span class="mob_pf_solution_right_ans">Correct Answer</span>
+                        `;
+                        if (single_question[4] == single_question[5]) {
+                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    }
+                }
+                html += `</ul>`;
+
+                if (single_question[6]) {
+                    html += `
+                    <div class="mob_pf_Ts_ques_explanation">
+                        <h3>Explanation:</h3>
+                        <p> <span class="question_exp">${single_question[6]}</span></p>
+                    </div>
+                    `;
+                }
+                html += '</div></div>';
+                return html;
+            }
+
+            function changeProgressbarValue(value) {
+                $('.progress-bar').css('width', value+'%').attr('aria-valuenow', value).text(value+'%');
+            }
+
+            $scope.show_test_data_in_full_screen = async function() {
+                $('header').hide();
+                $('footer').hide();
+                $('.TSeries_Breadcrumb').hide();
+                $('.mob_pf_test_perform').hide();
+                $('.mob_performance_page').css('padding-top', '10px');
+                $('.test_data_full').show();
+                $("html, body").animate({ scrollTop: 0 }, "slow");
+                if ($scope.full_screen_opened) return;
+                let loading_html = `
+                <div id="loading_bar" class="exm_reporttabcontent">
+                    <div class="test_full_loading">
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+                $('.test_data_full').html(loading_html);
+                let sec_load_progress_value = 0;
+                for (let i=0; i<$scope.report_data.scorecard.length; i++) {
+                    if ($scope.p_analytics_data[i].data.length == 0) {
+                        let url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${$scope.report_data.scorecard[i][7]}`;
+                        await $http.get(url).then(function(response) {
+                            if (response.data.status) {
+                                let data = response.data.result.data;
+                                shuffle(data);
+                                $scope.p_analytics_data[i].data = data.sec_questions;
+                                $scope.p_analytics_data[i].passages = data.passages;
+                            }
+                        });
+                    }
+                    sec_load_progress_value += parseFloat((10 / $scope.report_data.scorecard.length).toFixed(2));
+                    changeProgressbarValue(sec_load_progress_value);
+                }
+                
+                let html = `
+                <div id="Physics">
+                    <div class="full_screen_btn">
+                        <div>
+                            <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
+                            <button type="button" class="btn btn-info btn-xs hidden" onclick="printTOpdf()">Download PDF</button>
+                        </div>
+                    </div>
+                    <div class="full_screen_title">
+                        <h2>${$scope.report_data.test_details.L5}</h2>
+                    </div>
+                </div>
+                `;
+                $('.test_data_full').append(html);
+
+                var previous_progress = sec_load_progress_value;
+                for (let i=0; i<$scope.report_data.scorecard.length; i++) {
+                    let sec_class = `full_screen_sec_${i}`;
+                    let sec_html = `
+                        <div class="mob_pf_ques_analysis_content ${sec_class}">
+                            <div class="full_screen_sec">
+                                <h3>${$scope.report_data.scorecard[i][0]}</h3>
+                            </div>
+                    `;
+                    
+                    for (let q_index=0; q_index<$scope.p_analytics_data[i].data.length; q_index++) {
+                        let single_question = $scope.p_analytics_data[i].data[q_index];
+                        let passage = null;
+                        if (single_question[14]) {
+                            passage = $scope.p_analytics_data[i].passages[single_question[14]][single_question[13]];
+                        }
+                        let q_class = `section_${i}_q_${q_index}`;
+                        let q_html = generate_single_question_html(single_question, q_index, q_class, passage);
+                        sec_html += q_html;
+                    }
+                    sec_html += '</div>';
+
+                    $('#Physics').append(sec_html);
+                    await setMathJax();
+                    await domtoimage.toSvg($(`.${sec_class}`)[0]).then(function (dataUrl) {
+                        let img = new Image();
+                        img.src = dataUrl;
+                        $(`.${sec_class}`).html(img);
+                    });                
+                    previous_progress += ((1/$scope.p_analytics_data.length) * 90);
+                    changeProgressbarValue(previous_progress);
+                }
+                $scope.full_screen_opened = true;
+                $('#loading_bar').hide();
+                $('.full_screen_btn').show();
+            }
             $scope.nu_ex = function(arg) {
                 return isNaN(arg) ? 0 : arg;
             };
@@ -812,10 +1082,10 @@
                 user_inputs
             ) {
                 if (correct_ans_keys.indexOf(index) > -1) {
-                    return "ts_right_ans";
+                    return ".mob_pf_ts_right_ans";
                 } else if (user_inputs) {
                     if (user_inputs.indexOf(index.toString()) > -1) {
-                        return "ts_wrong_ans";
+                        return ".mob_pf_ts_wrong_ans";
                     } else {
                         return "";
                     }
@@ -897,9 +1167,9 @@
                 });
             };
             function setMathJax() {
-                $timeout(function() {
-                    MathJax.typesetPromise();
-                }, 200);
+                return new Promise(function(resolve, reject) {
+                    MathJax.typesetPromise().then(() => resolve(1));
+                });
             }
 
             // Get text data for different languages from json file to use on page
