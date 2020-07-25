@@ -1268,3 +1268,67 @@ label.star:before {
     border-bottom: 5px solid transparent;
     border-right: 10px solid #d9534f;
 }
+.full_screen_btn {
+    position: absolute;
+    right: 0px;
+    display: none;
+    top: 1px;
+}
+.test_data_full .TS_timerWatch {
+    width: unset;
+}
+.test_data_full .mob_pf_Ts_solution_list>li .mob_pf_solution_nob {
+    width: 7%;
+}
+.test_full_loading {
+    width: 100%;
+}
+.test_full_loading .progress {
+    height: 13px;
+}
+.test_full_loading .progress .progress-bar {
+    height: 13px;
+    font-size: 11px;
+    line-height: 15px;
+}
+.full_screen_title {
+    text-align: center;
+}
+.full_screen_title h2 {
+    font-size: 20px;
+}
+.test_data_full {
+    margin: 0 5px 0 5px;
+    display: none;
+}
+.full_screen_sec {
+    border: 1px solid;
+    margin: 10px 0 0 0;
+}
+.full_screen_sec h3 {
+    margin: 5px 0 4px 5px;
+    font-size: 17px;
+}
+.mt-3 {
+    font-size: 15px;
+}
+#Physics ul.mob_pf_Ts_solution_list {
+    margin: 0 0 0 0;
+}
+#Physics ul.mob_pf_Ts_solution_list li {
+    padding: 4px 10px 0px 15px;
+    margin: 0px 0 6px 0;
+}
+#loading_bar {
+    position: fixed;
+    width: 100%;
+    top: 1px;
+    left: 0;
+}
+.test_data_full .your_ans_tag {
+    right: 0;
+    width: 100%;
+    text-align: right;
+    transform: unset;
+    position: relative;
+}

@@ -744,7 +744,6 @@ label.star:before {
 }
 
 .Ts_solution_list>li .solution_nob {
-    width: 5%;
     float: left;
 }
 
@@ -1400,4 +1399,47 @@ span.select2-container.select2-container--default.select2-container--open {
     border-top: 6px solid transparent;
     border-bottom: 6px solid transparent;
     border-right: 10px solid #d9534f;
+}
+.full_screen_btn {
+    position: absolute;
+    right: 4px;
+    display: none;
+}
+.test_full_loading {
+    width: 100%;
+}
+.test_full_loading .progress {
+    height: 13px;
+}
+.test_full_loading .progress .progress-bar {
+    height: 13px;
+    font-size: 11px;
+    line-height: 15px;
+}
+.full_screen_title {
+    text-align: center;
+}
+.test_data_full {
+    margin: 0 5px 0 5px;
+    display: none;
+}
+.full_screen_sec {
+    border: 1px solid;
+    margin: 10px 0 0 0;
+}
+.test_data_full .your_ans_tag {
+    right: 0;
+    width: 100%;
+    text-align: right;
+    transform: unset;
+    position: relative;
+}
+.full_screen_sec h3 {
+    margin: 5px 0 4px 5px;
+}
+#loading_bar {
+    position: fixed;
+    width: 100%;
+    top: 1px;
+    left: 0;
 }
