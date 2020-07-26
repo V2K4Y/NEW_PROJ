@@ -1056,7 +1056,7 @@
                                 }, 200);
                             }
 
-                            setMathJax();
+                            setMathJaxWithTimeout();
                         }
                         $scope.ajaxLoading = false;
                         // $scope.initializeSelect2();
@@ -1133,7 +1133,7 @@
                         }
                         $("#quality_checked").prop("checked", quality_checked_value);
                     }
-                    setMathJax();
+                    setMathJaxWithTimeout();
                 } else {
                     $scope.get_details_analytics($scope.sec_id, index_id);
                 }
@@ -1148,7 +1148,7 @@
                     }
                 }
                 $("#quality_checked").prop("checked", quality_checked_value);
-                setMathJax();
+                setMathJaxWithTimeout();
             };
             $scope.toogle_div = function(arg) {
                 angular.element('html, body').animate({ scrollTop: 0 }, 'slow');
@@ -1206,6 +1206,11 @@
                 $scope.initializeSelect2();
                 // $scope.reportOn = false;
             };
+            function setMathJaxWithTimeout() {
+                $timeout(function() {
+                    MathJax.typesetPromise();
+                }, 200);
+            }
             /* Report Question */
             $scope.reportQuestion = function(q_index, reportType, commentBox) {
                 var qid = $scope.show_single_data[12];
