@@ -2770,8 +2770,23 @@ class QueLocationFromStringAndL4(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid question data")
 
-        elif action == 'get_que_location':
-            l4_id = int(self.get_body_argument('l4_id'))
+        elif action == 'get_question_data_by_search_string':
+            search_mode = int(self.get_body_argument('mode'))
+
+            # Below string changes as per the search mode so that the same DB query can be used
+            section_q_string, section_id = None, None
+
+            if search_mode == 0:
+                # Serach within all the L5s in the provided L4
+                section_id = int(self.get_body_argument('l4_id'))
+                section_q_string = "L4.ID"
+            elif search_mode == 1:
+                # Serach within all the L4s in the provided L3
+                section_id = int(self.get_body_argument('l3_id'))
+                section_q_string = "L3.ID"
+            else:
+                return self.write_api_response("", False, "Invalid search mode")
+
             que_search_string = self.get_body_argument('que_search_string').strip()
 
             if len(que_search_string) < 20:
@@ -2784,7 +2799,7 @@ class QueLocationFromStringAndL4(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.ID AS l0_id, L1.ID AS l1_id, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, L5.ID AS l5_id,
-                           L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
+                           L4.section_name AS l4_name, L5.test_name AS l5_name, L5.qdata, L5.answer, ETM.lang_supported, ETTTSPC.qdata AS updated_qdata_for_passage
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -2794,11 +2809,11 @@ class QueLocationFromStringAndL4(BaseHandler):
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
-                    WHERE L4.ID = $1
+                    WHERE %s = $1
                     AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2
-                    ORDER BY L4.ID, L5.ID;
-                    ''' % self.eg_hosttable_prefix
-                l5_nodes_array = await connection.fetch(q, l4_id, self.eg_hosttable_prefix)
+                    ORDER BY L3.ID, L4.ID, L5.ID;
+                    ''' % (self.eg_hosttable_prefix, section_q_string)
+                l5_nodes_array = await connection.fetch(q, section_id, self.eg_hosttable_prefix)
 
             search_insight = []
             for l5_node in l5_nodes_array:
@@ -2821,10 +2836,13 @@ class QueLocationFromStringAndL4(BaseHandler):
                         ans_handle = answer[sec_node['sec_id']][que_node['qid']][lang_code]
                         explanation_string = ans_handle[1]
 
-                        if que_search_string in q_string or que_search_string in opt_string or que_search_string in explanation_string:
+                        if (que_search_string in q_string) or (que_search_string in opt_string) or (que_search_string in explanation_string):
                             cookie_location_data = [l5_node['l0_id'], l5_node['l1_id'], l5_node['l2_id'], l5_node['l3_id'], l5_node['l4_id'], l5_node['l5_id'], sec_node['sec_id']]
                             que_data = [que_node['que'][lang_code], ans_handle]
-                            human_read_location_data = [l5_node['l5_name'], sec_name, str(idx_que+1)]
+                            if search_mode == 0:
+                                human_read_location_data = [l5_node['l5_name'], sec_name, str(idx_que+1)]
+                            elif search_mode == 1:
+                                human_read_location_data = [l5_node['l4_name'], l5_node['l5_name'], sec_name, str(idx_que+1)]
                             search_insight.append((cookie_location_data, que_data, human_read_location_data, idx_que+1))
 
             self.write_api_response(search_insight)
