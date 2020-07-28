@@ -398,12 +398,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			var page_data = response.data.page_data;
-			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
-			angular.forEach(page_data, function(value, index) {
-				if(index > 0) {
-					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
-				}
-			});
+			if (page_data[0]) {
+				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
+				angular.forEach(page_data, function(value, index) {
+					if(index > 0) {
+						$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
+					}
+				});
+			}
+
+			if (response.data.page_title) {
+		        $('title').text(response.data.page_title);
+			}
+			if (response.data.hide_breadcrumb) {
+				$('.TSeries_Breadcrumb').hide();
+			}
+			else {
+				$('.TSeries_Breadcrumb').show();
+			}
+			if (response.data.logo_redirect_url) {
+				$('.TsH_logo_image a').attr('href', response.data.logo_redirect_url);
+			}
+			
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);

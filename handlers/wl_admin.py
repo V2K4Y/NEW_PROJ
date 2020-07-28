@@ -3681,6 +3681,17 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 'card_title': self.get_body_argument('exam_title_%s' % sid),
                 'card_desc': self.get_body_argument('exam_desc_%s' % sid)
             })
+
+        seo_data = self.get_body_argument('seo_data', None)
+        if seo_data:
+            seo_data = escape.json_decode(seo_data)
+            if seo_data.get('page_title'):
+                DS['page_title'] = seo_data['page_title']
+            if seo_data.get('hide_breadcrumb'):
+                DS['hide_breadcrumb'] = seo_data['hide_breadcrumb']
+            if seo_data.get('logo_redirect_url'):
+                DS['logo_redirect_url'] = seo_data['logo_redirect_url']
+
         DS['meta_data'] = self.get_body_argument('meta_data')
         saveFile(l2_id, DS)
         self.write_api_response(1)

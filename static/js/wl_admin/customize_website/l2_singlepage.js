@@ -177,6 +177,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
         // Editing case
         var json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
         var sidebar_title=null, card_title=null, card_desc=null;
+        var page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
         // Switch off browser cache (otherwise old JSON will be referred back)
         $.ajaxSetup({ cache: false });
         $.getJSON(json_url, function(json_data) {
@@ -188,6 +189,19 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 card_desc = desc_block['card_desc'];
                 addSlide(sidebar_title, card_title, card_desc);
             });
+            
+            // Update SEO Data
+            if (json_data.page_title) {
+                page_title = json_data.page_title;
+            }
+            if (json_data.hide_breadcrumb) {
+                hide_breadcrumb = json_data.hide_breadcrumb;
+            }
+            if (json_data.logo_redirect_url) {
+                logo_redirect_url = json_data.logo_redirect_url;
+            }
+            addSEOData(page_title, hide_breadcrumb, logo_redirect_url);
+            
             // Update metadata
             updateMetaFormDataFromHTML(json_data.meta_data);
         });
@@ -208,9 +222,11 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     // #########################################################################
     var l2_location_html_1 = `<span style="font-size: large;">Page Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
     var l2_location_html_2 = `<span style="font-size: large;">Meta Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    var l2_location_html_3 = `<span style="font-size: large;">SEO Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
     // #########################################################################
     $('#step_2 .data_card .card-header').html(l2_location_html_1);
     $('#step_2 .meta_card .card-header').html(l2_location_html_2);
+    $('#step_2 .seo_card .card-header').html(l2_location_html_3);
 }
 
 function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
@@ -285,6 +301,18 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
   $('#edit_meta_layout').append(html);
 }
 
+function addSEOData(page_title=null, hide_breadcrumb=false, logo_redirect_url=null) {
+    // Function to add values in the seo data card.
+
+    if (page_title) {
+        $(`#page_title`).val(page_title);
+    }
+    if (logo_redirect_url) {
+        $(`#logo_redirect_url`).val(logo_redirect_url);
+    }
+    $(`#hide_breadcrumb`).prop('checked', hide_breadcrumb);
+}
+
 function htmlSpecialCharsMapping(str) {
     var map = {
         "&": "&amp;",
@@ -294,6 +322,26 @@ function htmlSpecialCharsMapping(str) {
         "'": "&#39;"
     };
     return str.replace(/[&<>"']/g, function(m) { return map[m]; });
+}
+
+function generateSEODataFromFormData(form_data) {
+    let title = null, hide_breadcrumb = false, logo_redirection_link = null;
+    let DS = {};
+    if (form_data.has('page_title')) {
+        DS['page_title'] = form_data.get('page_title');
+    }
+    if (form_data.has('hide_breadcrumb')) {
+        DS['hide_breadcrumb'] = true;
+    }
+    if (form_data.has('logo_redirect_url')) {
+        DS['logo_redirect_url'] = form_data.get('logo_redirect_url');
+    }
+    if (Object.keys(DS).length > 0) {
+        return JSON.stringify(DS);
+    }
+    else {
+        return null;
+    }
 }
 
 function generateMetaHTMLFromFormData() {
@@ -325,7 +373,7 @@ function updateMetaFormDataFromHTML(data) {
     });
 }
 
-function dataSubmit(page_edit=false, meta_edit=true) {
+function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     // Submit data for both the cards. Ideally its supposed to submit based on either "page_edit" or "meta_edit".
     // But its written like this to allow server to update JSON in a single disk IO call. If this has to happen, then JS should send all the data,
     // and server will just write the data in JSON without any need to read the existing JSON file from disk.
@@ -347,16 +395,23 @@ function dataSubmit(page_edit=false, meta_edit=true) {
     });
     // #########################################################################
     // Fill basic form elements
-    var formData = new FormData($('#edit_page_layout').parent()[0]);
+    let formData = new FormData($('#edit_page_layout').parent()[0]);
+    let rawSEOData = new FormData($('#edit_seo_page_layout').parent()[0]);
+    let seoData = generateSEODataFromFormData(rawSEOData);
+    
+    if (seoData) {
+        formData.append('seo_data', seoData);
+    }
+    
     formData.append('meta_data', generateMetaHTMLFromFormData());
     // #########################################################################
-    // Append 2 keys `slide_id` & `l2_id` in POST form data. This will help server to get the right keys from POST data
+    // Append 2 keys `slide_id` & `l2_id`` in POST form data. This will help server to get the right keys from POST data
     formData.append('slide_ids', JSON.stringify(slide_ids));
     formData.append('l2_id', l2_id);
     // #########################################################################
     // Submit data
-    if(!page_edit ^ meta_edit) {
-        generateAlert(false, "Invalid selection of variables: page_edit, meta_edit. Both cannot be same !");
+    if ((page_edit == meta_edit) && (page_edit == keys_edit) && (meta_edit == keys_edit_)) {
+        generateAlert(false, "Invalid selection of variables: page_edit, meta_edit and keys_edit. All cannot be same !");
         return;
     }
     var url = `/api/v1/wl_admin/ajax_L2_single_page_description`;
@@ -377,7 +432,7 @@ function dataSubmit(page_edit=false, meta_edit=true) {
             // If page_edit is happening & new exam was added, existing customization list needs to be updated
             var getting_edited = $(`#edit_l2_${l2_id}`).length != 0;
             if(!getting_edited) {
-                listAllExistingL2Desc(false);
+                listAllExistingL2Desc(1, false);
             }
         },
         error: function (xhr, status, err) {
