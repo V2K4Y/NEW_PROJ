@@ -374,6 +374,7 @@ body{
 }
 .mobEx_Series_Breadcrumb {
  background-color: #495271;
+ display: none;
 }
 ul.mobEx_breadcrumb_div {
  padding: 16px 0px 8px 0;

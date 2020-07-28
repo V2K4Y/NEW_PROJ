@@ -406,6 +406,7 @@ body{
 
 .TSeries_Breadcrumb {
   background-color: #495271;
+  display: none;
 }
 /*breadcrumb start*/
 ul.TS_breadcrumb_div {
