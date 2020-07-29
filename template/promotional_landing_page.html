@@ -1,1587 +1,799 @@
-<!DOCTYPE html>
-<html lang="en-US" prefix="og: http://ogp.me/ns#">
+{% extends base.html %}
 
-<head>
-	<base href="/">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
-	{% if r_data.get('social_login_google_cl_id') %}
-	<meta name="google-signin-client_id" content="{{r_data['social_login_google_cl_id']}}.apps.googleusercontent.com">
-	{% end %}
-	<meta name="author" content="{{ r_data['name_brand'] }}" />
-	<meta name="language" content="English" />
-	<!-- facebook meta start -->
-	{% if r_data.get('whitelabel_priviledge_client') %}
-	<meta property="og:locale" content="en_US" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content="{{ 'https://' + request.host + request.uri }}" />
-	<meta property="og:site_name" content="{{ r_data['name_brand'] }} Test Series" />
-	<meta property="og:image" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
-	<meta property="og:image:secure_url"
-		content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="{{ r_data['name_brand'] }} Test Series" />
-	{% end %}
-	{% if r_data.get('social_login_fb_app_id') %}
-	<meta property="fb:app_id" content="{{ r_data['social_login_fb_app_id'] }}" />
-	{% end %}
-	<!-- facebook meta end -->
-	<!-- twitter meta start -->
-	{% if r_data.get('whitelabel_priviledge_client') %}
-	<meta name="twitter:card" content="summary" />
-	<meta name="twitter:site" content="@edugorilla" />
-	<meta name="twitter:url" content="{{ 'https://' + request.host + request.uri }}" />
-	<meta name="twitter:type" content="website" />
-	<meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
-	<meta name="twitter:creator" content="@edugorilla" />
-	<link rel="manifest" href="/edugorilla-manifest.json">
-	{% else %}
-	<link rel="manifest" href="/whitelabel-manifest.json">
-	{% end %}
-	<!-- twitter meta end -->
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat"
-		media="print" onload="this.media='all'">
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
-	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
-	<link rel="stylesheet" href="{{ static_url('css/base.css') }}">
-	<!-- Mo Engage Start -->
-	<script>
-		(function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
-
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		Moengage = moe({
-			app_id: "AAVLQ5J5WO9NG3FLGKGJWG0T",
-			debug_logs: 0
-		});
-		{% else %}
-		Moengage = moe({
-			app_id: "MRH25VI2T3WBD4AMTWFA95EA",
-			debug_logs: 0
-		});
-		{% end %}
-	</script>
-	<!-- Mo Engage End -->
-	<script src="{{ static_url('js/menu_desktop.js') }}"></script>
-	{% if request.host == 'testseries.edugorilla.com' %}
-	<!-- Google Tag Manager -->
-	<script>(function (w, d, s, l, i) {
-			w[l] = w[l] || []; w[l].push({
-				'gtm.start':
-					new Date().getTime(), event: 'gtm.js'
-			}); var f = d.getElementsByTagName(s)[0],
-				j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-					'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-		})(window, document, 'script', 'dataLayer', 'GTM-WQQJ2TK');</script>
-	<!-- End Google Tag Manager -->
-	{% end %}
+{% block head %}
 	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
-	<meta name="description"
-		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
-	<meta name="keywords"
-		content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series " />
-	<meta name="classification"
-		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
-	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE" />
-	<meta property="og:description"
-		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
-	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE" />
-	<meta name="twitter:description"
-		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
+	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-	<link rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700;1,900&display=swap">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700;1,900&display=swap">
 	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/promotional_landing_page.css') }}">
-	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"
-		integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
-
+	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+	
 	<script src="https://apis.google.com/js/platform.js"></script>
 	<script src="https://apis.google.com/js/api:client.js"></script>
 	<script src="//connect.facebook.net/en_US/sdk.js"></script>
 	<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
 	<script src="{{ static_url('js/promotional_landing_page.js') }}"></script>
-	<!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-		gtag('config', 'UA-77283231-2');
-	</script>
-	{% if not r_data.get('whitelabel_priviledge_client') %}
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-		gtag('config', 'UA-77283231-6');
-	</script>
-	{% end %}
-	{% if request.host == 'testseries.edugorilla.com' %}
-	<!-- Facebook Pixel Code -->
-	<script>
-		!function (f, b, e, v, n, t, s) {
-			if (f.fbq) return; n = f.fbq = function () {
-				n.callMethod ?
-					n.callMethod.apply(n, arguments) : n.queue.push(arguments)
-			};
-			if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
-			n.queue = []; t = b.createElement(e); t.async = !0;
-			t.src = v; s = b.getElementsByTagName(e)[0];
-			s.parentNode.insertBefore(t, s)
-		}(window, document, 'script',
-			'https://connect.facebook.net/en_US/fbevents.js');
-		fbq('init', '234225377664211');
-		fbq('track', 'PageView');
-	</script>
-	<noscript><img height="1" width="1" style="display:none"
-			src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1" /></noscript>
-	<!-- End Facebook Pixel Code -->
-	<!-- Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-		gtag('config', 'AW-765902704');
-	</script>
-	<!-- End Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
-	{% end %}
-	{% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
-	<!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
-	<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag() { dataLayer.push(arguments); }
-		gtag('js', new Date());
-		gtag('config', '{{ r_data['seo_google_analytics_id'] }}');
-	</script>
-	{% end %}
-</head>
+{% end %}
 
-<body ng-app="TestSeries">
-	{% if request.host == 'testseries.edugorilla.com' %}
-	<!-- Google Tag Manager (noscript) -->
-	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQQJ2TK" height="0" width="0"
-			style="display:none;visibility:hidden"></iframe></noscript>
-	<!-- End Google Tag Manager (noscript) -->
-	{% end %}
-	<header>
-		<div ng-controller="MenuCtrl" class="ng-scope">
-			<div class="menu_overlay_coupon ng-hide" id="promo_code_back" ng-show="rmodel"
-				ng-click="close_rmodel_sub()"></div>
-			<div class="Ts_headerFull_W">
-				<nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar"
-					style=" padding: 0px 7.7% !important; ">
-					<div class="TsH_toolbar">
-						<div class="TsH_logo_image" style="width: 16% !important;">
-							<a target="_self" href="/" style="width: auto !important;"><span class="lg_logPopup_Logo"
-									style="display: block;background: url(/static/images/Testseries-Promotional-Page-components/Edugorilla-logo.png) no-repeat;height: 60px;background-size: contain;background-position: center;"></span></a>
-						</div>
-						<div class="TsH_searchBar" style="width: 37%;">
-							<div class="TsH_searchList">
-								<div class="input-group TsH_searchView" style="width: 95%; margin: 0; padding: 4px;">
-									<input type="text" id="search-input"
-										style="height: 24px; margin-left: 3%; width: 85%; border: none;"
-										placeholder="Search Exams..">
-									<span>
-										<button class="search-icon-btn" style="width: 0; border: none; padding: 0;"
-											type="submit">
-											<i class="fa fa-search"
-												style="color: #d0d0d0; border: none;margin: 0; padding: 0; padding-right: 2px; "
-												style="border: none;" aria-hidden="true"></i>
-										</button>
-									</span>
-								</div>
+{% block body %}
 
-							</div>
-						</div>
+<div class="main_class_1" ng-controller="newpageController" ng-cloak ng-init="initialLoading()">
 
-
-						<div class="TsH_rightMenu_nav" style="width: 46%;">
-							<ul class="nav navbar-nav navbar-right TsH_rgtMenu_link" style="float: right !important;">
-								<li style="padding-top: 7%;">
-									<span>Exams ></span>
-								</li>
-								<li>
-									<img src="{{ static_url('images/Testseries-Promotional-Page-components/Helpdesk-No.png') }}"
-										class="img-responsive" width="220px" alt="">
-
-								</li>
-
-
-
-
-
-
-							</ul>
-						</div>
-					</div>
-				</nav>
-			</div>
-
-		</div>
-	</header>
-	
-	
-
-
-
-
-
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	<content>
-		<div id="ajaxLoadingSignUpBase" class="update_loading">
-			<img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
-		</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		<div class="main_class_1" ng-controller="newpageController" ng-cloak ng-init="initialLoading()">
-
-			<div class="nahi" id="nahi">
-				<div class="top">
-					<!-- <img class="lozad small_banner"
-				src="{{ static_url('images/Testseries-Promotional-Page-components/Banner_small.jpg') }}" alt=""
-				style="max-width:100%"> -->
-					<div class=" container Tleft">
-						<div class="row">
-							<div class="col-xs-4 col-md-4 col-sm-12 top_l" style="padding-top:9%; padding-left: 0;">
-								<h2 style="white-space:nowrap;font-weight:bold; font-size: 36px;">Practice free Mock
-									Tests</h2>
-								<p id="Enhance">Enhance your exam Preparation with free mock tests</p>
-								<button style="margin-top: 10%; padding: 8px 30px;" class="StartButton"
-									onclick="smoothScroll(document.getElementById('new_page'))">START
-									NOW</button>
-							</div>
-							<div class="col-md-4 col-sm-12 form_col" style="margin-left: 31.5%;">
-								<div class="form">
+	<div class="nahi" id="nahi">
+		<div class="top" >
+			<img class="lozad small_banner" src="{{ static_url('images/Testseries-Promotional-Page-components/Banner_small.jpg') }}" alt="" style="max-width:100%">
+      <div class=" container Tleft">
+        <div class="row">
+					<div class="col-xs-4 col-md-4 col-sm-12 top_l" style="padding-top:5%">
+              <h1 style="white-space:nowrap;font-weight:bold">Get free Mock Tests</h1>
+              <p id="Enhance">Enhance your exam Preparation with free mock tests</p>
+              <button class="StartButton" onclick="smoothScroll(document.getElementById('new_page'))">START NOW</button>
+          </div>
+					<div class="col-xs-8 col-md-8 col-sm-0 form_col ml-auto ">
+            <div class="form">
+                <div class="row">
+                  <h3 >Sign up now to get your
+                     free mock test</h3>
+                </div>
+								<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
+              	<form class="form-horizontal" name="sign_up_user1">
 									<div class="row">
-										<h3 style="font-size: 1.5em; margin: 0px; padding: 15px;">Sign up now to Attempt/ Practice free
-											Mock
-											Tests</h3>
-									</div>
-									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
-									<form class="form-horizontal" name="sign_up_user1">
-										<div class="row" style="margin-top: 2%;">
-											<div class="col">
-												<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name"
-													ng-model="full_name" value="{{!full_name}}" class="form-control"
-													id="name" placeholder="Full Name" required>
+                      <div class="col">
+                        <input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" class="form-control" id="name" placeholder="Full Name" required>
 
-											</div>
-										</div>
-										<div class="row">
-											<div class="col">
-												<input type="email" name="email" ng-model="email" value="{{!email}}"
-													autocomplete="email" class="form-control" id="email"
-													placeholder="Email" required>
+                      </div>
+                  </div>
+									<div class="row">
+                      <div class="col">
+                        <input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" id="email" placeholder="Email" required>
 
-											</div>
-										</div>
-										<div class="row">
-											<div class="col">
-												<input type="text" pattern="[0-9]{4,13}" name="phone_no"
-													ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no"
-													class="form-control" id="number" placeholder="Phone no." required>
+                    </div>
+                  </div>
+                  <div class="row">
+                      <div class="col">
+                        <input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" id="number" placeholder="Phone no." required>
 
-											</div>
-										</div>
-										<div class="row " style="text-align: center">
-											<div class="col-10" style="padding-left:30px;">
-												<div class="row hold">
-													<div class="col-10" style="padding-left:0px;padding-right:0px;">
-														<input type="password" class="form-control pwd " pattern=".{6,}"
-															name="password" ng-model="password" value="{{!password}}"
-															autocomplete="password" id="pwd" placeholder="Password"
-															required>
-													</div>
-													<div class="col-2" style="padding:0">
-														<span class="material-icons reveal">
-															visibility_off
-														</span>
-													</div>
+                      </div>
+                  </div>
+                  <div class="row " style="text-align: center">
+                        <div class="col-10 " style="padding-left:30px">
+                          <div class="row hold" >
+                                <div class="col-10" style="padding-left:0px;padding-right:0px;">
+                                  <input type="password" class="form-control pwd " pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" id="pwd" placeholder="Password" required>
+                                </div>
+                                <div class="col-2" style="padding:0">
+                                  <span class="material-icons reveal">
+                                  visibility_off
+                                  </span>
+                                </div>
 
-												</div>
-											</div>
-											<div class="col-2" style="text-align: left;padding:0">
-												<button ng-click="signup();" type="submit" class="btn" name="button"
-													style="padding: 0;outline: none;width: 53px;height: 46px; margin-left: -10px;  border: 0;background-color: #bd1717;border-radius: 10px;"
-													ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !email) ? true : false)">
-													<span class="material-icons" style="padding-top: 5px;color: white;">
-														arrow_right_alt
-													</span>
-												</button>
-											</div>
-										</div>
-										<div class="row social">
-											<hr style="width: 15%; margin-top: 12px !important;"> or
-											<img class="lozad" onclick="fbLogin();"
-												src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}"
-												alt=""
-												style="max-width:100%;width:25px;height:25px;margin-left:10px;cursor:pointer">
-											<span id="customBtn" class="fa fa-google">
-											</span>
-										</div>
-										<div class="row " style="margin-top: 8%;">
-											<div class="col text-center">
-												<p>Already have an Account?<a style="color:#bd1717" href="/login">Sign
-														in</a></p>
-											</div>
-										</div>
+                          </div>
+                        </div>
+                        <div class="col-2" style="text-align: left;padding:0">
+													<button ng-click="signup();" type="submit" class="btn" name="button" style="padding: 0;outline: none;width: 40px;height: 48px;border: 0;background-color: #bd1717;border-radius: 10px;" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !email) ? true : false)">
+                            <span class="material-icons" style="padding-top: 5px;color: white;">
+                              arrow_right_alt
+                            </span>
+                          </button>
+                        </div>
+                  </div>
+                </form>
+                <div class="row social" style="margin:10px">
+                  <hr>or
+									<img class="lozad" onclick="fbLogin();" src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}" alt="" style="max-width:100%;width:25px;height:25px;margin-left:10px;cursor:pointer">
+									<span id="customBtn" class="fa fa-google">
+									</span>
+                </div>
+                <div class="row ">
+                  <div class="col text-center">
+                    <p >Already have an Account?<a style="color:#bd1717" href="/login">Signin</a></p>
+                  </div>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+	</div>
 
-									</form>
-								</div>
-
-							</div>
-						</div>
-					</div>
+<div class="final_save" style="border-bottom:3px solid #f1f1f1;margin-bottom:40px">
+	<div class="save_time" >
+	      <div class="container-fluid" style="margin:0">
+	        <div class="row" >
+	          <div class="col-lg-3 col-md-3 col-sm-12 col-xs-1 col-12" style="padding:0;background-color:#f1f1f1;border-radius:0 10px 10px 0" >
+	            <div class="row adjust_text" >
+	              <p class="save_text"><span style="font-weight:700">SAVE YOUR STUDY TIME</span><br>UPTO<span style="font-weight:900"> 40%</span></p>
 				</div>
-			</div>
-
-
-
-
-
-
-
-
-
-
-			<div class="final_save" style="border-bottom:3px solid #f7f7f7;margin-bottom:40px">
-				<div class="save_time" style="margin: 0px;">
-					<div class="container-fluid" style="margin:0">
-						<div class="row">
-							<div class="col-4" style="padding:0;background-color:#f7f7f7;border-radius:0 2px 2px 0">
-								<div class="row adjust_text" style="margin-top: 6%;">
-									<p class="save_text" style="margin-left: 11%; font-size: 19px;"><span
-											style="font-weight:700; font-size: 120%;">SAVE YOUR STUDY
-											TIME</span><br>UPTO<span style="font-weight:900"> 40%</span> OFF</p>
-								</div>
-								<div class="division-img">
-									<img class="img-responsive" style="margin-left: 29%; width: 64%;"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" />
-								</div>
-							</div>
-							<div class="col-8 " style="padding: 0; margin-top: 2%;">
-								<div style="width: 95%;">
-
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
-										style="padding:0">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Perform.png') }}"
-											alt="" style="max-width:100%">
-										<span class="perform" style="font-size: 90%;">Perform</span>
-									</div>
-
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose" style="margin-right:5px;">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"
-										style="padding:0; margin-left: 0.5%;">
-										<div class="lose" style="margin-right:5px;">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
-										style="padding:0">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Analysis.png') }}"
-											alt="" style="max-width:100%">
-										<span class="analysis" style="font-size: 90%;">Analyze</span>
-									</div>
-
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose" style="margin-right:5px;">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"
-										style="padding:0; margin-left: 0.5%;">
-										<div class="lose" style="margin-right:5px;">
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
-										style="padding:0">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Improvement.png') }}"
-											alt="" style="max-width:100%">
-										<div>
-											<span class="improvement" style="font-size: 90%;">Improve</span>
-										</div>
-									</div>
-									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-										<div class="lose">
-										</div>
-									</div>
-
-								</div>
-
-
-
-
-							</div>
-						</div>
-					</div>
+				<div class="division-img">
+					<img class="img-responsive" src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" />
 				</div>
-			</div>
-
-
-
-
-
-
-
-			<div class="new_page" id="new_page">
-				<div class="container">
-					<div class="heading_up" style="text-align:center;margin:40px">
-						<p class="heading_papers" style="margin:0">Get abundant of mock tests,quizzes & practice</p>
-						<p class="heading_papers">tests freely available for you</p>
+			  </div>
+			  <div class="col-lg-9 col-md-9 col-sm-12" style="margin-top: 2%;">
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+					<div class="lose">
 					</div>
-					<div class="row conten">
-						<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 siderbar_menu" id="siderbar_menu">
-							<li class="l0" ng-repeat="examData in allExamsData"
-								ng-init="lShowl1= ($index==0 ? true :false)" style="font-size: 90%;">
-								<div class="row justify-align-start">
-									<div ng-class="lShowl1 ? 'l0clicked' : ''" class="col z"
-										ng-click="fetchSingleL0ExamData($index); lShowl1 = !lShowl1"
-										onclick="minimizel0(this)"
-										style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;text-align:left;padding:10px">
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
+					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Perform.png') }}" alt="" style="max-width:100%">
+								<span class="perform">Perform</span>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose" style="margin-right:5px;">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose" style="margin-right:5px;">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
+					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Analysis.png') }}" alt="" style="max-width:100%">
+					<span class="analysis">Analysis</span>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose"style="margin-right:5px;">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose"style="margin-right:5px;">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
+					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Improvement.png') }}" alt="" style="max-width:100%">
+					<span class="improvement">Improvement</span>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose">
+					</div>
+				  </div>
+				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
+					<div class="lose">
+					</div>
+				  </div>
+			  </div>
+	        </div>
+	      </div>
+	    </div>
+</div>
+
+
+	<div class="vernacular">
+      <div class="container-fluid" style="position:relative;">
+				<div class="row" style="margin-left:auto;margin-right:auto">
+					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Vernacular-Languages.jpg') }}" alt="" style="max-width:100%;margin:auto;margin-top:20px">
+					<div class="intro" ><span style="font-weight:800">India's Biggest Test Series</span> <br> in all <span style="font-weight:700;color:#bd1717">9 Vernacular Languages</span></div>
+				</div>
+      </div>
+  </div>
+
+
+  <div class="new_page" id="new_page" >
+			<div class="container">
+        <div class="heading_up" style="text-align:center;margin:40px">
+					<p class="heading_papers" style="margin:0">Get plethora of mock tests, quizes & practice</p>
+            <p class="heading_papers" >tests freely available for you</p>
+        </div>
+        <div class="row conten">
+          <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 siderbar_menu" id="siderbar_menu">
+        			<li class="l0" ng-repeat="examData in allExamsData" ng-init="lShowl1= ($index==0 ? true :false)">
+                <div class="row justify-align-start">
+                  <div ng-class="lShowl1 ? 'l0clicked' : ''" class="col z" ng-click="fetchSingleL0ExamData($index); lShowl1 = !lShowl1" onclick="minimizel0(this)" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;text-align:left;padding:10px">
 										<div style="display:flex">
-											<span class="NwH_arrow"><i
-													ng-class="lShowl1 ? 'fa fa-caret-down' : 'fa fa-caret-right'"
-													aria-hidden="true"></i></span>
-											<span class="examName" style="font-weight:500; font-size: 17px;"
-												title="{{!examData.name}}" ng-bind="examData.name"></span>
+											<span class="NwH_arrow"><i ng-class="lShowl1 ? 'fa fa-caret-down' : 'fa fa-caret-right'" aria-hidden="true"></i></span>
+											<span  class="examName" style="font-weight:500" title="{{!examData.name}}" ng-bind="examData.name"></span>
 										</div>
-									</div>
-								</div>
-								<ul class="l0sub" id="l0sub" ng-show="lShowl1 && showL1"
-									style="display: block; font-size: 16px;">
-									<li class="l1" ng-repeat="l1Data in allExamsData[$index].L1"
-										style="font-size:80% ;">
-										<span ng-bind="l1Data.name" class="c" onclick="chooseone(this)"
-											ng-click="fetchSingleL1ExamData($parent.$index,$index);minimizel1();"></span>
-									</li>
-								</ul>
-							</li>
+                  </div>
+                </div>
+        				<ul class="l0sub" id="l0sub" ng-show="lShowl1 && showL1" style="display: block;">
+        					<li class="l1"  ng-repeat="l1Data in allExamsData[$index].L1" >
+										<span ng-bind="l1Data.name" class="c" onclick="chooseone(this)" ng-click="fetchSingleL1ExamData($parent.$index,$index);minimizel1();"></span>
+        				  </li>
+        			 	</ul>
+        			</li>
+          </div>
+		  <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 main_c" style="padding-bottom:30px">
+				<div ng-show="!(currentL1Data[currentL1OngoingIndex].L2.length>0)" style="transition:all 500ms linear; position:absolute;top:0;left:0;width:100%;height:100%;background-color:#5f5f5fc9;z-index: 9;"></div>
+				<div ng-show="currentL1Data[currentL1OngoingIndex].L2.length>0">
+					<div class="content">
+						<div class="arrow-button left-button">
+							<i class="fa fa-chevron-circle-left" aria-hidden="true"></i>
 						</div>
-						<div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 main_c"
-							style="padding-bottom:30px;padding-right: 0;">
-							<div ng-show="!(currentL1Data[currentL1OngoingIndex].L2.length>0)"
-								style="transition:all 500ms linear; position:absolute;top:0;left:0;width:100%;height:100%;background-color:#5f5f5fc9;z-index: 9;">
-							</div>
-							<div ng-show="currentL1Data[currentL1OngoingIndex].L2.length>0">
-								<div class="content">
-									<div class="arrow-button left-button" style="padding-left: 10px;padding-right: 1.4%;
-    							    padding-top: 1.9%;padding-bottom: 1.5%;;margin-top: 0.1%;">
-										<img src="{{ static_url('images/Testseries-Promotional-Page-components/arrow(1).png') }}"
-											class="img-fluid" style="margin-top: -4px;" alt="">
-									</div>
-									<ul class="l1sub" id="l1sub"
-										style="display: block;margin-bottom:0 !important;padding-bottom:2%; padding-top: 2%; padding-left: 25px; font-size: 76%; padding-right: 36px;">
-										<li class="l2 d" onclick="choosetwo(this)"
-											ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2"
-											ng-click="fetchL2_L5ExamData(l2Data);">
-											<span href="#menu2" data-toggle="tab" ng-bind="l2Data[0]"></span>
-										</li>
-									</ul>
-									<div class="arrow-button right-button"
-										style="padding-top: 1.9%;padding-bottom: 1.5%;; padding-left: 1%;padding-right: 1%; right: 0.1%;">
-										<img src="{{ static_url('images/Testseries-Promotional-Page-components/red_arrow.png') }}"
-											style="margin-top: -4px;" class="img-fluid" alt="">
-									</div>
-
-									<div id="menu2" class="tab-pane ">
-
-										<div class="info" id="whole" style="display: none;" ng-show="test_title">
-											<h3 id="info"><span ng-bind="test_title"></span></h3>
-											<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"></p>
-											<span id="read_more"><a href="javascript:void(0);" style="font-size: 75%;"
-													ng-click="readMore()">Read
-													More</a></span>
+						<ul class="l1sub"  id="l1sub" style="display: block;margin-bottom:0 !important;padding-bottom:10px;padding-left: 36px;padding-right: 36px;">
+							<li class="l2 d" onclick="choosetwo(this)" ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2" ng-click="fetchL2_L5ExamData(l2Data);">
+								<span href="#menu2" data-toggle="tab"  ng-bind="l2Data[0]"></span>
+							</li>
+						</ul>
+						<div class="arrow-button right-button">
+							<i class="fa fa-chevron-circle-right" aria-hidden="true"></i>
+						</div>
+	
+						<div id="menu2" class="tab-pane ">
+	
+					<div class="info" id="whole" style="display: none;" ng-show="test_title">
+										<h3 id="info"><span  ng-bind="test_title"></span></h3>
+										<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"></p>
+										<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()">Read More</a></span>
+					</div>
+	
+					<div class="papers">
+										<div style="white-space:nowrap">
+											<h3 style="padding:10px;text-overflow:ellipsis;overflow:hidden;margin-bottom:0;" ng-bind="test_heading"></h3>
 										</div>
-										<hr style="margin: 0px;">
-										<div class="papers">
-
-											<div
-												style="white-space:nowrap;background-color: white; padding-bottom: 7%;">
-												<h4
-													style="padding:10px;margin-bottom:0; padding-top: 2.5%; font-size: 23px; font-weight: bold;">
-													Mock Test for IBPS Clerk 2019
-												</h4>
-												<p
-													style="margin: 0px; white-space: normal; padding-left: 10px; padding-right: 10px; font-size:80%;">
-													Lorem ipsum dolor sit, amet consectetur adipisicing elit. Totam
-													dolorem
-													eveniet eaque quaerat asperiores, qui aperiam aliquam ipsam soluta.
-													Eveniet
-													voluptate illo dolores. Enim ratione laboriosam neque necessitatibus
-													quibusdam possimus.
-												</p>
-											</div>
-											<div style="white-space:nowrap;background-color: #FBFBFB;">
-												<h4 style="padding: 1.5% 1% 1.5% 0%; font-size:23px; font-weight: bold;overflow:hidden;margin-bottom:0;margin-left: 1.7%;"
-													ng-bind="test_heading"></h4>
-											</div>
-											<div class="l5">
-												<li ng-repeat="pap in L2_L5ExamData">
-
-													<div class="row d-flex flex-wrap align-items-center"
-														style="padding:5px 0;margin-left:10px;">
-														<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
-															<div class="row">
-																<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12"
-																	style="padding-right:0">
-																	<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
-																		class="row name_2">
-																		<span ng-bind="pap[0][0]"
-																			style="font-size: 12px;"></span>
-																	</div>
-																	<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
-																		class="row">
-																		<span class="name_1"
-																			style="font-size:large;font-weight:bold;text-overflow:ellipsis;overflow:hidden"
-																			ng-bind="pap[0][0]"></span>
-																	</div>
-																</div>
-																<div class="col-2 col-lg-2 col-md-2"></div>
-																<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
-																	style="font-size: 12px; padding-top: 0.7%;">
-																	Duration
-																	<br> <span class="must_hide">:</span> <span
-																		ng-bind="min_converter(pap[0][3])"></span>
-																</div>
-																<div class="col-2 must_hide between_two">
-																	<span>|</span>
-																</div>
-																<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
-																	style="padding:0;font-size: 12px; padding-top: 0.7%;">
-																	Question
-																	<br> <span class="must_hide">:</span> <span
-																		ng-bind="pap[0][1]"></span>
-																</div>
-															</div>
-														</div>
-														<div
-															class="col-lg-4 col-md-4 col-sm-6 col-xs-6 col-6 translate_text">
-															<div class="row">
-																<div class="col-4" style="padding:0">
-																	<img class="img-responsive lozad"
-																		src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}"
-																		style="max-width:50%" alt="" />
-																</div>
-																<div class="col-8" style="padding:0">
-																	<a class="l5start" ng-href={{!pap[0][5]}}>Start
-																		Now</a>
-																</div>
-															</div>
-
-														</div>
-													</div>
-												</li>
-												<div id="no_test" style="display:none">
-													<h4 class="text-center" style="margin-top: 7px;">No Free Tests</h4>
-												</div>
-											</div>
-										</div>
-									</div>
+					  <div class="l5">
+						<li ng-repeat="pap in L2_L5ExamData">
+	
+												<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0;margin-left:30px;">
+							<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
+							  <div class="row">
+								<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12" style="padding-right:0">
+								  <div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;" class="row name_2">
+									<span ng-bind="pap[0][0]"></span>
+								  </div>
+								  <div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"class="row">
+									<span class="name_1" style="font-size:1.3rem;font-weight:bold;text-overflow:ellipsis;overflow:hidden" ng-bind="pap[0][0]"></span>
+								  </div>
 								</div>
-								<div class="row">
-									<div class="ml-auto">
-										<a class="VML5button" ng-href="{{!l2_index_url}}"
-											style="color:white; padding: 6px 13px; margin-right: 20px;">
-											VIEW ALL<span class="material-icons"
-												style="vertical-align:middle; margin-left: 10px; margin-bottom: 2px;">trending_flat</span>
-										</a>
-									</div>
+								<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod">
+									Duration
+								  <br>  <span class="must_hide">:</span> <span ng-bind="min_converter(pap[0][3])"></span>
 								</div>
+								<div class="col-2 must_hide between_two">
+								  <span>|</span>
+								</div>
+								<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod" style="padding:0">
+									Question
+								  <br>  <span class="must_hide">:</span>    <span ng-bind="pap[0][1]"></span>
+								</div>
+							  </div>
 							</div>
+							<div class="col-lg-4 col-md-4 col-sm-6 col-xs-6 col-6 translate_text">
+														<div class="row">
+								<div class="col-4" style="padding-right:0">
+																<img class="img-responsive lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}" style="max-width:100%" alt=""/>
+								</div>
+								<div class="col-8" style="padding:0">
+								  <a class="l5start" ng-href={{!pap[0][5]}}>Start Now</a>
+								</div>
+							  </div>
+							</div>
+						  </div>
+						</li>
+						<div id="no_test" style="display:none">
+							<h4 class="text-center" style="margin-top: 7px;">No Free Tests</h4>
+						</div>
+					  </div>
+					</div>
 						</div>
 					</div>
-
-				</div>
-
-			</div>
-
-
-			<div class="hope">
-				<div class="comments" style="background-color: #f7f7f7;">
-					<div class="container" style="padding: 0;">
-						<div class="" style="text-align:center;margin-top:35px; margin-bottom: 20px;">
-							<h1>What our Student saying</h1>
-						</div>
-
-						<section id="content-slider" class="content-slider" style="height: 360px !;">
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-
-										<img class="img-responsive lozad"
-											data-src="{{ static_url('images/test1-06022020.png') }}" alt="student" />
-									</span>
-									<div class="cont">
-										<h4>Pradeep Tripathi</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">UGC NET Commerce 2019 </p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">I am glad to have
-											invested in NTA UGC-NET Test Series.The mocks were quite pertinent and
-											offered the same questions that I got in
-											the exam. Grateful to EG Test Series for helping me clear NET. Would
-											recommend to all!
-											Roll No: UP0305211390
-										</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad"
-											data-src="{{ static_url('images/test2-06022020.png') }}" alt="student" />
-									</span>
-									<div class="cont">
-										<h4>Kaanad Wanchoo</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">UPSC CDS 1 2019 (AIR-3), AFCAT 2 2019 (246/300) </p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">The thorough content
-											offered by
-											EduGorilla Test Series
-											helped me a lot while preparing for the armed forces. Their Defence package
-											is
-											highly recommended.</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad"
-											data-src="{{ static_url('images/testimonial4.png') }}" alt="student" />
-									</span>
-									<div class="cont">
-										<h4>Ayushi Agarwal</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">NCHM JEE 2019 </p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">I feel extremely happy to
-											say
-											that I qualified NCHM JEE
-											2019 and secured a good rank. I would like to thank EduGorilla to be my
-											guiding
-											light for my pursuit. I was completely clueless until EduGorilla came to my
-											rescue.
-											The highly-competent test series has helped me to qualify NCM JEE. In fact,
-											11
-											questions were exactly same as on the mock test series of EduGorilla. This
-											test
-											series have helped to prepare well and be confident about my preparation for
-											the
-											same. Thank you so much!</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad"
-											data-src="{{ static_url('images/gaurav.png') }}" alt="student">
-									</span>
-									<div class="cont">
-										<h4>Gourav Kumawat</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">IISER Bhopal </p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">I have used EduGorilla's
-											IISER
-											(SCB) Test Series.
-											According to me , this is the only website that provides mock test for IAT.
-											There
-											were a lot of questions that exactly matched from this test series. I am
-											very
-											thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/3.png') }}"
-											alt="Edugorilla Testimonial of Reena">
-									</span>
-									<div class="cont">
-										<h4>Reena Raj</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">SSC CGL 2017</p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">I am thankful to
-											EduGorilla Test
-											Series. It has improved
-											my speed to a great extent. These test series are economical and effective.
-											I will
-											suggest all SSC Aspirants to try EG Test Series.</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/pr.png') }}"
-											alt="Edugorilla Testimonial of Aman">
-									</span>
-									<div class="cont">
-										<h4>Aman Rai</h4>
-										<div class="exam-name-height">
-											<p class="stuExam-Name">IIT-JEE 2018</p>
-										</div>
-										<p class="testimonialReadMore" style="font-size: 75%;">This is the best Test
-											Series for
-											IIT-JEE aspirants. It is
-											so extensive, covering all the important chapters of IIT-JEE syllabus. The
-											question
-											level is good according to the level of IIT paper.</p>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="NwH_studentComnt">
-									<span class="image-student">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/ma.png') }}"
-											alt="Edugorilla Testimonial of Prerna">
-									</span>
-									<div class="cont">
-										<h4>Prerna Yadav</h4>
-										<div class="exam-name-height">
-
-											<p class="stuExam-Name">UPSC Aspirant</p>
-										</div>
-
-										<p class="testimonialReadMore" style="font-size: 75%;">Generally online test
-											series are
-											not available for UPSC
-											aspirants. But EduGorilla provides them here in its Test Series portal. It
-											is a
-											great help for the UPSC aspirants.</p>
-									</div>
-								</div>
-							</li>
-
-						</section>
-						<div class="row butons" style="padding-top: 2%; padding-bottom: 3%;">
-							<div class="btns on_right">
-								<a id="goToPrevSlide">
-									<img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
-										alt="" height="31px" width="41px">
-								</a>
-								<a id="goToNextSlide">
-									<img height="31px" width="41px"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
-										alt="" style="margin-left: -4px;">
-								</a>
-							</div>
-						</div>
-
-					</div>
-				</div>
-
-				<div class="EduatGlance" style="margin-top:40px;margin-bottom:40px;">
-					<div class="container">
-						<div class="row d-flex flex-wrap align-items-center" style="width:100%">
-							<div class="col-6">
-								<img src="{{ static_url('images/Testseries-Promotional-Page-components/our_glance.png') }}"
-									alt="" class="img-responsive" style="max-width:90%">
-							</div>
-							<div class="col-6">
-								<div class="row glance_head" style="font-size: 40px; font-weight: 500;">
-									EduGorilla at a Glance
-								</div>
-								<div class="row">
-									<hr>
-								</div>
-								<div class="row glance_text">
-									<div class="col-6 glance_text">
-
-										<span ng-bind="analyticsData.users"></span>
-									</div>
-									<div class="col-6 glance_text">
-
-										<span ng-bind="analyticsData.questions_attempted"></span>
-									</div>
-								</div>
-								<div class="row whole_sub" style="margin-bottom:5px;margin-top:-10px">
-									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
-										(Users)
-									</div>
-									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
-										(Questions Attempted)
-									</div>
-								</div>
-								<div class="row" style="margin-top: 5%;">
-									<div class="col-6 glance_text">
-
-										<span ng-bind="analyticsData.exams"></span>
-									</div>
-									<div class="col-6 glance_text">
-
-										<span ng-bind="analyticsData.tests"></span>
-									</div>
-								</div>
-								<div class="row whole_sub" style="margin-top:-10px">
-									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
-										(Exams)
-									</div>
-									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
-										(Tests)
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-
-
-				<div class="collection"
-					style="margin-bottom:40px;margin-top:40px;padding-bottom:10px;margin-left: 0px !important;padding-left: 0px !important;padding-right: 0px !important;">
-					<div class="container"
-						style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
-						<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
-							<p style=" font-size: 37px; font-weight: 500;">With collection of expected questions</p>
-						</div>
-						<section id="collection" class="collections">
-							{% for idx, node in enumerate(r_data['homepage_slider']) %}
-							<li>
-								<div class="something">
-									<div class="row d-flex flex-wrap align-items-center">
-										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 mob_text"
-											style="text-align:left">
-											<p class="slider_title">{% raw node['title'] %}</p>
-											<p class="slider_comp">{% raw node['descr'] %}</p>
-										</div>
-										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 ">
-											<img class="img-responsive lozad" data-src="{{ node['img'] }}"
-												alt="{% raw node['title'] %} image" style="max-width:100%">
-										</div>
-									</div>
-								</div>
-							</li>
-							{%end%}
-						</section>
-						<div class="row">
-							<div class="btns on_left">
-								<a type="button" id="goToPrevSlide_col">
-									<img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
-										style="width: 41px; height: 31px;" alt="">
-								</a>
-								<a type="button" id="goToNextSlide_col">
-									<img style="width: 41px; height: 31px;margin-left: -4px;"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
-										alt="">
-								</a>
-							</div>
-						</div>
-					</div>
-				</div>
-
-
-				<div class="Experience"
-					style="margin-bottom:40px;padding-bottom:10px;margin-left: 0px !important;padding-left: 0px !important;padding-right: 0px !important;">
-					<div class="container"
-						style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
-						<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
-							<p style=" font-size: 37px; font-weight: 500;">Personalized Test Experience</p>
-						</div>
-						<section id="EduG_features_slider" class="EduG_features_slider">
-							<li>
-								<div class="something">
-									<div class="row d-flex flex-wrap align-items-center">
-										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
-											<img class="lozad"
-												data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}"
-												style="max-width: 100%;" alt="performance">
-										</div>
-										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
-											style="text-align:end">
-											<p class="slider_title">Complete Performance Analysis</p>
-											<p class="slider_comp">Get Personalized Learning Outcomes for everyone. An
-												in-depth
-												performance analysis, where you can know your strong and weak points,
-												your all
-												India rank, your state rank etc. You will also get a virtual tutor who
-												is
-												completely dedicated to bringing out the best in you. It will prioritize
-												your
-												concepts, chapters, topics, and questions through machine learning. Get
-												this
-												innovative learning experience only on EduGorilla Test Series!</p>
-										</div>
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="something">
-									<div class="row d-flex flex-wrap align-items-center">
-										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
-											<img class="lozad"
-												data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}"
-												style="max-width: 100%;" alt="sections">
-										</div>
-										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
-											style="text-align:end">
-											<p class="slider_title">Section Wise Analysis</p>
-											<p class="slider_comp">Get detailed section wise analysis of your performace
-												in each
-												test. Our sophisticated algorithms identifiy your strongest, fastest,
-												weakest,
-												and slowest sections of your test so you get to know how to proceed with
-												your
-												preparations.</p>
-											<p class="slider_comp">Know your strong and weak sections and prepare better
-												with
-												EduGorilla Test Series!</p>
-										</div>
-
-									</div>
-								</div>
-							</li>
-							<li>
-								<div class="something">
-									<div class="row d-flex flex-wrap align-items-center">
-										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
-											<img class="lozad"
-												data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}"
-												style="max-width: 100%;">
-										</div>
-
-										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
-											style="text-align:end">
-											<p class="slider_title">Attempted Analysis</p>
-											<p class="slider_comp">Get detailed analysis of the time you spend in each
-												section
-												of your test. Get to know how much time you spend on deciding the
-												questions you
-												want to attempt, the time you utilise in solving questions, and more.
-											</p>
-											<p class="slider_comp">Get all these insights of your performance and much
-												more only
-												with EduGorilla Test Series!</p>
-										</div>
-									</div>
-								</div>
-							</li>
-						</section>
-						<div class="row" style="justify-content: flex-end;">
-							<div class="btns on_right">
-								<a type="button" id="goToPrevSlide_feat">
-									<img style="width: 41px; height: 31px;"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
-										alt="">
-								</a>
-								<a type="button" id="goToNextSlide_feat">
-									<img style="width: 41px; height: 31px;;margin-left: -4px;"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
-										alt="">
-								</a>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div class="mobile_app"
-					style="background-image: url('/static/images/Testseries-Promotional-Page-components/mobile_app_bg_without_phone.jpg')">
-					<div class="container">
-						<div class="row">
-							<div class="col-6 advert_images" style="padding-top: 3%;">
-								<div class="row apply" style="margin-bottom:40px">
-									<img class="lozad "
-										src="{{ static_url('images/Testseries-Promotional-Page-components/24-7.png') }}"
-										alt="" style="max-width:55%">
-								</div>
-								<div class="row apply" style="margin:30px">
-									<div class="col-2" style="padding:0">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/qr_code.png') }}"
-											alt=""
-											style="border:2px;border-radius:10px; background:white;text-align:center;max-width:100%;">
-									</div>
-									<div class="col-4" style="position: relative">
-										<div class="" style="position:absolute;left:10%;bottom:0">
-											<p
-												style="font-size: 100%;font-weight: 500;white-space: nowrap;margin:0; line-height: 0.7;">
-												Get the
-												EduGorilla</p>
-											<p style="font-size: 100%;font-weight: 500;white-space: nowrap;margin:0;">
-												experience on mobile</p>
-										</div>
-									</div>
-								</div>
-							</div>
-							<div class="col-6">
-								<div class="row">
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/Phone_screen.png') }}"
-										alt="" style="max-width:83%">
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-
-			<div class="patners" style="margin-bottom:40px;border-bottom:2px solid #f1f1f1" ;>
-				<div class="container-fluid" style="margin:0;">
 					<div class="row">
-						<div class="col-3"
-							style="text-align:center;position: relative;margin:0;background-color:#f1f1f1;">
-							<div class="row" style="margin:0;">
-								<h5 class="head_part"
-									style="position:absolute;top:25%;right:20%;font-weight:600;font-size:1.4rem">Our
-									partners
-								</h5>
-							</div>
-						</div>
-						<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-							<div class="btns" style="float:none;padding:0;margin:0">
-								<a type="button" id="goToPrevSlide_partner">
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
-										alt="" style="max-width:100%">
-								</a>
-							</div>
-						</div>
-						<div class="col-7" style="padding:0">
-							<ul id="ourPartners" class="ourPartners" style="margin:0">
-								<li>
-									<div class="partner_box">
-										<div class="row">
-											<div class="col">
-												<img class="lozad"
-													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"
-													alt="sections" style="max-width:100%">
-											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="partner_box">
-										<div class="row">
-											<div class="col">
-												<img class="lozad"
-													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}"
-													alt="sections" style="max-width:100%">
-											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="partner_box">
-										<div class="row">
-											<div class="col">
-												<img class="lozad"
-													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}"
-													alt="sections" style="max-width:100%">
-											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="partner_box">
-										<div class="row">
-											<div class="col">
-												<img class="lozad"
-													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}"
-													alt="sections" style="max-width:100%">
-											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="partner_box">
-										<div class="row">
-											<div class="col">
-												<img class="lozad"
-													src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}"
-													alt="sections" style="max-width:100%">
-											</div>
-										</div>
-									</div>
-								</li>
-							</ul>
-						</div>
-						<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-							<div class="btns" style="float:none;padding:0;margin:0">
-								<a type="button" id="goToNextSlide_partner">
-									<img style="filter: brightness(0); max-width:100%" class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
-										alt="">
-								</a>
-							</div>
+						<div class="ml-auto">
+							<a class="VML5button" ng-href="{{!l2_index_url}}"style="color:white">
+								VIEW ALL<span class="material-icons" style="vertical-align:middle">trending_flat</span>
+							</a>
 						</div>
 					</div>
 				</div>
-			</div>
+          </div>
+        </div>
+
+  		</div>
+
+	</div>
 
 
-			<div class="patners" style="margin-bottom:40px;">
-				<div class="container">
-					<div class="row">
-						<h5 class="seen_head" style="margin:0; font-weight: bold;">As seen on</h5>
-					</div>
-				</div>
+	<div class="hope">
+    <div class="comments">
+      <div class="container-fluid">
+        <div class="" style="text-align:center;margin:40px">
+          <h1 >Students Loves Us</h1>
+        </div>
 
-
-				<div class="container"
-					style="border: 1.2px solid rgba(100, 100, 100, 0.12);border-radius: 10px;padding: 1.7%;">
-					<div class="row">
-						<div class="col-2" style="padding:0 10px">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/"
-									class="NwH_MediaImg" target="_blank">
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/money_control.jpg') }}"
-										alt="sections" style="max-width:90%; padding-top: 4%;">
-								</a> </div>
-						</div>
-						<div class="col-2" style="padding:0 10px">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/"
-									class="NwH_MediaImg" target="_blank">
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}"
-										alt="sections" style="max-width:90%">
-							</div>
-						</div>
-						<div class="col-2">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/"
-									class="NwH_MediaImg" target="_blank">
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/toi.jpg') }}"
-										alt="sections" style="max-width:90%">
-								</a>
-							</div>
-						</div>
-						<div class="col-2">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/ndtv-com-publishes-last-minute-preparation-tips-by-edugorillas-ceo-rohit-manglik-may-01-2018/"
-									class="NwH_MediaImg" target="_blank">
-
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/ndtv.jpg') }}"
-										alt="sections" style="max-width:90%; padding-top: 5%;">
-								</a>
-							</div>
-						</div>
-						<div class="col-2" style="padding:0 10px">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/"
-									class="NwH_MediaImg" target="_blank">
-
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}"
-										alt="sections" style="max-width:90%">
-							</div>
-
-						</div>
-						<div class="col-2">
-							<div class="partner_box">
-								<a href="https://edugorilla.com/edugorillas-ceo-rohit-manglik-writes-how-e-commerce-can-be-a-game-changer-in-the-field-of-education-as-published-in-hindustantimes-com/"
-									class="NwH_MediaImg" target="_blank">
-
-									<img class="lozad"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}"
-										alt="sections" style="max-width:90%; padding-top: 8%;">
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-
-
-
-			<footer>
-				<div class="footer" style="background-color: #151515 ; ">
-
-					<div class="container">
-						<div class="row" style="padding-top: 7%; padding-bottom: 7%;">
-							<div class="col-3" style="padding: 0;">
-								<img class="img-responsive" style="margin-top: 1px; width: 60%;"
-									src="{{ static_url('images/Testseries-Promotional-Page-components/footer-logo.png') }}"
-									alt="sections">
-
-								<a href="" class="foot-link" style=" font-size: 110%;">
-									<p class="foot-para" style="margin-top: 7%;">hello@edugorilla.com</p>
-								</a>
-								<h5 style="color: #fff;">Social links</h5>
-								<hr class="hr-social" style=" background-color: #8f8f8f;width: 16%;
-    							margin-left: 0;margin-top: 0%;height: 0.3%;" />
-								<div style="margin: 0; padding: 0; display: inline;">
-									<ul style="margin: 0; padding: 0; display: inline-flex; list-style: none;">
-										<li class="social-link">
-											<a href=""><img
-													src="{{ static_url('images/Testseries-Promotional-Page-components/linkedin.png') }}"
-													class="img-responsive" alt=""></a>
-										</li>
-										<li class="social-link">
-											<a href=""><img
-													src="{{ static_url('images/Testseries-Promotional-Page-components/insta.png') }}"
-													class="img-responsive" alt=""></a>
-										</li>
-										<li class="social-link">
-											<a href=""><img
-													src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}"
-													class="img-responsive" alt=""></a>
-										</li>
-										<li class="social-link">
-											<a href=""><img
-													src="{{ static_url('images/Testseries-Promotional-Page-components/twitter.png') }}"
-													class="img-responsive" alt=""></a>
-										</li>
-										<li class="social-link">
-											<a href=""><img
-													src="{{ static_url('images/Testseries-Promotional-Page-components/youtube.png') }}"
-													class="img-responsive" alt=""></a>
-										</li>
-
-									</ul>
-								</div>
-							</div>
-							<div class="col-2">
-								<h5 style="color: #fff;">ABOUT</h5>
-
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">About Us</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Impact Stories</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Mocks</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Our Partners</p>
-								</a>
-
-							</div>
-							<div class="col-2">
-								<h5 style="color: #fff;">HELP</h5>
-
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">Contact</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Carrier With Us</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Exams Calender</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Support</p>
-								</a>
-
-							</div>
-							<div class="col-2">
-								<h5 style="color: #fff;">STUDENT</h5>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">List of Coaching
-									</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">List of Schools</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Forum</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">All Carriers</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Blog</p>
-								</a>
-								<a href="" class="foot-link">
-									<p class="foot-para" style="margin-bottom: 4%;">Market Place</p>
-								</a>
-
-							</div>
-							<div class="col-3" style="padding-right: 0;">
-								<h5 style="color: #fff;">Buy Test Series also on</h5>
-								<div class="row" style="margin: 0; padding: 0; margin-top: 13%;">
-									<div class="col-4" style="padding: 0; margin: 0;">
-										<a href=""><img
-												src="{{ static_url('images/Testseries-Promotional-Page-components/amazon.png') }}"
-												class="img-responsive" alt=""></a>
-									</div>
-									<div class="col-4" style="padding: 0; margin: 0;">
-										<a href=""><img
-												src="{{ static_url('images/Testseries-Promotional-Page-components/snapdeal.png') }}"
-												class="img-responsive" alt=""></a>
-									</div>
-									<div class="col-4" style="padding: 0; margin: 0;">
-										<a href=""><img
-												src="{{ static_url('images/Testseries-Promotional-Page-components/flipkart.png') }}"
-												class="img-responsive" alt=""></a>
-									</div>
-								</div>
-								<h5 style="color: #fff; margin-top: 9%;">Payemt Method</h5>
-								<a href=""><img style="margin-top: 7%;"
-										src="{{ static_url('images/Testseries-Promotional-Page-components/Payment-Method.jpg') }}"
-										class="img-responsive" alt=""></a>
-							</div>
-						</div>
-					</div>
-
-				</div>
-				<div class="foot-bot" style="background-color: #111111;">
-					<div class="container">
-						<div class="row" style="padding-top: 1%; padding-bottom: 1%;">
-							<div class="col-md-4 col-4 col-lg-4" style="padding: 0;">
-								<p style="color:#78797a; font-size: 65%; margin: 0;">
-									Copyright@2020 EduGorilla Community Pvt Ltd
-								</p>
-							</div>
-							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;"></div>
-							<div class="col-md-4 col-4 col-lg-4" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a;font-size: 65%; margin: 0;">
-									DisclaimerTerms and ConditionsOur Code of ethicsPrivacy Policy
-								</p>
-							</div>
-							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">
-									Copyright
-								</p>
-							</div>
-							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">Return Policy</p>
-							</div>
-							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">Sitemap</p>
+              <section id="content-slider" class="content-slider">
+                <li>
+                  <div class="NwH_studentComnt">
+                      <img class="img-responsive lozad" data-src="{{ static_url('images/test1-06022020.png') }}" alt="student"/>
+                      <div class="cont">
+                        <h4>Pradeep Tripathi</h4>
+                        <p class="stuExam-Name">UGC NET Commerce 2019 </p>
+                        <p class="testimonialReadMore">I am glad to have invested in NTA UGC-NET Test Series. The mocks were quite pertinent and offered the same questions that I got in the exam. Grateful to EG Test Series for helping me clear NET. Would recommend to all! Roll No: UP0305211390</p>
+                      </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/test2-06022020.png') }}" alt="student"/>
+                    <div class="cont">
+                      <h4>Kaanad Wanchoo</h4>
+                      <p class="stuExam-Name">UPSC CDS 1 2019 (AIR-3), AFCAT 2 2019 (246/300) </p>
+                      <p class="testimonialReadMore">The thorough content offered by EduGorilla Test Series helped me a lot while preparing for the armed forces. Their Defence package is highly recommended.</p>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
+										  <div class="cont">
+                        <h4>Ayushi Agarwal</h4>
+                        <p class="stuExam-Name">NCHM JEE 2019 </p>
+                        <p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
+                      </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/gaurav.png') }}" alt="student">
+										  <div class="cont">
+                        <h4>Gourav Kumawat</h4>
+                        <p class="stuExam-Name">IISER Bhopal </p>
+                        <p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
+                      </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
+										    <div class="cont">
+                          <h4>Reena Raj</h4>
+                      <p class="stuExam-Name">SSC CGL 2017</p>
+                      <p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
+                        </div>
+                </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
+										<div class="cont">
+                      <h4>Aman Rai</h4>
+                      <p class="stuExam-Name">IIT-JEE 2018</p>
+                      <p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="NwH_studentComnt">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
+										  <div class="cont">
+                        <h4>Prerna Yadav</h4>
+                        <p class="stuExam-Name">UPSC Aspirant</p>
+                        <p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
+                      </div>
+                  </div>
+                </li>
+              </section>
+							<div class="row butons" >
+								<div class="btns on_right">
+									<a type="button" id="goToPrevSlide">
+	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
+	                  </a>
+	                <a type="button" id="goToNextSlide">
+	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
+	              </a>
+	              </div>
 							</div>
 
-						</div>
-					</div>
-				</div>
-			</footer>
+      </div>
+    </div>
+
+		<div class="EduatGlance" style="margin-top:40px;margin-bottom:40px;">
+			  <div class="container" >
+          <div class="row d-flex flex-wrap align-items-center" style="width:100%">
+            <div class="col-6">
+							<img src="{{ static_url('images/Testseries-Promotional-Page-components/our_glance.png') }}" alt="" style="max-width:100%">
+            </div>
+            <div class="col-6" margin:40px>
+              <div class="row glance_head">
+                EduGorilla at a Glance
+              </div>
+              <div class="row">
+                <hr>
+              </div>
+              <div class="row glance_text">
+                <div class="col-6 glance_text">
+                  <span ng-bind="analyticsData.users"></span>
+                </div>
+                <div class="col-6 glance_text">
+                  <span ng-bind="analyticsData.questions_attempted"></span>
+                </div>
+              </div>
+              <div class="row whole_sub" style="margin-bottom:5px;color:#aaa;margin-top:-10px">
+                <div class="col-6 sub_text">
+                  (Users)
+                </div>
+                <div class="col-6 sub_text">
+                  (Questions Attempted)
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-6 glance_text">
+                  <span ng-bind="analyticsData.exams"></span>
+                </div>
+                <div class="col-6 glance_text">
+                  <span ng-bind="analyticsData.tests"></span>
+                </div>
+              </div>
+              <div class="row whole_sub" style="color:#aaa;margin-top:-10px">
+                <div class="col-6 sub_text">
+                  (Exams)
+                </div>
+                <div class="col-6 sub_text">
+                  (Tests)
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
 		</div>
-	</content>
-	<script src="{{ static_url('js/multislider.js') }}"></script>
-	
+
+
+		<div class="collection" style="margin-bottom:40px;margin-top:40px;padding-bottom:10px">
+			<div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
+				<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
+					<h1 class="collect_head">With collection of expected questions</h1>
+				</div>
+							<ul id="collection" class="collections">
+								{% for idx, node in enumerate(r_data['homepage_slider']) %}
+								<li>
+									<div class="something">
+										<div class="row d-flex flex-wrap align-items-center">
+											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 mob_text" style="text-align:left">
+												<p class="slider_title">{% raw node['title'] %}</p>
+												<p class="slider_comp">{% raw node['descr'] %}</p>
+											</div>
+											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 ">
+													<img class="img-responsive lozad" data-src="{{ node['img'] }}" alt="{% raw node['title'] %} image" style="max-width:100%">
+											</div>
+										</div>
+									</div>
+								</li>
+								{%end%}
+							</ul>
+							<div class="row butons" style="justify-content:flex-start">
+								<div class="btns on_left"   >
+									<a type="button" id="goToPrevSlide_col">
+	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
+	                  </a>
+	                <a type="button" id="goToNextSlide_col">
+	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
+	              	</a>
+	              </div>
+							</div>
+			</div>
+		</div>
+
+
+		<div class="Experience" style="margin-bottom:40px;padding-bottom:10px">
+      <div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
+        <div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
+          <h1 class="collect_head" >Personalized Test Experience</h1>
+        </div>
+              <ul id="EduG_features_slider" class="EduG_features_slider">
+                <li>
+                  <div class="something">
+                    <div class="row d-flex flex-wrap align-items-center">
+											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2" >
+												<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" style="max-width: 100%;" alt="performance">
+											</div>
+                      <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text" style="text-align:end">
+                        <p class="slider_title">Complete Performance Analysis</p>
+                        <p class="slider_comp">Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on EduGorilla Test Series!</p>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="something">
+                    <div class="row d-flex flex-wrap align-items-center">
+											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
+                        <img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" style="max-width: 100%;" alt="sections">
+                      </div>
+											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text" style="text-align:end">
+                        <p class="slider_title">Section Wise Analysis</p>
+  											<p class="slider_comp">Get detailed section wise analysis of your performace in each test. Our sophisticated algorithms identifiy your strongest, fastest, weakest, and slowest sections of your test so you get to know how to proceed with your preparations.</p>
+  											<p class="slider_comp">Know your strong and weak sections and prepare better with EduGorilla Test Series!</p>
+                      </div>
+
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="something">
+                    <div class="row d-flex flex-wrap align-items-center">
+											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
+												<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" style="max-width: 100%;">
+											</div>
+
+                      <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"style="text-align:end">
+                        <p class="slider_title">Attempted Analysis</p>
+  											<p class="slider_comp">Get detailed analysis of the time you spend in each section of your test. Get to know how much time you spend on deciding the questions you want to attempt, the time you utilise in solving questions, and more.</p>
+  											<p class="slider_comp">Get all these insights of your performance and much more only with EduGorilla Test Series!</p>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+							<div class="row butons">
+								<div class="btns on_right">
+									<a type="button" id="goToPrevSlide_feat">
+	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
+	                  </a>
+	                <a type="button" id="goToNextSlide_feat">
+	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
+	              	</a>
+	              </div>
+							</div>
+      </div>
+    </div>
+
+		<div class="mobile_app" style="background-image: url('/static/images/Testseries-Promotional-Page-components/mobile_app_bg_without_phone.jpg')">
+		   <div class="container">
+		       <div class="row">
+		          <div class="col-6 advert_images">
+		            <div class="row apply" style="margin-bottom:40px">
+		              <img class="lozad " src="{{ static_url('images/Testseries-Promotional-Page-components/24-7.png') }}" alt="" style="max-width:60%">
+		            </div>
+		            <div class="row apply" style="margin:30px">
+		              <div class="col-3" style="padding:0">
+		                <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/qr_code.png') }}" alt="" style="border:2px;border-radius:10px; background:white;text-align:center;max-width:100%;">
+		              </div>
+		              <div class="col-4" style="position: relative" >
+										<div class="" style="position:absolute;left:10%;bottom:0">
+								 			<p style="font-size: 1.5vw;font-weight: bold;white-space: nowrap;margin:0">Get the EduGorilla</p>
+									 		<p style="font-size: 1.5vw;font-weight: bold;white-space: nowrap;margin:0">experience on mobile</p>
+							 			</div>
+		              </div>
+		            </div>
+		          </div>
+		          <div class="col-6">
+		            <div class="row">
+		              <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Phone_screen.png') }}" alt="" style="max-width:100%">
+		            </div>
+		          </div>
+		        </div>
+		    </div>
+		 </div>
+	</div>
+
+
+	<div class="patners" style="margin-bottom:40px;border-bottom:2px solid #f1f1f1";>
+		      <div class="container-fluid" style="margin:0;">
+		        <div class="row">
+		          <div class="col-3" style="text-align:center;position: relative;margin:0;background-color:#f1f1f1;">
+		            <div class="row" style="margin:0;">
+		              <h5 class="head_part"style="position:absolute;top:25%;right:20%;font-weight:600;font-size:1.4rem">Our partners</h5>
+		            </div>
+		          </div>
+		          <div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
+		            <div class="btns" style="float:none;padding:0;margin:0">
+		              <a type="button" id="goToPrevSlide_partner">
+		                <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="" style="max-width:100%">
+		                </a>
+		              </div>
+		          </div>
+		          <div class="col-7" style="padding:0">
+		            <ul id="ourPartners" class="ourPartners" style="margin:0">
+		              <li>
+		                <div class="partner_box">
+		                  <div class="row">
+		                    <div class="col">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"  alt="sections" style="max-width:100%">
+		                    </div>
+		                  </div>
+		                </div>
+		              </li>
+		              <li>
+		                <div class="partner_box">
+		                  <div class="row">
+		                    <div class="col">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}" alt="sections" style="max-width:100%">
+		                    </div>
+		                  </div>
+		                </div>
+		              </li>
+		              <li>
+		                <div class="partner_box">
+		                  <div class="row">
+		                    <div class="col">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}" alt="sections" style="max-width:100%">
+		                    </div>
+		                  </div>
+		                </div>
+		              </li>
+		              <li>
+		                <div class="partner_box">
+		                  <div class="row">
+		                    <div class="col">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}" alt="sections" style="max-width:100%">
+		                    </div>
+		                  </div>
+		                </div>
+		              </li>
+		              <li>
+		                <div class="partner_box">
+		                  <div class="row">
+		                    <div class="col">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}" alt="sections" style="max-width:100%">
+		                    </div>
+		                  </div>
+		                </div>
+		              </li>
+		            </ul>
+		          </div>
+		          <div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
+		            <div class="btns" style="float:none;padding:0;margin:0">
+		            <a type="button" id="goToNextSlide_partner">
+		            <img style="filter: brightness(0); max-width:100%" class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
+		          </a>
+		          </div>
+		          </div>
+		        </div>
+		      </div>
+		    </div>
+
+
+	<div class="patners" style="margin-bottom:40px;">
+		      <div class="container">
+		        <div class="row">
+		            <h5 class="seen_head" style="margin:0">As seen on</h5>
+		        </div>
+		      </div>
+
+
+		      <div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 2px 12px 0px rgba(100, 100, 100, 0.12);">
+		        <div class="row">
+		          <div class="col">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/" class="NwH_MediaImg" target="_blank">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/toi.jpg') }}"  alt="sections" style="max-width:100%">
+											</a>
+												</div>
+		                </div>
+
+		                <div class="col" style="padding:0 10px">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/edugorillas-ceo-rohit-manglik-writes-how-e-commerce-can-be-a-game-changer-in-the-field-of-education-as-published-in-hindustantimes-com/" class="NwH_MediaImg" target="_blank">
+
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}" alt="sections" style="max-width:100%">
+		                    </div>
+
+		                </div>
+
+		                <div class="col" style="padding:0 10px">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/" class="NwH_MediaImg" target="_blank">
+
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}" alt="sections" style="max-width:100%">
+		                    </div>
+
+		                </div>
+
+		                <div class="col" style="padding:0 10px">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/" class="NwH_MediaImg" target="_blank">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}" alt="sections" style="max-width:100%">
+		                    </div>
+		                </div>
+		                <div class="col" style="padding:0 10px">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/" class="NwH_MediaImg" target="_blank">
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/money_control.jpg') }}" alt="sections" style="max-width:100%">
+		                  </a> </div>
+		                </div>
+		                <div class="col">
+		                <div class="partner_box">
+											<a href="https://edugorilla.com/ndtv-com-publishes-last-minute-preparation-tips-by-edugorillas-ceo-rohit-manglik-may-01-2018/" class="NwH_MediaImg" target="_blank">
+
+		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/ndtv.jpg') }}" alt="sections" style="max-width:100%">
+		                  </a> </div>
+		                </div>
+		        </div>
+		      </div>
+		    </div>
 
 
 
-
-
-
-
-
-	
-	{% if r_data.get('social_login_fb_app_id') %}
-	<!-- Load Facebook SDK for JavaScript -->
-	<div id="fb-root"></div>
-	<script>
-		window.fbAsyncInit = function () {
-			FB.init({
-				appId: "{{ r_data['social_login_fb_app_id']}}",
-				autoLogAppEvents: true,
-				xfbml: true,
-				version: "{{ r_data['social_login_fb_version']}}"
-			});
-		};
-
-		(function (d, s, id) {
-			var js, fjs = d.getElementsByTagName(s)[0];
-			if (d.getElementById(id)) { return; }
-			js = d.createElement(s); js.id = id;
-			js.src = "https://connect.facebook.net/en_US/sdk.js";
-			fjs.parentNode.insertBefore(js, fjs);
-		}(document, 'script', 'facebook-jssdk'));
-	</script>
-	{% end %}
-	<script>
-		jQuery(document).ready(function ($) {
-			const observer = lozad();
-			observer.observe();
-			$("head").append(`<link rel="canonical" href="${location.origin + location.pathname}">`);
-			$(".TS_Search_Modal_head").show();
-			$(".testS_examSearch_list").show();
-			$("#admin_li").css('display', 'block');
-			$(".alert_container").css('display', 'table-cell');
-			$(".TsH_examSearch_list").show();
-			$(".TsH_text_seprator").show();
-
-			$(window).bind('scroll', function (e) {
-				var navHeight = $(window).height() - 70;
-				if ($(window).scrollTop() > 100) {
-					$('#Tst_Fixed_navbar').addClass('fixed-header');
-				}
-				else {
-					$('#Tst_Fixed_navbar').removeClass('fixed-header');
-				}
-			});
-		});
-	</script>
-	{% if r_data.get('whitelabel_priviledge_client') %}
-	<script>
-		function changeLang() {
-			$.cookie("lang", $("#langSwitcher").val(), { path: "/" });
-			location.reload(true);
-		}
-		function setLang() {
-			if (typeof $.cookie('lang') === 'undefined') {
-				$.cookie("lang", "1", { path: "/" });
-			}
-		}
-		jQuery(document).ready(function ($) {
-			setLang();
-			$("#langSwitcher").val($.cookie("lang"));
-			$("#langSwitcherHeading").show();
-			$("#langSwitcher").show();
-		});
-	</script>
-	{% end %}
-</body>
-
-</html>
-
-
+</div>
 <script>
-	function minimizel0(element) {
-		if ($(window).width() < 760) {
-			var all_l0 = document.querySelectorAll('.l0clicked');
-			for (i = 0; i < all_l0.length; i++) {
-				if (all_l0[i] != element)
-					all_l0[i].click();
-			}
+function minimizel0 (element){
+	if($(window).width()<760){
+		var all_l0=document.querySelectorAll('.l0clicked');
+		for( i=0;i<all_l0.length;i++)
+		{
+			if (all_l0[i]!=element)
+			all_l0[i].click();
 		}
 	}
-	window.smoothScroll = function (target) {
-		var scrollContainer = target;
-		do { //find scroll container
-			scrollContainer = scrollContainer.parentNode;
-			if (!scrollContainer) return;
-			scrollContainer.scrollTop += 1;
-		} while (scrollContainer.scrollTop == 0);
+}
+window.smoothScroll = function(target) {
+    var scrollContainer = target;
+    do { //find scroll container
+        scrollContainer = scrollContainer.parentNode;
+        if (!scrollContainer) return;
+        scrollContainer.scrollTop += 1;
+    } while (scrollContainer.scrollTop == 0);
 
-		var targetY = 0;
-		do { //find the top of target relatively to the container
-			if (target == scrollContainer) break;
-			targetY += target.offsetTop;
-		} while (target = target.offsetParent);
+    var targetY = 0;
+    do { //find the top of target relatively to the container
+        if (target == scrollContainer) break;
+        targetY += target.offsetTop;
+    } while (target = target.offsetParent);
 
-		scroll = function (c, a, b, i) {
-			i++; if (i > 30) return;
-			c.scrollTop = a + (b - a) / 30 * i;
-			setTimeout(function () { scroll(c, a, b, i); }, 20);
-		}
-		// start scrolling
-		scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
-	}
+    scroll = function(c, a, b, i) {
+        i++; if (i > 30) return;
+        c.scrollTop = a + (b - a) / 30 * i;
+        setTimeout(function(){ scroll(c, a, b, i); }, 20);
+    }
+    // start scrolling
+    scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
+}
 
 
 
-	function chooseone(element) {
+		function chooseone(element) {
 		var curr_sel = document.querySelector('.c.l1selected');
 		if (curr_sel) curr_sel.classList.remove('l1selected');
 		element.classList.add('l1selected');
-	}
-
-	function choosetwo(element) {
-		var curr_sel = document.querySelector('.d.l2selected');
-		if (curr_sel) curr_sel.classList.remove('l2selected');
-		element.classList.add('l2selected');
-	}
-
-	function myFunction() {
-		// var dots = document.getElementById("dots");
-		var moreText = document.getElementById("more");
-		var btnText = document.getElementById("myBtn");
-		var scr = document.getElementById("l1sub");
-		if (btnText.innerHTML == "View less") {
-			// dots.style.display = "inline";
-			btnText.innerHTML = "View more...";
-			btnText.style.float = "right";
-			moreText.style.display = "none";
-			scr.style.overflowX = "hidden";
-		} else {
-			// dots.style.display = "none";
-			btnText.innerHTML = "View less";
-			btnText.style.float = "none";
-			moreText.style.display = "inline";
-			scr.style.overflowX = "scroll";
 		}
+
+		function choosetwo(element) {
+  var curr_sel = document.querySelector('.d.l2selected');
+  if (curr_sel) curr_sel.classList.remove('l2selected');
+  element.classList.add('l2selected');
 	}
 
-	const visibilityTog = document.querySelector('.reveal');
-	$(".reveal").on('click', function () {
-		var $pwd = $(".pwd");
-		if ($pwd.attr('type') === 'password') {
-			$pwd.attr('type', 'text');
-			visibilityTog.innerHTML = 'visibility';
-		} else {
-			$pwd.attr('type', 'password');
-			visibilityTog.innerHTML = 'visibility_off';
+		function myFunction() {
+			// var dots = document.getElementById("dots");
+			var moreText = document.getElementById("more");
+			var btnText = document.getElementById("myBtn");
+			var scr= document.getElementById("l1sub");
+			if (btnText.innerHTML == "View less") {
+				// dots.style.display = "inline";
+				btnText.innerHTML = "View more...";
+				btnText.style.float="right";
+				moreText.style.display = "none";
+				scr.style.overflowX="hidden";
+			} else {
+				// dots.style.display = "none";
+				btnText.innerHTML = "View less";
+				btnText.style.float="none";
+				moreText.style.display = "inline";
+				scr.style.overflowX="scroll";
+			}
 		}
-	});
-</script>
+
+		const visibilityTog=document.querySelector('.reveal');
+		$(".reveal").on('click',function() {
+				var $pwd = $(".pwd");
+				if ($pwd.attr('type') === 'password') {
+						$pwd.attr('type', 'text');
+						visibilityTog.innerHTML='visibility';
+				} else {
+						$pwd.attr('type', 'password');
+						visibilityTog.innerHTML='visibility_off';
+				}
+		});
+		</script>
 
 
 <script type="text/javascript">
-	function onLoadCallback() {
-		gapi.load('auth2', function () {
+	function onLoadCallback () {
+		gapi.load('auth2', function(){
 			// Retrieve the singleton for the GoogleAuth library and set up the client.
 			auth2 = gapi.auth2.init({
 				client_id: '765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com',
@@ -1595,20 +807,20 @@
 	onLoadCallback();
 	function attachSignin(element) {
 		var googleUser = {};
-		auth2.attachClickHandler(element, {}, function (googleUser) {
+		auth2.attachClickHandler(element, {}, function(googleUser) {
 			var profile = googleUser.getBasicProfile();
-			var data = "from=google&id=" + profile.getId() + "&name=" + profile.getName() + "&imgURL=" + profile.getImageUrl() + "&email=" + profile.getEmail() + "&idToken=" + googleUser.getAuthResponse().id_token;
+			var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function () {
+			xhttp.onreadystatechange = function() {
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					var auth2 = gapi.auth2.getAuthInstance();
 					auth2.signOut().then(function () {
 						console.log('Fired!!');
 					});
-					if (data.status) {
+					if(data.status) {
 						next = getUrlArgument("next");
 						if (next) {
 							window.location.href = getUrlArgument("next");
@@ -1623,18 +835,18 @@
 			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
 			xhttp.send(data);
 		},
-			function (error) {
-				console.log(JSON.stringify(error, undefined, 2));
-			});
+		function(error) {
+			console.log(JSON.stringify(error, undefined, 2));
+		});
 	}
 
 	FB.init({
-		appId: '1040517959329660',
-		xfbml: true,
-		version: 'v3.2'
+		appId : '1040517959329660',
+		xfbml : true,
+		version : 'v3.2'
 	});
 	function fbLogin() {
-		FB.getLoginStatus(function (response) {
+		FB.getLoginStatus(function(response) {
 			if (response.status !== 'connected') {
 				FB.login(function (response) {
 					if (response.authResponse) {
@@ -1650,23 +862,23 @@
 		});
 		return false;
 	}
-	function getFbUserData(authToken) {
-		FB.api('/me', { locale: 'en_US', fields: 'id,first_name,last_name,email' }, function (response) {
-			var data = "from=fb&id=" + response.id + "&name=" + response.first_name + ' ' + response.last_name + "&email=" + response.email + "&idToken=" + authToken;
+	function getFbUserData(authToken){
+		FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
+			var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function () {
+			xhttp.onreadystatechange = function() {
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUp").style.display = 'none';
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
+						next = getUrlArgument("next");
+						if (next) {
+							window.location.href = getUrlArgument("next");
+						}
+						else {
+							window.location.href = '/';
+						}
 					}
-					else {
-						window.location.href = '/';
-					}
-				}
 			};
 			xhttp.open("POST", url, true);
 			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
@@ -1674,22 +886,22 @@
 		});
 	}
 
-	$(document).ready(function () {
+	$(document).ready(function() {
 		function getUrlArgument(arg) {
 			var vars = {};
-			var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
-				vars[key] = value;
+			var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+					vars[key] = value;
 			});
 			if (arg in vars) {
-				return decodeURIComponent(vars[arg]);
+					return decodeURIComponent(vars[arg]);
 			}
 			return "";
 		}
 
 		var partner = $("#ourPartners").lightSlider({
-			keyPress: true,
-			item: 5,
-			speed: 500,
+			keyPress:true,
+			item:5,
+			speed:500,
 			controls: false,
 			pause: 3000,
 			pauseOnHover: true,
@@ -1701,31 +913,31 @@
 		$('#goToNextSlide_partner').on('click', function () {
 			artner.goToNextSlide();
 		});
-
-		var feature = $("#EduG_features_slider").lightSlider({
-			loop: true,
-			keyPress: true,
-			item: 1,
-			auto: true,
-			speed: 500,
+		
+		var feature=$("#EduG_features_slider").lightSlider({
+			loop:true,
+			keyPress:true,
+			item:1,
+		    auto:true,
+			speed:500,
 			controls: false,
 			pause: 3000,
 			pauseOnHover: true,
 			pager: false,
 		});
 		$('#goToPrevSlide_feat').on('click', function () {
-			feature.goToPrevSlide();
+		    feature.goToPrevSlide();
 		});
 		$('#goToNextSlide_feat').on('click', function () {
 			feature.goToNextSlide();
 		});
 
-		var colls = $("#collection").lightSlider({
-			loop: true,
-			keyPress: true,
-			item: 1,
-			auto: true,
-			speed: 500,
+		var colls=$("#collection").lightSlider({
+			loop:true,
+			keyPress:true,
+			item:1,
+			auto:true,
+			speed:500,
 			pause: 3000,
 			controls: false,
 			pauseOnHover: true,
@@ -1738,21 +950,21 @@
 			colls.goToNextSlide();
 		});
 
-		var slider = $("#content-slider").lightSlider({
-			loop: true,
-			keyPress: true,
-			item: 3,
-			auto: true,
-			pause: 2000,
-			pager: false,
+		var slider=$("#content-slider").lightSlider({
+			loop:true,
+			keyPress:true,
+			item:3,
+			auto:true,
+			pause:2000,
+			pager:false,
 			controls: false,
 			pauseOnHover: true,
-			responsive: [{
-				breakpoint: 767,
+			responsive : [{
+				breakpoint:767,
 				settings: {
-					item: 1,
-					slideMove: 1
-				}
+						item:1,
+						slideMove:1
+					}
 			}]
 		});
 		$('#goToPrevSlide').on('click', function () {
@@ -1766,37 +978,38 @@
 		var ellipsestext = "";
 		var moretext = "more";
 		var lesstext = "less";
-		$('.testimonialReadMore').each(function () {
+		$('.testimonialReadMore').each(function() {
 			var content = $(this).html();
-			if (content.length > showChar) {
+			if(content.length > showChar) {
 				var c = content.substr(0, showChar);
 				var h = content.substr(showChar, content.length - showChar);
-				var html = c + '<span class="moreellipses">' + ellipsestext + '&nbsp;</span><span style="display: none;">' + h + '</span>&nbsp;&nbsp;<a class="morelink" style="color:blue">' + moretext + '</a>';
+				var html = c + '<span class="moreellipses">' + ellipsestext+ '&nbsp;</span><span style="display: none;">' + h + '</span>&nbsp;&nbsp;<a class="morelink" style="color:blue">' + moretext + '</a>';
 				$(this).html(html);
 				$(this).parent().addClass('lessTestimonial');
 			}
 		});
-		$('.morelink').on('click', function (e) {
-			if ($(this).html() == 'less') {
+		$('.morelink').on('click', function(e){
+			if($(this).html() == 'less'){
 				$(this).prev().css('display', 'none');
 				$(this).parent().parent().addClass('lessTestimonial');
 				$(this).html(moretext);
-			} else {
+			} else{
 				$(this).prev().css('display', '');
 				$(this).parent().parent().removeClass('lessTestimonial');
 				$(this).parent().parent().parent().parent().parent().css('height', '');
 				$(this).html(lesstext);
 			}
 		});
-		$('.arrow-button.left-button').click(function () {
-			if ($('#l1sub')[0].scrollLeft > 0) {
-				$("#l1sub").animate({ scrollLeft: "-=" + 300 });
+		$('.arrow-button.left-button').click(function() {
+			if($('#l1sub')[0].scrollLeft > 0) {
+				$("#l1sub").animate({scrollLeft: "-="+300});
 			}
 		});
-		$('.arrow-button.right-button').click(function () {
-			if ($('#l1sub')[0].scrollLeft + $('#l1sub')[0].clientWidth < $('#l1sub')[0].scrollWidth) {
-				$("#l1sub").animate({ scrollLeft: "+=" + 300 });
+		$('.arrow-button.right-button').click(function() {
+			if($('#l1sub')[0].scrollLeft + $('#l1sub')[0].clientWidth < $('#l1sub')[0].scrollWidth) {
+				$("#l1sub").animate({scrollLeft: "+="+300});
 			}
 		});
 	});
 </script>
+{% end %}

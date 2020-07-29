@@ -175,12 +175,11 @@ border-bottom:none;
 
 .l5start{
   /* list-style-type: none; */
-  background-color: white !important;
-  /* border-color: #2AB381 !important; */
-  border-color: #d6d6d6;
-  border: 1px solid;
-  color:#d6d6d6 !important;
-  padding: 4% 18%;
+  background-color: #2AB381 !important;
+  border-color: #2AB381 !important;
+
+  color: white !important;
+  padding: 6px 16px;
   text-align: center;
   text-decoration: none;
   display: inline;
@@ -191,8 +190,8 @@ border-bottom:none;
 }
 
 .l5start:hover {
-  color: #2AB381 !important;
-  background-color: #e8fde2  !important;
+  color: white !important;
+  background-color: #2AB381 !important;
   border-color: #2AB381 !important;
 }
               /************* L2 ends ***********/
@@ -302,8 +301,6 @@ border-bottom:none;
     /* margin-top: 10px; */
     padding: 10px;
     /* list-style-image: url('sqpurple.gif'); */
-    padding-top: 2.5%;
-    padding-bottom: 2.5%;
 }
 
 
@@ -317,22 +314,9 @@ border-bottom:none;
 .nahi{
 
 background-image: url('/static/images/Testseries-Promotional-Page-components/Banner.jpg');
-/* background-repeat: no-repeat; */
+background-repeat: no-repeat;
 background-position-x: center;
 background-position-y:bottom;
-background-size: cover;
-
-
-
-
-/* background-repeat: no-repeat;
-    background-position-x: center;
-    background-position-y: top; */
-
-
-
-
-
 /* margin-top: 50px; */
 /* padding-top: 15px; */
 /* padding-bottom: 60px; */
@@ -365,22 +349,13 @@ padding-bottom: 45px;
 /* top: 20px; */
 /* margin:20px; */
 }
-
-
-
 .form_col{
-background-color: white;
-border-radius: 15px;
-/* box-shadow: 0px 5px 12px 10px rgba(100, 100, 100, 0.12); */
-max-width: 345px !important;
--webkit-box-shadow: 0px 4px 8px 0px rgba(176,176,176,1);
--moz-box-shadow: 0px 4px 8px 0px rgba(176,176,176,1);
-box-shadow: 0px 4px 8px 0px rgba(176,176,176,1);
-/* width: 20%; */
+  background-color: white;
+  border-radius: 15px;
+  box-shadow: 0px 5px 12px 10px rgba(100, 100, 100, 0.12);
+  max-width: 330px !important;
+  /* width: 20%; */
 }
-
-
-
 .form-horizontal .row {
   margin-bottom: 5px;
     /* margin-right: 0px; */
@@ -474,7 +449,7 @@ h2 span { background:#fff; padding:0 10px; } */
   float:left; width: 23%;margin-left:20px;margin-top:15px !important;margin-right: 0;
 }
 .EduatGlance hr{
-  float:left; width: 43%;margin-left:0;margin-top:15px !important;margin-right: 0;border-top: 4px solid rgba(0,0,0,.1);
+  float:left; width: 40%;margin-left:0;margin-top:15px !important;margin-right: 0;border-top: 4px solid rgba(0,0,0,.1);
 }
 
                   /************** Form ends **********/
@@ -486,8 +461,7 @@ h2 span { background:#fff; padding:0 10px; } */
   border: none;
   outline:none !important;
   color: white;
-  font-weight: bold;
-  padding: 10px 40px;
+  padding: 10px 30px;
   text-align: center;
   text-decoration: none;
   margin: 30px 30px 30px 0;
@@ -562,42 +536,31 @@ h2 span { background:#fff; padding:0 10px; } */
   .lSSlideWrapper{
     padding-left: 12px !important;
   }
-
-
-
-
-
- .NwH_studentComnt {
+  .NwH_studentComnt {
   border: 2px;
   border-radius: 20px;
   padding: 15px 15px;
   box-shadow: 0px 2px 12px 0px rgba(100, 100, 100, 0.12);
-  min-height: 230px;
+  min-height: 200px;
   text-align: center;
   margin: 27px 22px 0 35px;
   background: #fff;
   position: relative;
-  margin-bottom: 5px;
   /* min-width: 40%; */
   /* overflow: hidden; */
-  }
-  .NwH_studentComnt .image-student{
-    vertical-align: middle;z-index: 99;border: 1px solid #bd1717;
-    border-radius: 50px; height: 67px;position: absolute;bottom: 40%;
-		left: -7%;background-color:#bd1717;width: 67px;
   }
   .NwH_studentComnt img {
   z-index: 99;
   border-radius: 50%;
-  height: 66px;
+  height: 67px;
   position: absolute;
   /* top: 100px;
   left: -8%; */
-  bottom: -1%;
-  left: 5%;
+  bottom: 40%;
+  left: -7%;
   width: 67px;
   }
- .NwH_studentComnt h4 {
+  .NwH_studentComnt h4 {
   padding: 0;
   color: #272727;
   font-size: 17px;
@@ -605,25 +568,15 @@ h2 span { background:#fff; padding:0 10px; } */
   }
   .NwH_studentComnt .stuExam-Name {
     color: #bd1717;
-    font-size: 60%;
-    font-style: normal;
+    font-size: 14px;
+    font-style: italic;
     margin: 3px 0 9px 0;
-  }
-  .exam-name-height{
-    min-height: 35px;
   }
   .NwH_studentComnt p {
   margin: 15px 0 0 0;
   color: #707070;
-  font-size: 14px !important;
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
   }
-
-
-
-
-
-
   .cont{
   margin-left: 50px;
   text-align: left;
@@ -674,34 +627,24 @@ h2 span { background:#fff; padding:0 10px; } */
   /* min-width: 40%; */
   /* overflow: hidden; */
   }
-.social-link{
-margin-bottom: 5px;
-line-height: 30px;
-list-style: none;
-display: inline-block;
-margin-right: 7px;
-}
-.foot-para{
-font-size: 95%;
-color: #8f8f8f;
-}
 
 
 
-.glance_text{
-color: #bd1717;
-font-size: 45px;
-font-weight: bold;
-padding: 0 !important;
-white-space: nowrap;
-}
 
-.glance_head{
-white-space: nowrap;
-font-size:30px;
-padding: 0;
-white-space: nowrap;
-}
+  .glance_text{
+    color: #bd1717;
+    font-size: 3.2vw;
+    font-weight: bold;
+    padding: 0 !important;
+    white-space: nowrap;
+  }
+
+  .glance_head{
+    white-space: nowrap;
+      font-size:3vw;
+      padding: 0;
+      white-space: nowrap;
+  }
 
 .lose{
   border-bottom: 4px dotted #aaa;
@@ -715,7 +658,7 @@ white-space: nowrap;
 
   background-repeat: no-repeat;
   background-position: center;
-  padding-top:15px;
+  padding-top:60px;
   /* padding-bottom: 60px; */
 }
 
@@ -728,7 +671,7 @@ white-space: nowrap;
 }
 .slider_title{
   font-size: 22px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .save_time{
   margin-right:6%;
@@ -775,7 +718,7 @@ white-space: nowrap;
   margin-top:10%;justify-content:center;
 }
 #Enhance{
-  white-space:nowrap;font-size:15px;
+  white-space:nowrap;font-size:1.3vw;
 }
 .heading_papers{
 font-size: 3vw;white-space: nowrap;font-weight:500;
@@ -1440,13 +1383,6 @@ min-width: 0;
 max-width: 100%;
 }
 
-
-input[type="text"], input[type="password"],input[type="email"] {
-outline: none;
-box-shadow:none !important;
-
-}
-
 .main_class_1 .form-control {
 display: block;
 width: 100%;
@@ -1478,7 +1414,7 @@ max-width: 16.666667%;
 margin-top: 1rem;
 margin-bottom: 1rem;
 border: 0;
-border-top: 2px solid#BDBDBD ;
+border-top: 1px solid rgba(0,0,0,.1);
 }
 .main_class_1 hr {
 box-sizing: content-box;
@@ -1514,72 +1450,46 @@ max-width: 100%;
 @media (min-width: 992px) and (max-width:1199px){
 .main_class_1 .container,  .main_class_1 .container-lg, .main_class_1 .container-md, .main_class_1 .container-sm {
 max-width: 960px;
-width: 84%;
 }
 }
 @media (min-width: 1200px){
 .main_class_1 .container,  .main_class_1 .container-lg,  .main_class_1 .container-md,  .main_class_1 .container-sm,  .main_class_1 .container-xl {
 max-width: 1140px;
-width: 84%;
 }
 }
 
 @media (min-width: 768px) and (max-width:991px){
 .main_class_1 .container,  .main_class_1 .container-md,  .main_class_1 .container-sm {
 max-width: 720px;
-width: 84%;
 }
 }
 @media (min-width: 576px) and (max-width:767px){
 .main_class_1 .container,  .main_class_1 .container-sm {
 max-width: 540px;
-
 }
 }
 @media (min-width: 1200px) {
 .main_class_1 .container {
 max-width: 1140px;
-width: 84%;
 }
 }
 @media (min-width: 992px)and (max-width:1199px){
 .main_class_1 .container {
 max-width: 960px;
-width: 84%;
 }
 }
 
 @media (min-width: 768px) and (max-width:991px){
 .main_class_1 .container {
 max-width: 720px;
-width: 84%;
 }
 }
 
 @media (min-width: 576px) and (max-width:767px){
 .main_class_1 .container {
 max-width: 540px;
-
 }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1835,5 +1745,3 @@ max-width: 540px;
   z-index: 9;
   top: 58%;
 }
-
-
