@@ -424,7 +424,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
 			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
-            console.log("Something went wrong! Please try again later!");
+			$('.TSeries_Breadcrumb').show();
+			console.log("Something went wrong! Please try again later!");
 		});
 	}
 	$scope.setSideBarPosition = function (aa=null) {
