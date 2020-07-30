@@ -310,6 +310,7 @@ class Application(tornado.web.Application):
             # handlers to manage the Test JSON zip
             (r"/api/v1/book/create_book_test_data_zip", handlers.books.CreateBookTestDataZip),
             (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
+            (r"/api/v1/book/manage_book_operations", handlers.books.ManageBookOperations),
             ##########################################################################################
             # handlers to manage local service data
             (r"/api/v1/local_service_operation", handlers.admin.LocalServiceOperation),
