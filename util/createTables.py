@@ -2301,13 +2301,18 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     test_id INTEGER NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
-    user_id INTEGER NOT NULL,
     lang_code VARCHAR(2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    status BOOLEAN DEFAULT TRUE,
+    qc_user_id INTEGER NOT NULL,
+    qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    review_user_id INTEGER,
+    review_comment TEXT,
+    review_date TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
-    UNIQUE (test_id, sec_id, q_id, lang_code)
+    FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (review_user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id, lang_code, status)
 );
 '''
 ################################################################################################################
@@ -2505,6 +2510,39 @@ CREATE TABLE eg_book_data(
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );'''
 
+'''
+Stores the book id with regenerate_code and queue_status
+    • ID                : Store the serial no.
+    • book_id           : book id Referenced with book_details(ID) 
+    • regenerate_code   : Store the regenerate_code
+                          0 = Generate Only newly added chapters and skip generated chapter
+                          1 = Generate the all chapters
+    • queue_status      : Store the name of the chapter
+                          0 = Waiting, 1 = In Progress (Generating)
+'''
+eg_book_queue = '''
+CREATE TABLE eg_book_queue(
+    ID SERIAL NOT NULL,
+    book_id INTEGER UNIQUE NOT NULL,
+    regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
+    queue_status NUMERIC(1) NOT NULL DEFAULT 0,
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
+);'''
+
+'''
+Stores the book id with regenerate_code and queue_status
+    • ID                : Store the serial no.
+    • option_key        : Store the name of options 
+    • option_value      : Store the value of the option
+'''
+eg_book_projects_options = '''
+CREATE TABLE eg_book_projects_options(
+    ID SERIAL NOT NULL,
+    option_key VARCHAR(255) UNIQUE NOT NULL,
+    option_value TEXT NOT NULL,
+    PRIMARY KEY (ID)
+);'''
+
 ################################################################################################################
 
 
@@ -2663,6 +2701,8 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_freshdesk_ticket_status)
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
+            await connection.execute(eg_book_queue)
+            await connection.execute(eg_book_projects_options)
             await connection.execute(eg_quizes)
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)

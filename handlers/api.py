@@ -164,10 +164,10 @@ async def L5Details(self, connection, L4_ids, package_bought):
         # Generate test element and decide visibility
         if package_bought or lr['test_free']:
             # (test_name, questions_count, full_marks, test_duration, 1, '/testapp/123', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 1, '/testapp/%s' % lr['id'], lr['lang_supported'], attempted, report_id, lr['test_free'])
         else:
             # (test_name, questions_count, full_marks, test_duration, 0, '', lang_supported, attempted, report_id)
-            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id)
+            tdata = (lr['test_name'], questions, marks, lr['duration'], 0, '', lr['lang_supported'], attempted, report_id, lr['test_free'])
         # Update DS
         if lr['section_id'] not in data:
             data[lr['section_id']] = []
@@ -1014,10 +1014,10 @@ class TestReportSubmissionData(BaseHandler):
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
-                    SELECT QQCT.q_id, QQCT.ID, QQCT.lang_code
+                    SELECT DISTINCT QQCT.q_id, QQCT.ID, QQCT.lang_code
                     FROM eg_%s_question_quality_check_tracking AS QQCT
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
-                    WHERE QQCT.sec_id=$1 AND UR.ID=$2;
+                    WHERE QQCT.sec_id=$1 AND QQCT.status AND UR.ID=$2;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
 
@@ -1119,24 +1119,53 @@ class TestReportSubmissionData(BaseHandler):
 class SubmitQuestionQualityCheckData(BaseHandler):
     @authenticated
     async def post(self):
+        '''
+        This handler handles two type of requests These are:
+            1. QC: Insert the data into the table when someone does QC a question.
+                   Payload: test_id, sec_id, q_id, lang_code
+            2. Review QC: Update the previous QC.
+                   Payload: qc_id, comment
+        '''        
         data = escape.json_decode(self.request.body)
-        test_id = data['test_id']
-        sec_id = data['sec_id']
-        q_id = data['q_id']
-        qc_id = data['qc_id']
+        test_id = data.get('test_id')
+        sec_id = data.get('sec_id')
+        q_id = data.get('q_id')
         lang_code = data.get('lang_code')
-        if qc_id:
+        qc_id = data.get('qc_id')
+        comment = data.get('comment')
+        
+        if qc_id is not None:
             qc_id = int(qc_id)
+        if test_id is not None:
+            test_id = int(test_id)
+        if sec_id:
+            sec_id = await self.sanitize_input(sec_id)
+        if q_id:
+            q_id = await self.sanitize_input(q_id)
+        if lang_code:
+            lang_code = await self.sanitize_input(lang_code)
+        if comment:
+            comment = await self.sanitize_input(comment)
 
         qc_retun_id = None
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                if data['checked']:
-                    q = 'INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, user_id, lang_code) VALUES ($1, $2, $3, $4, $5) RETURNING ID;' % self.eg_hosttable_prefix
+                if not qc_id:
+                    # For QC
+                    q = '''
+                        INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, qc_user_id, lang_code)
+                        VALUES ($1, $2, $3, $4, $5)
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
                     qc_retun_id =await connection.fetchval(q, test_id, sec_id, q_id, self.current_user, lang_code)
                 else:
-                    q = 'DELETE FROM eg_%s_question_quality_check_tracking WHERE ID=$1;' % self.eg_hosttable_prefix
-                    await connection.execute(q, qc_id)
+                    # For review QC
+                    q = '''
+                        UPDATE eg_%s_question_quality_check_tracking
+                        SET status=$1, review_comment=$2, review_user_id=$3, review_date=NOW() at time zone 'utc'
+                        WHERE ID=$4;
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, None, comment, self.current_user, qc_id)
         # Returning the primary key of the qc which is just inserted
         return self.write_api_response(qc_retun_id)
 

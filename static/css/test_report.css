@@ -1353,7 +1353,7 @@ span.select2-container.select2-container--default.select2-container--open {
 
 .reportPageAlert {
     display: none;
-    position: absolute;
+    position: fixed;
     z-index: 99999999;
     top: 10%;
     right: 3%;
