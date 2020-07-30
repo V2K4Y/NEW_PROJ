@@ -625,11 +625,23 @@
                                 <div>
                                     <div class="Ts_ques_solution">
                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
-                                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4" style="padding:0;">
                                                 <h3 class="mt-3"><span ng-bind="vernacularStaticTextContent['no_show'][3]"></span> <span ng-bind="current_index+1"></span>:
                                                 </h3>
                                             </div>
-                                            <div style="" class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4" style="margin-top: 11px;">
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
+                                                </div>
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;vertical-align: text-top;">
+                                                    <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()" ng-disabled="current_question_qc_checked">
+                                                    <label for="quality_checked" style="vertical-align: middle;"> QC</label>
+                                                </div>
+                                                <div ng-if="root_user_data.level < 9 && current_question_qc_checked" style="display: inline-block;">
+                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="!current_question_qc_checked">Remove QC</button>
+                                                </div>
+                                            </div>
+                                            <div style="" class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
                                                 <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span><i
                                                     class="fas fa-hourglass-half"></i> <span
                                                                 ng-bind="convert_to_timer(show_single_data[11])"></span></span>
@@ -639,13 +651,6 @@
                                                         <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
                                                     </span>
                                                     <span ng-bind="vernacularStaticTextContent['no_show'][4]"></span>
-                                                </div>
-                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
-                                                </div>
-                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                    <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()">
-                                                    <label for="quality_checked"> QC</label>
                                                 </div>
                                                 <!-- report popup start -->
                                                 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
@@ -848,6 +853,27 @@
         <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().fadeOut(500);">
                 <span aria-hidden="true">&times;</span>
             </button>
+    </div>
+</div>
+
+<div id="overrightQCModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="overrightQCModal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" onclick="$('#overrightQCModal').modal('hide')">&times;</button>
+                <h3 class="modal-title TsRt_heading">QC Review</h4>
+            </div>
+            <div class="modal-body">
+                <form method="POST" name="QCReviewForm" ng-submit="overrightQualityChecked(true, qc_review_comment)">
+                    <div class="tS_suggDiv">
+                        <div class="form-group">
+                            <textarea class="form-control" rows="4" placeholder="Type your review comment here..." ng-model="qc_review_comment" required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn feedbk_btn center-block" ng-disabled="!qc_review_comment">Submit</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 

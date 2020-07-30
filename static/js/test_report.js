@@ -141,6 +141,7 @@
             $scope.test_mode = false;
             $scope.ongoingDownloadPDF = false;
             $scope.quality_checked_data = {};
+            $scope.current_question_qc_checked = false;
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
@@ -1051,6 +1052,7 @@
                                         quality_checked_value = true;
                                     }
                                 }
+                                $scope.current_question_qc_checked = quality_checked_value;
                                 $timeout(function() {
                                     $("#quality_checked").prop("checked", quality_checked_value);
                                 }, 200);
@@ -1066,40 +1068,30 @@
                     }
                 );
             };
-            $scope.submitQualityChecked = function () {
+            $scope.overrightQualityChecked = function (confirm=false, qc_review_comment=null) {
+                if (!confirm) {
+                    $('#overrightQCModal').modal('show');
+                    return;
+                }
                 let current_section = $scope.current_sec,
-                    current_q_id = $scope.show_single_data[12],
-                    current_sce_id = $scope.sec_id,
-                    current_lang_code = $scope.show_single_data[13];
+                    current_q_id = $scope.show_single_data[12];
                 let url = '/api/v1/testapp/testreport/question_quality_check';
-                let checked = $("#quality_checked").prop("checked");
                 let data = {
-                    test_id: $scope.report_data.test_details.tid,
-                    sec_id: current_sce_id,
-                    q_id: current_q_id,
-                    qc_id: $scope.quality_checked_data[current_q_id] ? $scope.quality_checked_data[current_q_id].id : null,
-                    checked: checked,
-                    lang_code: current_lang_code
+                    qc_id: $scope.quality_checked_data[current_q_id].id,
+                    comment: qc_review_comment
                 };
                 $http.post(url, data).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
-                        if (checked) {
-                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {
-                                id: response.data.result.data,
-                                lang_code: current_lang_code
-                            };
-                            $scope.quality_checked_data[current_q_id] = {
-                                id: response.data.result.data,
-                                lang_code: current_lang_code
-                            };
-                        }
-                        else {
-                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
-                            delete $scope.quality_checked_data[current_q_id];
-                        }
+                        delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
+                        delete $scope.quality_checked_data[current_q_id];
+
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
+                        $scope.current_question_qc_checked = false;
+                        $("#quality_checked").prop("checked", false);
+                        $('#overrightQCModal').modal('hide');
+                        $scope.qc_review_comment = '';
                     }
                     else {
                         $scope.postReview.status = false;
@@ -1110,7 +1102,61 @@
                     }, 1000);
                 },
                 function (error) {
-                    console.log(error);
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                });
+            };
+
+            $scope.submitQualityChecked = function () {
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_sce_id = $scope.sec_id,
+                    current_lang_code = $scope.show_single_data[13];
+                let url = '/api/v1/testapp/testreport/question_quality_check';
+                let data = {
+                    test_id: $scope.report_data.test_details.tid,
+                    sec_id: current_sce_id,
+                    q_id: current_q_id,
+                    lang_code: current_lang_code
+                };
+                $http.post(url, data).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {
+                            id: response.data.result.data,
+                            lang_code: current_lang_code
+                        };
+                        $scope.quality_checked_data[current_q_id] = {
+                            id: response.data.result.data,
+                            lang_code: current_lang_code
+                        };
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                        $scope.current_question_qc_checked = true;
+                    }
+                    else {
+                        $scope.current_question_qc_checked = false;
+                        $("#quality_checked").prop("checked", false);
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                },
+                function (error) {
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.current_question_qc_checked = false;
+                    $("#quality_checked").prop("checked", false);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
                 });
             };
             $scope.get_sec_details = function(index_id) {
@@ -1131,6 +1177,7 @@
                                 quality_checked_value = true;
                             }
                         }
+                        $scope.current_question_qc_checked = quality_checked_value;
                         $("#quality_checked").prop("checked", quality_checked_value);
                     }
                     setMathJaxWithTimeout();
@@ -1147,6 +1194,7 @@
                         quality_checked_value = true;
                     }
                 }
+                $scope.current_question_qc_checked = quality_checked_value;
                 $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJaxWithTimeout();
             };
