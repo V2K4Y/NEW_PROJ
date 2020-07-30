@@ -1,4 +1,4 @@
-import os
+from os import getenv
 from tornado.web import escape
 
 from . import services
@@ -15,7 +15,7 @@ class CreateBookTestDataZip(BaseHandler):
             '''
             test_ids = escape.json_decode(self.get_argument('test_id'))
             async with self.settings['pool'].acquire() as connection:
-                zip_file_path = await services.create_book_test_data_zip.dumpTestJsonData(connection, test_ids, os.getenv('TEMP_DUMP_FOLDER'), self.current_user)
+                zip_file_path = await services.create_book_test_data_zip.dumpTestJsonData(connection, test_ids, getenv('TEMP_DUMP_FOLDER'), self.current_user)
 
             return self.write_api_response(zip_file_path)
         else:
@@ -208,3 +208,104 @@ class ManageBookDetails(BaseHandler):
                     sql = "INSERT INTO eg_tracking_testseries_book_project_activities (book_id, user_id, activity_type) VALUES ($1, $2, $3)"
                     await connection.execute(sql, book_id, self.current_user, activity_type)
                 return self.write_api_response(1)
+
+
+class ManageBookOperations(BaseHandler):
+    async def post(self):
+        BOOK_PROJECT_KEY = getenv('BOOK_PROJECT_KEY')
+        API_KEY = self.get_argument('API_KEY', None)
+
+        if API_KEY != BOOK_PROJECT_KEY:
+            return self.write_api_response('', False, 'UnAuthorized')
+
+        action = self.get_argument('action', None)
+        if action is not None:
+            if action == "save_book_id_in_generation_queue":
+                '''
+                    This action is used to insert the book id with regenerate code and queue status.
+                    There are two types of regenerate code are available,
+                        0 : It means which book id is inserted with this code only newly added chapters are generated. 
+                        1 : It means which book id is inserted with this code all chapters are generated. 
+                    And also there are two types of queue status are available,
+                        0 : It means which book id is inserted with this status that book is waiting for generation. 
+                        1 : It means which book id is inserted with this status that book is in progress (generating). 
+                '''
+                book_id = self.get_body_argument('book_id', None)
+                regenerate_code = int(self.get_body_argument('regenerate_code', 0))
+                queue_status = int(self.get_body_argument('queue_status', 0))
+                operation = self.get_body_argument('operation', 'add')
+                if book_id is not None:
+                    book_id = int(book_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        if operation == "add":
+                            # If Book ID already exists then we will not add Book ID. 
+                            sql = '''
+                                    INSERT INTO eg_book_queue (book_id, regenerate_code, queue_status)
+                                    VALUES($1, $2, $3) 
+                                    ON CONFLICT (book_id) 
+                                    DO NOTHING
+                                  '''
+                            await connection.execute(sql, book_id, regenerate_code, queue_status)
+                        elif operation == "update":
+                            sql = "UPDATE eg_book_queue SET queue_status = $1 WHERE book_id = $2"
+                            await connection.execute(sql, queue_status, book_id)
+                    return self.write_api_response(1)
+
+            elif action == "delete_book_id_from_generation_queue":
+                '''
+                    This action is used to delete the book id from the table.
+                '''
+                book_id = self.get_body_argument('book_id', None)
+                if book_id is not None:
+                    book_id = int(book_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        sql = "DELETE FROM eg_book_queue WHERE book_id = $1"
+                        await connection.execute(sql, book_id)
+                    return self.write_api_response(1)
+
+            elif action == "get_generation_queue":
+                '''
+                    This action is used to get the queue of those book ids which are waiting or in-progress.
+                '''
+                async with self.settings['pool'].acquire() as connection:
+                    sql = "SELECT book_id, regenerate_code::INTEGER, queue_status::INTEGER FROM eg_book_queue ORDER BY ID ASC"
+                    queue_data = await connection.fetch(sql)
+
+                response_ds = list(map(lambda row: [row['book_id'], row['regenerate_code'], row['queue_status']], queue_data))
+                return self.write_api_response(response_ds)
+
+            elif action == "add_option":
+                '''
+                    This action is used to add an option into the table.
+                '''
+                option_key = self.get_body_argument('option_key', None)
+                option_value = self.get_body_argument('option_value')
+                if option_key is not None:
+                    async with self.settings['pool'].acquire() as connection:
+                        sql = "INSERT INTO eg_book_projects_options (option_key, option_value) VALUES ($1, $2)"
+                        await connection.execute(sql, option_key, option_value)
+                    return self.write_api_response(1)
+
+            elif action == "delete_option":
+                '''
+                    This action is used to delete the option from the table.
+                '''
+                option_key = self.get_body_argument('option_key', None)
+                if option_key is not None:
+                    async with self.settings['pool'].acquire() as connection:
+                        sql = "DELETE FROM eg_book_projects_options WHERE option_key = $1"
+                        await connection.execute(sql, option_key)
+                    return self.write_api_response(1)
+
+            elif action == "get_option":
+                '''
+                    This action is used to get the value of any option_key.
+                '''
+                option_key = self.get_body_argument('option_key', None)
+                if option_key is not None:
+                    async with self.settings['pool'].acquire() as connection:
+                        sql = "SELECT option_value FROM eg_book_projects_options WHERE option_key = $1"
+                        option_value = await connection.fetchval(sql, option_key)
+                    return self.write_api_response(option_value)
+
+            return self.write_api_response('', False, 'Invalid data!')
