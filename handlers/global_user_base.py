@@ -75,6 +75,24 @@ USER_ROLES = {
             }
         },
     },
+    # Internal content team managers. They have access to eduogrilla analytics as well as the home dashboard
+    5: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Homepage': {'get'},
+                'Logout': {'get'},
+                'PaymentAnalytics': {'get'},
+                'CohortAnalytics': {'get'},
+                'ExamBasedAnalytics': {'get'}
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'PaymentAnalytics': {'post'},
+                'CohortAnalytics': {'post'},
+                'ExamBasedAnalytics': {'post'}
+            }
+        },
+    },
     0: {
         'allowed_modules': {
             'handlers.global_user_common': {

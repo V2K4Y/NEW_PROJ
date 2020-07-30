@@ -2714,13 +2714,13 @@ class QueLocationFromStringAndL4(BaseHandler):
 
     Also its being used from careerbreeder as well. Hence "privdomainauthenticated" decorator is not added yet.
     '''
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("admin/que_location_from_l4_and_string.html")
 
-    @userLevel6
+    @userLevel8
     async def post(self):
         action = self.get_argument('action')
 
