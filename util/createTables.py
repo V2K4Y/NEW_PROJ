@@ -2301,13 +2301,18 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     test_id INTEGER NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
-    user_id INTEGER NOT NULL,
     lang_code VARCHAR(2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    status BOOLEAN DEFAULT TRUE,
+    qc_user_id INTEGER NOT NULL,
+    qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    review_user_id INTEGER,
+    review_comment TEXT,
+    review_date TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
-    UNIQUE (test_id, sec_id, q_id, lang_code)
+    FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (review_user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id, lang_code, status)
 );
 '''
 ################################################################################################################
