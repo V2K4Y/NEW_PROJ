@@ -395,6 +395,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [940, 942, 946, 948, 949, 950, 959, 960, 970, 981, 982, 998, 1018, 1270, 1272, 1504, 1511, 2158, 2159, 2325, 3807],
             'package_owned_ranges': None
+        },
+        # onlinetest.warriorsdefenceacademy.com
+        233: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9448, 9449]                                # Client got these 2 packages exclusively created for himself to conduct an online test
+            ]
         }
     }
 

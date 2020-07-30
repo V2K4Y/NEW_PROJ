@@ -9,18 +9,27 @@ function init() {
     updateGlobalStorageLangMapping();
 }
 
-function updateInterface(download_doc_by_question_number) {
-    if (download_doc_by_question_number) {
-        // Mode of operation is download question
+function updateInterface(mode) {
+
+    if ([0, 1].includes(mode)) {
+        // Serach question by text at L4
+        $('.field_for_only_serach_que_by_no').hide();
+        $('.field_for_only_serach_que_by_text').show();
+        if(mode == 0) {
+            updateL0("L4");                                 // trigger auto-dropdown update till L4
+        } else {
+            updateL0("L3");                                 // trigger auto-dropdown update till L3
+            $('.taxonomy_band tr:eq(0) th:eq(4)').hide();   // hide the L4 dropdown as its not neeed
+            $('.taxonomy_band tr:eq(1) td:eq(4)').hide();   // hide the L4 dropdown as its not neeed
+        }
+    }
+    else if (mode == 2) {
+        // Search question by number
         $('.field_for_only_serach_que_by_no').show();
         $('.field_for_only_serach_que_by_text').hide();
         updateL0('L5_Section');
-    } else {
-        // Mode of operation is serach question
-        $('.field_for_only_serach_que_by_no').hide();
-        $('.field_for_only_serach_que_by_text').show();
-        updateL0("L4");
     }
+    $('#hidden_text_search_mode').html(mode);
     $('#interface_1').hide();               // Hide interface 1
     $('#interface_2').fadeIn();             // Show interface 2
 }
@@ -40,7 +49,7 @@ function questionDropdownSelectionOnChange() {
     $('#selected_question_result').fadeOut();
 
     // Make API call and update question view container
-    let url = '/admin/que_location_from_string_and_l4?action=get_question_data_by_location';
+    let url = '/admin/que_location_from_string_and_l4?action=get_question_data_by_search_string';
     $.post(url, getRequestDS(), function (resp) {
         if (resp.status) {
             // Update global storage
@@ -90,8 +99,25 @@ function selectedQuestionlanguageDropdownOnChange() {
 function searchQueByString() {
     function getRequestDS() {
         let que_search_string = $('#que_search_string').val().trim();
-        let l4_id = $("#L4").val();
-        return { 'que_search_string': que_search_string, 'l4_id': l4_id };
+        let mode = getSearchOperationalMode();
+        /*
+        mode == 0: Search till question at L4
+        mode == 1: Search till question at L3
+        */
+
+        let request_ds = { 'que_search_string': que_search_string, 'mode': mode };
+        if(mode == 0) {
+            request_ds['l4_id'] =  $("#L4").val();
+            if(request_ds['l4_id'] === null){
+                return null;
+            }
+        } else if(mode == 1) {
+            request_ds['l3_id'] =  $("#L3").val();
+            if(request_ds['l3_id'] === null){
+                return null;
+            }
+        }
+        return request_ds;
     }
 
     // Control can come because of Enter key press as well. Hence checking property in general.
@@ -101,8 +127,8 @@ function searchQueByString() {
 
     // Get request DS and validate
     let request_ds = getRequestDS();
-    if (request_ds['l4_id'] === null) {
-        return alert("Please choose names till level 4 in the dropdown");
+    if (request_ds === null) {
+        return alert("Please choose names in all the levels dropdown");
     }
     if (request_ds['que_search_string'].length < 20) {
         return alert("Search text length less than 20 characters is not allowed!");
@@ -112,7 +138,7 @@ function searchQueByString() {
     $('#search_button').prop('disabled', true);
 
     // Search via API and update HTML
-    let url = "/admin/que_location_from_string_and_l4?action=get_que_location";
+    let url = "/admin/que_location_from_string_and_l4?action=get_question_data_by_search_string";
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             let search_html = '';
@@ -268,6 +294,12 @@ function getSingleInsightHTML(cookie_location_data, que_data, human_read_locatio
         </div>
         <br />`;
     return html;
+}
+
+/*********************** UTILS ***********************/
+
+function getSearchOperationalMode() {
+    return parseInt($('#hidden_text_search_mode').html());
 }
 
 function typesetMathJax() {
