@@ -107,6 +107,7 @@ function updateMinPriceConstant() {
 
 
 function deleteCoupon(coupon_code) {
+    if (!confirm('Are you sure?')) return;
     let url = "/wl_admin/coupons/discount_coupons?action=delete_coupon";
     $.post(url, {'coupon_code': coupon_code}, function(resp) {
         if(resp.status) {
@@ -127,7 +128,11 @@ function createCoupon() {
         form_node.find(':submit').click();
         return;
     }
-
+    if ($('#coupon_code').val().length > 10)
+    {
+      generateAlert(false, "Maximum Coupon Code length should be 10.");
+      return;
+    }
     let formData = new FormData(form_node[0]);
     let url = "/wl_admin/coupons/discount_coupons?action=create_coupon";
     $.post(url, form_node.serialize(), function(resp) {
