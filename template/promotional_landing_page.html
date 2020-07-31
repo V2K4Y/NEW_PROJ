@@ -1,799 +1,1901 @@
-{% extends base.html %}
+<!DOCTYPE html>
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
 
-{% block head %}
+<head>
+	<base href="/">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+	{% if r_data.get('social_login_google_cl_id') %}
+	<meta name="google-signin-client_id" content="{{r_data['social_login_google_cl_id']}}.apps.googleusercontent.com">
+	{% end %}
+	<meta name="author" content="{{ r_data['name_brand'] }}" />
+	<meta name="language" content="English" />
+	<!-- facebook meta start -->
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="{{ 'https://' + request.host + request.uri }}" />
+	<meta property="og:site_name" content="{{ r_data['name_brand'] }} Test Series" />
+	<meta property="og:image" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
+	<meta property="og:image:secure_url"
+		content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{{ r_data['name_brand'] }} Test Series" />
+	{% end %}
+	{% if r_data.get('social_login_fb_app_id') %}
+	<meta property="fb:app_id" content="{{ r_data['social_login_fb_app_id'] }}" />
+	{% end %}
+	<!-- facebook meta end -->
+	<!-- twitter meta start -->
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<meta name="twitter:card" content="summary" />
+	<meta name="twitter:site" content="@edugorilla" />
+	<meta name="twitter:url" content="{{ 'https://' + request.host + request.uri }}" />
+	<meta name="twitter:type" content="website" />
+	<meta name="twitter:image:src" content="{{ 'https://' + request.host + static_url('images/og_image.png') }}" />
+	<meta name="twitter:creator" content="@edugorilla" />
+	<link rel="manifest" href="/edugorilla-manifest.json">
+	{% else %}
+	<link rel="manifest" href="/whitelabel-manifest.json">
+	{% end %}
+	<!-- twitter meta end -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat"
+		media="print" onload="this.media='all'">
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
+	<link rel="stylesheet" href="{{ static_url('css/base.css') }}">
+	<!-- Mo Engage Start -->
+	<script>
+		(function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
+
+		{% if r_data.get('whitelabel_priviledge_client') %}
+		Moengage = moe({
+			app_id: "AAVLQ5J5WO9NG3FLGKGJWG0T",
+			debug_logs: 0
+		});
+		{% else %}
+		Moengage = moe({
+			app_id: "MRH25VI2T3WBD4AMTWFA95EA",
+			debug_logs: 0
+		});
+		{% end %}
+	</script>
+	<!-- Mo Engage End -->
+	<script src="{{ static_url('js/menu_desktop.js') }}"></script>
+	{% if request.host == 'testseries.edugorilla.com' %}
+	<!-- Google Tag Manager -->
+	<script>(function (w, d, s, l, i) {
+			w[l] = w[l] || []; w[l].push({
+				'gtm.start':
+					new Date().getTime(), event: 'gtm.js'
+			}); var f = d.getElementsByTagName(s)[0],
+				j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+					'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+		})(window, document, 'script', 'dataLayer', 'GTM-WQQJ2TK');</script>
+	<!-- End Google Tag Manager -->
+	{% end %}
 	<title>All-India Online Test Series for Bank, SSC, JEE, CAT, GATE</title>
-	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
-	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
-	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
-	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
-	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
-	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta name="description"
+		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
+	<meta name="keywords"
+		content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series " />
+	<meta name="classification"
+		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
+	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE" />
+	<meta property="og:description"
+		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE" />
+	<meta name="twitter:description"
+		content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed." />
 
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700;1,900&display=swap">
+	<link rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500;1,700;1,900&display=swap">
 	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/promotional_landing_page.css') }}">
-	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
-	
+	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"
+		integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+
 	<script src="https://apis.google.com/js/platform.js"></script>
 	<script src="https://apis.google.com/js/api:client.js"></script>
 	<script src="//connect.facebook.net/en_US/sdk.js"></script>
 	<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
 	<script src="{{ static_url('js/promotional_landing_page.js') }}"></script>
-{% end %}
+	<!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'UA-77283231-2');
+	</script>
+	{% if not r_data.get('whitelabel_priviledge_client') %}
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'UA-77283231-6');
+	</script>
+	{% end %}
+	{% if request.host == 'testseries.edugorilla.com' %}
+	<!-- Facebook Pixel Code -->
+	<script>
+		!function (f, b, e, v, n, t, s) {
+			if (f.fbq) return; n = f.fbq = function () {
+				n.callMethod ?
+					n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+			};
+			if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+			n.queue = []; t = b.createElement(e); t.async = !0;
+			t.src = v; s = b.getElementsByTagName(e)[0];
+			s.parentNode.insertBefore(t, s)
+		}(window, document, 'script',
+			'https://connect.facebook.net/en_US/fbevents.js');
+		fbq('init', '234225377664211');
+		fbq('track', 'PageView');
+	</script>
+	<noscript><img height="1" width="1" style="display:none"
+			src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1" /></noscript>
+	<!-- End Facebook Pixel Code -->
+	<!-- Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'AW-765902704');
+	</script>
+	<!-- End Global site tag (gtag.js) for remarketing purpose - Google Ads: 765902704 -->
+	{% end %}
+	{% if not r_data.get('whitelabel_priviledge_client') and r_data.get('seo_google_analytics_id') != '' %}
+	<!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', '{{ r_data['seo_google_analytics_id'] }}');
+	</script>
+	{% end %}
+</head>
 
-{% block body %}
-
-<div class="main_class_1" ng-controller="newpageController" ng-cloak ng-init="initialLoading()">
-
-	<div class="nahi" id="nahi">
-		<div class="top" >
-			<img class="lozad small_banner" src="{{ static_url('images/Testseries-Promotional-Page-components/Banner_small.jpg') }}" alt="" style="max-width:100%">
-      <div class=" container Tleft">
-        <div class="row">
-					<div class="col-xs-4 col-md-4 col-sm-12 top_l" style="padding-top:5%">
-              <h1 style="white-space:nowrap;font-weight:bold">Get free Mock Tests</h1>
-              <p id="Enhance">Enhance your exam Preparation with free mock tests</p>
-              <button class="StartButton" onclick="smoothScroll(document.getElementById('new_page'))">START NOW</button>
-          </div>
-					<div class="col-xs-8 col-md-8 col-sm-0 form_col ml-auto ">
-            <div class="form">
-                <div class="row">
-                  <h3 >Sign up now to get your
-                     free mock test</h3>
-                </div>
-								<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
-              	<form class="form-horizontal" name="sign_up_user1">
-									<div class="row">
-                      <div class="col">
-                        <input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" class="form-control" id="name" placeholder="Full Name" required>
-
-                      </div>
-                  </div>
-									<div class="row">
-                      <div class="col">
-                        <input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" id="email" placeholder="Email" required>
-
-                    </div>
-                  </div>
-                  <div class="row">
-                      <div class="col">
-                        <input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" id="number" placeholder="Phone no." required>
-
-                      </div>
-                  </div>
-                  <div class="row " style="text-align: center">
-                        <div class="col-10 " style="padding-left:30px">
-                          <div class="row hold" >
-                                <div class="col-10" style="padding-left:0px;padding-right:0px;">
-                                  <input type="password" class="form-control pwd " pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" id="pwd" placeholder="Password" required>
+<body ng-app="TestSeries">
+	{% if request.host == 'testseries.edugorilla.com' %}
+	<!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQQJ2TK" height="0" width="0"
+			style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+	{% end %}
+	
+	 <header>
+        
+        <div ng-controller="MenuCtrl">
+            <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
+            <div class="Ts_headerFull_W">
+                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
+                    <div class="TsH_toolbar">
+                        <div class="TsH_logo_image">
+                            <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url(/static/images/Testseries-Promotional-Page-components/Edugorilla-logo.png) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+                        </div>
+                        <div class="TsH_searchBar">
+                            <div class="TsH_searchList">
+                                <div class="input-group TsH_searchView">
+                                    <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
+                                    <div class="input-group-btn">
+                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
+                                            <i class="glyphicon glyphicon-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="col-2" style="padding:0">
-                                  <span class="material-icons reveal">
-                                  visibility_off
-                                  </span>
+                                <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
+                                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
+                                        <li class="TsH_Exam_name_li"><a>No Result Found</a></li>
+                                    </ul>
+                                    <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
+                                        <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+                                    </ul>
                                 </div>
-
-                          </div>
+                            </div>
                         </div>
-                        <div class="col-2" style="text-align: left;padding:0">
-													<button ng-click="signup();" type="submit" class="btn" name="button" style="padding: 0;outline: none;width: 40px;height: 48px;border: 0;background-color: #bd1717;border-radius: 10px;" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !email) ? true : false)">
-                            <span class="material-icons" style="padding-top: 5px;color: white;">
-                              arrow_right_alt
-                            </span>
-                          </button>
-                        </div>
-                  </div>
-                </form>
-                <div class="row social" style="margin:10px">
-                  <hr>or
-									<img class="lozad" onclick="fbLogin();" src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}" alt="" style="max-width:100%;width:25px;height:25px;margin-left:10px;cursor:pointer">
-									<span id="customBtn" class="fa fa-google">
-									</span>
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        
+        <div id="more_examModal" class="more_exam_popup">
+            <div class="exam_popup_open">
+                <div class="exam_popup_open_header">
+                    <h3 class="more_exm_list_heading">Select Your Exam</h3>
+                    <span class="exam_popupclose">&times;</span>
                 </div>
-                <div class="row ">
-                  <div class="col text-center">
-                    <p >Already have an Account?<a style="color:#bd1717" href="/login">Signin</a></p>
-                  </div>
+                <div class="exam_popup_open_body" id="ex3">
+                    <ul class="Ts_more_exm_list">
+                        
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Banking <span style="float:right;" onclick="window.location.href='/exams/banking/521';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/59/bank-po-clerical">Bank PO/Clerical</a></li><li><a target="_self" href="/ecatalog/1062/bank-specialist-officer-so">Bank Specialist Officer (SO)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Government Exams <span style="float:right;" onclick="window.location.href='/exams/government-exams/525';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/375/ap-polycet">AP Polycet</a></li><li><a target="_self" href="/ecatalog/168/ap-village-revenue-officer">AP Village Revenue Officer</a></li><li><a target="_self" href="/ecatalog/158/appsc-welfare-officer">APPSC (Welfare Officer)</a></li><li><a target="_self" href="/ecatalog/1635/andhra-pradesh-grama---ward-sachivalayam">Andhra Pradesh Grama / Ward Sachivalayam</a></li><li><a target="_self" href="/ecatalog/1637/arunachal-pradesh-staff-selection-board-apssb">Arunachal Pradesh Staff Selection Board (APSSB)</a></li><li><a target="_self" href="/ecatalog/782/bhabha-atomic-research-centre-barc">Bhabha Atomic Research Centre (BARC)</a></li><li><a target="_self" href="/ecatalog/1291/bihar-combined-entrance-competitive-examination-board-bceceb">Bihar Combined Entrance Competitive Examination Board (BCECEB)</a></li><li><a target="_self" href="/ecatalog/751/bihar-rural-livelihoods-promotion-society-brlps">Bihar Rural Livelihoods Promotion Society (BRLPS)</a></li><li><a target="_self" href="/ecatalog/1646/bureau-of-indian-standards-bis">Bureau of Indian Standards (BIS)</a></li><li><a target="_self" href="/ecatalog/363/cbee-msc-bt-jnu">CBEE - M.Sc. (BT) - JNU</a></li><li><a target="_self" href="/ecatalog/606/central-warehousing-corporation-cwc">Central Warehousing Corporation (CWC)</a></li><li><a target="_self" href="/ecatalog/1675/chennai-metropolitan-development-authority-cmda">Chennai Metropolitan Development Authority (CMDA)</a></li><li><a target="_self" href="/ecatalog/146/clerk---office-assistant-steno">Clerk / Office Assistant/Steno</a></li><li><a target="_self" href="/ecatalog/728/drdo">DRDO</a></li><li><a target="_self" href="/ecatalog/123/employees-provident-fund-organization-epfo">Employees Provident Fund Organization (EPFO)</a></li><li><a target="_self" href="/ecatalog/723/fssai">FSSAI</a></li><li><a target="_self" href="/ecatalog/1452/film-television-institute-of-india-ftii">Film & Television Institute of India (FTII)</a></li><li><a target="_self" href="/ecatalog/152/fire-operator">Fire Operator</a></li><li><a target="_self" href="/ecatalog/172/food-corporation-of-india-fci">Food Corporation of India (FCI)</a></li><li><a target="_self" href="/ecatalog/132/forest-service">Forest Service</a></li><li><a target="_self" href="/ecatalog/860/gujarat-subordinate-service-selection-board-gsssb">Gujarat Subordinate Service Selection Board (GSSSB)</a></li><li><a target="_self" href="/ecatalog/816/haryana-kurukshetra-university">Haryana Kurukshetra University</a></li><li><a target="_self" href="/ecatalog/725/haryana-ssc">Haryana SSC</a></li><li><a target="_self" href="/ecatalog/188/high-court">High Court</a></li><li><a target="_self" href="/ecatalog/1334/himachal-pradesh-staff-selection-commission-hpssc">Himachal Pradesh Staff Selection Commission (HPSSC)</a></li><li><a target="_self" href="/ecatalog/1206/income-tax-department">Income Tax Department</a></li><li><a target="_self" href="/ecatalog/1410/india-post-bhartiya-dak-vibhag">India Post (Bhartiya Dak Vibhag)</a></li><li><a target="_self" href="/ecatalog/1277/jammu-kashmir-service-selection-board-jkssb">Jammu Kashmir Service Selection Board (JKSSB)</a></li><li><a target="_self" href="/ecatalog/959/kendriya-hindi-sansthan">Kendriya Hindi Sansthan</a></li><li><a target="_self" href="/ecatalog/761/khadi-and-village-industries-commission">Khadi and Village Industries Commission</a></li><li><a target="_self" href="/ecatalog/730/mp-professional-examination-board---vyapam">M.P Professional Examination Board / Vyapam</a></li><li><a target="_self" href="/ecatalog/961/madhya-pradesh-power-generating-company-limited-mp-pgcl">Madhya Pradesh Power Generating Company Limited (MP PGCL)</a></li><li><a target="_self" href="/ecatalog/1009/maharashtra-hsc-board">Maharashtra HSC Board</a></li><li><a target="_self" href="/ecatalog/800/maharashtra-state-electricity-distribution-co-ltd-mahadiscom">Maharashtra State Electricity Distribution Co. Ltd. (MAHADISCOM)</a></li><li><a target="_self" href="/ecatalog/969/mazagon-dock-shipbuilders-limited-mdl">Mazagon Dock Shipbuilders Limited (MDL)</a></li><li><a target="_self" href="/ecatalog/1301/motilal-nehru-national-institute-of-technology-mnnit">Motilal Nehru National Institute of Technology (MNNIT)</a></li><li><a target="_self" href="/ecatalog/337/nactech-nasscom">NAC-TECH (NASSCOM)</a></li><li><a target="_self" href="/ecatalog/826/national-consumer-disputes-redressal-commission-ncdrc">National Consumer Disputes Redressal Commission (NCDRC)</a></li><li><a target="_self" href="/ecatalog/830/nehru-yuva-kendra-sangathan-nyks">Nehru Yuva Kendra Sangathan (NYKS)</a></li><li><a target="_self" href="/ecatalog/184/opsc-assistant-section-officer">OPSC (Assistant Section Officer)</a></li><li><a target="_self" href="/ecatalog/785/odisha-staff-selection-commission-ossc">Odisha Staff Selection commission (OSSC)</a></li><li><a target="_self" href="/ecatalog/759/others">Others</a></li><li><a target="_self" href="/ecatalog/150/punsup-food-inspector">PUNSUP (Food Inspector)</a></li><li><a target="_self" href="/ecatalog/229/panchayath-development-officer-pdo">Panchayath Development Officer (PDO)</a></li><li><a target="_self" href="/ecatalog/144/prasar-bharti">Prasar Bharti</a></li><li><a target="_self" href="/ecatalog/1337/punjab-revenue-department">Punjab Revenue Department</a></li><li><a target="_self" href="/ecatalog/753/rajasthan-staff-selection-board-rssb">Rajasthan Staff Selection Board (RSSB)</a></li><li><a target="_self" href="/ecatalog/1371/revenue-department-karnataka">Revenue Department Karnataka</a></li><li><a target="_self" href="/ecatalog/140/section-officer-commercial-audit">Section Officer (Commercial Audit)</a></li><li><a target="_self" href="/ecatalog/778/security-printing-and-minting-corporation-of-india-ltd-spmcil">Security Printing and Minting Corporation Of India Ltd. (SPMCIL)</a></li><li><a target="_self" href="/ecatalog/802/up-anganwadi">UP Anganwadi</a></li><li><a target="_self" href="/ecatalog/1326/up-combined-agriculture-and-technology-entrance-test-upcatet">UP Combined Agriculture and Technology Entrance Test (UPCATET)</a></li><li><a target="_self" href="/ecatalog/543/upsssc">UPSSSC</a></li><li><a target="_self" href="/ecatalog/571/uttar-pradesh-power-corporation-limited-uppcl">Uttar Pradesh Power Corporation Limited (UPPCL)</a></li><li><a target="_self" href="/ecatalog/1019/uttarakhand-board-of-technical-education-ubter">Uttarakhand Board of Technical Education (UBTER)</a></li><li><a target="_self" href="/ecatalog/1050/uttarakhand-subordinate-service-selection-commission-uksssc">Uttarakhand Subordinate Service Selection Commission (UKSSSC)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">SSC <span style="float:right;" onclick="window.location.href='/exams/ssc/531';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/190/bihar-staff-selection-commission-bssc">Bihar Staff Selection Commission (BSSC)</a></li><li><a target="_self" href="/ecatalog/73/chsl-combined-higher-secondary-level">CHSL (Combined Higher Secondary Level)</a></li><li><a target="_self" href="/ecatalog/82/ssc-cgl-tier-1-2">SSC (CGL - TIER 1 & 2)</a></li><li><a target="_self" href="/ecatalog/1373/ssc-common-entrance-test-cet">SSC Common Entrance Test (CET)</a></li><li><a target="_self" href="/ecatalog/80/ssc-constable-gd">SSC Constable (GD)</a></li><li><a target="_self" href="/ecatalog/88/ssc-mts">SSC MTS</a></li><li><a target="_self" href="/ecatalog/889/ssc-pradhyapak">SSC Pradhyapak</a></li><li><a target="_self" href="/ecatalog/1169/ssc-scientific-assistant">SSC Scientific Assistant</a></li><li><a target="_self" href="/ecatalog/839/ssc-selection-post">SSC Selection Post</a></li><li><a target="_self" href="/ecatalog/134/ssc-sub-inspector-cpo">SSC Sub Inspector (CPO)</a></li><li><a target="_self" href="/ecatalog/697/ssc-translator">SSC Translator</a></li><li><a target="_self" href="/ecatalog/142/stenographer-grades-c-and-d">Stenographer (Grades C and D)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Civil Services <span style="float:right;" onclick="window.location.href='/exams/civil-services/518';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/75/civil-services-upsc-prelims">Civil Services - UPSC (Prelims)</a></li><li><a target="_self" href="/ecatalog/864/state-commissioned-exams">State Commissioned Exams</a></li><li><a target="_self" href="/ecatalog/536/state-psc-prelims">State PSC (Prelims)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Engineering Entrance <span style="float:right;" onclick="window.location.href='/exams/engineering-entrance/528';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/539/engineering-all-india">Engineering All India</a></li><li><a target="_self" href="/ecatalog/1166/iti---polytechnic">ITI / Polytechnic</a></li><li><a target="_self" href="/ecatalog/538/state-engineering-exams">State Engineering Exams</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Medical <span style="float:right;" onclick="window.location.href='/exams/medical/520';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/873/aiims-staff-nurse">AIIMS Staff Nurse</a></li><li><a target="_self" href="/ecatalog/795/medical-clerical-exams">Medical Clerical Exams</a></li><li><a target="_self" href="/ecatalog/919/national-health-mission-nhm">National Health Mission (NHM)</a></li><li><a target="_self" href="/ecatalog/1238/national-rural-health-mission-nrhm">National Rural Health Mission (NRHM)</a></li><li><a target="_self" href="/ecatalog/537/other-medical-exams">Other Medical Exams</a></li><li><a target="_self" href="/ecatalog/297/pg-medical-entrance">PG Medical Entrance</a></li><li><a target="_self" href="/ecatalog/1680/pharmacy-entrance">Pharmacy Entrance</a></li><li><a target="_self" href="/ecatalog/1026/state-level-exams">State Level Exams</a></li><li><a target="_self" href="/ecatalog/299/ug-medical-entrance-neet-aiims-jipmer">UG Medical Entrance (NEET, AIIMS, JIPMER)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Teaching <span style="float:right;" onclick="window.location.href='/exams/teaching/526';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/192/army-welfare-education-society">Army Welfare Education Society</a></li><li><a target="_self" href="/ecatalog/934/assam-teaching-eligibility-test-atet">Assam Teaching Eligibility Test (ATET)</a></li><li><a target="_self" href="/ecatalog/128/bed-med">B.Ed/M.Ed</a></li><li><a target="_self" href="/ecatalog/355/bscagriculturebhu">B.Sc.(Agriculture)(BHU)</a></li><li><a target="_self" href="/ecatalog/1015/bihar-special-teacher-eligibility-test-stet">Bihar Special Teacher Eligibility Test (STET)</a></li><li><a target="_self" href="/ecatalog/614/csir-net">CSIR NET</a></li><li><a target="_self" href="/ecatalog/1332/chhattishgarh-teacher-eligibility-test-cgtet">Chhattishgarh Teacher Eligibility Test (CGTET)</a></li><li><a target="_self" href="/ecatalog/154/delhi-subordinate-services-selection-board-dsssb">Delhi Subordinate Services Selection Board (DSSSB)</a></li><li><a target="_self" href="/ecatalog/1148/haryana-teachers-eligibility-test-htet">Haryana Teacher's Eligibility Test (HTET)</a></li><li><a target="_self" href="/ecatalog/1700/karnataka-teacher-eligibility-test-kartet">Karnataka Teacher Eligibility Test (KARTET)</a></li><li><a target="_self" href="/ecatalog/548/kendriya-vidyalaya-sangathan-kvs">Kendriya Vidyalaya Sangathan (KVS)</a></li><li><a target="_self" href="/ecatalog/1157/kerala-teacher-eligibility-test-ktet">Kerala Teacher Eligibility Test (KTET)</a></li><li><a target="_self" href="/ecatalog/1307/madhya-pradesh-teacher-eligibility-test-mptet">Madhya Pradesh Teacher Eligibility Test (MPTET)</a></li><li><a target="_self" href="/ecatalog/1348/motilal-nehru-national-institute-of-technology-mnnit">Motilal Nehru National Institute of Technology (MNNIT)</a></li><li><a target="_self" href="/ecatalog/125/nta-ugc-net">NTA UGC NET</a></li><li><a target="_self" href="/ecatalog/631/navodaya-vidyalaya-samiti-nvs">Navodaya Vidyalaya Samiti (NVS)</a></li><li><a target="_self" href="/ecatalog/797/odisha-teachers-eligibility-test-otet">Odisha Teachers Eligibility Test (OTET)</a></li><li><a target="_self" href="/ecatalog/1202/rajasthan-eligibility-exams-for-teachers-reet">Rajasthan Eligibility Exams for Teachers (REET)</a></li><li><a target="_self" href="/ecatalog/1683/sikkim-teachers-eligibility-test-sikkim-tet">Sikkim Teacher’s Eligibility Test (Sikkim TET)</a></li><li><a target="_self" href="/ecatalog/1657/staff-selection-board-dadra-and-nagar-haveli-dnhssb">Staff Selection Board Dadra And Nagar Haveli (DNHSSB)</a></li><li><a target="_self" href="/ecatalog/767/tamil-nadu-teacher-recruitment-board-tn-trb">Tamil Nadu Teacher Recruitment Board (TN TRB)</a></li><li><a target="_self" href="/ecatalog/90/teachers-eligibility-test-ctet-tet">Teachers Eligibility Test (CTET/TET)</a></li><li><a target="_self" href="/ecatalog/561/up-assistant-teacher">UP Assistant Teacher</a></li><li><a target="_self" href="/ecatalog/984/uttar-pradesh-teaching-eligibility-test-uptet">Uttar Pradesh Teaching Eligibility Test (UPTET)</a></li><li><a target="_self" href="/ecatalog/1714/west-bengal-teachers-eligibility-test-wbtet">West Bengal Teachers Eligibility Test (WBTET)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Management <span style="float:right;" onclick="window.location.href='/exams/management/519';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/13/bba-entrance">BBA Entrance</a></li><li><a target="_self" href="/ecatalog/21/hotel-management">Hotel Management</a></li><li><a target="_self" href="/ecatalog/25/ignou-openmat">IGNOU (OPENMAT)</a></li><li><a target="_self" href="/ecatalog/19/ipm-iimindore">IPM (IIM-Indore)</a></li><li><a target="_self" href="/ecatalog/371/integral-university-entrance-test-iuet">Integral University Entrance Test (IUET)</a></li><li><a target="_self" href="/ecatalog/31/msc-finance-entrance">M.Sc. (Finance) Entrance</a></li><li><a target="_self" href="/ecatalog/1/mba-entrance">MBA Entrance</a></li><li><a target="_self" href="/ecatalog/17/nalsar-management-entrance-test">NALSAR Management Entrance Test</a></li><li><a target="_self" href="/ecatalog/1344/post-graduate-diploma">Post Graduate Diploma</a></li><li><a target="_self" href="/ecatalog/584/shri-ram-college-of-commerce-srcc">Shri Ram College of Commerce (SRCC)</a></li><li><a target="_self" href="/ecatalog/254/tissnet">TISS-NET</a></li><li><a target="_self" href="/ecatalog/29/ugat">UGAT</a></li><li><a target="_self" href="/ecatalog/27/upes-met">UPES (MET)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Computer & Information Technology <span style="float:right;" onclick="window.location.href='/exams/computer-information-technology/524';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/282/android">Android</a></li><li><a target="_self" href="/ecatalog/540/bca-entrance">BCA Entrance</a></li><li><a target="_self" href="/ecatalog/1412/centre-for-development-of-advanced-computing-cdac">Centre for Development of Advanced Computing (C-DAC)</a></li><li><a target="_self" href="/ecatalog/225/computer-basics">Computer Basics</a></li><li><a target="_self" href="/ecatalog/317/mca-entrance">MCA Entrance</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Graduate Engineering <span style="float:right;" onclick="window.location.href='/exams/graduate-engineering/535';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/691/airport-authority-of-india-aai">Airport Authority of India (AAI)</a></li><li><a target="_self" href="/ecatalog/1378/barc-engineering-graduate-science-postgraduates">BARC - Engineering Graduate & Science Postgraduates</a></li><li><a target="_self" href="/ecatalog/100/bsnl">BSNL</a></li><li><a target="_self" href="/ecatalog/1405/bihar-state-power-holding-company-ltd-bsphcl">Bihar State Power Holding Company Ltd. (BSPHCL)</a></li><li><a target="_self" href="/ecatalog/1138/birhan-mumbai-municipal-corporation-bmc">Birhan Mumbai Municipal Corporation (BMC)</a></li><li><a target="_self" href="/ecatalog/1281/delhi-metro-rail-corporation-dmrc">Delhi Metro Rail Corporation (DMRC)</a></li><li><a target="_self" href="/ecatalog/926/delhi-subordinate-staff-selection-board-dsssb">Delhi Subordinate Staff Selection Board (DSSSB)</a></li><li><a target="_self" href="/ecatalog/1152/energy-efficiency-services-limited-eesl">Energy Efficiency Services Limited (EESL)</a></li><li><a target="_self" href="/ecatalog/303/gate">GATE</a></li><li><a target="_self" href="/ecatalog/1264/gujarat-state-electricity-corporation-limited-gsecl">Gujarat State Electricity Corporation Limited (GSECL)</a></li><li><a target="_self" href="/ecatalog/1005/hssc-je">HSSC JE</a></li><li><a target="_self" href="/ecatalog/315/ies-ese">IES - ESE</a></li><li><a target="_self" href="/ecatalog/1387/jaipur-metro-rail-corporation-jmrc">Jaipur Metro Rail Corporation (JMRC)</a></li><li><a target="_self" href="/ecatalog/1641/jaipur-vidyut-vitran-nigam-limited-jvvnl">Jaipur Vidyut Vitran Nigam Limited (JVVNL)</a></li><li><a target="_self" href="/ecatalog/1293/mppeb-sub-engineer">MPPEB Sub Engineer</a></li><li><a target="_self" href="/ecatalog/1261/mppsc-assistant-engineer-ae">MPPSC Assistant Engineer (AE)</a></li><li><a target="_self" href="/ecatalog/1662/national-informatics-centre-nic">National Informatics Centre (NIC)</a></li><li><a target="_self" href="/ecatalog/1288/noida-metro-rail-corporation-nmrc">Noida Metro Rail Corporation (NMRC)</a></li><li><a target="_self" href="/ecatalog/1686/others">Others</a></li><li><a target="_self" href="/ecatalog/1134/paschim-gujarat-vij-company-limited-pgvcl">Paschim Gujarat Vij Company Limited (PGVCL)</a></li><li><a target="_self" href="/ecatalog/995/punjab-sate-power-corporation-limited-pspcl">Punjab Sate Power Corporation Limited (PSPCL)</a></li><li><a target="_self" href="/ecatalog/563/rrb-je-junior-engineer">RRB  JE (Junior Engineer)</a></li><li><a target="_self" href="/ecatalog/223/ssc-je">SSC JE</a></li><li><a target="_self" href="/ecatalog/1183/tata-iron-and-steel-company-limited-tisco">Tata Iron and Steel Company Limited (TISCO)</a></li><li><a target="_self" href="/ecatalog/1196/uttar-pradesh-metro-rail-corporation-upmrc">Uttar Pradesh Metro Rail Corporation (UPMRC)</a></li><li><a target="_self" href="/ecatalog/1040/uttar-pradesh-power-corporation-limited-uppcl">Uttar Pradesh Power Corporation Limited (UPPCL)</a></li><li><a target="_self" href="/ecatalog/1365/west-bengal-municipal-service-commission">West Bengal Municipal Service Commission</a></li><li><a target="_self" href="/ecatalog/846/west-bengal-state-electricity-transmission-company-limited-wbsetcl">West Bengal State Electricity Transmission Company Limited (WBSETCL)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Railway <span style="float:right;" onclick="window.location.href='/exams/railway/527';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/771/rrb-stenographer">RRB Stenographer</a></li><li><a target="_self" href="/ecatalog/156/railway-apprentice">Railway Apprentice</a></li><li><a target="_self" href="/ecatalog/568/railway-police-rpf">Railway Police (RPF)</a></li><li><a target="_self" href="/ecatalog/68/railway-recruitment-board-rrb">Railway Recruitment Board (RRB)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">PSUs & Research <span style="float:right;" onclick="window.location.href='/exams/psus-research/742';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/1141/bharat-heavy-electricals-limited-bhel">Bharat Heavy Electricals Limited (BHEL)</a></li><li><a target="_self" href="/ecatalog/1047/bharat-sanchar-nigam-limited-bsnl">Bharat Sanchar Nigam Limited (BSNL)</a></li><li><a target="_self" href="/ecatalog/1268/coal-india-limited">Coal India Limited</a></li><li><a target="_self" href="/ecatalog/1622/cochin-shipyard-limited-csl">Cochin Shipyard Limited (CSL)</a></li><li><a target="_self" href="/ecatalog/1716/dedicated-freight-corridor-corporation-of-india-limited-dfccil">Dedicated Freight Corridor Corporation of India Limited (DFCCIL)</a></li><li><a target="_self" href="/ecatalog/1403/electronics-corporation-of-india-limited-ecil">Electronics Corporation of India Limited (ECIL)</a></li><li><a target="_self" href="/ecatalog/1482/haryana-state-electronics-development-corporation-limited-hartron">Haryana State Electronics Development Corporation Limited (HARTRON)</a></li><li><a target="_self" href="/ecatalog/1029/hindustan-petroleum-corporation-limited-hpcl">Hindustan Petroleum Corporation Limited (HPCL)</a></li><li><a target="_self" href="/ecatalog/1321/indian-oil-corporation-limited-iocl">Indian Oil Corporation Limited (IOCL)</a></li><li><a target="_self" href="/ecatalog/1079/indian-space-research-organisation-isro">Indian Space Research Organisation (ISRO)</a></li><li><a target="_self" href="/ecatalog/869/indian-statistical-institute">Indian Statistical Institute</a></li><li><a target="_self" href="/ecatalog/1703/manganese-ore-india-limited-moil-limited">Manganese Ore India Limited (MOIL Limited)</a></li><li><a target="_self" href="/ecatalog/743/national-fertilizers-ltd-nfl">National Fertilizers Ltd. (NFL)</a></li><li><a target="_self" href="/ecatalog/1719/neyveli-lignite-corporation-india-limited-nlcil">Neyveli Lignite Corporation India Limited (NLCIL)</a></li><li><a target="_self" href="/ecatalog/1678/northern-coalfields-limited-ncl">Northern Coalfields Limited (NCL)</a></li><li><a target="_self" href="/ecatalog/893/nuclear-power-corporation-of-india-limited-npcil">Nuclear Power Corporation of India Limited (NPCIL)</a></li><li><a target="_self" href="/ecatalog/773/oil-india-limited">Oil India Limited</a></li><li><a target="_self" href="/ecatalog/978/oil-and-natural-gas-corporation">Oil and Natural Gas Corporation</a></li><li><a target="_self" href="/ecatalog/1465/rail-india-technical-and-economic-service-ltd-rites">Rail India Technical and Economic Service Ltd. (RITES)</a></li><li><a target="_self" href="/ecatalog/1142/steel-authority-of-india-limited-sail">Steel Authority of India Limited (SAIL)</a></li><li><a target="_self" href="/ecatalog/1180/telangana-state-southern-power-distribution-company-ltd-tsspdcl">Telangana State Southern Power Distribution Company Ltd. (TSSPDCL)</a></li><li><a target="_self" href="/ecatalog/1368/vizag-steel-plant-rashtriya-ispat-nigam-ltd-rinl">Vizag Steel Plant - Rashtriya Ispat Nigam Ltd. (RINL)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Professional Certification Courses <span style="float:right;" onclick="window.location.href='/exams/professional-certification-courses/558';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/278/it-certificate-programs">IT Certificate Programs</a></li><li><a target="_self" href="/ecatalog/559/sap">SAP</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Insurance <span style="float:right;" onclick="window.location.href='/exams/insurance/534';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/182/employees-state-insurance-corporation-esic">Employee's State Insurance Corporation (ESIC)</a></li><li><a target="_self" href="/ecatalog/211/general-insurance-corporation-of-india-gic">General Insurance Corporation of India (GIC)</a></li><li><a target="_self" href="/ecatalog/215/junior-officer-irda">Junior Officer (IRDA)</a></li><li><a target="_self" href="/ecatalog/121/lic">LIC</a></li><li><a target="_self" href="/ecatalog/227/nism">NISM</a></li><li><a target="_self" href="/ecatalog/1352/national-insurance-company-limited-nicl">National Insurance Company Limited (NICL)</a></li><li><a target="_self" href="/ecatalog/1136/oriental-insurance-company-limited-oicl">Oriental Insurance Company Limited (OICL)</a></li><li><a target="_self" href="/ecatalog/735/securities-and-exchange-board-of-india-sebi">Securities and Exchange Board of India (SEBI)</a></li><li><a target="_self" href="/ecatalog/160/the-new-india-assurance-company-limited-niacl">The New India Assurance Company Limited (NIACL)</a></li><li><a target="_self" href="/ecatalog/1083/united-india-insurance-company-uiic">United India Insurance Company (UIIC)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Online Test <span style="float:right;" onclick="window.location.href='/exams/online-test/574';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/575/centurion-academy">Centurion Academy</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Finance <span style="float:right;" onclick="window.location.href='/exams/finance/1096';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/1097/certified-associate-of-indian-institute-of-bankers-caiib">Certified Associate of Indian Institute of Bankers (CAIIB)</a></li><li><a target="_self" href="/ecatalog/1408/indian-institute-of-banking-and-finance-iibf">Indian Institute of Banking and Finance (IIBF)</a></li><li><a target="_self" href="/ecatalog/1099/junior-associate-of-indian-institute-of-bankers-jaiib">Junior Associate of Indian Institute of Bankers (JAIIB)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">School Level - All India <span style="float:right;" onclick="window.location.href='/exams/school-level-all-india/529';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/385/cbse">CBSE</a></li><li><a target="_self" href="/ecatalog/442/cbse-vbq">CBSE - VBQ</a></li><li><a target="_self" href="/ecatalog/444/cbse-aptitude">CBSE Aptitude</a></li><li><a target="_self" href="/ecatalog/425/english-olympiads">English Olympiads</a></li><li><a target="_self" href="/ecatalog/410/hbbvs">HBBVS</a></li><li><a target="_self" href="/ecatalog/394/icse">ICSE</a></li><li><a target="_self" href="/ecatalog/417/jawahar-navodaya-entrance">Jawahar Navodaya Entrance</a></li><li><a target="_self" href="/ecatalog/405/kvpy-kishore-vaigyanik-protsahan-yojana">KVPY (Kishore Vaigyanik Protsahan Yojana)</a></li><li><a target="_self" href="/ecatalog/412/mtse">MTSE</a></li><li><a target="_self" href="/ecatalog/408/nco-national-cyber-olympiad">NCO (National Cyber Olympiad)</a></li><li><a target="_self" href="/ecatalog/414/sainik-school-entrance">Sainik School Entrance</a></li><li><a target="_self" href="/ecatalog/965/science-olympiad-foundation-international-commerce-olympiad-sof-ico">Science Olympiad Foundation - International Commerce Olympiad (SOF ICO)</a></li><li><a target="_self" href="/ecatalog/966/science-olympiad-foundation-international-general-knowledge-olympiad-sof-igko">Science Olympiad Foundation - International General Knowledge Olympiad (SOF IGKO)</a></li><li><a target="_self" href="/ecatalog/964/science-olympiad-foundation-international-mathematics-olympiad-sof-imo">Science Olympiad Foundation - International Mathematics Olympiad (SOF IMO)</a></li><li><a target="_self" href="/ecatalog/963/science-olympiad-foundation-national-science-olympiad-sof-nso">Science Olympiad Foundation - National Science Olympiad (SOF NSO)</a></li><li><a target="_self" href="/ecatalog/502/smart-test">Smart Test</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Law, Arts, Commerce <span style="float:right;" onclick="window.location.href='/exams/law-arts-commerce/530';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/248/aibe-bar-council">AIBE (Bar Council)</a></li><li><a target="_self" href="/ecatalog/1711/bachelor-of-arts-entrance-ba">Bachelor of Arts Entrance (BA)</a></li><li><a target="_self" href="/ecatalog/258/cma-foundation">CMA Foundation</a></li><li><a target="_self" href="/ecatalog/244/commerce">Commerce</a></li><li><a target="_self" href="/ecatalog/268/french">French</a></li><li><a target="_self" href="/ecatalog/250/gandhian-studies">Gandhian Studies</a></li><li><a target="_self" href="/ecatalog/242/institute-of-chartered-accountants-of-india-icai">Institute of Chartered Accountants of India (ICAI)</a></li><li><a target="_self" href="/ecatalog/233/law-entrance">Law Entrance</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">School Level - State Boards <span style="float:right;" onclick="window.location.href='/exams/school-level-state-boards/949';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/452/andhra-pradesh-board">Andhra Pradesh Board</a></li><li><a target="_self" href="/ecatalog/1541/bihar-board">Bihar Board</a></li><li><a target="_self" href="/ecatalog/475/gujarat-board">Gujarat Board</a></li><li><a target="_self" href="/ecatalog/1575/haryana-board">Haryana Board</a></li><li><a target="_self" href="/ecatalog/1582/himachal-pradesh-board">Himachal Pradesh Board</a></li><li><a target="_self" href="/ecatalog/484/jammu-and-kashmir-board">Jammu and Kashmir Board</a></li><li><a target="_self" href="/ecatalog/1553/jharkhand-board">Jharkhand Board</a></li><li><a target="_self" href="/ecatalog/446/kerala-board">Kerala Board</a></li><li><a target="_self" href="/ecatalog/466/madhya-pradesh-board">Madhya Pradesh Board</a></li><li><a target="_self" href="/ecatalog/472/maharashtra-board">Maharashtra Board</a></li><li><a target="_self" href="/ecatalog/435/odisha-board">Odisha Board</a></li><li><a target="_self" href="/ecatalog/437/punjab-board">Punjab Board</a></li><li><a target="_self" href="/ecatalog/875/rajasthan-board">Rajasthan Board</a></li><li><a target="_self" href="/ecatalog/455/tamil-nadu-board">Tamil Nadu Board</a></li><li><a target="_self" href="/ecatalog/1567/uttar-pradesh-up-board">Uttar Pradesh (UP Board)</a></li><li><a target="_self" href="/ecatalog/478/uttarakhand-board">Uttarakhand Board</a></li><li><a target="_self" href="/ecatalog/422/west-bengal-board">West Bengal Board</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Foreign Education <span style="float:right;" onclick="window.location.href='/exams/foreign-education/532';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/46/act">ACT</a></li><li><a target="_self" href="/ecatalog/48/gmat">GMAT</a></li><li><a target="_self" href="/ecatalog/38/gre">GRE</a></li><li><a target="_self" href="/ecatalog/35/ielts">IELTS</a></li><li><a target="_self" href="/ecatalog/1055/international-english-proficiency">International English Proficiency</a></li><li><a target="_self" href="/ecatalog/33/pte">PTE</a></li><li><a target="_self" href="/ecatalog/41/sat">SAT</a></li><li><a target="_self" href="/ecatalog/44/sat-subject">SAT (Subject)</a></li><li><a target="_self" href="/ecatalog/622/toefl">TOEFL</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Designing <span style="float:right;" onclick="window.location.href='/exams/designing/522';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/684/architecture">Architecture</a></li><li><a target="_self" href="/ecatalog/1209/army-institute-of-fashion-and-design-aifd">Army Institute of Fashion and Design (AIFD)</a></li><li><a target="_self" href="/ecatalog/361/fddi-footwear-design-and-development">FDDI (Footwear Design And Development)</a></li><li><a target="_self" href="/ecatalog/239/fashion-designing">Fashion Designing</a></li><li><a target="_self" href="/ecatalog/1221/national-institute-of-fashion-technology-nift">National Institute of Fashion Technology (NIFT)</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">IT Placement Papers <span style="float:right;" onclick="window.location.href='/exams/it-placement-papers/541';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/166/amcat">AMCAT</a></li><li><a target="_self" href="/ecatalog/1358/amazon-web-services-aws">Amazon Web Services (AWS)</a></li><li><a target="_self" href="/ecatalog/105/placement-papers">Placement Papers</a></li><li><a target="_self" href="/ecatalog/329/programming-languages">Programming Languages</a></li><li><a target="_self" href="/ecatalog/170/elitmus">eLitmus</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Defence & Police <span style="float:right;" onclick="window.location.href='/exams/defence-police/517';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/95/a-p-police">A P Police</a></li><li><a target="_self" href="/ecatalog/1234/assam-police">Assam Police</a></li><li><a target="_self" href="/ecatalog/732/assam-rifles">Assam Rifles</a></li><li><a target="_self" href="/ecatalog/138/bsfasi-hc">BSF-ASI/HC</a></li><li><a target="_self" href="/ecatalog/882/bihar-police">Bihar Police</a></li><li><a target="_self" href="/ecatalog/207/central-armed-police-forces-capf-ac">Central Armed Police Forces CAPF (AC)</a></li><li><a target="_self" href="/ecatalog/718/central-industrial-security-force-cisf">Central Industrial Security Force (CISF)</a></li><li><a target="_self" href="/ecatalog/862/central-reserve-police-force-crpf">Central Reserve Police Force (CRPF)</a></li><li><a target="_self" href="/ecatalog/136/coast-guard">Coast Guard</a></li><li><a target="_self" href="/ecatalog/780/delhi-police">Delhi Police</a></li><li><a target="_self" href="/ecatalog/1312/goa-police">Goa Police</a></li><li><a target="_self" href="/ecatalog/708/haryana-police">Haryana Police</a></li><li><a target="_self" href="/ecatalog/369/ind-maritime-imu-cet-ug">Ind. Maritime - IMU CET (UG)</a></li><li><a target="_self" href="/ecatalog/97/indian-air-force-iaf">Indian Air Force (IAF)</a></li><li><a target="_self" href="/ecatalog/848/indian-army">Indian Army</a></li><li><a target="_self" href="/ecatalog/710/indian-navy">Indian Navy</a></li><li><a target="_self" href="/ecatalog/119/intelligence-bureau">Intelligence Bureau</a></li><li><a target="_self" href="/ecatalog/1493/jammu-kashmir-police">Jammu & Kashmir Police</a></li><li><a target="_self" href="/ecatalog/1066/karnataka-state-police-ksp">Karnataka State Police (KSP)</a></li><li><a target="_self" href="/ecatalog/204/madhya-pradesh-police">Madhya Pradesh Police</a></li><li><a target="_self" href="/ecatalog/1692/meghalaya-police">Meghalaya Police</a></li><li><a target="_self" href="/ecatalog/1011/punjab-police">Punjab Police</a></li><li><a target="_self" href="/ecatalog/755/rajasthan-police">Rajasthan Police</a></li><li><a target="_self" href="/ecatalog/1000/telangana-police">Telangana Police</a></li><li><a target="_self" href="/ecatalog/740/territorial-army">Territorial Army</a></li><li><a target="_self" href="/ecatalog/92/up-police-upp">UP Police (UPP)</a></li><li><a target="_self" href="/ecatalog/84/upsc-cds">UPSC CDS</a></li><li><a target="_self" href="/ecatalog/86/upsc-nda">UPSC NDA</a></li><li><a target="_self" href="/ecatalog/1249/west-bengal-police">West Bengal Police</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">License <span style="float:right;" onclick="window.location.href='/exams/license/939';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/942/australia">Australia</a></li><li><a target="_self" href="/ecatalog/940/india">India</a></li><li><a target="_self" href="/ecatalog/946/usa-canada">USA & Canada</a></li><li><a target="_self" href="/ecatalog/944/united-kingdom">United Kingdom</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Skill, Aptitude and Language Test <span style="float:right;" onclick="window.location.href='/exams/skill-aptitude-and-language-test/523';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/274/aptitude">Aptitude</a></li><li><a target="_self" href="/ecatalog/645/arabic">Arabic</a></li><li><a target="_self" href="/ecatalog/1089/banking-financial-awareness">Banking & Financial Awareness</a></li><li><a target="_self" href="/ecatalog/643/chinese">Chinese</a></li><li><a target="_self" href="/ecatalog/1477/computer-basics">Computer Basics</a></li><li><a target="_self" href="/ecatalog/1433/computer-systems">Computer Systems</a></li><li><a target="_self" href="/ecatalog/1497/design-and-creativity">Design And Creativity</a></li><li><a target="_self" href="/ecatalog/646/dutch">Dutch</a></li><li><a target="_self" href="/ecatalog/263/english">English</a></li><li><a target="_self" href="/ecatalog/260/general-knowledge">General Knowledge</a></li><li><a target="_self" href="/ecatalog/1071/general-studies">General Studies</a></li><li><a target="_self" href="/ecatalog/638/german">German</a></li><li><a target="_self" href="/ecatalog/632/hindi">Hindi</a></li><li><a target="_self" href="/ecatalog/1068/hindi-language">Hindi Language</a></li><li><a target="_self" href="/ecatalog/276/iq">IQ</a></li><li><a target="_self" href="/ecatalog/1467/internet">Internet</a></li><li><a target="_self" href="/ecatalog/642/japanese">Japanese</a></li><li><a target="_self" href="/ecatalog/633/kannada">Kannada</a></li><li><a target="_self" href="/ecatalog/640/mandarin">Mandarin</a></li><li><a target="_self" href="/ecatalog/636/marathi">Marathi</a></li><li><a target="_self" href="/ecatalog/280/microsoft-office">Microsoft Office</a></li><li><a target="_self" href="/ecatalog/286/ncat">NCAT</a></li><li><a target="_self" href="/ecatalog/904/nsdc">NSDC</a></li><li><a target="_self" href="/ecatalog/1454/operations">Operations</a></li><li><a target="_self" href="/ecatalog/1634/personal-effectiveness">Personal Effectiveness</a></li><li><a target="_self" href="/ecatalog/644/portuguese">Portuguese</a></li><li><a target="_self" href="/ecatalog/272/psychometric">Psychometric</a></li><li><a target="_self" href="/ecatalog/1417/research-analytics">Research & Analytics</a></li><li><a target="_self" href="/ecatalog/1422/sales-marketing">Sales & Marketing</a></li><li><a target="_self" href="/ecatalog/637/sanskrit">Sanskrit</a></li><li><a target="_self" href="/ecatalog/639/spanish">Spanish</a></li><li><a target="_self" href="/ecatalog/1625/spoken-english">Spoken English</a></li><li><a target="_self" href="/ecatalog/971/tv-shows">TV Shows</a></li><li><a target="_self" href="/ecatalog/634/tamil">Tamil</a></li><li><a target="_self" href="/ecatalog/635/telugu">Telugu</a></li><li><a target="_self" href="/ecatalog/641/urdu">Urdu</a></li>
+                    </ul>
+                </li>
+            
+                <li class="Ts_more_exm_name">
+                    <a href="javascript:void(0);">Others <span style="float:right;" onclick="window.location.href='/exams/others/533';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
+                    <ul class="Ts_more_sublist" style="display: block;">
+                        <li><a target="_self" href="/ecatalog/1495/bsc-msc-entrance-examination">B.Sc. & M.Sc. Entrance Examination</a></li><li><a target="_self" href="/ecatalog/812/bhu-clerk---librarian">BHU Clerk / Librarian</a></li><li><a target="_self" href="/ecatalog/1689/central-universities-common-entrance-test-cucet">Central Universities Common Entrance Test (CUCET)</a></li><li><a target="_self" href="/ecatalog/1446/christ-university-entrance-test-cuet">Christ University Entrance Test (CUET)</a></li><li><a target="_self" href="/ecatalog/906/citizenship">Citizenship</a></li><li><a target="_self" href="/ecatalog/1535/current-affairs">Current Affairs</a></li><li><a target="_self" href="/ecatalog/365/hsee-iit-madras">HSEE (IIT Madras)</a></li><li><a target="_self" href="/ecatalog/842/iit-jam">IIT JAM</a></li><li><a target="_self" href="/ecatalog/508/ipm-olympiads">IPM Olympiads</a></li><li><a target="_self" href="/ecatalog/130/informatics-asstt-doitc">Informatics Asstt. (DOITC)</a></li><li><a target="_self" href="/ecatalog/1085/institute-of-company-secretaries-of-india-icsi">Institute of Company Secretaries of India (ICSI)</a></li><li><a target="_self" href="/ecatalog/351/jexpo">JEXPO</a></li><li><a target="_self" href="/ecatalog/367/lpu-nest">LPU (NEST)</a></li><li><a target="_self" href="/ecatalog/353/mass-communication">Mass Communication</a></li><li><a target="_self" href="/ecatalog/440/polytechnic-diploma">Polytechnic Diploma</a></li><li><a target="_self" href="/ecatalog/1342/sam-higginbottom-university-of-agriculture-technology-and-sciences-shuats">Sam Higginbottom University of Agriculture, Technology and Sciences (SHUATS)</a></li>
+                    </ul>
+                </li>
+            
+                    </ul>
                 </div>
             </div>
-          </div>
         </div>
-      </div>
-    </div>
-	</div>
+        
+                        {% end %}
+                        <div class="TsH_rightMenu_nav">
+                            <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                
+            <li class="TsH_moreEx"><a>Exams <i class="fa fa-angle-down"></i></a>
+                <ul class="TsH_More_examMmenu"><li><a target="_self" href="/exams/banking/521">Banking</a></li><li><a target="_self" href="/exams/government-exams/525">Government Exams</a></li><li><a target="_self" href="/exams/ssc/531">SSC</a></li><li><a target="_self" href="/exams/civil-services/518">Civil Services</a></li><li><button id="more_exam_click" class="TsH_exam_click_btn"><i class="fa fa-plus" aria-hidden="true"></i>More Exams</button></li></ul>
+            </li>
+        
+                                {% end %}
+                                
+                                
+                               <li>
+									<img src="{{ static_url('images/Testseries-Promotional-Page-components/Helpdesk-No.png') }}"
+										class="img-fluid" style="width: 84%; margin-left: 15%;" alt="">
 
-<div class="final_save" style="border-bottom:3px solid #f1f1f1;margin-bottom:40px">
-	<div class="save_time" >
-	      <div class="container-fluid" style="margin:0">
-	        <div class="row" >
-	          <div class="col-lg-3 col-md-3 col-sm-12 col-xs-1 col-12" style="padding:0;background-color:#f1f1f1;border-radius:0 10px 10px 0" >
-	            <div class="row adjust_text" >
-	              <p class="save_text"><span style="font-weight:700">SAVE YOUR STUDY TIME</span><br>UPTO<span style="font-weight:900"> 40%</span></p>
-				</div>
-				<div class="division-img">
-					<img class="img-responsive" src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" />
-				</div>
-			  </div>
-			  <div class="col-lg-9 col-md-9 col-sm-12" style="margin-top: 2%;">
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
-					<div class="lose">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
-					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Perform.png') }}" alt="" style="max-width:100%">
-								<span class="perform">Perform</span>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose" style="margin-right:5px;">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose" style="margin-right:5px;">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
-					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Analysis.png') }}" alt="" style="max-width:100%">
-					<span class="analysis">Analysis</span>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose"style="margin-right:5px;">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose"style="margin-right:5px;">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2"style="padding:0">
-					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Improvement.png') }}" alt="" style="max-width:100%">
-					<span class="improvement">Improvement</span>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose">
-					</div>
-				  </div>
-				  <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"style="padding:0">
-					<div class="lose">
-					</div>
-				  </div>
-			  </div>
-	        </div>
-	      </div>
-	    </div>
-</div>
-
-
-	<div class="vernacular">
-      <div class="container-fluid" style="position:relative;">
-				<div class="row" style="margin-left:auto;margin-right:auto">
-					<img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Vernacular-Languages.jpg') }}" alt="" style="max-width:100%;margin:auto;margin-top:20px">
-					<div class="intro" ><span style="font-weight:800">India's Biggest Test Series</span> <br> in all <span style="font-weight:700;color:#bd1717">9 Vernacular Languages</span></div>
-				</div>
-      </div>
-  </div>
-
-
-  <div class="new_page" id="new_page" >
-			<div class="container">
-        <div class="heading_up" style="text-align:center;margin:40px">
-					<p class="heading_papers" style="margin:0">Get plethora of mock tests, quizes & practice</p>
-            <p class="heading_papers" >tests freely available for you</p>
-        </div>
-        <div class="row conten">
-          <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 siderbar_menu" id="siderbar_menu">
-        			<li class="l0" ng-repeat="examData in allExamsData" ng-init="lShowl1= ($index==0 ? true :false)">
-                <div class="row justify-align-start">
-                  <div ng-class="lShowl1 ? 'l0clicked' : ''" class="col z" ng-click="fetchSingleL0ExamData($index); lShowl1 = !lShowl1" onclick="minimizel0(this)" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;text-align:left;padding:10px">
-										<div style="display:flex">
-											<span class="NwH_arrow"><i ng-class="lShowl1 ? 'fa fa-caret-down' : 'fa fa-caret-right'" aria-hidden="true"></i></span>
-											<span  class="examName" style="font-weight:500" title="{{!examData.name}}" ng-bind="examData.name"></span>
-										</div>
-                  </div>
-                </div>
-        				<ul class="l0sub" id="l0sub" ng-show="lShowl1 && showL1" style="display: block;">
-        					<li class="l1"  ng-repeat="l1Data in allExamsData[$index].L1" >
-										<span ng-bind="l1Data.name" class="c" onclick="chooseone(this)" ng-click="fetchSingleL1ExamData($parent.$index,$index);minimizel1();"></span>
-        				  </li>
-        			 	</ul>
-        			</li>
-          </div>
-		  <div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 main_c" style="padding-bottom:30px">
-				<div ng-show="!(currentL1Data[currentL1OngoingIndex].L2.length>0)" style="transition:all 500ms linear; position:absolute;top:0;left:0;width:100%;height:100%;background-color:#5f5f5fc9;z-index: 9;"></div>
-				<div ng-show="currentL1Data[currentL1OngoingIndex].L2.length>0">
-					<div class="content">
-						<div class="arrow-button left-button">
-							<i class="fa fa-chevron-circle-left" aria-hidden="true"></i>
-						</div>
-						<ul class="l1sub"  id="l1sub" style="display: block;margin-bottom:0 !important;padding-bottom:10px;padding-left: 36px;padding-right: 36px;">
-							<li class="l2 d" onclick="choosetwo(this)" ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2" ng-click="fetchL2_L5ExamData(l2Data);">
-								<span href="#menu2" data-toggle="tab"  ng-bind="l2Data[0]"></span>
-							</li>
-						</ul>
-						<div class="arrow-button right-button">
-							<i class="fa fa-chevron-circle-right" aria-hidden="true"></i>
-						</div>
-	
-						<div id="menu2" class="tab-pane ">
-	
-					<div class="info" id="whole" style="display: none;" ng-show="test_title">
-										<h3 id="info"><span  ng-bind="test_title"></span></h3>
-										<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"></p>
-										<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()">Read More</a></span>
-					</div>
-	
-					<div class="papers">
-										<div style="white-space:nowrap">
-											<h3 style="padding:10px;text-overflow:ellipsis;overflow:hidden;margin-bottom:0;" ng-bind="test_heading"></h3>
-										</div>
-					  <div class="l5">
-						<li ng-repeat="pap in L2_L5ExamData">
-	
-												<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0;margin-left:30px;">
-							<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
-							  <div class="row">
-								<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12" style="padding-right:0">
-								  <div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;" class="row name_2">
-									<span ng-bind="pap[0][0]"></span>
-								  </div>
-								  <div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"class="row">
-									<span class="name_1" style="font-size:1.3rem;font-weight:bold;text-overflow:ellipsis;overflow:hidden" ng-bind="pap[0][0]"></span>
-								  </div>
-								</div>
-								<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod">
-									Duration
-								  <br>  <span class="must_hide">:</span> <span ng-bind="min_converter(pap[0][3])"></span>
-								</div>
-								<div class="col-2 must_hide between_two">
-								  <span>|</span>
-								</div>
-								<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod" style="padding:0">
-									Question
-								  <br>  <span class="must_hide">:</span>    <span ng-bind="pap[0][1]"></span>
-								</div>
-							  </div>
-							</div>
-							<div class="col-lg-4 col-md-4 col-sm-6 col-xs-6 col-6 translate_text">
-														<div class="row">
-								<div class="col-4" style="padding-right:0">
-																<img class="img-responsive lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}" style="max-width:100%" alt=""/>
-								</div>
-								<div class="col-8" style="padding:0">
-								  <a class="l5start" ng-href={{!pap[0][5]}}>Start Now</a>
-								</div>
-							  </div>
-							</div>
-						  </div>
-						</li>
-						<div id="no_test" style="display:none">
-							<h4 class="text-center" style="margin-top: 7px;">No Free Tests</h4>
-						</div>
-					  </div>
-					</div>
-						</div>
-					</div>
-					<div class="row">
-						<div class="ml-auto">
-							<a class="VML5button" ng-href="{{!l2_index_url}}"style="color:white">
-								VIEW ALL<span class="material-icons" style="vertical-align:middle">trending_flat</span>
-							</a>
-						</div>
-					</div>
-				</div>
-          </div>
-        </div>
-
-  		</div>
-
-	</div>
-
-
-	<div class="hope">
-    <div class="comments">
-      <div class="container-fluid">
-        <div class="" style="text-align:center;margin:40px">
-          <h1 >Students Loves Us</h1>
-        </div>
-
-              <section id="content-slider" class="content-slider">
-                <li>
-                  <div class="NwH_studentComnt">
-                      <img class="img-responsive lozad" data-src="{{ static_url('images/test1-06022020.png') }}" alt="student"/>
-                      <div class="cont">
-                        <h4>Pradeep Tripathi</h4>
-                        <p class="stuExam-Name">UGC NET Commerce 2019 </p>
-                        <p class="testimonialReadMore">I am glad to have invested in NTA UGC-NET Test Series. The mocks were quite pertinent and offered the same questions that I got in the exam. Grateful to EG Test Series for helping me clear NET. Would recommend to all! Roll No: UP0305211390</p>
-                      </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/test2-06022020.png') }}" alt="student"/>
-                    <div class="cont">
-                      <h4>Kaanad Wanchoo</h4>
-                      <p class="stuExam-Name">UPSC CDS 1 2019 (AIR-3), AFCAT 2 2019 (246/300) </p>
-                      <p class="testimonialReadMore">The thorough content offered by EduGorilla Test Series helped me a lot while preparing for the armed forces. Their Defence package is highly recommended.</p>
+								</li>
+			
+			
+			
+							</ul>
+                        </div>
                     </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/testimonial4.png') }}" alt="student"/>
-										  <div class="cont">
-                        <h4>Ayushi Agarwal</h4>
-                        <p class="stuExam-Name">NCHM JEE 2019 </p>
-                        <p class="testimonialReadMore">I feel extremely happy to say that I qualified NCHM JEE 2019 and secured a good rank. I would like to thank EduGorilla to be my guiding light for my pursuit. I was completely clueless until EduGorilla came to my rescue. The highly-competent test series has helped me to qualify NCM JEE. In fact, 11 questions were exactly same as on the mock test series of EduGorilla. This test series have helped to prepare well and be confident about my preparation for the same. Thank you so much!</p>
-                      </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/gaurav.png') }}" alt="student">
-										  <div class="cont">
-                        <h4>Gourav Kumawat</h4>
-                        <p class="stuExam-Name">IISER Bhopal </p>
-                        <p class="testimonialReadMore">I have used EduGorilla's IISER (SCB) Test Series. According to me , this is the only website that provides mock test for IAT. There were a lot of questions that exactly matched from this test series. I am very thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
-                      </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/3.png') }}" alt="Edugorilla Testimonial of Reena">
-										    <div class="cont">
-                          <h4>Reena Raj</h4>
-                      <p class="stuExam-Name">SSC CGL 2017</p>
-                      <p class="testimonialReadMore">I am thankful to EduGorilla Test Series. It has improved my speed to a great extent. These test series are economical and effective. I will suggest all SSC Aspirants to try EG Test Series.</p>
-                        </div>
-                </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/pr.png') }}" alt="Edugorilla Testimonial of Aman">
-										<div class="cont">
-                      <h4>Aman Rai</h4>
-                      <p class="stuExam-Name">IIT-JEE 2018</p>
-                      <p class="testimonialReadMore">This is the best Test Series for IIT-JEE aspirants. It is so extensive, covering all the important chapters of IIT-JEE syllabus. The question level is good according to the level of IIT paper.</p>
+                </nav>
+            </div>
+            
+            <!-- Activation Key Modal Start -->
+            <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
+                <div class="TS_PromoMmodal_content">
+                    <div class="TS_PromoMmodal_header">
+                        <span class="coupon_close" ng-click="close_rmodel_sub()">&times;</span>
                     </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="NwH_studentComnt">
-										<img class="img-responsive lozad" data-src="{{ static_url('images/ma.png') }}" alt="Edugorilla Testimonial of Prerna">
-										  <div class="cont">
-                        <h4>Prerna Yadav</h4>
-                        <p class="stuExam-Name">UPSC Aspirant</p>
-                        <p class="testimonialReadMore">Generally online test series are not available for UPSC aspirants. But EduGorilla provides them here in its Test Series portal. It is a great help for the UPSC aspirants.</p>
-                      </div>
-                  </div>
-                </li>
-              </section>
-							<div class="row butons" >
-								<div class="btns on_right">
-									<a type="button" id="goToPrevSlide">
-	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
-	                  </a>
-	                <a type="button" id="goToNextSlide">
-	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
-	              </a>
-	              </div>
-							</div>
+                    <div class="TS_PromoMmodal_body">
+                        <div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
+                            <b class="TS_promo_heading">Please enter your 10 digit Activation Key below</b>
+                            <form class="TS_code_enter_form">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
+                                </div>
+                                    <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
+                            </form>
+                            <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
+                        </div>
+                        <div class="TS_promoCode_part_2" ng-show="rmodel_sub==2">
+                            <b class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</b>
+                            <ul class="ts_unlock_test_list style_scroll">
+                                <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
+                                    <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
+                                    <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
+                                        <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
+                                    </label>
+                                </li>
+                            </ul>
+                            <div class="ts_unlock_subtest style_scroll" ng-hide="btnStatus">
+                                <div class="unlock_subtestName" ng-repeat="y in showCouponData">
+                                    <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
+                                    <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
+                                </div>
+                            </div>
+                            <button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block Ts_code_submit Ts_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
+                        </div>
 
-      </div>
-    </div>
-
-		<div class="EduatGlance" style="margin-top:40px;margin-bottom:40px;">
-			  <div class="container" >
-          <div class="row d-flex flex-wrap align-items-center" style="width:100%">
-            <div class="col-6">
-							<img src="{{ static_url('images/Testseries-Promotional-Page-components/our_glance.png') }}" alt="" style="max-width:100%">
+                        <div class="TS_promoCode_part_3" ng-show="rmodel_sub==3">
+                            <p class="attentionText">You will not be able to change the package after this!</p>
+                            <p class="attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
+                            <form ng-if="!isLoggedIn()" method="GET" action="/payment">
+                                <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
+                                <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
+                                <div class="Ts_warningBtn">
+                                    <div class="Ts_warningBtn_left">
+                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
+                                    </div>
+                                    <div class="Ts_warningBtn_right">
+                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
+                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
+                                <input type="hidden" id="pack_id_header" ng-value="packageId">
+                                <div class="Ts_warningBtn">
+                                    <div class="Ts_warningBtn_left">
+                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
+                                    </div>
+                                    <div class="Ts_warningBtn_right">
+                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="activation_code_form_div"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col-6" margin:40px>
-              <div class="row glance_head">
-                EduGorilla at a Glance
-              </div>
-              <div class="row">
-                <hr>
-              </div>
-              <div class="row glance_text">
-                <div class="col-6 glance_text">
-                  <span ng-bind="analyticsData.users"></span>
-                </div>
-                <div class="col-6 glance_text">
-                  <span ng-bind="analyticsData.questions_attempted"></span>
-                </div>
-              </div>
-              <div class="row whole_sub" style="margin-bottom:5px;color:#aaa;margin-top:-10px">
-                <div class="col-6 sub_text">
-                  (Users)
-                </div>
-                <div class="col-6 sub_text">
-                  (Questions Attempted)
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-6 glance_text">
-                  <span ng-bind="analyticsData.exams"></span>
-                </div>
-                <div class="col-6 glance_text">
-                  <span ng-bind="analyticsData.tests"></span>
-                </div>
-              </div>
-              <div class="row whole_sub" style="color:#aaa;margin-top:-10px">
-                <div class="col-6 sub_text">
-                  (Exams)
-                </div>
-                <div class="col-6 sub_text">
-                  (Tests)
-                </div>
-              </div>
-            </div>
-          </div>
+            <!-- Activation Key Modal End -->
 
+            <!-- Package Expired Start -->
+            <div class="alert_container" ng-show="boughtPackageExpired">
+                <div class="alert_cell">
+                    <div class="alert_ alert_red alert_add-margin">
+                        <div class="alert_content">
+                            <p class="alert_type" ng-bind="errorTitle"></p>
+                            <p class="alert_message" ng-bind="errorIMsg"></p>
+                        </div>
+                        <div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
+                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
+                                <path fill-rule="evenodd" d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Package Expired End -->
+
+            <!-- Google OneTap Login Start -->
+            {% if r_data.get('social_login_google_cl_id') or r_data.get('social_login_fb_app_id') %}
+            <div id="fb_go_signup_base" class="test_series_modal">
+                <div class="test_series_modal-content">
+                    <div class="test_series_modal-header">
+                    </div>
+                    <div class="test_series_modal-body">
+                        <p ng-show="go_fb_login==1">Enter Your Phone No to verify Yourself</p>
+                        <form ng-submit="verify_go_fb_phone(fb_go_phone_no)" ng-show="go_fb_login==1">
+                            <div class="form-group">
+                                <input type="hidden" id="temp" ng-model="token">
+                                <input type="text" pattern="[0-9]{10}" class="form-control" ng-model="fb_go_phone_no" placeholder="Enter your phone no Please">
+                            </div>
+                            <button ng-disabled="!fb_go_phone_no || phoneVerifyProgress" type="submit" class="btn btn-default">Submit
+                                <span class="ro" ng-show="phoneVerifyProgress">
+                                    <span class="rotate_icon" style="margin-top:-2px;">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <p class="text-danger" ng-if="go_fb_login_error" ng-bind="go_fb_login_error"></p>
+                        </form>
+                        <p ng-show="go_fb_login==2">We've sent you a message on your phone, please enter the OTP to verify yourself.</p></p>
+                        <form ng-submit="otp_verify_fb_go_user(fb_go_otp, fb_go_phone_no_re, token_re)" ng-show="go_fb_login==2">
+                            <div class="form-group">
+                                <input type="hidden" ng-model="token_re">
+                                <input type="hidden" ng-model="fb_go_phone_no_re">	
+                                <input type="text" pattern="[0-9]{6}" class="form-control" ng-model="fb_go_otp" placeholder="Enter the OTP Please">
+                            </div>
+                            <button ng-disabled="!fb_go_otp || fb_go_otp_verified" type="submit" class="btn btn-default">Submit
+                                <span class="ro" ng-show="fb_go_otp_verified" style="margin-top:-2px;">
+                                    <span class="rotate_icon">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <button ng-disabled="resent_fb_go" type="button" ng-click="resend_otp_go_fb(fb_go_phone_no_re, token_re)" class="btn btn-default">Resend OTP
+                                <span class="ro" ng-show="resent_fb_go">
+                                    <span class="rotate_icon" style="margin-top:-2px;">
+                                        <i class="fa fa-spinner" aria-hidden="true"></i>
+                                    </span>
+                                </span>
+                            </button>
+                            <p ng-bind="go_fb_login_error_otp"></p>
+                            <p ng-bind="resend_fb_go_msg"></p>
+                        </form>
+                        <p class="text-success" ng-if="go_fb_login==3">Success!! You will be redirected in a moment.</p>
+                    </div>
+                </div>
+            </div>
+            {% end %}
+            <!-- Google OneTap Login End -->
         </div>
+    
+    </header>
+	<content>
+		<div id="ajaxLoadingSignUpBase" class="update_loading">
+			<img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" />
 		</div>
+		
+		<div class="main_class_1" ng-controller="newpageController" ng-cloak ng-init="initialLoading()">
 
+			<div class="nahi" id="nahi">
+				<div class="top">
+					<!-- <img class="lozad small_banner"
+				src="{{ static_url('images/Testseries-Promotional-Page-components/Banner_small.jpg') }}" alt=""
+				style="max-width:100%"> -->
+					<div class=" container Tleft">
+						<div class="row">
+							<div class="col-xs-4 col-md-4 col-sm-12 top_l" style="padding-top:9%; padding-left: 0;">
+								<h2 style="white-space:nowrap;font-weight:bold; font-size: 36px;">Practice free Mock
+									Tests</h2>
+								<p id="Enhance">Enhance your exam Preparation with free mock tests</p>
+								<button style="margin-top: 10%; padding: 8px 30px;" class="StartButton"
+									onclick="smoothScroll(document.getElementById('new_page'))">START
+									NOW</button>
+							</div>
+							<div class="col-md-4 col-sm-12 form_col" style="margin-left: 31.5%;">
+								<div class="form">
+									<div class="row">
+										<h3 style="font-size: 1.5em; margin: 0px; padding: 15px;">Sign up now to Attempt/ Practice free
+											Mock
+											Tests</h3>
+									</div>
+									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
+									<form class="form-horizontal" name="sign_up_user1">
+										<div class="row" style="margin-top: 2%;">
+											<div class="col">
+												<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name"
+													ng-model="full_name" value="{{!full_name}}" class="form-control"
+													id="name" placeholder="Full Name" required>
 
-		<div class="collection" style="margin-bottom:40px;margin-top:40px;padding-bottom:10px">
-			<div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
-				<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
-					<h1 class="collect_head">With collection of expected questions</h1>
-				</div>
-							<ul id="collection" class="collections">
-								{% for idx, node in enumerate(r_data['homepage_slider']) %}
-								<li>
-									<div class="something">
-										<div class="row d-flex flex-wrap align-items-center">
-											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 mob_text" style="text-align:left">
-												<p class="slider_title">{% raw node['title'] %}</p>
-												<p class="slider_comp">{% raw node['descr'] %}</p>
 											</div>
-											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 ">
-													<img class="img-responsive lozad" data-src="{{ node['img'] }}" alt="{% raw node['title'] %} image" style="max-width:100%">
+										</div>
+										<div class="row">
+											<div class="col">
+												<input type="email" name="email" ng-model="email" value="{{!email}}"
+													autocomplete="email" class="form-control" id="email"
+													placeholder="Email" required>
+
+											</div>
+										</div>
+										<div class="row">
+											<div class="col">
+												<input type="text" pattern="[0-9]{4,13}" name="phone_no"
+													ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no"
+													class="form-control" id="number" placeholder="Phone no." required>
+
+											</div>
+										</div>
+										<div class="row " style="text-align: center">
+											<div class="col-10" style="padding-left:30px;">
+												<div class="row hold">
+													<div class="col-10" style="padding-left:0px;padding-right:0px;">
+														<input type="password" class="form-control pwd " pattern=".{6,}"
+															name="password" ng-model="password" value="{{!password}}"
+															autocomplete="password" id="pwd" placeholder="Password"
+															required>
+													</div>
+													<div class="col-2" style="padding:0">
+														<span class="material-icons reveal">
+															visibility_off
+														</span>
+													</div>
+
+												</div>
+											</div>
+											<div class="col-2" style="text-align: left;padding:0">
+												<button ng-click="signup();" type="submit" class="btn" name="button"
+													style="padding: 0;outline: none;width: 94%;height: 46px; margin-left: -10px;  border: 0;background-color: #bd1717;border-radius: 10px;"
+													ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !email) ? true : false)">
+													<span class="material-icons" style="padding-top: 5px;color: white;">
+														arrow_right_alt
+													</span>
+												</button>
+											</div>
+										</div>
+										<div class="row social">
+											<hr style="width: 15%; margin-top: 12px !important;"> or
+											<img class="lozad" onclick="fbLogin();"
+												src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}"
+												alt=""
+												style="max-width:100%;width:25px;height:25px;margin-left:10px;cursor:pointer">
+											<span id="customBtn" class="fa fa-google">
+											</span>
+										</div>
+										<div class="row " style="margin-top: 8%;">
+											<div class="col text-center">
+												<p>Already have an Account?<a style="color:#bd1717" href="/login">Sign
+														in</a></p>
+											</div>
+										</div>
+
+									</form>
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="final_save" style="border-bottom:3px solid #f7f7f7;margin-bottom:40px">
+				<div class="save_time" style="margin: 0px;">
+					<div class="container-fluid" style="margin:0">
+						<div class="row">
+							<div class="col-4" style="padding:0;background-color:#f7f7f7;border-radius:0 2px 2px 0">
+								<div class="row adjust_text" style="margin-top: 6%;">
+									<p class="save_text" style="margin-left: 12%;"><span
+											style="font-weight:700; font-size: 110%;">SAVE YOUR STUDY
+											TIME</span><br>UPTO<span style="font-weight:900"> 40%</span> OFF</p>
+								</div>
+								<div class="division-img">
+									<img class="img-responsive"
+									src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" />
+								</div>
+							</div>
+							<div class="col-8 " style="padding: 0; margin-top: 2%;">
+								<div style="width: 95%;">
+
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
+										style="padding:0">
+										<img class="lozad"
+											src="{{ static_url('images/Testseries-Promotional-Page-components/Perform.png') }}"
+											alt="" style="max-width:100%">
+										<span class="perform" style="font-size: 90%;">Perform</span>
+									</div>
+
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose" style="margin-right:-5%;">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose" style="margin-right: -5%;">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"
+										style="padding:0;">
+										<div class="lose" style="margin-right:5px;">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
+										style="padding:0">
+										<img class="lozad"
+											src="{{ static_url('images/Testseries-Promotional-Page-components/Analysis.png') }}"
+											alt="" style="max-width:100%">
+										<span class="analysis" style="font-size: 90%;">Analyze</span>
+									</div>
+
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose" style="margin-right:-5%;">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose" style="margin-right:-5%;">
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1"
+										style="padding:0;">
+										<div class="lose" >
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-2 col-xs-1 col-2 text-center"
+										style="padding:0">
+										<img class="lozad"
+											src="{{ static_url('images/Testseries-Promotional-Page-components/Improvement.png') }}"
+											alt="" style="max-width:100%">
+										<div>
+											<span class="improvement" style="font-size: 90%;">Improve</span>
+										</div>
+									</div>
+									<div class="col-lg-1 col-md-1 col-sm-1 col-xs-1 col-1" style="padding:0">
+										<div class="lose">
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="new_page" id="new_page">
+				<div class="container">
+					<div class="heading_up" style="text-align:center;margin:40px">
+						<p class="heading_papers" style="margin:0">Get abundant of mock tests,quizzes & practice</p>
+						<p class="heading_papers">tests freely available for you</p>
+					</div>
+					<div class="row conten">
+						<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 siderbar_menu" id="siderbar_menu">
+							<li class="l0" ng-repeat="examData in allExamsData"
+								ng-init="lShowl1= ($index==0 ? true :false)" style="font-size: 90%;">
+								<div class="row justify-align-start">
+									<div ng-class="lShowl1 ? 'l0clicked' : ''" class="col z"
+										ng-click="fetchSingleL0ExamData($index); lShowl1 = !lShowl1"
+										onclick="minimizel0(this)"
+										style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;text-align:left;padding:10px">
+										<div style="display:flex">
+											<span class="NwH_arrow"><i
+													ng-class="lShowl1 ? 'fa fa-caret-down' : 'fa fa-caret-right'"
+													aria-hidden="true"></i></span>
+											<span class="examName" style="font-weight:500; font-size: 17px;"
+												title="{{!examData.name}}" ng-bind="examData.name"></span>
+										</div>
+									</div>
+								</div>
+								<ul class="l0sub" id="l0sub" ng-show="lShowl1 && showL1"
+									style="display: block; font-size: 16px;">
+									<li class="l1" ng-repeat="l1Data in allExamsData[$index].L1"
+										style="font-size:80% ;">
+										<span ng-bind="l1Data.name" class="c" onclick="chooseone(this)"
+											ng-click="fetchSingleL1ExamData($parent.$index,$index);minimizel1();"></span>
+									</li>
+								</ul>
+							</li>
+						</div>
+						<div class="col-lg-9 col-md-9 col-sm-12 col-xs-12 main_c"
+							style="padding-bottom:30px;padding-right: 0;">
+							<div ng-show="!(currentL1Data[currentL1OngoingIndex].L2.length>0)"
+								style="transition:all 500ms linear; position:absolute;top:0;left:0;width:100%;height:100%;background-color:#5f5f5fc9;z-index: 9;">
+							</div>
+							<div ng-show="currentL1Data[currentL1OngoingIndex].L2.length>0">
+								<div class="content">
+									<div class="arrow-button left-button" style="padding-left: 10px;padding-right: 1.4%;
+    							    padding-top: 1.9%;padding-bottom: 1.5%;;margin-top: 0.1%;">
+										<img src="{{ static_url('images/Testseries-Promotional-Page-components/arrow1.png') }}"
+											class="img-fluid" style="margin-top: -4px;" alt="">
+									</div>
+									<ul class="l1sub" id="l1sub"
+										style="display: block;margin-bottom:0 !important;padding-bottom:2%; padding-top: 2%; padding-left: 25px; font-size: 85%; padding-right: 36px;">
+										<li class="l2 d" onclick="choosetwo(this)"
+											ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2"
+											ng-click="fetchL2_L5ExamData(l2Data);">
+											<span href="#menu2" data-toggle="tab" ng-bind="l2Data[0]"></span>
+										</li>
+									</ul>
+									<div class="arrow-button right-button"
+										style="padding-top: 1.9%;padding-bottom: 1.5%;; padding-left: 1%;padding-right: 1%; right: 0.1%;">
+										<img src="{{ static_url('images/Testseries-Promotional-Page-components/red_arrow.png') }}"
+											style="margin-top: -4px;" class="img-fluid" alt="">
+									</div>
+
+									<div id="menu2" class="tab-pane ">
+										<hr style="margin: 0px;">
+										<div class="papers" style="margin-top: -0.1%;">
+
+											<div class="info" id="whole" style="display: none;" ng-show="test_title" style="white-space:nowrap;background-color: white; padding-bottom: 7%;">
+												<h4 id="info" ng-bind="test_title" style="padding-bottom: 0;padding-right: 2.5%;margin-bottom:0; padding-top: 2.5%; font-size: 23px; font-weight: bold; padding-left: 2.5%;">
+													Mock Test for IBPS Clerk 2019
+												</h4>
+												<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"
+													style="line-height: 26px;text-align: left;margin: 0px; white-space: normal; padding-right: 10px; font-size:95%; padding-left: 2.5%; ">
+												</p>
+												<span id="read_more" style="margin-left: 12px;"><a href="javascript:void(0);" style="font-size: 75%;"
+													ng-click="readMore()">Read
+													More</a></span>
+											</div>
+											<div style="white-space:nowrap;background-color: #FBFBFB;">
+												<h4 style="padding: 1.5% 1% 1.5% 0%; font-size:23px; font-weight: bold;overflow:hidden;margin-bottom:0;margin-left: 2.5%;"
+													ng-bind="test_heading"></h4>
+											</div>
+											<div class="l5">
+												<li ng-repeat="pap in L2_L5ExamData">
+
+													<div class="row d-flex flex-wrap align-items-center"
+														style="padding:5px 0;margin-left:10px;">
+														<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
+															<div class="row">
+																<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12"
+																	style="padding-right:0">
+																	<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
+																		class="row name_2">
+																		<span ng-bind="pap[0][0]"
+																			style="font-size: 80%;"></span>
+																	</div>
+																	<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
+																		class="row">
+																		<span class="name_1"
+																			style="font-size:large;font-weight:bold;text-overflow:ellipsis;overflow:hidden"
+																			ng-bind="pap[0][0]"></span>
+																	</div>
+																</div>
+																<div class="col-2 col-lg-2 col-md-2"></div>
+																<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
+																	style="font-size: 80%; padding-top: 0.7%;">
+																	Duration
+																	<br> <span class="must_hide">:</span> <span
+																		ng-bind="min_converter(pap[0][3])"></span>
+																</div>
+																<div class="col-2 must_hide between_two">
+																	<span>|</span>
+																</div>
+																<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
+																	style="padding:0;font-size: 80%; padding-top: 0.7%;">
+																	Question
+																	<br> <span class="must_hide">:</span> <span
+																		ng-bind="pap[0][1]"></span>
+																</div>
+															</div>
+														</div>
+														<div
+															class="col-lg-4 col-md-4 col-sm-6 col-xs-6 col-6 translate_text">
+															<div class="row">
+																<div class="col-4" style="padding:0">
+																	<img class="img-responsive lozad"
+																		src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}"
+																		style="max-width:50%" alt="" />
+																</div>
+																<div class="col-8" style="padding:0">
+																	<a class="l5start" ng-href={{!pap[0][5]}}>Start
+																		Now</a>
+																</div>
+															</div>
+
+														</div>
+													</div>
+												</li>
+												<div id="no_test" style="display:none">
+													<h4 class="text-center" style="margin-top: 7px;">No Free Tests</h4>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="row">
+									<div class="ml-auto">
+										<a class="VML5button" ng-href="{{!l2_index_url}}"
+											style="color:white; padding: 6px 13px; margin-right: 20px;">
+											VIEW ALL<span class="material-icons"
+												style="vertical-align:middle; margin-left: 10px; margin-bottom: 2px;">trending_flat</span>
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+
+
+			<div class="hope">
+				<div class="comments" style="background-color: #f7f7f7;">
+					<div class="container" style="padding: 0;">
+						<div class="" style="text-align:center;margin-top:35px; margin-bottom: 20px;">
+							<h1>What our Student saying</h1>
+						</div>
+
+						<section id="content-slider" class="content-slider" style="height: 360px !;">
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+
+										<img class="img-responsive lozad"
+											data-src="{{ static_url('images/test1-06022020.png') }}" alt="student" />
+									</span>
+									<div class="cont">
+										<h4>Pradeep Tripathi</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">UGC NET Commerce 2019 </p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">I am glad to have
+											invested in NTA UGC-NET Test Series.The mocks were quite pertinent and
+											offered the same questions that I got in
+											the exam. Grateful to EG Test Series for helping me clear NET. Would
+											recommend to all!
+											Roll No: UP0305211390
+										</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad"
+											data-src="{{ static_url('images/test2-06022020.png') }}" alt="student" />
+									</span>
+									<div class="cont">
+										<h4>Kaanad Wanchoo</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">UPSC CDS 1 2019 (AIR-3), AFCAT 2 2019 (246/300) </p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">The thorough content
+											offered by
+											EduGorilla Test Series
+											helped me a lot while preparing for the armed forces. Their Defence package
+											is
+											highly recommended.</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad"
+											data-src="{{ static_url('images/testimonial4.png') }}" alt="student" />
+									</span>
+									<div class="cont">
+										<h4>Ayushi Agarwal</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">NCHM JEE 2019 </p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">I feel extremely happy to
+											say
+											that I qualified NCHM JEE
+											2019 and secured a good rank. I would like to thank EduGorilla to be my
+											guiding
+											light for my pursuit. I was completely clueless until EduGorilla came to my
+											rescue.
+											The highly-competent test series has helped me to qualify NCM JEE. In fact,
+											11
+											questions were exactly same as on the mock test series of EduGorilla. This
+											test
+											series have helped to prepare well and be confident about my preparation for
+											the
+											same. Thank you so much!</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad"
+											data-src="{{ static_url('images/gaurav.png') }}" alt="student">
+									</span>
+									<div class="cont">
+										<h4>Gourav Kumawat</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">IISER Bhopal </p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">I have used EduGorilla's
+											IISER
+											(SCB) Test Series.
+											According to me , this is the only website that provides mock test for IAT.
+											There
+											were a lot of questions that exactly matched from this test series. I am
+											very
+											thankful to EduGorilla team. Marks:93/180. My roll no is 19016761.</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/3.png') }}"
+											alt="Edugorilla Testimonial of Reena">
+									</span>
+									<div class="cont">
+										<h4>Reena Raj</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">SSC CGL 2017</p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">I am thankful to
+											EduGorilla Test
+											Series. It has improved
+											my speed to a great extent. These test series are economical and effective.
+											I will
+											suggest all SSC Aspirants to try EG Test Series.</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/pr.png') }}"
+											alt="Edugorilla Testimonial of Aman">
+									</span>
+									<div class="cont">
+										<h4>Aman Rai</h4>
+										<div class="exam-name-height">
+											<p class="stuExam-Name">IIT-JEE 2018</p>
+										</div>
+										<p class="testimonialReadMore" style="font-size: 75% !important;">This is the best Test
+											Series for
+											IIT-JEE aspirants. It is
+											so extensive, covering all the important chapters of IIT-JEE syllabus. The
+											question
+											level is good according to the level of IIT paper.</p>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="NwH_studentComnt">
+									<span class="image-student">
+										<img class="img-responsive lozad" data-src="{{ static_url('images/ma.png') }}"
+											alt="Edugorilla Testimonial of Prerna">
+									</span>
+									<div class="cont">
+										<h4>Prerna Yadav</h4>
+										<div class="exam-name-height">
+
+											<p class="stuExam-Name">UPSC Aspirant</p>
+										</div>
+
+										<p class="testimonialReadMore" style="font-size: 75% !important;">Generally online test
+											series are
+											not available for UPSC
+											aspirants. But EduGorilla provides them here in its Test Series portal. It
+											is a
+											great help for the UPSC aspirants.</p>
+									</div>
+								</div>
+							</li>
+
+						</section>
+						<div class="row butons" style="padding-top: 2%; padding-bottom: 3%;">
+							<div class="btns on_right">
+								<a id="goToPrevSlide">
+									<img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
+										alt="" height="31px" width="41px">
+								</a>
+								<a id="goToNextSlide">
+									<img height="31px" width="41px"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
+										alt="" style="margin-left: -4px;">
+								</a>
+							</div>
+						</div>
+
+					</div>
+				</div>
+
+				<div class="EduatGlance" style="margin-top:40px;margin-bottom:40px;">
+					<div class="container">
+						<div class="row d-flex flex-wrap align-items-center" style="width:100%">
+							<div class="col-6">
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/our_glance.png') }}"
+									alt="" class="img-responsive" style="max-width:90%">
+							</div>
+							<div class="col-6">
+								<div class="row glance_head">
+									EduGorilla at a Glance
+								</div>
+								<div class="row">
+									<hr>
+								</div>
+								<div class="row glance_text">
+									<div class="col-6 glance_text">
+
+										<span ng-bind="analyticsData.users"></span>
+									</div>
+									<div class="col-6 glance_text">
+
+										<span ng-bind="analyticsData.questions_attempted"></span>
+									</div>
+								</div>
+								<div class="row whole_sub" style="margin-bottom:5px;margin-top:-10px">
+									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
+										(Users)
+									</div>
+									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
+										(Questions Attempted)
+									</div>
+								</div>
+								<div class="row" style="margin-top: 5%;">
+									<div class="col-6 glance_text">
+
+										<span ng-bind="analyticsData.exams"></span>
+									</div>
+									<div class="col-6 glance_text">
+
+										<span ng-bind="analyticsData.tests"></span>
+									</div>
+								</div>
+								<div class="row whole_sub" style="margin-top:-10px">
+									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
+										(Exams)
+									</div>
+									<div class="col-6 sub_text" style="color: #B0B0B0 !important; font-size: 110%;">
+										(Tests)
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="collection"
+					style="margin-bottom:40px;margin-top:40px;padding-bottom:10px;margin-left: 0px !important;padding-left: 0px !important;padding-right: 0px !important;">
+					<div class="container shaddow"
+						style="border:2px solid white;border-radius:10px;padding:0;">
+						<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
+							<p style=" font-size: 37px; font-weight: 500;">With collection of expected questions</p>
+						</div>
+						<section id="collection" class="collections">
+							{% for idx, node in enumerate(r_data['homepage_slider']) %}
+							<li>
+								<div class="something">
+									<div class="row d-flex flex-wrap align-items-center">
+										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 mob_text"
+											style="text-align:left">
+											<p class="slider_title">{% raw node['title'] %}</p>
+											<p class="slider_comp">{% raw node['descr'] %}</p>
+										</div>
+										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 ">
+											<img class="img-responsive lozad" data-src="{{ node['img'] }}"
+												alt="{% raw node['title'] %} image" style="max-width:100%">
+										</div>
+									</div>
+								</div>
+							</li>
+							{%end%}
+						</section>
+						<div class="row">
+							<div class="btns on_left">
+								<a type="button" id="goToPrevSlide_col">
+									<img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
+										style="width: 41px; height: 31px;" alt="">
+								</a>
+								<a type="button" id="goToNextSlide_col">
+									<img style="width: 41px; height: 31px;margin-left: -4px;"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
+										alt="">
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="Experience"
+					style="margin-bottom:40px;padding-bottom:10px;margin-left: 0px !important;padding-left: 0px !important;padding-right: 0px !important;">
+					<div class="container shaddow"
+						style="border:2px solid white;border-radius:10px;padding:0;">
+						<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
+							<p style=" font-size: 37px; font-weight: 500;">Personalized Test Experience</p>
+						</div>
+						<section id="EduG_features_slider" class="EduG_features_slider">
+							<li>
+								<div class="something">
+									<div class="row d-flex flex-wrap align-items-center">
+										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
+											<img class="lozad"
+												data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}"
+												style="max-width: 100%;" alt="performance">
+										</div>
+										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
+											style="text-align:end">
+											<p class="slider_title">Complete Performance Analysis</p>
+											<p class="slider_comp">Get Personalized Learning Outcomes for everyone. An
+												in-depth
+												performance analysis, where you can know your strong and weak points,
+												your all
+												India rank, your state rank etc. You will also get a virtual tutor who
+												is
+												completely dedicated to bringing out the best in you. It will prioritize
+												your
+												concepts, chapters, topics, and questions through machine learning. Get
+												this
+												innovative learning experience only on EduGorilla Test Series!</p>
+										</div>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="something">
+									<div class="row d-flex flex-wrap align-items-center">
+										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
+											<img class="lozad"
+												data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}"
+												style="max-width: 100%;" alt="sections">
+										</div>
+										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
+											style="text-align:end">
+											<p class="slider_title">Section Wise Analysis</p>
+											<p class="slider_comp">Get detailed section wise analysis of your performace
+												in each
+												test. Our sophisticated algorithms identifiy your strongest, fastest,
+												weakest,
+												and slowest sections of your test so you get to know how to proceed with
+												your
+												preparations.</p>
+											<p class="slider_comp">Know your strong and weak sections and prepare better
+												with
+												EduGorilla Test Series!</p>
+										</div>
+
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="something">
+									<div class="row d-flex flex-wrap align-items-center">
+										<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
+											<img class="lozad"
+												data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}"
+												style="max-width: 100%;">
+										</div>
+
+										<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"
+											style="text-align:end">
+											<p class="slider_title">Attempted Analysis</p>
+											<p class="slider_comp">Get detailed analysis of the time you spend in each
+												section
+												of your test. Get to know how much time you spend on deciding the
+												questions you
+												want to attempt, the time you utilise in solving questions, and more.
+											</p>
+											<p class="slider_comp">Get all these insights of your performance and much
+												more only
+												with EduGorilla Test Series!</p>
+										</div>
+									</div>
+								</div>
+							</li>
+						</section>
+						<div class="row" style="justify-content: flex-end;">
+							<div class="btns on_right">
+								<a type="button" id="goToPrevSlide_feat">
+									<img style="width: 41px; height: 31px;"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
+										alt="">
+								</a>
+								<a type="button" id="goToNextSlide_feat">
+									<img style="width: 41px; height: 31px;;margin-left: -4px;"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
+										alt="">
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="mobile_app"
+					style="background-image: url('/static/images/Testseries-Promotional-Page-components/mobile_app_bg_without_phone.jpg')" onclick="window.open('https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla', '_blank')">
+					<div class="container">
+						<div class="row">
+							<div class="col-6 advert_images" style="padding-top: 3%;">
+								<div class="row apply" style="margin-bottom:40px">
+									<img class="lozad "
+										src="{{ static_url('images/Testseries-Promotional-Page-components/24-7.png') }}"
+										alt="" style="max-width:55%">
+								</div>
+								<div class="row apply" style="margin:30px">
+									<div class="col-2" style="padding:0">
+										<img class="lozad"
+											src="{{ static_url('images/Testseries-Promotional-Page-components/qr_code.png') }}"
+											alt=""
+											style="border:2px;border-radius:10px; background:white;text-align:center;max-width:100%;">
+									</div>
+									<div class="col-4" style="position: relative">
+										<div class="" style="position:absolute;left:10%;bottom:0">
+											<p
+												style="font-size: 100%;font-weight: 500;white-space: nowrap;margin:0; line-height: 0.7;">
+												Get the
+												EduGorilla</p>
+											<p style="font-size: 100%;font-weight: 500;white-space: nowrap;margin:0;">
+												experience on mobile</p>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-6">
+								<div class="row">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/Phone_screen.png') }}"
+										alt="" style="max-width:83%">
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+			<!-- <div class="patners" style="margin-bottom:40px;border-bottom:2px solid #f1f1f1" ;>
+				<div class="container-fluid" style="margin:0;">
+					<div class="row" style="width: 97%; margin-right: auto;">
+						<div class="col-3"
+							style="text-align:center;position: relative;margin:0;background-color:#f1f1f1;">
+							<div class="row" style="margin:0;">
+								<h5 class="head_part our-partner" style="font-weight: bold;">Our
+									partners
+								</h5>
+							</div>
+							<div class="division-img">
+									<img class="img-responsive"
+									src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" />
+							</div>
+						</div>
+						<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
+							<div class="btns" style="float:none;padding:0;margin:0">
+								<a type="button" id="goToPrevSlide_partner">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
+										alt="" style="max-width:100%">
+								</a>
+							</div>
+						</div>
+						<div class="col-7" style="padding:0; margin-left: -1%;">
+							<ul id="ourPartners" class="ourPartners" style="margin:0;">
+								<li>
+									<div class="partner_box">
+										<div class="row">
+											<div class="col">
+												<img class="lozad"
+													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"
+													alt="sections" style="max-width:100%">
 											</div>
 										</div>
 									</div>
 								</li>
-								{%end%}
+								<li>
+									<div class="partner_box">
+										<div class="row">
+											<div class="col">
+												<img class="lozad"
+													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}"
+													alt="sections" style="max-width:100%">
+											</div>
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="partner_box">
+										<div class="row">
+											<div class="col">
+												<img class="lozad"
+													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}"
+													alt="sections" style="max-width:100%">
+											</div>
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="partner_box">
+										<div class="row">
+											<div class="col">
+												<img class="lozad"
+													src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}"
+													alt="sections" style="max-width:100%">
+											</div>
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="partner_box">
+										<div class="row">
+											<div class="col">
+												<img class="lozad"
+													src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}"
+													alt="sections" style="max-width:100%">
+											</div>
+										</div>
+									</div>
+								</li>
 							</ul>
-							<div class="row butons" style="justify-content:flex-start">
-								<div class="btns on_left"   >
-									<a type="button" id="goToPrevSlide_col">
-	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
-	                  </a>
-	                <a type="button" id="goToNextSlide_col">
-	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
-	              	</a>
-	              </div>
+						</div>
+						<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap; margin-left: -1%;">
+							<div class="btns" style="float:none;padding:0;margin:0">
+								<a type="button" id="goToNextSlide_partner">
+									<img style="filter: brightness(0); max-width:100%" class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
+										alt="">
+								</a>
 							</div>
+						</div>
+					</div>
+				</div>
+			</div> -->
+
+
+			<div class="part">
+				<div class="contatiner-fluid" style="border-bottom: 1px solid #f7f7f7; border-top: 1px solid #f7f7f7;">
+					<div class="row" style="width: 94%; margin-right: auto;">
+						<div class="col-1 col-md-1 col-lg-1 col-xl-1" style="background-color: #f7f7f7;">
+
+						</div>
+						<div class="col-2 col-md-2 col-lg-2 col-xl-2" style="background-color: #f7f7f7;">
+							<h6 class="head_part our-partner" style="font-weight: bold; margin-top: 2%; white-space: nowrap;">Our
+									partners
+							</h6>
+							<div class="division-img" style="right: -1%;top: -3%;width: 8.5%;">
+									<img class="img-responsive"
+									src="{{ static_url('images/Testseries-Promotional-Page-components/divider.png') }}" alt="sections" />
+							</div>
+						</div>
+						<div class="col-1 col-md-1 col-lg-1 col-xl-1 d-flex align-items-center" style="justify-content: center;">
+							<a type="button" id="left-dektop-part">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
+										alt="sections" style="max-width:100%">
+							</a>
+
+						</div>
+						<div class="col-7 col-md-7 col-lg-7 col-xl-7" style="background-color: white;">
+						
+						<div class="carousel-desktop">
+							<div>
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"
+									class="lozad" style="max-width: 80%;" alt="sections" />
+							</div>
+							<div>
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}"
+									class="lozad" style="max-width: 80%;" alt="sections" />
+							</div>
+							<div>
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}"
+									class="lozad" style="max-width: 80%;" alt="sections" />
+							</div>
+							<div>
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}"
+									class="lozad" style="max-width: 80%;" alt="sections" />
+							</div>
+							<div>
+								<img src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}"
+									class="lozad" style="max-width: 80%;" alt="sections" />
+							</div>
+						</div> 
+						
+					
+					</div>
+						<div class="col-1 col-md-1 col-lg-1 col-xl-1 d-flex align-items-center" style="justify-content: center;">
+							<a type="button" id="right-dektop-part">
+									<img style="max-width:100%" class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
+										alt="sections">
+								</a>
+
+						</div>
+					</div>
+				</div>
 			</div>
-		</div>
 
 
-		<div class="Experience" style="margin-bottom:40px;padding-bottom:10px">
-      <div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
-        <div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
-          <h1 class="collect_head" >Personalized Test Experience</h1>
-        </div>
-              <ul id="EduG_features_slider" class="EduG_features_slider">
-                <li>
-                  <div class="something">
-                    <div class="row d-flex flex-wrap align-items-center">
-											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2" >
-												<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" style="max-width: 100%;" alt="performance">
-											</div>
-                      <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text" style="text-align:end">
-                        <p class="slider_title">Complete Performance Analysis</p>
-                        <p class="slider_comp">Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning. Get this innovative learning experience only on EduGorilla Test Series!</p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="something">
-                    <div class="row d-flex flex-wrap align-items-center">
-											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
-                        <img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" style="max-width: 100%;" alt="sections">
-                      </div>
-											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text" style="text-align:end">
-                        <p class="slider_title">Section Wise Analysis</p>
-  											<p class="slider_comp">Get detailed section wise analysis of your performace in each test. Our sophisticated algorithms identifiy your strongest, fastest, weakest, and slowest sections of your test so you get to know how to proceed with your preparations.</p>
-  											<p class="slider_comp">Know your strong and weak sections and prepare better with EduGorilla Test Series!</p>
-                      </div>
 
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div class="something">
-                    <div class="row d-flex flex-wrap align-items-center">
-											<div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 s_2">
-												<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" style="max-width: 100%;">
-											</div>
+			<div class="patners" style="margin-bottom: 20px;margin-top: 10px;">
+				<div class="container">
+					<div class="row">
+						<h5 class="seen_head" style="margin:0; font-weight: bold;">As seen on</h5>
+					</div>
+				</div>
 
-                      <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 s_1 mob_text"style="text-align:end">
-                        <p class="slider_title">Attempted Analysis</p>
-  											<p class="slider_comp">Get detailed analysis of the time you spend in each section of your test. Get to know how much time you spend on deciding the questions you want to attempt, the time you utilise in solving questions, and more.</p>
-  											<p class="slider_comp">Get all these insights of your performance and much more only with EduGorilla Test Series!</p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              </ul>
-							<div class="row butons">
-								<div class="btns on_right">
-									<a type="button" id="goToPrevSlide_feat">
-	                  <img src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="">
-	                  </a>
-	                <a type="button" id="goToNextSlide_feat">
-	                <img style="filter: brightness(0);" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
-	              	</a>
-	              </div>
+
+				<div class="container"
+					style="border: 1.2px solid rgba(100, 100, 100, 0.12);border-radius: 10px;padding: 1.7%;">
+					<div class="row">
+						<div class="col-2" style="padding:0 10px">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/"
+									class="NwH_MediaImg" target="_blank">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/money_control.jpg') }}"
+										alt="sections" style="max-width:90%; padding-top: 4%;">
+								</a> </div>
+						</div>
+						<div class="col-2" style="padding:0 10px">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/"
+									class="NwH_MediaImg" target="_blank">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}"
+										alt="sections" style="max-width:90%">
 							</div>
-      </div>
-    </div>
+						</div>
+						<div class="col-2">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/"
+									class="NwH_MediaImg" target="_blank">
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/toi.jpg') }}"
+										alt="sections" style="max-width:90%">
+								</a>
+							</div>
+						</div>
+						<div class="col-2">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/ndtv-com-publishes-last-minute-preparation-tips-by-edugorillas-ceo-rohit-manglik-may-01-2018/"
+									class="NwH_MediaImg" target="_blank">
 
-		<div class="mobile_app" style="background-image: url('/static/images/Testseries-Promotional-Page-components/mobile_app_bg_without_phone.jpg')">
-		   <div class="container">
-		       <div class="row">
-		          <div class="col-6 advert_images">
-		            <div class="row apply" style="margin-bottom:40px">
-		              <img class="lozad " src="{{ static_url('images/Testseries-Promotional-Page-components/24-7.png') }}" alt="" style="max-width:60%">
-		            </div>
-		            <div class="row apply" style="margin:30px">
-		              <div class="col-3" style="padding:0">
-		                <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/qr_code.png') }}" alt="" style="border:2px;border-radius:10px; background:white;text-align:center;max-width:100%;">
-		              </div>
-		              <div class="col-4" style="position: relative" >
-										<div class="" style="position:absolute;left:10%;bottom:0">
-								 			<p style="font-size: 1.5vw;font-weight: bold;white-space: nowrap;margin:0">Get the EduGorilla</p>
-									 		<p style="font-size: 1.5vw;font-weight: bold;white-space: nowrap;margin:0">experience on mobile</p>
-							 			</div>
-		              </div>
-		            </div>
-		          </div>
-		          <div class="col-6">
-		            <div class="row">
-		              <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Phone_screen.png') }}" alt="" style="max-width:100%">
-		            </div>
-		          </div>
-		        </div>
-		    </div>
-		 </div>
-	</div>
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/ndtv.jpg') }}"
+										alt="sections" style="max-width:90%; padding-top: 5%;">
+								</a>
+							</div>
+						</div>
+						<div class="col-2" style="padding:0 10px">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/"
+									class="NwH_MediaImg" target="_blank">
 
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}"
+										alt="sections" style="max-width:90%">
+							</div>
 
-	<div class="patners" style="margin-bottom:40px;border-bottom:2px solid #f1f1f1";>
-		      <div class="container-fluid" style="margin:0;">
-		        <div class="row">
-		          <div class="col-3" style="text-align:center;position: relative;margin:0;background-color:#f1f1f1;">
-		            <div class="row" style="margin:0;">
-		              <h5 class="head_part"style="position:absolute;top:25%;right:20%;font-weight:600;font-size:1.4rem">Our partners</h5>
-		            </div>
-		          </div>
-		          <div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-		            <div class="btns" style="float:none;padding:0;margin:0">
-		              <a type="button" id="goToPrevSlide_partner">
-		                <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}" alt="" style="max-width:100%">
-		                </a>
-		              </div>
-		          </div>
-		          <div class="col-7" style="padding:0">
-		            <ul id="ourPartners" class="ourPartners" style="margin:0">
-		              <li>
-		                <div class="partner_box">
-		                  <div class="row">
-		                    <div class="col">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"  alt="sections" style="max-width:100%">
-		                    </div>
-		                  </div>
-		                </div>
-		              </li>
-		              <li>
-		                <div class="partner_box">
-		                  <div class="row">
-		                    <div class="col">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}" alt="sections" style="max-width:100%">
-		                    </div>
-		                  </div>
-		                </div>
-		              </li>
-		              <li>
-		                <div class="partner_box">
-		                  <div class="row">
-		                    <div class="col">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}" alt="sections" style="max-width:100%">
-		                    </div>
-		                  </div>
-		                </div>
-		              </li>
-		              <li>
-		                <div class="partner_box">
-		                  <div class="row">
-		                    <div class="col">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}" alt="sections" style="max-width:100%">
-		                    </div>
-		                  </div>
-		                </div>
-		              </li>
-		              <li>
-		                <div class="partner_box">
-		                  <div class="row">
-		                    <div class="col">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}" alt="sections" style="max-width:100%">
-		                    </div>
-		                  </div>
-		                </div>
-		              </li>
-		            </ul>
-		          </div>
-		          <div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-		            <div class="btns" style="float:none;padding:0;margin:0">
-		            <a type="button" id="goToNextSlide_partner">
-		            <img style="filter: brightness(0); max-width:100%" class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}" alt="">
-		          </a>
-		          </div>
-		          </div>
-		        </div>
-		      </div>
-		    </div>
+						</div>
+						<div class="col-2">
+							<div class="partner_box">
+								<a href="https://edugorilla.com/edugorillas-ceo-rohit-manglik-writes-how-e-commerce-can-be-a-game-changer-in-the-field-of-education-as-published-in-hindustantimes-com/"
+									class="NwH_MediaImg" target="_blank">
 
-
-	<div class="patners" style="margin-bottom:40px;">
-		      <div class="container">
-		        <div class="row">
-		            <h5 class="seen_head" style="margin:0">As seen on</h5>
-		        </div>
-		      </div>
-
-
-		      <div class="container" style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 2px 12px 0px rgba(100, 100, 100, 0.12);">
-		        <div class="row">
-		          <div class="col">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/" class="NwH_MediaImg" target="_blank">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/toi.jpg') }}"  alt="sections" style="max-width:100%">
-											</a>
-												</div>
-		                </div>
-
-		                <div class="col" style="padding:0 10px">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/edugorillas-ceo-rohit-manglik-writes-how-e-commerce-can-be-a-game-changer-in-the-field-of-education-as-published-in-hindustantimes-com/" class="NwH_MediaImg" target="_blank">
-
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}" alt="sections" style="max-width:100%">
-		                    </div>
-
-		                </div>
-
-		                <div class="col" style="padding:0 10px">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/" class="NwH_MediaImg" target="_blank">
-
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}" alt="sections" style="max-width:100%">
-		                    </div>
-
-		                </div>
-
-		                <div class="col" style="padding:0 10px">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/" class="NwH_MediaImg" target="_blank">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}" alt="sections" style="max-width:100%">
-		                    </div>
-		                </div>
-		                <div class="col" style="padding:0 10px">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/" class="NwH_MediaImg" target="_blank">
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/money_control.jpg') }}" alt="sections" style="max-width:100%">
-		                  </a> </div>
-		                </div>
-		                <div class="col">
-		                <div class="partner_box">
-											<a href="https://edugorilla.com/ndtv-com-publishes-last-minute-preparation-tips-by-edugorillas-ceo-rohit-manglik-may-01-2018/" class="NwH_MediaImg" target="_blank">
-
-		                      <img class="lozad" src="{{ static_url('images/Testseries-Promotional-Page-components/ndtv.jpg') }}" alt="sections" style="max-width:100%">
-		                  </a> </div>
-		                </div>
-		        </div>
-		      </div>
-		    </div>
+									<img class="lozad"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}"
+										alt="sections" style="max-width:90%; padding-top: 8%;">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
 
 
-</div>
+
+			<footer>
+				<div class="footer" style="background-color: #151515 ; ">
+
+					<div class="container">
+						<div class="row" style="padding-top: 7%; padding-bottom: 7%;">
+							<div class="col-3" style="padding: 0;">
+								<img class="img-responsive" style="margin-top: 1px; width: 60%;"
+									src="{{ static_url('images/Testseries-Promotional-Page-components/footer-logo.png') }}"
+									alt="sections">
+
+								<a href="mailto:hello@edugorilla.com" class="foot-link" style=" font-size: 110%;">
+									<p class="foot-para" style="margin-top: 7%;">hello@edugorilla.com</p>
+								</a>
+								<h5 style="color: #fff;">Social links</h5>
+								<hr class="hr-social" style=" background-color: #8f8f8f;width: 16%;
+    							margin-left: 0;margin-top: 0%;height: 0.3%;" />
+								<div style="margin: 0; padding: 0; display: inline;">
+									<ul style="margin: 0; padding: 0; display: inline-flex; list-style: none;">
+										<li class="social-link">
+											<a target="_blank" href="https://www.linkedin.com/company/edugorilla-community"><img
+													src="{{ static_url('images/Testseries-Promotional-Page-components/linkedin.png') }}"
+													class="img-responsive" alt=""></a>
+										</li>
+										<li class="social-link">
+											<a target="_blank" href="https://www.instagram.com/edugorilla"><img
+													src="{{ static_url('images/Testseries-Promotional-Page-components/insta.png') }}"
+													class="img-responsive" alt=""></a>
+										</li>
+										<li class="social-link">
+											<a target="_blank" href="https://facebook.com/edugorillacommunity"><img
+													src="{{ static_url('images/Testseries-Promotional-Page-components/facebook.png') }}"
+													class="img-responsive" alt=""></a>
+										</li>
+										<li class="social-link">
+											<a target="_blank" href="https://twitter.com/edugorilla"><img
+													src="{{ static_url('images/Testseries-Promotional-Page-components/twitter.png') }}"
+													class="img-responsive" alt=""></a>
+										</li>
+										<li class="social-link">
+											<a target="_blank" href="https://www.youtube.com/channel/UC03sLPdlVDnplAGFQ88NrCA"><img
+													src="{{ static_url('images/Testseries-Promotional-Page-components/youtube.png') }}"
+													class="img-responsive" alt=""></a>
+										</li>
+
+									</ul>
+								</div>
+							</div>
+							<div class="col-2">
+								<h5 style="color: #fff;">ABOUT</h5>
+
+								<a target="_blank" href="https://edugorilla.com/about-us/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">About Us</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/category/impactstories/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Impact Stories</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/media/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Mocks</p>
+								</a>
+								<a target="_blank" href="https://market.edugorilla.com/our_vendors/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Our Partners</p>
+								</a>
+
+							</div>
+							<div class="col-2">
+								<h5 style="color: #fff;">HELP</h5>
+
+								<a target="_blank" href="https://edugorilla.com/contact-us/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">Contact</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/category/jobs/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Carrier With Us</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Exams Calender</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.freshdesk.com/support/home" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Support</p>
+								</a>
+
+							</div>
+							<div class="col-2">
+								<h5 style="color: #fff;">STUDENT</h5>
+								<a target="_blank" href="https://directory.edugorilla.com/coaching/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%; margin-top: 24%;">List of Coaching
+									</p>
+								</a>
+								<a target="_blank" href="https://directory.edugorilla.com/schools/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">List of Schools</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/forum/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Forum</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/career-maps/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">All Carriers</p>
+								</a>
+								<a target="_blank" href="https://edugorilla.com/blog" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Blog</p>
+								</a>
+								<a target="_blank" href="https://market.edugorilla.com/" class="foot-link">
+									<p class="foot-para" style="margin-bottom: 4%;">Market Place</p>
+								</a>
+
+							</div>
+							<div class="col-3" style="padding-right: 0;">
+								<h5 style="color: #fff;">Buy Test Series also on</h5>
+								<div class="row" style="margin: 0; padding: 0; margin-top: 13%;">
+									<div class="col-4" style="padding: 0; margin: 0;">
+										<a target="_blank" href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ"><img
+												src="{{ static_url('images/Testseries-Promotional-Page-components/amazon.png') }}"
+												class="img-responsive" alt=""></a>
+									</div>
+									<div class="col-4" style="padding: 0; margin: 0;">
+										<a target="_blank" href="https://www.snapdeal.com/seller/Sec961"><img
+												src="{{ static_url('images/Testseries-Promotional-Page-components/snapdeal.png') }}"
+												class="img-responsive" alt=""></a>
+									</div>
+									<div class="col-4" style="padding: 0; margin: 0;">
+										<a target="_blank" href="https://www.flipkart.com/search?q=%20EduGorilla&otracker=search&otracker1=search&marketplace=FLIPKART&as-show=on&as=off"><img
+												src="{{ static_url('images/Testseries-Promotional-Page-components/flipkart.png') }}"
+												class="img-responsive" alt=""></a>
+									</div>
+								</div>
+								<h5 style="color: #fff; margin-top: 9%;">Payemt Method</h5>
+								<a><img style="margin-top: 7%;"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/Payment-Method.jpg') }}"
+										class="img-responsive" alt=""></a>
+							</div>
+						</div>
+					</div>
+
+				</div>
+				<div class="foot-bot" style="background-color: #111111;">
+					<div class="container">
+						<div class="row" style="padding-top: 1%; padding-bottom: 1%;">
+							<div class="col-md-4 col-4 col-lg-4" style="padding: 0;">
+								<p style="color:#78797a; font-size: 65%; margin: 0;">
+									Copyright@2020 EduGorilla Community Pvt Ltd
+								</p>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;"></div>
+							<div class="col-md-4 col-4 col-lg-4" style="padding: 0px; margin: 0px;">
+								<p style="color: #78797a;font-size: 65%; margin: 0;">
+									DisclaimerTerms and ConditionsOur Code of ethicsPrivacy Policy
+								</p>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<p style="color: #78797a; font-size: 65%; margin: 0;">
+									Copyright
+								</p>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<p style="color: #78797a; font-size: 65%; margin: 0;">Return Policy</p>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<p style="color: #78797a; font-size: 65%; margin: 0;">Sitemap</p>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</footer>
+		</div>
+	</content>
+	<script src="{{ static_url('js/multislider.js') }}"></script>
+	
+
+
+
+
+
+
+
+
+	
+	{% if r_data.get('social_login_fb_app_id') %}
+	<!-- Load Facebook SDK for JavaScript -->
+	<div id="fb-root"></div>
+	<script>
+		window.fbAsyncInit = function () {
+			FB.init({
+				appId: "{{ r_data['social_login_fb_app_id']}}",
+				autoLogAppEvents: true,
+				xfbml: true,
+				version: "{{ r_data['social_login_fb_version']}}"
+			});
+		};
+
+		(function (d, s, id) {
+			var js, fjs = d.getElementsByTagName(s)[0];
+			if (d.getElementById(id)) { return; }
+			js = d.createElement(s); js.id = id;
+			js.src = "https://connect.facebook.net/en_US/sdk.js";
+			fjs.parentNode.insertBefore(js, fjs);
+		}(document, 'script', 'facebook-jssdk'));
+	</script>
+	{% end %}
+	<script>
+		jQuery(document).ready(function ($) {
+			const observer = lozad();
+			observer.observe();
+			$("head").append(`<link rel="canonical" href="${location.origin + location.pathname}">`);
+			$(".TS_Search_Modal_head").show();
+			$(".testS_examSearch_list").show();
+			$("#admin_li").css('display', 'block');
+			$(".alert_container").css('display', 'table-cell');
+			$(".TsH_examSearch_list").show();
+			$(".TsH_text_seprator").show();
+
+			$(window).bind('scroll', function (e) {
+				var navHeight = $(window).height() - 70;
+				if ($(window).scrollTop() > 100) {
+					$('#Tst_Fixed_navbar').addClass('fixed-header');
+				}
+				else {
+					$('#Tst_Fixed_navbar').removeClass('fixed-header');
+				}
+			});
+		});
+	</script>
+</body>
+
+</html>
+
+
 <script>
-function minimizel0 (element){
-	if($(window).width()<760){
-		var all_l0=document.querySelectorAll('.l0clicked');
-		for( i=0;i<all_l0.length;i++)
-		{
-			if (all_l0[i]!=element)
-			all_l0[i].click();
+	function minimizel0(element) {
+		if ($(window).width() < 760) {
+			var all_l0 = document.querySelectorAll('.l0clicked');
+			for (i = 0; i < all_l0.length; i++) {
+				if (all_l0[i] != element)
+					all_l0[i].click();
+			}
 		}
 	}
-}
-window.smoothScroll = function(target) {
-    var scrollContainer = target;
-    do { //find scroll container
-        scrollContainer = scrollContainer.parentNode;
-        if (!scrollContainer) return;
-        scrollContainer.scrollTop += 1;
-    } while (scrollContainer.scrollTop == 0);
+	window.smoothScroll = function (target) {
+		var scrollContainer = target;
+		do { //find scroll container
+			scrollContainer = scrollContainer.parentNode;
+			if (!scrollContainer) return;
+			scrollContainer.scrollTop += 1;
+		} while (scrollContainer.scrollTop == 0);
 
-    var targetY = 0;
-    do { //find the top of target relatively to the container
-        if (target == scrollContainer) break;
-        targetY += target.offsetTop;
-    } while (target = target.offsetParent);
+		var targetY = 0;
+		do { //find the top of target relatively to the container
+			if (target == scrollContainer) break;
+			targetY += target.offsetTop;
+		} while (target = target.offsetParent);
 
-    scroll = function(c, a, b, i) {
-        i++; if (i > 30) return;
-        c.scrollTop = a + (b - a) / 30 * i;
-        setTimeout(function(){ scroll(c, a, b, i); }, 20);
-    }
-    // start scrolling
-    scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
-}
-
+		scroll = function (c, a, b, i) {
+			i++; if (i > 30) return;
+			c.scrollTop = a + (b - a) / 30 * i;
+			setTimeout(function () { scroll(c, a, b, i); }, 20);
+		}
+		// start scrolling
+		scroll(scrollContainer, scrollContainer.scrollTop, targetY, 0);
+	}
 
 
-		function chooseone(element) {
+
+	function chooseone(element) {
 		var curr_sel = document.querySelector('.c.l1selected');
 		if (curr_sel) curr_sel.classList.remove('l1selected');
 		element.classList.add('l1selected');
-		}
-
-		function choosetwo(element) {
-  var curr_sel = document.querySelector('.d.l2selected');
-  if (curr_sel) curr_sel.classList.remove('l2selected');
-  element.classList.add('l2selected');
 	}
 
-		function myFunction() {
-			// var dots = document.getElementById("dots");
-			var moreText = document.getElementById("more");
-			var btnText = document.getElementById("myBtn");
-			var scr= document.getElementById("l1sub");
-			if (btnText.innerHTML == "View less") {
-				// dots.style.display = "inline";
-				btnText.innerHTML = "View more...";
-				btnText.style.float="right";
-				moreText.style.display = "none";
-				scr.style.overflowX="hidden";
-			} else {
-				// dots.style.display = "none";
-				btnText.innerHTML = "View less";
-				btnText.style.float="none";
-				moreText.style.display = "inline";
-				scr.style.overflowX="scroll";
-			}
-		}
+	function choosetwo(element) {
+		var curr_sel = document.querySelector('.d.l2selected');
+		if (curr_sel) curr_sel.classList.remove('l2selected');
+		element.classList.add('l2selected');
+	}
 
-		const visibilityTog=document.querySelector('.reveal');
-		$(".reveal").on('click',function() {
-				var $pwd = $(".pwd");
-				if ($pwd.attr('type') === 'password') {
-						$pwd.attr('type', 'text');
-						visibilityTog.innerHTML='visibility';
-				} else {
-						$pwd.attr('type', 'password');
-						visibilityTog.innerHTML='visibility_off';
-				}
-		});
-		</script>
+	function myFunction() {
+		// var dots = document.getElementById("dots");
+		var moreText = document.getElementById("more");
+		var btnText = document.getElementById("myBtn");
+		var scr = document.getElementById("l1sub");
+		if (btnText.innerHTML == "View less") {
+			// dots.style.display = "inline";
+			btnText.innerHTML = "View more...";
+			btnText.style.float = "right";
+			moreText.style.display = "none";
+			scr.style.overflowX = "hidden";
+		} else {
+			// dots.style.display = "none";
+			btnText.innerHTML = "View less";
+			btnText.style.float = "none";
+			moreText.style.display = "inline";
+			scr.style.overflowX = "scroll";
+		}
+	}
+
+	const visibilityTog = document.querySelector('.reveal');
+	$(".reveal").on('click', function () {
+		var $pwd = $(".pwd");
+		if ($pwd.attr('type') === 'password') {
+			$pwd.attr('type', 'text');
+			visibilityTog.innerHTML = 'visibility';
+		} else {
+			$pwd.attr('type', 'password');
+			visibilityTog.innerHTML = 'visibility_off';
+		}
+	});
+</script>
 
 
 <script type="text/javascript">
-	function onLoadCallback () {
-		gapi.load('auth2', function(){
+	function onLoadCallback() {
+		gapi.load('auth2', function () {
 			// Retrieve the singleton for the GoogleAuth library and set up the client.
 			auth2 = gapi.auth2.init({
 				client_id: '765614789489-8q7pljsejr2mdjvv8hb87d6vn330pvn2.apps.googleusercontent.com',
@@ -807,20 +1909,20 @@ window.smoothScroll = function(target) {
 	onLoadCallback();
 	function attachSignin(element) {
 		var googleUser = {};
-		auth2.attachClickHandler(element, {}, function(googleUser) {
+		auth2.attachClickHandler(element, {}, function (googleUser) {
 			var profile = googleUser.getBasicProfile();
-			var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
+			var data = "from=google&id=" + profile.getId() + "&name=" + profile.getName() + "&imgURL=" + profile.getImageUrl() + "&email=" + profile.getEmail() + "&idToken=" + googleUser.getAuthResponse().id_token;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function() {
+			xhttp.onreadystatechange = function () {
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					var auth2 = gapi.auth2.getAuthInstance();
 					auth2.signOut().then(function () {
 						console.log('Fired!!');
 					});
-					if(data.status) {
+					if (data.status) {
 						next = getUrlArgument("next");
 						if (next) {
 							window.location.href = getUrlArgument("next");
@@ -835,18 +1937,18 @@ window.smoothScroll = function(target) {
 			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
 			xhttp.send(data);
 		},
-		function(error) {
-			console.log(JSON.stringify(error, undefined, 2));
-		});
+			function (error) {
+				console.log(JSON.stringify(error, undefined, 2));
+			});
 	}
 
 	FB.init({
-		appId : '1040517959329660',
-		xfbml : true,
-		version : 'v3.2'
+		appId: '1040517959329660',
+		xfbml: true,
+		version: 'v3.2'
 	});
 	function fbLogin() {
-		FB.getLoginStatus(function(response) {
+		FB.getLoginStatus(function (response) {
 			if (response.status !== 'connected') {
 				FB.login(function (response) {
 					if (response.authResponse) {
@@ -862,23 +1964,23 @@ window.smoothScroll = function(target) {
 		});
 		return false;
 	}
-	function getFbUserData(authToken){
-		FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
-			var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
+	function getFbUserData(authToken) {
+		FB.api('/me', { locale: 'en_US', fields: 'id,first_name,last_name,email' }, function (response) {
+			var data = "from=fb&id=" + response.id + "&name=" + response.first_name + ' ' + response.last_name + "&email=" + response.email + "&idToken=" + authToken;
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function() {
+			xhttp.onreadystatechange = function () {
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUp").style.display = 'none';
-						next = getUrlArgument("next");
-						if (next) {
-							window.location.href = getUrlArgument("next");
-						}
-						else {
-							window.location.href = '/';
-						}
+					next = getUrlArgument("next");
+					if (next) {
+						window.location.href = getUrlArgument("next");
 					}
+					else {
+						window.location.href = '/';
+					}
+				}
 			};
 			xhttp.open("POST", url, true);
 			xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
@@ -886,22 +1988,36 @@ window.smoothScroll = function(target) {
 		});
 	}
 
-	$(document).ready(function() {
+	$(document).ready(function () {
+		$(".carousel-desktop").slick({
+		slidesToShow: 4,
+		slidesToScroll: 1,
+		autoplay: true,
+		autoplaySpeed: 2000,
+		nextArrow: $("#right-dektop-part"),
+		prevArrow: $("#left-dektop-part"),
+	});
+
+
+
+
+
+
 		function getUrlArgument(arg) {
 			var vars = {};
-			var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-					vars[key] = value;
+			var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
+				vars[key] = value;
 			});
 			if (arg in vars) {
-					return decodeURIComponent(vars[arg]);
+				return decodeURIComponent(vars[arg]);
 			}
 			return "";
 		}
 
 		var partner = $("#ourPartners").lightSlider({
-			keyPress:true,
-			item:5,
-			speed:500,
+			keyPress: true,
+			item: 5,
+			speed: 500,
 			controls: false,
 			pause: 3000,
 			pauseOnHover: true,
@@ -913,31 +2029,31 @@ window.smoothScroll = function(target) {
 		$('#goToNextSlide_partner').on('click', function () {
 			artner.goToNextSlide();
 		});
-		
-		var feature=$("#EduG_features_slider").lightSlider({
-			loop:true,
-			keyPress:true,
-			item:1,
-		    auto:true,
-			speed:500,
+
+		var feature = $("#EduG_features_slider").lightSlider({
+			loop: true,
+			keyPress: true,
+			item: 1,
+			auto: true,
+			speed: 500,
 			controls: false,
 			pause: 3000,
 			pauseOnHover: true,
 			pager: false,
 		});
 		$('#goToPrevSlide_feat').on('click', function () {
-		    feature.goToPrevSlide();
+			feature.goToPrevSlide();
 		});
 		$('#goToNextSlide_feat').on('click', function () {
 			feature.goToNextSlide();
 		});
 
-		var colls=$("#collection").lightSlider({
-			loop:true,
-			keyPress:true,
-			item:1,
-			auto:true,
-			speed:500,
+		var colls = $("#collection").lightSlider({
+			loop: true,
+			keyPress: true,
+			item: 1,
+			auto: true,
+			speed: 500,
 			pause: 3000,
 			controls: false,
 			pauseOnHover: true,
@@ -950,21 +2066,21 @@ window.smoothScroll = function(target) {
 			colls.goToNextSlide();
 		});
 
-		var slider=$("#content-slider").lightSlider({
-			loop:true,
-			keyPress:true,
-			item:3,
-			auto:true,
-			pause:2000,
-			pager:false,
+		var slider = $("#content-slider").lightSlider({
+			loop: true,
+			keyPress: true,
+			item: 3,
+			auto: true,
+			pause: 2000,
+			pager: false,
 			controls: false,
 			pauseOnHover: true,
-			responsive : [{
-				breakpoint:767,
+			responsive: [{
+				breakpoint: 767,
 				settings: {
-						item:1,
-						slideMove:1
-					}
+					item: 1,
+					slideMove: 1
+				}
 			}]
 		});
 		$('#goToPrevSlide').on('click', function () {
@@ -978,38 +2094,43 @@ window.smoothScroll = function(target) {
 		var ellipsestext = "";
 		var moretext = "more";
 		var lesstext = "less";
-		$('.testimonialReadMore').each(function() {
+		$('.testimonialReadMore').each(function () {
 			var content = $(this).html();
-			if(content.length > showChar) {
+			if (content.length > showChar) {
 				var c = content.substr(0, showChar);
 				var h = content.substr(showChar, content.length - showChar);
-				var html = c + '<span class="moreellipses">' + ellipsestext+ '&nbsp;</span><span style="display: none;">' + h + '</span>&nbsp;&nbsp;<a class="morelink" style="color:blue">' + moretext + '</a>';
+				var html = c + '<span class="moreellipses">' + ellipsestext + '&nbsp;</span><span style="display: none;">' + h + '</span>&nbsp;&nbsp;<a class="morelink" style="color:blue">' + moretext + '</a>';
 				$(this).html(html);
 				$(this).parent().addClass('lessTestimonial');
 			}
 		});
-		$('.morelink').on('click', function(e){
-			if($(this).html() == 'less'){
+		$('.morelink').on('click', function (e) {
+			if ($(this).html() == 'less') {
 				$(this).prev().css('display', 'none');
 				$(this).parent().parent().addClass('lessTestimonial');
 				$(this).html(moretext);
-			} else{
+			} else {
 				$(this).prev().css('display', '');
 				$(this).parent().parent().removeClass('lessTestimonial');
 				$(this).parent().parent().parent().parent().parent().css('height', '');
 				$(this).html(lesstext);
 			}
 		});
-		$('.arrow-button.left-button').click(function() {
-			if($('#l1sub')[0].scrollLeft > 0) {
-				$("#l1sub").animate({scrollLeft: "-="+300});
+		$('.arrow-button.left-button').click(function () {
+			if ($('#l1sub')[0].scrollLeft > 0) {
+				$("#l1sub").animate({ scrollLeft: "-=" + 300 });
 			}
 		});
-		$('.arrow-button.right-button').click(function() {
-			if($('#l1sub')[0].scrollLeft + $('#l1sub')[0].clientWidth < $('#l1sub')[0].scrollWidth) {
-				$("#l1sub").animate({scrollLeft: "+="+300});
+		$('.arrow-button.right-button').click(function () {
+			if ($('#l1sub')[0].scrollLeft + $('#l1sub')[0].clientWidth < $('#l1sub')[0].scrollWidth) {
+				$("#l1sub").animate({ scrollLeft: "+=" + 300 });
 			}
 		});
 	});
 </script>
-{% end %}
+
+<link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+
+
+<script type="text/javascript" src="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+				
