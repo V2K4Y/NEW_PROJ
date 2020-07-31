@@ -264,13 +264,16 @@ jQuery(document).ready(function($) {
 			if (response.status) {
 				response_message = 'Successfully submitted your query.';
 				$('.alert').addClass('alert-success');
+				
 			} else {
 				response_message = response.msg;
 				$('.alert').addClass('alert-danger');
+				
 			}
 		}).fail(function(error) {
 			response_message = 'Something went wrong!';
 			$('.alert').addClass('alert-danger');
+			
 		}).always(function(final) {
 			$('.alert').html(response_message);
 			$('.alert_box').fadeIn(300);
@@ -278,11 +281,13 @@ jQuery(document).ready(function($) {
 				$('.alert_box').fadeOut(300);
 				$('.alert').html('');
 			}, 3000);
+			$('#whitelabel_enquiry_form')[0].reset();
 		});
+		
 
 	});
 
-
+	// $('input[type="text"], textarea').val('');
 
 	count = 1;
 	$("#first-hid").click(function () {
