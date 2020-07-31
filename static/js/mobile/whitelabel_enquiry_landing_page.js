@@ -49,6 +49,7 @@ $(function () {
 					$('.alert_box').fadeOut(300);
 					$('.alert').html('');
 				}, 3000);
+				$('#whitelabel_enquiry_form')[0].reset();
 			});
 
 		});		
