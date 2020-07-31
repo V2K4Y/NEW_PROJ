@@ -1,4 +1,5 @@
 (function() {
+    
     // In HTML5 mode, the $location service getters and setters interact with the browser URL address through the HTML5 history API.
     TestSeries.config(['$locationProvider',function($locationProvider) {
         $locationProvider.html5Mode(true);
@@ -205,8 +206,14 @@
                 function(response) {
                     if (response.status) {
                         var page_data=response.data.page_data;
-                        $scope.test_title =page_data[0].card_title;
-                        $scope.test_info=page_data[0].card_desc;
+                        if (page_data.length > 0) {
+                            $scope.test_title = page_data[0].card_title;
+                            $scope.test_info = page_data[0].card_desc;
+                        }
+                        else {
+                            $scope.test_title = '';
+                            $scope.test_info = '';
+                        }
                     }
                 },
                 function(error) {
@@ -340,3 +347,19 @@
 
     }]);
 })(angular);
+
+
+
+
+
+
+$(document).ready(function () {
+    $("#carousel").slick({
+        slidesToShow: 4,
+        slidesToScroll: 1,
+        autoplay: true,
+        autoplaySpeed: 2000,
+        nextArrow: $("#part-right"),
+        prevArrow: $("#part-left"),
+    });
+});
