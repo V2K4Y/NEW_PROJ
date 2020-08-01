@@ -370,18 +370,13 @@
 								more...</span>
 						</ul>
 						<hr style="margin: 0; margin-top: -0.5%;">
-						<div style="background-color: white; padding: 10px;">
-							<h4 style="margin: 0; font-weight: 600; margin-bottom: 1%;">Mock Tests for IBPS Clerck 2019</h4>
-							<p style="margin: 0; font-size: 80%;">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum accusantium ut, optio perferendis hic asperiores esse voluptas quam nostrum, quibusdam odit? Repellendus, est aperiam libero eum odio non iure voluptatem.</p>
-
-						</div>
 
 						<div id="menu2" class="tab-pane ">
 
-							<div class="info" id="whole" ng-show="test_title">
-								<h4 id="info" style="font-weight: 600;"><span ng-bind="test_title"></span></h4>
-								<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"></p>
-								<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()">Read
+							<div class="info" id="whole" ng-show="test_title" style="padding-right: 10px;padding-top: 10px;">
+								<h4 id="info" style="font-weight: 600;font-size: 18px !important;margin-bottom: 0;"><span ng-bind="test_title"></span></h4>
+								<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)" style="font-size: 90%;line-height: 1.5;"></p>
+								<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" style="font-size: 75%;">Read
 										More</a></span>
 							</div>
 
@@ -393,7 +388,7 @@
 								<div class="l5">
 									<li ng-repeat="pap in L2_L5ExamData">
 
-										<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0">
+										<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0;margin-right:-10px;margin-left:-5px;padding-top:8px !important;">
 											<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
 												<div class="row">
 													<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12"
@@ -404,13 +399,13 @@
 														<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
 															class="row">
 															<span class="name_1"
-																style="font-size:1.3rem;font-weight:600;text-overflow:ellipsis;overflow:hidden"
+																style="font-size:1.3rem;font-weight:500;text-overflow:ellipsis;overflow:hidden"
 																ng-bind="pap[0][0]"></span>
 														</div>
 													</div>
 													<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod" style="font-weight: 500;">
 														Duration
-														<br> <span class="must_hide">:</span> <span
+														<br> <span class="must_hide">: </span>  <span
 															ng-bind="min_converter(pap[0][3])"></span>
 													</div>
 													<div class="col-2 must_hide between_two">
@@ -419,7 +414,7 @@
 													<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
 														style="padding:0; font-weight: 500;">
 														Question
-														<br> <span class="must_hide">:</span> <span
+														<br> <span class="must_hide">: </span>  <span
 															ng-bind="pap[0][1]"></span>
 													</div>
 												</div>
@@ -430,7 +425,7 @@
 														style="padding-right:0; text-align: -webkit-center;">
 														<img class="img-responsive lozad"
 															src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}"
-															style="max-width:55%" alt="" />
+															style="max-width:45%" alt="" />
 													</div>
 													<div class="col-8" style="padding:0; margin-top: -4px; padding-left: 3%;">
 														<a class="l5start" target="_self" ng-href={{!pap[0][5]}}>Start
