@@ -2144,6 +2144,9 @@ input[type="email"] {
 #langSwitcher {
 	display: none !important;
 }
+.mob_app_Div {
+	display: none;
+}
 .mob-arrow-button {
 	position: absolute;
 	top: 1px;
