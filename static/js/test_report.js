@@ -436,7 +436,7 @@
 
                     $('#Physics').append(sec_html);
                     await setMathJax();
-                    await domtoimage.toSvg($(`.${sec_class}`)[0]).then(function (dataUrl) {
+                    await domtoimage.toPng($(`.${sec_class}`)[0]).then(function (dataUrl) {
                         let img = new Image();
                         img.src = dataUrl;
                         $(`.${sec_class}`).html(img);
