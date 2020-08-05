@@ -1014,11 +1014,12 @@ class TestReportSubmissionData(BaseHandler):
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
-                    SELECT DISTINCT QQCT.q_id, QQCT.ID, QQCT.lang_code
+                    SELECT DISTINCT QQCT.q_id, QQCT.ID, QQCT.lang_code, EU.user_name
                     FROM eg_%s_question_quality_check_tracking AS QQCT
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQCT.qc_user_id
                     WHERE QQCT.sec_id=$1 AND QQCT.status AND UR.ID=$2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
 
         '''
@@ -1109,7 +1110,8 @@ class TestReportSubmissionData(BaseHandler):
                 quality_checked_q_ids = {
                     _['q_id']: {
                         'id': _['id'],
-                        'lang_code': _['lang_code']
+                        'lang_code': _['lang_code'],
+                        'username': _['user_name']
                     } for _ in quality_checked_res
                 }
             response_ds['qc_ids'] = quality_checked_q_ids
