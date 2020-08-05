@@ -142,6 +142,7 @@
             $scope.ongoingDownloadPDF = false;
             $scope.quality_checked_data = {};
             $scope.current_question_qc_checked = false;
+            $scope.qc_username = null;
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
@@ -1048,6 +1049,7 @@
                                 $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                                 var quality_checked_value = false;
                                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                                    $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]].username;
                                     if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
                                         quality_checked_value = true;
                                     }
