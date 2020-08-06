@@ -234,6 +234,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *type_1_l2_packages
             ]
         },
+        # test.warriorsdefenceacademy.com
+        110: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018],   # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # testseries.ugcnetcoaching.in
         116: {
             'allow_only_owned_packs': False,

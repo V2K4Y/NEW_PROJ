@@ -104,11 +104,25 @@ async def updateFreshdeskTicketsInDatabase():
 
     # Remove the duplicate tickets if present (this can happen when new tickets got created, making a previous page ticket bounce into the current one)
     del_indexes, seen_ticket_ids = [], set()
+    invalid_ticket_count = 0
     for idx, ticket in enumerate(all_freshdesk_tickets):
-        if ticket['id'] in seen_ticket_ids:
+        if isinstance(ticket, str):
+            # Recently encountered an issue in the ticket data obtained from Freshdesk API.
+            # I found that sometime it becomes a string with value 'description'. Originally its supposed to be a dictionary.
+            # Due to lack of time, I am doing a quick-fix by skipping such scenarios as of now. Also just for case anything is seriously going wrong,
+            # we have kept the a watcher for upper limit so that it raises an Exception when things go out of hand.
+            invalid_ticket_count += 1
+            # We also need to delete these tickets, because they are not dictionary and will create further errors going dowm
             del_indexes.append(idx)
         else:
-            seen_ticket_ids.add(ticket['id'])
+            if ticket['id'] in seen_ticket_ids:
+                del_indexes.append(idx)
+            else:
+                seen_ticket_ids.add(ticket['id'])
+    print('>> Invalid_ticket_count:', invalid_ticket_count)
+    if invalid_ticket_count > 5:
+        raise Exception("Investigate more, as the number of invalid_ticket_count are more than allowed")
+
     print('>> Repeated freshdesk tickets  :', len(del_indexes))
     if len(del_indexes):
         for del_idx in reversed(del_indexes):

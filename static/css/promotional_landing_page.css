@@ -969,6 +969,7 @@ h2 span { background:#fff; padding:0 10px; } */
 	}
 	.on_left {
 		margin-left: 0;
+		margin-bottom: 5px;
 	}
 	.perform {
 		padding-left: 20%
@@ -985,7 +986,6 @@ h2 span { background:#fff; padding:0 10px; } */
 		max-height: 0;
 	}
 	.between_two {
-		padding-left: 12% !important;
 		padding-right: 0 !important;
 	}
 	.head_part {
@@ -2239,4 +2239,62 @@ input[type="email"] {
 }
 #langSwitcher {
 	display: none !important;
+}
+.mob_app_Div {
+	display: none;
+}
+.mob-arrow-button {
+	position: absolute;
+	top: 1px;
+	background-color: white;
+	border-radius: 5px;
+	padding: 13px 0px 6px 0px;
+	z-index: 9999;
+}
+
+.mob-arrow-button .fa {
+	border: unset;
+}
+
+.mob-arrow-button.mob-left-button {
+	left: 18px;
+}
+
+.mob-arrow-button.mob-right-button {
+	right: 18px;
+}
+@media(max-width:767px) {
+	.l5start {
+		background-color: #e8fde2!important;
+		border-color: #2ab381!important;
+		color: #2ab381!important;
+	}
+}
+@media (min-width:330px) and (max-width:767px) {
+	.collections .slick-slide {
+		max-height: 53vh;
+		-webkit-transform: scale(0.95);
+		-moz-transform: scale(0.95);
+		transform: scale(0.95);
+	}
+	.EduG_features_slider .slick-slide {
+		max-height: 67vh;
+		-webkit-transform: scale(0.95);
+		-moz-transform: scale(0.95);
+		transform: scale(0.95);
+	}
+}
+@media(max-width:329px) {
+	.collections .slick-slide {
+		max-height: 58vh;
+		-webkit-transform: scale(0.95);
+		-moz-transform: scale(0.95);
+		transform: scale(0.95);
+	}
+	.EduG_features_slider .slick-slide {
+		max-height: 81vh;
+		-webkit-transform: scale(0.95);
+		-moz-transform: scale(0.95);
+		transform: scale(0.95);
+	}
 }

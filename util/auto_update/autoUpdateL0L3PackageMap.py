@@ -150,5 +150,5 @@ async def main(db_commit=False):
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(False))
+    loop.run_until_complete(main(True))
 

@@ -606,21 +606,13 @@
 								more...</span>
 						</ul>
 						<hr style="margin: 0; margin-top: -0.5%;">
-						<div style="background-color: white; padding: 10px;">
-							<h4 style="margin: 0; font-weight: 600; margin-bottom: 1%;">Mock Tests for IBPS Clerck 2019
-							</h4>
-							<p style="margin: 0; font-size: 80%;">Lorem ipsum dolor sit amet consectetur adipisicing
-								elit. Ipsum accusantium ut, optio perferendis hic asperiores esse voluptas quam nostrum,
-								quibusdam odit? Repellendus, est aperiam libero eum odio non iure voluptatem.</p>
-
-						</div>
 
 						<div id="menu2" class="tab-pane ">
 
-							<div class="info" id="whole" ng-show="test_title">
-								<h4 id="info" style="font-weight: 600;"><span ng-bind="test_title"></span></h4>
-								<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)"></p>
-								<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()">Read
+							<div class="info" id="whole" ng-show="test_title" style="padding-right: 10px;padding-top: 10px;">
+								<h4 id="info" style="font-weight: 600;font-size: 18px !important;margin-bottom: 0;"><span ng-bind="test_title"></span></h4>
+								<p class="intro_div" ng-bind-html="toTrustedHTML(test_info)" style="font-size: 90%;line-height: 1.5;"></p>
+								<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" style="font-size: 75%;">Read
 										More</a></span>
 							</div>
 
@@ -632,7 +624,7 @@
 								<div class="l5">
 									<li ng-repeat="pap in L2_L5ExamData">
 
-										<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0">
+										<div class="row d-flex flex-wrap align-items-center" style="padding:10px 0;margin-right:-10px;margin-left:-5px;padding-top:8px !important;">
 											<div class="col-lg-8 col-md-8 col-sm-6 col-xs-6 col-6">
 												<div class="row">
 													<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12"
@@ -643,14 +635,14 @@
 														<div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"
 															class="row">
 															<span class="name_1"
-																style="font-size:1.3rem;font-weight:600;text-overflow:ellipsis;overflow:hidden"
+																style="font-size:1.3rem;font-weight:500;text-overflow:ellipsis;overflow:hidden"
 																ng-bind="pap[0][0]"></span>
 														</div>
 													</div>
 													<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
 														style="font-weight: 500;">
 														Duration
-														<br> <span class="must_hide">:</span> <span
+														<br> <span class="must_hide">: </span>  <span
 															ng-bind="min_converter(pap[0][3])"></span>
 													</div>
 													<div class="col-2 must_hide between_two">
@@ -659,7 +651,7 @@
 													<div class="col-lg-3 col-md-3 col-sm-5 col-xs-5 col-5 mob_mod"
 														style="padding:0; font-weight: 500;">
 														Question
-														<br> <span class="must_hide">:</span> <span
+														<br> <span class="must_hide">: </span>  <span
 															ng-bind="pap[0][1]"></span>
 													</div>
 												</div>
@@ -670,7 +662,7 @@
 														style="padding-right:0; text-align: -webkit-center;">
 														<img class="img-responsive lozad"
 															src="{{ static_url('images/Testseries-Promotional-Page-components/translator_icon.png') }}"
-															style="max-width:55%" alt="" />
+															style="max-width:45%" alt="" />
 													</div>
 													<div class="col-8"
 														style="padding:0; margin-top: -4px; padding-left: 3%;">
@@ -840,7 +832,7 @@
 			</div>
 		</div>
 
-		<div class="EduatGlance" style="margin-top:40px;margin-bottom:40px;">
+		<div class="EduatGlance" style="margin-top:40px;">
 			<div class="container">
 				<div class="row d-flex flex-wrap align-items-center" style="width:100%">
 					<div class="col-6">
@@ -939,8 +931,7 @@
 		</div>
 
 
-		<div class="Experience shadow-mob"
-			style="margin-left: 3% !important;padding-left: 0px !important; width: 94%; padding-right: 0px !important; margin-bottom: 3%;">
+		<div class="Experience shadow-mob" style="margin-left: unset !important;padding-left: 0px !important;width: 100%;padding-right: 0px !important;margin-bottom: 3%;box-shadow: 0px 5px 26px 5px #f1f1f1;">
 			<div class="container"
 				style="border:2px solid white;border-radius:10px;padding:0;box-shadow: 0px 5px 26px 5px #f1f1f1;">
 				<div class="" style="text-align:center;margin:0;border-bottom:1px solid #f1f1f1">
@@ -1066,97 +1057,6 @@
 		</div>
 	</div>
 
-
-	<!-- <div class="patners" style="margin-bottom:10px;border-bottom:2px solid #f1f1f1" ;>
-		<div class="container-fluid" style="margin:0;">
-			<div class="row">
-				<div class="col-3" style="text-align:center;position: relative;margin:0;background-color:#f1f1f1;">
-					<div class="row" style="margin:0;">
-						<h5 class="head_part"
-							style="position:absolute;top:25%;right:20%;font-weight:600;font-size:1.4rem">Our partners
-						</h5>
-					</div>
-				</div>
-				<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-					<div class="btns" style="float:none;padding:0;margin:0">
-						<a type="button" id="goToPrevSlide_partner">
-							<img class="lozad"
-								src="{{ static_url('images/Testseries-Promotional-Page-components/right_arrow.png') }}"
-								alt="" style="max-width:75%">
-						</a>
-					</div>
-				</div>
-				<div class="col-7" style="padding:0">
-					<section id="ourPartners" class="ourPartners" style="margin:0">
-						<li>
-							<div class="partner_box">
-								<div class="row">
-									<div class="col">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_1.png') }}"
-											alt="sections" style="max-width:100%">
-									</div>
-								</div>
-							</div>
-						</li>
-						<li>
-							<div class="partner_box">
-								<div class="row">
-									<div class="col">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_2.png') }}"
-											alt="sections" style="max-width:100%">
-									</div>
-								</div>
-							</div>
-						</li>
-						<li>
-							<div class="partner_box">
-								<div class="row">
-									<div class="col">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_3.png') }}"
-											alt="sections" style="max-width:100%">
-									</div>
-								</div>
-							</div>
-						</li>
-						<li>
-							<div class="partner_box">
-								<div class="row">
-									<div class="col">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/Partner_4.png') }}"
-											alt="sections" style="max-width:100%">
-									</div>
-								</div>
-							</div>
-						</li>
-						<li>
-							<div class="partner_box">
-								<div class="row">
-									<div class="col">
-										<img class="lozad"
-											src="{{ static_url('images/Testseries-Promotional-Page-components/5.png') }}"
-											alt="sections" style="max-width:100%">
-									</div>
-								</div>
-							</div>
-						</li>
-					</section>
-				</div>
-				<div class="col-1 boton" style="display: flex; align-items: center; flex-wrap: wrap;">
-					<div class="btns" style="float:none;padding:0;margin:0">
-						<a type="button" id="goToNextSlide_partner">
-							<img style=" max-width:75%" class="lozad"
-								src="{{ static_url('images/Testseries-Promotional-Page-components/left_arrow.png') }}"
-								alt="">
-						</a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div> -->
 	<div class="container-fluid">
 		<div class="row" style="background-color: #f7f7f7; justify-content: center; margin-bottom: 5%;">
 			<div class="row our-partners">
@@ -1225,34 +1125,6 @@
 		</div>
 	</div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	<div class="patners" style="margin-bottom:16px;">
 		<div class="container">
 			<div class="row" style="margin-bottom: 1%;">
@@ -1262,7 +1134,7 @@
 
 		<div class="container" style="border:2px solid white; width: 96%;padding:1%; border: 1px solid #f1f1f1;">
 			<div class="row">
-				<div class="col">
+				<div class="col" style="padding-right: 0px !important;">
 					<div class="partner_box">
 						<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/"
 							class="NwH_MediaImg" target="_blank">
@@ -1273,7 +1145,7 @@
 					</div>
 				</div>
 
-				<div class="col" style="padding:0 10px">
+				<div class="col" style="padding:0 10px;padding-right: 0px !important;">
 					<div class="partner_box">
 						<a href="https://edugorilla.com/edugorillas-ceo-rohit-manglik-writes-how-e-commerce-can-be-a-game-changer-in-the-field-of-education-as-published-in-hindustantimes-com/"
 							class="NwH_MediaImg" target="_blank">
@@ -1281,11 +1153,12 @@
 							<img class="lozad"
 								src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}"
 								alt="sections" style="max-width:100%">
+						</a>
 					</div>
 
 				</div>
 
-				<div class="col" style="padding:0 10px">
+				<div class="col" style="padding:0 10px;padding-right: 0px !important;">
 					<div class="partner_box">
 						<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/"
 							class="NwH_MediaImg" target="_blank">
@@ -1293,27 +1166,30 @@
 							<img class="lozad"
 								src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}"
 								alt="sections" style="max-width:100%">
+						</a>
 					</div>
 
 				</div>
 
-				<div class="col" style="padding:0 10px">
+				<div class="col" style="padding:0 10px;padding-right: 0px !important;">
 					<div class="partner_box">
 						<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/"
 							class="NwH_MediaImg" target="_blank">
 							<img class="lozad"
 								src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}"
 								alt="sections" style="max-width:100%">
+						</a>
 					</div>
 				</div>
-				<div class="col" style="padding:0 10px">
+				<div class="col" style="padding:0 10px;padding-right: 0px !important;">
 					<div class="partner_box">
 						<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/"
 							class="NwH_MediaImg" target="_blank">
 							<img class="lozad"
 								src="{{ static_url('images/Testseries-Promotional-Page-components/money_control.jpg') }}"
 								alt="sections" style="max-width:100%">
-						</a> </div>
+						</a>
+					</div>
 				</div>
 				<div class="col">
 					<div class="partner_box">
@@ -1323,7 +1199,8 @@
 							<img class="lozad"
 								src="{{ static_url('images/Testseries-Promotional-Page-components/ndtv.jpg') }}"
 								alt="sections" style="max-width:100%">
-						</a> </div>
+						</a>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -1571,11 +1448,14 @@
 			slidesToScroll: 1
 		});
 
-
-
-
-
-
+		$("#carousel").slick({
+			slidesToShow: 3,
+			slidesToScroll: 1,
+			autoplay: true,
+			autoplaySpeed: 2000,
+			nextArrow: $("#part-right"),
+			prevArrow: $("#part-left"),
+		});
 	});
 	var showChar = 100;
 	var ellipsestext = "";

@@ -2299,8 +2299,7 @@
 												questions you
 												want to attempt, the time you utilise in solving questions, and more.
 											</p>
-											<p class="slider_comp">Get all these insights of your performance and much
-												more only
+											<p class="slider_comp">Get all these insights into your performance and much more only
 												with EduGorilla Test Series!</p>
 										</div>
 									</div>
@@ -2559,6 +2558,7 @@
 									<img class="lozad"
 										src="{{ static_url('images/Testseries-Promotional-Page-components/india_today.jpg') }}"
 										alt="sections" style="max-width:90%">
+								</a>
 							</div>
 						</div>
 						<div class="col-2">
@@ -2590,6 +2590,7 @@
 									<img class="lozad"
 										src="{{ static_url('images/Testseries-Promotional-Page-components/inc_42.jpg') }}"
 										alt="sections" style="max-width:90%">
+								</a>
 							</div>
 
 						</div>
@@ -2601,6 +2602,7 @@
 									<img class="lozad"
 										src="{{ static_url('images/Testseries-Promotional-Page-components/hindustan.jpg') }}"
 										alt="sections" style="max-width:90%; padding-top: 8%;">
+								</a>
 							</div>
 						</div>
 					</div>
@@ -2616,9 +2618,11 @@
 					<div class="container">
 						<div class="row" style="padding-top: 7%; padding-bottom: 7%;">
 							<div class="col-3" style="padding: 0;">
-								<img class="img-responsive" style="margin-top: 1px; width: 60%;"
-									src="{{ static_url('images/Testseries-Promotional-Page-components/footer-logo.png') }}"
-									alt="sections">
+								<a target="_self" href="/">
+									<img class="img-responsive" style="margin-top: 1px; width: 60%;"
+										src="{{ static_url('images/Testseries-Promotional-Page-components/footer-logo.png') }}"
+										alt="sections">
+								</a>
 
 								<a href="mailto:hello@edugorilla.com" class="foot-link" style=" font-size: 110%;">
 									<p class="foot-para" style="margin-top: 7%;">hello@edugorilla.com</p>
@@ -2751,28 +2755,47 @@
 				</div>
 				<div class="foot-bot" style="background-color: #111111;">
 					<div class="container">
-						<div class="row" style="padding-top: 1%; padding-bottom: 1%;">
+						<div class="row" style="padding-top: 1%; padding-bottom: 1%;text-align: center;">
 							<div class="col-md-4 col-4 col-lg-4" style="padding: 0;">
-								<p style="color:#78797a; font-size: 65%; margin: 0;">
-									Copyright@2020 EduGorilla Community Pvt Ltd
-								</p>
+								<a style="color:#78797a; font-size: 65%; margin: 0;">
+									Copyright @ 2020 EduGorilla Community Pvt Ltd
+								</a>
 							</div>
 							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;"></div>
-							<div class="col-md-4 col-4 col-lg-4" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a;font-size: 65%; margin: 0;">
-									DisclaimerTerms and ConditionsOur Code of ethicsPrivacy Policy
-								</p>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<a target="_blank" href="https://edugorilla.com/disclaimer/" style="color: #78797a; font-size: 65%; margin: 0;">
+									Disclaimer
+								</a>
 							</div>
 							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">
+								<a target="_blank" href="https://edugorilla.com/terms-and-conditions/" style="color: #78797a; font-size: 65%; margin: 0;">
+									Terms & Conditions
+								</a>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<a target="_blank" href="https://edugorilla.com/our-code-of-ethics/" style="color: #78797a; font-size: 65%; margin: 0;">
+									Our Code of ethics
+								</a>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<a target="_blank" href="https://edugorilla.com/privacy-policy-2/" style="color: #78797a; font-size: 65%; margin: 0;">
+									Privacy Policy
+								</a>
+							</div>
+							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
+								<a target="_blank" href="https://edugorilla.com/copyright-2/" style="color: #78797a; font-size: 65%; margin: 0;">
 									Copyright
-								</p>
+								</a>
 							</div>
 							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">Return Policy</p>
+								<a target="_blank" href="https://edugorilla.com/return-refund-policy/" style="color: #78797a; font-size: 65%; margin: 0;">
+									Return Policy
+								</a>
 							</div>
 							<div class="col-md-1 col-1 col-lg-1" style="padding: 0px; margin: 0px;">
-								<p style="color: #78797a; font-size: 65%; margin: 0;">Sitemap</p>
+								<a target="_blank" href="/sitemap.xml" style="color: #78797a; font-size: 65%; margin: 0;">
+									Sitemap
+								</a>
 							</div>
 
 						</div>
@@ -3155,6 +3178,15 @@
 			if ($('#l1sub')[0].scrollLeft + $('#l1sub')[0].clientWidth < $('#l1sub')[0].scrollWidth) {
 				$("#l1sub").animate({ scrollLeft: "+=" + 300 });
 			}
+		});
+
+		$("#carousel").slick({
+			slidesToShow: 4,
+			slidesToScroll: 1,
+			autoplay: true,
+			autoplaySpeed: 2000,
+			nextArrow: $("#part-right"),
+			prevArrow: $("#part-left"),
 		});
 	});
 </script>
