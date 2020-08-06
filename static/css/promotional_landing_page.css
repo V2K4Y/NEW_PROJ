@@ -837,11 +837,11 @@ h2 span { background:#fff; padding:0 10px; } */
 .Nhm-popularDiv {
     text-align: center;
 }
-/* .Nw_ExmPoprIcon img {
+.Nw_ExmPoprIcon img {
     margin: 0px auto 7px;
     height: 54px;
     width: 54px;
-} */
+}
 .Nw_ExmPopular p {
     color: #262626;
     font-size: 16px;
@@ -2269,6 +2269,11 @@ input[type="email"] {
 		background-color: #e8fde2!important;
 		border-color: #2ab381!important;
 		color: #2ab381!important;
+	}
+	.Nw_ExmPoprIcon img {
+		margin: auto;
+		height: unset;
+    	width: unset;
 	}
 }
 @media (min-width:330px) and (max-width:767px) {

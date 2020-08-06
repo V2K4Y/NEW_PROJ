@@ -1141,7 +1141,6 @@
                         }
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = response.data.result.data;
                         $scope.quality_checked_data[current_q_id][current_lang_code] = response.data.result.data;
-                        console.log($scope.quality_checked_data);
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                         $scope.current_question_qc_checked = true;
