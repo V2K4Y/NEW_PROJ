@@ -105,13 +105,27 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.totalTestCount = 0;
 	$scope.minimumPackPrice = 99999;
 	$scope.vernacularStaticTextContent = null;
+	$scope.quizes=[];
+	$scope.limit=0;
+	$scope.dropdown=0;
+	$scope.show_more_quizes=1;
+	$scope.show_quizes_section=0;
+	$scope.begin=0;
 	const observer = lozad();
     observer.observe();
 
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
-	
+    $scope.Load_more_quizes = function() {
+		$scope.limit+=10;
+		$scope.begin=0;
+		if ($scope.limit>=$scope.quizes.length)
+		{
+			$scope.show_more_quizes=0;
+		}
+	}
+		
 	$scope.load = function() {
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
@@ -142,6 +156,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
+					$scope.quizes=$scope.all_test.quizes;
+					if ($scope.quizes.length>0)
+					{
+						$scope.show_quizes_section=1;
+						$scope.Load_more_quizes();
+					}
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
