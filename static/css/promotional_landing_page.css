@@ -837,11 +837,11 @@ h2 span { background:#fff; padding:0 10px; } */
 .Nhm-popularDiv {
     text-align: center;
 }
-.Nw_ExmPoprIcon img {
+/* .Nw_ExmPoprIcon img {
     margin: 0px auto 7px;
     height: 54px;
     width: 54px;
-}
+} */
 .Nw_ExmPopular p {
     color: #262626;
     font-size: 16px;
@@ -2215,7 +2215,8 @@ input[type="email"] {
     margin: 0 0 0 3px;
     text-overflow: ellipsis;
     overflow: hidden;
-    white-space: nowrap;
+	white-space: nowrap;
+	font-size: 14px;
 }
 
 
