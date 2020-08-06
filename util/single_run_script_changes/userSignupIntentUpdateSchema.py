@@ -27,7 +27,9 @@ async def main():
 
 
     for wlc in wl_clients:
-        if 1:
+        # This is disabled by defualt because it will be invoked by the auto updare cron script, and we don't need to create schema after its first run.
+        # Hence to prevent the duplicacy of the code we are carrying it out from here itself.
+        if 0:
             # Update table schema
             print('>> Updating schema for client:', wlc['domain'])
             async with pool.acquire() as connection:
