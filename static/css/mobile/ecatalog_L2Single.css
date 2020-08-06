@@ -22,6 +22,10 @@
 body{
  font-family: 'Raleway-Regular';
 }
+.quiz_paper_attempted{
+  background: #eaffa9;
+  border: 1px solid #f0e7e8;
+}
 .mobExm_selected_name {
   background-color: #ffffff;
   padding: 10px 14px 10px 14px;
@@ -631,6 +635,10 @@ ul.mobEx_breadcrumb_div li + li::before {
   margin: 6px auto 0px;
 }
 /*package chart css end*/
+.tst_reAtmptLink {
+  border: 1px solid #ec7866 !important;
+  background: #ffd9d3 !important;
+}
 .mobEx_exam_paper_start .tst_reAtmptLink {
   border: 1px solid #ec7866;
   background: #ffd9d3;

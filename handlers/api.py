@@ -1107,13 +1107,20 @@ class TestReportSubmissionData(BaseHandler):
         if priviledge_user:
             quality_checked_q_ids = {}
             if quality_checked_res:
-                quality_checked_q_ids = {
-                    _['q_id']: {
-                        'id': _['id'],
-                        'lang_code': _['lang_code'],
-                        'username': _['user_name']
-                    } for _ in quality_checked_res
-                }
+                for qc in quality_checked_res:
+                    if qc['q_id'] in quality_checked_q_ids:
+                        quality_checked_q_ids[qc['q_id']][qc['lang_code']] = {
+                            'id': qc['id'],
+                            'username': qc['user_name']
+                        }
+                    else:
+                        quality_checked_q_ids[qc['q_id']] = {
+                            qc['lang_code']: {
+                                'id': qc['id'],
+                                'username': qc['user_name']
+                            }
+                        }
+                
             response_ds['qc_ids'] = quality_checked_q_ids
         self.write_api_response(response_ds)
 
@@ -1149,7 +1156,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
         if comment:
             comment = await self.sanitize_input(comment)
 
-        qc_retun_id = None
+        qc_return_data = None
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 if not qc_id:
@@ -1159,7 +1166,11 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         VALUES ($1, $2, $3, $4, $5)
                         RETURNING ID;
                         ''' % self.eg_hosttable_prefix
-                    qc_retun_id =await connection.fetchval(q, test_id, sec_id, q_id, self.current_user, lang_code)
+                    qc_return_id = await connection.fetchval(q, test_id, sec_id, q_id, self.current_user, lang_code)
+                    qc_return_data = {
+                        'id': qc_return_id,
+                        'username': self.current_user_name
+                    }
                 else:
                     # For review QC
                     q = '''
@@ -1169,7 +1180,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     await connection.execute(q, None, comment, self.current_user, qc_id)
         # Returning the primary key of the qc which is just inserted
-        return self.write_api_response(qc_retun_id)
+        return self.write_api_response(qc_return_data)
 
 
 class TestReportDataForPdf(BaseHandler):

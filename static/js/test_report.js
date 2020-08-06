@@ -437,7 +437,7 @@
 
                     $('#Physics').append(sec_html);
                     await setMathJax();
-                    await domtoimage.toSvg($(`.${sec_class}`)[0]).then(function (dataUrl) {
+                    await domtoimage.toPng($(`.${sec_class}`)[0]).then(function (dataUrl) {
                         let img = new Image();
                         img.src = dataUrl;
                         $(`.${sec_class}`).html(img);
@@ -1049,9 +1049,9 @@
                                 $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                                 var quality_checked_value = false;
                                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                                    $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]].username;
-                                    if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                                    if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
                                         quality_checked_value = true;
+                                        $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                                     }
                                 }
                                 $scope.current_question_qc_checked = quality_checked_value;
@@ -1076,17 +1076,24 @@
                     return;
                 }
                 let current_section = $scope.current_sec,
-                    current_q_id = $scope.show_single_data[12];
+                    current_q_id = $scope.show_single_data[12],
+                    current_lang_code = $scope.show_single_data[13];
                 let url = '/api/v1/testapp/testreport/question_quality_check';
                 let data = {
-                    qc_id: $scope.quality_checked_data[current_q_id].id,
+                    qc_id: $scope.quality_checked_data[current_q_id][current_lang_code].id,
                     comment: qc_review_comment
                 };
                 $http.post(url, data).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
-                        delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
-                        delete $scope.quality_checked_data[current_q_id];
+                        if (Object.keys($scope.p_analytics_data[current_section].qc_ids[current_q_id]).length > 1) {
+                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code];
+                            delete $scope.quality_checked_data[current_q_id][current_lang_code];
+                        }
+                        else {
+                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
+                            delete $scope.quality_checked_data[current_q_id];
+                        }
 
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
@@ -1128,14 +1135,13 @@
                 $http.post(url, data).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
-                        $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {
-                            id: response.data.result.data,
-                            lang_code: current_lang_code
-                        };
-                        $scope.quality_checked_data[current_q_id] = {
-                            id: response.data.result.data,
-                            lang_code: current_lang_code
-                        };
+                        if (!$scope.p_analytics_data[current_section].qc_ids.hasOwnProperty(current_q_id)) {
+                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {};
+                            $scope.quality_checked_data[current_q_id] = {};
+                        }
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = response.data.result.data;
+                        $scope.quality_checked_data[current_q_id][current_lang_code] = response.data.result.data;
+                        console.log($scope.quality_checked_data);
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                         $scope.current_question_qc_checked = true;
@@ -1175,8 +1181,9 @@
                         $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                         var quality_checked_value = false;
                         if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                            if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                            if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
                                 quality_checked_value = true;
+                                $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                             }
                         }
                         $scope.current_question_qc_checked = quality_checked_value;
@@ -1192,8 +1199,9 @@
                 $scope.current_index = index;
                 var quality_checked_value = false;
                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
-                    if ($scope.show_single_data[13] == $scope.quality_checked_data[$scope.show_single_data[12]].lang_code) {
+                    if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
                         quality_checked_value = true;
+                        $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                     }
                 }
                 $scope.current_question_qc_checked = quality_checked_value;
