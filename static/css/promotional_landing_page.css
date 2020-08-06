@@ -798,6 +798,62 @@ h2 span { background:#fff; padding:0 10px; } */
 }
 
 
+
+
+
+.Nhm_popularExam {
+    background: #f7f7f7;
+    padding: 21px 0 50px 0;
+}
+.Nhm_heading-2 {
+    color: #282828;
+    font-size: 33px;
+    text-align: left;
+    margin: 40px 0 25px 0;
+}
+.Nhm_heading-1 {
+    color: #000000;
+    font-size: 37px;
+    
+    margin: 32px 0 32px 0;
+}
+.Nhm-popularDiv {
+    text-align: center;
+    width: 18%;
+    display: inline-flex;
+    padding: 18px 11px;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 3px;
+    margin: 2px 8px 5px 8px;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.14), 0 6px 20px 0 rgba(0, 0, 0, 0.08);
+}
+.Nhm-popularDiv .Nw_ExmPopular {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    outline: none;
+}
+.Nhm-popularDiv {
+    text-align: center;
+}
+.Nw_ExmPoprIcon img {
+    margin: 0px auto 7px;
+    height: 54px;
+    width: 54px;
+}
+.Nw_ExmPopular p {
+    color: #262626;
+    font-size: 16px;
+    margin: 0 0 0 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+
+
+
 /* mobile app */
 
 .mobile_app {
@@ -807,7 +863,6 @@ h2 span { background:#fff; padding:0 10px; } */
 	cursor: pointer;
 	/* padding-bottom: 60px; */
 }
-
 
 /* edited */
 
@@ -2123,6 +2178,47 @@ input[type="email"] {
 	.main_class_1 .form-control {
 		border-radius: 0px !important;
 	}
+
+
+.Nw_mbH-heading {
+    
+    color: #1f1f1f;
+    margin: 20px 0 10px;
+    line-height: 25px;
+}
+.NwH-bottomLine {
+    background: #dd4645;
+    height: 2px;
+    width: 50px;
+    margin: 0 auto 10px;
+}
+.Nw_ExmPopular {
+    display: block;
+    box-shadow: 1px 2px 5px 1px rgba(0,0,0,.12);
+    margin: 8px -4px 10px;
+    padding: 11px 6px;
+}
+.Nw_ExmPoprIcon {
+    width: 23%;
+    padding: 0 0 0 0;
+    margin-right: 4px;
+}
+.Nw_ExmPoprIcon, .Nw_ExmPopr-Name {
+    display: inline-block;
+    vertical-align: middle;
+}
+.Nw_ExmPopr-Name {
+    width: 71%;
+}
+.Nw_ExmPopr-Name p {
+    color: #272727;
+    margin: 0 0 0 3px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+
 }
 
 @media(min-width:750px) and (max-width:1090px) {
