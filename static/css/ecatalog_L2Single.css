@@ -23,6 +23,10 @@ body{
  font-family: 'Raleway-Regular';
  overflow-x: hidden;
 }
+.quiz_paper_attempted{
+  background: #eaffa9;
+  border: 1px solid #f0e7e8;
+}
 .exam_course_details {
   width: 80%;
   margin: 0px auto;
