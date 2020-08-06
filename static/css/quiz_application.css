@@ -22,9 +22,13 @@
     width: 100%;
     z-index: 9;
   }
+  
   .Ts_Quiz-logo, .Ts_Quiz-timer, .Ts_QuizSubmit {
     display: inline-block;
     vertical-align: middle;
+  }
+  .Ts_Quiz-logo {
+    display: inline-flex;
   }
   .Ts_Quiz-logo, .Ts_QuizSubmit {
     width: 35%;
@@ -57,6 +61,10 @@
     max-height: 55px;
   }
   .Qts_QuesPaperName {
+    margin-top: 4%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
     font-size: 16px;
     color: #272727;
   }
@@ -491,6 +499,7 @@
       white-space: nowrap;
       overflow: hidden;
       font-size: 12px;
+      width: 65%;
     }
     .marking_time {
       text-align: left;
