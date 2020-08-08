@@ -114,7 +114,7 @@
 									<div class="tests_div" ng-show="ajaxLoading"></div>
 									<h3 class="getTs_AbtHeading" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></h3>
 									<!-- examlist popup start-->
-									<div class="mbTS_examlistt">
+									<div class="mbTS_examlistt" style="margin-top: -50px;">
 										<div class="MbExam_catg">
 											<div class="M_catgLeft">
 												<p></p>
@@ -199,7 +199,7 @@
 							<div class="exam_course_test_section" ng-show="show_quizes_section==1">
 								<div class="" style="padding:10px 25px">
 									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
-										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizes</span><i style="width:10%;text-align:end"ng-class="dropdown? 'fa fa-caret-down	' : 'fa fa-caret-up'" aria-hidden="true" class="fa fa-caret-up" style=""></i></h2>
+										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"ng-class="dropdown? 'fa fa-caret-down	' : 'fa fa-caret-up'" aria-hidden="true" class="fa fa-caret-up" style=""></i></h2>
 									</div>
 									<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
 										<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
