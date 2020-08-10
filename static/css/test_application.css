@@ -799,7 +799,7 @@ background-color: #6894f7;
 .ques_reviewModal {
   position: fixed; 
   z-index: 99999999999; 
-  padding-top: 100px; 
+  padding-top: 50px; 
   left: 0;
   top: 0;
   width: 100%;
@@ -811,10 +811,10 @@ background-color: #6894f7;
 .ques_review_modal-content {
 position: relative;
 background-color: #fefefe;
-margin: 76px auto 0;
+margin: 0px auto 0;
 padding: 6px 54px;
 border: 1px solid #888;
-width: 30%;
+width: 41%;
 box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
 -webkit-animation-name: animatetop;
 -webkit-animation-duration: 0.4s;
@@ -1252,7 +1252,7 @@ img.ins_image {
 }
 @media (min-width: 768px) and (max-width: 1300px) {
   .ques_review_modal-content {
-    width: 500px;
+    width: 530px;
   }
 }
 .NwQs_FormatLeftPart::-webkit-scrollbar {
