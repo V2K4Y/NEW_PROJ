@@ -2481,7 +2481,8 @@ CREATE TABLE eg_book_details(
     status INTEGER,
     created_by TEXT,
     PRIMARY KEY (ID)
-);'''
+);
+'''
 
 '''
 Stores the qdata, answer, test_insight, test_score_data
@@ -2508,7 +2509,8 @@ CREATE TABLE eg_book_data(
     generate_status INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
-);'''
+);
+'''
 
 '''
 Stores the book id with regenerate_code and queue_status
@@ -2527,21 +2529,8 @@ CREATE TABLE eg_book_queue(
     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
     queue_status NUMERIC(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
-);'''
-
+);
 '''
-Stores the book id with regenerate_code and queue_status
-    • ID                : Store the serial no.
-    • option_key        : Store the name of options 
-    • option_value      : Store the value of the option
-'''
-eg_book_projects_options = '''
-CREATE TABLE eg_book_projects_options(
-    ID SERIAL NOT NULL,
-    option_key VARCHAR(255) UNIQUE NOT NULL,
-    option_value TEXT NOT NULL,
-    PRIMARY KEY (ID)
-);'''
 
 ################################################################################################################
 
@@ -2702,7 +2691,6 @@ async def addMainTables(pool):
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
             await connection.execute(eg_book_queue)
-            await connection.execute(eg_book_projects_options)
             await connection.execute(eg_quizes)
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)
