@@ -26,7 +26,6 @@ async def main():
                     ID SERIAL NOT NULL,
                     book_id INTEGER UNIQUE NOT NULL,
                     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
-                    queue_status NUMERIC(1) NOT NULL DEFAULT 0,
                     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
                 );'''
 

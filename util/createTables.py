@@ -2513,21 +2513,18 @@ CREATE TABLE eg_book_data(
 '''
 
 '''
-Stores the book id with regenerate_code and queue_status
+Stores the book id with regenerate_code
     • ID                : Store the serial no.
     • book_id           : book id Referenced with book_details(ID) 
     • regenerate_code   : Store the regenerate_code
                           0 = Generate Only newly added chapters and skip generated chapter
                           1 = Generate the all chapters
-    • queue_status      : Store the name of the chapter
-                          0 = Waiting, 1 = In Progress (Generating)
 '''
 eg_book_queue = '''
 CREATE TABLE eg_book_queue(
     ID SERIAL NOT NULL,
     book_id INTEGER UNIQUE NOT NULL,
     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
-    queue_status NUMERIC(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
 );
 '''

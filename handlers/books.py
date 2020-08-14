@@ -204,13 +204,10 @@ class ManageBookOperations(BaseHandler):
         if action is not None:
             if action == "save_book_id_in_generation_queue":
                 '''
-                    This action is used to insert the book id with regenerate code and queue status.
+                    This action is used to insert the book id with regenerate code.
                     There are two types of regenerate code are available,
-                        0 : It means which book id is inserted with this code only newly added chapters are generated. 
+                        0 : It means which book id is inserted with this code only newly added chapters are generated.
                         1 : It means which book id is inserted with this code all chapters are generated. 
-                    And also there are two types of queue status are available,
-                        0 : It means which book id is inserted with this status that book is waiting for generation. 
-                        1 : It means which book id is inserted with this status that book is in progress (generating). 
                 '''
                 book_id = self.get_body_argument('book_id', None)
                 regenerate_code = int(self.get_body_argument('regenerate_code', 0))
