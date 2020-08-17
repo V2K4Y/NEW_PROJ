@@ -71,8 +71,19 @@ async def daytodayGkScrapper(pool):
             CA_CONTENT = []
             h2 = heading.find('h2', {'class': 'entry-title'})
             CURRENT_CA_URL = h2.find('a').get('href')
-            CURRENT_CA_DATE = heading.find('span',{'class':'updated'}).text
             CA_DATE_GROUP = unidecode(str(h2.find('a').get('title'))).split("-")
+            if "current affairs daily digest" not in CA_DATE_GROUP[0].lower():
+                continue
+            try:
+                CURRENT_CA_DATE = heading.find('span',{'class':'updated'}).text
+            except:
+                current_raw_date = CA_DATE_GROUP[1]
+                current_raw_date_splitted = current_raw_date.split()
+                if current_raw_date.find('&') > -1:
+                    CURRENT_CA_DATE = '%s %s, %s' % (current_raw_date_splitted[0], int(current_raw_date_splitted[3]), current_raw_date_splitted[4])
+                else:
+                    CURRENT_CA_DATE = '%s %s, %s' % (current_raw_date_splitted[0], int(current_raw_date_splitted[1]), current_raw_date_splitted[2])
+            
             if FIRST_CALL:
                 updated_last_article_date = CURRENT_CA_DATE
                 FIRST_CALL = False
