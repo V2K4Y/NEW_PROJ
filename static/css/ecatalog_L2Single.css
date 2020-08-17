@@ -1432,3 +1432,16 @@ cursor: pointer;
 .tsPkg_rgtArrow {
   right: -55px;
 }
+
+.lead_scroll.nostyle:link {
+    text-decoration: inherit;
+    color: #0f1225;
+    cursor: auto;
+}
+
+
+.lead_scroll.nostyle:visited {
+    text-decoration: inherit;
+    color: #0f1225;
+    cursor: auto;
+}
