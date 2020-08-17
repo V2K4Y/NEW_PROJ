@@ -83,6 +83,11 @@
 								<div class="getTsLink_bg">
 									<div class="quest_paper_tab">
 										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
+										
+										{% if r_data['id'] == 1 %}
+										<a style="text-decoration: none;" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
+										{% end %}
+										
 										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
 										<a ng-class="scrollClickName==leftS[1]?'active':''" class="quest_topictablinks" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(leftS[1])" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
 									</div>
@@ -109,6 +114,37 @@
 									<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'> </a></span>
 								</div>
 							</div>
+
+							{% if r_data['id'] == 1 %}
+							<div class="exam_course_test_section" id="quizes-section" ng-show="show_quizes_section==1">
+								<div class="" style="padding:10px 25px">
+									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
+										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"ng-class="dropdown? 'fa fa-caret-down	' : 'fa fa-caret-up'" aria-hidden="true" class="fa fa-caret-up" style=""></i></h2>
+									</div>
+									<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
+										<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
+											<div class="quest_paper_nobtabcontent hidden-content"  ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quest_paper_UnlockBg'">
+												<div class="exam_course_test_paper">
+													<div class="exam_course_test_paper_name">
+														<h3 title="{{!quiz.name}}" ng-bind="quiz.name"></h3>
+														<p><span ng-bind="quiz.q_count"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="quiz.marks"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(quiz.duration)"></span></p>
+													</div>
+													<div class="exam_course_test_paper_start">
+														<p class="lang_style">
+															<span class="new_abc" ng-repeat="x in parseYourJSON(quiz.lang) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
+														</p>
+														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_test"]' ng-show="quiz.report_id==null"></a>
+														<a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">Report</a>
+													</div>
+												</div>
+											</div>
+										</div>
+										<button id='load_more' style="font-size:20px;color: #2ec5fe;width:100%;outline:none;border:none;background: #fafafa;" ng-show='show_more_quizes==1' ng-click="Load_more_quizes()">View More</button>
+									</div>
+								</div>
+							</div>
+							{% end %}
+
 							<div class="exam_course_test_section">
 								<div class="getTs_About_div" id="TS_exam_testSeries">
 									<div class="tests_div" ng-show="ajaxLoading"></div>
@@ -195,35 +231,7 @@
 									</div>
 								</div>
 							</div>
-							{% if r_data['id'] == 1 %}
-							<div class="exam_course_test_section" ng-show="show_quizes_section==1">
-								<div class="" style="padding:10px 25px">
-									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
-										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"ng-class="dropdown? 'fa fa-caret-down	' : 'fa fa-caret-up'" aria-hidden="true" class="fa fa-caret-up" style=""></i></h2>
-									</div>
-									<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
-										<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
-											<div class="quest_paper_nobtabcontent hidden-content"  ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quest_paper_UnlockBg'">
-												<div class="exam_course_test_paper">
-													<div class="exam_course_test_paper_name">
-														<h3 title="{{!quiz.name}}" ng-bind="quiz.name"></h3>
-														<p><span ng-bind="quiz.q_count"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="quiz.marks"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(quiz.duration)"></span></p>
-													</div>
-													<div class="exam_course_test_paper_start">
-														<p class="lang_style">
-															<span class="new_abc" ng-repeat="x in parseYourJSON(quiz.lang) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
-														</p>
-														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_test"]' ng-show="quiz.report_id==null"></a>
-														<a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">Report</a>
-													</div>
-												</div>
-											</div>
-										</div>
-										<button id='load_more' style="font-size:20px;color: #2ec5fe;width:100%;outline:none;border:none;background: #fafafa;" ng-show='show_more_quizes==1' ng-click="Load_more_quizes()">View More</button>
-									</div>
-								</div>
-							</div>
-							{% end %}
+							
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
 								<div class="getTs_About_div">
 									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
@@ -428,7 +436,14 @@
 	</div>
 	<script>
 		jQuery(document).ready(function($){
-			$("#head_div").click(function () {
+
+		$('.lead_scroll').on('click', function(e){
+			var scrollTopStoppingPoint = 100;
+			$('html, body').animate({ scrollTop: ($('#quizes-section').offset().top - scrollTopStoppingPoint) }, 'slow');
+			return false;
+		});
+
+		$("#head_div").click(function () {
 				if ( $( physics_quiz ).is( ":hidden" ) ) {
 					$( physics_quiz ).slideDown( "slow" );
 				} 
