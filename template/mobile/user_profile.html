@@ -115,6 +115,10 @@
 											</div>
 										</div>
 										<div id="TS_Pack_bought" class="tab-pane fade" ng-class="__freeMockTests.length == 0?'in active':''">
+											<div class="UpC_no-data" ng-show="boughtPackages.length==0">
+												<img ng-src="static/images/my_test_page/no-event.png" class="img-responsive" alt="Find-Image">
+												<p class="no-data-text" ng-bind="vernacularStaticTextContent['TS_MyTests'][8]"></p>
+											</div>
 											<div class="tsMt_Mainpkg">
 												<div class="tsMt_exam_details tsMt_boughtPkg" ng-repeat="packs in boughtPackages" ng-init="showSubTest[$index] = false"  ng-click="subTestDetails(packs[1], showSubTest, $index)">
 													<div class="tsMt_examLeft_p">
@@ -282,6 +286,10 @@
 									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['package_info'][1]"></p>
 								</div>
 								<div class="ts_MT_content">
+									<div class="UpC_no-data" ng-show="purchasedPackages.length==0">
+										<img ng-src="static/images/my_test_page/no-event.png" class="img-responsive" alt="Find-Image">
+										<p class="no-data-text" ng-bind="vernacularStaticTextContent['package_info'][8]"></p>
+									</div>
 									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages">
 										<div class="tsMt_exam_details" ng-style="{'opacity':(packages[7] < 0)?0.6:1}">
 											<div class="tsMt_examLeft_p">
