@@ -160,21 +160,48 @@
 									<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][1]"></p>
 								</div>
 								<div class="ts_MT_content">
-									<div class="tsMt_exam_details" ng-repeat = "exams in attemptedExams">
-										<div class="tsMt_examLeft_p">
-											<!-- <ul class="tsMt_tags">
-												<li>SSC</li>
-											</ul> -->
-											<h3 ng-bind="exams[0]"></h3>
-											<p ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])"></p>
-											<p ng-bind="getStrDate(exams[6])"></p>
+									<ul class="nav nav-tabs ts_MT_examTabs">
+										<!--Attempted test tab-->
+										<li ng-class="attemptedExams.length > 0?'active':''"><a data-toggle="tab" href="#Attempted_test"><span ng-bind="vernacularStaticTextContent['TS_AttemptTests'][5]"></span> ({{!total_attempted_exams}})</a></li>
+										<!--Attempted quiz tab-->
+										<li ng-class="attemptedExams.length > 0?'':'active'"><a data-toggle="tab" href="#Attempted_quiz"><span ng-bind="vernacularStaticTextContent['TS_AttemptTests'][6]"></span> ({{!total_attempted_quizes}})</a></li>
+									</ul>
+									<div class="tab-content">
+										<!--Attempted test section-->
+										<div id="Attempted_test" class="tab-pane fade in active" ng-show="attemptedExams.length > 0">
+											<div class="tsMt_Attempted_test">
+												<div class="tsMt_exam_details" ng-repeat = "exams in attemptedExams">
+													<div class="tsMt_examLeft_p">
+														<h3 ng-bind="exams[0]"></h3>
+														<p ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])"></p>
+														<p ng-bind="getStrDate(exams[6])"></p>
+													</div>
+													<div class="tsMt_examRight_p">
+														<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
+														<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													</div>
+												</div>
+												<div id="load_more_test" ng-show="toLoad.test"><a href="#" ng-click="getAttemptedExams(1,'test')" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][4]"></a></div>
+											</div>
 										</div>
-										<div class="tsMt_examRight_p">
-											<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
-											<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+										<!--Attempted quiz section-->
+										<div id="Attempted_quiz" class="tab-pane fade" ng-class="attemptedExams.length == 0?'in active':''">
+											<div class="tsMt_Attempted_quiz">
+												<div class="tsMt_exam_details" ng-repeat = "quizes in attemptedQuizes">
+													<div class="tsMt_examLeft_p">
+														<h3 ng-bind="quizes[0]"></h3>
+														<p ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])"></p>
+														<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
+													</div>
+													<div class="tsMt_examRight_p">
+														<a ng-href="{{!location.host+'/quizapp/'+quizes[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
+														<a ng-href="{{!quizes[4]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													</div>
+												</div>
+												<div id="load_more_quiz" ng-show="toLoad.quiz"><a href="" ng-click="getAttemptedExams(1,'quiz')" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][4]"></a></div>
+											</div>
 										</div>
 									</div>
-									<div id="load_more_test" ng-show="toLoad"><a href="#" ng-click="getAttemptedExams(1)" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][4]"></a></div>
 								</div>
 							</div>
 						</div>
