@@ -2200,15 +2200,10 @@ class UserProfileHandler(BaseHandler):
         # The output will be the as follows
         #   page = 1: The collection of attempted test, package bought and free tests
         #   page > 1: Only the remaining attempted tests limit to 10
-        action = self.get_argument('action', None)
-        if action == 'mytest':
-            attempted_count = 0
-            # For reverse compatibility, when no page number is passed, take page as 1
-            page_no = int(self.get_argument('page', 1))
-            offset = (page_no - 1) * 10
 
+        # function for attempted test query
+        async def attempted_test(offset: int):
             async with self.settings['pool'].acquire() as connection:
-                # Aggregate tests given by user based on page numnber and offset
                 q = '''
                     SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
                     FROM eg_tests AS ET
@@ -2216,9 +2211,35 @@ class UserProfileHandler(BaseHandler):
                     WHERE UR.user_id=$1
                     ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
                     ''' % self.eg_hosttable_prefix
-                user_attempted_tests = await connection.fetch(q, self.current_user, offset)
-                self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
+                result = await connection.fetch(q,self.current_user,offset)
+                return result
+        
+        # function for attempted quiz query 
+        async def attempted_quiz(offset: int):
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                        SELECT EQ.ID AS quiz_id, EQ.quiz_name, EQ.sect_data, EQ.duration, QR.ID AS quiz_report_id, QR.date_submitted 
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_%s_quiz_report AS QR ON QR.quiz_id=EQ.ID
+                        WHERE QR.user_id=$1
+                        ORDER BY QR.date_submitted DESC LIMIT 10 OFFSET $2; 
+                        ''' % self.eg_hosttable_prefix
+                result = await connection.fetch(q,self.current_user,offset)
+                return result
 
+        action = self.get_argument('action', None)
+        if action == 'mytest':
+            attempted_count = 0
+            # For reverse compatibility, when no page number is passed, take page as 1
+            page_no = int(self.get_argument('page', 1))
+            offset = (page_no - 1) * 10
+            
+            # argument to fetch data for:
+            # 'attempted test' if section == 'test'
+            # 'attempted quiz' if section == 'quiz'
+            section = self.get_argument('section',None)
+
+            async with self.settings['pool'].acquire() as connection:
                 # Because we are using the same API call for serving packages bought, test-given, and free tests,
                 # except for page 1, "packages bought" & "free tests" don't have pagination. Hence no need to compute again on them.
                 if page_no == 1:
@@ -2231,6 +2252,16 @@ class UserProfileHandler(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     attempted_count = await connection.fetchval(q, self.current_user)
                     self.settings['log'].info(" ## DB_CALL: Getting total no of tests given by user %s." % self.current_user)
+
+                    # Get total no of quizes given by user
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_%s_quiz_report AS QR on QR.quiz_id=EQ.ID
+                        WHERE QR.user_id=$1;
+                        ''' % self.eg_hosttable_prefix
+                    quiz_attempted_count = await connection.fetchval(q,self.current_user)
+                    self.settings['log'].info(" ## DB_CALL: Getting total no of quizes given by user %s." % self.current_user)
 
                     '''
                     Get active package details of the user and images of the exam related to that package.
@@ -2273,16 +2304,6 @@ class UserProfileHandler(BaseHandler):
                     q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                     disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
 
-            # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
-            response_ds_attemped = []
-            for test in user_attempted_tests:
-                sect_data = escape.json_decode(test['sect_data'])
-                questions, marks = 0, 0
-                for val in sect_data.values():
-                    questions += val['q_count']
-                    marks += val['max_marks']
-                response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
-
             # Currently "packages bought" & "free tests" don't have pagination because of lack of abundance nature, hence served only on page 1
             if page_no == 1:
                 # Free tests
@@ -2295,13 +2316,43 @@ class UserProfileHandler(BaseHandler):
                         marks += val['max_marks']
                     free_tests_ds.append([free_test['l0_name'], free_test['l2_id'], free_test['test_name'], questions, marks, free_test['test_duration'], '/testapp/%s' % free_test['test_id'], free_test['lang_supported']])
 
+                # Aggregate given tests/quizes by user based on page numnber and offset
+                # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
+                user_attempted_tests = await attempted_test(offset)
+                self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s." % self.current_user)
+
+                response_ds_attemped = []
+                for test in user_attempted_tests:
+                    sect_data = escape.json_decode(test['sect_data'])
+                    questions, marks = 0, 0
+                    for val in sect_data.values():
+                        questions += val['q_count']
+                        marks += val['max_marks']
+                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+
+                # Form Quizes attempted DS: [quiz_name, total_questions, quiz_duration, quiz_report_page_link, quiz_submitted_date]
+                user_attempted_quizes = await attempted_quiz(offset)
+                self.settings['log'].info(" ## DB_CALL: Aggregating quiz given by user %s." % self.current_user)
+                
+                response_ds_attemped_quiz = []
+                for quiz in user_attempted_quizes:
+                    sect_data = escape.json_decode(quiz['sect_data']) 
+                    marks, questions = 0, 0
+                    for val in sect_data.values():
+                        questions += val['q_count']
+                        marks += val['max_marks']
+                    response_ds_attemped_quiz.append([quiz['quiz_name'], questions, marks, quiz['duration'], 'quiz_report/%s' % quiz['quiz_report_id'], quiz["quiz_id"], str(quiz['date_submitted'])])
+
+
                 # General DS resonse for page 1
                 response_ds_page_1 = {
-                    'attempted': ['Attempted', response_ds_attemped, attempted_count],
+                    'attempted_test': ['Attempted_test', response_ds_attemped,attempted_count],
+                    'attempted_quiz': ['Attempted_quiz', response_ds_attemped_quiz, quiz_attempted_count],
                     'bought': ['Packages Bought', []],
                     'free_tests': free_tests_ds,
                     'disallow_reattempt': disallow_reattempt
                 }
+
                 # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
                     # If the package covers single exam then show the exam image as package image
@@ -2315,9 +2366,52 @@ class UserProfileHandler(BaseHandler):
                     response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_active'], pack['total_tests'], pack_image_url])
                 # Return final DS
                 self.write_api_response(response_ds_page_1)
+
+            elif page_no > 1 and section is None:
+                user_attempted_tests = await attempted_test(offset)
+                self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s for page > 1 and old android apps." % self.current_user)
+
+                response_ds_attemped = []
+                for test in user_attempted_tests:
+                    sect_data = escape.json_decode(test['sect_data'])
+                    questions, marks = 0, 0
+                    for val in sect_data.values():
+                        questions += val['q_count']
+                        marks += val['max_marks']
+                    response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+
+                self.write_api_response(response_ds_attemped)    
+            
             else:
-                # Pagination specific DS response
-                self.write_api_response(response_ds_attemped)
+                # Pagination specific DS response for attempted test
+                if section == 'test':
+                    user_attempted_tests = await attempted_test(offset)
+                    self.settings['log'].info(" ## DB_CALL: Aggregating test given by user %s for section %s." % (self.current_user,section))
+
+                    response_ds_attemped = []
+                    for test in user_attempted_tests:
+                        sect_data = escape.json_decode(test['sect_data'])
+                        questions, marks = 0, 0
+                        for val in sect_data.values():
+                            questions += val['q_count']
+                            marks += val['max_marks']
+                        response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+                    self.write_api_response([response_ds_attemped, section])
+                
+                # Pagination specific DS response for attempted quiz
+                elif section == 'quiz':
+                    user_attempted_quizes = await attempted_quiz(offset)
+                    self.settings['log'].info(" ## DB_CALL: Aggregating quiz given by user %s for section %s." % (self.current_user,section))
+                
+                    response_ds_attemped_quiz = []
+                    for quiz in user_attempted_quizes:
+                        sect_data = escape.json_decode(quiz['sect_data']) 
+                        marks, questions = 0, 0
+                        for val in sect_data.values():
+                            questions += val['q_count']
+                            marks += val['max_marks']
+                        response_ds_attemped_quiz.append([quiz['quiz_name'], questions, marks, quiz['duration'], 'quiz_report/%s' % quiz['quiz_report_id'], quiz["quiz_id"], str(quiz['date_submitted'])])
+                    self.write_api_response([response_ds_attemped_quiz, section])
 
         elif action == 'packageinfo':
             async with self.settings['pool'].acquire() as connection:
@@ -2374,7 +2468,7 @@ class UserProfileHandler(BaseHandler):
 
         else:
             self.write_api_response("", False, "Invalid request!")
-
+            
 class GetUpdateCOI(BaseHandler):
     '''
     This handler does 2 jobs
