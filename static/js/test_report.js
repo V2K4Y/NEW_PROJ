@@ -414,34 +414,54 @@
                 $('.test_data_full').append(html);
                 var previous_progress = sec_load_progress_value;
                 for (let i=0; i<$scope.report_data.scorecard.length; i++) {
+                    let total_questions = $scope.p_analytics_data[i].data.length;
+                    let curr_q_index = 0;
+                    let total_q_in_sec= 25;
+                    let max_q_in_sec = 0;
+                    let sec_html = null;
                     let sec_class = `full_screen_sec_${i}`;
-                    let sec_html = `
+                    sec_html = `
                         <div class="${sec_class}">
-                            <div class="full_screen_sec">
-                                <h3>${$scope.report_data.scorecard[i][0]}</h3>
-                            </div>
-                        
+                        </div>
                     `;
-                    
-                    for (let q_index=0; q_index<$scope.p_analytics_data[i].data.length; q_index++) {
-                        let single_question = $scope.p_analytics_data[i].data[q_index];
-                        let passage = null;
-                        if (single_question[14]) {
-                            passage = $scope.p_analytics_data[i].passages[single_question[14]][single_question[13]];
-                        }
-                        let q_class = `section_${i}_q_${q_index}`;
-                        let q_html = generate_single_question_html(single_question, q_index, q_class, passage);
-                        sec_html += q_html;
-                    }
-                    sec_html += '</div>';
-
                     $('#Physics').append(sec_html);
-                    await setMathJax();
-                    await domtoimage.toPng($(`.${sec_class}`)[0]).then(function (dataUrl) {
-                        let img = new Image();
-                        img.src = dataUrl;
-                        $(`.${sec_class}`).html(img);
-                    });                
+                    for (let sec_class_idx=0; total_questions > 0; sec_class_idx++) {
+                        max_q_in_sec = total_questions > total_q_in_sec ? total_q_in_sec : total_questions;
+                        
+                        sec_div_class = `full_screen_sec_${i}_div_${sec_class_idx}`;
+                        if (curr_q_index == 0) {
+                            sec_html = `<div class="${sec_div_class}">
+                                <div class="full_screen_sec">
+                                    <h3>${$scope.report_data.scorecard[i][0]}</h3>
+                                </div>`
+                        }
+                        else {
+                            sec_html = `<div class="${sec_div_class}">`;
+                        }
+                        for (let q_index=curr_q_index; q_index<(max_q_in_sec + curr_q_index); q_index++) {
+                            let single_question = $scope.p_analytics_data[i].data[q_index];
+                            let passage = null;
+                            if (single_question[14]) {
+                                passage = $scope.p_analytics_data[i].passages[single_question[14]][single_question[13]];
+                            }
+                            let q_class = `section_${i}_q_${q_index}`;
+                            let q_html = generate_single_question_html(single_question, q_index, q_class, passage);
+                            sec_html += q_html;
+                        }                        
+                        sec_html += '</div>';
+                        $(`.${sec_class}`).append(sec_html);
+                        await setMathJax();
+                        console.log(sec_div_class);
+                        await domtoimage.toPng($(`.${sec_div_class}`)[0]).then(function (dataUrl) {
+                            let img = new Image();
+                            img.src = dataUrl;
+                            $(`.${sec_div_class}`).html(img);
+                        }).catch(function (error) {
+                            console.error('oops, something went wrong!', error);
+                        });
+                        curr_q_index = curr_q_index + max_q_in_sec;
+                        total_questions = total_questions - max_q_in_sec;
+                    }
                     previous_progress += ((1/$scope.p_analytics_data.length) * 90);
                     changeProgressbarValue(previous_progress);
                 }
