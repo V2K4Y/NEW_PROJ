@@ -2295,6 +2295,26 @@ CREATE TABLE eg_%s_question_input_analytics (
 );
 '''
 
+'''
+Holds records of QC
+    • test_id                : ID of tests
+    • sec_id                 : Section ID of a test
+    • q_id                   : Question ID
+    • lang_code              : Language code of the question
+    • qc_user_id             : User ID who has done QC
+    • qc_comment             : Comment of Question Failed
+    • qc_screenshots         : Screenshots of Question Failed
+    • qc_date                : Timestamp when QC is being done
+    • qc_review_user_id      : User ID who has reviewed QC
+    • qc_review_comment      : Comment of QC Failed
+    • qc_review_screenshots  : Screenshots of QC Failed
+    • qc_review_date         : Timestamp when QC is being reviewed
+    • qc_status              : QC status (True: QC Passed, NULL: QUE Failed or QC Failed)
+    • fail_type              : Distinguish between QC Fail and Question Fail
+                               NULL: QC Passed
+                               1: QUE Failed
+                               2: QC Failed
+'''
 eg_question_quality_check_tracking = '''
 CREATE TABLE eg_%s_question_quality_check_tracking (
     ID SERIAL NOT NULL,
@@ -2302,17 +2322,21 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
     lang_code VARCHAR(2) NOT NULL,
-    status BOOLEAN DEFAULT TRUE,
     qc_user_id INTEGER NOT NULL,
+    qc_comment TEXT,
+    qc_screenshots TEXT,
     qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    review_user_id INTEGER,
-    review_comment TEXT,
-    review_date TIMESTAMP WITH TIME ZONE,
+    qc_review_user_id INTEGER,
+    qc_review_comment TEXT,
+    qc_review_screenshots TEXT,
+    qc_review_date TIMESTAMP WITH TIME ZONE,
+    qc_status BOOLEAN DEFAULT TRUE,
+    fail_type NUMERIC(1),
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (review_user_id) REFERENCES eg_%s_users(ID),
-    UNIQUE (test_id, sec_id, q_id, lang_code, status)
+    UNIQUE (test_id, sec_id, q_id, lang_code, qc_status)
 );
 '''
 ################################################################################################################

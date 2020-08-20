@@ -142,7 +142,11 @@
             $scope.ongoingDownloadPDF = false;
             $scope.quality_checked_data = {};
             $scope.current_question_qc_checked = false;
+            $scope.qc_btn_disabled = false;
             $scope.qc_username = null;
+            $scope.qc_screenshots = new FormData();
+            $scope.review_screenshots = new FormData();
+
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
@@ -188,6 +192,14 @@
                     });
                 }
             };
+
+            var ckeckRightButton = function () {
+                $timeout(function(){
+                    if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
+                        $(".right-NwQs_paddle").css('display', 'block');
+                    }
+                }, 500);
+            }
 
             function generate_single_question_html(single_question, index, q_class, passage) {
                 let html = `
@@ -1048,16 +1060,19 @@
                                 $scope.p_analytics_data[index_id].qc_ids = data.qc_ids;
                                 $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                                 var quality_checked_value = false;
+                                $scope.qc_username = null;
                                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
                                     if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
-                                        quality_checked_value = true;
+                                        if ($scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].qc_status) {
+                                            quality_checked_value = true;
+                                        }
                                         $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                                     }
                                 }
                                 $scope.current_question_qc_checked = quality_checked_value;
-                                $timeout(function() {
-                                    $("#quality_checked").prop("checked", quality_checked_value);
-                                }, 200);
+                                // $timeout(function() {
+                                //     $("#quality_checked").prop("checked", quality_checked_value);
+                                // }, 200);
                             }
 
                             setMathJaxWithTimeout();
@@ -1070,37 +1085,138 @@
                     }
                 );
             };
+
+            function b64ToBlob(image) {
+                function base64ToBlob(base64, mime) {
+                    mime = mime || '';
+                    var sliceSize = 1024;
+                    var byteChars = window.atob(base64);
+                    var byteArrays = [];
+
+                    for (var offset = 0, len = byteChars.length; offset < len; offset += sliceSize) {
+                        var slice = byteChars.slice(offset, offset + sliceSize);
+                        var byteNumbers = new Array(slice.length);
+                        for (var i = 0; i < slice.length; i++) {
+                            byteNumbers[i] = slice.charCodeAt(i);
+                        }
+                        var byteArray = new Uint8Array(byteNumbers);
+                        byteArrays.push(byteArray);
+                    }
+                    return new Blob(byteArrays, {type: mime});
+                }
+
+                var base64ImageContent = image.replace(/^data:image\/(png|jpg);base64,/, "");
+                var blob = base64ToBlob(base64ImageContent, 'image/png');
+                return blob;
+            }
+
+            $scope.closeModal = function(modal_type) {
+                if (modal_type == 'review') {
+                    $('#overrightQCModal').modal('hide');
+                    $scope.review_screenshots.delete('review_screenshots');
+                    $scope.qc_review_comment = '';
+                    $('#screenshots_container_review').html('');
+                }
+                else if (modal_type == 'fail') {
+                    $('#QCFailModal').modal('hide');
+                    $scope.qc_screenshots.delete('qc_screenshots');
+                    $scope.qc_fail_comment = '';
+                    $('#screenshots_container_failed').html('');
+                }
+            }
+
+            $scope.pasteImage = function(e) {
+                var items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                let isFocusFQC = $('#failed_image_input').is(":focus");
+                let isFocusRQC = $('#review_image_input').is(":focus");
+                $scope.postReview.status = false;
+                $scope.postReview.msg = "Can't add more than one screenshot!";
+                if (isFocusFQC) {
+                    if ($scope.qc_screenshots.get('qc_screenshots')) {
+                        $(".reportPageAlert").fadeIn(200);
+                        $timeout(function() {
+                            $(".reportPageAlert").fadeOut(200);
+                        }, 1000);
+                        return;
+                    }
+                }
+                if (isFocusRQC) {
+                    if ($scope.review_screenshots.get('review_screenshots')) {
+                        $(".reportPageAlert").fadeIn(200);
+                        $timeout(function() {
+                            $(".reportPageAlert").fadeOut(200);
+                        }, 1000);
+                        return;
+                    }
+                }
+                for (index in items) {
+                    var item = items[index];
+                    if (item.kind === 'file') {
+                        var blob = item.getAsFile();
+                        var reader = new FileReader();
+                        reader.onload = function(event){
+                            let img_file = b64ToBlob(event.target.result);
+                            let qc_sc = `<img src="${event.target.result}" class="img-responsive" />`;
+                            let focusID = '#screenshots_container_';
+                            if (isFocusFQC) {
+                                focusID += 'failed';
+                                $scope.qc_screenshots.append('qc_screenshots', img_file);
+                            }
+                            else {
+                                focusID += 'review';
+                                $scope.review_screenshots.append('review_screenshots', img_file);
+                            }
+                            $(focusID).append(qc_sc);
+                        };
+                        reader.readAsDataURL(blob);
+                    }
+                }
+            };
+
             $scope.overrightQualityChecked = function (confirm=false, qc_review_comment=null) {
                 if (!confirm) {
                     $('#overrightQCModal').modal('show');
                     return;
                 }
+                $scope.qc_btn_disabled = true;
                 let current_section = $scope.current_sec,
                     current_q_id = $scope.show_single_data[12],
                     current_lang_code = $scope.show_single_data[13];
-                let url = '/api/v1/testapp/testreport/question_quality_check';
-                let data = {
-                    qc_id: $scope.quality_checked_data[current_q_id][current_lang_code].id,
-                    comment: qc_review_comment
-                };
-                $http.post(url, data).then(function(response) {
+                let url = '/api/v1/testapp/testreport/question_quality_check?action=remove_qc_status';
+                let formData = new FormData();
+                formData.append('qc_id', $scope.quality_checked_data[current_q_id][current_lang_code].id);
+                formData.append('comment', qc_review_comment);
+                if ($scope.review_screenshots.get('review_screenshots')) {
+                    formData.append('review_screenshots', $scope.review_screenshots.get('review_screenshots'), 'sc.png');
+                }
+                
+                $http({
+                    url: url,
+                    method: 'POST',
+                    data: formData,
+                    headers: { 'Content-Type': undefined},
+                    transformRequest: angular.identity
+                }).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
-                        if (Object.keys($scope.p_analytics_data[current_section].qc_ids[current_q_id]).length > 1) {
-                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code];
-                            delete $scope.quality_checked_data[current_q_id][current_lang_code];
-                        }
-                        else {
-                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
-                            delete $scope.quality_checked_data[current_q_id];
-                        }
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_status = null;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].fail_type = 2;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_review_comment = qc_review_comment;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.qc_review_screenshots;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].username = response.data.result.data.username;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_history = null;
+
+                        $scope.quality_checked_data[current_q_id][current_lang_code].status = null;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].fail_type = 2;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_comment = qc_review_comment;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.qc_review_screenshots;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].username = response.data.result.data.username;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_history = null;
 
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                         $scope.current_question_qc_checked = false;
-                        $("#quality_checked").prop("checked", false);
-                        $('#overrightQCModal').modal('hide');
-                        $scope.qc_review_comment = '';
+                        $scope.closeModal('review');
                     }
                     else {
                         $scope.postReview.status = false;
@@ -1109,6 +1225,7 @@
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);
                     }, 1000);
+                    $scope.qc_btn_disabled = false;
                 },
                 function (error) {
                     $(".reportPageAlert").fadeIn(200);
@@ -1117,55 +1234,207 @@
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);
                     }, 1000);
+                    $scope.qc_btn_disabled = false;
                 });
             };
 
             $scope.submitQualityChecked = function () {
+                $scope.qc_btn_disabled = true;
                 let current_section = $scope.current_sec,
                     current_q_id = $scope.show_single_data[12],
                     current_sce_id = $scope.sec_id,
                     current_lang_code = $scope.show_single_data[13];
-                let url = '/api/v1/testapp/testreport/question_quality_check';
-                let data = {
-                    test_id: $scope.report_data.test_details.tid,
-                    sec_id: current_sce_id,
-                    q_id: current_q_id,
-                    lang_code: current_lang_code
-                };
-                $http.post(url, data).then(function(response) {
+                let url = '/api/v1/testapp/testreport/question_quality_check?action=submit_qc_status&qc_type=pass';
+                
+                let formData = new FormData();
+                formData.append('test_id', $scope.report_data.test_details.tid)
+                formData.append('sec_id', current_sce_id)
+                formData.append('q_id', current_q_id)
+                formData.append('lang_code', current_lang_code)
+                
+                $http({
+                    url: url,
+                    method: 'POST',
+                    data: formData,
+                    headers: { 'Content-Type': undefined},
+                    transformRequest: angular.identity
+                }).then(function(response) {
                     $(".reportPageAlert").fadeIn(200);
                     if(response.data.status) {
                         if (!$scope.p_analytics_data[current_section].qc_ids.hasOwnProperty(current_q_id)) {
                             $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {};
                             $scope.quality_checked_data[current_q_id] = {};
                         }
-                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = response.data.result.data;
-                        $scope.quality_checked_data[current_q_id][current_lang_code] = response.data.result.data;
+                        let returned_data = {
+                            id: response.data.result.data.id,
+                            username: response.data.result.data.username,
+                            qc_status: true,
+                            fail_type: null,
+                            qc_comment: null,
+                            qc_screenshots: null
+                        }
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = returned_data;
+                        $scope.quality_checked_data[current_q_id][current_lang_code] = returned_data;
+                        $scope.qc_username = returned_data.username;
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                         $scope.current_question_qc_checked = true;
                     }
                     else {
                         $scope.current_question_qc_checked = false;
-                        $("#quality_checked").prop("checked", false);
                         $scope.postReview.status = false;
                         $scope.postReview.msg = "Failed";
                     }
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);
                     }, 1000);
+                    $scope.qc_btn_disabled = false;
                 },
                 function (error) {
                     $(".reportPageAlert").fadeIn(200);
                     $scope.current_question_qc_checked = false;
-                    $("#quality_checked").prop("checked", false);
                     $scope.postReview.status = false;
                     $scope.postReview.msg = "Failed";
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);
                     }, 1000);
+                    $scope.qc_btn_disabled = false;
                 });
             };
+
+            $scope.openQCFailModal = function(confirm=false, qc_comment=null) {
+                if (!confirm) {
+                    $('#QCFailModal').modal('show');
+                    return;    
+                }
+                $scope.qc_btn_disabled = true;
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_sce_id = $scope.sec_id,
+                    current_lang_code = $scope.show_single_data[13];
+                let url = '/api/v1/testapp/testreport/question_quality_check?action=submit_qc_status&qc_type=fail';
+                let formData = new FormData();
+                formData.append('test_id', $scope.report_data.test_details.tid);
+                formData.append('sec_id', current_sce_id);
+                formData.append('q_id', current_q_id);
+                formData.append('lang_code', current_lang_code);
+                formData.append('qc_comment', qc_comment);
+                if ($scope.qc_screenshots.get('qc_screenshots')) {
+                    formData.append('qc_screenshots', $scope.qc_screenshots.get('qc_screenshots'), 'sc.png');
+                }
+                $http({
+                    url: url,
+                    method: 'POST',
+                    data: formData,
+                    headers: { 'Content-Type': undefined},
+                    //prevents serializing payload.  don't do it.
+                    transformRequest: angular.identity
+                }).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        if (!$scope.p_analytics_data[current_section].qc_ids.hasOwnProperty(current_q_id)) {
+                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {};
+                            $scope.quality_checked_data[current_q_id] = {};
+                        }
+                        let returned_data = {
+                            id: response.data.result.data.id,
+                            username: response.data.result.data.username,
+                            qc_status: null,
+                            fail_type: 1,
+                            qc_comment: qc_comment,
+                            qc_screenshots: response.data.result.data.qc_screenshots
+                        }
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = returned_data;
+                        $scope.quality_checked_data[current_q_id][current_lang_code] = returned_data;
+                        $scope.qc_username = returned_data.username;
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                        $scope.closeModal('fail');
+                    }
+                    else {
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                    $scope.qc_btn_disabled = false;
+                },
+                function (error) {
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                    $scope.qc_btn_disabled = false;
+                });
+            }
+
+            $scope.showQuestionHistory = function(current_sec, q_id, lang_code) {
+                let test_id = $scope.report_data.test_details.tid;
+                $scope.qc_btn_disabled = true;
+                let url = `/api/v1/testapp/testreport/question_quality_check?action=get_qc_history&test_id=${test_id}&q_id=${q_id}&lang_code=${lang_code}`;
+                $http.get(url).then(function(response) {
+                    if (response.status) {
+                        let data = response.data.result.data;
+                        let restructured_data = [];
+                        angular.forEach(data, function(value, index) {
+                            if (!value[0] && value[1] == 2) {
+                                restructured_data.push({
+                                    status: 'QC Failed',
+                                    date: localDatetimeString(value[2])
+                                });
+                            }
+
+                            if (value[0] && value[1] == null || value[0] == null && value[1] == 2) {
+                                restructured_data.push({
+                                    status: 'QC Passed',
+                                    date: localDatetimeString(value[2])
+                                });
+                            }
+
+                            if (!value[0] && value[1] == 1) {
+                                restructured_data.push({
+                                    status: 'QUE Failed',
+                                    date: localDatetimeString(value[2])
+                                });
+                            }
+                        });
+                        $scope.p_analytics_data[current_sec].qc_ids[q_id][lang_code].qc_history = restructured_data;
+                        $scope.quality_checked_data[q_id][lang_code].qc_history = restructured_data;
+                    }
+                    $scope.qc_btn_disabled = false;
+                },
+                function (error) {
+                    console.log(error);
+                    $scope.qc_btn_disabled = false;
+                });
+            }
+
+            function localDatetimeString(date) {
+                if (!date) return '-';
+                // Generate a user friendly, readable & local time from a string version of standard timestamp
+                var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+                date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+                return (new Date(date)).toLocaleDateString("en-US", options);
+            }
+
+            $scope.scJsonDcode = function(data) {
+                return data ? JSON.parse(data) : []
+            }
+
+            $scope.addDeleteQCscreenshot = function(screenshot_url=null) {
+                let formData = new FormData();
+                formData.append('qc_id', )
+                if (screenshot_url) {
+                    
+                }
+                else {
+
+                }
+            }
+
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
                 $scope.current_sec = index_id;
@@ -1179,14 +1448,17 @@
                     if ($rootScope.root_user_data.level < 9) {
                         $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                         var quality_checked_value = false;
+                        $scope.qc_username = null;
                         if($scope.quality_checked_data[$scope.show_single_data[12]]) {
                             if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
-                                quality_checked_value = true;
+                                if ($scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].qc_status) {
+                                    quality_checked_value = true;
+                                }
                                 $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                             }
                         }
                         $scope.current_question_qc_checked = quality_checked_value;
-                        $("#quality_checked").prop("checked", quality_checked_value);
+                        // $("#quality_checked").prop("checked", quality_checked_value);
                     }
                     setMathJaxWithTimeout();
                 } else {
@@ -1197,14 +1469,17 @@
                 $scope.show_single_data = $scope.show_data[index];
                 $scope.current_index = index;
                 var quality_checked_value = false;
+                $scope.qc_username = null;
                 if($scope.quality_checked_data[$scope.show_single_data[12]]) {
                     if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
-                        quality_checked_value = true;
+                        if ($scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].qc_status) {
+                            quality_checked_value = true;
+                        }
                         $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
                     }
                 }
                 $scope.current_question_qc_checked = quality_checked_value;
-                $("#quality_checked").prop("checked", quality_checked_value);
+                // $("#quality_checked").prop("checked", quality_checked_value);
                 setMathJaxWithTimeout();
             };
             $scope.toogle_div = function(arg) {
@@ -1212,6 +1487,7 @@
                 if (arg == "close") {
                     $scope.show_one = false;
                     $scope.get_sec_details(0);
+                    ckeckRightButton();
                 } else {
                     $scope.show_one = true;
                 }
