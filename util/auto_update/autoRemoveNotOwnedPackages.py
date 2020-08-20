@@ -402,6 +402,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [940, 942, 946, 948, 949, 950, 959, 960, 970, 981, 982, 998, 1018, 1270, 1272, 1504, 1511, 2158, 2159, 2325, 3807],
             'package_owned_ranges': None
         },
+        # testhub.tiaedu.in
+        214: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 1018, 3807],     # Client doesn't want mega package exceept one year
+            'package_owned_ranges': None
+        },
         # onlinetest.warriorsdefenceacademy.com
         233: {
             'allow_only_owned_packs': True,
