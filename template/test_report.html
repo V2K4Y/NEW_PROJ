@@ -582,20 +582,27 @@
 
             <!-- NO SHOW -->
             <div class="row" ng-if="!show_one">
-                <div class="col col-md-3">
-                    <div class="test_join_student">
-                        <div class="report_leader">
-                            <h4 class="text-primary font-weight-bold" ng-bind="vernacularStaticTextContent['no_show'][0]"></h4>
-                        </div>
-                        <div class="exm_report_tab">
-                            <div class="exm_reporttablinks" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
-                                <h4 ng-bind="z[0]"></h4>
-                                <p><span ng-bind="z[3]"></span> <span ng-bind="vernacularStaticTextContent['no_show'][1]"></span></p>
+                <div class="col col-md-12">
+                    <div class="NwQs_ExamTopic">
+                        <div class="NwQs_ExamNameTab">
+                            <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['no_show'][0] + ' |'"></span>
+                            <div class="NwQs_ExamName_scroll">
+                                <button class="NwQs_Exname" title="{{!z[0]}}" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
+                                    <span ng-bind="z[0]"></span>
+                                </button>
+                            </div>
+                            <div class="NwQs_paddles">
+                                <div class="btn_NwQs_paddle_box left-NwQs_paddle">
+                                    <button class="NwQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
+                                </div>
+                                <div class="btn_NwQs_paddle_box right-NwQs_paddle">
+                                    <button class="NwQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col col-md-9">
+                <div class="col {{!root_user_data.level < 9 ? 'col-md-9' : 'col-md-12'">
                     <div class="ts_report_second">
                         <div class="ts_ques_detail">
                             <div class="ts_repo_heading">
@@ -625,20 +632,24 @@
                                 <div>
                                     <div class="Ts_ques_solution">
                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
-                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4" style="padding:0;">
+                                            <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3" style="padding:0;">
                                                 <h3 class="mt-3"><span ng-bind="vernacularStaticTextContent['no_show'][3]"></span> <span ng-bind="current_index+1"></span>:
                                                 </h3>
                                             </div>
-                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4" style="margin-top: 11px;">
-                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
+                                            <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5" style="margin-top: 11px;">
+                                                <div ng-if="root_user_data.level < 9 && quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type!=2" style="vertical-align: text-top;text-align: center;">
+                                                    <b ng-if="current_question_qc_checked" class="text-success">QC Passed</b>
+                                                    <b ng-if="!current_question_qc_checked && quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type==1" class="text-danger">Question Failed</b>
+                                                    <div class="text-center" ng-if="qc_username" style="margin-top: -3px;margin-bottom: 2px;">
+                                                        <span class="small text-secondary" ng-bind="'Marked by: ' + qc_username"></span>
+                                                    </div>
                                                 </div>
-                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;vertical-align: text-top;">
-                                                    <input type="checkbox" name="quality_checked" id="quality_checked" ng-click="submitQualityChecked()" ng-disabled="current_question_qc_checked">
-                                                    <label for="quality_checked" style="vertical-align: middle;"> QC</label>
+                                                <div ng-if="root_user_data.level < 9 && !current_question_qc_checked" style="vertical-align: text-top; text-align: center;transform: translatey(-3px);">
+                                                    <button class="btn btn-success btn-xs" type="button" name="qc_pass_btn" id="qc_pass_btn" ng-disabled="qc_btn_disabled" ng-click="submitQualityChecked(true)" ng-disabled="current_question_qc_checked">QC Pass</button>
+                                                    <button class="btn btn-danger btn-xs" type="button" name="qc_fail_btn" id="qc_fail_btn" ng-disabled="qc_btn_disabled" ng-click="openQCFailModal()" ng-disabled="current_question_qc_checked">QC Fail</button>
                                                 </div>
-                                                <div ng-if="root_user_data.level < 9 && current_question_qc_checked" style="display: inline-block;">
-                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="!current_question_qc_checked">Remove QC</button>
+                                                <div ng-if="root_user_data.level < 9 && current_question_qc_checked" style="text-align: center;">
+                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">Raise Issue in QC</button>
                                                 </div>
                                             </div>
                                             <div style="" class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
@@ -782,6 +793,80 @@
                         </div>
                     </div>
                 </div>
+                <div class="col col-md-3" ng-show="root_user_data.level < 9;">
+                    <div class="ts_report_second">
+                        <div class="ts_ques_detail">
+                            <div class="ts_repo_heading">
+                                <div class="text-center">
+                                    <h4 class="text-primary font-weight-bold">QC History</h4>
+                                </div>
+                            </div>
+                            <div class="exm_reporttabcontent text-center" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]]">
+                                <h5 class="text-danger">No History</h5>
+                            </div>
+                            <div class="exm_reporttabcontent text-center" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]]">
+                                <div ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history">
+                                    <button class="btn btn-info" type="button" ng-disabled="qc_btn_disabled" ng-click="showQuestionHistory(current_sec, show_single_data[12], show_single_data[13])">Check History</button>
+                                </div>
+                                <div class="history_container" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history">
+                                    <table class="table table-responsive">
+                                        <thead>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-repeat="x in quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history track by $index">
+                                                <td ng-class="(x.status == 'QC Passed') ? 'text-success' : (x.status == 'QC Failed') ? 'text-danger' : 'text-warning'" ng-bind="x.status"></td>
+                                                <td ng-bind="x.date"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ts_report_second" style="margin-top: 5px;" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_comment || quality_checked_data[show_single_data[12]][show_single_data[13]].qc_screenshots || quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_comment || quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_screenshots">
+                        <div class="ts_ques_detail">
+                            <div class="ts_repo_heading">
+                                <div class="text-center">
+                                    <h4 class="text-primary font-weight-bold">QC Feedback</h4>
+                                </div>
+                            </div>
+                            <div class="exm_reporttabcontent text-center" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].qc_status">
+                                <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type == 1">
+                                    <div id="screenshots_container_feedback_failed" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_screenshots">
+                                        <img ng-src="{{!x}}" class="img-responsive" ng-repeat="x in scJsonDcode(quality_checked_data[show_single_data[12]][show_single_data[13]].qc_screenshots)" />
+                                    </div>
+                                    <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_comment">
+                                        <b>Comment: </b> <span ng-bind="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_comment"></span>
+                                    </div>
+                                </div>
+                                <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type == 2">
+                                    <div id="screenshots_container_feedback_review" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_screenshots">
+                                        <img ng-src="{{!x}}" class="img-responsive" ng-repeat="x in scJsonDcode(quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_screenshots)" />
+                                    </div>
+                                    <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_comment">
+                                        <b>Comment: </b> <span ng-bind="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_comment"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ts_report_second" style="margin-top: 5px;" ng-show="show_single_data.length > 0">
+                        <div class="ts_ques_detail">
+                            <div class="ts_repo_heading">
+                                <div class="text-center">
+                                    <h4 class="text-primary font-weight-bold">Question Edit History</h4>
+                                </div>
+                            </div>
+                            <div class="exm_reporttabcontent text-center">
+                                <div>
+                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -860,13 +945,19 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" onclick="$('#overrightQCModal').modal('hide')">&times;</button>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" ng-click="closeModal('review')">&times;</button>
                 <h3 class="modal-title TsRt_heading">QC Review</h4>
             </div>
             <div class="modal-body">
                 <p class="center-block" ng-if="qc_username">QC done by: <b ng-bind="qc_username"></b></p>
+                <div class="exm_reporttabcontent text-center">
+                    <div id="screenshots_container_review"></div>
+                </div>
                 <form method="POST" name="QCReviewForm" ng-submit="overrightQualityChecked(true, qc_review_comment)">
                     <div class="tS_suggDiv">
+                        <div class="form-group">
+                            <input type="text" id="review_image_input" ng-paste="pasteImage($event)" class="form-control" placeholder="Paste the image" onkeypress="return false;" />
+                        </div>
                         <div class="form-group">
                             <textarea class="form-control" rows="4" placeholder="Type your review comment here..." ng-model="qc_review_comment" required></textarea>
                         </div>
@@ -878,11 +969,38 @@
     </div>
 </div>
 
+<div id="QCFailModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" onclick="$('#QCFailModal').modal('hide')">&times;</button>
+                <h3 class="modal-title TsRt_heading">QC Fail</h4>
+            </div>
+            <div class="modal-body">
+                <div class="exm_reporttabcontent text-center">
+                    <div id="screenshots_container_failed"></div>
+                </div>
+                <form method="POST" name="QCFailForm" ng-submit="openQCFailModal(true, qc_fail_comment)">
+                    <div class="tS_suggDiv">
+                        <div class="form-group">
+                            <input type="text" id="failed_image_input" ng-paste="pasteImage($event)" class="form-control" placeholder="Paste the image" onkeypress="return false;" />
+                        </div>
+                        <div class="form-group">
+                            <textarea class="form-control" rows="4" placeholder="Type your comment here..." ng-model="qc_fail_comment" required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn feedbk_btn center-block" ng-disabled="!qc_fail_comment">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 </div>
 
 
 <script type="text/javascript">
+
     function user_study_M_more() {
         var popup = document.getElementById("user_Study_M_popup");
         popup.classList.toggle("show");
@@ -908,5 +1026,32 @@
     window.onafterprint = function() {
         $('.full_screen_btn').show();
     };
+
+
+    jQuery(document).ready(function($){
+        $(".left-NwQs_paddle").click (function(){
+			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
+		});
+		$(".right-NwQs_paddle").click (function(){
+			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
+			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
+		});
+		$(".NwQs_ExamName_scroll").scroll(function(){
+			var element = $(".NwQs_ExamName_scroll");
+			if(element.scrollLeft() > 0) {
+				$(".left-NwQs_paddle").show();
+			}
+			else {
+				$(".left-NwQs_paddle").hide();
+			}
+			if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
+				$(".right-NwQs_paddle").show();
+			}
+			else {
+				$(".right-NwQs_paddle").hide();
+			}
+        });
+    });
 </script>
 {% end %}
