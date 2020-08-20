@@ -50,7 +50,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'current_affair': 'current_affair_images',
     'offers': 'offer_images',
     'reports': 'pdf_reports',
-    'firebase_notification': 'firebase_notification_images'
+    'firebase_notification': 'firebase_notification_images',
+    'qc_screenshots': 'qc_screenshots'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
