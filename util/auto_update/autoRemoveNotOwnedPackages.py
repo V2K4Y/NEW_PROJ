@@ -27,10 +27,22 @@ def getRange(x):
 async def deleteNotOwnedPackagesByConfig(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
+    async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_exam_packages WHERE pack_type IN ('PT_1', 'PT_2') ORDER BY ID;"
+        all_l0_packages = [[row['id'], row['id']] for row in await connection.fetch(q)]
+
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
         [1499, 1516]
+    ]
+
+    # Below packages unlock all the L0s (Prestigious + Non-Prestigious)
+    premium_packages = [
+        [2256, 2256],                   # Premium Package 30 days
+        [2305, 2305],                   # Premium Package 90 days
+        [7910, 7910],                   # Premium Package 180 days
+        [1164, 1164]                    # Premium Package 365 days
     ]
 
     # Some client opt for L2 packages in exams "NTA UGC NET, CSIR NET, TET, IIT JAM"
@@ -49,16 +61,34 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     #   1. Not all clients need it. If its added to all clients then wl_admin package edit will get bloated for now
     all_l2_packages = [
         *type_1_l2_packages,
-        [2353, 3785]                            # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
+        # Remaining L2 based packages('PT_4' packages), not covered in "type_1_l2_packages" are added here
+        [1006, 1017],
+        [1491, 1493],
+        [1495, 1498],
+        [1518, 1519],
+        [1521, 1522],
+        [1524, 1525],
+        [1527, 1528],
+        [1554, 1555],
+        [2353, 3785],
+        [7813, 7906],
+        [7911, 9397],
+        [9408, 9443]
+    ]
+
+    all_l3_packages = [
+        [1022, 1078],
+        [1230, 1269],
+        [1386, 1487],
+        [3808, 7812]
     ]
 
     # There are certain packages that are needed by only by "priviledged_client" as we do experiment with lots of idea.
     # And at the same time those packages cannot be mentioned with the "package_owners" with the ID of "priviledged_client" because then all the other clients will inherit from it.
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
-        [2256, 2256],                   # Premium Package 30 days
-        [2305, 2305],                   # Premium Package 90 days
-        [1164, 1164],                   # Premium Package 365 days
+        *premium_packages,
+        [2121, 2153],                   # Combo L2 packages
         [2163, 2183],                   # Combo L2 packages
         [2257, 2277],                   # Combo L2 packages
         [2278, 2301],                   # Combo Tri Packages
@@ -92,10 +122,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
                     [1556, 2114],                   # Complimentary packages with 4 days validity
-                    [2121, 2153],                   # Combo L2 packages
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
-                    *np_6_month_package_range
+                    *np_6_month_package_range,
+                    [3807, 3807]                    # Mega Pack 6 month
             ]
         },
         # testseries.careerbreeder.com
@@ -181,7 +211,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.pfda.in (Vipul)
         95: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [],
+            'exclude_packages': [981, 982, 3807, 1018],
             'package_owned_ranges': [
                 *np_6_month_package_range
             ]
@@ -204,6 +234,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *type_1_l2_packages
             ]
         },
+        # test.warriorsdefenceacademy.com
+        110: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018],   # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # testseries.ugcnetcoaching.in
         116: {
             'allow_only_owned_packs': False,
@@ -220,6 +256,158 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [2208, 2223],                       # NP 1 day
                 [2224, 2239],                       # NP 7 days
                 [2240, 2255]                        # NP 15 days
+            ]
+        },
+        # testseries.guruchemacademy.in (client needed admin access for all exams for personal evaluation as mentioned by Vipul)
+        121: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1164, 1164]
+            ]
+        },
+        # testseries.edunguru.com (currently we are dealing with edunguru to sell only 3 month and 12 month L2 packages. Rest is nto added to prevent any package confusion for client)
+        # (demo domain for edunguru)
+        135: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages,
+                *all_l3_packages,
+                *all_l0_packages,
+                [9398, 9407]                            # Client PG: edunguru
+            ]
+        },
+        # testseries.forceacademyindore.com
+        136: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *np_6_month_package_range
+            ]
+        },
+        # tests.edunguru.com
+        # (live domain for edunguru)
+        137: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages,
+                *all_l3_packages,
+                *all_l0_packages,
+                [9398, 9407]                            # Client PG: edunguru
+            ]
+        },
+        # testseries.navigateinstitute.com
+        139: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018, 953, 954, 994, 1512],      # Mega & Gate packages
+            'package_owned_ranges': [
+                *all_l2_packages,
+                [7907, 7909],                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
+                [7912, 7912],                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
+            ]
+        },
+        # globalagricultureacademy.in
+        140: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # testseries.theeverestacademy.in
+        145: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.bigsadda.com
+        149: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.tdarenwal.com
+        150: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # drlokeshbali.com
+        163: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # onlinetest.gatesmashers.com
+        169: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # studybharat.co.in
+        174: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # partheducation.online
+        181: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # englishbyrahulsir.com
+        185: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # ugcnet.live
+        186: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.bsiacademy.in
+        188: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.smartprepindia.com
+        189: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9446, 9447]                              # Custom created package for the client (UG, PG)
+            ]
+        },
+        # dkgurututorial.in
+        193: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.layer3education.com
+        197: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
+        # testseries.sagarbankingacademy.com
+        198: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [940, 942, 946, 948, 949, 950, 959, 960, 970, 981, 982, 998, 1018, 1270, 1272, 1504, 1511, 2158, 2159, 2325, 3807],
+            'package_owned_ranges': None
+        },
+        # onlinetest.warriorsdefenceacademy.com
+        233: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9448, 9449]                                # Client got these 2 packages exclusively created for himself to conduct an online test
             ]
         }
     }
@@ -270,6 +458,20 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
+                    if 0:
+                        # This should be run optionally when needed. Because many times packages are created much after we have onboarded the clients
+                        q = '''
+                            INSERT INTO eg_%s_exam_package_wl_client(ID, pack_name, pack_descr, pack_orig_price, pack_curr_price, l5_test_count)
+                                SELECT ID, pack_name, '__', orig_price, price, 0
+                                FROM eg_exam_packages
+                                WHERE level_applicable = ANY(array[0, 2, 3])
+                                AND ID NOT IN (
+                                    SELECT ID
+                                    FROM eg_%s_exam_package_wl_client
+                                ) AND ID = ANY($1::int[])
+                            RETURNING ID;''' % (wlc['id'], wlc['id'])
+                        res = await connection.fetch(q, allowed_packages)
+                        print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(res)))
                 else:
                     q = "SELECT ID, pack_name FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]);" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)

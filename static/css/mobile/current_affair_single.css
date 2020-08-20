@@ -1,0 +1,50 @@
+.mob_ca_single_view_page {
+    padding-top: 60px;
+    padding-bottom: 15px;
+}
+
+.content-html div p br{
+    content: "A" !important;
+    display: block !important;
+    margin-bottom: 1.5em !important;
+}
+
+.content-html div.ca_html_content p:first-letter {
+    font-size: 1.4em;
+    font-style: italic;
+    font-weight: bold;
+}
+
+.faded-active {
+    background-color: #8eb7de !important;
+}
+
+.card {
+    transition: box-shadow 0.3s ease-in-out !important;
+}
+
+.date-text {
+    font-size: 11px;
+}
+
+.btn-outline-grey-faded {
+    border-color: lightgray !important; 
+    color: #4e4e4e !important;
+}
+
+.btn-outline-grey-faded:focus {
+    box-shadow: none !important;
+}
+
+.btn-outline-grey-faded:active {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+.text-grey-faded {
+    color: #4e4e4e !important;
+}
+
+.edith .lead {
+    font-size: 1.55rem !important;
+}

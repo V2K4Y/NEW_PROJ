@@ -1,5 +1,11 @@
 "use strict";
-var LANG_MAP = {}
+
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 var QUESTION_DATA = {};
 
 window.onload = init();
@@ -9,10 +15,11 @@ function init() {
     var promise_1 = new Promise(resolve => {
         var url = '/static/json/languages_map.json';
         $.getJSON(url, function(json_data) {
+            let lang_map = {};
             for(var key in json_data) {
-                LANG_MAP[key] = json_data[key]['fullname'];
+                lang_map[key] = json_data[key]['fullname'];
             };
-            resolve();
+            resolve(lang_map);
         });
     });
 
@@ -34,14 +41,15 @@ function init() {
     });
 
     // Update UI if all promises succeed
-    Promise.all([promise_1, promise_2]).then(function() {
+    Promise.all([promise_1, promise_2]).then(function(promise_responses) {
+        let lang_map = promise_responses[0];
         // Update test location
         $('#test_location').html(QUESTION_DATA['test_location'].join('&nbsp;&nbsp;&rarr;&nbsp;&nbsp;'));
 
         // Update language dropdown
         var html = "";
         $.each(QUESTION_DATA['q_data'], function(lang_code, _) {
-            html += `<option value="${lang_code}">${LANG_MAP[lang_code]}</option>`;
+            html += `<option value="${lang_code}">${lang_map[lang_code]}</option>`;
         });
         $('#lang_dropdown').html(html);
 
@@ -52,8 +60,14 @@ function init() {
         var url = `/testapp/${getUrlArgument('test_id')}?render=test_mode`;
         $('#open_test_button').attr('onclick', `window.open('${url}', '_blank')`);
 
+        // Update edit history table
+        renderEditHistoryTables();
+
         // Fade in body
         $('#main_body').fadeIn();
+
+        // Initialize MathJax
+        MathJax.typesetPromise();
     });
 }
 
@@ -68,6 +82,10 @@ function updateQuestionDetailsOfSelectedLanguage() {
     // Update question number
     $('#que_no').html(QUESTION_DATA['idx_que']+1);
 
+    // Update passage details
+    if(QUESTION_DATA['passage'] !== null) {
+        $('#que_passage').html(QUESTION_DATA['passage'][lang_code]);
+    }
     // Update question string
     $('#que_string').html(QUESTION_DATA['q_data'][lang_code]['q_string']);
 
@@ -92,6 +110,89 @@ function updateQuestionDetailsOfSelectedLanguage() {
     $('#explanation_string').html(QUESTION_DATA['q_ans'][lang_code][1]);
 }
 
+function renderEditHistoryTables() {
+    function getTableHTML(rows_array, is_test_edit_table=false) {
+        let table_name="", table_note="";
+        if(is_test_edit_table) {
+            // Table is for test level data. Contril coming here implies that we don't have all the  question level edit details.
+            table_name = `<u>TEST</u> EDITS`;
+            table_note = `
+                <tr>
+                    <td colspan=2>
+                        <span class="text-faded">This table represents edit history happening at Test level, and not at Question level. It's currently drawn because some edits were saved without tagging the Question information. So the recent changes for this question have to be inferred from Test level changes shown in this table.</span>
+                    </td>
+                </tr>
+                `;
+        } else {
+            // Table is for question level data
+            table_name = `<u>QUESTION</u> EDITS`;
+        }
+        let rows_html = "";
+        $.each(rows_array, function(_, row) {
+            rows_html += `
+                <tr>
+                    <td>${row[0]}</td>
+                    <td><div>${localDatetimeString(row[1])}</div><small class="text-faded">${getTimeDifferenceFromCurrentTime(row[1])}</small></td>
+                </tr>`;
+        });
+        let table_html = `
+            <table border="1" style="display: inline-block; margin: 1em; vertical-align: top; max-width: 40%;">
+                <tbody>
+                    <tr>
+                        <th colspan=2>
+                            <div>${table_name}</div>
+                            ${rows_array.length == QUESTION_DATA['max_edit_history_rows'] ? '<small class="text-faded">(showing latest %% edits)</small>'.replace('%%', QUESTION_DATA['max_edit_history_rows']) : ''}
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>User Name</th>
+                        <th>Date Edited</th>
+                    </tr>
+                    ${rows_html}
+                    ${table_note}
+                    </tbody>
+            </table>`;
+        return table_html;
+    }
+    let edit_history_html = "";
+    if (QUESTION_DATA['test_edit_history'].length == 0) {
+        edit_history_html = `<span style="margin: 1em; padding: 0.4em; border: 1px solid;">No edit history available</span>`;
+    }
+    else if(JSON.stringify(QUESTION_DATA['test_edit_history']) == JSON.stringify(QUESTION_DATA['question_edit_history'])) {
+        // When "test_edit_history" and "question_edit_history" are same, it implies that these are new questions and we have all necessary history details tagged till question level
+        // This is why we can directly show question level data.
+        edit_history_html = getTableHTML(QUESTION_DATA['question_edit_history']);
+    } else {
+        // When "test_edit_history" and "question_edit_history" are not same, it implies that the questions got inserted/edited before we were capturing question level detail.
+        // Hence some edit history has to be inferred from test level detail also
+        edit_history_html = getTableHTML(QUESTION_DATA['test_edit_history'], true);
+        if(QUESTION_DATA['question_edit_history'].length != 0) {
+            edit_history_html += getTableHTML(QUESTION_DATA['question_edit_history'], false);
+        }
+    }
+    $('#edit_history_tables').html(edit_history_html);
+
+}
+
+function redirectToEditQuestion() {
+    function setCookie(name, value) {
+        document.cookie = `${name}=${value}; path=/wl_admin/content`;
+    }
+    function deleteCookie(name) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/wl_admin/content';
+    }
+
+    // Add section_id into test_hierarchy_ids to set cookies
+    QUESTION_DATA.test_hierarchy_ids.push(getUrlArgument('sec_id'));
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5_Section'], function(idx, cookie_id) {
+        deleteCookie(`qs_${cookie_id}`);
+        // set cookie for all levels
+        setCookie(`qs_${cookie_id}`, QUESTION_DATA.test_hierarchy_ids[idx]);
+    });
+    let edit_question_url = `/wl_admin/content/add_question?q_no=${QUESTION_DATA.idx_que+1}`;
+    window.open(edit_question_url, '_blank');
+}
+
 
 // ################################# UTILITY FUNCTIONS #################################
 
@@ -106,4 +207,42 @@ function getUrlArgument(arg) {
         return decodeURIComponent(vars[arg]);
     }
     return "";
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
 }

@@ -14,22 +14,29 @@ class Application(tornado.web.Application):
         routes = [
             (r"/", handlers.common.HomePage),
             (r"/login", handlers.common.Login),
+            (r"/daily_news", handlers.common.DailyNews),
+            (r"/current_affairs", handlers.common.CurrentAffairs),
+            (r"/current_affair/\d+", handlers.common.CurrentAffairSingle),
             (r"/signup", handlers.common.Signup),
             (r"/logout", handlers.common.Logout),
             (r"/exams/([0-9a-zA-Z-]+)/(\d+)", handlers.common.ECatalog_L0Single),
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
             (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
             (r"/testapp/(\d+)", handlers.common.TestApp),
+            (r"/quizapp/(\d+)", handlers.common.QuizApp),
             (r"/my_tests", handlers.common.MyTests),
             (r"/edit_profile", handlers.common.EditProfile),
             (r"/my_profile", handlers.common.MyProfile),
             (r"/my_report/\d+/(\d+)", handlers.common.MyReport),
             (r"/my_report/pdf/(\d+)", handlers.common.MyReportPDF),
+            (r"/quiz_report/(\d+)", handlers.common.QuizReport),
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
+            # Route for promotional landing page
+            (r"/free-tests", handlers.common.PromotionalLandingPage),
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
@@ -37,6 +44,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L2/(\d+)", handlers.api.EC_L2),
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
+            (r"/api/v1/ecatalog/L2_L5/(\d+)", handlers.api.EC_L2_L5),
             (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
@@ -47,7 +55,12 @@ class Application(tornado.web.Application):
             (r"/api/v1/testapp/testsubmit", handlers.api.TestEvaluation),
             (r"/api/v1/testapp/questionerrorreport", handlers.api.QuestionErrorReport),
             (r"/api/v1/testapp/testreport/(\d+)", handlers.api.TestReport),
+            (r"/api/v1/testapp/testreport/question_quality_check", handlers.api.SubmitQuestionQualityCheckData),
             (r"/api/v1/mytests/test_report_data_for_pdf", handlers.api.TestReportDataForPdf),
+            # API: Quizapp
+            (r"/api/v1/quizapp/quizget/(\d+)", handlers.api.QuizLoad),
+            (r"/api/v1/quizapp/quizsubmit", handlers.api.QuizEvaluate),
+            (r"/api/v1/quizapp/quizreport/(\d+)", handlers.api.QuizReport),
             # API: Profile Edit
             (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),
@@ -55,6 +68,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/mytests/attempted", handlers.api.MyTestsAttempted),
             (r"/api/v1/mytests/transaction_details", handlers.api.PackageInfoByTransaction),
             (r"/api/v(\d)/mytests/profilecard", handlers.api.MyTestsProfileCard),
+            # API: Miscellaneous
+            (r"/api/v1/get_parent_data", handlers.api.GetParentData),
             # User Profile
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
@@ -84,7 +99,9 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
             (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
+            (r"/payment/gateways/googleInApp", handlers.api.GoogleInAppPostPayment),
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
+            (r"/payment/gateways/mobikwik", handlers.api.MobiKwikPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
@@ -95,7 +112,8 @@ class Application(tornado.web.Application):
             # API: Feedback
             (r"/api/v1/userfeedback", handlers.api.TakeFeedBack_FromUsers),
             # API: Current Affairs
-            (r"/api/v1/current_affairs/homepage", handlers.api.CurrentAffair),
+            (r"/api/v1/currentAffairs", handlers.api.CurrentAffairs),
+            (r"/api/v1/currentNews", handlers.api.CurrentNews),
             ##################
             # Classroom Assistance
             (r"/api/v1/classroomAssistance", handlers.api.ClassroomAssistance),
@@ -104,25 +122,35 @@ class Application(tornado.web.Application):
             (r"/api/v1/couponPackagesAjax", handlers.api.PackageActivationCodeAjax),
             # Social Signin Credentials
             (r"/api/v1/social_signin_credentials", handlers.api.SocialSigninCredentials),
+            # Firebase Topic to Subscribe
+            (r"/api/v1/firebase_topics_to_subscribe", handlers.api.FirebaseAppTopic),
             # Site Live Stats Handler
             (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
+            (r"/wl_admin/support", handlers.wl_admin.Support),
             (r"/wl_admin/content/import_from_edugorilla", handlers.wl_admin.ImportFromEduGorilla),
+            (r"/wl_admin/content/import_from_doc", handlers.wl_admin.ImportFromDoc),
             (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
+            (r"/wl_admin/content/edit_test_properties", handlers.wl_admin.ContentEditTestProperties),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
+            (r"/wl_admin/content/delete_question", handlers.wl_admin.DeleteQuestion),
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
             (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
+            (r"/wl_admin/content/exams_calendar", handlers.wl_admin.ExamsCalendar),
+            (r"/wl_admin/content/test_edit_history", handlers.wl_admin.TestEditHistory),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
+            (r"/wl_admin/coupons/discount_coupons", handlers.wl_admin.DiscountCoupons),
             (r"/wl_admin/customize_website/offers", handlers.wl_admin.CreateOffers),
             (r"/wl_admin/customize_website/current_affairs", handlers.wl_admin.CurrentAffairs),
+            (r"/wl_admin/customize_website/current_news", handlers.wl_admin.CurrentNews),
             (r"/wl_admin/customize_website/homepage", handlers.wl_admin.CustomizeHomepage),
             (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
@@ -136,10 +164,14 @@ class Application(tornado.web.Application):
             (r"/wl_admin/analytics/signups", handlers.wl_admin.SignupsAnalytics),
             (r"/wl_admin/analytics/revenue", handlers.wl_admin.RevenueAnalytics),
             (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
+            (r"/wl_admin/analytics/free_test_user_details", handlers.wl_admin.FreeTestUserDetails),
+            (r"/wl_admin/analytics/exam_summary", handlers.wl_admin.L2ExamSummary),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
+            (r"/wl_admin/classroom_assist/add_open_tests", handlers.wl_admin.ClassroomAssistAddOpenTests),
+            (r"/wl_admin/firebase_notification/manage", handlers.wl_admin.FirebaseFetchSendNotification),
             # WL Admin Ajax Handlers
             (r"/api/v1/wl_admin/ajax_update_siteinfo", handlers.wl_admin.ajaxUpdateSiteInfo),
             (r"/api/v1/wl_admin/analytics/ajax_revenue", handlers.wl_admin.ajaxRevenueAnalytics),
@@ -157,14 +189,23 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
+            (r"/admin/edit_user_details", handlers.admin.EditUserDetails),
+
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
+            (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
             (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
             (r"/admin/q_delete", handlers.admin.QuestionDelete),
+            (r"/admin/local_service_download_test_config_data", handlers.admin.LocalServiceDownloadTestConfigData),
             (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
+            (r"/admin/l2_app_not_released",handlers.admin.L2AppNotReleased),
+            (r"/admin/get_android_app_metrics",handlers.admin.AndroidAppMetrics),
+            (r"/admin/get_all_exam_details",handlers.admin.AllExamDetails),
+            (r"/admin/get_openfreshdesk_tickets",handlers.admin.OpenFreshdeskTickets),
+
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
             (r"/admin/coupons_home/coupon_groups", handlers.admin.CouponsGroupCheck),
@@ -185,6 +226,8 @@ class Application(tornado.web.Application):
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
+            (r"/admin/freshdesk_get_client_details", handlers.admin.FreshDeskGetClientDetails),
+            (r"/admin/android_social_login_credentials", handlers.admin.AndroidSocialLoginCredentials),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
@@ -200,7 +243,11 @@ class Application(tornado.web.Application):
             (r"/admin/updateAjaxUserInfo", handlers.admin.updateAjaxUserInfo),
             (r"/admin/feedbackCallAssistance", handlers.admin.feedbackCallAssistance),
             (r"/admin/ajaxtogglefeature", handlers.admin.ajaxToggleFeature),
+            (r"/admin/ajaxtogglegooglebilling", handlers.admin.ajaxToggleGoogleBilling),
+            (r"/admin/ajaxtogglecurrentaffairs", handlers.admin.ajaxToggleCurrentAffairs),
             (r"/admin/generic_handler", handlers.admin.GenericHandler),
+            (r"/admin/map_app_packages_to_exams", handlers.admin.mapAppPackagesToExams),
+            (r"/admin/que_location_from_string_and_l4", handlers.admin.QueLocationFromStringAndL4),
             ##########################################################################################
             # Android popup form submit
             (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),
@@ -213,7 +260,10 @@ class Application(tornado.web.Application):
             (r"/global_user/pending_settlements", handlers.global_user_common.ClientsPendingSettlement),
             (r"/global_user/revenue", handlers.global_user_common.Revenue),
             (r"/global_user/add_client", handlers.global_user_common.AddClient),
-            (r"/global_user/transactions", handlers.global_user_common.Transactions),
+            (r"/global_user/wl_client_analytics/sales", handlers.global_user_common.WL_Client_Analytics_Sales),
+            (r"/global_user/wl_client_analytics/earnings", handlers.global_user_common.WL_Client_Analytics_Earnings),
+            (r"/global_user/sales_team/target", handlers.global_user_common.Sales_Team_Target),
+            (r"/global_user/sales_team/performance", handlers.global_user_common.Sales_Team_Performance),
             (r"/global_user/analytics/payment", handlers.global_user_common.PaymentAnalytics),
             (r"/global_user/analytics/cohort", handlers.global_user_common.CohortAnalytics),
             (r"/global_user/analytics/exam_based", handlers.global_user_common.ExamBasedAnalytics),
@@ -224,7 +274,10 @@ class Application(tornado.web.Application):
             (r"/api/v1/global_user/pending_settlements", handlers.global_user_api.ClientsPendingSettlement),
             (r"/api/v1/global_user/revenue", handlers.global_user_api.Revenue),
             (r"/api/v1/global_user/addClient", handlers.global_user_api.AddClient),
-            (r"/api/v1/global_user/transactions", handlers.global_user_api.Transactions),
+            (r"/api/v1/global_user/wl_client_analytics/sales", handlers.global_user_api.WL_Client_Analytics_Sales),
+            (r"/api/v1/global_user/wl_client_analytics/earnings", handlers.global_user_api.WL_Client_Analytics_Earnings),
+            (r"/api/v1/global_user/sales_team/target", handlers.global_user_api.Sales_Team_Target),
+            (r"/api/v1/global_user/sales_team/performance", handlers.global_user_api.Sales_Team_Performance),
             (r"/api/v1/global_user/analytics/payment", handlers.global_user_api.PaymentAnalytics),
             (r"/api/v1/global_user/analytics/cohort", handlers.global_user_api.CohortAnalytics),
             (r"/api/v1/global_user/analytics/exam_based", handlers.global_user_api.ExamBasedAnalytics),
@@ -235,17 +288,34 @@ class Application(tornado.web.Application):
             (r"/sso_client/user_details_from_cookie", handlers.openid_client.SSO_User_Details_From_Cookie),     # This should be moved to a SSO public api after updating the plugin for Oswal
             # SSO Public use apis
             (r"/sso_client/api/v1/activate_package", handlers.openid_client.SSO_ActivatePackage),
-            ###########################################################################################
             ##########################################################################################
-            # Android specific handlers
+            # YouTube Project API
+            (r"/api/youtube_project/general", handlers.youtube_project_api.General),
+            ##########################################################################################
+            # Android API
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
+            (r"/api/v1/android/app_update_version", handlers.android_handlers.AppVersionCheck),
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
             (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
             (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
+            (r"/api/v1/android/get_l0_details_from_l2_id/(\d+)", handlers.android_handlers.GetL0DetailFromL2),
+            ##########################################################################################
+            # handlers to provide data to cron service in broadcast reciever
+            (r"/api/v1/cronservices", handlers.admin.CronServicesList),
+            ##########################################################################################
+            (r"/api/v1/android/in_app_billing_status", handlers.android_handlers.GoogleInAppBillingStatus),
+            (r"/api/v1/android/app_feature_status", handlers.android_handlers.AppFeatureAndFeatureStatus),
+            (r"/api/v1/android/my_tests", handlers.android_handlers.MyTestsList),
             ##########################################################################################
             # handlers to manage the Test JSON zip
-            (r"/get_test_json_data", handlers.admin.GetTestJsonData),
-            (r"/remove_test_zip_data", handlers.admin.RemoveTestZipData)
+            (r"/api/v1/book/create_book_test_data_zip", handlers.books.CreateBookTestDataZip),
+            (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
+            (r"/api/v1/book/manage_book_operations", handlers.books.ManageBookOperations),
+            ##########################################################################################
+            # handlers to manage local service data
+            (r"/api/v1/local_service_operation", handlers.admin.LocalServiceOperation),
+            # API to insert  student lead from college_dunia
+            (r"/api/v1/insert_student_lead", handlers.api.InsertStudentLead)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.

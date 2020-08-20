@@ -1,0 +1,114 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<script type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+    .heading {
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 1.1em;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<!-- Interface for user's serach mode: Text / Number -->
+<div id="interface_1">
+    <ol>
+        <li><a href="javascript:void(0);" onclick="updateInterface(0)">Search Question by Text at L4</a></li>
+        <li><a href="javascript:void(0);" onclick="updateInterface(1)">Search Question by Text at L3 (Don't use this when the above option of L4 search can also serve your requirement. L3 search variant is slow and expensive)</a></li>
+        <li><a href="javascript:void(0);" onclick="updateInterface(2)">Search Question by Number</a></li>
+    </ol>
+</div>
+
+<!-- Playground for the intreface choosen by user in previous step -->
+<div id="interface_2" style="display: none;">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+                <th style="text-align: center;">Level 4</th>
+                <th class="field_for_only_serach_que_by_no" style="text-align: center;">Level 5</th>
+                <th class="field_for_only_serach_que_by_no" style="text-align: center;">Section</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required></select></td>
+                <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" required></select></td>
+                <td class="field_for_only_serach_que_by_no"><select id='L5' name='L5' onchange="Order(this.value, 'qs_L5');" required></select></td>
+                <td class="field_for_only_serach_que_by_no"><select id='L5_Section' name='L5_Section' onchange="Order(this.value, 'qs_L5_Section');" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <br />
+    <div>
+        <div class="field_for_only_serach_que_by_no" style="display: none;">
+            <!-- Select question number intreface -->
+            <div style="text-align: center;">
+                <span>Question No:&nbsp;</span>
+                <select id="qid" name="qid" style="min-width: 6em;" onchange="questionDropdownSelectionOnChange()"></select>
+            </div>
+            <br/>
+            <table align="center" border="1">
+                <tr><td>If the question has passage, then the changes made in wl_admin will not be visible here immediately</td></tr>
+            </table>
+            <!-- Selected question view intreface -->
+            <div id="selected_question_result" style="display: none;">
+                <br />
+                <hr /><br />
+                <div style="text-align: center;">
+                    Question Lang: <select id="selected_question_lang_dropdown"
+                        onchange="selectedQuestionLanguageChangeUpdateData()"></select>
+                </div>
+                <div id="selected_question_data">
+                </div>
+            </div>
+        </div>
+        <div class="field_for_only_serach_que_by_text" style="display: none;">
+            <!-- Search Interface -->
+            <div style="text-align: center;">
+                <p>
+                    <!-- Question String -->
+                    Question Search Data: <input type="text" id="que_search_string" name="que_search_string">
+
+                    <!-- Language Code -->
+                    <select>
+                        <option value="1">English</option>
+                    </select>
+                </p>
+                <button type="button" id="search_button" onclick="searchQueByString()">Search</button>
+            </div>
+            <br />
+            <table align="center" border="1">
+                <tr><td>Search will be done in Question, Option and Explanation</td></tr>
+                <tr><td>Don't pase any text having style data like Underline, Text Bold, Math Equation, etc.</td></tr>
+                <tr><td>Don't pase any text that spans to 2 different lines having a line gap in between</td></tr>
+                <tr><td>Very small text (less than 20 characters) is not allowed</td></tr>
+                <tr><td>If the question has passage, then the changes made in wl_admin will not be visible here immediately</td></tr>
+            </table>
+            <br />
+            <!-- Serach Result -->
+            <div id="serach_result" style="display: none">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden container for data storage purposes -->
+<div style="display: none;">
+<span id="hidden_text_search_mode"></span>
+</div>
+
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/que_location_from_l4_and_string.js') }}"></script>
+{% end %}

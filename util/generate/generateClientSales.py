@@ -70,18 +70,25 @@ def calculateRevenueSettlement(amount):
     return amount - (amount * 0.5)
 
 
+def interpretTime(str_stamp):
+    from datetime import datetime
+    stamp = datetime.strptime(str_stamp, "%d/%b/%Y %I:%M:%S %p")
+    stamp = stamp.replace(tzinfo=tz.gettz('Asia/Kolkata'))
+    return stamp
+
+
 async def perClient(connection, wl_client_id, client_domain, revenue_sharing_model):
     '''
     Revenue sharing model:
-        1 : % sharing
-        2 : Fixed Price
+        1 : Fixed Price
+        2 : % sharing
     '''
-    CSV_HEADERS = ['user_name', 'user_phone', 'package_name', 'transaction_date', 'payment_gateway', 'gateway_txnid', 'amount', ' ', 'Gateway Charges (2%)', 'GST (18%)', 'Total Revenue', '  ', 'Client Revenue', 'Extra Client GST', 'Client Revenue with GST Invoice']
-    if revenue_sharing_model == 2:
+    CSV_HEADERS = ['user_name', 'user_phone', 'package_name', 'transaction_date', 'payment_gateway', 'gateway_txnid', 'amount', ' ', 'Gateway Charges (2%)', 'GST (18%)', 'Total Revenue', '  ', 'Client Revenue', 'Runtime Revenue Processed', 'Extra Client GST', 'Client Revenue with GST Invoice']
+    if revenue_sharing_model == 1:
         CSV_HEADERS.insert(12, 'Package Base Price')
 
     q = '''
-        SELECT EU.user_name, EU.user_phone, EP.pack_name, EP.price::FLOAT AS base_price, PT.amount::FLOAT, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid
+        SELECT EU.user_name, EU.user_phone, EP.pack_name, EP.price::FLOAT AS base_price, PT.amount::FLOAT, PT.date_created, PT.gateway_type, PT.txnid, PT.gateway_txnid, PT.client_earning
         FROM eg_%s_payment_transactions AS PT
         INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
         INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
@@ -89,6 +96,10 @@ async def perClient(connection, wl_client_id, client_domain, revenue_sharing_mod
         ORDER BY date_created;
         ''' % (wl_client_id, wl_client_id)
     results = await connection.fetch(q)
+
+    if 0:
+        local_time = interpretTime("06/Apr/2020 12:00:00 AM")
+        results = list(filter(lambda row: row['date_created'] >= local_time, results))
 
     if not results:
         return
@@ -104,10 +115,10 @@ async def perClient(connection, wl_client_id, client_domain, revenue_sharing_mod
         gateway_charge                  = getGatewayCharge(res['amount'])
         overall_revenue                 = res['amount'] - gst_charge - gateway_charge
 
-        if revenue_sharing_model == 1:
+        if revenue_sharing_model == 2:
             # % sharing model
             client_revenue              = overall_revenue / 2
-        elif revenue_sharing_model == 2:
+        elif revenue_sharing_model == 1:
             # Fixed price model
             client_revenue                        = overall_revenue - res['base_price']
             # Add data for the extra column needed
@@ -132,6 +143,7 @@ async def perClient(connection, wl_client_id, client_domain, revenue_sharing_mod
             'Total Revenue': overall_revenue,
             'Client Revenue': client_revenue,
             'Extra Client GST': client_gst,
+            'Runtime Revenue Processed': res['client_earning'],
             'Client Revenue with GST Invoice': client_revenue_with_gst_invoice,
             **extra_column_ds
         })
@@ -200,11 +212,11 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;"
+            q = "SELECT ID, domain FROM eg_whitelabel_clients WHERE ID=137 ORDER BY ID;"
             wl_clients = await connection.fetch(q)
             for wlc in wl_clients:
                 print('>> Calculating for client:', wlc['domain'])
-                await perClient(connection, wlc['id'], wlc['domain'], revenue_sharing_model=1)
+                await perClient(connection, wlc['id'], wlc['domain'], revenue_sharing_model=2)
 
 
 if __name__ == '__main__':

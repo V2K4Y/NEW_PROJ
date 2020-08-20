@@ -150,6 +150,10 @@ function generateTableHTML(filter_data) {
         $.each(lang_list, function(_, lang_symbol) {
             lang_html += `<span class="lang_style">${lang_symbol}</span>`;
         });
+
+        // Add test ediy history button for whitelabel client
+        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
+
         html += `
             <tr>
                 <td style="min-width:10em;">${serachKeyHighlighter(da[9])}</td>
@@ -171,7 +175,7 @@ function generateTableHTML(filter_data) {
                         <optgroup label="Status" data-max-options="1">
                             <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
-                            <option value="archieved" ${(da[12] == 5)? 'selected': ''}>Archieved</option>
+                            <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
                         </optgroup>
                         <optgroup label="Pricing" data-max-options="1">
                             <option value="free" ${(da[17] == 1)? 'selected': ''}>Free</option>
@@ -188,7 +192,10 @@ function generateTableHTML(filter_data) {
                         </button>
                         <div class="dropdown-menu">
                             <button class="btn dropdown-item btn-dropdown-item" onclick="renderTest(${da[5]})">Render</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="editTestProperties(${da[5]})">Edit Test Properties</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
+                            <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
+                            ${test_history_button}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -203,6 +210,33 @@ function generateTableHTML(filter_data) {
             </table>
         </div>`;
     return html;
+}
+//####################################### Delete Question ##########################################################
+function DeleteQuestion(level_ids){
+    // This function will redirect to `delete_question` page, where user can delete question of a particular test.
+    // It will first set cookies values for all Taxonomy level so that all levels can be selected before rendering `delete_question` page
+    function setCookie(name, value) {
+        document.cookie = `${name}=${value};`;
+    }
+    function deleteCookie(name) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    }
+    level_ids = level_ids.split('|');
+    // Delete all previously defined cookies
+    $.each(['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], function(idx, cookie_id) {
+        deleteCookie(`qs_${cookie_id}`);
+        if(idx <= 5) {
+            // set cookie for all levels
+            setCookie(`qs_${cookie_id}`, level_ids[idx]);
+        }
+    });
+    window.open(`/wl_admin/content/delete_question`, '_blank');
+}
+// ###################################### EDIT TEST PROPERTIES #####################################################
+
+function editTestProperties(l5_id) {
+    // This function will redirect to `edit_test_properties` page
+    window.open(`/wl_admin/content/edit_test_properties?l5_id=${l5_id}`, '_blank');
 }
 
 // ###################################### DELETE TEST #####################################################
@@ -256,6 +290,14 @@ function addEditQuestion(level_ids) {
 
     window.open(`/wl_admin/content/add_question`, '_blank');
 }
+
+// ###################################### TEST EDIT HISTORY #####################################################
+
+function testEditHistory(l5_id, l5_name) {
+    //This function is used to check Edit History Details of the Question
+    window.open(`/wl_admin/content/test_edit_history?test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+}    
+
 
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
 

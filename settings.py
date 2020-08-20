@@ -16,6 +16,7 @@ import asyncpg
 from dateutil import tz
 from dotenv import load_dotenv
 from tornado.web import escape, HTTPError
+from tornado.ioloop import IOLoop
 
 from handlers.services.notifications.main import Mail_Notification
 from handlers import common
@@ -47,7 +48,9 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'current_affair': 'current_affair_images',
-    'offers': 'offer_images'
+    'offers': 'offer_images',
+    'reports': 'pdf_reports',
+    'firebase_notification': 'firebase_notification_images'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -78,6 +81,8 @@ if not exists(getenv("HOMEPAGE_BLACK_STRIP_PATH")):
     mkdir(getenv("HOMEPAGE_BLACK_STRIP_PATH"))
 if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
     mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
+if not exists(getenv("TEMP_DUMP_FOLDER")):
+    mkdir(getenv("TEMP_DUMP_FOLDER"))
 
 if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
@@ -162,6 +167,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
     22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
     23. sanitizePhoneNo()                 : This function is used to sanitize phone no
+    24. generateType3Coupons()          : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
+    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup 
 '''
 
 def seo_transform(x):
@@ -698,7 +705,8 @@ async def userTestAccessEligibility(self, test_id):
         • 411 : User has no active subscription
         • 412 : User has active subscription, but the test hasn't been allotted to it by the admin
                 This is only relevant in classroom assistance programmes
-        • 413 : Use has exceeded the maximum allowed test limit per day
+        • 413 : User has exceeded the maximum allowed test limit per day
+        • 414 : Test re-attempt is not allowed
     '''
     async with self.settings['pool'].acquire() as connection:
         ##############################################################################
@@ -708,6 +716,25 @@ async def userTestAccessEligibility(self, test_id):
         test_owner_domain = await connection.fetchval(q, test_id, self.eg_hosttable_prefix)
         if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
+        ##############################################################################
+        # The re-attempt test feature is true as default.
+        # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
+        q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+        ft_disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
+        if ft_disallow_test_reattempt:
+            q = 'SELECT COUNT(1) FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
+            previous_report_of_this_test = await connection.fetchval(q, test_id, self.current_user)
+            if previous_report_of_this_test:
+                error_code = 414
+                if self.x_device_auth_mech == 'header_based':
+                    # For android based
+                    msg = "You can't attempt a test more than once."
+                else:
+                    msg = '''
+                        <p class="nfp_P_Text">You can't attempt a test more than once. You can view the analytics of this test.</p>
+                        <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='/my_report/%s/%s'">View Analytics</button>
+                        ''' % (self.current_user, previous_report_of_this_test)
+                return (False, error_code, msg)
         ##############################################################################
         # Limit users to open max unique tests in 24 hrs. This will prevent scrappers from opening new tests.
         # At the same time allow users to re-attempted tests lying in the 24 hrs window.
@@ -781,18 +808,21 @@ async def userTestAccessEligibility(self, test_id):
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     test_alloted = await connection.fetchval(q, self.current_user, test_id)
                     if not test_alloted:
-                        error_code = 412
-                        if self.x_device_auth_mech == 'header_based':
-                            # For android based
-                            msg = "This test hasn't been scheduled to you by the administrator yet."
-                        else:
-                            # For browser based
-                            msg = '''
-                                  <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
-                                  <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
-                                  <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
-                                  ''' % self.eg_hosttable_meta['contact_email']
-                        return (False, error_code, msg)
+                        q = "SELECT COUNT(1) FROM eg_%s_classroom_assistance_open_tests as CAOT WHERE CAOT.ID = $1;" % self.eg_hosttable_prefix
+                        testOpen = await connection.fetchval(q, test_id)
+                        if not testOpen:
+                            error_code = 412
+                            if self.x_device_auth_mech == 'header_based':
+                                # For android based
+                                msg = "This test hasn't been scheduled to you by the administrator yet."
+                            else:
+                                # For browser based
+                                msg = '''
+                                    <p class="nfp_P_Text nfp_desktopText">This test hasn't been scheduled to you by <br> the administrator yet.</p>
+                                    <p class="nfp_P_Text nfp_mobileText">This test hasn't been scheduled to you by the administrator yet.</p>
+                                    <button type="button" class="btn center-block nfpBack_btn" onclick="location.href='mailto:%s'">Contact Administrator</button>
+                                    ''' % self.eg_hosttable_meta['contact_email']
+                            return (False, error_code, msg)
 
                 # Return positive response, if no other condition above could return "False"
                 return (True, "", "")
@@ -937,6 +967,14 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
     # Return response DS
     return device_ids_ds
 
+def getIPAddress(request_headers):
+    '''
+    Keep a record of IP address of user during Sign-up 
+    '''
+    ip_address = request_headers.get('cf-connecting-ip') or \
+                 request_headers.get('X-Forwarded-For') or \
+                 request_headers.get('X-Real-IP') 
+    return ip_address
 
 def genPaySuccessAttrs(self, gateway_txnid, amount, **kwargs):
     '''
@@ -969,15 +1007,13 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     if days_gap is None:
         days_gap = (daterange_timestamp[1] - daterange_timestamp[0]).days + 1
 
-    if days_gap > 365: 
-        return 'year'
-    elif days_gap > 31: 
-        return 'month'
-    else: 
-        return 'day'
+    if days_gap > 365: return 'year'
+    if days_gap > 31:  return 'month'
+    if days_gap > 2:   return 'day'
+    return 'hour'
 
 
-async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, dont_hash_password=False, skip_phone_password=False, phone_verified=False):
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False, custom_fields_data=None):
     '''
     Standard function used to insert a new user in database and return back the newly created entry.
     Also in situations of social-signin when "user_phone" is not known before-hand.
@@ -1003,16 +1039,45 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     else:
         # Hashing the password
         password_hash = self.hash_password(password)
+    
+    coi =[]
+    if self.settings['whitelabel_priviledge_client_id'] == self.eg_hosttable_prefix: 
+        async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT AAP.l2_id 
+                    FROM eg_android_app_packages AS AAP
+                    INNER JOIN eg_android_app_package_versions AS AAPV ON AAP.ID = AAPV.app_package_id
+                    WHERE AAPV.ID=$1;
+                    '''
+                l2_id = await connection.fetchval(q, xda_device_ids_ds['android_app_package_version_id']) 
+        if l2_id:
+            coi.append(l2_id)    
+    coi = json.dumps(coi)   
+    user_meta_key_value_pair = {
+        'city': 'Lucknow',
+        'state': 'Uttar Pradesh',
+        'qualification': '_ _ _',
+        'coi': coi,
+        'profile_pic': ''
+    }
+    if custom_fields_data:
+        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification']
+        for (key, value) in custom_fields_data.items():
+            if key in supported_custom_fields:
+                user_meta_key_value_pair[key] = await self.sanitize_input(value)
+    
+    optional_q = []
+    for (key, value) in user_meta_key_value_pair.items():
+        optional_q.append("({0}, '%s', '%s')" % (key, value))
+
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
-            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID, access_level;" % self.eg_hosttable_prefix
-            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified)
-            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES($1, 'city', 'Lucknow'), \
-                                                                            ($1, 'state', 'Uttar Pradesh'), \
-                                                                            ($1, 'qualification', '_ _ _'), \
-                                                                            ($1, 'coi', '[]'), \
-                                                                            ($1, 'profile_pic', '');" % self.eg_hosttable_prefix
-            await connection.execute(q1, new_user_data['id'])
+            q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified, ip_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID, access_level;" % self.eg_hosttable_prefix
+            new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified, user_ip_address)
+            
+            optional_q = ', '.join(optional_q).format(new_user_data['id'])
+            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
+            await connection.execute(q1)
     return new_user_data
 
 
@@ -1029,6 +1094,44 @@ async def sanitizePhoneNo(phone_no):
         return phone_no
     else:
         return None
+
+
+async def generateType3Coupons(connection, eg_hosttable_prefix, coupongroup_id, group_code, quantity, batch_id):
+    '''
+    This function is strictly used for generating type 3 coupons only.
+    To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`.
+    This fact has to be kept in mind, as our requirements evolve.
+    '''
+    def generateCouponCodes(quantity):
+        # Quick random coupon code generator
+        coupon_codes = [uuid4().hex[:10] for _ in range(quantity)]
+        return coupon_codes
+
+    #################################################################################
+
+    # Below values are taken from the convention as defined in `genCouponCode.py`
+    coupon_type, coupon_price = 3, 0
+    min_cart_value, max_discount = 0, 0
+    total_issueable, per_user_count = 1, 1
+    percent_discount = None
+    expiry_date  = "31/Dec/2026 11:59:59 PM"
+    expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+    date_created = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+    #################################################################################
+
+    # Generate Coupon codes
+    coupon_codes = await IOLoop.current().run_in_executor(None, generateCouponCodes, quantity)
+
+    # Generate db_rows to execute many transactions.
+    db_rows = [[coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id] for coupon_code in coupon_codes]
+    q = '''
+        INSERT INTO eg_%s_coupons
+            (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, date_created, expiry_date, batch_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+        ''' % eg_hosttable_prefix
+    await connection.executemany(q, db_rows)
+    return date_created
 
 
 ################################################################################################################################
@@ -1056,7 +1159,7 @@ async def generate_menu(pool):
         else:
             b = '''
                 <li class="Ts_more_exm_name">
-                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/exams/%s/%s';"><i class="fa fa-external-link"></i></span></a>
+                    <a href="javascript:void(0);">%s <span style="float:right;" onclick="window.location.href='/exams/%s/%s';"><i class="text-secondary fas fa-external-link-square-alt"></i></span></a>
                     <ul class="Ts_more_sublist" style="display: block;">
                         %s
                     </ul>
@@ -1149,16 +1252,16 @@ async def generate_menu(pool):
     menu_mobile = menu_mobile % tmp_mob
 
     #####################
-    with open('template/base.template', 'r') as f:
+    with open('template/base.template', 'r', encoding='utf-8') as f:
         html = f.read()
-    with open('template/mobile/base.template', 'r') as f_m:
+    with open('template/mobile/base.template', 'r', encoding='utf-8') as f_m:
         html_m = f_m.read()
     html = html.replace('##$$%%_desktop', menu_desktop)
     html = html.replace('##$$%%%_desktop_model', menu_desktop_model)
     html_m = html_m.replace('##$$%%_mobile', menu_mobile)
-    with open('template/base.html', 'w') as f:
+    with open('template/base.html', 'w', encoding='utf-8') as f:
         f.write(html)
-    with open('template/mobile/base.html', 'w') as f_m:
+    with open('template/mobile/base.html', 'w', encoding='utf-8') as f_m:
         f_m.write(html_m)
 #################################################################
 
@@ -1224,6 +1327,12 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     dom = client['domain']
                     if dom not in data:
                         # Inital parameters taken from main table
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_features AS EWCF 
+                            WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                            '''
+                        ft_allow_coupon_value = await connection.fetchval(q, client['client_id'])
                         data[dom] = {
                             'id': client['client_id'],
                             'fqdn': client['fqdn'],
@@ -1235,7 +1344,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             'ft_allow_offline_pay': client['ft_allow_offline_pay'],
                             'ft_allow_sso': client['ft_allow_sso'],
                             'ft_allow_l2_single': client['ft_allow_l2_single'],
-                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit']
+                            'ft_allow_package_l5_test_limit': client['ft_allow_package_l5_test_limit'],
+                            'ft_allow_coupon_menu': ft_allow_coupon_value
                         }
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
@@ -1249,6 +1359,13 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
             else:
                 # During eg_whitelabel_client_meta updates or new client additions
                 q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features AS EWCF 
+                    WHERE EWCF.meta_key ='ft_allow_coupon_menu' AND  EWCF.client_id=$1;
+                    '''
+                ft_allow_coupon_value = await connection.fetchval(q, eg_hosttable_prefix) 
+
+                q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
                     FROM eg_whitelabel_clients AS WC
                     INNER JOIN eg_whitelabel_client_meta AS WCM ON WC.ID = WCM.client_id
@@ -1256,7 +1373,6 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                # Inital parameters taken from main table
                 data = {
                     'id': eg_hosttable_prefix,
                     'fqdn': res[0]['fqdn'],
@@ -1268,7 +1384,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
                     'ft_allow_sso': res[0]['ft_allow_sso'],
                     'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
-                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit']
+                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
+                    'ft_allow_coupon_menu': ft_allow_coupon_value
                 }
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True

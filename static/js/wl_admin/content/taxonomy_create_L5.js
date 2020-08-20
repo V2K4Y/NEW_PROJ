@@ -40,11 +40,13 @@ function addSection() {
     }
     // Geneal section add
     if (SEC_COUNT < 10) {
-        function getInputBox(input_name, text_visible, text_placeholder, type = 'text') {
+        function getInputBox(input_name, text_visible, text_placeholder, type = 'text', text_label = null) {
             var elem = "";
             if (type == 'text') {
                 // Required
                 elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+            } else if(type == 'text_not_req') {
+                elem = `<input class="form-control" type="text" name="${input_name}" placeholder="${text_placeholder}">`;
             } else if (type == 'number') {
                 // Required
                 elem = `<input class="form-control" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="0" max="10800" required>`;
@@ -54,9 +56,12 @@ function addSection() {
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
-                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                <div class="col-md-8">
-                    ${elem}
+                <div class="form-group row">
+                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <div class="col-md-8">
+                        ${elem}
+                        ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
+                    </div>
                 </div>
                 `;
         }
@@ -66,27 +71,57 @@ function addSection() {
         var input_name = ""; var text_visible = ""; var text_placeholder = "";
         for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
             input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
-            text_visible = `${LANG_MAP[selected_languages[idx_lang]]} Sect. Name`;
+            text_visible = `Section Name (${LANG_MAP[selected_languages[idx_lang]]})`;
             text_placeholder = "Enter name";
             html += getInputBox(input_name, text_visible, text_placeholder);
         }
+
         // +ve marks
-        text_placeholder = "Multiple values should be comma separated";
-        input_name = `mark_pos_${SEC_COUNT}`;
-        text_visible = `+ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Positive Marks</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_marks" multiple="true" name="mark_pos_${SEC_COUNT}" required>
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Marks for correct answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                </div>
+            </div>`;
+
         // -ve marks
-        text_placeholder = "Multiple values should be comma separated";
-        input_name = `mark_neg_${SEC_COUNT}`;
-        text_visible = `-ve Mark variations (per question)`;
-        html += getInputBox(input_name, text_visible, text_placeholder);
-        // Section time (optional)
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Negative Marks</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_marks" multiple="true" name="mark_neg_${SEC_COUNT}" required>
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                </div>
+            </div>`;
+
+            // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
             input_name = `sec_time_${SEC_COUNT}`;
             text_visible = `Section time`;
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
+
+        html += `
+            <div class="form-group row">
+                <label class="col-md-4 col-form-label">Question Tags</label>
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <select class="form-control question_tags" multiple="true" name="sect_topic_${SEC_COUNT}">
+                        </select>
+                    </div>
+                    <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>
+                </div>
+            </div>`;
+
         // shuffling
         input_name = `disable_shuffling_${SEC_COUNT}`;
         text_visible = `Disable Shuffling`;
@@ -97,14 +132,49 @@ function addSection() {
             text_visible = `Mark as Non-Compulsory`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
         }
-        // append html
-        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding-top: 0.5rem; border: 1px dashed;">${html}</div>`;
-        $('.test_detail').append(html);
-        
+
+        $('.test_detail').append(html);         // Append html
+        initializeSelect2();
     } else {
         alert("Max allowed section is 10");
     }
     SEC_COUNT += 1;
+}
+
+function initializeSelect2() {
+    $('.question_tags').select2({
+        tags: true,
+        tokenSeparators: [','],
+        multiple:true,
+        language: {
+            noResults: function(){
+                return "Create question Tags";
+            }
+        },
+    });
+
+
+    $('.question_marks').select2({               // Initialize Select2
+        tags: true,
+        tokenSeparators: [','],
+        multiple:true,
+        language: {
+            noResults: function(){
+                return "Enter positive decimal numbers only.";
+            }
+        },
+    });
+
+    $(document).on('keypress', '.select2-search__field', function () {
+        if($(this).closest('.input-group').find('select').hasClass('question_marks')) {
+            // Allow only integer and period.
+            $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
+            if((event.which < 48 || event.which > 57) && event.which != 46) {
+                generateAlert(false, "Please enter positive decimal number only.");
+                event.preventDefault();
+            }
+        }
+    });
 }
 
 function getSelectLanguages() {

@@ -40,17 +40,12 @@
                 <ul class="nav">
                     <li class="nav-item">
                         <a class="nav-link" href="/global_user">
-                            <i class="nav-icon icon-speedometer"></i> Dashboard
+                            <i class="nav-icon icon-speedometer"></i>Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/global_user/clients">
                             <i class="nav-icon cui-monitor"></i>Clients Panel
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/global_user/transactions">
-                            <i class="nav-icon fa fa-rupee"></i>Transactions
                         </a>
                     </li>
                     <!--
@@ -70,25 +65,60 @@
                         </a>
                     </li>
                     -->
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#">
+                            <i class="nav-icon fa fa-users"></i>Sales Team
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/global_user/sales_team/performance">
+                                    <i class="nav-icon fa fa-th-large"></i>Team Performance
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/global_user/sales_team/target">
+                                    <i class="nav-icon fa fa-th-large"></i>Set Team Targets
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
 
                     <li class="nav-item nav-dropdown">
                         <a class="nav-link nav-dropdown-toggle" href="#">
-                            <i class="nav-icon fa fa-line-chart"></i> Analytics
+                            <i class="nav-icon fa fa-line-chart"></i>WL Client Analytics
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/global_user/wl_client_analytics/sales">
+                                    <i class="nav-icon fa fa-th-large"></i>Transactions
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/global_user/wl_client_analytics/earnings">
+                                    <i class="nav-icon fa fa-th-large"></i>Sale / Earning Analysis
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#">
+                            <i class="nav-icon fa fa-line-chart"></i>EG User Analytics
                         </a>
                         <ul class="nav-dropdown-items">
                             <li class="nav-item">
                                 <a class="nav-link" href="/global_user/analytics/payment">
-                                    <i class="nav-icon fa fa-th-large"></i> Purchase Analysis
+                                    <i class="nav-icon fa fa-th-large"></i>Purchase Analysis
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/global_user/analytics/cohort">
-                                    <i class="nav-icon fa fa-th-large"></i> Cohort Analysis
+                                    <i class="nav-icon fa fa-th-large"></i>Cohort Analysis
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/global_user/analytics/exam_based">
-                                    <i class="nav-icon fa fa-th-large"></i> Exam Based Analysis
+                                    <i class="nav-icon fa fa-th-large"></i>Exam Based Analysis
                                 </a>
                             </li>
                         </ul>
@@ -114,7 +144,7 @@
     </div>
     <footer class="app-footer">
         <div>
-            <span>&copy; 2019 EduGorilla Community Pvt. Ltd.</span>
+            <span>&copy; <span id="current_year"></span> EduGorilla Community Pvt. Ltd.</span>
         </div>
         <div class="ml-auto">
             <span>Powered by</span>
@@ -128,6 +158,11 @@
     <script src="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/js/pace.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/perfect-scrollbar/js/perfect-scrollbar.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/@coreui/coreui/js/coreui.min.js') }}"></script>
+    <script>
+        // Update Current Year
+        let current_year = new Date().getFullYear();
+        $('#current_year').html(current_year);
+    </script>
     <!-- Plugins and scripts required by this view-->
     {% block resources_footer %}
     {% end %}

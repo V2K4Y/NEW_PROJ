@@ -1,3 +1,4 @@
+var notify_mo_engage_user_login_signup;
 (function() {
 	
 	TestSeries.controller('signupCtrl', ['$scope', '$http', '$interval', '$window', '$timeout', '$location', function($scope, $http, $interval, $window, $timeout, $location){
@@ -10,8 +11,11 @@
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
 		$scope.hostName = $location.host();
+		$scope.customFields = {};
+		$scope.vernacularStaticTextContent = null
 
 		$scope.load = function(){
+			getVernacularTextContent(getLanguageCode())
 			$scope.get_states_cities('states');
 		}
 		$scope.get_states_cities = function (arg) {
@@ -44,7 +48,22 @@
 			$scope.otp_data.error = "";
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
-			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
+			var signup_data = {
+				'full_name':$scope.full_name,
+				'phone':$scope.phone_no,
+				'email':$scope.email,
+				'password':$scope.password,
+				'conf_pass':$scope.confirm_password
+			};
+			if ($scope.coaching_branch && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
+				$scope.customFields = {
+					coaching_branch: ($scope.coaching_branch == 'Other') ? $scope.custom_coaching_branch : $scope.coaching_branch,
+					school_college_name: $scope.school_college_name,
+					course_enrolled_for: $scope.course_enrolled_for,
+					qualification: $scope.qualification
+				}
+				signup_data.custom_fields = $scope.customFields;
+			}
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
 				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
 				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';
@@ -57,10 +76,15 @@
 					if (response.data.status) {
 						$scope.otp_data = response.data.result;
 						if ($scope.otp_data.data == 1) {
+							if (typeof ga != "undefined") { // checks to call ga event only if available to prevent errors
+								if (ga.getAll().length > 0 && typeof ga.getAll()[0].send != "undefined") {
+									ga.getAll()[0].send('event', 'Sign up Form', 'Signup', 'Lead'); // Calling ga event tracking as signup is successful
+								}
+							}
 							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
 								if (response.data.status) {
-									$window.location.href = getUrlArgument("next");
+									notify_mo_engage_user_login_signup("edugorilla", "signup");
 								}
 							},
 							function(error) {
@@ -77,6 +101,28 @@
 	            });
 			}
 		}
+
+		notify_mo_engage_user_login_signup = function(source="edugorilla", event="signup"){
+            // source can also be equal to "google","facebook" this is used to differentiate the type of login
+            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
+            $.get("/api/v2/mytests/profilecard", function(response){
+                if (response.status) {
+                    Moengage.add_user_name(response.result.data.name);
+                    Moengage.add_email(response.result.data.email);
+                    Moengage.add_mobile(response.result.data.phone_no);
+                    Moengage.add_user_attribute("address", response.result.data.address);
+                    Moengage.add_unique_user_id(response.result.data.user_id);
+                    Moengage.track_event(event, {
+                        "source": source
+                    });
+                }
+                setTimeout(function() {
+                    window.location.href = getUrlArgument("next");
+                }, 500); // Timeout to let the above moengage request complete.
+            }).fail(function() {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
 
 		$scope.verify_otp = function() {
 			$scope.otp_ = 1;
@@ -164,6 +210,28 @@
                 url = "/login" + "?next=" + encodeURIComponent(next)
             }
             return url;
+		}
+
+		// Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
 		}
 	}]);
 })(angular);

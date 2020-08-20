@@ -42,6 +42,9 @@
         $scope.updated_image = "";
         $scope.boughtPackages = [];
         $scope.attemptedExams = [];
+        $scope.attemptedQuizes = [];
+        $scope.total_attempted_exams = 0;
+        $scope.total_attempted_quizes = 0;
         $scope.subTestList = [];
         $scope.showSubTest = [];
         $scope.userData = {};
@@ -71,7 +74,7 @@
         $scope.langData = [];
         $scope.profileUPdateResult = "";
         $scope.ajaxLoading = true;
-        $scope.toLoad = true; 
+        $scope.toLoad = {'test':false,'quiz':false};
         $scope.expireMsg = [];
         $scope.old_pass = $scope.new_pass = $scope.new_conf_pass = null;
         $scope.passUpdateStr = "";
@@ -88,9 +91,12 @@
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
         $scope.showFilter = true;
+        $scope.disallowReattempt = false;
+        $scope.vernacularStaticTextContent = null;
         // $scope.upcomingTestsStruct = [[]];
 
         $scope.load = function(){
+            getVernacularTextContent(getLanguageCode())
             document.addEventListener('readystatechange', event => {
                 if (event.target.readyState === "complete") {  
                     $scope.getAttemptedExams(0);
@@ -261,11 +267,11 @@
             // console.log(arg);
             return JSON.parse(arg);
         }
-        $scope.getAttemptedExams = function(page) {
+        $scope.getAttemptedExams = function(page,section=null) {
             $scope.ajaxLoading = true;
             $scope.page += page;
-            if($scope.page > 1 && $scope.toLoad)
-                var url = '/api/v2/userprofile?action=mytest&page='+$scope.page ;
+            if($scope.page > 1 && $scope.toLoad[section])
+                var url = '/api/v2/userprofile?action=mytest&page='+$scope.page+'&section='+section;
             else
                 var url = '/api/v2/userprofile?action=mytest';
             var req = {
@@ -278,16 +284,40 @@
             $http(req).then(function(response){
                 if(response.status) {
                     if($scope.page < 2){
+                        $scope.disallowReattempt = response.data.result.data.disallow_reattempt;
                         $scope.boughtPackages = response.data.result.data.bought[1];
-                        $scope.attemptedExams = [...response.data.result.data.attempted[1]];}
-                        if($scope.attemptedExams.length < 10)
-                            $scope.toLoad = false;
-                    // $scope.noOfPackagesBought = ($scope.boughtPackages.length() > 10)?$scope.boughtPackages.length():'0'+$scope.boughtPackages.length();
+                        $scope.attemptedExams = [...response.data.result.data.attempted_test[1]];
+                        $scope.attemptedQuizes = [...response.data.result.data.attempted_quiz[1]];
+                        $scope.total_attempted_exams = response.data.result.data.attempted_test[2];
+                        $scope.total_attempted_quizes = response.data.result.data.attempted_quiz[2];
+                        if($scope.attemptedExams.length < 10 && $scope.attemptedQuizes.length < 10){
+                            $scope.toLoad.quiz = false;
+                            $scope.toLoad.test = false;
+                        }    
+                        else{ 
+                            if($scope.attemptedExams.length>=10) {
+                                $scope.toLoad.test = true;
+                            }
+                            if($scope.attemptedQuizes.length>=10){
+                                $scope.toLoad.quiz = true
+                            }
+                        }
+                    }
                     else{
-                        if(response.data.result.data.length > 0)
-                            $scope.attemptedExams.push(...response.data.result.data);
-                        if(response.data.result.data.length < 10)
-                            $scope.toLoad = false;
+                        if(response.data.result.data[0].length > 0){
+                            if(response.data.result.data[1] == 'test'){
+                                $scope.attemptedExams.push(...response.data.result.data[0]);
+                            }
+                            else{
+                                $scope.attemptedQuizes.push(...response.data.result.data[0]);
+                            }
+                        }
+                        if(response.data.result.data[0].length < 10){
+                            $scope.toLoad[response.data.result.data[1]] = false;
+                        }
+                        else{
+                            $scope.toLoad[response.data.result.data[1]] = true;
+                        }
                     }
 
                     if($scope.page < 2){ 
@@ -308,6 +338,7 @@
                 console.log(error);
             });
         }
+
         $scope.subTestDetails = function(test_id, showSubTest, i){
             $scope.ajaxLoading = true;
             var index_id = $scope.showSubTest.findIndex(function(element, index, array){
@@ -610,17 +641,15 @@
                 }
             }
             $http(req).then(function(response){
-                $scope.upcomingTests = refreshData(response.data.result.data);
-                // console.log(new Date($scope.upcomingTests[0][4]) - new Date());
+                $scope.upcomingTests = response.data.result.data;
                 for(var i = 0; i < $scope.upcomingTests.length; i++){
-                    if((new Date($scope.upcomingTests[i][4]) - new Date()) < 0){
-                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = true;
+                    if((new Date($scope.upcomingTests[i].sch_end) - new Date()) < 0){
+                        $scope.upcomingTests[i].expired = true;
                     }
                     else{
-                        $scope.upcomingTests[i][$scope.upcomingTests[i].length] = false;
-                        $scope.getTimer($scope.upcomingTests[i][3], i);
+                        $scope.upcomingTests[i].expired = false;
+                        $scope.getTimer($scope.upcomingTests[i].sch_start, i);
                     }
-                    // console.log($scope.upcomingTests);
                 }
             },            
             function(error){
@@ -750,5 +779,27 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
+        // Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/user_profile_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
     }]);
 })(angular);

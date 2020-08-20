@@ -108,6 +108,11 @@ To store meta data of tests
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
+    • custom_features
+        This column stores the additional features in json format.
+        Ex: {'show_calculator': true}
+    • has_passage
+        if the qdata holds passage in any section then it should be true
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -120,6 +125,8 @@ CREATE TABLE eg_test_meta (
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    custom_features JSON,
+    has_passage BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -218,6 +225,15 @@ CREATE TABLE eg_%s_test_schedule_l5_map (
 );
 '''
 
+# Holds open test ids
+eg_classroom_assistance_open_test = '''
+CREATE TABLE eg_%s_classroom_assistance_open_tests (
+    ID INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+);
+'''
+
 ############################
 
 # For temporary token generated during signups
@@ -264,13 +280,14 @@ CREATE TABLE eg_%s_users (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) UNIQUE NOT NULL,
-    user_phone VARCHAR(13),
+    user_phone VARCHAR(13) UNIQUE,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
     signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
+    ip_address INET,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -333,19 +350,14 @@ CREATE TABLE eg_%s_test_session (
 
 '''
 Columns:
-    • test_difficulty
-        Represents the difficulty level marked by the users.
-        It has 3 values:
-            1 - Easy
-            2 - Medium
-            3 - Hard
+    • test_difficulty    : Represents the difficulty level marked by the users.
+                           It has 3 values:
+                            1 - Easy
+                            2 - Medium
+                            3 - Hard
 
-    • test_rating
-        Represents the user experience of giving the test rated between 1 to 5,
-        1 being worst and 5 being the best.
-
-    • test_comment
-        Any comment left by the user for the test
+    • test_rating        : Represents the user experience of giving the test rated between 1 to 5, 1 being worst and 5 being the best.
+    • test_comment       : Any comment left by the user for the test
 '''
 eg_user_report = '''
 CREATE TABLE eg_%s_user_report (
@@ -549,6 +561,7 @@ Column details:
     • local_id: This is the number printed in the Coupon hardcopy.
                 It assists the operatins team to know the coupons used in a range of loacl_id.
                 It starts with a larger offset, and hence not in sync with primary key
+    • batch_id: "batch_id" is used to group all newly created coupons.
 
 Coupon Specific details
     ctype 3
@@ -563,7 +576,6 @@ CREATE TABLE eg_%s_coupons (
     ID SERIAL NOT NULL,
     coupongroup_id INTEGER NOT NULL,
     coupon_type NUMERIC(1) NOT NULL,
-    coupon_name VARCHAR(255) NOT NULL,
     coupon_code VARCHAR(10) NOT NULL UNIQUE,
     coupon_price NUMERIC(7, 2) NOT NULL,
     max_discount NUMERIC(7, 2) NOT NULL,
@@ -575,6 +587,7 @@ CREATE TABLE eg_%s_coupons (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
     local_id INTEGER,
+    batch_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID)
 );
@@ -760,6 +773,14 @@ The idea of the following fields are expressed below:
     • txnid             : Local transaction id for edugorilla shared to users
     • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type      : Name of payment gateway used
+    • amount            : Price for the package. Currently its alolows for "NULL" value because of a design mistake.
+                          Earlier there was no "amount" column in the table. Later it was added, and until we don't fill it the values,
+                          "NOT NULL" contraint can't be set. Now not all transactions succeed to the payment transactions, and hence we might not know the exact
+                          value of an order.
+                          TODO: Add "NOT NULL" contraint
+    • client_earning    : Earnings made by client on the sales amount
+    • client_earning_relationship_id
+                        : The revenue realtionship id that client has with the affiliate
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -771,6 +792,9 @@ CREATE TABLE eg_%s_payment_temp_session (
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
     package_id INTEGER NOT NULL,
+    amount NUMERIC(7, 2),
+    client_earning NUMERIC(7, 2),
+    client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -779,7 +803,8 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
-    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
 );
 '''
 
@@ -819,6 +844,8 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
+    client_earning NUMERIC(7, 2),
+    client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -827,37 +854,17 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
-    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
+    FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
 );
 '''
 
-'''
-This stores settlements transferred from affiliate to the client.
-Currently we support 2 types of settlements:
-    1. Base Price Model
-        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
-        • Based on that any sales made by client, amount above base price gets transferred to the client
-    2. % Revenue Sharing
-        • A base percentage is agrred upon for all the sales happening. And a cut from that
-          gets tranferred to the client
-'''
-eg_revenue_settlement = '''
-CREATE TABLE eg_%s_revenue_settlement (
-    ID SERIAL NOT NULL,
-    revenue_relationship TEXT NOT NULL,
-    settlement_breakdown TEXT NOT NULL,
-    revenue NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID)
-);
-'''
 
 ############################
 
 '''
-For report question
+Issues raised by users are dumped in database and a ticket is created on Freshdesk for those.
 '''
-
 eg_report_question = '''
 CREATE TABLE eg_%s_report_question (
     ID SERIAL,
@@ -869,9 +876,9 @@ CREATE TABLE eg_%s_report_question (
     user_comment TEXT,
     date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status NUMERIC(1) NOT NULL,
-    freshdesk_ticket_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
+    freshdesk_ticket_id INTEGER UNIQUE,
     PRIMARY KEY (ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
@@ -879,6 +886,103 @@ CREATE TABLE eg_%s_report_question (
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
 );
 '''
+
+'''
+Below table holds the various ticket types specified in Freshdesk. E.g.: L5 Data Issue, Whitelabel Enquiry, Feature Request, etc.
+NOTE: The column "ticket_type" allows NULL values to accept tickets that might be created in future without having any issues.
+'''
+eg_freshdesk_ticket_types = '''
+CREATE TABLE eg_freshdesk_ticket_types (
+    ID SERIAL NOT NULL,
+    ticket_type VARCHAR(255) UNIQUE,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Below table holds the question error type that is associated with a L5 raised ticket. E.g. Wrong Question, Wrong Options, Incomplete Question, etc.
+NOTE: The column "question_error_type" allows NULL values to accept tickets that might be created in future for a question without a type.
+      In these situations it better to accept and later when sanitization is taken up, we can figure out the nuances.
+'''
+eg_freshdesk_l5_question_error_types = '''
+CREATE TABLE eg_freshdesk_l5_question_error_types (
+    ID SERIAL NOT NULL,
+    question_error_type VARCHAR(255) UNIQUE,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Below table is updated only via Freshdesk webhooks, and never by local operations.
+Its created so that local analytics can be done to answer questions like:
+    >> How many tickets are currently open for a given exam ?
+    >> How many of the enquiries are for whitelabel ?
+
+So the main idea is that local tables ("eg_report_question") are good from a storage point of view.
+But from an analytics stand-point, they pose a challenge as all local table union might be needed to draw actionable insights.
+
+Columns description:
+    • l5_id
+        Refernce to the L5 test against which the issue was created.
+        By creating this, we are just duplicating the data present in local table, but as mentioned in the beginning,
+        it is currently done to extract analytics on a higher level such as ability to figure out which exam level has the most issues.
+
+        NOTE: This column is not having "NOT NULL" constraint.
+        It is so because many tickets are raised independant of test ids. These can be feedback tickets or whitelabel enquiry.
+        It helps in those cases to capture the tickets.
+
+    • l5_id_deleted
+        These are the tickets on freshdesk that were raised against a Test (they have Test ID in their title, but the local test was deleted from "eg_tests" table)
+        When these cases are figured out in the system then this column is explicitly set as TRUE for later analytics.
+
+        NOTE: This column is not having "NOT NULL" constraint.
+        It is so because there can be freshdesk tickets which are not for any test.
+        Therefore in those cases setting it to False, would imply that local test id exists. We set it to NULL in those cases.
+
+    • date_created
+        UTC time when ticket was created on freshdesk. This value is directly taken from data present in freshdesk ticket.
+
+    • last_update_date
+        UTC time when the current row was last updated. Its used so that later we can verify whether all the tickets are getting
+        updated by the freshdesk insight update utility.
+
+    • freshdesk_ticket_source
+        The channel through which the ticket was created. The following are the sources with their integer keys
+            1. Email           : 1
+            2. Portal          : 2
+            3. Phone           : 3
+            4. Chat            : 7
+            5. Mobihelp        : 8
+            6. Feedback Widget : 9
+            7. Outbound Email  : 10
+
+    • freshdesk_ticket_status
+        Status of the ticket created. Status can be
+            1. Open            : 2
+            2. Pending         : 3
+            3. Resolved        : 4
+            4. Closed          : 5
+
+'''
+eg_freshdesk_ticket_insight = '''
+CREATE TABLE eg_freshdesk_ticket_insight (
+    ID SERIAL NOT NULL,
+    freshdesk_ticket_id INTEGER UNIQUE NOT NULL,
+    freshdesk_ticket_type_id INTEGER NOT NULL,
+    l5_id INTEGER,
+    l5_id_deleted BOOLEAN,
+    l5_question_error_type_id INTEGER,
+    freshdesk_ticket_source NUMERIC(2) NOT NULL,
+    freshdesk_ticket_status NUMERIC(1) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (freshdesk_ticket_type_id) REFERENCES eg_freshdesk_ticket_types(ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (l5_question_error_type_id) REFERENCES eg_freshdesk_l5_question_error_types(ID)
+);
+'''
+
 
 ############################################ OFFER TABLES #####################################################
 
@@ -1078,26 +1182,46 @@ The main idea for the table below is to keep those client related information th
 
 Currently below are the defined feature keys:
     • pg_no_razorpay
-        Full form of key:
-            Payment gateway (pg) no razorpay
-        Idea:
-            Presence of this key in this table would prevent the gateway from showing in app & website.
-            Value of this key is of no importance.
-    • pg_no_paytm
-        Full form of key:
-            Payment gateway (pg) no razorpay
+        Payment gateway (pg) no razorpay
         Idea:
             Presence of this key in this table would prevent the gateway from showing in app & website.
             Value of this key is of no importance.
 
-        Presence of this key in this table would prevent the gateway from showing in app & website.
-        Value of this key is of no importance.
+    • pg_no_paytm
+        Payment gateway (pg) no paytm
+        Idea:
+            Presence of this key in this table would prevent the gateway from showing in app & website.
+            Value of this key is of no importance.
+
+    • ft_disallow_test_reattempt
+        Feature (ft) disallow test reattempt
+        Idea:
+            Presence of this key in this table would prevent the user to give a test multiple times.
+            Value of this key is of no importance.
+
+    • ft_allow_sitemap
+        Feature (ft) allow sitemap
+        Idea:
+            Presence of this key in this table would allow to create & update sitemap of the wl_client.
+            Value of this key is of no importance.
+
+    • ft_allow_coupon_menu
+        Feature (ft) allow coupon menu
+        Idea:
+            Presence of this key in this table would allow to show discount coupon menu link in sidebar menu.
+            Value of this key is of no importance.
+
+    • ft_allow_runtime_revenue_sharing
+        Idea:
+            Presence of this key in table would enable the runtime settlement of revenue with the client.
+            Revenue share of the client, is calculated from their relationship model present in table "eg_affiliate_client_revenue_relationship"
+
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
     ID SERIAL NOT NULL,
     client_id INTEGER NOT NULL,
-    meta_key VARCHAR(25) NOT NULL,
+    meta_key VARCHAR(32) NOT NULL,
     meta_value TEXT NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (client_id) REFERENCES eg_whitelabel_clients(ID),
@@ -1107,15 +1231,21 @@ CREATE TABLE eg_whitelabel_client_features (
 
 
 '''
-This is meant for following global users:
-    1. Affiliates
-       These are individuals which can sell Whitelabel Product to other clients.
-       It has following priviledges
-           • It should be able to track the sales made by its clients
-    
-    2. Sales & Marketing
+This is meant for following global users. As of now following kinds of users exist in global user dashboards:
+    1. Only analytics view access meant for extrenal team usage / or for access of EduGorilla based analytics that are currently shown
+       in Global User (there is a separate section for EduGorilla B2C analytics in Global user dashboard)
+       user level: 8
+
+    2. Ground Sales Reprsentative
+        These are people for sales, to whom whitelabel clients are assigned.
+        user level: 7
+
+    3. Sales team managers who can update whitelabel client details, assign representative to whitelabel clients and
+       have most of the views associated with it visible to them
+       user level: 6
 
     3. Super Admins (above whitelabel admins)
+       user level: 0
 '''
 eg_global_users = '''
 CREATE TABLE eg_global_users (
@@ -1126,7 +1256,54 @@ CREATE TABLE eg_global_users (
     user_phone VARCHAR(10) UNIQUE NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     access_level NUMERIC(1) NOT NULL DEFAULT 9,
-    PRIMARY KEY (ID)
+    origin_wl_id INTEGET NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table holds the mapping for the representative assigned to whitelabel clients.
+Eventually this would help to track/manage the sales target achieved by the representative through the sales of whitelabel client.
+
+Note: We keep a UNIQUE conraint on "origin_wl_id" because 1 whitelabel client can have only 1 representative.
+      However 1 representative can be assigned to multiple whitelabel clients.
+'''
+eg_global_user_assigned_clients = '''
+CREATE TABLE eg_global_user_assigned_clients (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL UNIQUE,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+1. Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
+   day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
+   automatically in the query and front-end UI to show sales person performance without any extra logic.
+   Therefore even though we can make a UI where managers can assign monthly targets, but internally we will store it as
+   a day based target only.
+
+2. There is another concept associated with the table, and that is for "Recurring Sales" and "New Client Sales".
+   This allows the sales team to break their targets into the existing allotted clients and newly created client.
+
+3. We have kept a very high precision (30 decimal places) for "target_day_revenue_goal" becasue normally we take
+   a montly target value from the Sales team managers and then approximate it to a day-wise value leading to loss of some precision.
+   We bring down the target value for a day unit, to allowe automatically scaling of values when asked for analytics, at the DB level itself.
+   Hence we need to have a high precision so that original values are obtained to their very near values.
+'''
+eg_global_user_sales_target = '''
+CREATE TABLE eg_global_user_sales_target (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    target_day TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    target_day_revenue_goal NUMERIC(40, 30) NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    UNIQUE(global_user_id, target_day)
 );
 '''
 
@@ -1149,29 +1326,6 @@ CREATE TABLE eg_global_login_session (
     user_name VARCHAR(255) NOT NULL,
     access_level NUMERIC(1) NOT NULL,
     token VARCHAR(255) NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
-);
-'''
-
-'''
-This stores settlements transferred from EduGorilla to Affiliate.
-Currently we support 2 types of settlements:
-    1. Base Price Model
-        • Base price of Prestigious & Non-Prestigious is exclusively agreed upon while signing up the client
-        • Based on that any sales made by client, amount above base price gets transferred to the client
-    2. % Revenue Sharing
-        • A base percentage is agrred upon for all the sales happening. And a cut from that
-          gets tranferred to the client
-'''
-eg_global_revenue_settlement = '''
-CREATE TABLE eg_global_revenue_settlement (
-    ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
-    revenue_relationship TEXT NOT NULL,
-    settlement_breakdown TEXT NOT NULL,
-    revenue NUMERIC(7, 2) NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_global_users(ID)
 );
@@ -1210,47 +1364,119 @@ CREATE TABLE eg_%s_offline_payment_session (
 '''
 
 '''
-This stores record of current affairs
-  • title           : Title of current affiar
-  • content         : description of current affair including 
-  • TODO            : l0_id can be removed in the future as l2_id is also stored in eg_current_affair_tags which can be used to get the same l0_id.
+For storing current news data
+   • title          : current news title
+   • content        : current news content
+   • image          : current news image
+   • date_created   : current news creation date 
 '''
-eg_current_affairs = '''
-CREATE TABLE eg_current_affairs (
+eg_current_news = '''
+CREATE TABLE eg_current_news (
     ID SERIAL NOT NULL,
-    l0_id INTEGER NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    content jsonb NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    image TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    user_id INTEGER NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+Storing the current news categories
+    • categoty: name of the current news catagory
+'''
+eg_current_news_categories = '''
+CREATE TABLE eg_current_news_categories (
+    ID SERIAL NOT NULL,
+    category VARCHAR(32) NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+For storing the current news meta data
+    • full_artile_source: source of the news
+                          ex: {'name':'', 'link':''}
+    • origin_source   : how we added this current news. If you insert it from wl_admin panel then it will me manual or that current news coppied from any site automatically then it will be the short form of that site.
+'''
+eg_current_news_meta = '''
+CREATE TABLE eg_current_news_meta (
+    ID INTEGER NOT NULL,
+    category_id INTEGER NOT NULL,
+    full_article_source JSON,
+    origin_source VARCHAR(10),
     origin_wl_id INTEGER NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(ID) REFERENCES eg_current_news(ID),
+    FOREIGN KEY(category_id) REFERENCES eg_current_news_categories(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
 '''
-Stores record of current affair tags for a particular current affair
+Mapping between the news and current affairs
 '''
-eg_current_affair_tags = '''
-CREATE TABLE eg_current_affair_tags (
+eg_current_news_l0_id_map = '''
+CREATE TABLE eg_current_news_l0_id_map (
     ID SERIAL NOT NULL,
-    current_affair_id INTEGER NOT NULL,
-    l2_id INTEGER,
+    current_news_id INTEGER NOT NULL,
+    l0_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(current_news_id) REFERENCES eg_current_news(ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+This stores record of current affairs
+  • title           : Title of current affiar
+  • content         : description of current affair in html format
+  • origin_source   : how we added this current affair. If you insert it from wl_admin panel then it will me manual or theat current affair coppied from any site automatically then it will be the short form of that site.
+'''
+eg_current_affairs = '''
+CREATE TABLE eg_current_affairs (
+    ID SERIAL NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    origin_source VARCHAR(10),
+    origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY(current_affair_id) REFERENCES eg_current_affairs(ID),
-    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
 '''
 Stores each portal's meta like total_tests, total_exams, total_questions_attempted e.t.c which are updated daily
 The keys cannot be repeated for a give "origin_wl_id" and currently reserved ones are listed below:
-    • total_tests              : L5 count
-    • total_exams              : L2 count
-    • total_question_attempted : Total count of questions derived from eg_tests and eg_user_report table
-    • trending_l2s             : Top 10 L2s with name, attempted no and image derived from eg_user_report
+    • total_tests                           : L5 count
+    • total_exams                           : L2 count
+    • total_question_attempted              : Total count of questions derived from eg_tests and eg_user_report table
+    • trending_l2s                          : Top 10 L2s with name, attempted no and image derived from eg_user_report
+    • analytics_free_test_attempted_x_days  : Store data for which the free_test_attempted graph will be drawn in wl_admin_homepage for x number of days.
+                                              Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_free_test_attempted_x_days" will have following variations
+                                                • analytics_free_test_attempted_1_days
+                                                • analytics_free_test_attempted_3_days
+                                                • analytics_free_test_attempted_7_days
+                                                • analytics_free_test_attempted_14_days
+                                                • analytics_free_test_attempted_30_days
+                                                • analytics_free_test_attempted_60_days
+                                                • analytics_free_test_attempted_90_days
+                                                • analytics_free_test_attempted_180_days
+                                                • analytics_free_test_attempted_365_days
+
+    • analytics_user_test_attempted_x_days  : Store data for which the user_test_attempted graph will be drawn in wl_admin_homepage for x number of days.
+                                              Value of "x" can be [1, 3, 7, 14, 30, 60, 90, 180, 365] and according to these values "analytics_user_test_attempted_x_days" will have following variations
+                                                • analytics_free_test_attempted_1_days
+                                                • analytics_user_test_attempted_3_days
+                                                • analytics_user_test_attempted_7_days
+                                                • analytics_user_test_attempted_14_days
+                                                • analytics_user_test_attempted_30_days
+                                                • analytics_user_test_attempted_60_days
+                                                • analytics_user_test_attempted_90_days
+                                                • analytics_user_test_attempted_180_days
+                                                • analytics_user_test_attempted_365_days
+    • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
@@ -1258,6 +1484,7 @@ CREATE TABLE eg_cached_data_per_portal (
     key_name VARCHAR(64) NOT NULL,
     key_value TEXT NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     UNIQUE(key_name, origin_wl_id)
@@ -1278,13 +1505,53 @@ CREATE TABLE eg_googleplay_dev_accounts (
 '''
 
 '''
-This table is populated by either fetching data from google play console when eg_android_app_package_insights is populated
+Table to be populated as captured by the script by android-automation-tools  as a csv file
+'''
+eg_android_app_metrics = '''
+CREATE TABLE eg_android_app_metrics (
+    ID SERIAL NOT NULL,
+    package_name TEXT NOT NULL,
+    active_installs VARCHAR(32) NOT NULL,
+    new_google_play_rating VARCHAR(32) NOT NULL, 
+    status VARCHAR(32) NOT NULL,
+    version_name VARCHAR(255) NOT NULL,
+    version_code VARCHAR(255) NOT NULL,
+    publishing_account VARCHAR(255),
+    last_update TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (package_name)
+);
+'''
+
+'''
+This table is used for saving version code, version name and version feature for the app version whose force update needs to be sent.
+Column definitions:
+    • ID is the primary key
+    • version_code it is a numerical version code used in android to distinguish between the app versions
+    • version_name is the name with which the app is identified can be or alphanumerical type currently it is in the form of 01.01.132
+    • version_feature contains features unique to the app with forced update.
+    • is_single_app is used to determine whether the version code belongs to single app or not
+'''
+eg_app_force_update_version_detail = '''
+CREATE TABLE eg_android_force_update_version_detail (
+    ID SERIAL NOT NULL,
+    version_code NUMERIC(4) NOT NULL,
+    version_name VARCHAR(15) NOT NULL,
+    version_feature TEXT NOT NULL,
+    is_single_app BOOLEAN DEFAULT FALSE NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+'''
+This table is populated by either fetching data from google play console when android_app_analytics tables are populated
 or when payment or signup is done on the new app and the record of that app is not present in this table.
 
 Column definitions:
     • google_dev_account_id         : FOREIGN KEY     : Reference to eg_googleplay_dev_accounts. 
                                       NULL CONSTRAINT : Allow it to update data from the request header where google play developer account email can not be known.
-                                                        Its value will be updated when the entry for the same package will be created in "eg_android_app_package_insights".
+                                                        Its value will be updated when the entry for the same package will be created in android_app_analytics tables
     • package_name                  : Name of android app package
     • pack_type                     : Type of the android app packages. This column will be updated manually and is needed by 
                                       android automation project to push updates to app, as the codes are different for each package type.
@@ -1294,6 +1561,8 @@ Column definitions:
                                                         the "eg_android_packages" for the package_name.
     • social_signin_credientials    : Google and Facebook credientials in JSON formate and the structure should be this type
                                       {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
+    • l2_id                         : FOREIGN KEY     : Reference to eg_exams.
+    • active_current_affairs        : This column store the flag whether the current affairs tab should be shown in app or not
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -1305,11 +1574,17 @@ CREATE TABLE eg_android_app_packages (
     google_dev_account_id INTEGER,
     package_name TEXT UNIQUE NOT NULL,
     origin_wl_id INTEGER,
+    l2_id INTEGER,
     package_type NUMERIC(1),
     social_signin_credentials JSONB,
+    active_google_billing BOOLEAN NOT NULL DEFAULT FALSE,
+    force_update_version_id INTEGER,
+    active_current_affairs BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID)
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (google_dev_account_id) REFERENCES eg_googleplay_dev_accounts(ID),
+    FOREIGN KEY (force_update_version_id) REFERENCES eg_android_force_update_version_detail(ID)
 );
 '''
 
@@ -1333,37 +1608,17 @@ CREATE TABLE eg_android_app_package_versions (
 );
 '''
 
-'''
-Column definitions:
-    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
-                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
-    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
-    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
-    • update_events                 : How many times the app has been updated.
-    • uninstall_events              : How many times the app has been uninstalled.
-    • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
-    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
-                                      only their most recent rating of the app is counted.
-    • total_average_rating          : Average star rating this app has received across all ratings submitted.
-'''
-eg_android_app_package_insights = '''
-CREATE TABLE eg_android_app_package_insights (
+eg_android_app_exam_packages = '''
+CREATE TABLE eg_android_app_exam_packages (
     ID SERIAL NOT NULL,
-    app_package_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
-    daily_user_installs INTEGER,
-    active_device_installations INTEGER,
-    install_events INTEGER,
-    update_events INTEGER,
-    uninstall_events INTEGER,
-    daily_crash_count INTEGER,
-    daily_anr_count INTEGER,
-    daily_average_rating NUMERIC(3, 2),
-    total_average_rating NUMERIC(3, 2),
-    PRIMARY KEY(ID),
-    UNIQUE (app_package_id, date_created),
-    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+    package_id VARCHAR(15) NOT NULL,
+    price NUMERIC(7, 2),
+    android_app_package_id INTEGER NOT NULL,
+    exam_package_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (android_app_package_id, exam_package_id),
+    FOREIGN KEY (android_app_package_id) REFERENCES eg_android_app_packages(ID),
+    FOREIGN KEY (exam_package_id) REFERENCES eg_exam_packages(ID)
 );
 '''
 
@@ -1389,19 +1644,59 @@ CREATE TABLE eg_xda_devices (
 
 '''
 This is a temporary solution to list transactions happening across all wl_clients and plot a corresponding graph in global user dashboard.
-And in this process only the "amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
+And in this process only the "sale_amount" data gets duplicated and we maintain a refernce of "local_primary_key" of table "eg_payment_transactions"
 for that "origin_wl_id" so that later when we need to get back to the actual details, we can easily do so.
 Again this table will get updated occassionally with a script at day-end.
+
+Idea of other columns:
+    • sale_amount      : Value of the actual package sold
+    • client_earning    : Amount that the client earned from the package sale. This is calculated from the revenue relationship we have with the client.
+                          Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
+                          As of now these are calculated from a script triggered by cron.
+    • edugorilla_earning: Amount that EduGorilla earned from the package sale. This is calculated from the revenue relationship we have with the client.
+                          Because its not necessary that all clients will have a revenue relationship, hence its allowed to be NULL.
+                          As of now these are calculated from a script triggered by cron.
+                          (this value is exclusive of GST)
+    • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
+                          And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
+                          it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
 '''
 all_wl_clients_transactions = '''
 CREATE TABLE all_wl_client_payment_transactions (
     ID SERIAL NOT NULL,
     local_primary_key INTEGER NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    amount NUMERIC(7, 2) NOT NULL,
+    sale_amount NUMERIC(7, 2) NOT NULL,
+    client_earning NUMERIC(7, 2),
+    edugorilla_earning NUMERIC(7, 2),
+    unaccounted_sales NUMERIC(7, 2),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Stores records of Bulk Import
+    • origin_wl_id    : whitelabel client id Referenced with eg_whitelabel_clients(ID) 
+    • import_type     : Store the import source like (JSON , DOCX etc)
+    • import_status   : Store the status in numeric format
+                        0 = Pending, 1 = Processing, 2 = Completed, 3 = Error
+    • import_date     : Store the timestamp of import time in UTC Format
+    • msg             : Store any custom message like error or any other text  
+'''
+eg_all_imports = '''
+CREATE TABLE eg_all_imports (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    import_type VARCHAR(10) NOT NULL,
+    import_status NUMERIC(1) NOT NULL,
+    import_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    msg TEXT,
+    L5_id INTEGER NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY(L5_id) REFERENCES eg_tests(ID)
 );
 '''
 
@@ -1441,7 +1736,867 @@ CREATE TABLE eg_exams_tag_name_mapping (
 );
 '''
 
+'''
+Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
+    • qdata: updated qdata where passage is combined with q_string
+'''
+eg_temp_test_to_solve_passage_conflict = '''
+CREATE TABLE eg_temp_test_to_solve_passage_conflict (
+    ID INTEGER NOT NULL,
+    qdata TEXT NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(ID) REFERENCES eg_tests(ID)
+);
+'''
+
+########################################## QUIZ TABLES #######################################################
+
+'''
+Holds the quiz data
+    • quiz_name : quiz title
+    • qdata     : questions data are structued in json format
+                  DS: {'sec_details': [{'sec_id': section id, 'sec_name': {language key: section name in that language}, 'sec_questions': ['order_sign': order sign in array, 'qtmpl': question template, 'qid': question id, 'que': {language key: {'q_option': question options in array, 'q_string': question string}}]}]}
+    • answer    : answers of the questions in json format
+                  DS: {section id: {question id: {language key: [right option in array, explanation]}}}
+    • sect_data : meta data of the sections in json formate
+                  DS: {section id: {'max_marks': 1, 'q_count': 20}}
+    • duration  : total time of the quiz in seconds
+    • l2_id     : Level 2 exam id
+'''
+eg_quizes = '''
+CREATE TABLE eg_quizes (
+    ID SERIAL NOT NULL,
+    quiz_name VARCHAR(255) NOT NULL,
+    qdata TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    sect_data TEXT NOT NULL,
+    duration INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+To store meta data of quizes
+    • lang_supported
+        Holds the ids of languages that the current quiz is available in
+    • quiz_free
+        Whether the quiz is free
+    • origin_source
+        Keeps a track of original source
+    • origin_wl_id
+        The whitelabel client id who owns it.
+    • visibility
+        This column decides the visibility of the quizes. quizes can be in the below levels of visibility:
+            1. Published    : User can see this quiz
+                              visibility - 9
+            2. In Review    : quiz just uploaded and is under review. It will not be displayed to user.
+                              visibility - 7
+            3. Archieve     : quiz just kept for historical purpose
+                              visibility - 5
+'''
+eg_quiz_meta = '''
+CREATE TABLE eg_quiz_meta (
+    ID INTEGER NOT NULL,
+    lang_supported VARCHAR(45) NOT NULL,
+    quiz_submitted_count INTEGER NOT NULL DEFAULT 0,
+    quiz_free BOOLEAN NOT NULL DEFAULT TRUE,
+    visibility NUMERIC(1) NOT NULL DEFAULT 9,
+    origin_wl_id INTEGER NOT NULL,
+    popularity INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_quizes(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Holds the L5 id and the question ids used in the quizes according to L2 id.
+We saves all question ids used for generating previous quizes.
+So that that questions will not be used in next quizes.
+    • l2_id         : L2 id
+    • used_questions: json formatted data
+                      {l5 id: [question ids]}
+'''
+eg_quiz_used_question = '''
+CREATE TABLE eg_quiz_used_question (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER UNIQUE NOT NULL,
+    used_questions TEXT NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+Whenenver a quiz is started, a corrsponding quiz token is set in database as well as cookie, which is verified when the test
+is submitted later on, and then removed subsequently
+    • user_id       : foreign key which references to the eg_user table's ID column
+    • quiz_id       : foreign key which references to the eg_quizes table's ID column
+    • quiz_token    : quiz session token
+    • date_created  : timestamp when the quiz started
+'''
+eg_quiz_session = '''
+CREATE TABLE eg_%s_quiz_session (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    quiz_id INTEGER NOT NULL,
+    quiz_token VARCHAR(255) NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
+);
+'''
+
+'''
+Holds the report data of the attempted quiz according to the user
+    • user_id           : foreign key which references to the eg_user table's ID column
+    • quiz_id           : foreign key which references to the eg_quizes table's ID column
+    • report_insight    : report data in json format
+                          DS: {section id: {'not_visited': not visited question count, 'not_answered': not answered question count, 'solve_later': solve later question count, 'correct': correct question count, 'wrong': wrong question count, 'marks_scored': marks scored by user, 'total_marks': total marks, 'total_questions': question count, 'sec_idx': section index}}
+    • user_input_insight: user input data in json format
+                          DS: {section id: {'user_input': [{question id: []}]}}
+    • marks_scored      : marks scored by user
+    • time_taken        : time taken by user
+    • quiz_difficulty   : quiz difficulty marked by user
+    • quiz_rating       : quiz rating given by user
+    • quiz_comment      : comment of a quiz written by user
+    • default_language  : quiz submitted on that language
+    • date_submitted    : timestamp when user submitted their quiz
+
+Note:
+    Previously we used to save 'user_input' data in report_insight column.
+    But for quiz analytics data and performance related metrics we do not need 'user_input' data.
+    It makes the report page open quickly and saves the un-necessary data to be sent when only an overview of report is needed.
+    That data only be used to show solutions of the quiz and the user submitted answer of the questions.
+    So, we are saving the 'user_input' data into another column named as 'user_input_insight'.
+'''
+eg_quiz_report = '''
+CREATE TABLE eg_%s_quiz_report (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    quiz_id INTEGER NOT NULL,
+    report_insight TEXT NOT NULL,
+    user_input_insight TEXT NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken INTEGER NOT NULL,
+    quiz_difficulty NUMERIC(1),
+    quiz_rating NUMERIC(1),
+    quiz_comment TEXT,
+    default_language VARCHAR(5) NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
+);
+'''
+
+'''
+For calculating rank in quiz:
+
+The only point of this table is to maintain the maximum marks obtaiened by a user for a given quiz.
+This helps to calculate accurate rank, and not take into account multiple submission of same quiz by a user.
+    • report_id         : foreign key which references to the eg_quiz_report table's ID column
+    • marks_scored      : marks scored by user
+    • time_taken        : time taken by user
+    • date_submitted    : timestamp when user submitted their quiz
+'''
+eg_quiz_ranker = '''
+CREATE TABLE eg_%s_quiz_ranker (
+    report_id INTEGER NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken INTEGER NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(report_id),
+    FOREIGN KEY (report_id) REFERENCES eg_%s_quiz_report(ID)
+);
+'''
+
+########################################## DATA TRACKING TABLES #######################################################
+
+'''
+This table is used to monitor which user has downloaded config file for which l5_ids. Downloaded files are used to generated docx files.
+    • l5_ids        : Store list of Level 5 ids
+    • l5_count      : Store length of l5_ids
+    • user_id       : Store id of users who have downloaded the test config files.
+    • date_created  : Date at which files are downloaded by the user
+'''
+eg_tracking_download_test_docx_data = '''
+CREATE TABLE eg_tracking_download_test_docx_data (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    l5_ids JSON,
+    l5_count INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+);
+'''
+
+'''
+This table is used to monitor which user has alloted coupons to which client
+    • origin_wl_id              : Store id of client to which the coupon has been alloted
+    • admin_user_id             : Store id of admin user who is carrying out the allotment operation
+    • sales_representative_id   : Store id of sales representative who brought this coupon sale
+    • coupon_sales_amount       : The amount (in rupees exclusive of GST) for this coupon sale
+    • creation_reason           : Store reason for creating new coupons
+    • date_created              : Date at which coupons are alloted to the client
+    • batch_id                  : It is used to group all newly created coupons. Also by this, we can tell which coupon is created by which user.
+                                  Also, batch_id is used to download coupons, since each coupons generated at the same time will belongs to the same batch.
+
+TODO: ADD FOREIGN KEY constraint on batch_id which will reference to the column "batch_id" of table "eg_coupons"
+'''
+eg_global_tracking_allot_new_coupons = '''
+CREATE TABLE eg_global_tracking_allot_new_coupons (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    admin_user_id INTEGER NOT NULL,
+    sales_representative_id INTEGER NOT NULL,
+    coupon_sales_amount NUMERIC(7,2) NOT NULL,
+    creation_reason TEXT NOT NULL,
+    batch_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (sales_representative_id) REFERENCES eg_global_users(ID)
+);
+'''
+
+'''
+This table is used to track user whose data has been updated and by whom through admin dashboard.
+
+Columns description:
+    • user_id_updated                   
+        ID of user whose data has been updated  
+    • user_id                           
+        ID of user who has updated the data 
+    • update_type                      
+        Update Type would be based on the data  which has been updated .Following are the update type with their Integer Keys:
+            1. Email_id                     : 1
+            2. Phone no.                    : 2
+            3. Reset Password               : 3
+            4. Both Email_id and Phone no.  : 4
+    • date_created                      
+        UTC time at which the user has updated the data
+'''
+
+eg_tracking_edit_user_details = '''
+    CREATE TABLE eg_tracking_edit_user_details (
+    ID SERIAL NOT NULL,
+    user_id_updated  INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    update_type INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id_updated) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    );
+    '''
+
+
+'''
+This table is used to  track student leads.
+
+Columns description:
+    • user_name                     : name of the user
+    • user_email                    : email_id of the user   
+    • user_phone                    : phone no of the user    
+    • city                          : city name to which  user belongs
+    • exam_name                     : exam_name for which user is preparing         
+    • new_lead                      : boolean value which denotes if the user is new or old 
+                                      depending if it exists in eg_1_user then he is old user and it's value is false      
+    • source                        : name of the source                   
+'''
+
+eg_tracking_student_leads = '''
+CREATE TABLE eg_tracking_student_leads (
+    ID SERIAL NOT NULL,
+    user_name VARCHAR(255) UNIQUE NOT NULL,
+    user_email VARCHAR(255) UNIQUE NOT NULL,
+    user_phone VARCHAR(10) NOT NULL,
+    city VARCHAR(255) NOT NULL,
+    exam_name VARCHAR(255) NOT NULL,
+    new_lead BOOLEAN DEFAULT TRUE NOT NULL,
+    source VARCHAR(20) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+
+######################################### UPCOMING EXAMS TABLES ################################################
+
+'''
+"eg_exams_calendar" table holds the data for the exams which will be conducted in the future.
+    • start_date                : Start date of the exams
+    • end_date                  : End date of the exams
+    • tentative_date            : Boolean varialbe which is used to used to know that the daterange from start_date and end_date is tentative or not
+    • exam_url                  : URL of Level 2 exam
+    • l2_id                     : ID of Level 2 exams
+    • reference_url             : URL from where the exam date is confirmed
+    • event_type                : Id of events name. Events are various phases associated with the exam like 'Application date', 'Payment date', etc
+                                  Various exam event types are defined in the 'wl_admin' handler.
+'''
+eg_exams_calendar = '''
+CREATE TABLE eg_exams_calendar (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    date_start TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    tentative_date BOOLEAN DEFAULT FALSE NOT NULL,
+    reference_url TEXT,
+    event_type INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (l2_id, event_type),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+This table is used to track which user has updated which L2 exams
+    • user_id                   : ID of user who has updated upcoming L2 exams
+    • exam_id                   : ID of exams which has been updated by user of ID "user_id"
+    • date_updated              : The time at which the user has updated upcoming exams
+'''
+eg_tracking_exams_calendar = '''
+CREATE TABLE eg_tracking_exams_calendar (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    exam_id INTEGER NOT NULL,
+    date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams_calendar (ID)
+);
+'''
+eg_tracking_exams_reordering = '''
+    CREATE TABLE eg_tracking_exams_reordering (
+        ID SERIAL NOT NULL,
+        user_id INTEGER NOT NULL,
+        exam_id INTEGER,
+        section_id INTEGER,
+        level INTEGER NOT NULL,
+        date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY (ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+        FOREIGN KEY (section_id) REFERENCES eg_sections (ID),
+        FOREIGN KEY (exam_id) REFERENCES eg_exams (ID)
+    );
+    '''
+
+'''
+This table is used to track, at which book what type of activity was performed at which time.
+    • book_id                   : ID of books at which any activity was performed by the user
+    • user_id                   : ID of user who perform any activity at the book
+    • activity_type             : Store which type of operation was performed. The following are the activity with their integer keys
+                                    1. Generate the images          : 1
+                                    2. Generate the book            : 2
+                                    3. Download the book single PDF : 3
+                                    4. Download the all PDF in ZIP  : 4
+    • date_updated              : The time at which the user perform any activity at the book
+'''
+
+eg_tracking_testseries_book_project_activities = '''
+    CREATE TABLE eg_tracking_testseries_book_project_activities (
+        ID SERIAL NOT NULL,
+        book_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        activity_type NUMERIC(1) NOT NULL,
+        date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY (ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+        FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
+    );
+'''
+
+######################################### YOUTUBE PROJECT TABLES ################################################
+
+'''
+eg_yt_used_quiz table Holds the L5 id and the question ids used in the quizes according to L2 id.
+We saves all question ids used for generating previous quizes.
+where l2_id holds L2_id of quiz wich is foreign key for the eg_exam(id)
+and last release date store date of last release quiz to generate previous frame for intro end frame
+So that that questions will not be used in next quizes.
+    • l2_id                   : L2 id
+    • used_questions          : json formatted data
+                                {l5 id: [question ids]}
+    • yt_playlist_id          : plalist id
+    • last_quiz_release_date  : date of previous released quiz
+    • no_of_dumped_videos     : total number of videos that has been dumped
+'''
+
+eg_yt_used_quiz = '''
+CREATE TABLE eg_yt_used_quiz (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER UNIQUE NOT NULL,
+    used_questions TEXT NOT NULL,
+    yt_playlist_id TEXT,
+    no_of_dumped_videos INT NOT NULL,
+    last_quiz_release_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+
+'''
+This table will save following youtube video info:
+l2_id, video_id, upload_date, yt_playlist_id, video_title
+'''
+
+eg_yt_uploded_videos_info = '''
+CREATE TABLE eg_yt_uploaded_videos_info (
+    ID SERIAL NOT NULL,
+    l0_id INTEGER,
+    l2_id INTEGER,
+    video_id VARCHAR(20) NOT NULL UNIQUE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    yt_playlist_id VARCHAR(60),
+    video_title VARCHAR(100),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(l0_id) REFERENCES eg_exams(ID)
+)
+'''
+######################################### DATA ANALYTICS TABLES ################################################
+
+'''
+Holds record of l2 exams rating
+    • l2_id              : ID of Level 2 exams
+    • user_rating        : Rating of L2 exams
+    • user_count         : No of user who has given rating
+    • recheck_rating     : It is used to update "user_rating" column if the rating in eg_user_report for the particular date is NULL, it is done so as to update rating which is updated by the user after sometime
+    • date_created       : Time at which rating is recorded
+    • last_update_date   : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the exam rating update utility.
+
+NOTE: Data for this table is calculated from eg_1_user_report. "user_rating" is calculated by taking the average of "test_rating" of "user_report" table by aggregating it on the basis of "date_submitted"
+      on hourly basis. This is done by running the script "autoUpdateEgAnalyticsL2ExamRating.py". UNIQUE constraint on (L2_id, date_created) is required to update the "user_rating" for the "time" on which the script
+      is running because while the script is running, there may be the case that new record is created in the "eg_user_report" and that data will not be captured in the current record.
+'''
+eg_analytics_l2_exam_rating = '''
+CREATE TABLE eg_analytics_l2_exam_rating (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    user_rating INTEGER NOT NULL,
+    user_count INTEGER NOT NULL,
+    recheck_rating BOOLEAN DEFAULT FALSE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (l2_id, date_created),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
+Holds record of android app rating
+    • app_package_id                : ID of android app package
+    • daily_average_rating          : Average star rating this app received across all ratings submitted up to and including the past day. For each user submitting a rating,
+                                      only their most recent rating of the app is counted.
+    • total_average_rating          : Average star rating this app has received across all ratings submitted.
+    • date_created                  : Date at which app_rating is given by the user
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app rating update utility.
+'''
+eg_analytics_android_app_rating = '''
+CREATE TABLE eg_analytics_android_app_rating (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_average_rating NUMERIC(3, 2),
+    total_average_rating NUMERIC(3, 2),
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Holds record of android app crashes
+    • app_package_id                : ID of android app package
+    • daily_crash_count             : Crash reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • daily_anr_count               : Application not responding (ANR) reports collected from Android devices whose users have opted in to automatically share usage and diagnostics data.
+    • date_created                  : Date at which app crash occur
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app crash update utility.
+'''
+eg_analytics_android_app_crashes = '''
+CREATE TABLE eg_analytics_android_app_crashes (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_crash_count INTEGER NOT NULL,
+    daily_anr_count INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+'''
+Holds record of android app installs
+    • app_package_id                : ID of android app package
+    • daily_user_installs           : "Unique Users" who installed the app on one or more of their devices for the first time.
+                                      We are targetting the metric for "Unique Users" as it will be directly compared against user signups.
+    • active_device_installations   : Number of Android devices that have been online at least once in the past 30 days that have your app installed.
+    • install_events                : How many times the app has been installed on a device, including devices that previously uninstalled your app and are installing it again.
+    • update_events                 : How many times the app has been updated.
+    • uninstall_events              : How many times the app has been uninstalled.
+    • date_created                  : Date at which user installs the app
+    • last_update_date              : UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the app install update utility.
+'''
+eg_analytics_android_app_installs = '''
+CREATE TABLE eg_analytics_android_app_installs (
+    ID SERIAL NOT NULL,
+    app_package_id INTEGER NOT NULL,
+    daily_user_installs INTEGER NOT NULL,
+    active_device_installations INTEGER NOT NULL,
+    install_events INTEGER NOT NULL,
+    update_events INTEGER NOT NULL,
+    uninstall_events INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (app_package_id, date_created),
+    FOREIGN KEY (app_package_id) REFERENCES eg_android_app_packages(ID)
+);
+'''
+
+eg_analytics_freshdesk_ticket_status = '''
+CREATE TABLE eg_analytics_freshdesk_ticket_status (
+    ID SERIAL NOT NULL,
+    freshdesk_ticket_id INTEGER NOT NULL,
+    open INTEGER NOT NULL,
+    pending INTEGER NOT NULL,
+    resolved INTEGER NOT NULL,
+    closed INTEGER NOT NULL,
+    last_update_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (freshdesk_ticket_id) REFERENCES eg_freshdesk_ticket_insight(freshdesk_ticket_id)
+);
+'''
+
+eg_question_input_analytics = '''
+CREATE TABLE eg_%s_question_input_analytics (
+    ID SERIAL NOT NULL,
+    user_id integer NOT NULL,
+    test_id integer NOT NULL,
+    editing boolean NOT NULL,
+    date_created timestamp with time zone DEFAULT timezone('UTC'::text, now()) NOT NULL,
+    q_id character varying(255),
+    sec_id character varying(255),
+    lang_code character varying(2),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);
+'''
+
+eg_question_quality_check_tracking = '''
+CREATE TABLE eg_%s_question_quality_check_tracking (
+    ID SERIAL NOT NULL,
+    test_id INTEGER NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    lang_code VARCHAR(2) NOT NULL,
+    status BOOLEAN DEFAULT TRUE,
+    qc_user_id INTEGER NOT NULL,
+    qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    review_user_id INTEGER,
+    review_comment TEXT,
+    review_date TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (review_user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id, lang_code, status)
+);
+'''
 ################################################################################################################
+
+################################################################################################################
+
+'''
+Used for storing list of android activity
+    • ID                : activity id used for primary key
+    • activity_name     : activity name used in android app
+    • activity_label    : name of activity to display in the human readable form
+'''
+eg_firebase_android_activity = '''
+CREATE TABLE eg_firebase_android_activity (
+    ID SERIAL NOT NULL,
+    activity_name VARCHAR(100) NOT NULL,
+    activity_label VARCHAR(100) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Holds template of notifications
+    • id                : Notification template id used as primary key
+    • title             : Title of the notification to send
+    • content           : Content of notification body
+    • image_path        : Path of image to be sent along with the notification
+    • activity_id       : id mapped to Intent of activity which is used for opening designated activity when clicked on app notification
+    • extra_data        : Extra data to be passed to the opened activity
+    • exam_id           : ID of exam
+    • notification_type : Notification Type is used for automated pushing of notifications for "new test", and for now is defined as follows {"Others":"1", "New Test":"2", "New Offers":"3"};
+    • origin_wl_id      : id of whitelabel client to which the template belongs
+    • date_created      : Date on which the template is created
+'''
+eg_firebase_notification_data = '''
+CREATE TABLE eg_firebase_notification_data (
+    ID SERIAL NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    content TEXT NOT NULL,
+    image_path VARCHAR(250),
+    activity_id INTEGER NOT NULL,
+    activity_data TEXT,
+    extra_data TEXT,
+    exam_id INTEGER,
+    notification_type INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (activity_id) REFERENCES eg_firebase_android_activity(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Used for logging of sent notification templates
+    • id                : notification log id
+    • notification_id   : notification template id
+    • user_id           : user_id of the user that sent the notification
+    • origin_wl_id      : whitelabel client id to which the above user_id belongs
+    • date_created      : Date on which the notification is sent
+'''
+eg_firebase_notification_log = '''
+CREATE TABLE eg_firebase_notification_log (
+    ID SERIAL NOT NULL,
+    notification_id INTEGER NOT NULL,
+    user_id INTEGER,
+    origin_wl_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    test_notification BOOLEAN DEFAULT FALSE NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    FOREIGN KEY (notification_id) REFERENCES eg_firebase_notification_data(ID)
+);
+'''
+################################################################################################################
+
+################################################################################################################
+
+'''
+Used for scheduling scripts(specific to firebase for now) on specific time intervals and defined time to start
+    • ID                : cron service id.
+    • first_run_time    : time on which the script should execute for the first time.
+    • time_interval     : time interval in seconds between execution of scripts.
+    • last_executed     : timestamp on which the query was last executed.
+    • script            : name of script file to execute.
+'''
+# last_executed column has no default value as for the script which is running for the first time don't have last executed time.
+
+eg_cron_services = '''
+CREATE TABLE eg_cron_services (
+    ID SERIAL NOT NULL,
+    first_run_time TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    time_interval INTEGER NOT NULL,
+    last_executed TIMESTAMP WITH TIME ZONE,
+    script VARCHAR(255) NOT NULL,
+    PRIMARY KEY (ID)
+);
+'''
+
+'''
+Used for logging of time on which the cron was executed
+    • ID                : log id
+    • cron_id           : cron service id
+    • cron_status       : status of cron (0 = started, 1 = success, 2 = error)
+    • date_created      : date and time on which cron service ran.
+'''
+eg_cron_services_log = '''
+CREATE TABLE eg_cron_services_log (
+    ID SERIAL NOT NULL,
+    cron_id INTEGER,
+    cron_status INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (cron_id) REFERENCES eg_cron_services(ID)
+);
+'''
+
+'''
+Stores records of Books
+    • ID                    : Store the serial no.
+                              i.e. Book Id
+    • test_url              : Store the test_url
+    • isbn                  : Store the Book isbn number
+    • edition               : Store the edition
+    • price                 : Store the price
+    • book_title            : Store the book title
+    • book_subtitle         : Store book subtitle
+    • cover_page_data       : Store the data which are used in book cover page
+    • about_the_exam        : Store the Content of About the exam page
+    • l1_name               : Store the Exam name
+    • exam_cutoff           : Store thr cutoff of the exam
+    • all_img_links         : Store the all img path which are generated.
+                              1. Book Front Cover
+                              2. Book After Front Cover
+                              3. Book Back Cover
+                              4. QR Code
+                              5. Amazon Demand Page
+                              6. Repro Demand Page
+    • book_data_list        : Store the json of List of all chapters hierarchy list
+    • table_of_content_list : Store the json of "Table of Content page" data
+    • created_files         : Store List of those files which are generated in Docx format
+    • date_created          : Store the Date in TIMESTAMP Format when book is created
+    • status                : Store the status in numeric format
+                              0 = Pending, 1 = Processing, 2 = Completed
+    • created_by            : Store user's id who created a book 
+'''
+eg_book_details = '''
+CREATE TABLE eg_book_details(
+    ID SERIAL NOT NULL,
+    test_url VARCHAR(255) NOT NULL,
+    isbn VARCHAR(25) NOT NULL,
+    edition VARCHAR(10) NOT NULL,
+    price NUMERIC(7,2) NOT NULL,
+    book_title VARCHAR(50) NOT NULL,
+    book_subtitle VARCHAR(50) NOT NULL,
+    cover_page_data TEXT NOT NULL,
+    about_the_exam TEXT NOT NULL,
+    l1_name VARCHAR(50) NOT NULL,
+    exam_cutoff NUMERIC NOT NULL,
+    all_img_links TEXT,
+    book_data_list TEXT,
+    table_of_content_list TEXT,
+    created_files TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    status INTEGER,
+    created_by TEXT,
+    PRIMARY KEY (ID)
+);'''
+
+'''
+Stores the qdata, answer, test_insight, test_score_data
+    • ID                : Store the serial no.
+    • book_id           : book id Referenced with book_details(ID) 
+    • test_id           : Store the L5 id
+    • chapter_name      : Store the name of the chapter
+    • test_data         : Store the Chapter Data
+                          1. question data 
+                          2. answer data
+                          3. performance data
+    • qid_json_map      : Store the qid mapping json
+    • generate_status   : Store the status in numeric format
+                          0 = Pending, 1 = Processing, 2 = Completed
+'''
+eg_book_data = '''
+CREATE TABLE eg_book_data(
+    ID SERIAL NOT NULL,
+    book_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    chapter_name VARCHAR(150) NOT NULL,
+    test_data TEXT,
+    qid_json_map TEXT,
+    generate_status INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
+);'''
+
+'''
+Stores the book id with regenerate_code and queue_status
+    • ID                : Store the serial no.
+    • book_id           : book id Referenced with book_details(ID) 
+    • regenerate_code   : Store the regenerate_code
+                          0 = Generate Only newly added chapters and skip generated chapter
+                          1 = Generate the all chapters
+    • queue_status      : Store the name of the chapter
+                          0 = Waiting, 1 = In Progress (Generating)
+'''
+eg_book_queue = '''
+CREATE TABLE eg_book_queue(
+    ID SERIAL NOT NULL,
+    book_id INTEGER UNIQUE NOT NULL,
+    regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
+    queue_status NUMERIC(1) NOT NULL DEFAULT 0,
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
+);'''
+
+'''
+Stores the book id with regenerate_code and queue_status
+    • ID                : Store the serial no.
+    • option_key        : Store the name of options 
+    • option_value      : Store the value of the option
+'''
+eg_book_projects_options = '''
+CREATE TABLE eg_book_projects_options(
+    ID SERIAL NOT NULL,
+    option_key VARCHAR(255) UNIQUE NOT NULL,
+    option_value TEXT NOT NULL,
+    PRIMARY KEY (ID)
+);'''
+
+################################################################################################################
+
+
+################################ REVENUE RELATIONSHIP TABLES ###################################################
+
+'''
+This table is meant to hold the revenue relation details between the "Affiliate" and "Client".
+Based on the settlement reationship modell defined here, payment is split to the client.
+
+Now this table is also meant to hold the history of client revenue relationship as well.
+This means that, it can happen that a client operated today with a 15% revenue sharing, and then later after
+re-negotiating, it became 20%, then this table will have entries for both the scenarios.
+But only one of them can be active at any given point. Therefor we have the column "currently_active".
+
+Currently we support 2 types of settlements:
+    1. Base Price Model
+        • Base price of pack types (corresponds to "pack_type" column in eg_exam_packages table) is exclusively agreed upon while signing up the client
+        • Based on that any sales made by client, amount above base price gets transferred to the client
+    2. % Revenue Sharing
+        • A base percentage is agrred upon for all the sales happening. And a cut from that
+          gets tranferred to the client
+
+Column details:
+    • razor_pay_account_id
+        The razor pay account id string obtained from razorpay dashboard after registering the client
+
+    • revenue_relationship_model_code
+        Revenue relationship model codes. Currently it can have 2 values: 1 and 2.
+            >> 1 implies "Base Price Model"
+            >> 2 implies "% Revenue Sharing"
+    
+    • revenue_relationship_breakdown
+        Details of the model
+
+    • currently_active
+        Whether the plan is currently active for the client
+'''
+eg_affiliate_client_revenue_relationship = '''
+CREATE TABLE eg_affiliate_client_revenue_relationship (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    razor_pay_account_id TEXT NOT NULL,
+    revenue_relationship_model_code INTEGER NOT NULL,
+    revenue_relationship_breakdown TEXT NOT NULL,
+    currently_active BOOLEAN NOT NULL DEFAULT FALSE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(origin_wl_id, currently_active)
+);
+'''
+
+################################################################################################################
+
 
 def getRandomPassword():
     pwd = "%s%s" % (random.randint(1000, 9999), random.randint(1000, 9999))
@@ -1511,21 +2666,51 @@ async def addMainTables(pool):
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
             await connection.execute(eg_coupon_group_payments)
+            await connection.execute(eg_current_news)
+            await connection.execute(eg_current_news_categories)
+            await connection.execute(eg_current_news_meta)
+            await connection.execute(eg_current_news_l0_id_map)
             await connection.execute(eg_current_affairs)
-            await connection.execute(eg_current_affair_tags)
             await connection.execute(eg_cached_data_per_portal)
+            await connection.execute(eg_all_imports)
             await connection.execute(eg_xda_devices)
             await connection.execute(eg_googleplay_dev_accounts)
             await connection.execute(eg_android_app_packages)
             await connection.execute(eg_android_app_package_versions)
-            await connection.execute(eg_android_app_package_insights)
+            await connection.execute(eg_android_app_exam_packages)
+            await connection.execute(eg_android_app_metrics)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
+            await connection.execute(eg_cron_services)
+            await connection.execute(eg_cron_services_log)
+            await connection.execute(eg_firebase_android_activity)
+            await connection.execute(eg_firebase_notification_data)
+            await connection.execute(eg_firebase_notification_log)
+            await connection.execute(eg_temp_test_to_solve_passage_conflict)
+            await connection.execute(eg_global_tracking_allot_new_coupons)
+            await connection.execute(eg_analytics_l2_exam_rating)
+            await connection.execute(eg_tracking_edit_user_details)
+            await connection.execute(eg_tracking_student_leads)
+            await connection.execute(eg_exams_calendar)
+            await connection.execute(eg_tracking_exams_calendar)
+            await connection.execute(eg_tracking_exams_reordering)
+            await connection.execute(eg_tracking_testseries_book_project_activities)
+            await connection.execute(eg_analytics_android_app_rating)
+            await connection.execute(eg_analytics_android_app_crashes)
+            await connection.execute(eg_analytics_android_app_installs)
+            await connection.execute(eg_analytics_freshdesk_ticket_status)
+            await connection.execute(eg_book_details)
+            await connection.execute(eg_book_data)
+            await connection.execute(eg_book_queue)
+            await connection.execute(eg_book_projects_options)
+            await connection.execute(eg_quizes)
+            await connection.execute(eg_quiz_meta)
+            await connection.execute(eg_quiz_used_question)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
             xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
-            await connection.executemany(xda_devices)
+            await connection.executemany(q, xda_devices)
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
     if not brand_name:
@@ -1533,6 +2718,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
         return
     # meta values
     meta = [
+            ['homepage_title', ''],
             ['name_brand', brand_name],
             ['name_registered', 'Testing'],
             ['contact_no', '1234567890'],
@@ -1547,6 +2733,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['url_privacy_policy', ''],
             ['url_blog', ''],
             ['url_advertise_with_us', ''],
+            ['android_main_app_url', ''],
             ['url_facebook', ''],
             ['url_twitter', ''],
             ['url_youtube', ''],
@@ -1577,6 +2764,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # The coupon groups used below are the standard coupon groups created for priviledged client
             ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
+    '''
+    Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
+    Right now the architecture doesn't supports them to not get loaded into memory, but ones the table "eg_whitelabel_client_meta" is updated
+    to have the "autoload" column, the below meta keys would get "autoload" value to be false
+            • client_onboard_amount
+              The amount of rupees paid by client at the time of onboarding
+              (this value is exclusive of GST)
+    '''
 
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -1609,9 +2804,14 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_user_groups % eg_hosttable_prefix)
             await connection.execute(eg_test_schedules % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_test_schedule_l5_map % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_classroom_assistance_open_test % eg_hosttable_prefix)
             await connection.execute(eg_group_user_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offers % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_offer_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_session % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

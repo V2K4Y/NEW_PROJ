@@ -6,6 +6,7 @@ function init() {
     resetUrlDetails();
     resetPaymentInfo();
     resetSEOMetaInfo();
+    resetEmailServiceProviderInfo();
 }
 
 $('#seo_google_analytics_id').on('change', function(){
@@ -36,7 +37,7 @@ function sendCompanyDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -68,7 +69,7 @@ function sendUrlDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -122,22 +123,27 @@ function generateAlert(status, msg) {
 }
 
 function sendPaymentInfo () {
-    var formData = new FormData($('#form_3')[0]);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData: false,
-        contentType: false,
-        cache: false,
-        success: function () {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
-        }
-    });
+    if ($("#bank_ac_holder_name").attr("disabled") && $("#bank_ac_no").attr("disabled") && $("#bank_ifsc").attr("disabled") && $("#bank_name").attr("disabled")) {
+        generateAlert(false, "Please contact Edugorilla to update your bank details");
+    }
+    else {
+        var formData = new FormData($('#form_3')[0]);
+        var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function () {
+                generateAlert(true, "Succesfully Updated");
+            },
+            error: function (xhr, status, err) {
+                generateAlert(false, "Something went wrong");
+            }
+        });
+    }
 }
 
 function resetPaymentInfo() {
@@ -146,6 +152,9 @@ function resetPaymentInfo() {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
                 $(`#${key}`).val(value);
+                if (value.trim() != "nothing") {
+                    $(`#${key}`).attr("disabled", "disabled");
+                }
             }
         })
     });
@@ -207,4 +216,169 @@ function showAddedImage(input) {
         }
         reader.readAsDataURL(file);
     }
+}
+
+function selectService(val) {
+    // Email Service Option id variables
+    var gmail_id = "gmail";
+    var pulse_id = "sendpulse";
+    var aws_id = "aws";
+    // Input field id variables
+    var u_name_id = "username";
+    var pass_id = "password";
+    var c_secret_id = "client_secret";
+    var c_id = "client_id";
+    var a_key_id = "access_key";
+    var s_key = "secret_key";
+    var aws_region_id = "aws_region";
+    // hide all input fields
+    $(`#${gmail_id}`).hide();
+    $(`#${pulse_id}`).hide();
+    $(`#${aws_id}`).hide();
+    // Keep al Required attributes false for input fields hide and show
+    $(`#${u_name_id}`).prop("required", false);
+    $(`#${pass_id}`).prop("required", false);
+    $(`#${c_secret_id}`).prop("required", false);
+    $(`#${c_id}`).prop("required", false);
+    $(`#${a_key_id}`).prop("required", false);
+    $(`#${s_key}`).prop("required", false);
+    $(`#${aws_region_id}`).prop("required", false);
+
+    if (val == "gmail") {
+        $(`#${gmail_id}`).show();
+        $(`#${u_name_id}`).prop("required", true);
+        $(`#${pass_id}`).prop("required", true);
+        
+        
+    }
+    else if (val == "pulse") {
+        $(`#${pulse_id}`).show();
+        $(`#${c_secret_id}`).prop("required", true);
+        $(`#${c_id}`).prop("required", true);
+        
+    }
+    else if (val == "aws") {
+        $(`#${aws_id}`).show();
+        $(`#${a_key_id}`).prop("required", true);
+        $(`#${s_key}`).prop("required", true);
+        $(`#${aws_region_id}`).prop("required", true);
+    }
+}
+
+function sendEmailServiceProviderInfo(e) {
+    e.preventDefault();
+    $("#card_5_submit").prop("disabled", true);
+    var formdata = new FormData();
+    var email = $("#notif_email").val();
+    var slected_serivce_name = $("#service_name").val();
+    var agent_code = null;
+    var agent_data = null;
+    var send_form_ds = null;
+    if (slected_serivce_name == "gmail") {
+        agent_code = 0;
+        agent_data = {"username": $("#username").val(), "password": $("#password").val()};
+    }
+    else if (slected_serivce_name == "pulse") {
+        agent_code = 1;
+        agent_data = {"client_secret": $("#client_secret").val(), "client_id": $("#client_id").val()};
+    }
+    else if (slected_serivce_name == "aws") {
+        agent_code = 2;
+        agent_data = {"access_key": $("#access_key").val(), "secret_key": $("#secret_key").val(), "aws_region": $("#aws_region").val()};
+    }
+
+    send_form_ds = {"agent_code": agent_code, "agent_data": agent_data}
+    formdata.append("notif_email", email);
+    formdata.append("notif_delivery_agent", JSON.stringify(send_form_ds));
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
+    $.post({
+        url: url,
+        data: formdata,
+        processData:false,
+        contentType: false,
+        cache: false,
+        success: function(response) {
+            if (response) {
+                generateAlert(true, "Succesfully Updated");
+            }
+            else {
+                generateAlert(false, "Failed!");
+            }
+            $("#card_5_submit").prop("disabled", false);
+        },
+        error: function() {
+            generateAlert(false, "Something went wrong");
+            $("#card_5_submit").prop("disabled", false);
+        }
+    });
+}
+
+function resetEmailServiceProviderInfo() {
+    var selected_service_id = "service_name";
+    $(`#${selected_service_id}`).prop('selectedIndex', -1);
+    var url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
+    $.getJSON(url, function (json_data) {
+        $.each(json_data, function(key, value){ 
+            if(value.trim()) {
+                if(key == "notif_email") {
+                    $(`#${key}`).val(value);
+                }
+                else if(key == "notif_delivery_agent") {
+                    var delivery_agent = JSON.parse(value);
+                    for(var agent_key in delivery_agent) {
+                        if(agent_key == "agent_code") {
+                            // Email Service Option id variables
+                            var gmail_id = "gmail";
+                            var pulse_id = "sendpulse";
+                            var aws_id = "aws";
+                            // Input field id variables
+                            var u_name_id = "username";
+                            var pass_id = "password";
+                            var c_secret_id = "client_secret";
+                            var c_id = "client_id";
+                            var a_key_id = "access_key";
+                            var s_key = "secret_key";
+                            var aws_region_id = "aws_region";
+                            // hide all input fields
+                            $(`#${gmail_id}`).hide();
+                            $(`#${pulse_id}`).hide();
+                            $(`#${aws_id}`).hide();
+                            // Keep al Required attributes false for input fields hide and show
+                            $(`#${u_name_id}`).prop("required", false);
+                            $(`#${pass_id}`).prop("required", false);
+                            $(`#${c_secret_id}`).prop("required", false);
+                            $(`#${c_id}`).prop("required", false);
+                            $(`#${a_key_id}`).prop("required", false);
+                            $(`#${s_key}`).prop("required", false);
+                            $(`#${aws_region_id}`).prop("required", false);
+                            
+                            if(delivery_agent[agent_key] == 0) {
+                                $(`#${selected_service_id}`).prop('selectedIndex', 0);
+                                $(`#${gmail_id}`).show();
+                                $(`#${u_name_id}`).prop("required", true);
+                                $(`#${pass_id}`).prop("required", true);
+                            }
+                            else if (delivery_agent[agent_key] == 1) {
+                                $(`#${selected_service_id}`).prop('selectedIndex', 1);
+                                $(`#${pulse_id}`).show();
+                                $(`#${c_secret_id}`).prop("required", true);
+                                $(`#${c_id}`).prop("required", true);
+                            }
+                            else if (delivery_agent[agent_key] == 2) {
+                                $(`#${selected_service_id}`).prop('selectedIndex', 2);
+                                $(`#${aws_id}`).show();
+                                $(`#${a_key_id}`).prop("required", true);
+                                $(`#${s_key}`).prop("required", true);
+                                $(`#${aws_region_id}`).prop("required", true);
+                            }
+                        }
+                        else if(agent_key == "agent_data") {
+                            for(var agent_data_key in delivery_agent[agent_key]) {
+                                $(`#${agent_data_key}`).val(delivery_agent[agent_key][agent_data_key]);
+                        }
+                    }
+                }
+            }
+        }});
+    });
 }

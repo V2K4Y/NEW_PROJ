@@ -7,6 +7,14 @@
         text-decoration: underline;
         font-size: 1.2em;
     }
+    #edit_history_tables th, #edit_history_tables td {
+        /* Style to make the native HTML table look less conjusted */
+        padding: 0.2em 0.4em;
+        text-align: center;
+    }
+    .text-faded {
+        color: #5c6873;
+    }
 </style>
 {% end %}
 
@@ -36,10 +44,14 @@
 
     <!-- Question -->
     <div>
+        <!-- Question Number -->
         <div>
             <span class="heading">Question:</span>
             <span id="que_no"></span>
         </div>
+        <!-- Question Passage -->
+        <div id="que_passage"></div>
+        <!-- Question String -->
         <div id="que_string"></div>
     </div>
     <br />
@@ -65,14 +77,21 @@
     </div>
     <br />
 
-    <!-- Open Test Icon -->
+    <!-- Open Test & Edit Question Icon -->
     <div style="text-align: center">
         <button id="open_test_button" onclick="">Open Test</button>
+        <button id="edit_question_button" onclick="redirectToEditQuestion()">Edit Question</button>
+    </div>
+
+    <!-- Edit History -->
+    <div id="edit_history_tables" style="text-align: center; margin-top: 4em;">
     </div>
 </div>
 {% end %}
 
 
 {% block footer %}
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="{{ static_url('js/admin/freshdesk_get_question_details.js') }}"></script>
 {% end %}

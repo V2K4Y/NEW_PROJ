@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from dateutil import tz
 from urllib.parse import urlencode
 
 import tornado.ioloop
@@ -9,6 +10,35 @@ from settings import seo_transform, userTestAccessEligibility
 
 from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
+
+##############################################
+# Daily News
+
+class DailyNews(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/daily_news.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("daily_news.html", r_data=self.eg_hosttable_meta)
+
+
+##############################################
+# Daily Current Affairs
+
+class CurrentAffairs(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affairs.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("current_affairs.html", r_data=self.eg_hosttable_meta)
+
+class CurrentAffairSingle(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/current_affair_single.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("current_affair_single.html", r_data=self.eg_hosttable_meta)
+
 
 ##############################################
 # Login / Signup / Logout
@@ -74,18 +104,37 @@ class HomePage(BaseHandler):
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
-        # This db call is solely to satisfy the apetite of breadcrumbs.
+        # This db call is solely to satisfy the apetite of breadcrumbs and for meta tags.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT exam_name FROM eg_exams WHERE level=0 AND id=$1;"
-                res = await connection.fetchval(q, int(L0_id))
+                q = '''
+                    SELECT L0.exam_name, COUNT(1) AS l5_count FROM eg_exams AS L0
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L0.level=0 AND L0.id=$1 AND L5_META.visibility=9 GROUP BY L0.exam_name;
+                    '''
+                res = await connection.fetchrow(q, int(L0_id))
         if res:
-            if seo_transform(res) == L0_name.lower():
-                data = { 'L0_name': res }
+            if seo_transform(res['exam_name']) == L0_name.lower():
+                data = { 
+                    'L0_name': res['exam_name'],
+                    'L5_count': res['l5_count'],
+                    'L0_id': L0_id,
+                    'current_year': datetime.now().year
+                }
+            else: # This will get triggered when url doesn't match with seo_transform output
+                redirect_url = "/exams/%s/%s" % (seo_transform(res['exam_name']), L0_id)
+                return self.redirect(redirect_url) # Redirecting to correct seo_transform url
+
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+        else:
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
 class ECatalog_L1Single(BaseHandler):
     async def get(self, L1_id):
@@ -93,21 +142,30 @@ class ECatalog_L1Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.L1_name
+                    SELECT L0.ID AS L0_id, L0.exam_name AS L0_name, L1.exam_name AS L1_name, COUNT(L5.id) AS L5_count
                     FROM eg_exams AS L0
-                    INNER JOIN (
-                        SELECT LX1.exam_name AS L1_name, LX1.parent_id
-                        FROM eg_exams AS LX1
-                        WHERE LX1.ID = $1
-                    ) AS L1 ON L0.ID = L1.parent_id;
+                    INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L1.id = $1 AND L5_META.visibility=9
+                    GROUP BY L0.ID, L0.exam_name, L1.exam_name;
                     '''
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
+
+        if not res: # Checking whether L1 with given L1_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
-            'L1_name': res['l1_name']
+            'L1_id': L1_id,
+            'L1_name': res['l1_name'],
+            'L5_count': res['l5_count'],
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -133,17 +191,23 @@ class ECatalog_L2Single(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)
         file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, L2_id)
         priv_file_abspath = "/%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), L2_id)
+
+        if not res: # Checking whether L2 with given L2_id exists or not
+            return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page if no res is found.
+
         data = {
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
+            'L2_id': L2_id,
             'L2_name': res['l2_name'],
             'seo_page_title': res['seo_page_title'],
             'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
-            'priv_L2Single_desc_path': priv_file_abspath
+            'priv_L2Single_desc_path': priv_file_abspath,
+            'current_year': datetime.now().year
         }
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
@@ -175,11 +239,68 @@ class TestApp(BaseHandler):
                 else:
                     return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
         ############################################################################################
-
+        # If any test session active already in database then show error first time
+        # Check if a previous test exists in test session of same user
+        if self.x_device_auth_mech != 'header_based':
+            user_consent = self.get_argument('attempt_current_test', None)
+            if user_consent:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        # If user want to proceed for current test then delete the remaining sessions 
+                        q = "DELETE FROM eg_%s_test_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user)
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT test_name FROM eg_tests WHERE ID=$1;"
+                    current_test_name = await connection.fetchval(q, l5_id)
+                    q = '''
+                        SELECT ET.test_name, ETS.date_created::TEXT
+                        FROM eg_%s_test_session AS ETS
+                        INNER JOIN eg_tests AS ET ON ET.ID=ETS.test_id
+                        WHERE user_id=$1
+                        ORDER BY ETS.date_created DESC;
+                        ''' % self.eg_hosttable_prefix
+                    previous_test = await connection.fetchrow(q, self.current_user)
+                if previous_test:
+                    date_created_utc = datetime.strptime(previous_test['date_created'], '%Y-%m-%d %H:%M:%S.%f')
+                    date_created_local = date_created_utc.replace(tzinfo=tz.gettz('UTC')).astimezone(tz.gettz('Asia/Kolkata'))
+                    date_created_local = date_created_local.strftime('%d-%m-%Y %H:%M %p')
+                    error_code = 415
+                    error_msg = '''
+                        <p class="nfp_P_Text">You have not submitted your previous test. If you want to attempt this test then you can not submit your previous test.</p>
+                        <h4 id="test_confirm_url"><a href="/testapp/%s?attempt_current_test=1"><button class="btn btn-success">Click Here</button></a> to attempt the current test: <i>%s</i></h4>
+                        <hr class="hr-line"><h4>Previous Test Details</h4><div class="table-responsive">
+                        <table class="table table-bordered"><thead><tr><th class="text-center">Test Name</th><th class="text-center">Date Started</th></tr></thead><tbody><tr><td>%s</td><td>%s</td></tr></tbody></table></div>
+                        ''' % (l5_id, current_test_name, previous_test['test_name'], date_created_local)
+                    if self.isMobile():
+                        return self.render("mobile/unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
+                    else:
+                        return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
+        ############################################################################################
+                
         if self.isMobile():
             self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
             self.render('test_application.html', r_data=self.eg_hosttable_meta)
+
+
+##############################################
+# Quiz Application & Report
+
+class QuizApp(BaseHandler):
+    # Quiz Application
+    @authenticated
+    async def get(self, quiz_id):
+        self.render('quiz_application.html', r_data=self.eg_hosttable_meta)
+
+class QuizReport(BaseHandler):
+    # Quiz Report
+    @authenticated
+    async def get(self, quiz_id):
+        if self.isMobile():
+            self.render('mobile/quiz_report.html', r_data=self.eg_hosttable_meta)
+        else:
+            self.render('quiz_report.html', r_data=self.eg_hosttable_meta)
 
 
 ##############################################
@@ -264,19 +385,31 @@ class PackageDetails(BaseHandler):
 
 ##############################################
 # Handler for whitelabel landing page
+
 class WhitelabelEnquiryLandingPage(BaseHandler):
     def get(self):
         if self.isMobile():
             self.render("mobile/whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
         else:
             self.render("whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
+
+##############################################
+# Handler for promotional landing page
+
+class PromotionalLandingPage(BaseHandler):
+    def get(self):
+        if self.isMobile():
+            self.render("mobile/promotional_landing_page.html", r_data=self.eg_hosttable_meta)
+        else:
+            self.render("promotional_landing_page.html", r_data=self.eg_hosttable_meta)
+
 ##############################################
 # Payment
 
 class PaymentSuccess(BaseHandler):
     @authenticated
     def get(self):
-        self.render("payment_success.html")
+        self.render("payment_success.html", r_data=self.eg_hosttable_meta)
 
 
 class PaymentFailure(BaseHandler):

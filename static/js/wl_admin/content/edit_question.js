@@ -72,6 +72,11 @@ function load_body() {
                 $('#follows_previous').prop('checked', resp_data.follows_previous);                                                 // Updating follows previous checkbox
                 update_lang_supp(resp_data.lang_supported, resp_data.lang_code);
                 set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr); // Update question template
+                updateSecTopic(resp_data.sec_topic);                                                                                // Update Question Topic Dropdown
+                $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                       // Update current question topic
+                if(resp_data.qa_difficulty_id != null) {                                                                            // Update Question Difficulty
+                    $('#qa_difficulty_id').val(resp_data.qa_difficulty_id)
+                }
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 $('#btn_add_exp span').html(resp_data.ans_arr[1] ? "Edit Explanation": "Add Explanation");
                 $('#btn_add_exp').show();
@@ -197,6 +202,20 @@ function updateQtemplateDropdown() {
         <option id="Sb_non_numeric" value="5">Subjective Non-Numeric</option>
         `;
     $('#qa_template').html(html);
+}
+
+function updateSecTopic(sec_topic_data) {
+    if(sec_topic_data == null) {
+        return;
+    }
+
+    let html = `<option disabled value="" selected>Select Question Tag</option>`;
+    $.each(sec_topic_data, function(topic_id, topic) {
+        html += `<option value="${topic_id}">${topic}</option>`;
+    });
+    $('#qa_topic_id').html(html);
+    $('#qa_topic_id').prop('required', true);
+    $('#qa_topic_id').parent().fadeIn(500);
 }
 
 function alreadyTrumbowyg() {

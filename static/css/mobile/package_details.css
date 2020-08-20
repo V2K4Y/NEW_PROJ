@@ -242,6 +242,18 @@ body{
   font-size: 11px;
   border-radius: 50px;
 }
+#error_modal{
+  position: absolute;
+  justify-content: center;
+  text-align: center;
+}
+#error_modal  .modal-dialog{
+  position: absolute; 
+  float: left;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);    
+}
 .pay_Bundle_Hoverblock {
   width: 100%;
   border: 1px solid #e6e6e6;

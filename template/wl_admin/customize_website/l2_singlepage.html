@@ -27,6 +27,18 @@
         opacity: 0!important;
         display: block!important;
     }
+    .dot-pagination {
+        background-color: #d3d3d34f;
+        cursor: default !important;
+    }
+    .cross {
+        margin-left: -19px;
+        /* setting z-index to 3 will make cross icon to show even on search field. Index value upto 2 is 
+        reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+        z-index: 3;
+        cursor: pointer;
+        background-color: transparent;
+    }
 </style>
 {% end %}
 
@@ -86,6 +98,48 @@
         </div>
         <!-- Step 2 of the Create / Edit step when the user enters / updates the details in the JSON -->
         <div id="step_2" style="display: none;">
+            <div class="card seo_card">
+                <div class="card-header text-center" style="font-weight: bold;">
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div id="edit_seo_page_layout">
+                            <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                                <div class="form-group row mt-2">
+                                    <label class="col-md-3 col-form-label">Page Title :</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control page_title" type="text" name="page_title" id="page_title" >
+                                    </div>
+                                </div>
+                                <div class="form-group row mt-2">
+                                    <label class="col-md-3 col-form-label">Hide Breadcrumb :</label>
+                                    <div class="col-md-9">
+                                        <label class="switch-sm switch-label switch-pill switch-primary">
+                                            <input class="form-control switch-input" id="hide_breadcrumb" type="checkbox" name="hide_breadcrumb">
+                                            <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label">Logo Redirect URL :</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control " type="text" name="logo_redirect_url" id="logo_redirect_url" >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=false, meta_edit=false, keys_edit=true)">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                    </button>
+                </div>
+            </div>
             <div class="card data_card">
                 <div class="card-header text-center" style="font-weight: bold;">
                 </div>
@@ -105,7 +159,7 @@
                     <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
                         <i class="fa fa-arrow-left"></i> Back
                     </button>
-                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=true, meta_edit=false)">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=true, meta_edit=false, keys_edit=false)">
                         <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                     </button>
                 </div>
@@ -129,7 +183,7 @@
                     <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
                         <i class="fa fa-arrow-left"></i> Back
                     </button>
-                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=false, meta_edit=true)">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=false, meta_edit=true, keys_edit=false)">
                         <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                     </button>
                 </div>
@@ -143,7 +197,25 @@
                     <i class="fa fa-align-justify"></i> <strong>Existing Customizations</strong>
                 </div>
                 <div class="card-body">
+                    <form>
+                        <div class="row justify-content-center">
+                            <div class="col-sm-12 col-md-5">
+                                <div class="callout callout-info mt-2" id="exam">
+                                    <small class="text-muted">Search By Exam Name</small>
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" name="exam_name" onkeyup="showHideCrossBtn(this);">
+                                        <span class="cross pull-right mt-2 mb-1" onclick="resetFilter(this);" style="display:none">
+                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                        </span>
+                                        <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="applyFilter(this)"><i class="fa fa-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                     <div id="existing_l2_single_desc">
+                    </div>
+                    <div class="row justify-content-center pagination_footer">
                     </div>
                 </div>
             </div>

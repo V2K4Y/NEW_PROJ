@@ -1,15 +1,34 @@
 {% extends base.html %}
 
 {% block head %}
+	{% if r_data.get('whitelabel_priviledge_client') %}
+	<title>{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test</title>
+	 
+  <meta property="og:title" content="Are you ready for this year's {{ data['L0_name'] }} exams? Check Your Chances with {{ r_data['name_brand'] }}'s Mock Tests"/>
+  <meta property="og:description" content="Are you worried about {{ data['L0_name'] }} exams' preparation? Here are {{ data['L5_count'] }}+ mock tests available"/>
+
+  <meta name="twitter:title" content="Are you ready for this year's {{ data['L0_name'] }} exams? Check Your Chances with {{ r_data['name_brand'] }}'s Mock Tests"/>
+  <meta name="twitter:description" content="Are you worried about {{ data['L0_name'] }} exams' preparation? Here are {{ data['L5_count'] }}+ mock tests available"/>
+
+  <meta name="title" content="{{ data['L0_name'] }} Mock Test {{ data['current_year'] }} | Online Test Series for {{ data['L0_name'] }} | {{ data['L0_name'] }} Practice Test">
+	<meta name="description" content="Practice the most expected {{ data['L0_name'] }} questions by taking up the {{ data['L0_name'] }} mock exams from Edugorilla. Register online today for a {{ data['L0_name'] }} practice test for free!">
+	{% else %}
 	<title>{{ data['L0_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L0Single.css') }}">
 	<script src="{{ static_url('js/mobile/ecatalog_L0Single.js') }}"></script>
+  <script>
+    Moengage.track_event("View_Category_L0", {
+      "Name": "{{ data['L0_name'] }}",
+      "L0_id": "{{ data['L0_id'] }}"
+    });
+  </script>
 {% end %}
 
 {% block body %}
 	<div class="Mob_slctExam" ng-controller="SingleCtrl" ng-init="load()" ng-cloak>
 		<div ng-if="ajaxLoading" class="update_loading">
-			<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
+			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" /></center>
 		</div>
 		<div class="mobEx_Series_Breadcrumb">
 		    <div class="container">
@@ -38,4 +57,132 @@
 			</div>
 		</div>
 	</div>
+	{% if r_data.get('id') == 1 %}
+<script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "Can I reattempt a mock test? How many times?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can reattempt a mock as many times as you want but cannot attempt more than 15 new mocks a day."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Is the online test series downloadable?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, the online test series and its solutions can be downloaded in pdf format. However, this feature is not available in apps."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Do you provide solutions for your mock tests?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, we offer detailed solutions for every mock. You can view these solutions online or download them in pdf format from the website."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Can I attempt the online test series through my smartphone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, you can avail our online test series on your phone. You can either download our app or access our website."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Are these tests available offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text":"The tests cannot be taken offline. However, you can download a test and its solutions in pdf format (this feature is not available in the app)."
+        }
+      }, {
+        "@type": "Question",
+        "name": "How and when can I check my test results?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"The results are available instantly after you finish a test. You can click on the ‘Attempted Tests’ section on your profile and the results and solutions."
+        }
+      }, {
+        "@type": "Question",
+        "name": "What do you mean by unlimited online test series?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"An enormous collection of tests is available for practice on our test series portal. Furthermore, we can on adding new and updated questions every day to ensure that you never run out of practice."
+        }
+      }, {
+        "@type": "Question",
+        "name": "What is the validity of a package? Are the tests available after that?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"Our packages have a validity of 1 month, 3 months, 6 months, and 12 months. After that, you won’t be able to access the tests."
+        }
+      }, {
+        "@type": "Question",
+        "name": "How can I unlock my package?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"You can contact our support team at <a>testseries@edugorilla.com</a> for the process or call us on <a>+916393216806</a>."
+        }
+      }, {
+        "@type": "Question",
+        "name": "What is the level of questions in the online test series?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"Our test series is based on the actual exam pattern and comprises a mix of easy, moderate, and difficult questions."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Do you provide scorecards or detailed analysis after every mock?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"We offer All-India and state ranks to students after every mock test along with detailed solutions and an overview of questions attempted, time taken to answer a question, etc."
+        }
+      }, {
+        "@type": "Question",
+        "name": "What if there are some network issues during a test?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"You can reattempt the test if any network issue persists while taking it for the first time."
+        }
+      }, {
+        "@type": "Question",
+        "name": "What are the available modes of payment?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"We accept payments via credit cards, debit cards, Paytm, BHIM UPI, Google Pay, Phone Pe, and cash on delivery through Amazon, Flipkart, and Snapdeal."
+        }
+      }, {
+        "@type": "Question",
+        "name": "I bought the wrong package. What should I do?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"If the desired package is priced the same, we will assign you the package you want. Otherwise, we will allot you a new test series package and refund the amount of the canceled subscription."
+        }
+      }, {
+        "@type": "Question",
+        "name": "Can I renew my test series package?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"No, you cannot renew a test series package once it is expired. You will have to buy it again."
+        }
+      }, {
+        "@type": "Question",
+        "name": "How can I activate the activation key?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"You can contact our support team at <a>testseries@edugorilla.com</a> for the process or call us on <a>+916393216806.</a>"
+        }
+      }, {
+        "@type": "Question",
+        "name": "I am not able to unlock my test series package. What can I do?",
+        "acceptedAnswer": {
+            "@type": "Answer",
+            "text":"Firstly, check if the payment for the package was successful or not. If not, try making the payment again. If the issue persists, you can contact our support team at <a>testseries@edugorilla.com.</a>."
+        }
+        }]
+    }
+</script>
+{% end %}
 {% end %}

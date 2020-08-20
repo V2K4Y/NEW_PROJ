@@ -107,8 +107,12 @@ function updateL5_SectionMarks(callback = false) {
     hidden_q_obj = document.getElementById("hidden_q_no");
     if (hidden_q_obj)
         return;
-    url = "/admin/updateAjaxL5_SectionMarks?L5_id="+ L5_id +"&L5_Section=" + L5_Section;
-    customSectionAjax(url, updateL5_SectionMarksCallback);
+    // Check if the IDs updated by below API are present in HTML. Because many times, other JS file import this file, leading to getting below function called,
+    // due to "chain()" when they wouldn't need it.
+    if($('#max_marks').length && $('#neg_marks').length && $('#lang_code').length && $('#displayed_q_no').length) {
+        url = "/admin/updateAjaxL5_SectionMarks?L5_id="+ L5_id +"&L5_Section=" + L5_Section;
+        customSectionAjax(url, updateL5_SectionMarksCallback);
+    }
 }
 function updateL5_SectionMarksCallback(data) {
     function objUpdate(id, arr) {

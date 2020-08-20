@@ -1,5 +1,6 @@
 "use strict";
 
+let XHR = null;
 window.onload = init();
 var BUNDLE_ID_INFO = null;
 var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
@@ -12,13 +13,28 @@ function init() {
     })
 }
 
-function getPackagesData() {
-    var url = "/api/v1/wl_admin/ajax_packages?view";
-    $.getJSON(url, function (resp) {
+function packageSearch(page_id){
+    let text = $('#search_pack_name').val();
+    if (text.length>=3 || text.length==0){
+        getPackagesData(page_id=1, text);
+    }
+}
+
+function getPackagesData(page_id = 1, text=null) {
+    var url = `/api/v1/wl_admin/ajax_packages?action=view&page=${page_id}`;
+    if (text){
+        url +=`&search_pack_name=${text}`;
+    }
+    if (XHR) {
+        //kill the previous request
+        XHR.abort();
+    }
+    XHR = $.getJSON(url, function (resp) {
         var json_data = resp.result.data;
-        if (json_data) {
+        if (json_data['paged_results'].length) {
+            $('.data_area').html("");                               // Remove previous data that already exist
             FT_ALLOW_PACKAGE_L5_TEST_LIMIT = json_data['ft_allow_package_l5_test_limit'];
-            $.each(json_data['data'], function (_, node) {
+            $.each(json_data['paged_results'], function (_, node) {
                 // Create bundle id, if non-existent
                 if ($(`#${node[1]}`).length == 0) {
                     $(`.data_area`).append(getCardElement(node));
@@ -28,7 +44,49 @@ function getPackagesData() {
             });
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize tooltips in all the card elements
         }
+        updatePaginationFooter(page_id, json_data['total_no_of_packages']);
+        $('#search_card').fadeIn(500);
     });
+}
+
+function updatePaginationFooter(page_id, data_count) {
+    if(data_count == 0) {
+        var html = `
+            <div class="text-center" style="width:100%;">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No Packages Available</div>
+            </div>`;
+        $('.data_area').html(html);
+        $('.pagination_footer').hide();             // Hide pagination footer
+        return;
+    }
+
+    var no_of_pages = Math.ceil(data_count / 50);
+    if(no_of_pages == 1) {
+        $('.pagination_footer').hide();             // If there is only one page data then don't show pagination
+        return;
+    }
+
+    var html_footer = "";
+    var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+    $.each(pages_with_pagination, function(_, data){
+        if(isNaN(data)) {
+            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+        } else {
+            html_footer += `
+                <li onclick="getPackagesData(${data});" class="page-item ${page_id == data ? 'active' : ''}">
+                    <a class="page-link">${data}</a>
+                </li>`;
+        }
+    });
+    html_footer = `
+        <nav aria-label="..." style="float:right;">
+            <ul class="pagination flex-wrap">
+                ${html_footer}
+            </ul>
+        </nav>`;
+    $('.pagination_footer').html(html_footer);
+    $('.pagination_footer').fadeIn(500);
 }
 
 function getTableRow(idx, node) {
@@ -213,6 +271,21 @@ function bundleNewNameSubmit(bundle_id) {
 }
 
 //################################ UTILITY FUNCTIONS ###############################################
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
 
 function resetFormData(tr_handle) {
     tr_handle.find("input[name=pack_orig_price]").val(tr_handle.find("td:eq(2)").text().split(" ")[1]);

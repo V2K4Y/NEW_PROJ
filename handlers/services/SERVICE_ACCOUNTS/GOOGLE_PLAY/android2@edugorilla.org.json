@@ -1,0 +1,12 @@
+{
+  "type": "service_account",
+  "project_id": "api-7928923945749966383-739898",
+  "private_key_id": "bccbb24856f35789ee0110719098588f523b9b82",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDT9vo4TSIiWREX\npNEj5h8naqbHulUJYLJDsAn9l1plKe1tcj5IWZlN2NdSFu08O9gynlqFuYaNdqjn\ny3VdvJmM6tEwBGbz+hcmAJK6fXTrHp9U2E+dbpLV33JPjvZUxU87f58FLBgfZSwd\nBzb2OYr9hIF86REnOgiTpQjZ/LEN7Ix6UfOmDy78VWzA01XUflsCCBmItoPNhHN/\nDScITrMBKaWy/a3TN2mW7S77aZdCIruGLOVdoSjQd3SwMRZf7u7oPfFMBcLnucm9\nj3N4JcMoq8OvHNrwaDUOEbezMjMWGA6FNbYKsTvblK8rvszOWq3TzH0oIcyKrey0\n6Mey3jA5AgMBAAECggEAD8OMdGd4JGnPVZzSWQMiSgIqiSwYauwgFdyfwZZiCKgH\nml4mt6bCOgHocZh26EXjHFCeltdnZFnw0dxVzDTcjphgGlwZdAejdRYR04DFEz9h\nxiOYODMjBHjrvXL6au+Jpvkk0HOpD5ysnTQOKF27MoOKRcnnlq1AOgrKD7w1Rr2w\nQy2yfg3WMtpENqp6CSwR4PWW7LVmANbiKIx3E6HBulhlg4O5vHPBY5nsWXqyNPRC\n4F8w8FS33BDXcnMb5LIPKM9MwrWxrs0Kk/GaDXyy/td5WufR4jVFU8y/N6lEx9az\nEzEI0NlFthS2zDbqC3GF1fP4KEeLOflrBrdpLNRKAQKBgQDvsn8Ctut8JFzn2avf\nUf+O+ZdbPlSG346lM8m6+ig1aWSqwX0VKXX14txlCLoBU26LmrPh+IZnHGNtYqEv\nPn7J2MOy4Ckg0zSl5FYyQ45pbdGVCPUiDqAdjiqGmStfQ1eYSi4iFT8ffblBT7EE\nJkQ6pEcLvSopItgLfKhG7F++YQKBgQDiYZ19Sk2ZYtGYf2+y00Vi06EtGYTTh0hS\nDZFjBCCJWk9wmdPwKHgjKn1pBVRQ708+6IcgM/XgBVkR8zE8wRy+suglUIaUMBwF\nOmIDYWgosmyAq8QYlBdSX/cAINRGyrDDBpr1ct4R5Vh+g2i9toB6/JVnh8QWCZME\nZ0pHMmfQ2QKBgG/6yr1g6WiIsGKcXWAqNaL81YoJ94E/BawGIrNYVNqHD0F6vU3a\nncIuptoIlqUx7g4ISwtBiMC5EXYzwquIncD8pIh3kp9ELG9n2iEHUIvOg0AF/EdZ\n39GO7i0Nd6a8ljqORTklBeVXXem2KjOPEQb4YjyIth6bqaTMKu1fVmdhAoGBAMdm\ncBAx6JQYxMFsTnjXOyDHhApzldm0KXGM3ei3c+lIEPz/ofzByMBA5uIgfZokkEq7\nCnrFCeffDguPiGkZODaI444qlb/leGjqefa8T8C5GHVl1n5HwxsdyDTmtdP9KSE/\nqjJUkWJ1/zLAkPu5ywWJghgFMCSxHjwctwJrVaJRAoGBAN7tWJ410rN2Qyt5jwl4\nRPzGc7sz+4MEvWeKUfmSB0wdcTyVgEWAmaVcwJZaR+QaiEN+tN9weo5CVjt4MrCp\nNKnhLDLEYyx9GjIVbTPc26pS2JL+qotO8UXWHJfLBu4wgoE4fxbdov4huds607hY\nO1Y051okN1PbyLcU5aahdWXs\n-----END PRIVATE KEY-----\n",
+  "client_email": "android-automation-tools@api-7928923945749966383-739898.iam.gserviceaccount.com",
+  "client_id": "115827382220501859402",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/android-automation-tools%40api-7928923945749966383-739898.iam.gserviceaccount.com"
+}

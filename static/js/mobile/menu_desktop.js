@@ -266,6 +266,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                             method: 'GET',
                             url: data.result.data,
                             headers: {
+                                'Cache-Control': 'no-cache',
                                 'Content-Type': 'application/json'
                             }
                         };
@@ -325,8 +326,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             // $scope.selectedPack[1] = document.getElementById(pId).innerText;
         }
         $scope.examAjaxSearchHead = function (arg) {
-            if (arg.length < 3) {
+            if (!arg) {
                 $scope.examSearchStatusHead = false;
+                $scope.examSearchLoadingHead = false;
                 return;
             }
             if (ajaxSerchOngoing) {
@@ -334,7 +336,10 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 canceller = $q.defer();
                 ajaxSerchOngoing = false;
             }
-            $scope.examSearchLoadingHead = false;
+            if (arg.length < 3) {
+                $scope.examSearchStatusHead = false;
+                return;
+            }
             $scope.examSearchLoadingHead = true;
             var req = {
                 method: 'POST',
@@ -345,9 +350,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 }
             }
             ajaxSerchOngoing = true;
+            $scope.examSearchStatusHead = true;
             $http(req).then(function(response){
                 if(response.data.status) {
-                    $scope.examSearchStatusHead = true;
                     ajaxSerchOngoing = false;
                     var data = response.data.result.data;
                     $scope.searchExamResultHead = [];

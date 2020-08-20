@@ -1,6 +1,9 @@
 import json
 from tornado.web import authenticated
+from settings import getFormattedXDAHeaders
 from .base import BaseHandler
+from datetime import datetime
+from .api import L4Details
 
 
 class CheckIfExamPrestigioius(BaseHandler):
@@ -72,6 +75,30 @@ class CheckIfExamPrestigioius(BaseHandler):
             else:
                 # Return false response as its not in prestigious
                 return self.write_api_response(False)
+
+
+class AppVersionCheck(BaseHandler):
+    '''
+    The idea of this handler is to get the last force update version details of app for the given package name
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature FROM eg_android_force_update_version_detail AS EAFUVD
+                INNER JOIN eg_android_app_packages AS EAAP ON EAFUVD.ID = EAAP.force_update_version_id
+                WHERE EAAP.package_name = $1
+                '''
+            app_version_detail = await connection.fetchrow(q, xda_package_name)
+
+        return_ds = {
+            'features_updated': json.loads(app_version_detail['version_feature']),
+            'latest_version': app_version_detail['version_name'],
+            'build_number': int(app_version_detail['version_code'])
+        }
+        self.write_api_response(return_ds)
 
 
 class AndroidLandingAfterAuthentication(BaseHandler):
@@ -170,6 +197,62 @@ class SingleAppOffers(BaseHandler):
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)
 
+class GoogleInAppBillingStatus(BaseHandler):
+    '''
+    The idea of this handler is to return the state of googleInAppBilling. That is whether in app billing should be activated for the app or not.
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT active_google_billing FROM eg_android_app_packages WHERE package_name = $1;"
+            is_active = await connection.fetchval(q, xda_package_name)
+        response_ds = {'active_in_app_billing':is_active}
+        self.write_api_response(response_ds)
+        
+
+class AppFeatureAndFeatureStatus(BaseHandler):
+    '''
+    The idea of this handler is to return the state of toggleable features like currentAffairs. That is whether these features are enabled in app or not.
+    and data which can be used in app once loaded in splash screen like contact_no and contact_email
+    '''
+    '''
+    TODO : remove the handler for GoogleInAppBillingStatus after a forced update has been sent for the version containing this endpoint.
+    '''
+    async def get(self):
+        xda_device = getFormattedXDAHeaders(self)
+        xda_package_name = xda_device.split(" | ")[2]
+
+        response_ds = {
+            'active_current_affairs' : False,
+            'active_google_billing' : False,
+            'active_classroom_assistant' : False,
+            'contact_no' : None,
+            'contact_email' : None
+        }
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT active_current_affairs, active_google_billing FROM eg_android_app_packages WHERE package_name = $1;"
+            app_data = await connection.fetchrow(q, xda_package_name)
+            response_ds['active_current_affairs'] = app_data['active_current_affairs']
+            response_ds['active_google_billing'] = app_data['active_google_billing']
+
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+            meta_keys = ['contact_no', 'contact_email']
+            res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+
+            for row in res:
+                if row['meta_key'] == 'contact_no' and row['meta_value'] != '':
+                    response_ds['contact_no'] = row['meta_value']
+                elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
+                    response_ds['contact_email'] = row['meta_value']
+
+            q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
+            ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
+            response_ds['active_classroom_assistant'] = ft_allow_clap
+        self.write_api_response(response_ds)
+
 
 class COIBasedOffers(BaseHandler):
     '''
@@ -205,3 +288,125 @@ class COIBasedOffers(BaseHandler):
         results = sorted(results, key=lambda x: x['popularity'])
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
         self.write_api_response(response_ds)
+
+
+class GetL0DetailFromL2(BaseHandler):
+    '''
+    This handler is used for analytics purpose to get the L0_id from L2_id hardcoded in app.
+    This handler was supposed to be called from Splash Screeen Hence it was 
+    '''
+    async def get(self, L2_id):
+        if not L2_id:
+            return self.write_api_response("", False, "Invalid L2 Id.")
+        L2_id = int(L2_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT L0.id FROM eg_exams AS L2
+                INNER JOIN eg_exams AS L1 ON L2.parent_id = L1.id
+                INNER JOIN eg_exams AS L0 ON L1.parent_id = L0.id
+                WHERE L2.id = $1
+                '''
+            l0_id = await connection.fetchval(q, L2_id)
+
+        response_ds = {'l0_id': l0_id}
+        self.write_api_response(response_ds)
+
+class MyTestsList(BaseHandler):
+    '''
+    This handler is used for fetching the data for my test activity of android app.
+    a seperate API handler and endpoint was neede as multiple API calls slows down the activity
+    '''
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action == 'get_l2_data':
+            L2_id = self.get_argument('l2_id', None)
+            if not L2_id.isdigit():
+                return self.write_api_response("", False, "Invalid Value")
+            L2_id = int(L2_id)
+        else:
+            return self.write_api_response("", False, "Invalid Action")
+
+        allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+
+        data = {
+            'name': '',
+            'tests_taken': 0,
+            'tests_available': 0,
+            'students': 0,
+            'L3': [],
+        }
+        async with self.settings['pool'].acquire() as connection:
+            # Get a general list
+            q = '''
+                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
+                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
+                LEFT JOIN (
+                    SELECT LIPM.l3_id
+                    FROM eg_%s_user_id_package_map AS UIPM
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
+                    WHERE UIPM.user_id=$1
+                ) AS PB ON PB.l3_id=L3.ID
+                WHERE L2.ID=$2 AND L3.level=3
+                ORDER BY SS.popularity;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            L3s = await connection.fetch(q, self.current_user, L2_id)
+            # Getting stats data for tests_available & tests_taken
+            stat = [0, 0, 0] # [tests_available, tests_taken, total users]
+            q = '''
+                SELECT x1.tests_available, x2.tests_taken FROM
+                    (
+                        SELECT COUNT(1) AS tests_available
+                        FROM eg_sections AS L4
+                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                        INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                        WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
+                    ) AS x1,
+                    (
+                        SELECT SUM(test_submitted_count) AS tests_taken
+                        FROM eg_test_meta AS ETM
+                        INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
+                        INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
+                        INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
+                        WHERE ES.exam_id=$1
+                    ) AS x2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
+            # Re-attempt setting of the wl_client
+            q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
+
+        if res_stat is None:
+            # This happens when the L2 is newly created and we don't have any L5s listed in it.
+            stat = [0, 0, 0]
+        else:
+            # Increase the test count & students count
+            # The count should be realistic
+            calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+            calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
+            stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
+
+        # Preparing Data for standard L3 format
+        data['name'] = L3s[0]['l2_name']
+        data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
+        data['tests_available'] = stat[0]
+        data['tests_taken'] = stat[1]
+        data['students'] = stat[2]
+        data['disallow_reattempt'] = disallow_reattempt
+        data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
+        ##############################################################
+        for L3 in L3s:
+            data['L3'].append({
+                'name': L3['l3_name'],
+                'id': L3['l3_id'],
+                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
+                'mt_coming': L3['more_tests_coming'],
+                'package_bought': L3['pack_bought'],
+                'L4': await L4Details(self, L3['l3_id'])
+            })
+        ###############################################################
+        self.write_api_response(data)

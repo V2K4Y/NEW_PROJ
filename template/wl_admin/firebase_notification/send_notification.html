@@ -1,0 +1,229 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    #new_notification_image_preview {
+        width: auto;
+        height: 200px;
+        cursor: pointer;
+    }
+    .main-callout.callout.callout-info {
+        padding-top: 10px;
+        background: white;
+        border-top: solid 1px black;
+        border-right: solid 1px black;
+        border-bottom: solid 1px black;
+    }
+    .exam_lvl.callout {
+        margin: 0px;
+    }
+    div.section_heading {
+        font-size: 21px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #5bc0de;
+    }
+    .view_extra_data td {
+        vertical-align: middle;
+    }
+</style>
+{% end %}
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
+        <div class="card" id="card_add_new_template">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Add Notification</strong>
+            </div>
+            <form action="/wl_admin/firebase_notification/manage?action=save_template" method="POST" enctype="multipart/form-data">
+                <div class="card-body" id="add_notification">
+                    <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row justify-content-center">
+                            <div class="col-md-6 col-form-label section_heading">Target Exam</div>
+                            <div class="col-md-3 col-form-label">
+                                <input type="checkbox" name="general_channel" value="1" id="general_channel" />
+                                <label for="general_channel" style="font-size: 17px;">All Exam</label>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center" id="l2_exam_selection">
+                            <div class="col-md-12 form-group">
+                                <div class="form-group row justify-content-center">
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 0</small>
+                                        <select class="form-control" name="L0_id" id="L0" onchange="Order(this.value, 'qs_L0');" required></select>
+                                    </div>
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 1</small>
+                                        <select class="form-control" name="L1_id" id="L1" onchange="Order(this.value, 'qs_L1');" required></select>
+                                    </div>
+                                    <div class="exam_lvl col-md-3 callout callout-info">
+                                        <small class="text-muted">Select Level 2</small>
+                                        <select class="form-control"  name="L2_id" id="L2" onchange="Order(this.value, 'qs_L2');" required></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row justify-content-center">
+                            <div class="col-md-9 col-form-label section_heading">Slider Notification</div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Title*</label>
+                            <div class="col-md-6">
+                                <input class="form-control" type="text" name="notification_title" placeholder="Enter Notification Title" required>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Content*</label>
+                            <div class="col-md-6">
+                                <textarea class="form-control form-control-file"  name="notification_body" placeholder="Notification body" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Image</label>
+                            <div class="col-md-6">
+                                <input type="file" name="notification_image" class="form-control-file" accept="image/x-png,image/gif,image/jpeg" >
+                                <img id="new_notification_image_preview" class="form-control-file" style="display: none;" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center d-none"> <!-- setting d-none as this is not required right now-->
+                        <label class="col-md-3 col-form-label">Activity to Open</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="notification_activity"></select>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center d-none"> <!-- setting d-none as this is not required right now-->
+                        <label class="col-md-3 col-form-label">Activity Data</label>
+                        <div class="col-md-6">
+                            <input type="text" name="notification_activity_data" placeholder="Data Required for the activity to start" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center d-none"> <!-- setting d-none as this is not required right now-->
+                        <label class="col-md-3 col-form-label">Notification Type</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="notification_type" required></select>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center d-none"> <!-- setting d-none as this is not required right now-->
+                        <label class="col-md-3 col-form-label">Optional Data</label>
+                        <div class="col-md-6">
+                            <input type="text" name="notification_extra_data" placeholder="Extra data to send with notifcation" class="form-control" >
+                        </div>
+                    </div>
+                    <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row justify-content-center">
+                            <div class="col-md-9 col-form-label section_heading">Notification Pop-up inside App</div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Pop Up Content</label>
+                            <div class="col-md-6">
+                                <div class="textbox_heading">
+                                    <button class="btn btn-sm btn-primary" type="button" id="toggle_editor_tinymce" onclick="toggleEditor();">Toggle to HTML</button>
+                                </div>
+                                <textarea type="text" id="notification_pop_content" style="width: 100%;height: 400px;resize: none;" name="notification_pop_content" placeholder="Content of the pop up should be HTML" class="form-control" >
+                                </textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-callout callout callout-info b-t-1 b-r-1 b-b-1">
+                        <div class="form-group row justify-content-center">
+                            <div class="col-md-9 col-form-label section_heading">Notification Analytics</div>
+                        </div>
+                        <div class="form-group row justify-content-center">
+                            <label class="col-md-3 col-form-label">Google Analytics Code</label>
+                            <div class="col-md-6">
+                                <input type="text" name="ga_code" placeholder="Enter Google Analytics Action Code" class="form-control" >
+                                <small class="text-muted">If this is not provided default value NotificationReceived will be used.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <center>
+                    <a href="https://www.dropbox.com/s/6z67tk6fbdu3s0d/app-firebasenotificationtesting-release.apk?dl=1" download=""><span class="fa fa-download"></span> Download Test Notification App</a>
+                </center>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-primary" type="submit">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="reset" onclick="resetAddNewNotificationForm();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<br>
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11" id="card_existing_templates">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i> <strong>Notification Send</strong>
+            </div>
+            <div class="card-body">
+                <div id="empty_notification_list" class="no_data text-center" style="display: block;">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Notification Template</div>
+                </div>
+                <div class="row justify-content-center" id="send_notification" style="display: none;" >
+                	<table class="table table-responsive-sm table-bordered animated fadeIn">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Exam Name</th>
+                                <th>Notification Title</th>
+                                <th>Notification Contents</th>
+                                <th>Notification Image</th>
+                                <th>Activity to Open</th>
+                                <th>Activity Data</th>
+                                <th>Extra Data</th>
+                                <th>Notification Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal" id=myModal tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Notification Log</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body table-responsive" id="notification_log"></div>
+        </div>
+    </div>
+</div>
+<!-- Modal 2 -->
+<div class="modal" id=mymodal tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg"> 
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Extra Data</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="extra_data"></div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/firebase_notification/send_notification.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
+{% end %}

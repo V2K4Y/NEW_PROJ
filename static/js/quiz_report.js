@@ -1,0 +1,364 @@
+(function() {
+    
+    TestSeries.config(['$locationProvider',function($locationProvider) {
+        $locationProvider.html5Mode(true);
+    }]);
+    
+    TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
+        $rootScope.toTrustedHTML = function(html) {
+            return $sce.trustAsHtml(html);
+        };
+        
+        $rootScope.min_converter = function(sec_) {
+            var min = Math.floor(sec_/60);
+            var sec = Math.floor(sec_ - (min*60));
+            return min + " Min " + ((sec>0) ? sec + " Sec": "");
+        };
+
+        $rootScope.convertHMS = function(value) {
+            const sec = parseInt(value, 10); // convert value to number if it's string
+            let hours   = Math.floor(sec / 3600); // get hours
+            let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+            let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+            // add 0 if value < 10
+            if (hours   < 10) {hours   = "0"+hours;}
+            if (minutes < 10) {minutes = "0"+minutes;}
+            if (seconds < 10) {seconds = "0"+seconds;}
+            return ((hours > 0 ? hours+':' : "") +minutes+':'+seconds); // Return is HH : MM : SS
+        }
+    }]);
+    
+    TestSeries.filter("ucwords", function () {
+        return function (input){
+            if(input) {
+                input = input.replace("_", " ");
+                input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
+                    return letter.toUpperCase();
+                });
+            }
+            return input; 
+        };    
+    });
+    TestSeries.filter('ceil', function() {
+        return function(input) {
+            return Math.ceil(input);
+        };
+    });
+    TestSeries.directive('iframeSetDimensionsOnload', [function(){
+        return {
+            restrict: 'A',
+            link: function(scope, element, attrs){
+                element.on('load', function(){
+                       var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
+                       var iFrameWidth = '100%';
+                       element.css('width', iFrameWidth);
+                       element.css('height', iFrameHeight);
+
+                       var documents = element[0].contentWindow.document;
+						var head = documents.head;
+						var style = documents.createElement('style');
+						style.type = 'text/css';
+						var css = 'body {-webkit-user-select: none; -moz-user-select: -moz-none; -ms-user-select: none; user-select: none;}';
+						if (style.styleSheet){
+							style.styleSheet.cssText = css;
+						} else {
+							style.appendChild(documents.createTextNode(css));
+						}
+						head.appendChild(style);
+
+						var body = documents.body;
+
+						var scriptObj = documents.createElement('script');
+						scriptObj.type = "text/javascript";
+						var script_data = 'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
+						scriptObj.innerHTML = script_data;
+						body.appendChild(scriptObj);
+                });
+            }
+        };
+    }]);
+    
+    TestSeries.controller('QuizReportCtrl', ['$scope', '$http', '$location', '$timeout','$rootScope', function($scope, $http, $location, $timeout,$rootScope){
+    
+        $scope.ajaxLoading = true;
+        $scope.reviewed = true;
+        $scope.show_one = true;
+        $scope.report_data = {};
+        $scope.your_data = [];
+        $scope.show_data = [];
+        $scope.p_analytics_data = [];
+        $scope.show_single_data = [];
+        $scope.topper_data = [];
+        var a = b = c = d = e = f = g = h = hh = hhh = 0;
+        $scope.comparison_data = {};
+        $scope.active_class = "Overall";
+        $scope.current_index = 0;
+        $scope.current_sec = 0;
+        $scope.sec_home = [];
+        $scope.user_name = 'My';
+        $scope.user_name_rep = '';
+        $scope.sec_id;
+        $scope.sec_name;
+        $scope.total_time_taken = '';
+        $scope.showReport = false;
+        $scope.reportType = "";
+        $scope.commentBox = "";
+        $scope.errorMSG = "";
+        $scope.reportOn = false;
+        $scope.postReview = {
+            'status': true,
+            'msg': null
+        };
+        /* Assigning Default values to remove NaN */
+        $scope.your_data['Overall'] = {
+            accuracy: 0,
+            attempted: 0,
+            avg_time: 0,
+            correct: 0,
+            incorrect: 0,
+            not_attempted: 0,
+            not_visited: 0,
+            percentage: 0,
+            percentile: 0.00,
+            total_questions: 0,
+            total_score: 0,
+            your_score: 0
+        };
+        $scope.vernacularStaticTextContent = null;
+        $scope.load = function() {
+            getVernacularTextContent(getLanguageCode())
+            if ($location.search().user) {
+                $scope.user_name = decodeURI($location.search().user)+"'s";
+            }
+            $scope.get_test_details("GET", "/api/v1/quizapp/quizreport/" + location.pathname.split('/')[2] + "?action=get_page_1_data");
+        };
+        $scope.nu_ex = function (arg) {
+            return isNaN(arg) ? 0 : arg;
+        };
+        $scope.get_test_details = function(req_method, req_url) {
+            var req = {
+                method: req_method,
+                url: req_url,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            $http(req).then(function(result){
+                if (result.data.status) {
+                    $scope.report_data = structureAnalyticsToOldFormat(result.data.result.data);
+                    $rootScope.root_user_data = result.data.result.user;
+                    $scope.user_name_rep = result.data.result.user.name;
+
+                    for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
+                        $scope.p_analytics_data[i] = {
+                            "name": $scope.report_data.scorecard[i][0],
+                            "data": [],
+                            "passages": []
+                        };
+                        a += $scope.report_data.scorecard[i][1];
+                        b += $scope.report_data.scorecard[i][2];
+                        c += $scope.report_data.scorecard[i][3];
+                        d += $scope.report_data.scorecard[i][4];
+                        e += $scope.report_data.scorecard[i][5];
+                        f += $scope.report_data.scorecard[i][6];
+                        
+                        g += $scope.report_data.comparison.topper[i][1];
+                        h += $scope.report_data.comparison.topper[i][4];
+                        hh += $scope.report_data.comparison.topper[i][5];
+                        hhh += $scope.report_data.comparison.topper[i][2];
+
+                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
+                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
+                    
+                        $scope.sec_home[i] = $scope.report_data.scorecard[i];
+                    }
+                    $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
+                    $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
+                    $scope.total_time_taken = $scope.convertHMS($scope.report_data.overall_performance.total_time);
+                    $scope.greet_msg = $scope.nu_ex((a * 100)/b).toFixed(2) > 50 ? 'Nicely done, ' : 'Good attempt, ';
+
+                    $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
+    
+                    if ($scope.report_data.quiz_details.rating) {
+                        $scope.reviewed = false;
+                    }
+                    $scope.ajaxLoading = false;
+                    $scope.get_sec_details(0);
+                }
+              
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        };
+    
+        $scope.get_comparison_data = function (sec_name, index) {
+            $scope.comparison_data = {
+                "you": $scope.your_data[sec_name],
+                "topper" : $scope.topper_data[sec_name]
+            };
+            $scope.active_class = sec_name;
+            if (sec_name != 'Overall') {
+                $scope.swapArray(0, index);
+            }
+        };
+
+        $scope.get_details_analytics = function (sec_id, index_id) {
+            $scope.ajaxLoading = true;
+            var req = {
+                method:'GET',
+                url: "/api/v1/quizapp/quizreport/"+location.pathname.split('/')[2]+"?action=get_page_2_data&sid="+sec_id,
+                
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            $http(req).then(function (response) {
+                if (response.data.status) {
+                    $scope.expand_sol = function() {
+                        $("#chevvy").toggleClass("down");
+                        $( "#Physics" ).slideToggle();
+                      };
+                    var data = structureSolutionsToOldFormat(response.data.result.data);
+                    shuffle(data);
+                    $scope.p_analytics_data[index_id].data = data.sec_questions;
+                    $scope.p_analytics_data[index_id].passages = data.passages;
+                    $scope.show_data = $scope.p_analytics_data[index_id].data;
+                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                    $scope.show_single_data = $scope.show_data[0];
+                }
+                $scope.ajaxLoading = false;
+                // $scope.initializeSelect2();
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+            
+        };
+        $scope.get_sec_details = function (index_id) {
+            $scope.current_index = 0;
+            $scope.current_sec = index_id;
+            $scope.sec_id = $scope.report_data.scorecard[index_id][7];
+            $scope.sec_name = $scope.report_data.scorecard[index_id][0];
+            if ($scope.p_analytics_data[index_id].data.length > 0) {
+                $scope.show_data = $scope.p_analytics_data[index_id].data;
+                $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                $scope.show_single_data = $scope.show_data[0];
+            }
+            else {
+                $scope.get_details_analytics($scope.sec_id, index_id);
+            }
+        };
+        $scope.next_jump = function (index) {
+            $('html, body').animate({
+                scrollTop: $(".ts_report_second").offset().top - 70
+            }, 'fast');
+            $scope.show_single_data = $scope.show_data[index];
+            $scope.current_index = index;
+        };
+        $scope.toogle_div = function (arg) {
+            if (arg == 'close') {
+                $scope.show_one = false;
+                $scope.get_sec_details(0);
+            }
+            else {
+                $scope.show_one = true;
+            }
+        };
+        $scope._toString = function (arg) {
+            return String.fromCharCode(65 + arg);
+        };
+        $scope.swapArray = function (index1, index2) {
+            if (index2 > 1) {
+                var temp = $scope.sec_home[index1];
+                $scope.sec_home[index1] = $scope.sec_home[index2];
+                $scope.sec_home[index2] = temp;
+            }
+        };
+        $scope.check_right_wrong_ans_class = function (index, correct_ans_keys, user_inputs) {
+            if(correct_ans_keys.indexOf(index) > -1) {
+                return 'ts_right_ans'; 
+            }
+            else if(user_inputs) {
+                if(user_inputs.indexOf(index.toString()) > -1) {
+                    return 'ts_wrong_ans';
+                }
+                else {
+                    return '';
+                }
+            }
+            else {
+                return '';
+            }
+        };
+        $scope.convert_to_timer = function(secTime) {
+            if (secTime) {
+                var hours = Math.floor(secTime/3600);
+                var min_left = Math.floor(secTime - (hours*3600));
+                var min = Math.floor(min_left/60);
+                var sec = Math.floor(min_left - (min*60));
+                return $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
+            }
+            else if (secTime == 0) {
+                return '00:01';
+            }
+        };
+        $scope.add_zero_front = function(arg) {
+			return (arg < 10) ? "0"+arg : arg;
+        };
+
+        function structureAnalyticsToOldFormat(data) {
+            var sectData = JSON.parse(data.report_data.sect_data);
+            var userReportInsight = JSON.parse(data.report_data.user_report_insight);
+            var topperReportInsight = JSON.parse(data.report_data.topper_report_insight);
+            var defaultLanguage = data.report_data.default_language;
+            data.scorecard = [];
+            data.comparison = {
+                topper_timing: data.overall_performance.topper_time,
+                topper: []
+            };
+            
+            for ([sec_id, sec_data] of Object.entries(sectData)) {
+                var singleSectionUserReport = userReportInsight[sec_id];
+                var singleSectionTopperReport = topperReportInsight[sec_id];
+                var userAattempted = singleSectionUserReport['correct'] + singleSectionUserReport['wrong'];
+                var topperAattempted = singleSectionTopperReport['correct'] + singleSectionTopperReport['wrong'];
+                data.scorecard.push([sec_data['sec_name'][defaultLanguage], singleSectionUserReport['marks_scored'], sec_data['max_marks'], sec_data['q_count'], userAattempted, singleSectionUserReport['correct'], singleSectionUserReport['not_visited'], sec_id]);
+                data.comparison.topper.push([sec_data['sec_name'][defaultLanguage], singleSectionTopperReport['marks_scored'], sec_data['max_marks'], sec_data['q_count'], topperAattempted, singleSectionTopperReport['correct'], singleSectionTopperReport['not_visited'], sec_id])
+            }
+            return data;
+        }
+
+        function structureSolutionsToOldFormat(solutions) {
+            for (var question of solutions.sec_questions) {
+                question.splice(7, 0, null, null);
+                question.splice(10, 0, 1);
+                question.splice(14, 0, null);
+            }
+            return solutions;
+        }
+
+        // Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/quiz_report_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
+    }]);
+})(angular);

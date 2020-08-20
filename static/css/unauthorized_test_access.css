@@ -47,6 +47,9 @@
 .nfp_mobileText{
     display: none;
 }
+hr.hr-line {
+    border-top: 1px dashed #8c8b8b;
+}
 @media (min-width: 280px) and (max-width: 767px) {
     .nfp_center_block {
         width: 100%;

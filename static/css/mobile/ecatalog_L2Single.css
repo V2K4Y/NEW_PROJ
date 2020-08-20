@@ -22,6 +22,29 @@
 body{
  font-family: 'Raleway-Regular';
 }
+
+
+.lead_scroll.nostyle:link {
+    text-decoration: inherit;
+    color: #fff;
+    cursor: auto;
+}
+
+
+.lead_scroll.nostyle:visited {
+    text-decoration: inherit;
+    color: #fff;
+    cursor: auto;
+}
+
+
+
+
+
+.quiz_paper_attempted{
+  background: #eaffa9;
+  border: 1px solid #f0e7e8;
+}
 .mobExm_selected_name {
   background-color: #ffffff;
   padding: 10px 14px 10px 14px;
@@ -374,6 +397,7 @@ body{
 }
 .mobEx_Series_Breadcrumb {
  background-color: #495271;
+ display: none;
 }
 ul.mobEx_breadcrumb_div {
  padding: 16px 0px 8px 0;
@@ -630,6 +654,10 @@ ul.mobEx_breadcrumb_div li + li::before {
   margin: 6px auto 0px;
 }
 /*package chart css end*/
+.tst_reAtmptLink {
+  border: 1px solid #ec7866 !important;
+  background: #ffd9d3 !important;
+}
 .mobEx_exam_paper_start .tst_reAtmptLink {
   border: 1px solid #ec7866;
   background: #ffd9d3;

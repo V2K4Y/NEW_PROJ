@@ -6,19 +6,43 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="{{ static_url('css/payment_success.css') }}">
     <link href='https://fonts.googleapis.com/css?family=Roboto Slab' rel='stylesheet'>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
     <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-WQQJ2TK');</script>
+    <!-- End Google Tag Manager -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'UA-77283231-2');
     </script>
+    <!-- Mo Engage Start -->
+    <script>
+        (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
+
+        {% if r_data.get('whitelabel_priviledge_client') %}
+        Moengage = moe({
+            app_id:"AAVLQ5J5WO9NG3FLGKGJWG0T",
+            debug_logs: 0
+        });
+        {% else %}
+        Moengage = moe({
+            app_id:"MRH25VI2T3WBD4AMTWFA95EA",
+            debug_logs: 0
+        });
+        {% end %}
+    </script>
+    <!-- Mo Engage End -->
     {% if request.host == 'testseries.edugorilla.com' %}
     <!-- Facebook Pixel Code -->
     <script>
@@ -30,10 +54,26 @@
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '237726977141137');
+        fbq('init', '234225377664211');
         fbq('track', 'PageView');
     </script>
-    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=237726977141137&ev=PageView&noscript=1"/></noscript>
+    <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+    <script src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-77283231-2');
+    </script>
+    <!-- Global site tag (gtag.js) - Google Ads: 765902704 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'AW-765902704');
+    </script>
+    <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1"/></noscript>
     <script>
         function getUrlArgument(arg) {
             var vars = {};
@@ -48,16 +88,57 @@
         if (getUrlArgument('q')) {
             var raw = atob(getUrlArgument('q'));
             var data = raw.split('+');
+
+            Moengage.track_event("Payment_complete", {
+                "Pakage_Name" : decodeURIComponent(data[4]),
+                "Package_Value" : data[0],
+                "Package_Validity" : data[5],
+                "Payment_type" : data[6]
+            });
+
             var time_diff = (new Date().getTime() - (data[1]*1000))/1000;
             if (time_diff < 5) {
                 fbq('track', 'Purchase', {value: data[0], currency: 'INR'});
             }
+            /* ******* Google E-Commerce Tracking ******* */
+            ga('create', 'UA-77283231-2'); // This needs to added
+            ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
+            var analyticsProductData = {
+                'id': data[3],
+                'name': decodeURIComponent(data[4]), // This is used as the name can contain + symbol and can break the predefined logic, urlencode is also used in server side to maintain consistency
+                'price' : data[0],
+                'brand': 'EG_Test series',
+                'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
+                'quantity': 1
+            };
+            ga('ec:addProduct', analyticsProductData);
+            ga('ec:setAction', 'purchase', {
+                'id': data[2],
+                'list': 'Package Page'
+            });
+            ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
+            /* ******* Google E-Commerce Tracking Ends ******* */
+
+            /* ******* Google Ads Conversion Tracking ******* */
+             gtag('event', 'conversion', {
+                'send_to': 'AW-765902704/riPXCJCWhc8BEPD-mu0C',
+                'transaction_id': data[2]
+            });
+            /* ******* Google Ads Conversion Tracking Ends ******* */
+
+            let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[2]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[2]}" width="1" height="1" border="0" alt=""></iframe>`;
+            $('head').append(ts_tradetracker_code);
+
         }
     </script>
     {% end %}
 </head>
 
 <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WQQJ2TK"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <div class="payment_success_page">
         <div class="container">
             <div class="row">

@@ -144,7 +144,8 @@ function updateL5_SectionMarksCallback(data) {
         'lang_supported': data.lang_supported,
         'slug_pos': data.slug_pos,
         'slug_neg': data.slug_neg,
-        'curr_que': data.curr_que
+        'curr_que': data.curr_que,
+        'sec_topic': data.sec_topic
     });
     // Update the modal used for loading data from another question.
     /*

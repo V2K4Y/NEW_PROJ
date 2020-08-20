@@ -1,0 +1,76 @@
+import os, json
+from dotenv import load_dotenv
+import asyncpg, asyncio
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    
+    # Get all test ids which do have passage
+    print(">> Gathering all test ids which do have passage")
+    async with pool.acquire() as connection:
+        q = 'SELECT ID FROM eg_test_meta WHERE has_passage;'
+        tests = await connection.fetch(q)
+
+    batch_size = 200
+    for ts_idx in range(0, len(tests), batch_size):
+        curr_batch_tests = tests[ts_idx : ts_idx + batch_size]
+        curr_batch_test_ids = [x['id'] for x in curr_batch_tests]
+        async with pool.acquire() as connection:
+            # Get all qdata according to batch
+            print(">> Gathering test data")
+            q = 'SELECT ID, qdata FROM eg_tests WHERE ID = ANY($1::INT[]);'
+            curr_batch_test_data = await connection.fetch(q, curr_batch_test_ids)
+        
+        updated_qdata_for_insert = []
+        for test_data in curr_batch_test_data:
+            test_id = test_data['id']
+            qdata = json.loads(test_data['qdata'])
+            for sec in qdata['sec_details']:
+                passages = sec.get('passages')
+                if not passages:
+                    continue
+                for question in sec['sec_questions']:
+                    pid = question.get('pid')
+                    if pid is None:
+                        continue
+                    question_passage = passages[pid]
+                    for lang_id, que in question['que'].items():
+                        question_string = que['q_string']
+                        question_string_with_passage = '%s <br> %s' % (question_passage[lang_id], question_string)
+                        que['q_string'] = question_string_with_passage
+                    # delete pid
+                    del question['pid']
+                # delete passage
+                del sec['passages']
+
+            updated_qdata_for_insert.append([test_id, json.dumps(qdata)])
+        
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_temp_test_to_solve_passage_conflict (ID, qdata)
+                    VALUES ($1, $2)
+                    ON CONFLICT (ID)
+                    DO UPDATE SET qdata=$2;
+                    '''
+                await connection.executemany(q, updated_qdata_for_insert)
+        print('>> Updated qdata: %s/%s' % ( (ts_idx+ len(curr_batch_tests)), len(tests)))
+
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())

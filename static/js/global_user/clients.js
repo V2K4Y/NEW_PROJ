@@ -6,33 +6,37 @@ var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
-    'tab_transaction': null,
+    'tab_payment_transactions': null,
     'tab_coupon_usage': null,
 };
 var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
+var ORGANIZATION_SALES_REPRESENTATIVE = [];         // This DS will be used when the client details popup is opened, and a sales resentative will need to be allotted
 
-window.onload = init();
+window.onload = init;
 
 function init() {
+    initializeDateRangePicker();
     initializePurchasableCouponGroupsDetails();     // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
+    updateGlobalVariableSalesRepresentatives();     // This will update the global variable 
     getClientsDetails();
     $('[data-toggle="tooltip"]').tooltip();
 }
 
-function getClientsDetails() {
-    var html = "";
-    var url = "/api/v1/global_user/ajax_clients?action=all_clients_list";
-    $.getJSON ( url, function(resp) {
-        // Organize client meta by client id as key
-        var clients_meta_reformed = {};
-        $.each(resp.result.data.clients_meta, function(_, node) {
-            if (!(node[0] in clients_meta_reformed)) {
+function getClientsDetails(page_id = 1) {
+    function generateTableHTML(api_response) {
+        let html = "";
+        let clients_meta_reformed = {};
+        $.each(api_response['clients_meta'], function(idx, node) {
+            if(!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
             }
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
-        // Clients are already sorted by date of joining
-        $.each(resp.result.data.clients, function(index, node){
+        let html_runtime_revenue_sharing = `
+            <button class="btn btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Runtime revenue settlement is enabled for this client">
+                <i class="font-weight-bold nav-icon icon-energy"></i>
+            </button>`;
+        $.each(api_response['clients'], function(idx, node){
             html += `
                 <tr>
                     <td>
@@ -40,14 +44,17 @@ function getClientsDetails() {
                             <img class="img-avatar" src="https://testseries.edugorilla.com/${clients_meta_reformed[node[0]].logo_header}" onerror="this.src='https://testseries.edugorilla.com/static/images/user_profile.png'">
                         </div>
                     </td>
-                    <td>${clients_meta_reformed[node[0]].name_brand}</td>
+                    <td>
+                        ${clients_meta_reformed[node[0]].name_brand}
+                        ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing ? html_runtime_revenue_sharing:''}
+                    </td>
                     <td>
                         <div>${showFormattedDate(node[1])}</div>
                         <div class="small text-muted">${getTimeDifference(node[1])}</div>
                     </td>
                     <td>
                         <input type="text" name="client_id" value="${node[0]}" style="display: none">
-                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`);">
+                        <button class="btn btn-sm btn-primary" type="button" data-toggle="modal" data-target="#clients_detail_modal" onclick="tabDetailsAction(${node[0]}, \`${clients_meta_reformed[node[0]].name_brand}\`, ${clients_meta_reformed[node[0]].ft_allow_runtime_revenue_sharing});">
                         <i class="fa fa-dot-circle-o"></i> Details</button>
                     </td>
                 </tr>`;
@@ -64,12 +71,66 @@ function getClientsDetails() {
                 </thead>
                 <tbody>${html}</tbody>
             </table>`;
-        $("#client_table").html(html);
+        return html;
+    }
+
+    var url = `/api/v1/global_user/ajax_clients?action=all_clients_list`;
+    var request_ds = generateRequestDS();
+    request_ds['page'] = page_id;
+
+    $.post(url, request_ds, function(resp) {
+        var json_data = resp.result.data;
+        var html_table = "", html_footer = "";
+        if(json_data['count']) {
+            // Draw paginated data on table
+            html_table = generateTableHTML(json_data, page_id);
+            // Update pagination numbers with correct URLs
+            var no_of_pages = Math.ceil(json_data['count'] / 50);
+            if(no_of_pages > 1) {
+                var pages_with_pagination = pagination(page_id, no_of_pages);
+                $.each(pages_with_pagination, function(_, data){
+                    if(isNaN(data)) {
+                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    } else {
+                        html_footer += `
+                            <li onclick="getClientsDetails(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                <a class="page-link">${data}</a>
+                            </li>`;
+                    }
+                });
+                html_footer = `
+                    <nav aria-label="..." style="float:right;">
+                        <ul class="pagination flex-wrap">
+                            ${html_footer}
+                        </ul>
+                    </nav>`;
+            }
+        } else {
+            html_table = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">No Students</div>
+                </div>`;
+        }
+        $("#client_table").html(html_table);
+        $('#client_table').parent().parent().find('.card-footer').html(html_footer);
         $("#client_table").parent().parent().fadeIn();
+        // We have added some occasional tooltips to show features like "ft_allow_runtime_revenue_sharing". Below line is to enable tooltips for them.
+        $('[data-toggle="tooltip"]').tooltip(); 
     });
 }
 
-function tabDetailsAction(client_id, client_name) {
+
+// ########################## Primary Tabs' Action Functions ##########################################
+
+function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_sharing) {
+    // Hide/show optional tabs based on client enabled features
+    if(ft_allow_runtime_revenue_sharing) {
+        $('#nav_item_aggregated_revenue_sharing_menu').show();
+    } else {
+        $('#nav_item_aggregated_revenue_sharing_menu').hide();
+    }
+
     // ###################################################
     // Make sure to reset to old state
     // Details Tab Reset (below can happen when user exits the modal without saving)
@@ -78,51 +139,75 @@ function tabDetailsAction(client_id, client_name) {
     $('#bank_account_details_submit_button').fadeOut();
     $('#bank_account_details_edit_icon').fadeTo(400,1).tooltip('enable');
     // Coupons Allotted Tab Reset
-    $('#tab_allotted_coupons').html('');
+    $('#tab_allotted_coupon_group_details').html('');
     // Coupons Group Prices Reset
     $('#tab_coupon_group_prices').html('');
     $('#coupon_group_price_submit_button').fadeOut();
     $('#coupon_group_price_edit_icon').fadeTo(400,1).tooltip('enable');
     // Transaction Graph Reset
-    if (GRAPH['tab_transaction'] != null) {
+    if (GRAPH['tab_payment_transactions'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
-        GRAPH['tab_transaction'].destroy();
+        GRAPH['tab_payment_transactions'].destroy();
     }
     if (GRAPH['tab_coupon_usage'] != null) {
         // Old graph should be removed on modal load to prevent user from seeing the old graph when it is clicked
         GRAPH['tab_coupon_usage'].destroy();
     }
+    // Revenue relationship Tab
+    $('#tab_client_revenue_relationship').html('');
+    $('#tab_client_revenue_settlement_transactions').html('');
     // ###################################################
+
+    // For all the aggregated menus reset to first tab, otherwise old menu will be, and the triggered onClick function's data wouldn't be shown
+    let aggregated_menu_ids = ['#tab_aggregated_revenue_sharing_menu', '#tab_aggregated_coupons_menu'];
+    $.each(aggregated_menu_ids, function(_, node_id) {
+        // Click on the first tab
+        $(node_id).find('.nav-tabs').find('.nav-link')[0].click()
+    });
 
     // Show modal
     $('#clients_detail_modal_label').html(client_name);
-    $("#myTab li:first-child a").tab('show');
+    $("#primary_tablist li:first-child a").tab('show');
     // Get client id
     $('#tab_deatils').find(`input[name="client_id"]`).val(client_id)
     // Update remainig details
-    var url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
+    let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(resp) {
-        var json_data = resp.result.data;
-        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false) {
+        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false, select_input=false, form_type_number_steps=1) {
             // This is areally awesome function
-            var html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" disabled></div>`;
-            var html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
-            var html_body = '';
+            let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" ${form_type == 'number' ? 'step="' + String(form_type_number_steps) + '"':''} disabled></div>`;
+            let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
+            let html_select_input = '';
+            if(select_input) {
+                let representative_exists = false;
+                ORGANIZATION_SALES_REPRESENTATIVE.map(node => {
+                    if(node[0] == form_key_value) {
+                        representative_exists = true;
+                    }
+                    html_select_input += `<option value='${node[0]}' ${node[0] == form_key_value ? 'selected':''}>${node[1]}</option>`;
+                });
+                if(!representative_exists) {
+                    // We need to keep the disable selected option at the top otherwise the required attribute doesn't works
+                    html_select_input = `<option value='' selected disabled>-- No representative assigned --</option>` + html_select_input;
+                }
+                html_select_input = `<div class="col-md-9"><select class="form-control" name="${form_key_name}" required disabled>${html_select_input}</select></div>`;
+            }
+            let html_body = '';
             if(fontawesome_class) {
                 html_body = `<i class="fa fa-${fontawesome_class} fa-lg"></i><div class="small text-muted">${form_name}</div>`;
             } else {
                 html_body = `<div><b>${form_name}</b></div>`;
             }
-            var html = `
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label text-center">
-                    ${html_body}
-                </label>
-                ${textarea ? html_textarea : html_input}
-            </div>`;
+            let html = `
+                <div class="form-group row">
+                    <label class="col-md-3 text-center">${html_body}</label>
+                    ${textarea ? html_textarea : (select_input ? html_select_input : html_input)}
+                </div>`;
             return html;
         }
-        var website_details_html="", owner_details_html = "", account_details_html = "";
+
+        let json_data = resp.result.data;
+        let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -131,7 +216,7 @@ function tabDetailsAction(client_id, client_name) {
         /* Owner Details */
         // The name of form keys used below are also used at submit to pick up data.
         // If you make any change here, make sure they are reflected there as well.
-        var owner_details = JSON.parse(json_data['json_owner_details']);
+        let owner_details = JSON.parse(json_data['json_owner_details']);
         owner_details_html += genFormHTML("user", "Name", "owner_name", owner_details['name']);
         owner_details_html += genFormHTML("phone", "Contact Number", "owner_number_0", owner_details['numbers'][0], "tel");
         owner_details_html += genFormHTML("phone", "Alternate Number", "owner_number_1", owner_details['numbers'][1], "tel");
@@ -144,20 +229,342 @@ function tabDetailsAction(client_id, client_name) {
         account_details_html += genFormHTML(null, "A/c Number", "bank_ac_no", json_data['bank_ac_no']);
         account_details_html += genFormHTML(null, "IFSC Code", "bank_ifsc", json_data['bank_ifsc']);
         account_details_html += genFormHTML(null, "Bank Name", "bank_name", json_data['bank_name']);
+        /* Sales representative details */
+        sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
+
+        /* Client Onboarding Transactions */
+        client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false, 0.01);
+
         $('#website_details').html(website_details_html);
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
+        $('#sales_representative_details').html(sales_representative_details_html);
+        $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
+
         // Add a onlcick action to open website in new tab
         $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
     });
 }
 
-function tabAllottedCouponAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
+function tabAggregatedCouponsMenu() {
+    // This function should correspond to the first tab in the aggregated coupons sub-menu
+    tabAllottedCouponGroupDetails();
+}
+
+function tabAggregatedRevenueSharingMenu() {
+    // This function should correspond to the first tab in the aggregated revenue sharing sub-menu
+    tabClientRevenueRelationship();
+}
+
+function tabPaymentTransactions() {
+    let tab_id = 'tab_payment_transactions';
+    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+
+    let url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var html = "", data = response.result.data;
+        let api_response = response.result.data;
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
+
+        let graph_ds = {
+            'data': [],
+            'unit': unit,
+            'date_format': date_format,
+            'yAxis': []
+        };
+
+        if(api_response['data'].length) {
+            let data = [];
+            $.each(api_response['data'], function(_, node) {
+                data.push({x: node[0], y: node[1]});
+            });
+            graph_ds['data'].push({
+                label: 'Amount',
+                data: data,
+                borderColor: "#36a2eb",
+                fill: false,
+            });
+        }
+        // Draw graph
+        drawLineGraph(graph_ds, tab_id);
+    });
+}
+
+// ####################################################################################################
+
+
+// ####################################### Client's Details Page Functions ############################
+
+function ownerDetailsEdit() {
+    // Remove diabled
+    $('#owner_details').find('input').removeAttr('disabled');
+    $('#owner_details').find('textarea').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Add submit button
+    $('#owner_details_submit_button').fadeIn();
+}
+
+function submitOwnerDetails() {
+    // Check form validity
+    let form_handle = $('#owner_details').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    // The names used for form keys were also written in update function.
+    // If you make any change here, make sure they are reflected there as well.
+    let data = {
+        'name': $('#owner_details').find('[name="owner_name"]').val(),
+        'numbers': [
+            $('#owner_details').find('[name="owner_number_0"]').val(),
+            $('#owner_details').find('[name="owner_number_1"]').val(),
+        ],
+        'emails': [
+            $('#owner_details').find('[name="owner_email_0"]').val(),
+            $('#owner_details').find('[name="owner_email_1"]').val(),
+        ],
+        'address': $('#owner_details').find('[name="owner_address"]').val(),
+        'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
+    };
+    let url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#owner_details').find('input').attr('disabled', true);
+            $('#owner_details').find('textarea').attr('disabled', true);
+            // Fade in the pencil icon
+            $('#owner_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Hide the submit button
+            $('#owner_details_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function bankAccountDetailsEdit() {
+    // Remove diabled
+    $('#bank_account_details').find('input').removeAttr('disabled');
+    // Fade out the pencil icon (hiding would shake elements. hence fading out
+    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+    $('#bank_account_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+    // Add submit button
+    $('#bank_account_details_submit_button').fadeIn();
+}
+
+function submitBankAccountDetails() {
+    let data = {};
+    $.each($('#bank_account_details input'), function(_, node) {
+        data[node.name] = node.value;
+    });
+    let url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+            // Disable the input form fields
+            $('#bank_account_details').find('input').attr('disabled', true);
+            // Fade in the pencil icon and enable the tooltip
+            $('#bank_account_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+            // Hide the submit button
+            $('#bank_account_details_submit_button').fadeOut();
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+
+function salesRepresentativeDetailsEdit(enable_forms_edit=true) {
+    if(enable_forms_edit) {
+        // Remove diabled
+        $('#sales_representative_details').find('select').removeAttr('disabled');
+        // Fade out the pencil icon (hiding would shake elements. hence fading out
+        // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+        $('#sales_representative_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+        // Add submit button
+        $('#sales_representative_details_submit_button').fadeIn();
+    } else {
+        $('#sales_representative_details').find('select').prop('disabled', true);
+        $('#sales_representative_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+        $('#sales_representative_details_submit_button').fadeOut();
+    }
+}
+
+function salesRepresentativeDetailsSubmit(btn_node) {
+    let form_node = $(btn_node).parents('form')
+    if(!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let reprsentative_id = form_node.find("select[name='assigned_sales_representative']").val();
+    let url = `/api/v1/global_user/ajax_clients?action=sales_representative_details_submit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'reprsentative_id': reprsentative_id,
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            // Disable form edits
+            salesRepresentativeDetailsEdit(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function clientOnboardingTransactionsEdit(enable_forms_edit=true) {
+    if(enable_forms_edit) {
+        // Remove diabled
+        $('#client_onboarding_transactions').find('input').removeAttr('disabled');
+        // Fade out the pencil icon (hiding would shake elements. hence fading out
+        // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+        $('#client_onboarding_transactions_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+        // Add submit button
+        $('#client_onboarding_transactions_submit_button').fadeIn();
+    } else {
+        $('#client_onboarding_transactions').find('input').prop('disabled', true);
+        $('#client_onboarding_transactions_edit_icon').fadeTo(400, 1).tooltip('enable');
+        $('#client_onboarding_transactions_submit_button').fadeOut();
+    }
+}
+
+function clientOnboardingTransactionsSubmit(btn_node) {
+    let form_node = $(btn_node).parents('form')
+    if(!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let client_onboard_amount = form_node.find("[name='client_onboard_amount']").val();
+
+    // If no amount was updated, then we don't make any API call and just disable the fields on submit
+    if(!client_onboard_amount) {
+        clientOnboardingTransactionsEdit(false);
+    }
+    // Update server
+    let url = `/api/v1/global_user/ajax_clients?action=client_onboarding_transactions_submit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'client_onboard_amount': client_onboard_amount,
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            // Disable form edits
+            clientOnboardingTransactionsEdit(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+
+// ####################################################################################################
+
+
+// ######################################## Coupon's Tab Functions ####################################
+
+function tabCouponUsage() {
+    let tab_id = 'tab_coupon_usage';
+    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
+    $.get(url, function(resp) {
+        let api_response = resp.result.data;
+        let unit = api_response['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
+
+        let graph_ds = {
+            'data': [],
+            'unit': unit,
+            'date_format': date_format,
+            'yAxis': [],
+        };
+
+        if(api_response['data'].length) {
+            let coupon_usage_data = [];
+            let availabel_coupon_data = [];
+            $.each(api_response['data'], function(_, node) {
+                coupon_usage_data.push({x: node[0], y:node[1]});
+                availabel_coupon_data.push({x: node[0], y: node[2]});
+            });
+            
+            // Push coupon_usage_data
+            graph_ds['data'].push({
+                label: 'Coupon Usage',
+                data: coupon_usage_data,
+                fill: false,
+                borderColor: "#ff6384",
+                yAxisID: 'y-axis-1',
+            });
+
+            // Push availabel_coupon_data
+            graph_ds['data'].push({
+                label: 'Available Coupons',
+                data: availabel_coupon_data,
+                fill: false,
+                borderColor: "#36a2eb",
+                yAxisID: 'y-axis-2',
+            });
+
+            // Configuration for y-axis
+            graph_ds['yAxis'] = [
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    id: 'y-axis-1',
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Coupon Usage',
+                    }
+                },
+                {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    id: 'y-axis-2',
+                    gridLines: {
+                        drawOnChartArea: false,     // only want the grid lines for one axis to show up
+                    },
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Available Coupons',
+                    }
+                }
+            ];
+        }
+        drawLineGraph(graph_ds, tab_id);
+    });
+}
+
+function tabAllottedCouponGroupDetails() {
+    if(!getCurrentClientId()) {
+        // Their is a weird behaviour that need investigation. When the client details menu is popped out some API call for the
+        // aggregated menu are made automatically, even befor the client id is set. Until that issue is not investoigated futher,
+        // I am returnign back the control, without going further
+        return
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=allotted_coupon_detail&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(response) {
+        let html = "", data = response.result.data;
         if(data.length) {
-            var html = "", exams_covered=null;
+            let exams_covered=null;
             $.each(data, function(_, row) {
                 if(row[0] in PURCHASABLE_COUPON_GROUP_DETAILS) {
                     exams_covered = PURCHASABLE_COUPON_GROUP_DETAILS[row[0]]['coverage'].join(', ');
@@ -203,17 +610,16 @@ function tabAllottedCouponAction() {
                     <div class="text-muted">No Coupons Allotted</div>
                 </div>`;
         }
-        $('#tab_allotted_coupons').html(html);
+        $('#tab_allotted_coupon_group_details').html(html);
         $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltips
     });
 }
 
-function tabCouponGroupPricesAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
+function tabCouponGroupPricesViewUpdate() {
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices&client_id=${getCurrentClientId()}`;
     $.getJSON(url, function(response) {
-        var html = "", data = response.result.data;
+        let html = "", data = response.result.data;
         if(data.length) {
-            var html = "";
             $.each(data, function(_, row) {
                 html += `
                     <tr>
@@ -267,246 +673,32 @@ function tabCouponGroupPricesAction() {
     });
 }
 
-function tabClientRelationshipAction() {
-    var url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(resp) {
-        var data = JSON.parse(resp.result.data);
-        if (data['model_code'] == 1) {
-            var html = "";
-            // For each table
-            $.each(data['model_breakdown'], function(pack_type, packs) {
-                // For each pack type
-                var temp = "";
-                $.each(packs, function(duration, base_val) {
-                    temp += `
-                        <tr>
-                            <td>${duration}</td>
-                            <td>${base_val}</td>
-                        </tr>`;
-                });
-                html += `
-                    <table class="table table-responsive-sm table-hover table-bordered text-center animated fadeIn">
-                        <thead class="thead-light">
-                            <tr>
-                                <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
-                            </tr>
-                        </thead>
-                        <thead>
-                            <tr>
-                                <th>Days</th>
-                                <th>Base Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${temp}
-                        </tbody>
-                    </table>`;
-            });
-            $('#tab_client_relationship').html(html);
-        } else if(data['model_code'] == 2) {
-            var html = `
-                <form class="form-horizontal">
-                    <div class="form-group row">
-                        <label class="col-md-3 col-form-label">Revenue Share %</label>
-                        <div class="col-md-9">
-                            <input class="form-control" type="text" disabled="" placeholder=${data['model_breakdown']}>
-                        </div>
-                    </div>
-                </form>`;
-            $('#tab_client_relationship').html(html);
-        }
-    });
-}
-
-function tabGraphAction() {
-    var tab_id = 'tab_transaction';
-    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
-
-    var url = `/api/v1/global_user/ajax_clients?action=payment_details&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(response) {
-        var api_response = response.result.data;
-        var unit = api_response['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
-
-        var sales_graph_ds = {
-            'data': [],
-            'date': [],
-        };
-        // Update sales_graph_ds, this will be used by createGraph
-        $.each(api_response['data'], function(_, data) {
-            sales_graph_ds['date'].push(data[0]);
-            sales_graph_ds['data'].push(data[1]);
-        });
-        // Draw graph
-        createGraph(sales_graph_ds, date_format, unit, tab_id);
-    });
-}
-
-function tabCouponUsage() {
-    var tab_id = 'tab_coupon_usage';
-    $(`#${tab_id} .no_data`).hide();         // Hide empty HTML message in general. Doing it after the API call make it persist in eye for few seconds
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_usage&client_id=${getCurrentClientId()}`;
-    $.getJSON(url, function(resp) {
-        var api_response = resp.result.data;
-        var unit = api_response['date_unit'], date_format = null;
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
-
-        var graph_ds = {
-            'coupon_usage': [],
-            'availabel_coupon': [],
-            'date': [],
-        };
-
-        $.each(api_response['data'], function(_, node) {
-            graph_ds['coupon_usage'].push(node[1]);
-            graph_ds['date'].push(node[0]);
-        });
-
-        // Getting data for available coupon for each date of coupon usage
-        url = `/api/v1/global_user/ajax_clients?action=available_coupon&client_id=${getCurrentClientId()}`;
-        $.post(url, JSON.stringify(graph_ds['date']), function(resp) {
+function tabManualAllotCoupon() {
+    function updateCouponGroupDropdown() {
+        let url = `/api/v1/global_user/ajax_clients?action=get_coupon_group_names&client_id=${getCurrentClientId()}`;
+        $.get(url, function(resp) {
             if(resp.status) {
-                graph_ds['available_coupon'] = resp.result.data.available_coupon;
-                createGraph(graph_ds, date_format, unit, tab_id, false);
+                let resp_data = resp.result.data;
+                let html = "";
+                $.each(resp_data, function(_, node) {
+                    html += `<option value='${node[0]}'>${node[1]} (${node[2]} days) </option>`;
+                });
+                $(`#tab_manual_allot_coupon select[name="coupon_group"]`).html(html)[0].selectedIndex = -1;
             }
         });
-    });
-}
-
-function createGraph(dataset, date_format, unit, tab_id, transaction_graph = true) {
-    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-
-    if (GRAPH[tab_id] != null) {
-        GRAPH[tab_id].destroy();                            // Destroy graph if already exist
+        // Update sales representative dropdown
+        let sales_representative_html = '';
+        ORGANIZATION_SALES_REPRESENTATIVE.map(node => {
+            sales_representative_html += `<option value='${node[0]}'>${node[1]}</option>`;
+        });
+        $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).html(sales_representative_html)[0].selectedIndex = -1;
     }
 
-    if(!dataset['date'].length) {
-        $(`#${tab_id} .canvasAreaWrapper`).hide();          // Hide canvas
-        $(`#${tab_id} .no_data`).fadeIn();                  // Show no-data message
-        return;
-    }
-
-    // Showing graph initially makes the graph animation visible
-    $(`#${tab_id} .canvasAreaWrapper`).fadeIn();           // Show canvas
-    $(`#${tab_id} .no_data`).hide();                       // Hide no-data message
-    $(`#${tab_id} canvas`).prop('height', 300);            // Explicit height setting
-
-    var datasets = [], y_axes = [], labels = dataset['date'];
-    if(transaction_graph) {
-        datasets = [{
-            "label": 'Transaction Amount',
-            "data": dataset['data'],
-            "fill" : false,
-            "borderColor": "#36a2eb",
-        }];
-    } else {
-        datasets =  [{
-            "label": "Coupon Usage",
-            "data": dataset['coupon_usage'],
-            "fill": false,
-            "borderColor": "#ff6384",
-            'yAxisID': 'y-axis-1',
-        }, 
-        {
-            "label": "Available Coupons",
-            "data":  dataset['available_coupon'],
-            "fill": false,
-            "borderColor": "#36a2eb",
-            'yAxisID': 'y-axis-2',
-        }];
-        y_axes = [
-            {
-                type: 'linear',
-                display: true,
-                position: 'left',
-                id: 'y-axis-1',
-                scaleLabel: {
-                    display: true,
-                    labelString: 'Coupon Usage',
-                }
-            },
-            {
-                type: 'linear',
-                display: true,
-                position: 'right',
-                id: 'y-axis-2',
-                gridLines: {
-                    drawOnChartArea: false,     // only want the grid lines for one axis to show up
-                },
-                scaleLabel: {
-                    display: true,
-                    labelString: 'Available Coupons',
-                }
-            }
-        ];
-    }
-
-    // Prepare chart
-    GRAPH[tab_id] = new Chart($(`#${tab_id} canvas`), {
-        responsive: true,
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: datasets,
-        },
-        options: {
-            scales: {
-                xAxes: [{
-                    type: 'time',
-                    distribution: 'series',
-                    time: {
-                        tooltipFormat: date_format,
-                        unit: unit,
-                    },
-                    ticks: {
-                        autoSkip: true,
-                        autoSkipPadding: 90,
-                        maxRotation: 0          // We don't trust chart.js for this
-                    }
-                }],
-                yAxes: y_axes,
-            },
-            tooltips: {
-                mode: 'index',                  // Show information of all datasets on hover
-                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
-                intersect: false
-            },
-            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
-        }
-    });
-}
-
-function ownerDetailsEdit() {
-    // Remove diabled
-    $('#owner_details').find('input').removeAttr('disabled');
-    $('#owner_details').find('textarea').removeAttr('disabled');
-    // Fade out the pencil icon (hiding would shake elements. hence fading out
-    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
-    $('#owner_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
-    // Add submit button
-    $('#owner_details_submit_button').fadeIn();
-}
-
-function bankAccountDetailsEdit() {
-    // Remove diabled
-    $('#bank_account_details').find('input').removeAttr('disabled');
-    // Fade out the pencil icon (hiding would shake elements. hence fading out
-    // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
-    $('#bank_account_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
-    // Add submit button
-    $('#bank_account_details_submit_button').fadeIn();
+    $('#manual_created_coupons_table').html('');
+    $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val('');
+    $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val('');
+    updateCreatedCouponsTable();                                            // Update Created Coupons Table
+    updateCouponGroupDropdown();                                            // Update Coupon Group Dropdown
 }
 
 function couponGroupPriceEdit() {
@@ -519,78 +711,12 @@ function couponGroupPriceEdit() {
     $('#coupon_group_price_submit_button').fadeIn();
 }
 
-function submitOwnerDetails() {
-    // Check form validity
-    var form_handle = $('#owner_details').parent();
-    if(!form_handle[0].checkValidity()) {
-        form_handle.find(':submit').click();
-        return false;
-    }
-    // The names used for form keys were also written in update function.
-    // If you make any change here, make sure they are reflected there as well.
-    var data = {
-        'name': $('#owner_details').find('[name="owner_name"]').val(),
-        'numbers': [
-            $('#owner_details').find('[name="owner_number_0"]').val(),
-            $('#owner_details').find('[name="owner_number_1"]').val(),
-        ],
-        'emails': [
-            $('#owner_details').find('[name="owner_email_0"]').val(),
-            $('#owner_details').find('[name="owner_email_1"]').val(),
-        ],
-        'address': $('#owner_details').find('[name="owner_address"]').val(),
-        'birthday': $('#owner_details').find('[name="owner_birthday"]').val()
-    };
-    var url = `/api/v1/global_user/ajax_clients?action=owner_detail_submit&client_id=${getCurrentClientId()}`;
-    $.post(url, JSON.stringify(data), function(resp) {
-        if(resp.status) {
-            // Disable the input form fields
-            $('#owner_details').find('input').attr('disabled', true);
-            $('#owner_details').find('textarea').attr('disabled', true);
-            // Fade in the pencil icon
-            $('#owner_details_edit_icon').fadeTo(400, 1).tooltip('enable');
-            // Hide the submit button
-            $('#owner_details_submit_button').fadeOut();
-            // Show notification
-            generateAlert(true, "Updated Successfully !");
-        } else {
-            generateAlert(false, resp.msg);
-        }
-    }).fail(function() {
-        generateAlert(false, "Something went wrong");
-    })
-}
-
-function submitBankAccountDetails() {
-    var data = {};
-    $.each($('#bank_account_details input'), function(_, node) {
-        data[node.name] = node.value;
-    });
-    var url = `/api/v1/global_user/ajax_clients?action=bank_account_details_submit&client_id=${getCurrentClientId()}`;
-    $.post(url, JSON.stringify(data), function(resp) {
-        if(resp.status) {
-            // Disable the input form fields
-            $('#bank_account_details').find('input').attr('disabled', true);
-            // Fade in the pencil icon
-            $('#bank_account_details_edit_icon').fadeTo(400, 1).tooltip('enable');
-            // Hide the submit button
-            $('#bank_account_details_submit_button').fadeOut();
-            // Show notification
-            generateAlert(true, "Updated Successfully !");
-        } else {
-            generateAlert(false, resp.msg);
-        }
-    }).fail(function() {
-        generateAlert(false, "Something went wrong");
-    })
-}
-
 function submitCouponGroupPriceEdit() {
-    var data = {};
+    let data = {};
     $.each($('#tab_coupon_group_prices input'), function(_, node) {
         data[node.name] = parseFloat(node.value);
     });
-    var url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
+    let url = `/api/v1/global_user/ajax_clients?action=coupon_group_prices_submit&client_id=${getCurrentClientId()}`;
     $.post(url, JSON.stringify(data), function(resp) {
         if(resp.status) {
             // Disable the input form fields
@@ -606,17 +732,492 @@ function submitCouponGroupPriceEdit() {
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
-    })
+    });
+}
+
+function updateCreatedCouponsTable(page_id = 1) {
+    function generateCouponsHistoryTableHTML(data) {
+        let html = "";
+        if(data.length) {
+            $.each(data, function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${node[1]}</td>
+                        <td>${node[2]}</td>
+                        <td>${node[4]}</td>
+                        <td>${node[5]}</td>
+                        <td>${node[6]}</td>
+                        <td>${node[7]}</td>
+                        <td style="min-width: 17em">
+                            <div>${showFormattedDate(node[3])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[3])}</div>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Admin User</th>
+                                <th>Sales Representative</th>
+                                <th>Coupon Group</th>
+                                <th>Validity(Days)</th>
+                                <th>Coupon Count</th>
+                                <th>
+                                    <div>Sales Amount</div>
+                                    <div class="small text-muted">Exclusive of GST</div>
+                                </th>
+                                <th>Date Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>`;
+        }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=get_created_coupons_data&client_id=${getCurrentClientId()}&page=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                html_table = generateCouponsHistoryTableHTML(json_data['paged_results']);
+                let no_of_pages = Math.ceil(json_data['count'] / 10);
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="updateCreatedCouponsTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <nav aria-label="...">
+                            <ul class="pagination flex-wrap">
+                                ${html_footer}
+                            </ul>
+                        </nav>`;
+                }
+            }
+            $('#manual_created_coupons_table').html(html_table);
+            $('#manual_created_coupons_pagination').html(html_footer);
+        }
+    });
+
+}
+
+function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_name) {
+    let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let csvColumnTitle = 'S. No,Coupon Code,Validity(Days)\n';
+            let csvData = csvColumnTitle;
+
+            $.each(json_data, function(idx, row) {
+                csvData += `${idx+1},"${row[0]}",${row[1]}\n`;
+            });
+
+            // Check if the element is already in DOM
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                        // Need to append a hidden link in present DOM
+            }
+            let hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);               // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;                 // File name
+            hiddenElement.click();                                                                  // Auto click the hidden link to generate the CSV file
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function manualAllotCouponFormSubmit() {
+    let form_handle = $('#tab_manual_allot_coupon form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+
+    if(!confirm("Are you sure ?")) {
+        return false;
+    }
+
+    let sales_representative_id = $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`).val();
+    let coupon_group_id = $(`#tab_manual_allot_coupon select[name="coupon_group"]`).val();
+    let coupon_quantity = $('#tab_manual_allot_coupon input[name="coupon_quantity"]').val();
+    let coupon_sales_amount = $('#tab_manual_allot_coupon input[name="coupon_sales_amount"]').val();
+    let coupon_creation_reason = $('#tab_manual_allot_coupon input[name="coupon_creation_reason"]').val();
+
+    let request_ds = {
+        'sales_representative_id': sales_representative_id,
+        'coupon_group': coupon_group_id,
+        'coupon_quantity': coupon_quantity,
+        'coupon_sales_amount': parseFloat(coupon_sales_amount),
+        'coupon_creation_reason': coupon_creation_reason
+    };
+
+    $('button[name="allot_coupons_btn"]').prop('disabled', true);                                   // Disable Allot coupon button
+    let url = `/api/v1/global_user/ajax_clients?action=create_coupons&client_id=${getCurrentClientId()}`;
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            updateCreatedCouponsTable();                                                            // Update created coupons table to show recently created coupons
+            generateAlert(true, 'Successfully Alloted');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+            $(`#tab_manual_allot_coupon select[name="coupon_group"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
+            $(`#tab_manual_allot_coupon input[name="coupon_quantity"]`).val('');                    // Reset coupon_quantity dropdown
+            $(`#tab_manual_allot_coupon input[name="coupon_creation_reason"]`).val('');             // Reset coupon creation reason
+            $(`#tab_manual_allot_coupon input[name="coupon_sales_amount"]`).val('');                // Reset coupon sales amount
+            $(`#tab_manual_allot_coupon select[name="sales_representative_id"]`)[0].selectedIndex = -1;        // Reset coupon_group dropdown
+        } else {
+            generateAlert(false, 'Something went wrong');
+            $('button[name="allot_coupons_btn"]').prop('disabled', false);                          // Enable Allot coupon button
+        }
+    }).fail(function() {
+        generateAlert(false, 'Something went wrong');
+        $('button[name="allot_coupons_btn"]').prop('disabled', false);                              // Enable Allot coupon button
+    });
+}
+
+// ####################################################################################################
+
+
+// ############################# Runtime Revenue Sharing Functions ####################################
+
+function tabClientRevenueSettlementTransactions(page_id=1) {
+    function generateRevenueSharingTransactionsTableHTML(data) {
+        let html = "";
+        if(data.length) {
+            $.each(data, function(idx, node) {
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${node[0]}</td>
+                        <td>
+                            <div>${node[1]}</div>
+                            <div class="small text-muted">Validity: ${node[2]} days</div>
+                        </td>
+                        <td>${node[3]}</td>
+                        <td>${node[4]}</td>
+                        <td>${node[5] === null ? '-' : node[5]}</td>
+                        <td style="min-width: 17em">
+                            <div>${showFormattedDate(node[6])}</div>
+                            <div class="small text-muted">${getTimeDifference(node[6])}</div>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Package Name</th>
+                                <th>Package Type</th>
+                                <th>Amount</th>
+                                <th>Client Earning</th>
+                                <th>Date Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>${html}</tbody>
+                    </table>
+                </div>`;
+        }
+        return html;
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=get_revenue_settlement_transactions&client_id=${getCurrentClientId()}&page=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data, html='';
+            if(json_data['paged_results'].length) {
+                let html_table = "", html_footer = "";
+                html_table = generateRevenueSharingTransactionsTableHTML(json_data['paged_results']);
+                let no_of_pages = json_data['page_count'];
+                if(no_of_pages > 1) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){
+                        if(isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            html_footer += `
+                                <li onclick="tabClientRevenueSettlementTransactions(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <div class="row justify-content-center mt-3">
+                            <nav aria-label="...">
+                                <ul class="pagination flex-wrap">
+                                    ${html_footer}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+                html = html_table + html_footer;
+            } else {
+                html = `
+                    <div class="text-center">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No payment transactions happened for this client</div>
+                    </div>`;
+            }
+            $('#tab_client_revenue_settlement_transactions').html(html);
+        }
+    });
+}
+
+function tabClientRevenueRelationship() {
+    function generateHTMLData(revenue_relationship) {
+        let html = '';
+        if (revenue_relationship['model_code'] == 1) {
+            $.each(revenue_relationship['model_breakdown'], function(pack_type, node_pack_type) {
+                let table_html = '';
+                $.each(node_pack_type, function(validity, base_price) {
+                    table_html += `
+                        <tr>
+                            <th>${validity}</th>
+                            <th>${base_price}</th>
+                        </tr>
+                        `;
+                });
+                table_html = `
+                    <table class="table table-sm table-hover table-bordered text-center">
+                    <thead class="thead-light">
+                    <tr>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                    </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Days</th>
+                            <th>Base Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${table_html}
+                    </tbody>
+                    </table>`;
+                html += table_html;
+            });
+            // Without table responsiveness being on the outer div block, a table with 2 columns is not occupying 100% width of the parent container
+            html = `
+                <p class="text-center font-weight-bold"><u>Base Price Model</u></p>
+                <div class="table-responsive">
+                    ${html}
+                </div>`;
+        } else if(revenue_relationship['model_code'] == 2) {
+            html = `
+                <p class="text-center font-weight-bold"><u>Percent Share Model</u></p>
+                <form class="form-horizontal">
+                    <div class="form-group row justify-content-center text-center">
+                        <label class="col-lg-2 col-form-label">
+                            <div><strong>Revenue Share %</strong></div>
+                            <div class="small text-muted">Percentage of selling price I receive from EduGorilla</div>
+                        </label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" disabled="" placeholder=${revenue_relationship['model_breakdown']}>
+                        </div>
+                    </div>
+                </form>`;
+        }
+        return html;
+    }
+
+    if(!getCurrentClientId()) {
+        // Their is a weird behaviour that need investigation. When the client details menu is popped out some API call for the
+        // aggregated menu are made automatically, even befor the client id is set. Until that issue is not investoigated futher,
+        // I am returnign back the control, without going further
+        return
+    }
+
+    let url = `/api/v1/global_user/ajax_clients?action=revenue_relationship_details&client_id=${getCurrentClientId()}`;
+    $.getJSON(url, function(resp) {
+        let html = "";
+        if(resp.status) {
+            let revenue_relationship = {
+                'model_code': resp.result.data['revenue_relationship_model_code'],
+                'model_breakdown': JSON.parse(resp.result.data['revenue_relationship_breakdown'])
+            }
+            html = generateHTMLData(revenue_relationship);
+        } else {
+            html = `
+                <div class="text-center">
+                    <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                    <div class="text-muted">${resp.msg}</div>
+                </div>`;
+        }
+        $('#tab_client_revenue_relationship').html(html);
+    });
+}
+
+// ####################################################################################################
+
+
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    let keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
+// ####################################################################################################
+
+
+//################################### CHARTJS LINE-GRAPH DRAWER #######################################
+
+function drawLineGraph(graph_ds, tab_id, tooltip_callback=false) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+
+    if (GRAPH[tab_id] != null) {
+        GRAPH[tab_id].destroy();                            // Destroy graph if already exist
+    }
+
+    if(!graph_ds['data'].length) {
+        $(`#${tab_id} .canvasAreaWrapper`).hide();          // Hide canvas
+        $(`#${tab_id} .no_data`).fadeIn();                  // Show no-data message
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $(`#${tab_id} .canvasAreaWrapper`).fadeIn();           // Show canvas
+    $(`#${tab_id} .no_data`).hide();                       // Hide no-data message
+    $(`#${tab_id} canvas`).prop('height', 300);            // Explicit height setting
+
+    // Prepare chart
+    GRAPH[tab_id] = new Chart($(`#${tab_id} canvas`), {
+        responsive: true,
+        type: 'line',
+        data: {
+            datasets: graph_ds['data']
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: graph_ds['date_format'],
+                        unit: graph_ds['unit'],
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: graph_ds['yAxis'],
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+                intersect: false,
+                callbacks: {
+                    footer: function(tooltipItems, data) {
+                        if(tooltip_callback) {
+                            let idx = tooltipItems[0].index;
+                            let dataset_index = tooltipItems[0].datasetIndex;
+                            let recurrent_user_percent = data.datasets[dataset_index].data[idx].z;
+                            return [`Percentage: ${recurrent_user_percent}%`];
+                        }
+                    }
+                }
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+}
+
+// ####################################################################################################
+
+
+//################################### UTILITY FUNCTIONS ###############################################
+
+
+function updateGlobalVariableSalesRepresentatives() {
+    let url =  '/api/v1/global_user/ajax_clients?action=get_organization_sales_representatives'
+    $.get(url, function(resp) {
+        if(resp.status) {
+            ORGANIZATION_SALES_REPRESENTATIVE = resp.result.data;
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
 }
 
 
-//######## UTILITY FUNCTIONS #################################
+function applyFilters() {
+    // If any filter is appliled, render graph and table data for that filter
+    getClientsDetails();
+}
+
+function resetFilters() {
+    $('#brand_name').val('');
+    // Reset date filter
+    updateDatedaterangepickerValue();
+    getClientsDetails();
+};
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    var brand_name = ($('#brand_name').val() || '').trim();
+    if(!brand_name) {
+        brand_name = null;
+    }
+    request_ds['brand_name'] = brand_name;
+    var from_date = null, to_date = null;
+    if($("#date_filter").val()) {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+    return request_ds;
+}
 
 function initializePurchasableCouponGroupsDetails() {
     // Get a general detail of by the coupongrpoups: 'coverage', 'validity', 'level_applicable'
     // Currently its not obtained with the API call: loadPurchasableCouponGroups()
     // for maximum generalization and also the fact this API calls result needs to group the data obtained by coupon-groups
-    var url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
+    let url = "/api/v1/global_user/ajax_clients?action=get_purchasable_coupon_groups_details";
     $.getJSON(url, function(resp) {
         // Update global variable for later re-use
         $.each(resp.result.data, function(_, cg) {
@@ -638,6 +1239,39 @@ function initializePurchasableCouponGroupsDetails() {
     });
 }
 
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(365, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
+}
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 365;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
+}
+
 function getCurrentClientId() {
     return $('#tab_deatils input[name="client_id"]').val();
 }
@@ -654,14 +1288,14 @@ function getStandardDate(date) {
 function showFormattedDate(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     date = getStandardDate(date);
-    var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
     date = getStandardDate(date);
-    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
-    var unit_val = 0;
+    let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    let unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
         return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
@@ -677,6 +1311,21 @@ function getTimeDifference(date) {
     }
 }
 
+function pagination(current, last) {
+    // pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
+
 function generateAlert(status, msg) {
     $('.egAlertTop div').removeClass('alert-success');
     $('.egAlertTop div').removeClass('alert-danger');
@@ -690,4 +1339,4 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
-//############################################################
+// ####################################################################################################

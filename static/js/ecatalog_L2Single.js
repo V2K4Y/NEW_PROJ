@@ -94,12 +94,30 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.freshSinglePackageData = {};
 	$scope.packPrice = null;
 	$scope.totalTestCount = 0;
-
+	$scope.minimumPackPrice = 99999;
+	$scope.vernacularStaticTextContent = null;
+    $scope.quizes=[];
+	$scope.limit=0;
+	$scope.dropdown=0;
+	$scope.show_more_quizes=1;
+	$scope.show_quizes_section=0;
+	$scope.begin=0;
+	
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
-
+	
+    $scope.Load_more_quizes = function() {
+		$scope.limit+=10;
+		$scope.begin=0;
+		if ($scope.limit>=$scope.quizes.length)
+		{
+			$scope.show_more_quizes=0;
+		}
+	}
+	
 	$scope.load = function() {
+		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
@@ -128,6 +146,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
+					$scope.quizes=$scope.all_test.quizes;
+					if ($scope.quizes.length>0)
+					{
+						$scope.show_quizes_section=1;
+						$scope.Load_more_quizes();
+					}
 					$rootScope.root_user_data = result.data.result.user;
 					$scope.sub_data = $scope.all_test.L3[0];
 					$scope.toggle_div($scope.sub_data.name);
@@ -223,6 +247,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				var rawPackages = data.result.data.data;
 				var rawPackagesMeta = data.result.data.meta;
 				rawPackages.forEach(function(rawPackage, _) {
+					if ($scope.minimumPackPrice > rawPackage[0]) {
+						$scope.minimumPackPrice = rawPackage[0];
+					}
 					var packIndexId = $scope.freshPackageData.findIndex(arr => arr.bundle_id == rawPackage[5]);
 					if (packIndexId > -1) {
 						$scope.freshPackageData[packIndexId].varieties.push(rawPackage);
@@ -332,6 +359,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.redirectPack = function () {
 		var val = $("input:radio[name=radio-group-normal]:checked").val();
+		var l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		if (val.includes('?')) {
+			val += "&source=exam&id="+l2_id;
+		}
+		else {
+			val += "?source=exam&id="+l2_id;
+		}
 		if(val){
 			location.href = val;
 		}
@@ -369,23 +403,50 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
+				$timeout(function() {
+					var meta_title = $('meta[name=title]').attr("content");
+					var meta_description = $('meta[name=description]').attr("content");
+					if (!meta_title) {
+						$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
+					}
+					if (!meta_description) {
+						$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
+					}
+				}, 200);
 			}
 			else {
-				$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
-				$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
+				$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
+				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			var page_data = response.data.page_data;
-			$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
-			angular.forEach(page_data, function(value, index) {
-				if(index > 0) {
-					$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
-				}
-			});
+			if (page_data[0]) {
+				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
+				angular.forEach(page_data, function(value, index) {
+					if(index > 0) {
+						$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
+					}
+				});
+			}
+
+			if (response.data.page_title) {
+		        $('title').text(response.data.page_title);
+			}
+			if (response.data.hide_breadcrumb) {
+				$('.TSeries_Breadcrumb').hide();
+			}
+			else {
+				$('.TSeries_Breadcrumb').show();
+			}
+			if (response.data.logo_redirect_url) {
+				$('.TsH_logo_image a').attr('href', response.data.logo_redirect_url);
+			}
+			
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
 			$("head").append(`<meta name="description" content="Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.">`);
-            console.log("Something went wrong! Please try again later!");
+			$('.TSeries_Breadcrumb').show();
+			console.log("Something went wrong! Please try again later!");
 		});
 	}
 	$scope.setSideBarPosition = function (aa=null) {
@@ -459,6 +520,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var l2_id = document.getElementById('idL2').innerText;
 		var sku_raw = '';
 		var all_reviews = '';
+		var all_offers = '';
 		for(var i=0; i<7; i++) {
 			sku_raw += l2_id;
 			if (i > 3) continue;
@@ -477,6 +539,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			all_reviews += r;
 		}
 		all_reviews = all_reviews.slice(0, all_reviews.length-1);
+		for(let i=0; i<$scope.freshPackageData.length; i++) {
+			let f = `{
+				"@type": "Offer",
+				"url": "${location.origin+location.pathname}",
+				"name": "${$scope.freshPackageData[i].name}",
+				"priceCurrency": "INR",
+				"price": "${$scope.freshPackageData[i].varieties[0][0]}",
+				"priceValidUntil": "2021-05-29",
+				"availability": "http://schema.org/InStock",
+				"seller": {
+					"@type": "Organization",
+					"name": "${brand_name}"
+				}
+			},`;
+			all_offers += f;
+		}
+		all_offers = all_offers.slice(0, all_offers.length-1);
 		var sku = Math.abs(sku_raw).toString(32);
 		var str = new Date().getTime();
 		var a = `<script type = "application/ld+json" > {
@@ -523,20 +602,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"image": "${location.origin}/static/images/og_image.png",
 				"headline": "${document.title}",
 				"datePublished": "2019-08-02T07:00:00.000Z",
-				"dateModified": "2019-08-02T07:00:00.000Z",
+				"dateModified": "${new Date(new Date().setDate(new Date().getDate() - 1)).toISOString()}",
 				"author": {
-					"@type": "Organization",
-					"name": "${document.getElementById('brand_name').innerText}"
+					"@type": "Person",
+					"name": "Rohit Manglik",
+					"url": ""
 				},
 				"publisher": {
 					"@type": "Organization",
 					"name": "${document.getElementById('brand_name').innerText}",
+					"url": "https://edugorilla.com/",
 					"logo": {
 						"@type": "ImageObject",
 						"url": "${location.origin}/static/images/og_image.png"
 					}
 				},
-				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now."
+				"description": "The most expected ${document.getElementById('titleL2').innerText} mock test questions - ${document.getElementById('titleL2').innerText} online test series by ${document.getElementById('brand_name').innerText}. Practice ${document.getElementById('titleL2').innerText} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!",
+				"keywords": ["${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Mock Test","${document.getElementById('titleL2').innerText} Mock Tests","${document.getElementById('titleL2').innerText} Test Series","${document.getElementById('titleL2').innerText} Online Test Series","${document.getElementById('titleL2').innerText} Practice Test","${document.getElementById('titleL2').innerText} Syllabus","Notification for ${document.getElementById('titleL2').innerText}","Application Details of ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Eligibility Criteria","${document.getElementById('titleL2').innerText} Exam Pattern","Vacancy Details for ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Exam Date","${document.getElementById('titleL2').innerText} Cut off]"]
 				},
 				{
 				"@type": "Product",
@@ -559,14 +641,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
 					"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
 				},
-				"offers": {
-					"@type": "Offer",
-					"url": "${location.origin+location.pathname}",
-					"priceCurrency": "INR",
-					"price": "${$scope.packMinPrice}",
-					"priceValidUntil": "2020-05-29",
-					"availability": "http://schema.org/InStock"
-				}
+				"offers": [
+					${all_offers}
+				]
 			}]
 		} </script>`;
 		$scope.schemaGenerated = true;
@@ -580,6 +657,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$(".intro_div").css('max-height', 'unset');
 		$('#read_more').hide();
 		$scope.setSideBarPosition();
+	};
+
+	// Get text data for different languages from json file to use on page
+	function getVernacularTextContent(lang_code) {
+		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
+		$http.get(json_file_path).then(function Success(response) {
+			$scope.vernacularStaticTextContent = response.data;
+		},
+		function Error(response) {
+			if (response.status == 404) {
+				getVernacularTextContent("1")
+			}
+		});
+	}
+
+	// initialize language code
+	function getLanguageCode() {
+		var languageCode = $.cookie("lang");
+		if (!languageCode) {
+			languageCode = "1"
+		}
+		return languageCode
 	};
 }]);
 })(angular);

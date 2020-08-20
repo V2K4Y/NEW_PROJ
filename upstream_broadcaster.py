@@ -22,7 +22,9 @@ import logging
 from os.path import dirname, join, exists
 import os, glob
 import subprocess
-from handlers.services import manage_test_json_data
+import asyncio
+from datetime import datetime, timedelta
+from dateutil import tz
 
 dotenv_path = join(dirname(__file__), '.env')
 load_dotenv(dotenv_path)
@@ -58,8 +60,6 @@ class PluggableImportProcess(RequestHandler):
         session_id = self.get_body_argument('session_id')
         eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
         user_cookie = self.get_body_argument('user_cookie')
-        if str(eg_hosttable_prefix) != os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
-            return self.write("0")
         ##############################################################
         service_file = 'handlers/services/pluggable_import.py'
         existing_processes = next(os.walk(os.getenv("PLUGGABLE_IMPORT_QUEUE_PATH")))[1]
@@ -69,24 +69,17 @@ class PluggableImportProcess(RequestHandler):
         return self.write("1")
 
 
-class DumpTestJson(RequestHandler):
+class ImportDocxProcess(RequestHandler):
     async def post(self):
         ##############################################################
-        # current_user = self.get_body_argument('current_user')
-        # eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
-        test_ids = self.get_body_argument('test_id').split(',')
-        test_ids = [int(test_id) for test_id in test_ids]
-        media_target_path = self.get_body_argument('media_target_path')
-        current_user = self.get_body_argument('current_user')
-        ##############################################################
-        zip_file_path = manage_test_json_data.dumpTestJsonData(test_ids, media_target_path, current_user)
-        self.write(zip_file_path)
-
-class RemoveTestJsonZip(RequestHandler):
-    def get(self):
-        print(os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'))
-        manage_test_json_data.deleteZipFiles(os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'))
-        self.write("1")
+        import_id       = self.get_body_argument('import_id')
+        user_cookie    = self.get_body_argument('user_cookie')
+        testDataJson    = self.get_body_argument('testDataJson')
+        PYTHON_PATH     = 'python'
+        #############################################################
+        service_file = 'handlers/services/import_docx.py'
+        cmd = [PYTHON_PATH, service_file, import_id, user_cookie , testDataJson]
+        subprocess.Popen(cmd)
 
 
 class Application(tornado.web.Application):
@@ -94,8 +87,7 @@ class Application(tornado.web.Application):
         routes = [
             (r"/broadcast_update", BroadcaseUpdateToAppServers),
             (r"/process_queues/pluggable_import", PluggableImportProcess),
-            (r"/dump_test_json", DumpTestJson),
-            (r"/remove_test_json", RemoveTestJsonZip)
+            (r"/import_docx_process", ImportDocxProcess)
         ]
         tornado.web.Application.__init__(self, handlers=routes)
         logger.info('Listening on port: %s' % port)
@@ -103,6 +95,69 @@ class Application(tornado.web.Application):
         self.listen(port, address='127.0.0.1')
 
 
+async def cronService():
+    '''
+    Primary Requirement of this cron service was to run the scheduled scripts on specific times.
+    This cronService was written for scheduling of firebase_notifications,
+    which can be extended for other general purpose use cases in the future.
+    '''
+    firebase_script_location = 'util/firebase_notification'
+
+    async def execute_script(script_to_execute, script_id):
+        '''
+        script_to_execute : this is a string variable is the path that points to script which needs to be executed.
+        script_id : this contains the id whose last_executed time needs to updated after executing the script.
+        '''
+        if os.path.exists(script_to_execute): # checking whether script exists in firebase_notification_script_folder
+            logger.info("Executing script %s" % script_to_execute)
+
+            # API call to Update the exec time in database
+            UPDATE_DATA_API_URL = "%s/api/v1/cronservices?action=update_exec_time&api_key=%s" % (os.getenv('HOME_URL'), os.getenv('UPSTREAM_KEY'))
+            data = {
+                "cron_id" : script_id
+            }
+            async with aiohttp.ClientSession() as session:
+                res = await session.post(UPDATE_DATA_API_URL, json=data)
+
+            result = await res.json()
+            cron_log_id = result['result']['data']['cron_log_id'] # cron log id is used for updating the cron_log status
+            cmd = [PYTHON_PATH, script_to_execute, "-cid", str(cron_log_id)]
+            subprocess.Popen(cmd)
+        else:
+            logger.info("%s script not found" % script_to_execute)
+
+    GET_DATA_API_URL = "%s/api/v1/cronservices?action=getlist&api_key=%s" % (os.getenv('HOME_URL'), os.getenv('UPSTREAM_KEY'))
+    async with aiohttp.ClientSession() as session:
+        res = await session.get(GET_DATA_API_URL)
+        if res:
+            res_data = await res.json()
+        else:
+            logger.info('No data found for cronservice')
+            return
+    for services in res_data['result']['data']: # Looping through all crons to find the correct script to execute
+
+        if services['last_executed'] is None : # Checking if the cron_service script is executing for the first time or not
+            now_timestamp = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+            first_run_time = datetime.strptime(services['first_run_time'], '%Y-%m-%d %H:%M:%S.%f%z')
+
+            if now_timestamp >= first_run_time:
+                script_to_execute = "%s/%s.py" % (firebase_script_location, services['script'])
+                await execute_script(script_to_execute, services['ID'])
+
+        else: # Script has already executed once now checking whether we need to execute it again
+            now_timestamp = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+            last_executed_time = datetime.strptime(services['last_executed'], '%Y-%m-%d %H:%M:%S.%f%z')
+            new_executed_time = last_executed_time + timedelta(seconds=services['time_interval'])
+
+            if now_timestamp >= new_executed_time: # checking and executing whether the time to execute script has come
+                script_to_execute = "%s/%s.py" % (firebase_script_location, services['script'])
+                await execute_script(script_to_execute, services['ID'])
+
+    # Sleeping for a minute then calling the cronService again
+    await asyncio.sleep(60)
+    tornado.ioloop.IOLoop.current().add_callback(cronService)
+
 if __name__ == '__main__':
     application = Application(os.getenv('BROADCAST_AGENT_PORT'))
+    tornado.ioloop.IOLoop.current().add_callback(cronService)
     tornado.ioloop.IOLoop.current().start()

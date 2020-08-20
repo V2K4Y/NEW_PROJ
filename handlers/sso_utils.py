@@ -13,6 +13,7 @@ Note: "autoLoginSignupSSO()" also gets called from another SSO flow, where user 
 
 import random
 import re, os
+from uuid import uuid4
 
 import aiohttp
 from tornado.web import HTTPError
@@ -75,8 +76,14 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
     In such cases no cookie will be set and only "user_id" will be returened by this function.
     """
     ######################################################
+    # Email should always be in lower case because that is how they are stored in database and uniquness check is applied with that convention.
+    # This assumption is integral and used throughout the project. Therefore to ensure this integrity we can't trust external SSO API clients to ensure it, and hence we do it ourselves.
+    if oidc_fmt_user_info['user_email']:
+        oidc_fmt_user_info['user_email'] = oidc_fmt_user_info['user_email'].lower()
+
     # Check if user already exists
     user_data = None
+
     async with self.settings['pool'].acquire() as connection:
         if oidc_fmt_user_info['user_email']:
             # Check with user_email first
@@ -358,7 +365,7 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
     }
     async with aiohttp.ClientSession() as session:
         resp = await session.post(url, json=json_data, headers=headers)
-    resp = (await resp.json())['result']['data']
+        resp = (await resp.json())['result']['data']
 
     # Post-Payment Stage
     url = "%s%s" % (self.eg_hosttable_meta['fqdn'], resp['surl'])
@@ -388,3 +395,76 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
         return True
     else:
         return False
+
+
+async def allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, package_id):
+    '''
+    This function is a replication of the service provide by function "allotActivationKeyFunc" defined in this file, that activated coupon over a network request call.
+    However it was having some un-predicatble behaviour like network request getting stuck and ending in timed out state.
+    Hence to keep the process faster and robust we are directly updating in database from here. This has dis-adavatages like logic being repeated,
+    but has to be done for now due to time and developer constraints.
+
+    Note: Its important that this function should never be called inside an existing already opened DB connection block.
+          All opened connection should be closed before calling this function.
+          It's becasue it has database update queries inside a transaction. And doing it inside another connection can leading to transactions getting nested inside transactions.
+          Thus to prevent side-efects its important to call this function outside existing connection and transactions.
+    '''
+    txnid         = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+    gateway_type  = '-'
+    xda_device    = 'sso'
+    amount        = 0
+
+    response_ds = {
+        'txnid': None,
+        'msg': '',
+        'status': False
+    }
+
+    # To reduce the latency of an API call we are currently replicating the service provided in "api.py" for payment
+    async with self.settings['pool'].acquire() as connection:
+        # Get xda_device_id from eg_xda_devices
+        q = "SELECT ID FROM eg_xda_devices WHERE device_name=$1;"
+        xda_device_id = await connection.fetchval(q, xda_device)
+
+        # Get coupon code for this coupon group
+        q = '''
+            SELECT ID
+            FROM eg_%s_coupons
+            WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+            ORDER BY ID DESC LIMIT 1;
+            ''' % self.eg_hosttable_prefix
+        coupon_id = await connection.fetchval(q, coupongroup_id)
+        if coupon_id is None:
+            response_ds['msg'] = "No coupon available for this coupon group"
+            return response_ds
+
+        '''
+        TODO: It should be noted that the below logic will have a concurrency problem, where the same coupon might get activated twice
+                and needs to to be fixed
+        '''
+        async with connection.transaction():
+            # Update transactions table
+            q = '''
+                INSERT INTO eg_%s_payment_transactions
+                    (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id, android_app_package_version_id)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                RETURNING ID;
+                ''' % self.eg_hosttable_prefix
+            transaction_id = await connection.fetchval(q, user_id, package_id, coupon_id, txnid, txnid, gateway_type, amount, xda_device_id, None)
+
+            # Update coupon used count
+            q = "UPDATE eg_%s_coupons SET activation_count = activation_count+1 WHERE ID=$1;" % self.eg_hosttable_prefix
+            await connection.execute(q, coupon_id)
+
+            # Updating eg_user_id_package_map
+            # This is a sort of duplication, but serves a purpose of quick lookup. Read description in "util/createTables.py" under table "eg_user_id_package_map"
+            q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+            await connection.execute(q, user_id, package_id, transaction_id)
+
+    if transaction_id:
+        response_ds['txnid'] = txnid
+        response_ds['status'] = True
+    else:
+        response_ds['msg'] = "Something went wrong when making transaction"
+
+    return response_ds

@@ -11,18 +11,57 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 //#########################################
+
 var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device'];
-var MULTI_LINE_CHART_DS = {};
-var MULTI_LINE_CHART_INSTANCE = null;
+var MULTI_LINE_CHART_DS = {};                   // Store dataset for multi-line series graph
+var MULTI_LINE_CHART_INSTANCE = null;           // Store chart_js instance for the multi-line series graph
+var ANDROID_DEVICE_ID = null;                   // Store id of "android", which will be used to identify whether selected device is android or not.
 
 window.onload = init();
 
 function init() {
-    initializeDateRangePicker();
-    updateFieldsByUrlArguments();
-    loadGraphData();
-    loadTableData();
+    /*
+    Promise 1: XDA Device Call
+    The value of "xda_device" is used to decide for which device data is needed. Since the option for this dropdown is
+    updated from ajax call and it is necessary to update this field from the url arguement. That's why it gets necessary to
+    use "promise" for the api call.
+    */
+    var promise_1 = new Promise(resolve => {
+        var url = '/wl_admin/analytics/signups?action=get_xda_devices';
+        $.get(url, function(resp) {
+            var data = resp.result.data;
+
+            // Update "xda_device" dropdown
+            var html = '<option value="" selected>All</option>';
+            $.each(data, function(_, node) {
+                html += `<option value="${node[0]}">${getNiceName(node[1])}</option>`;
+                if(node[1] == 'android') {
+                    ANDROID_DEVICE_ID = node[0];
+                }
+            });
+            $('#xda_device').html(html);
+            resolve();
+        });
+    });
+
+    var pending_promises = [promise_1];
+    // Promise 2: Anroid Package Call
+    if(getUrlArgument('device')) {
+        pending_promises.push(updateAndroidDeviceDropdown());
+    }
+
+    initializeDateRangePicker();        // Initialize daterangepicker
+    initializeSelectPicker();           // Initialize selectpicker
+
+    // Update UI if all promises succeed
+    Promise.all(pending_promises).then(function() {
+        updateFieldsByUrlArguments();
+        loadGraphData();
+        loadTableData();
+    });
 }
+
+//################################ SINGUP ANALYTICS GRAPH ########################################
 
 function loadGraphData() {
     /*
@@ -36,17 +75,28 @@ function loadGraphData() {
     var request_ds = generateRequestDS();
     // Post request won't have "show_overall_graph" if we are explicitly interested in "trend_graph"
     var show_trend_graph = $('#signup_trend_checkbox').prop('checked');
+    var only_primary_name = true;
     if(!show_trend_graph) request_ds['show_overall_graph'] = true;
+    if(request_ds['xda_device'] == ANDROID_DEVICE_ID) {
+        request_ds['only_android_package'] = true
+        only_primary_name = false;
+    }
 
     // STEP 2: API call to draw / update graph
+    let load_animation_node = $('#card_signup_graph .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
     $.post(url, request_ds, function(response) {
         var json_data = response.result.data;
-        var only_primary_name = (request_ds['xda_device'] != 'android');
         prepareGraphDataset(json_data, show_trend_graph, only_primary_name);                    // Prepare graph dataset
-        createGraph();
+        createGraph(function() {
+            toggleLoadAnimation(load_animation_node, 'off');
+        });
         $("#total_signup").html(MULTI_LINE_CHART_DS['total_value'].toLocaleString("en-IN"));    // Update total signup value
     });
 }
+
+//################################ USER SIGNUP TABLE ########################################
 
 function loadTableData(page_id = 1) {
     /*
@@ -117,38 +167,34 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
     function aggregateDateByDate(dataset) {
         // Aggregate user signup data according to date
         var data = [];
-        var total_signup = 0;
         $.each(dataset, function(_, node) {
             data.push({ x: node[0], y: node[1] });
-            total_signup += node[1];
+            MULTI_LINE_CHART_DS['total_value'] += node[1];
         });
-        pushDataInMultiLineDataset(data, 'Total Signup', total_signup);
-        MULTI_LINE_CHART_DS['total_value'] = total_signup;
+        pushDataInMultiLineDataset(data, 'Total Signup', MULTI_LINE_CHART_DS['total_value']);
     }
 
     function aggregateDateByDevice(dataset, only_primary_name) {
         // Aggregate user signup data according to device name and date
         var dataset_clubbed_by_device = {};
-        var total_signup = 0;
         $.each(dataset, function(_, node) {
             var device = deviceNameInterpret(node[0], only_primary_name);
             if(!(device in dataset_clubbed_by_device)) {
-                dataset_clubbed_by_device[device] = [];
+                dataset_clubbed_by_device[device] = {
+                    'data': [],
+                    'total_value': 0
+                };
             }
-            dataset_clubbed_by_device[device].push([node[1], node[2]]);
-            total_signup += node[2];
+            dataset_clubbed_by_device[device]['data'].push({ x: node[1], y: node[2] });
+            dataset_clubbed_by_device[device]['total_value'] += node[2];
         });
 
         $.each(dataset_clubbed_by_device, function(device, node) {
-            var total_value = 0, data = [];
-            $.each(node, function (_, obj) {
-                data.push({ x: obj[0], y: obj[1] });
-                total_value += obj[1];
-            });
-            // Push to multi-line chartjs DS
-            pushDataInMultiLineDataset(data, device, total_value);
+            // Push device data to multi-line chart DS
+            pushDataInMultiLineDataset(node['data'], device, node['total_value']);
+            // Accumulating "total_signup" value here, will make sure there is no mismatch in the values plotted in graph and the actual total signup value
+            MULTI_LINE_CHART_DS['total_value'] += node['total_value'];
         });
-        MULTI_LINE_CHART_DS['total_value'] = total_signup;
         // sort line series by total signup value. It will help to draw legends with some sense of ordering
         MULTI_LINE_CHART_DS['data'].sort(function(a, b) {
             return b.total_value - a.total_value;
@@ -157,21 +203,15 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
 
     // #####################################################################################################
 
-    var unit = api_response['date_unit'], date_format = null;
-    if (unit == 'year') { 
-        date_format = 'YYYY';
-    } else if (unit == 'month') { 
-        date_format = 'MMM YYYY';
-    } else { 
-        date_format = 'MMM D';
-    }
+    let unit = api_response['date_unit'];
+    let date_format = getDateFormatFromDateUnit(unit);
 
     /* Generate multi line chartjs data-structure */
     MULTI_LINE_CHART_DS = {
         'data': [],
         'unit': unit,
         'date_format': date_format,
-        'total_value': total_signup,
+        'total_value': 0,
     };
 
     if(show_trend_graph) {
@@ -181,19 +221,19 @@ function prepareGraphDataset(api_response, show_trend_graph, only_primary_name=t
     }
 }
 
-function createGraph() {
+function createGraph(removeLoadingAnimationCallback) {
     if(MULTI_LINE_CHART_INSTANCE != null) {
         MULTI_LINE_CHART_INSTANCE.destroy();
     }
     if(!MULTI_LINE_CHART_DS['data'].length) {
+        removeLoadingAnimationCallback();
         $("#card_signup_graph .canvasAreaWrapper").hide();
         $("#card_signup_graph .chart-legend").hide();
         $("#card_signup_graph .no_data").fadeIn(500);
-        $('#card_signup_graph').fadeTo(500, 1);
         return;
     }
     // Showing graph initially makes the graph animation visible
-    $('#card_signup_graph').fadeTo(500, 1);                     // Show card
+    $('#card_signup_graph').fadeTo(500, 1);                     // Show Card
     $('#card_signup_graph .canvasAreaWrapper').fadeIn(500);     // Show Canvas
     $('#card_signup_graph .no_data').hide();                    // Hide no-data message
     $('#card_signup_graph .chart-legend').css('height', "");    // Reset Height of legend div
@@ -256,6 +296,7 @@ function createGraph() {
         }
     });
     $('#card_signup_graph .chart-legend').html(MULTI_LINE_CHART_INSTANCE.generateLegend());    // Update legend
+    removeLoadingAnimationCallback();
 }
 
 function toggleLineShow(dataset_index) {
@@ -267,17 +308,35 @@ function toggleLineShow(dataset_index) {
 
 function generateTableHTML(filter_data, page_id = 1) {
     function getXDADeviceName(device_name, package_name) {
+        if(package_name == '-') package_name = "unknown_android";
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
+    let special_client = $('#wlc_id').text() == '189' ? true: false;
+    let additional_html = special_client ? `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>` : '';
+
     var html = "";
     $.each(filter_data, function (index, data) {
+        let custom_meta = {};
+        if (special_client) {
+            JSON.parse(data[9]).forEach(element => {
+                custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+            });
+        }
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * 50}</td>
                 <td>${data[0]}</td>
                 <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
+                ${
+                    special_client ? `
+                    <td>${'coaching_branch' in custom_meta ? custom_meta.coaching_branch : ''}</td>
+                    <td>${'school_college_name' in custom_meta ? custom_meta.school_college_name : ''}</td>
+                    <td>${'course_enrolled_for' in custom_meta ? custom_meta.course_enrolled_for : ''}</td>
+                    <td>${'qualification' in custom_meta ? custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification : ''}</td>
+                    ` : ''
+                }
                 <td>${data[3]}</td>
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
@@ -285,7 +344,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[5])}</div>
                 </td>
                 <td>
-                    <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" data-toggle="modal" data-target=".modal" ${data[4] == 0 ? 'disabled': ''}>
+                    <button onclick="getStudentTestReprtsById(${data[6]}, '${encodeURI(data[0])}')" type="button" class="btn ${data[4] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
                         ${data[4] == 0 ? 'No Test Given':'Check Report'}
                     </button>
                 </td>
@@ -300,6 +359,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                     <th>Name</th>
                     <th>Phone</th>
                     <th>Email</th>
+                    ${additional_html}
                     <th>No of Packages Bought</th>
                     <th>No of Test Attempted</th>
                     <th>Date Joined</th>
@@ -312,63 +372,97 @@ function generateTableHTML(filter_data, page_id = 1) {
     return html;
 }
 
-function getStudentTestReprtsById(user_id, user_name) {
-    if (user_id) {
-        $("#test_details").html('');
-        var url = '/wl_admin/analytics/signups?action=get_student_test_details&user_id=' + user_id;
-        $.getJSON(url, function (response) {
-            var html = '';
-            if(response.result.data.length) {
-                $.each(response.result.data, function(index, data) {
-                    html += `
-                        <tr>
-                            <td>${index + 1}</td>
-                            <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
-                            <td>${data[1]}</td>
-                            <td>${data[2]}</td>
-                            <td style="min-width: 8em;">
-                                <div>${localDatetimeString(data[3])}</div>
-                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[3])}</div>
-                            </td>
-                            <td>
-                                <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
-                            </td>
-                        </tr>`;
-                });
-                html = `
-                    <table class="table table-bordered animated fadeIn text-center">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>#</th>
-                                <th>Test Location</th>
-                                <th>Student Score</th>
-                                <th>Topper Score</th>
-                                <th>Test Date</th>
-                                <th>Report</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${html}
-                        </tbody>
-                    </table>`;
+function generateTableHTMLforTests (filter_data, page_id = null,user_name) {
+
+    var html = "";
+    var current_page = page_id || 1;
+    $.each (filter_data, function (index, data) {
+      html += `
+          <tr>
+              <td>${index + 1 + (current_page - 1) * 10}</td>
+              <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
+              <td>${data[1]}</td>
+              <td>${data[2]}</td>
+              <td style="min-width: 8em;">
+                  <div>${localDatetimeString(data[3])}</div>
+                  <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[3])}</div>
+              </td>
+              <td>
+                  <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
+              </td>
+          </tr>`;
+    });
+    html = `
+        <table class="table table-bordered animated fadeIn text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Test Location</th>
+                    <th>Student Score</th>
+                    <th>Topper Score</th>
+                    <th>Test Date</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${html}
+            </tbody>
+        </table>`;
+    return html;
+}
+
+function getStudentTestReprtsById(user_id, user_name, page_id=1) {
+    if(!user_id) {
+        return;
+    }
+
+    let url = `/wl_admin/analytics/signups?action=get_student_test_details&user_id=${user_id}&page_id=${page_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            var json_data = resp.result.data;
+            var html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+              html_table = generateTableHTMLforTests(json_data['paged_results'], page_id, user_name);
+              // Update pagination numbers with correct URLs
+              var no_of_pages = Math.ceil(json_data['count'] / 10);
+              if(no_of_pages > 1) {
+                  // Show Pagination only if "no_of_pages" is more than 1
+                  var pages_with_pagination = pagination(page_id, no_of_pages);
+                  $.each (pages_with_pagination, function(_, data){
+                      if (isNaN(data)) {
+                          html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                      } else {
+                        let link_info = 'getStudentTestReprtsById('+user_id+',"'+ user_name+'",'+data+');';
+                          html_footer += `
+                              <li onclick='${link_info}' class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                  <a class="page-link">${data}</a>
+                              </li>`;
+                      }
+                      
+                  });
+                  html_footer = `
+                      <nav aria-label="..." style="float:right;">
+                          <ul class="pagination flex-wrap">
+                              ${html_footer}
+                          </ul>
+                      </nav>`;
+              }
             }
             else {
-                html = '<center><h4 class="text-danger">No details avaible</h4></center>';
+                html_table = '<center><h4 class="text-danger">No details avaible</h4></center>';
             }
-            $("#test_details").html(html);
-        });
-    }
+            $("#test_details").html(html_table);
+            $("#modal_footer").html(html_footer);
+            $('.modal').modal("show");        
+        } else {
+            generateAlert(false, "Something went wrong");
+        }
+    });
 }
 
 function applyFilters() {
-    var request_ds = generateRequestDS();
-    // Make sure that at-least 1 filter is filled before initiating API call
-    if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
-        generateAlert(false, "Please choose at-least 1 filter !");
-    } else {
-        loadTableData();
-        loadGraphData();
-    }
+    loadTableData();
+    loadGraphData();
 }
 
 function resetFilters() {
@@ -378,9 +472,14 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+
     // Reset date filter
     updateDatedaterangepickerValue();
     $("#xda_device")[0].selectedIndex = 0;
+
+    // Clear "android_device" dropdown
+    refreshSelectPicker();
+
     loadTableData();
     loadGraphData();
 };
@@ -428,6 +527,38 @@ function clearDateFilter() {
     applyFilters();
 }
 
+function getSignupReport() {
+    let report_option_value = $("#report_dropdown").val();
+    if (!report_option_value) return;
+    if (report_option_value == 'all_time') {
+        generateAlert(false, 'Contact EDUGORILLA for all time data!');
+        return;
+    }
+    let url = `/wl_admin/analytics/signups?action=get_students_data&duration=${report_option_value}`;
+    let filename = `signup_report_${report_option_value}.csv`;
+    $.getJSON(url, function(response) {
+        // Generate payment details CSV file
+        var data = response.result.data;
+        var csvColumnTitle = 'Name,Email,Phone,Date\n';
+        var csvData = csvColumnTitle;
+        data.forEach(function(row) {
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
+        });
+
+        // Check if the element is already in DOM
+        if (!document.getElementById("csvHiddenLink")) {
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+        }
+        var hiddenElement = document.getElementById("csvHiddenLink");
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.target = '_blank';
+        hiddenElement.download = filename;                                                  // File name
+        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+    }).fail(function() {
+        generateAlert(false, 'You are not allowed to download!');
+    });
+}
+
 // ##################################### EVENT LISTENERS ##############################################
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
@@ -448,12 +579,81 @@ $('form').on('keypress', function(e) {
 //##################################### UTILITY FUNCTIONS #################################
 
 
+function toggleLoadAnimation(container_node, state) {
+    /*  Add remove loading animation on the given "container_node" */
+    let cn = $(container_node);
+    if(state == 'off') {
+        // Fade-Out loader and remove from DOM
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => {
+            element.fadeOut(400, function() {
+                element.remove();
+            });
+        });
+    } else if (state == 'on') {
+        // Add loader (the classes used in the nodes below are explicitly defined in "signups.css")
+        let html = `<div class="load-amination-modal" style="display: none;"></div><div class="load-animation" style="display: none;"></div>`;
+        cn.append(html);
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => { element.fadeIn() });
+    }
+}
+
+function initializeSelectPicker() {
+    $('#android_device').select2({
+        'theme': 'bootstrap'
+    });
+}
+
+function refreshSelectPicker(value = null) {
+    /*
+    After updating the selected option in select2 dropdown, new values will be displayed by three ways :-
+        1. Trigger change event -> This will call "applyFilter()", which will update signup graph and table everytime which is completely unnecessary.
+        2. Trigger change.select2 event -> This event will trigger change event at the end, hence it won't work for the same reason.
+        3. Destroy select2 and initialize again -> Doing this will not trigger any event hence it is a completely viable solution.
+    */
+
+    $('#android_device').select2('destroy');            // Destroy Select2
+    $('#android_device').val(value).select2({           // Initialize Select2 again
+        'theme': 'bootstrap'
+    });
+}
+
+function updateAndroidDeviceDropdown() {
+    if($('#android_device > option').length) {
+        // If "android_devie" is already up-to-date, just show "android_device" dropdown
+        $("#android_device").parents('.android_device_filter_col').fadeIn(400);
+        return;
+    }
+
+    // It gets necessary to use "promise" for this api call because we are selecting the option from here and based on this selection
+    // the result is asked for the graph data and signup table data. This is needed only when the url contains the value for this field.
+
+    var url = '/wl_admin/analytics/signups?action=get_android_packages';
+    var promise = new Promise(resolve => {
+        $.get(url, function(resp) {
+            var data = resp.result.data;
+            var html = "";
+            $.each(data, function(_, node) {
+                var device = deviceNameInterpret(node[1], false);
+                html += `<option value="${node[0]}">${getNiceName(device)}</option>`;
+            });
+            $('#android_device').html(html);
+            refreshSelectPicker();
+            $("#android_device").parents('.android_device_filter_col').fadeIn(400);
+            resolve();
+        });
+    });
+
+    return promise;
+}
+
 function showAndroidDeviceFilter(value) {
-    if(value == 'android') {
-        $("#android_device").parent().parent().fadeIn();
+    if(value == ANDROID_DEVICE_ID) {
+        updateAndroidDeviceDropdown();
     } else {
-        $("#android_device").val('');
-        $("#android_device").parent().parent().fadeOut();
+        refreshSelectPicker();
+        $("#android_device").parents('.android_device_filter_col').fadeOut(400);
     }
 }
 
@@ -466,7 +666,7 @@ function deviceNameInterpret(device_name, only_primary_name) {
     if(only_primary_name) {
         return device_name;
     }
-    return (device_name == '-') ? 'Unknown Android' : device_name.split('.')[2];
+    return (device_name == '-') ? 'Unknown Android' : device_name.split('.').splice(-1)[0];
 }
 
 function getDaysGapBetweenDate(from_date, to_date) {
@@ -502,6 +702,7 @@ function initializeDateRangePicker() {
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
@@ -529,28 +730,43 @@ function getUrlArgument(arg) {
 
 function updateFieldsByUrlArguments() {
     // Update search field from url argument
-    var search_field_url_value_ds = {
-        'user_info': getUrlArgument('user'),
-        'xda_device': getUrlArgument('primary_device'),
-        'android_device': getUrlArgument('device'),
-    }
-    $.each(search_field_url_value_ds, function(html_id, value) {
-        if(value) {
-            $(`#${html_id}`).val(value);
-        }
-    });
-    // Update date range picker value
     var days = getUrlArgument('days');
+    var user_info = getUrlArgument('user');
+    var xda_device = getUrlArgument('primary_device');
+    var android_device = getUrlArgument('device');
+
     if(days) {
         updateDatedaterangepickerValue(days);
     }
-    // Show android_device filter if url contains a value for it
-    if($("#android_device").val()) {
-        $("#android_device").parent().parent().fadeIn();
+    if(user_info) {
+        $('#user_info').val(user_info);
+    }
+    if(xda_device) {
+        $(`#xda_device option:contains(${getNiceName(xda_device)})`).attr('selected', 'selected');
+    }
+    if(android_device) {
+        $(`#android_device option:contains(${getNiceName(android_device)})`).each(function(idx, option) {
+            let option_text = $(option).text();
+            if(option_text.trim() == getNiceName(android_device)) {
+                let option_value = $(option)[0].value;
+                refreshSelectPicker(option_value);
+                return false;
+            }
+        });
     }
 }
 
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
 function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
     var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
@@ -585,14 +801,17 @@ function generateAlert(status, msg) {
 }
 
 function getNiceName(word) {
-    if(word == "web_mobile") {
-        return "Mobile Site"                                        // Change "web_mobile" to "Mobile Site"
-    } else if(word == "web_desktop") {
-        return "Desktop Site";                                      // Change "web_desktop" to "Desktop Site"
-    } else if(word == "sso") {
-        return "SSO";                                               // Change "sso" to "SSO"
-    }
-    return word.charAt(0).toUpperCase() + word.slice(1);            // Capitalize first letter of word
+    if(word == 'sso')         return 'SSO';                         // Change "sso" to "SSO"
+    if(word == 'web_mobile')  return 'Mobile Site';                 // Change "web_mobile" to "Mobile Site"
+    if(word == 'web_desktop') return 'Desktop Site';                // Change "web_desktop" to "Desktop Site"
+
+    // Convert word of format like "abc_def_ghi" to "abc def ghi"
+    word = word.split('_').join(' ');
+    word = word.replace(/\w\S*/g, function(txt) {
+        // Capitalize first letter of each word separated by space
+        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+    });
+    return word;
 }
 
 //#######################################################################################

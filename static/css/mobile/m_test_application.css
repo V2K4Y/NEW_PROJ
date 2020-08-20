@@ -1039,3 +1039,9 @@ ul.mobQS_quest_ans_click {
 .CtxtMenu_MenuFrame{
 	display: none !important;
   }
+.calculator_icon_div {
+	width: 5%;
+    display: inline-block;
+	text-align: right;
+	color: white;
+}

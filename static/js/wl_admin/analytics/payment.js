@@ -69,9 +69,14 @@ function updatePaymentTable(page_id=1) {
 }
 
 // Get last 30 days payment data
-function get30DaysPaymentReport() {
-    $.getJSON('/wl_admin/analytics/payment?action=30_days_report', function(response) {
-        // Generate last 30 days payment details CSV file
+function getPaymentReport() {
+    let report_option_value = $("#report_dropdown").val();
+    if (!report_option_value) return;
+    let show_zero_transaction = $('#no_money_transaction_checkbox').prop('checked') == true? 1: 0;
+    let url = `/wl_admin/analytics/payment?action=get_payment_report&show_zero_transaction=${show_zero_transaction}&duration=${report_option_value}`;
+    let filename = `payment_report_${report_option_value}.csv`;
+    $.getJSON(url, function(response) {
+        // Generate payment details CSV file
         var data = response.result.data;
         var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
         var csvData = csvColumnTitle;
@@ -86,7 +91,7 @@ function get30DaysPaymentReport() {
         var hiddenElement = document.getElementById("csvHiddenLink");
         hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
         hiddenElement.target = '_blank';
-        hiddenElement.download = 'payment_report_last_30_days.csv';                         // File name
+        hiddenElement.download = filename;                                                  // File name
         hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
     }).fail(function() {
         generateAlert(false, 'You are not allowed to download!');
@@ -150,7 +155,8 @@ function drawPaymentGraph() {
     var request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
         var json_data = resp.result.data;
-        var unit = json_data['date_unit'], date_format = null;
+        var unit = json_data['date_unit'];
+        let date_format = getDateFormatFromDateUnit(unit);
         var total_amount = 0, total_volume = 0;
         var sales_graph_ds = {
             'total_amount': 0,
@@ -160,13 +166,6 @@ function drawPaymentGraph() {
             'date': [],
         };
 
-        if(unit == 'year') {
-            date_format = 'YYYY';
-        } else if(unit == 'month') {
-            date_format = 'MMM YYYY';
-        } else {
-            date_format = 'MMM D';
-        }
         // Update sales_graph_ds, this will be used by createGraph
         $.each(json_data['data'], function(_, data) {
             sales_graph_ds['date'].push(data[0]);
@@ -295,6 +294,7 @@ $('form').on('keypress', function(e) {
 // ################################### UTILITY FUNCTIONS ##############################################
 
 function toggleTransactionOfNoMoney() {
+    $("#report_dropdown").val('');          // Reset download payment data dropdown
     applyFilters();
 }
 

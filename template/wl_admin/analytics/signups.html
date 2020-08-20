@@ -3,13 +3,15 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/analytics/signups.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
 {% end %}
 
 {% block main %}
 <div class="row">
     <!-- User Signup Graph -->
-    <div class="col-12">
-        <div class="card" style="opacity: 0;" id="card_signup_graph">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" id="card_signup_graph" style="opacity: 0">
             <div class="card-header">
                 <div style="display: inline; vertical-align: middle;">
                     <i class="fa fa-align-justify"></i>&nbsp;
@@ -40,11 +42,22 @@
         </div>
     </div>
 
-    <div class="col-12">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" style="opacity: 0;" id="card_student_table">
-            <div class="card-header">
-                <i class="fa fa-users"></i>
-                <strong>Students</strong>
+            <div class="card-header text-center">
+                <div class="pull-left-md">
+                    <i class="fa fa-users"></i>
+                    <strong>Students</strong>
+                </div>
+                <div class="pull-right-md">
+                    <select id="report_dropdown" class="btn btn-secondary btn-sm margin-top-sm" onchange="getSignupReport()">
+                        <option value="" selected>Signup Report Options</option>
+                        <option value="this_week">This Week</option>
+                        <option value="this_month">This Month</option>
+                        <option value="last_month">Last Month</option>
+                        <option value="all_time">All Time</option>
+                    </select>
+                </div>
             </div>
             <div class="card-body">
                  <!-- Total Amount -->
@@ -82,19 +95,15 @@
                                 <div class="col-sm-12 col-md-4">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Device</small><br>
-                                        <select class="form-control" id="xda_device" name="xda_device" onchange="applyFilters();showAndroidDeviceFilter(this.value);">
-                                            <option value="all">All</option>
-                                            <option value="android">Android</option>
-                                            <option value="desktop">Desktop</option>
-                                            <option value="mobile">Mobile</option>
-                                            <option value="sso">SSO</option>
+                                        <select class="form-control" id="xda_device" name="xda_device" onchange="showAndroidDeviceFilter(this.value);applyFilters();">
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-12 offset-md-4 col-md-4" style="display: none;">
+                                <div class="col-sm-12 offset-md-4 col-md-4 android_device_filter_col" style="display: none;">
                                     <div class="callout callout-info">
                                         <small class="text-muted">Search By Android Package</small><br>
-                                        <input class="form-control" type="search" id="android_device" name="android_device">
+                                        <select class="form-control" id="android_device" name="android_device" onchange="applyFilters();" data-live-search="true">
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
@@ -123,6 +132,7 @@
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
         </div>
         <div class="modal-body table-responsive" id="test_details"></div>
+        <div class="modal-footer" id="modal_footer"></div>
     </div>
   </div>
 </div>
@@ -137,12 +147,18 @@
         </button>
     </div>
 </div>
+
+<div hidden>
+    <p id="wlc_id">{{ rdata['id'] }}</p>
+</div>
 {% end %}
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/analytics/signups.js') }}"></script>
 {% end %}

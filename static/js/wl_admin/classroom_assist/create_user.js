@@ -21,6 +21,13 @@ function init() {
     initializePurchasableCouponGroupsDetails();
     // Fill the coupon allotment dropdown based on the availablity data
     fillCouponAllotDropdown();
+    
+    if (document.getElementById("user_branch")) {
+        document.getElementById("user_branch").selectedIndex = -1;
+    }
+    if (document.getElementById("user_course")) {
+        document.getElementById("user_course").selectedIndex = -1;
+    }
 }
 
 function loadAllUserGroups() {
@@ -172,6 +179,19 @@ function loadCityStateJson(states) {
     });
 }
 
+function selectUserBranch(curr_obj) {
+    let user_branch = $(curr_obj).val();
+    if (user_branch == 'Other') {
+        $('#user_branch_custom').parent().parent().show();
+        $('#user_branch_custom').prop('required', true);
+
+    }
+    else {
+        $('#user_branch_custom').parent().parent().hide();
+        $('#user_branch_custom').prop('required', false);
+    }
+}
+
 function createUser() {
     // Check form validity
     if (!$('form')[0].checkValidity()) {
@@ -183,6 +203,10 @@ function createUser() {
     $.each($('form').serializeArray(), function(_, field) {
         data[field.name] = field.value;
     });
+    if (data['user_branch_custom']) {
+        data['user_branch'] = data['user_branch_custom'];
+    }
+    delete data['user_branch_custom'];
     // Phone length validation
     if(data.user_phone.length != 10) {
         generateAlert(false, "Phone number should have 10 digits !");
@@ -194,7 +218,7 @@ function createUser() {
         return;
     }
     // Post Data
-    var url = '/api/v1/wl_admin/classroom_assist/create_user';
+    var url = '/api/v1/wl_admin/classroom_assist/create_user?action=insert_single_user';
     $.post(url, data).done(function(resp) {
         if(resp.status) {
             generateAlert(true, 'User added successfully');
@@ -211,6 +235,195 @@ function createUser() {
     }).fail(function() {
         alert("Something went wrong");
     });
+}
+
+function showImportUsersModal() {
+    $("#users_data_file").val(null);
+    $('#users_data_file').prop('disabled', false);
+    $('#failed_to_insert_table').html('').fadeOut();
+    $('#importUsersRetryBtn').hide();
+    $("#importUsersBtn").prop('disabled', false);
+    $('#importUsersBtn').button('reset');
+    $('#importUsersBtn').show();
+
+    fillBulkImportCouponAvailibiltyData();                      // Fill coupon availability data
+    $('#importUsersModal').modal('show');
+}
+
+function closeImportUsersModal() {
+    $('#importUsersModal').modal('hide');
+    $('#failed_to_insert_table').html('').fadeOut();
+}
+
+function importUsers() {
+    if (!$("#users_data_file").val()) {
+        return generateAlert(false, "Please choose a file!");
+    }
+    if (!confirm("Want to submit?")) return;
+    $('#users_data_file').prop('disabled', true);
+    $('#failed_to_insert_table').html('').fadeOut();
+    $("#importUsersBtn").prop('disabled', true);
+    $("#importUsersBtn").button('loading');
+    $("#users_data_file").parse({
+        config: {
+            encoding: "ISO-8859-1",
+            complete: function(results) {
+                let refreshed_data = [];
+                let pre_inserting_error = [];
+                let data = results.data;
+                if (data.length == 0) {
+                    generateAlert(false, 'Empty file');
+                    $("#importUsersBtn").hide();
+                    $('#importUsersRetryBtn').show();
+                    return;
+                }
+                else if (data.length > 1001) {
+                    generateAlert(false, "Can not insert more than 1000 users!");
+                    $("#importUsersBtn").hide();
+                    $('#importUsersRetryBtn').show();
+                }
+                // Remove header of the file
+                data.shift();
+
+                data.forEach(element => {
+                    if (element.length < 9) {
+                        return;
+                    }
+                    let name = element[0],
+                        email = element[1],
+                        phone = element[2],
+                        password = element[3],
+                        branch = element[4],
+                        school_college = element[5],
+                        course = element[6],
+                        qualification = element[7],
+                        coupon_group_code = element[8];
+                    // [Name, Email, Phone, Password, Branch, School / College, Course, Qualification]
+                    if (!verifyUserData('email', email)) {
+                        let msg = "Invalid email!"
+                        pre_inserting_error.push([...element, msg]);
+                        return;
+                    }
+                    if (!verifyUserData('phone', phone)) {
+                        let msg = "Invalid phone!"
+                        pre_inserting_error.push([...element, msg]);
+                        return;
+                    }
+                    refreshed_data.push(
+                        [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code]
+                    );
+                });
+                if (pre_inserting_error.length > 0) {
+                    generateAlert(false, "Invalid data");
+                    generateInvalidDataTable(pre_inserting_error);
+                    $("#importUsersBtn").hide();
+                    $('#importUsersRetryBtn').show();
+                    return;
+                }
+                let url='/api/v1/wl_admin/classroom_assist/create_user?action=import_bulk_users';
+                $.post(url, {users_data: JSON.stringify(refreshed_data)})
+                .done(function(response) {
+                    if (response.status) {
+                        $('#importUsersModal').modal('hide');
+                        generateAlert(true, 'Users added successfully');
+                    }
+                    else {
+                        let error_data = JSON.parse(response.msg);
+                        generateAlert(false, error_data.msg);
+                        let failed_to_insert_data = error_data.data;
+                        if (failed_to_insert_data.length > 0) {
+                            generateInvalidDataTable(failed_to_insert_data);
+                        }
+                    }
+                }).fail(function() {
+                    generateAlert(false, "Failed!");
+                }).always(function() {
+                    $("#importUsersBtn").hide();
+                    $('#importUsersRetryBtn').show();
+                });
+            }
+        }
+    });
+}
+
+function generateInvalidDataTable(error_data) {
+    let html = ``;
+    error_data.forEach(element => {
+        html += `
+            <tr>
+                <td>${element[0]}</td>
+                <td>${element[1]}</td>
+                <td>${element[2]}</td>
+                <td>${element[3]}</td>
+                <td>${element[4]}</td>
+                <td>${element[5]}</td>
+                <td>${element[6]}</td>
+                <td>${element[7]}</td>
+                <td>${element[8]}</td>
+                <td>${element[9]}</td>
+            </tr>
+        `;
+    });
+    html = `
+        <h3 class="text-center">Errors in Users Data</h3>
+        <table class="table table-bordered text-center">
+            <tr>
+                <td>Name</td>
+                <td>Email</td>
+                <td>Phone</td>
+                <td>Password</td>
+                <td>Branch</td>
+                <td>School/College</td>
+                <td>Course</td>
+                <td>Qualification</td>
+                <td>Coupon group code</td>
+                <td>Error</td>
+            </tr>
+            ${html}
+        </table>
+    `;
+    $('#failed_to_insert_table').html(html).fadeIn();
+}
+
+function fillBulkImportCouponAvailibiltyData() {
+    let url = "/api/v1/wl_admin/classroom_assist/create_user?action=get_bulk_import_coupon_availability_data";
+    $.get(url, function(api_response) {
+        if(api_response.status) {
+            let html = '';
+            if(api_response.result.data.length) {
+                let table_html = '';
+                $.each(api_response.result.data, function(idx, node) {
+                    table_html += `
+                        <tr>
+                            <td>${node[0]}</td>
+                            <td>${node[1]}</td>
+                            <td>${node[2]}</td>
+                        </tr>`;
+                });
+                html = `
+                    <p>Below is the data of available coupons. You can use the data present in <code><u>Coupon Group Code</u></code> mentioned in below table directly inside CSV file for bulk import. Mentioning the <code><u>Coupon Group Code</u></code> in the CSV file will activate the coupon for that student. Make sure to not mention the <code><u>Coupon Group Code</u></code> more than the active count of it.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Coupon Group Name</th>
+                                    <th>Coupon Group Code</th>
+                                    <th>Available Coupons</th>
+                                </tr>
+                            </thead>
+                            <tbody>${table_html}</tbody>
+                        </table>
+                    </div>`;
+            } else {
+                html = "You don't have active coupons that can be allotted via bulk import."
+            }
+            $('#bulk_import_coupon_availibility_data').html(html);
+        } else {
+            generateAlert(false, api_response.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Server side error");
+    })
 }
 
 // ###################################### UTILITY ###########################################
@@ -318,4 +531,13 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function verifyUserData(field, value) {
+    if (field == 'email') {
+        return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value);
+    }
+    else if (field == 'phone') {
+        return /^\d{10}$/.test(value);
+    }
 }

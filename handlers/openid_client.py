@@ -1,13 +1,15 @@
 from authlib.client.client import OAuthClient
 from authlib.client.errors import MismatchingStateError
 
-from tornado.web import escape, authenticated
-from tornado.ioloop import IOLoop
+from tornado.web import escape
 
 from .sso_utils import (
-    autoLoginSignupSSO, allotActivationKeyFunc,
-    validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt)
+    autoLoginSignupSSO, validateSSOLoginEndpointResponse, verifiedSSORespToOIDCFmt,
+    allotActivationKeyWithoutNetworkCall)
 from .base import BaseHandler
+
+from uuid import uuid4
+import random
 
 state_cookie_expire_time = 0.000694             # 1 min
 _state_tpl = '_authlib_state_{}'
@@ -165,9 +167,14 @@ class SSO_ActivatePackage(BaseHandler):
             STAGE 1: Check request authorization
             STAGE 2: POST body datastructure check
             STAGE 3: Get "package_id" FROM "proudct_id" present in JSON
-            STAGE 4: Check if coupons are available to activate this package
+            STAGE 4: Check if package is valid and coupons are available to activate this package
             STAGE 5: Get user id if already exists otherwise create user and get its id
             STAGE 6: Allot activation key and return response
+
+        Note: Earlier "STAGE 6" was happening over a network request call by function "allotActivationKeyFunc" defined in "sso_utils.py"
+              However it was having some un-predicatble behaviour like network request getting stuck and ending in timed out state.
+              Hence to keep the process faster and robust we are directly updating in database from here. This has dis-adavatages like logic being repeated,
+              but has to be done for now due to time and developer constraints.
         '''
 
         # Standard response for this handler
@@ -232,20 +239,32 @@ class SSO_ActivatePackage(BaseHandler):
         #####################################################################
 
         #####################################################################
-        # STAGE 4: Check if coupons are available to activate this package
+        # STAGE 4: Check if package is valid and coupons are available to activate this package
         async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_%s_exam_package_wl_client WHERE ID=$1;" % self.eg_hosttable_prefix
+            package_available = await connection.fetchval(q, package_id)
+            if not package_available:
+                handler_response['msg'] = "Invalid product_id"
+                self.set_status(400)
+                return self.write(handler_response)
+
+            '''
+            We use group "1008" as it has 2 properties:
+                1. This is a special coupon group that is never used for activation key (the column value "activation_code_only" in table "eg_coupon_groups" is false).
+                   Hence we can safely manage the coupons for these situations without actually affecting other coupon groups.
+                2. All packages are mapped to this coupon group. Hence the client will only be bothered about the package that needs to be activated,
+                   and not the coupon group that neess to be used. There will only be 1 currency for SSO based package activations, i.e. number of coupons in group "1008".
+            '''
+            coupon_group_code = '1008'
             q = '''
                 SELECT coupongroup_id
-                FROM eg_%s_coupons
-                WHERE coupongroup_id IN (
-                    SELECT coupongroup_id
-                    FROM eg_coupongroup_package_map
-                    WHERE package_id=$1
-                )
-                AND activation_count < total_issueable
-                AND expiry_date > now() AT TIME ZONE 'UTC';
+                FROM eg_%s_coupons AS EC
+                INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                WHERE CG.group_code = $1
+                      AND EC.activation_count < EC.total_issueable
+                      AND EC.expiry_date > now() AT TIME ZONE 'UTC';
                 ''' % self.eg_hosttable_prefix
-            coupongroup_id = await connection.fetchval(q, package_id)
+            coupongroup_id = await connection.fetchval(q, coupon_group_code)
             if not coupongroup_id:
                 handler_response['msg'] = "No coupons available for this product_id"
                 self.set_status(400)
@@ -260,21 +279,14 @@ class SSO_ActivatePackage(BaseHandler):
 
         #####################################################################
         # STAGE 6: Allot activation key and return response
-        try:
-            allotment_status = await allotActivationKeyFunc(self, user_id, coupongroup_id, package_id)
-        except Exception:
-            # This mostly happens when the requested package is not available in the local table of the client. Hence client error.
-            handler_response['msg'] = "Transaction Error 1.1: Package not available"
-            self.set_status(400)
-            return self.write(handler_response)
-
-        if allotment_status:
+        activation_response = await allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, package_id)
+        if activation_response['status']:
             handler_response['status'] = True
             handler_response['msg'] = "Coupon allotted successfully"
+            handler_response['transaction_id'] = activation_response['txnid']
             self.set_status(200)
             return self.write(handler_response)
         else:
-            handler_response['msg'] = "Transaction Error 1.2"
+            handler_response['msg'] = "Error while allotting coupon"
             self.set_status(400)
             return self.write(handler_response)
-        #####################################################################

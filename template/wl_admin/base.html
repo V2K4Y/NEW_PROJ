@@ -42,8 +42,8 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <a class="navbar-brand" href="/">
-            <img class="navbar-brand-full img-responsive" src="{{ static_url('images/200x70.png') }}" width="85%" alt="CoreUI Logo">
-            <img class="navbar-brand-minimized" src="{{ static_url('images/favicon-32x32.png') }}" width="30" height="30"
+            <img class="navbar-brand-full img-responsive" style="max-width: 155px; max-height: 50px;" src="{{ rdata['logo_header'] }}" alt="{{ rdata['name_brand'] }} Logo">
+            <img class="navbar-brand-minimized" src="{{ rdata['logo_favicon'] }}" width="30" height="30"
                 alt="CoreUI Logo">
         </a>
         <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show">
@@ -87,13 +87,13 @@
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Content</a>
                         <ul class="nav-dropdown-items">
                             <li class="nav-item nav-dropdown">
-                                <a class="nav-title nav-link nav-dropdown-toggle" href="#">
-                                    <i class="nav-icon icon-flag"></i>EduGorilla
+                                <a class="nav-link nav-dropdown-toggle" href="#">
+                                    <i class="nav-icon icon-drop"></i>Imports
                                 </a>
                                 <ul class="nav-dropdown-items">
                                     <li class="nav-item">
                                         <a class="nav-link" href="/wl_admin/content/import_from_edugorilla">
-                                            <i class="nav-icon icon-drop"></i>Import
+                                            <i class="nav-icon fa fa-clone"></i>Import from EduGorilla
                                         </a>
                                     </li>
                                     {% if not rdata.get('whitelabel_priviledge_client') %}
@@ -127,6 +127,11 @@
                                                 </a>
                                             </li>
                                             <li class="nav-item">
+                                                <a class="nav-link" href="/wl_admin/content/import_from_doc">
+                                                    <i class="nav-icon icon-doc"></i>Import from Doc. File
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
                                                 <a class="nav-link" href="/wl_admin/content/dynamic_test_creation">
                                                     <i class="nav-icon cui-lightbulb"></i>Dynamic Test
                                                 </a>
@@ -144,7 +149,14 @@
                             <!-- This is meant for internal team mangement like know which Apps need to be released, etc. -->
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/content/recent_exams">
-                                    <i class="nav-icon fa fa-calendar-o"></i>Recent Exams
+                                    <i class="nav-icon fa fa-history fa-flip-horizontal"></i>Recent Exams
+                                </a>
+                            </li>
+                            {% end %}
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/content/exams_calendar">
+                                    <i class="nav-icon fa fa-calendar"></i>Exams Calendar
                                 </a>
                             </li>
                             {% end %}
@@ -173,6 +185,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/classroom_assist/users">
                                     <i class="nav-icon icon-list"></i>Update User Batch
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/add_open_tests">
+                                    <i class="nav-icon fa fa-edit"></i>Independent Tests
                                 </a>
                             </li>
                         </ul>
@@ -206,6 +223,13 @@
                                     <i class="nav-icon cui-location-pin"></i>Allot Student
                                 </a>
                             </li>
+                            {% if rdata['ft_allow_coupon_menu'] %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/coupons/discount_coupons">
+                                    <i class="nav-icon fa fa-percent"></i> Discount Coupons
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
                     <li class="nav-item nav-dropdown">
@@ -226,11 +250,6 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/customize_website/exam_reordering">
                                     <i class="nav-icon fa fa-exchange"></i> Exam Reordering
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/customize_website/current_affairs">
-                                    <i class="nav-icon fa fa-newspaper-o"></i>Current Affairs
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -293,8 +312,22 @@
                             <i class="nav-icon fa fa-download"></i>Test Series Print Kit
                         </a>
                     </li>
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-link nav-dropdown-toggle" href="#">
+                            <i class="nav-icon icon-envelope-letter"></i>App Notifications
+                        </a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/firebase_notification/manage">
+                                    <i class="nav-icon icon-cursor"></i>Send
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% end %}
                     <li class="nav-item">
-                        <a class="nav-link" target="_blank" href="https://edugorilla.freshdesk.com/support/home">
+                        <a class="nav-link" href="/wl_admin/support">
                             <i class="nav-icon icon-earphones-alt"></i>Support
                         </a>
                     </li>
@@ -318,13 +351,12 @@
         </main>
     </div>
     <footer class="app-footer">
-        <div>
-            <span>&copy; 2019 EduGorilla Community Pvt. Ltd.</span>
-        </div>
+        {% if rdata['show_poweredby'] %}
         <div class="ml-auto">
             <span>Powered by</span>
             <a href="https://edugorilla.com">EduGorilla</a>
         </div>
+        {% end %}
     </footer>
     <!-- CoreUI and necessary plugins-->
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>

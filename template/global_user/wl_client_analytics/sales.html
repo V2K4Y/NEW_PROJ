@@ -1,0 +1,168 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/global_user/wl_client_analytics/sales.css') }}"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+<style>
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 1;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    th, td {
+        vertical-align: middle !important;
+    }
+    /* Medium devices (desktops, 768px and up) */
+    @media (min-width: 768px) {
+        .pull-left-md {
+            float: left;
+        }
+        .pull-right-md {
+            float: right;
+        }
+        .right-border-md {
+            border-right: 1px dashed #333;
+        }
+        .margin-top-md {
+            margin-top: 2.4em;
+        }
+    }
+    /* Small devices  (767px and low) */
+    @media (max-width: 767px) {
+        .margin-top-sm {
+            margin-top: 0.3rem;
+        }
+    }
+    /* margin top bottom */
+    .margin-tb {
+        margin: 0.6rem 0;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" style="opacity: 0;" id="card_transactions_graph">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Transactions Graph</strong>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor">
+                        </canvas>
+                    </div>
+                    <div class="no_data text-center" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+        <div class="card" style="opacity: 0;" id="card_transactions_table">
+            <div class="card-header text-center">
+                <div class="pull-left-md">
+                    <i class="fa fa-align-justify"></i>
+                    <strong>Transactions</strong>
+                </div>
+                <div class="pull-right-md">
+                    <div class="btn btn-secondary btn-sm margin-top-sm">
+                        <label for="no_money_transaction_checkbox" style="margin: 0;">
+                            <input type="checkbox" id="no_money_transaction_checkbox" style="vertical-align: middle" onclick="toggleTransactionOfNoMoney()">
+                            <span>Show &#8377;0 Transactions</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row text-center justify-content-center">
+                    <div class="col-sm-12 col-md-6">
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td>Total Sales: <span id="total_sales"></span></td>
+                                    <td>
+                                        <div>Total EduGorilla Earnings: <span id="total_earnings"></span></div>
+                                        <div><small class="text-muted">earnings from only clients' are considered</small></div>
+                                    </td>
+                                    <td>Total Transactions: <span id="total_volume"></span></td>
+                                </tr>
+                                <tr class="small text-muted">
+                                    <td colspan="3">Earning = Sale - Gateway Charge - Client Commission - GST</tr></td>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Filters -->
+                <form>
+                    <div class="row justify-content-center">
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info margin-tb">
+                                <small class="text-muted">Filter By Date</small>
+                                <div class="input-group">
+                                    <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-5">
+                            <div class="callout callout-info margin-tb">
+                                <small class="text-muted">Client</small>
+                                <div class="input-group">
+                                    <!-- Below holds the actual clientname -->
+                                    <input class="form-control dropdown-input" id="wl_client_name">
+                                    <!-- Below holds the ID that is hidden but will be used in API call -->
+                                    <input type="number" id="wl_client_id" style="display: none;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearClientName();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" style="display: none;">
+                </form>
+                <!-- Table -->
+                <div id="table_data" class="mt-2">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.5/awesomplete.min.js" async></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/global_user/wl_client_analytics/sales.js') }}"></script>
+{% end %}

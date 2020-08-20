@@ -45,7 +45,12 @@
                             <span>Show &#8377;0 Transactions</span>
                         </label>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="get30DaysPaymentReport()"><i class="fa fa-download"></i> Last 30 days report</button>
+                    <select id="report_dropdown" class="btn btn-secondary btn-sm margin-top-sm" onchange="getPaymentReport()">
+                        <option value="" selected>Payment Report Options</option>
+                        <option value="this_week">This Week</option>
+                        <option value="this_month">This Month</option>
+                        <option value="last_month">Last Month</option>
+                    </select>
                 </div>
             </div>
             <div class="card-body">
@@ -152,6 +157,7 @@
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/analytics/payment.js') }}"></script>
 {% end %}

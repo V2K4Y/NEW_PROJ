@@ -12,6 +12,8 @@ const CARD_IDS_ACTION_MAP = {
 window.onload = init();
 
 function init() {
+    // Set default value of cohort size to 1 week
+    $('.cohort_size').val('week');
     // Update cohort analysis for the cards defined in "CARD_IDS_ACTION_MAP"
     Object.keys(CARD_IDS_ACTION_MAP).map(updateCohortAnalysis);
 }

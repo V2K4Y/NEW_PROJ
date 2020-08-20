@@ -210,7 +210,7 @@ async def main(db_commit, verbose=False):
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
     if 1:
-        loop.run_until_complete(main(db_commit=False, verbose=True))
+        loop.run_until_complete(main(db_commit=True, verbose=True))
     else:
         loop.run_until_complete(marks_varialtions())
 

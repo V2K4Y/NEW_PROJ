@@ -34,7 +34,8 @@ function createOption(id) {
             ['align'],
             ['symbols'],
             ['removeformat'],
-            ['mathml']
+            ['mathml'],
+            ['latexInput']
         ],
         btnsDef: {
             symbols: {
@@ -50,6 +51,21 @@ function createOption(id) {
                 title: 'Align text',
                 ico: 'justifyLeft',
                 hasIcon: true
+            },
+            latexInput: {
+                fn: function(obj) {
+                    // Make sure to empty the textarea data
+                    $('#latex_modal_container textarea').val('');
+                    // Update the id of the triggere ID. Later it will be used to route the text into the correct container
+                    $('#latex_modal_container .triggerer_trumbowyg_id').html(id);
+                    // Show the modal
+                    $('#latex_modal_container textarea').focus();
+                    $('#latex_modal_container').modal('show');
+                },
+                title: 'Input LaTeX',
+                text: '<span>T<sub>E</sub>X</span>',
+                class: 'latex_button',
+                hasIcon: false
             },
             sum: getBtn(id, '&Sum;'),
             delta: getBtn(id, '&Delta;'),

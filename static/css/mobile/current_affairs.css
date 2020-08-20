@@ -1,0 +1,185 @@
+.mob_ca_view_page {
+    padding-top: 55px;
+}
+
+.display-5 {
+    font-size: 2.5rem !important;
+}
+
+@media (max-width: 350px) {
+    .display-5 {
+        font-size: 1.5em !important;
+    }
+    .edith .lead {
+        font-size: 1.2rem !important;
+    }
+ }
+
+.faded-active {
+    background-color: #8eb7de !important;
+}
+
+.ca_title_link {
+    color: #4e4e4e !important;
+}
+
+.card {
+    transition: box-shadow 0.3s ease-in-out !important;
+}
+
+.date-text {
+    font-size: 11px;
+}
+
+.btn-outline-grey-faded {
+    border-color: lightgray !important;
+    color: #4e4e4e !important;
+}
+
+.btn-outline-grey-faded:focus {
+    box-shadow: none !important;
+}
+
+.btn-outline-grey-faded:active {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+.text-grey-faded {
+    color: #4e4e4e !important;
+}
+
+/*
+    Styling for dynamic date icons
+*/
+
+.edith .dynamic-cal-icon .fa-calendar {
+    color: #8F8586;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x {
+    color:white;
+}
+
+.edith .dynamic-cal-icon .fa-stack-1x .icon-date{
+    font-size:26px;
+    margin-top: 11px;
+    display:block;
+    white-space: nowrap;
+}
+
+.edith .lead {
+    font-size: 1.55rem !important;
+}
+
+/* ANIMATION CLASSES */
+/* Animations for the news cards */
+
+/*
+  Using CSS transitions for the enter and move events
+  are triggered for the element that has the `ca-repeated-elem` class
+*/
+.ca-repeated-elem.ng-enter, .ca-repeated-elem.ng-move {
+    -webkit-animation:0.1s my_animation;
+    animation:0.1s my_animation;
+  }
+
+  /*
+    `.ng-enter-active` and `.ng-move-active` are where the transition destination
+    properties are set so that the animation knows what to animate
+  */
+  .ca-repeated-elem.ng-enter.ng-enter-active,
+  .ca-repeated-elem.ng-move.ng-move-active {
+    -webkit-animation:0.1s my_animation;
+    animation:0.1s my_animation;
+  }
+
+
+  .ca-repeated-elem.ng-leave {
+    -webkit-animation:0.1s hide;
+    animation:0.1s hide;
+  }
+
+  @keyframes my_animation {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+
+/* LOADING CARDS */
+
+.oc {
+ max-height: 94.5px;
+ overflow: hidden;
+  border: 1px lightgray solid;
+  border-radius: 2px;}
+
+.card-loader {
+    background-color: #fff;
+    -webkit-box-shadow: 0 1px 2px 1px rgba(0, 0, 0, .08), 0 -1px 3px 0 rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px 1px rgba(0, 0, 0, .08), 0 -1px 3px 0 rgba(0, 0, 0, 0.06);
+    padding: 8px;
+    position: relative;
+    border-radius: 2px;
+    margin-bottom: 0;
+    height: 150px;
+    overflow: hidden;
+}
+.card-loader:only-child {
+    margin-top: 0;
+}
+.card-loader:before {
+    content: '';
+    height: 40px;
+    display: block;
+    background-color: #ededed;
+    -webkit-box-shadow: -10px 25px 0 -10px #ededed,    -15px 52px 0 -15px #ededed;
+    box-shadow: -10px 25px 0 -10px #ededed,    -15px 52px 0 -15px #ededed;
+}
+.card-loader:after {
+    content: '';
+    background-color: #333;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    -webkit-animation-duration: 0.6s;
+    animation-duration: 0.6s;
+    -webkit-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+    -webkit-animation-name: loader-animate;
+    animation-name: loader-animate;
+    -webkit-animation-timing-function: linear;
+    animation-timing-function: linear;
+    background: -o-linear-gradient(left, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 30%, rgba(255, 255, 255, 0) 81%);
+    background: -webkit-gradient(linear, left top, right top, from(rgba(255, 255, 255, 0)), color-stop(30%, rgba(255, 255, 255, 0.6)), color-stop(81%, rgba(255, 255, 255, 0)));
+    background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 30%, rgba(255, 255, 255, 0) 81%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#00ffffff', endColorstr='#00ffffff',GradientType=1);
+}
+
+/* Loading cards animations */
+
+@-webkit-keyframes loader-animate {
+    0% {
+        -webkit-transform: translate3d(-100%, 0, 0);
+        transform: translate3d(-100%, 0, 0);
+   }
+    100% {
+        -webkit-transform: translate3d(100%, 0, 0);
+        transform: translate3d(100%, 0, 0);
+   }
+}
+@keyframes loader-animate {
+    0% {
+        -webkit-transform: translate3d(-100%, 0, 0);
+        transform: translate3d(-100%, 0, 0);
+   }
+    100% {
+        -webkit-transform: translate3d(100%, 0, 0);
+        transform: translate3d(100%, 0, 0);
+   }
+}
+.overflowing{
+  font-size: 12px !important;
+}

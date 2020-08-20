@@ -117,6 +117,7 @@
 		$scope.allLang = [];
 		$scope.allSectionsID = [];
 		var json_data = [];
+		var parent_data = {}; // This will contain the parent data of the l5_id, this is being used for mo engage
 		$scope.optionalCats = [];
 		$scope.checkedItems = [];
 		$scope.checkedCount = 0;
@@ -126,6 +127,9 @@
 		$scope.optional_sec_error = false;
 		$scope.test_time_default = 0;
 		$scope.all_lang_instructions = {}; //Instructions in all Language
+		$scope.custom_features = {};
+		$scope.nonEmptySectionIndexExceptFirst = 0;
+		$scope.vernacularStaticTextContent = null;
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -165,6 +169,7 @@
 		}
 		
 		$scope.load = function () {
+			getVernacularTextContent(getLanguageCode())
 			if($location.host() == 'recruitment.edugorilla.com') {
 				$scope.specialHost = true;
 				$scope.security = true;
@@ -245,8 +250,10 @@
 		};
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
+			$scope.moengageEvent("Start_test");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
+					$scope.test_status = 1;
 					$scope.watchCheater();
 					$scope.ajaxLoading = false;
 
@@ -274,7 +281,7 @@
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
 					$scope.sections = $scope.test_data['sec_details'];
-					$scope.show_questions = $scope.sections[0];
+					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for (var i = 0; i < $scope.sections.length; i++) {
 						$scope.user_input_arr.push({
@@ -320,6 +327,7 @@
 						background_timer();
 					}
 					ckeckRightButton();
+					$scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].sec_data[0].ques_timer = 0;
 					per_question_timer();
 
 					//download rest images
@@ -329,7 +337,6 @@
 						}
 					}
 				}
-				$scope.test_status = 1;
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
 						placeholder: "Type of Error",
@@ -369,9 +376,13 @@
 		$scope.get_test = function () {
 			$scope.ajaxLoading = true;
 			$scope.test_summ = [{"id":1, "name":"test1"}];
+			let test_url = `/api/v1/testapp/testget/${location.pathname.split('/')[2]}`;
+			if ($location.search().attempt_current_test) {
+				test_url += '?attempt_current_test=1'
+			}
 			var req = {
 				method: 'GET',
-				url: '/api/v1/testapp/testget/' + location.pathname.split('/')[2],
+				url: test_url,
 				data: angular.toJson($scope.test_summ),
 				headers: {
 					'Content-Type': 'application/json'
@@ -388,10 +399,20 @@
 					$scope.test_data['mn_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mn_non_comp']) ? json_data[0]['mn_non_comp'] : 0;
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
 					$scope.test_data.sec_timing =  json_data[0]['sec_timing'];
+					$scope.custom_features = json_data[3] ? json_data[3] : {};
+					for (let i=0; i<$scope.test_data['sec_details'].length; i++) {
+						if ($scope.test_data['sec_details'][0].sec_questions.length == 0) {
+							if ($scope.test_data['sec_details'][i].sec_questions.length > 0) {
+								$scope.nonEmptySectionIndexExceptFirst = i;
+								$scope.currentSecIndex = i;
+								break;
+							}
+						}
+					}
 					$scope.sections = $scope.test_data['sec_details'];
 		
 					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
-					$scope.show_questions = $scope.sections[0];
+					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
 					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));
@@ -605,11 +626,11 @@
 			}
 			$scope.temp_ans_arr = [];
 			if ($scope.answer_key === "none" || $scope.answer_key === "ch_none" || !$scope.answer_key) {
-				var save_data = {'qid': question_id, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+				var save_data = {'qid': question_id, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 				typeAns = 'NA';
 			}
 			else if ($scope.answer_key === "none_sl" || $scope.answer_key === "ch_none_sl") {
-				var save_data = {'qid': question_id, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+				var save_data = {'qid': question_id, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 				typeAns = 'SL';
 			}
 			else {
@@ -620,11 +641,11 @@
 					$scope.temp_ans_arr.push($scope.answer_key);
 				}
 				if (ans_type == 'MRA') {
-					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 					typeAns = 'SLA';
 				}
 				else {
-					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl};
+					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 0, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
 					typeAns = 'AT';
 				}
 			}
@@ -809,6 +830,8 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
+			$scope.moengageEvent("Submit_test");
+			angular.element('#submitTestProgressModal').modal('show');
 			$scope.onGoingTestSubmit = true;
 			var data = {
 				"test_id": $scope.test_data['test_id'],
@@ -839,8 +862,10 @@
 					else {
 						$scope.test_submit_error = data.msg;
 					}
+					angular.element('#submitTestProgressModal').modal('hide');
 				},
 	            function(error) {
+					angular.element('#submitTestProgressModal').modal('hide');
 	            	$scope.test_submit_error = "Something went wrong! Please try again!";
 	                console.log("Something went wrong! Please try again later!");
 	            });	
@@ -1152,6 +1177,52 @@
 		$scope.autoResizeTextArea = function () {
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
+		}
+
+		// Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/test_app_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
+		
+		$scope.moengageEvent = function(event_name) {
+			if (Object.keys(parent_data).length < 1) {
+				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
+					parent_data = response.data.result.data;
+					Moengage.track_event(event_name, {
+						"Name": json_data[0].test_name,
+						"Parent_L2": parent_data.l2_name,
+						"Parent_L2_value": parent_data.l2_id,
+						"Parent_L1_name": parent_data.l1_name,
+						"Parent_L0_name": parent_data.l0_name,
+					});
+				});
+			}
+			else {
+				Moengage.track_event(event_name, {
+					"Name": json_data[0].test_name,
+					"Parent_L2": parent_data.l2_name,
+					"Parent_L2_value": parent_data.l2_id,
+					"Parent_L1_name": parent_data.l1_name,
+					"Parent_L0_name": parent_data.l0_name,
+				});
+			}
 		}
 	}]);
 })(angular);

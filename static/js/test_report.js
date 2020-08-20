@@ -1,404 +1,1373 @@
 (function() {
-    
-    TestSeries.config(['$locationProvider',function($locationProvider) {
-        $locationProvider.html5Mode(true);
-    }]);
-    
-    TestSeries.run(['$rootScope', '$sce', function($rootScope, $sce) {
-        $rootScope.toTrustedHTML = function(html) {
-            return $sce.trustAsHtml(html);
+    TestSeries.config([
+        "$locationProvider",
+        function($locationProvider) {
+            $locationProvider.html5Mode(true);
         }
-    
-        $rootScope.min_converter = function(sec_) {
-            var min = Math.floor(sec_/60);
-            var sec = Math.floor(sec_ - (min*60));
-            return min + " Min " + ((sec>0) ? sec + " Sec": "");
+    ]);
+
+    TestSeries.run([
+        "$rootScope",
+        "$sce",
+        function($rootScope, $sce) {
+            $rootScope.toTrustedHTML = function(html) {
+                return $sce.trustAsHtml(html);
+            };
+
+            $rootScope.min_converter = function(sec_) {
+                var min = Math.floor(sec_ / 60);
+                var sec = Math.floor(sec_ - min * 60);
+                return min + " Min " + (sec > 0 ? sec + " Sec" : "");
+            };
+
+            $rootScope.convertHMS = function(value) {
+                const sec = parseInt(value, 10); // convert value to number if it's string
+                let hours   = Math.floor(sec / 3600); // get hours
+                let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+                let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+                // add 0 if value < 10
+                if (hours   < 10) {hours   = "0"+hours;}
+                if (minutes < 10) {minutes = "0"+minutes;}
+                if (seconds < 10) {seconds = "0"+seconds;}
+                return ((hours > 0 ? hours+':' : "") +minutes+':'+seconds); // Return is HH : MM : SS
+            }
+            $rootScope.convertHMS_long = function(value) {
+                const sec = parseInt(value, 10); // convert value to number if it's string
+                let hours   = Math.floor(sec / 3600); // get hours
+                let minutes = Math.floor((sec - (hours * 3600)) / 60); // get minutes
+                let seconds = sec - (hours * 3600) - (minutes * 60); //  get seconds
+                // add 0 if value < 10
+                if (hours   < 10) {hours   = "0"+hours;}
+                if (minutes < 10) {minutes = "0"+minutes;}
+                if (seconds < 10) {seconds = "0"+seconds;}
+                return ((hours > 0 ? hours+" Hours " : "") +minutes+" Minutes "+seconds + " Seconds"); // Return is HH : MM : SS
+            }
         }
-    }]);
-    
-    TestSeries.filter("ucwords", function () {
-        return function (input){
-            if(input) {
+    ]);
+
+    TestSeries.filter("ucwords", function() {
+        return function(input) {
+            if (input) {
                 input = input.replace("_", " ");
                 input = input.toLowerCase().replace(/\b[a-z]/g, function(letter) {
                     return letter.toUpperCase();
                 });
             }
-            return input; 
-        }    
+            return input;
+        };
     });
-    TestSeries.filter('ceil', function() {
+    TestSeries.filter("ceil", function() {
         return function(input) {
             return Math.ceil(input);
         };
     });
-    TestSeries.directive('iframeSetDimensionsOnload', [function(){
-        return {
-            restrict: 'A',
-            link: function(scope, element, attrs){
-                element.on('load', function(){
-                       var iFrameHeight = element[0].contentWindow.document.body.scrollHeight + 'px';
-                       var iFrameWidth = '100%';
-                       element.css('width', iFrameWidth);
-                       element.css('height', iFrameHeight);
+    TestSeries.directive("iframeSetDimensionsOnload", [
+        function() {
+            return {
+                restrict: "A",
+                link: function(scope, element, attrs) {
+                    element.on("load", function() {
+                        var iFrameHeight =
+                            element[0].contentWindow.document.body.scrollHeight + "px";
+                        var iFrameWidth = "100%";
+                        element.css("width", iFrameWidth);
+                        element.css("height", iFrameHeight);
 
-                       var documents = element[0].contentWindow.document;
-						var head = documents.head;
-						var style = documents.createElement('style');
-						style.type = 'text/css';
-						var css = 'body {-webkit-user-select: none; -moz-user-select: -moz-none; -ms-user-select: none; user-select: none;}';
-						if (style.styleSheet){
-							style.styleSheet.cssText = css;
-						} else {
-							style.appendChild(documents.createTextNode(css));
-						}
-						head.appendChild(style);
+                        var documents = element[0].contentWindow.document;
+                        var head = documents.head;
+                        var style = documents.createElement("style");
+                        style.type = "text/css";
+                        var css =
+                            "body {-webkit-user-select: none; -moz-user-select: -moz-none; -ms-user-select: none; user-select: none;}";
+                        if (style.styleSheet) {
+                            style.styleSheet.cssText = css;
+                        } else {
+                            style.appendChild(documents.createTextNode(css));
+                        }
+                        head.appendChild(style);
 
-						var body = documents.body;
+                        var body = documents.body;
 
-						var scriptObj = documents.createElement('script');
-						scriptObj.type = "text/javascript";
-						var script_data = 'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
-						scriptObj.innerHTML = script_data;
-						body.appendChild(scriptObj);
-                })
-            }
+                        var scriptObj = documents.createElement("script");
+                        scriptObj.type = "text/javascript";
+                        var script_data =
+                            'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
+                        scriptObj.innerHTML = script_data;
+                        body.appendChild(scriptObj);
+                    });
+                }
+            };
         }
-    }]);
-    
-    TestSeries.controller('TestReportCtrl', ['$scope', '$http', '$location', '$timeout','$rootScope', function($scope, $http, $location, $timeout,$rootScope){
-    
-        $scope.ajaxLoading = true;
-        $scope.reviewed = true;
-        $scope.show_one = true;
-        $scope.report_data = {};
-        $scope.your_data = [];
-        $scope.show_data = [];
-        $scope.p_analytics_data = [];
-        $scope.show_single_data = [];
-        $scope.topper_data = [];
-        var a = b = c = d = e = f = g = h = hh = hhh = 0;
-        $scope.comparison_data = {};
-        $scope.active_class = "Overall";
-        $scope.current_index = 0;
-        $scope.current_sec = 0;
-        $scope.sec_home = [];
-        $scope.user_name = 'My';
-        $scope.sec_id;
-        $scope.sec_name;
-        $scope.showReport = false;
-        $scope.reportType = "";
-        $scope.commentBox = "";
-        $scope.errorMSG = "";
-        $scope.reportOn = false;
-        $scope.postReview = {
-            'status': true,
-            'msg': null
-        };
-        /* Assigning Default values to remove NaN */
-        $scope.your_data['Overall'] = {
-            accuracy: 0,
-            attempted: 0,
-            avg_time: 0,
-            correct: 0,
-            incorrect: 0,
-            not_attempted: 0,
-            not_visited: 0,
-            percentage: 0,
-            percentile: 0.00,
-            total_questions: 0,
-            total_score: 0,
-            your_score: 0
-        };
-        $scope.load = function() {
-            if ($location.search().user) {
-                $scope.user_name = decodeURI($location.search().user)+"'s";
-            }
-            $scope.get_test_details("GET", "/api/v1/testapp/testreport/" + location.pathname.split('/')[3]);
-        }
-        $scope.nu_ex = function (arg) {
-            return isNaN(arg) ? 0 : arg;
-        }
-        $scope.get_test_details = function(req_method, req_url) {
-            var req = {
-                method: req_method,
-                url: req_url,
-                headers: {
-                    'Content-Type': 'application/json'
+    ]);
+
+    TestSeries.controller("TestReportCtrl", [
+        "$scope",
+        "$http",
+        "$location",
+        "$timeout",
+        "$rootScope",
+        function($scope, $http, $location, $timeout, $rootScope) {
+            $scope.full_screen_opened = false;
+            $scope.ajaxLoading = true;
+            $scope.reviewed = true;
+            $scope.show_one = true;
+            $scope.report_data = {};
+            $scope.secdata = [];
+            $scope.wastedMinutes = $scope.min_converter(0);
+            $scope.your_data = [];
+            $scope.show_data = [];
+            $scope.p_analytics_data = [];
+            $scope.show_single_data = [];
+            $scope.topper_data = [];
+            var a = (b = c = d = e = f = g = h = hh = hhh = 0);
+            $scope.comparison_data = {};
+            $scope.active_class = "Overall";
+            $scope.current_index = 0;
+            $scope.current_sec = 0;
+            $scope.sec_home = [];
+            $scope.user_name = "My";
+            $scope.sec_id;
+            $scope.sec_name;
+            $scope.showReport = false;
+            $scope.reportType = "";
+            $scope.commentBox = "";
+            $scope.errorMSG = "";
+            $scope.reportOn = false;
+            $scope.vernacularStaticTextContent = null;
+            $scope.postReview = {
+                status: true,
+                msg: null
+            };
+            $scope.test_mode = false;
+            $scope.ongoingDownloadPDF = false;
+            $scope.quality_checked_data = {};
+            $scope.current_question_qc_checked = false;
+            $scope.qc_username = null;
+            /* Assigning Default values to remove NaN */
+            $scope.your_data["Overall"] = {
+                accuracy: 0,
+                attempted: 0,
+                avg_time: 0,
+                correct: 0,
+                incorrect: 0,
+                not_attempted: 0,
+                not_visited: 0,
+                percentage: 0,
+                percentile: 0.0,
+                total_questions: 0,
+                total_score: 0,
+                your_score: 0
+            };
+
+            $scope.load = function() {
+                getVernacularTextContent(getLanguageCode())
+                if ($location.search().render == 'test_mode') {
+                    $scope.test_mode = true;
+                }
+                if ($location.search().user) {
+                    $scope.user_name = decodeURI($location.search().user) + "'s";
+                }
+                $scope.get_test_details(
+                    "GET",
+                    "/api/v1/testapp/testreport/" + location.pathname.split("/")[3]
+                );
+                if (!$scope.test_mode) {
+                    jQuery(document).ready(function(b) {
+                        b(document).on("contextmenu", function(a) {
+                            a.preventDefault()
+                        });
+                        b(window).on("keydown", function(a) {
+                            if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode) return !1
+                        })
+                        b('body').css({
+                            '-webkit-user-select': 'none',
+                            '-moz-user-select': '-moz-none',
+                            '-ms-user-select': 'none',
+                            'user-select': 'none'
+                        });
+                    });
                 }
             };
 
-            $http(req).then(function(result){
-                if (result.data.status) {
-                    $scope.report_data = result.data.result.data;
-                    $rootScope.root_user_data = result.data.result.user;
-                    for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
-                        $scope.p_analytics_data[i] = {
-                            "name": $scope.report_data.scorecard[i][0],
-                            "data": [],
-                            "passages": []
-                        };
-                        a += $scope.report_data.scorecard[i][1];
-                        b += $scope.report_data.scorecard[i][2];
-                        c += $scope.report_data.scorecard[i][3];
-                        d += $scope.report_data.scorecard[i][4];
-                        e += $scope.report_data.scorecard[i][5];
-                        f += $scope.report_data.scorecard[i][6];
+            function generate_single_question_html(single_question, index, q_class, passage) {
+                let html = `
+                    <div class="${q_class}">
+                        <div class="Ts_ques_solution">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="padding:0;">
+                                    <h3 class="mt-3">Question ${index + 1}:</h3>
+                                </div>
+                    `;
+                if (single_question[11]) {
+                    html += `
+                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 Ques_attemptTime">
+                            <h4 class="TS_timerWatch">
+                                <span><span>${$scope.convert_to_timer(single_question[11])}</span></span>
+                            </h4>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+
+                if (single_question[8]) {
+                    html += `
+                    <div>
+                        <iframe src="${'static/media/qdump/' + single_question[7] + '/' + single_question[8] }" width="100%">
+                            <p>Your browser does not support iframes.</p>
+                        </iframe>
+                    </div>`;
+                }
+
+                if (single_question[14]) {
+                    html += `
+                    <div>
+                        <p>${passage}</p>
+                    </div>`;
+                }
+
+                html += `<p><span class="question_class">${single_question[2]}</span></p>`;
+                
+                html += `<ul class="Ts_solution_list">`;
+                if (single_question[10] == 1 || single_question[10] == 3) {
+                    single_question[3].forEach(function(ans, ans_index) {
+                        let ans_class = '';
+                        if (ans_index == single_question[4][0]) ans_class = 'ts_right_ans';
+                        else if (single_question[1]==0 && single_question[5]) {
+                            if (ans_index.toString()==single_question[5][0]) {
+                                ans_class = 'ts_wrong_ans';
+                            }
+                        }
+                        html += `
+                        <li class="${ans_class}">
+                            <span class="solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="TsSolution_Ans">${ans}</span>`;
+                        if (ans_index == single_question[4][0]) {
+                            html += `<span class="solution_right_ans">Correct Answer</span>`;
+                        }
+                        else if (single_question[1]==0 && single_question[5][0]) {
+                            if (ans_index.toString()==single_question[5][0]) {
+                                html += `<span class="solution_wrong_ans">Wrong Answer</span>`;
+                            }
+                        }
+                        if (single_question[5]) {
+                            if (ans_index == single_question[5][0]) {
+                                html += `<span class="your_ans_tag">Your Answer</span>`;
+                            }
+                        }
+                        html += '</li>';
+                    });
+                }
+                else if (single_question[10] == 2) {
+                    single_question[3].forEach(function(ans, ans_index) {
+                        html += `<li class="${$scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])}">`;
+                        html += `<span class="solution_nob">(${$scope._toString(ans_index)})</span>&nbsp;<span class="TsSolution_Ans">${ans}</span>`;
+                        if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='ts_right_ans') {
+                            html += `<span class="solution_right_ans">Correct Answer</span>`;
+                        }
+                        else if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='ts_wrong_ans') {
+                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`;
+                        }
+                        if (single_question[5].indexOf(ans_index.toString()) > -1) {
+                            html += `</span><span class="your_ans_tag" ng-if=""><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    }); 
+                }
+                else if (single_question[10] == 4) {
+                    if (single_question[5]) {
+                        let ans_class = '';
+                        if (single_question[1] == 1) {
+                            ans_class = 'ts_right_ans';
+                        }
+                        else if (single_question[1] == 0) {
+                            ans_class = 'ts_wrong_ans';
+                        }
+                        html += `
+                            <li class="${ans_class}">
+                                <span>${single_question[5][0]}</span>
+                        `;
+                        if (single_question[1] == 1) {
+                            html += `<span class="solution_right_ans">Correct Answer</span>`; 
+                        }
+                        else if (single_question[1] == 1) {
+                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`; 
+                        }
+                        html += `
+                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                            </li>
+                        `;
+                    }
+                    else if (single_question[1] == 0 || !single_question[1]) {
+                        html += `<li class="ts_right_ans">`;
+                        if (single_question[4][0] != single_question[4][1]) {
+                            html += `<span>The answer is in between ${single_question[4][0]} and ${single_question[4][1]}</span>`;
+                        }
+                        else if (single_question[4][0] == single_question[4][1]) {
+                            html += `<span>${single_question[4][0]}</span>`;
+                        }
+                        html += `<span class="solution_right_ans">Correct Answer</span>`;
+                        if (single_question[4] == single_question[5]) {
+                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    }
+                }
+                else if (single_question[10] == 5) {
+                    if (single_question[5]) {
+                        let ans_class = '';
+                        if (single_question[1] == 1) {
+                            ans_class = 'ts_right_ans';
+                        }
+                        else if (single_question[1] == 0) {
+                            ans_class = 'ts_wrong_ans';
+                        }
+                        html += `
+                            <li class="${ans_class}">
+                                <span>${single_question[5][0]}</span>
+                        `;
+                        if (single_question[1] == 1) {
+                            html += `<span class="solution_right_ans">Correct Answer</span>`; 
+                        }
+                        else if (single_question[1] == 1) {
+                            html += `<span class="solution_wrong_ans">Wrong Answer</span>`; 
+                        }
+                        html += `
+                                <span class="your_ans_tag"><b>Your Answer</b></span>
+                            </li>
+                        `;
+                    }
+                    else if (single_question[1] == 0 || !single_question[1]) {
+                        html += `
+                            <li class="ts_right_ans">
+                                <span>${single_question[4][0]}</span>
+                                <span class="solution_right_ans">Correct Answer</span>
+                        `;
+                        if (single_question[4] == single_question[5]) {
+                            html += `<span class="your_ans_tag"><b>Your Answer</b></span>`;
+                        }
+                        html += `</li>`;
+                    }
+                }
+                html += `</ul>`;
+
+                if (single_question[6]) {
+                    html += `
+                    <div class="Ts_ques_explanation">
+                        <h3 class="mt-3">Explanation:</h3>
+                        <p> <span class="question_exp">${single_question[6]}</span></p>
+                    </div>
+                    `;
+                }
+                html += '</div></div>';
+                return html;
+            }
+
+            function changeProgressbarValue(value) {
+                $('.progress-bar').css('width', value+'%').attr('aria-valuenow', value).text(value+'%');
+            }
+
+            $scope.show_test_data_in_full_screen = async function() {
+                $('header').hide();
+                $('footer').hide();
+                $('.TSeries_Breadcrumb').hide();
+                $('.test_report_start').hide();
+                $('.test_data_full').show();
+                if ($scope.full_screen_opened) return;
+                let loading_html = `
+                <div id="loading_bar" class="exm_reporttabcontent">
+                    <div class="test_full_loading">
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+                $('.test_data_full').html(loading_html);
+                let sec_load_progress_value = 0;
+                for (let i=0; i<$scope.report_data.scorecard.length; i++) {
+                    if ($scope.p_analytics_data[i].data.length == 0) {
+                        let url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${$scope.report_data.scorecard[i][7]}`;
+                        await $http.get(url).then(function(response) {
+                            if (response.data.status) {
+                                let data = response.data.result.data;
+                                shuffle(data);
+                                $scope.p_analytics_data[i].data = data.sec_questions;
+                                $scope.p_analytics_data[i].passages = data.passages;
+                            }
+                        });
+                    }
+                    sec_load_progress_value += parseFloat((10 / $scope.report_data.scorecard.length).toFixed(2));
+                    changeProgressbarValue(sec_load_progress_value);
+                }
+                let html = `
+                <div id="Physics" class="exm_reporttabcontent" >
+                    <div class="full_screen_btn">
+                        <div>
+                            <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
+                            <button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>
+                        </div>
+                    </div>
+                    <div class="full_screen_title">
+                        <h2>${$scope.report_data.test_details.L5}</h2>
+                    </div>
+                </div>
+                `;
+                $('.test_data_full').append(html);
+                var previous_progress = sec_load_progress_value;
+                for (let i=0; i<$scope.report_data.scorecard.length; i++) {
+                    let sec_class = `full_screen_sec_${i}`;
+                    let sec_html = `
+                        <div class="${sec_class}">
+                            <div class="full_screen_sec">
+                                <h3>${$scope.report_data.scorecard[i][0]}</h3>
+                            </div>
                         
-                        g += $scope.report_data.comparison.topper[i][1];
-                        h += $scope.report_data.comparison.topper[i][4];
-                        hh += $scope.report_data.comparison.topper[i][5];
-                        hhh += $scope.report_data.comparison.topper[i][2];
+                    `;
+                    
+                    for (let q_index=0; q_index<$scope.p_analytics_data[i].data.length; q_index++) {
+                        let single_question = $scope.p_analytics_data[i].data[q_index];
+                        let passage = null;
+                        if (single_question[14]) {
+                            passage = $scope.p_analytics_data[i].passages[single_question[14]][single_question[13]];
+                        }
+                        let q_class = `section_${i}_q_${q_index}`;
+                        let q_html = generate_single_question_html(single_question, q_index, q_class, passage);
+                        sec_html += q_html;
+                    }
+                    sec_html += '</div>';
 
-                        $scope.your_data[$scope.report_data.scorecard[i][0]] = {"your_score":$scope.report_data.scorecard[i][1].toFixed(2),"total_score":$scope.report_data.scorecard[i][2],"accuracy":$scope.nu_ex(($scope.report_data.scorecard[i][5]*100)/$scope.report_data.scorecard[i][4]).toFixed(2),"correct":$scope.report_data.scorecard[i][5],"incorrect":$scope.report_data.scorecard[i][4] - $scope.report_data.scorecard[i][5]};
-                        $scope.topper_data[$scope.report_data.comparison.topper[i][0]] = {"score":$scope.report_data.comparison.topper[i][1].toFixed(2),"total_score":$scope.report_data.comparison.topper[i][2],"accuracy":$scope.nu_ex(($scope.report_data.comparison.topper[i][5]*100)/$scope.report_data.comparison.topper[i][4]).toFixed(2),"correct":$scope.report_data.comparison.topper[i][5],"incorrect":$scope.report_data.comparison.topper[i][4] - $scope.report_data.comparison.topper[i][5]};
-                    
-                        $scope.sec_home[i] = $scope.report_data.scorecard[i];
-                    }
-                    $scope.your_data['Overall'] = {"your_score":a.toFixed(2),"total_score":b,"total_questions":c,"attempted":d,"correct":e,"not_visited":f,"percentile":((($scope.report_data.overall_performance.air[1]-$scope.report_data.overall_performance.air[0])*100)/$scope.report_data.overall_performance.air[1]).toFixed(2),"percentage":((a * 100)/b).toFixed(2),"incorrect":d - e,"not_attempted":c - d - f,"avg_time":$scope.min_converter($scope.report_data.overall_performance.total_time/d),"accuracy":$scope.nu_ex(((e*100)/d).toFixed(2))};
-                    $scope.topper_data['Overall'] = {"score":g.toFixed(2),"total_score":hhh,"attempted":h,"correct":hh,"accuracy":$scope.nu_ex(((hh*100)/h).toFixed(2)),"incorrect":h - hh};
-                    
-                    $scope.comparison_data = {"you":$scope.your_data['Overall'],"topper":$scope.topper_data['Overall']};
-    
-                    if ($scope.report_data.test_details.rating) {
-                        $scope.reviewed = false;
-                    }
-                    $scope.ajaxLoading = false;
+                    $('#Physics').append(sec_html);
+                    await setMathJax();
+                    await domtoimage.toPng($(`.${sec_class}`)[0]).then(function (dataUrl) {
+                        let img = new Image();
+                        img.src = dataUrl;
+                        $(`.${sec_class}`).html(img);
+                    });                
+                    previous_progress += ((1/$scope.p_analytics_data.length) * 90);
+                    changeProgressbarValue(previous_progress);
                 }
-              
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
-        }
-    
-        $scope.get_comparison_data = function (sec_name, index) {
-            $scope.comparison_data = {
-                "you": $scope.your_data[sec_name],
-                "topper" : $scope.topper_data[sec_name]
-            };
-            $scope.active_class = sec_name;
-            if (sec_name != 'Overall') {
-                $scope.swapArray(0, index);
+                $scope.full_screen_opened = true;
+                $('#loading_bar').hide();
+                $('.full_screen_btn').show();
             }
-        }
-        $scope.get_class_name = function (str) {
-            if (str == 'fastest_area') {return 'blue';}
-            else if (str == 'slowest_area') {return 'yellow';}
-            else if (str == 'weakness') {return 'red';}
-            else if (str == 'strengths') {return 'green';}
-        }
-        
-        $scope.send_review_data = function (rid, difficulty_value, rating_value, comment_value) {
-            if(!checkReviewFormFields(rating_value, difficulty_value)) return;
-            var req = {
-                method: 'POST',
-                url: '/api/v1/mytests/submit_review_data',
-                data: {
-                    'report_id': rid,
-                    'difficulty': difficulty_value,
-                    'rating': rating_value,
-                    'comment': comment_value
-                },
-                headers: {
-                    'Content-Type': 'application/json'
+            $scope.nu_ex = function(arg) {
+                return isNaN(arg) ? 0 : arg;
+            };
+            $scope.buildQuestionEditHistoryUrl = function() {
+                var test_id = btoa($scope.report_data.test_details.tid);
+                var test_name = btoa($scope.report_data.test_details.L5);
+                var sec_id = btoa($scope.sec_id);
+                var q_id = btoa($scope.show_single_data[12]);
+                var url = `/wl_admin/content/test_edit_history?test_id=${test_id}&test_name=${test_name}&sec_id=${sec_id}&q_id=${q_id}`;
+                window.open(url, '_blank');
+            };
+            $scope.get_test_details = function(req_method, req_url) {
+                var req = {
+                    method: req_method,
+                    url: req_url,
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                };
+
+                $http(req).then(
+                    function(response) {
+                        if (response.data.status) {
+                            $scope.report_data = response.data.result.data;
+                            $rootScope.root_user_data = response.data.result.user;
+                            for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
+                                $scope.p_analytics_data[i] = {
+                                    name: $scope.report_data.scorecard[i][0],
+                                    data: [],
+                                    passages: []
+                                };
+                                a += $scope.report_data.scorecard[i][1];
+                                b += $scope.report_data.scorecard[i][2];
+                                c += $scope.report_data.scorecard[i][3];
+                                d += $scope.report_data.scorecard[i][4];
+                                e += $scope.report_data.scorecard[i][5];
+                                f += $scope.report_data.scorecard[i][6];
+
+                                g += $scope.report_data.comparison.topper[i][1];
+                                h += $scope.report_data.comparison.topper[i][4];
+                                hh += $scope.report_data.comparison.topper[i][5];
+                                hhh += $scope.report_data.comparison.topper[i][2];
+
+                                $scope.your_data[$scope.report_data.scorecard[i][0]] = {
+                                    your_score: $scope.report_data.scorecard[i][1].toFixed(2),
+                                    total_score: $scope.report_data.scorecard[i][2],
+                                    accuracy: $scope
+                                        .nu_ex(
+                                            ($scope.report_data.scorecard[i][5] * 100) /
+                                            $scope.report_data.scorecard[i][4]
+                                        )
+                                        .toFixed(2),
+                                    correct: $scope.report_data.scorecard[i][5],
+                                    incorrect: $scope.report_data.scorecard[i][4] -
+                                        $scope.report_data.scorecard[i][5]
+                                };
+                                $scope.topper_data[
+                                    $scope.report_data.comparison.topper[i][0]
+                                ] = {
+                                    score: $scope.report_data.comparison.topper[i][1].toFixed(2),
+                                    total_score: $scope.report_data.comparison.topper[i][2],
+                                    accuracy: $scope
+                                        .nu_ex(
+                                            ($scope.report_data.comparison.topper[i][5] * 100) /
+                                            $scope.report_data.comparison.topper[i][4]
+                                        )
+                                        .toFixed(2),
+                                    correct: $scope.report_data.comparison.topper[i][5],
+                                    incorrect: $scope.report_data.comparison.topper[i][4] -
+                                        $scope.report_data.comparison.topper[i][5]
+                                };
+
+                                $scope.sec_home[i] = $scope.report_data.scorecard[i];
+                            }
+                            $scope.your_data["Overall"] = {
+                                your_score: a.toFixed(2),
+                                total_score: b,
+                                total_questions: c,
+                                attempted: d,
+                                correct: e,
+                                not_visited: f,
+                                percentile: (
+                                    (($scope.report_data.overall_performance.air[1] -
+                                            $scope.report_data.overall_performance.air[0]) *
+                                        100) /
+                                    $scope.report_data.overall_performance.air[1]
+                                ).toFixed(2),
+                                percentage: a > 0 ? ((a * 100) / b).toFixed(2) : 0,
+                                incorrect: d - e,
+                                not_attempted: c - d - f,
+                                avg_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time / d) ?
+                                    ($scope.report_data.overall_performance.total_time / d) : 0
+                                ),
+                                accuracy: $scope.nu_ex(((e * 100) / d).toFixed(2)),
+                                total_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time) ?
+                                ($scope.report_data.overall_performance.total_time) : 0),
+                            };
+                            $scope.topper_data["Overall"] = {
+                                score: g.toFixed(2),
+                                total_score: hhh,
+                                attempted: h,
+                                correct: hh,
+                                accuracy: $scope.nu_ex(((hh * 100) / h).toFixed(2)),
+                                incorrect: h - hh,
+                                total_time: $scope.min_converter(isFinite($scope.report_data.comparison.topper_timing) ?
+                                ($scope.report_data.comparison.topper_timing) : 0),
+                            };
+
+                            $scope.comparison_data = {
+                                you: $scope.your_data["Overall"],
+                                topper: $scope.topper_data["Overall"]
+                            };
+
+                            if ($scope.report_data.test_details.rating) {
+                                $scope.reviewed = false;
+                            }
+                            $scope.ajaxLoading = false;
+
+                            /************** Mo Engage event *************/
+                            let test_name = $scope.report_data['test_details']['L5'];
+                            let test_id = $scope.report_data['test_details']['tid'];
+                            Moengage.track_event("View_results", {
+                                "test_name": test_name,
+                                "test_id": test_id,
+                            });
+                            /************** Mo Engage event end *************/
+
+                        }
+
+                        //data - scorecard
+                        let scorecard = response.data.result.data.scorecard;
+                        get_attempt_eff(scorecard);
+                        $timeout(() => {
+                            let dataArray =  getFormattedTimeAnalysis($scope.secdata);
+                            
+                                $scope.wastedMinutes = $scope.min_converter(dataArray[2].reduce((a, b) => a + b, 0));
+                            
+                            var barOptions_stacked = {
+                                tooltips: {
+                                    enabled: false
+                                },
+                                hover :{
+                                    animationDuration:0
+                                },
+                                barThickness: 2,
+                                scales: {
+                                    xAxes: [{
+                                        
+                                        ticks: {
+                                            display: true,
+                                            precision: 0,
+                                            beginAtZero:true,
+                                            fontFamily: "'Nunito', sans-serif",
+                                            fontSize:11
+                                        },
+                                        scaleLabel:{
+                                            display:true
+                                        },
+                                        gridLines: {
+                                        }, 
+                                        stacked: true
+                                    }],
+                                    yAxes: [{
+                                    
+                                        gridLines: {
+                                            display:false,
+                                            color: "#fff",
+                                            zeroLineColor: "#fff",
+                                            zeroLineWidth: 0
+                                        },
+                                        ticks: {
+                                            fontFamily: "'Nunito', sans-serif",
+                                            fontSize:11
+                                        },
+                                        stacked: true
+                                    }]
+                                },
+                                legend:{
+                                    display:false,
+                                },
+                                
+                                animation: {
+                                    onComplete: function () {
+                                        var chartInstance = this.chart;
+                                        var ctx = chartInstance.ctx;
+                                        ctx.textAlign = "left";
+                                        ctx.font = "12px Nunito";
+                                        ctx.fillStyle = "#7C7C7C";
+                                        
+                                        Chart.helpers.each(this.data.datasets.forEach(function (dataset, i) {
+                                            var meta = chartInstance.controller.getDatasetMeta(i);
+                                            Chart.helpers.each(meta.data.forEach(function (bar, index) {
+                                                data = $scope.convertHMS(parseFloat(dataset.data[index] * 60));
+                                                if(i==0){
+                                                    if (parseFloat(dataset.data[index]) > 0.3)
+                                                        ctx.fillText(data, 55, bar._model.y+4);
+                                                } else {
+                                                    if (parseFloat(dataset.data[index]) > 0.3) {
+                                                        ctx.fillText(data, bar._model.x-35, bar._model.y+4);
+                                                    }
+                                                }
+                                            }),this)
+                                        }),this);
+                                    }
+                                },
+                                pointLabelFontFamily : "Quadon Extra Bold",
+                                scaleFontFamily : "Quadon Extra Bold",
+                                maintainAspectRatio: false,
+                            };
+                            
+                            var ctx = document.getElementById("marksChart");
+                            var myChart = new Chart(ctx, {
+                                type: 'horizontalBar',
+                                data: {
+                                    labels: dataArray[0],
+                                    
+                                    datasets: [{
+                                        data: dataArray[2].map(x => (x/60).toFixed(2)),
+                                        label: 'Time wasted',
+                                        backgroundColor: "#f19292",
+                                        barPercentage: 0.5
+                                    },{
+                                        data: dataArray[1].map(x => (x/60).toFixed(2)),
+                                        label: 'Time Utilised',
+                                        backgroundColor: "#baf1a1",
+                                        barPercentage: 0.5
+                                    }]
+                                },
+                            
+                                options: barOptions_stacked,
+                            });
+                        }, 500);
+
+
+                        // CHARTS
+                        (Chart.defaults.global.defaultFontFamily = "Nunito"),
+                        '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+                        Chart.defaults.global.defaultFontColor = "#858796";
+                        Chart.defaults.global.legend.labels.usePointStyle = true;
+                        // Donut chart
+                        var ctx = document.getElementById("myPieChart");
+                        let myPieChart = new Chart(ctx, {
+                            type: "doughnut",
+                            data: {
+                                labels: ["Correct", "Wrong", "Unattempted", "Not Visited"],
+                                datasets: [{
+                                    data: [
+                                        $scope.your_data["Overall"].correct,
+                                        $scope.your_data["Overall"].incorrect,
+                                        $scope.your_data["Overall"].not_attempted,
+                                        $scope.your_data["Overall"].not_visited
+
+                                    ],
+                                    backgroundColor: [
+                                        "rgba(28, 200, 138, 0.75)",
+                                        "rgba(231, 74, 59, 0.75)",
+                                        "rgba(133, 135, 150, 0.75)",
+                                        "rgba(255, 211, 36, 0.65)"
+                                    ],
+                                    borderColor: [
+                                        "rgba(28, 200, 138, 0.9)",
+                                        "rgba(231, 74, 59, 0.9)",
+                                        "rgba(133, 135, 150, 0.9)",
+                                        "rgba(255, 211, 36, 0.9)"
+                                    ],
+                                    hoverBackgroundColor: [
+                                        "rgba(28, 200, 138, 0.9)",
+                                        "rgba(231, 74, 59, 0.9)",
+                                        "rgba(133, 135, 150, 0.9)",
+                                        "rgba(255, 211, 36, 0.9)"
+                                    ],
+                                    hoverBorderColor: [
+                                        "rgba(28, 200, 138)",
+                                        "rgba(231, 74, 59)",
+                                        "rgba(133, 135, 150)",
+                                        "rgba(255, 211, 36)"
+                                    ]
+                                }]
+                            },
+                            options: {
+                                animation: {
+                                    duration: 500,
+                                    easing: "easeOutQuart",
+                                    onComplete: function () {
+                                      var ctx = this.chart.ctx;
+                                      ctx.font = ctx.font = "13px Nunito";
+                                      ctx.textAlign = 'center';
+                                      ctx.textBaseline = 'bottom';
+                                
+                                      this.data.datasets.forEach(function (dataset) {
+                                
+                                        for (var i = 0; i < dataset.data.length; i++) {
+                                          var model = dataset._meta[Object.keys(dataset._meta)[0]].data[i]._model,
+                                              total = dataset._meta[Object.keys(dataset._meta)[0]].total,
+                                              mid_radius = model.innerRadius + (model.outerRadius - model.innerRadius)/2,
+                                              start_angle = model.startAngle,
+                                              end_angle = model.endAngle,
+                                              mid_angle = start_angle + (end_angle - start_angle)/2;
+                                
+                                          var x = mid_radius * Math.cos(mid_angle);
+                                          var y = mid_radius * Math.sin(mid_angle);
+                                
+                                          ctx.fillStyle = '#fff';
+                                          if (i == 3){ // Darker text color for lighter background
+                                            ctx.fillStyle = '#7C7C7C';
+                                          }
+                                          var percent = String(Math.round(dataset.data[i]/total*100)) + "%";      
+                                          //Don't Display If Legend is hide or value is 0
+                                          if(dataset.data[i] != 0 && dataset._meta[0].data[i].hidden != true) {
+                                            // ctx.fillText(dataset.data[i], model.x + x, model.y + y);
+                                            // Display percent in another line, line break doesn't work for fillText
+                                            if (Math.round(dataset.data[i]/total*100) > 3)
+                                                ctx.fillText(percent, model.x + x, model.y + y+10);
+                                          }
+                                        }
+                                      });               
+                                    }
+                                  },
+                                maintainAspectRatio: false,
+                                tooltips: {
+                                    backgroundColor: "rgb(255,255,255)",
+                                    bodyFontColor: "#858796",
+                                    borderColor: "#dddfeb",
+                                    borderWidth: 1,
+                                    xPadding: 15,
+                                    yPadding: 15,
+                                    displayColors: false,
+                                    caretPadding: 10
+                                },
+                                legend: {
+                                    display: true,
+                                    position: "bottom",
+                                    usePointStyle: true
+                                },
+                                cutoutPercentage: 55
+                            }
+                        });
+
+                        $scope.refresh_charts = function() {
+                            radarChart.update();
+                            myPieChart.update();
+                            radarChart.render();
+                            myPieChart.render();
+                        };
+
+                        //SECTION WISE PERFORMANCE
+
+
+                        //helper functions
+
+                        function getFormattedTimeAnalysis(data) {
+                            let secNames = [];
+                            let secGoodTime = [];
+                            let secBadTime = [];
+                            data.forEach( (dataItem) => {
+                                secNames.push(dataItem[0]);
+                                secGoodTime.push(dataItem[1]);
+                                secBadTime.push(dataItem[2]);
+                            } )
+                            return ([secNames, secGoodTime, secBadTime]);
+                        }
+
+                        const getMaxKey = (obj) => Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b)
+
+                        const getMinKey = function(obj) {
+                        return Object.keys(obj).reduce(function(a, b) {
+                            return obj[a] < obj[b] ? a : b
+                            })
+                        }
+
+                        const normalize = function (rmin, rmax, tmin, tmax, m) {
+                        let scaled_m = 0
+                        if ((rmin >= 0) && (rmax >= 0) && isFinite(m)) {
+                            scaled_m = (m-rmin)/(rmax-rmin) * (tmax-rmin) + tmin
+                            scaled_m = scaled_m.toFixed(5)
+                            }
+                        return(scaled_m)
+                        }
+
+
+
+                        // funtion to get the key with max & min gScore from an object.
+                        //ACCEPTS- obj, RETURNS- The key corresponding to the max value from all the keys. 
+                        const getMinMaxScore = (scorecard) => {
+                        let gScore = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            gScore[scorecard[key][0]] = 0.80 * (normalize(0,100,0,1,(scorecard[key][1]/scorecard[key][2])*100)) +
+                            0.15 * (normalize(0,100,0,1,(scorecard[key][5]/scorecard[key][4])*100)) +
+                            0.07 * (normalize(0,100,0,1,(scorecard[key][4]/scorecard[key][3])*100)) -
+                            0.05 * (normalize(0,100,0,1,((scorecard[key][4]-scorecard[key][5])/scorecard[key][4])*100))
+                        } )
+                        let maxSub = getMaxKey(gScore);
+                        let minSub = getMinKey(gScore);
+                        let maxSubPercent = null;
+                        let minSubPercent = null;
+                        Object.keys(scorecard).forEach( (key) => {
+                            if (scorecard[key][0] == maxSub) {
+                            maxSubPercent = Math.round((scorecard[key][5]/scorecard[key][3])*100)
+                            }
+                            if (scorecard[key][0] == minSub) {
+                            minSubPercent = Math.round(((scorecard[key][4]-scorecard[key][5])/scorecard[key][3])*100)
+                            }
+                        } )
+                        return ([[maxSub, maxSubPercent], [minSub, minSubPercent]])
+                        }
+
+                        const getMinTime = (scorecard) => {
+                        let lowestTime = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            lowestTime[scorecard[key][0]] = scorecard[key][8]
+                        } )
+                        let minTimedSub = getMinKey(lowestTime);
+                        return(minTimedSub)
+                        }
+
+                        const getMaxTime = (scorecard) => {
+                        let highestTime = {};
+                        Object.keys(scorecard).forEach( (key) => {
+                            highestTime[scorecard[key][0]] = scorecard[key][8]
+                        } )
+                        let maxTimedSub = getMaxKey(highestTime);
+                        return(maxTimedSub)
+                        }
+
+                        $scope.bestWorstSection = getMinMaxScore(scorecard);
+                        $scope.fastestSection = getMinTime(scorecard);
+                        $scope.slowestSection = getMaxTime(scorecard);
+
+                        function get_attempt_eff (scorecard) {
+                            scorecard.forEach( (item) => {
+                                get_time_analytics(item);
+                            })
+                        }
+            
+                        // NEW FUNCTION - 20-3-20 - time analysis
+                        function get_time_analytics (dataItem) {
+                            // $scope.ajaxLoading = true;
+                            
+                            var req = {
+                                method: "GET",
+                                url: "/api/v1/mytests/submitdata?rid=" +
+                                    location.pathname.split("/")[3] +
+                                    "&sid=" +
+                                    dataItem[7],
+            
+                                headers: {
+                                    "Content-Type": "application/json"
+                                }
+                            };
+            
+                            $http(req).then(
+                                function(response) {
+                                    let goodtime = 0;
+                                    let badtime = 0;
+                                    if (response.data.status) {
+                                        var data = response.data.result.data;
+                                        data.sec_questions.forEach((d) => {
+                                            if ((d[1] === 0) || (d[1] === 1)) {
+                                                //d[11] gives time spent; d[1] = 0/1 for wrong/correct.
+                                                //have to iterate over all those sections for values individually.
+                                                goodtime = goodtime + d[11];
+                                            }
+            
+                                            if (d[1] == null) {
+                                                badtime = badtime + d[11];
+                                            }
+                                        })
+                                        $scope.secdata.push([dataItem[0], goodtime, badtime]);
+                                    }
+                                },
+                                function(error) {
+                                    console.log("Something went wrong! Please try again later!");
+                                }
+                            );
+                            return $scope.secdata;
+                        };
+            
+                        
+
+                    },
+                    function(error) {
+                        console.log("Something went wrong! Please try again later!");
+                    }
+                );
+            };
+
+            
+            $scope.get_comparison_data = function(sec_name, index) {
+                $scope.comparison_data = {
+                    you: $scope.your_data[sec_name],
+                    topper: $scope.topper_data[sec_name]
+                };
+                $scope.active_class = sec_name;
+                if (sec_name != "Overall") {
+                    $scope.swapArray(0, index);
                 }
             };
-            $http(req).then(function(response) {
-                $(".reportPageAlert").fadeIn(500);
-                if (response.data.status) {
-                    $scope.postReview.status = true;
-                    $scope.postReview.msg = "Success";
-                    $('#reviewModal').modal('hide');
-                    $timeout(function() {
-                        $scope.reviewed = false;
-                    }, 1500);
+            $scope.get_class_name = function(str) {
+                if (str == "fastest_area") {
+                    return "blue";
+                } else if (str == "slowest_area") {
+                    return "yellow";
+                } else if (str == "weakness") {
+                    return "red";
+                } else if (str == "strengths") {
+                    return "green";
                 }
-                else {
-                    $scope.postReview.status = false;
-                    $scope.postReview.msg = response.data.msg;
+            };
+
+            $scope.send_review_data = function(
+                rid,
+                difficulty_value,
+                rating_value,
+                comment_value
+            ) {
+                if (!checkReviewFormFields(rating_value, difficulty_value)) return;
+                var req = {
+                    method: "POST",
+                    url: "/api/v1/mytests/submit_review_data",
+                    data: {
+                        report_id: rid,
+                        difficulty: difficulty_value,
+                        rating: rating_value,
+                        comment: comment_value
+                    },
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                };
+                $http(req).then(
+                    function(response) {
+                        $(".reportPageAlert").fadeIn(500);
+                        if (response.data.status) {
+                            $scope.postReview.status = true;
+                            $scope.postReview.msg = "Success";
+                            $("#reviewModal").modal("hide");
+                            $timeout(function() {
+                                $scope.reviewed = false;
+                            }, 1500);
+                        } else {
+                            $scope.postReview.status = false;
+                            $scope.postReview.msg = response.data.msg;
+                        }
+                        $timeout(function() {
+                            $(".reportPageAlert").fadeOut(500);
+                        }, 1500);
+                    },
+                    function(error) {
+                        console.log("Something went wrong! Please try again later!");
+                    }
+                );
+            };
+
+            var checkReviewFormFields = function(rating_value, difficulty_value) {
+                var response = true;
+                if (!rating_value) {
+                    $("#rating_required").fadeIn(200);
+                    response = false;
+                }
+                if (!difficulty_value) {
+                    $("#difficulty_required").fadeIn(200);
+                    response = false;
                 }
                 $timeout(function() {
-                    $(".reportPageAlert").fadeOut(500);
-                }, 1500);
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
-        };
+                    $("#rating_required").fadeOut(200);
+                    $("#difficulty_required").fadeOut(200);
+                }, 2000);
+                return response;
+            };
 
-        var checkReviewFormFields = function(rating_value, difficulty_value) {
-            var response = true;
-            if (!rating_value) {
-                $("#rating_required").fadeIn(200);
-                response = false;
-            }
-            if (!difficulty_value) {
-                $("#difficulty_required").fadeIn(200);
-                response = false;
-            }
-            $timeout(function() {
-                $("#rating_required").fadeOut(200);
-                $("#difficulty_required").fadeOut(200);
-            }, 2000);
-            return response;
-        };
+            $scope.get_details_analytics = function(sec_id, index_id) {
+                $scope.ajaxLoading = true;
+                var report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
+                if ($rootScope.root_user_data.level < 9) {
+                    report_data_url += "&priviledge_user=1";
+                }
+                var req = {
+                    method: "GET",
+                    url: report_data_url,
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                };
+                $http(req).then(
+                    function(response) {
+                        if (response.data.status) {
+                            var data = response.data.result.data;
+                            shuffle(data);
+                            $scope.p_analytics_data[index_id].data = data.sec_questions;
+                            $scope.p_analytics_data[index_id].passages = data.passages;
+                            $scope.show_data = $scope.p_analytics_data[index_id].data;
+                            $scope.show_data_passages =
+                                $scope.p_analytics_data[index_id].passages;
+                            $scope.show_single_data = $scope.show_data[0];
+                            
+                            if ($rootScope.root_user_data.level < 9) {
+                                $scope.p_analytics_data[index_id].qc_ids = data.qc_ids;
+                                $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
+                                var quality_checked_value = false;
+                                if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                                    if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
+                                        quality_checked_value = true;
+                                        $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
+                                    }
+                                }
+                                $scope.current_question_qc_checked = quality_checked_value;
+                                $timeout(function() {
+                                    $("#quality_checked").prop("checked", quality_checked_value);
+                                }, 200);
+                            }
 
-        $scope.get_details_analytics = function (sec_id, index_id) {
-            $scope.ajaxLoading = true;
-            var req = {
-                method:'GET',
-                url: "/api/v1/mytests/submitdata?rid="+location.pathname.split('/')[3]+"&sid="+sec_id,
-                
-                headers: {
-                    'Content-Type': 'application/json'
+                            setMathJaxWithTimeout();
+                        }
+                        $scope.ajaxLoading = false;
+                        // $scope.initializeSelect2();
+                    },
+                    function(error) {
+                        console.log("Something went wrong! Please try again later!");
+                    }
+                );
+            };
+            $scope.overrightQualityChecked = function (confirm=false, qc_review_comment=null) {
+                if (!confirm) {
+                    $('#overrightQCModal').modal('show');
+                    return;
                 }
-            }
-            $http(req).then(function (response) {
-                if (response.data.status) {
-                    var data = response.data.result.data;
-                    shuffle(data);
-                    $scope.p_analytics_data[index_id].data = data.sec_questions;
-                    $scope.p_analytics_data[index_id].passages = data.passages;
-                    $scope.show_data = $scope.p_analytics_data[index_id].data;
-                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
-                    $scope.show_single_data = $scope.show_data[0];
-                }
-                $scope.ajaxLoading = false;
-                // $scope.initializeSelect2();
-            },
-            function(error) {
-                console.log("Something went wrong! Please try again later!");
-            });
-            
-        }
-        $scope.get_sec_details = function (index_id) {
-            $scope.current_index = 0;
-            $scope.current_sec = index_id;
-            $scope.sec_id = $scope.report_data.scorecard[index_id][7];
-            $scope.sec_name = $scope.report_data.scorecard[index_id][0];
-            if ($scope.p_analytics_data[index_id].data.length > 0) {
-                $scope.show_data = $scope.p_analytics_data[index_id].data;
-                $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
-                $scope.show_single_data = $scope.show_data[0];
-            }
-            else {
-                $scope.get_details_analytics($scope.sec_id, index_id);
-            }
-        }
-        $scope.next_jump = function (index) {
-            $scope.show_single_data = $scope.show_data[index];
-            $scope.current_index = index;
-        }
-        $scope.toogle_div = function (arg) {
-            if (arg == 'close') {
-                $scope.show_one = false;
-                $scope.get_sec_details(0);
-            }
-            else {
-                $scope.show_one = true;
-            }
-        }
-        $scope._toString = function (arg) {
-            return String.fromCharCode(65 + arg);
-        }
-        $scope.swapArray = function (index1, index2) {
-            if (index2 > 1) {
-                var temp = $scope.sec_home[index1];
-                $scope.sec_home[index1] = $scope.sec_home[index2];
-                $scope.sec_home[index2] = temp;
-            }
-        }
-        $scope.check_right_wrong_ans_class = function (index, correct_ans_keys, user_inputs) {
-            if(correct_ans_keys.indexOf(index) > -1) {
-                return 'ts_right_ans'; 
-            }
-            else if(user_inputs) {
-                if(user_inputs.indexOf(index.toString()) > -1) {
-                    return 'ts_wrong_ans';
-                }
-                else {
-                    return '';
-                }
-            }
-            else {
-                return '';
-            }
-        }
-        $scope.convert_to_timer = function(secTime) {
-            if (secTime) {
-                var hours = Math.floor(secTime/3600);
-                var min_left = Math.floor(secTime - (hours*3600));
-                var min = Math.floor(min_left/60);
-                var sec = Math.floor(min_left - (min*60));
-                return $scope.add_zero_front(min) + ':' + $scope.add_zero_front(sec);
-            }
-            else if (secTime == 0) {
-                return '00:01';
-            }
-        }
-        $scope.add_zero_front = function(arg) {
-			return (arg < 10) ? "0"+arg : arg;
-        }
-        $scope.toggleFeedbackDiv = function(){
-            $scope.showReport = !$scope.showReport;
-            $scope.errorMSG = "";
-            $scope.initializeSelect2();
-            // $scope.reportOn = false;
-        }
-        /* Report Question */
-        $scope.reportQuestion = function (q_index, reportType, commentBox) {
-            var qid = $scope.show_single_data[12];
-			$scope.onGoingReport = true;
-			$scope.reportOn = false;
-            $scope.reportStatus = false;
-			var req = {
-				method: 'POST',
-				url: '/api/v1/testapp/questionerrorreport',
-				data: {
-					'qid': qid,
-					'test_id': $scope.report_data.test_details.tid,
-					'report_key': reportType,
-					'comment': commentBox,
-					'sec_id': $scope.sec_id,
-					'sec_name': $scope.sec_name,
-					'q_no': q_index+1
-				},
-				headers: {
-					'Content-Type': 'application/json'
-				}
-			};
-			$http(req).then(function (response) {
-                $scope.onGoingReport = false;
-                $scope.reportOn = true;
-				if (response.data.status) {
-                    $scope.reportStatus = true;
-                    $timeout(function(){
-                        $scope.toggleFeedbackDiv();
-                        $scope.reportOn = false;
-					},500);
-				}
-				else {
-                    $scope.errorMSG = response.data.msg;
-                    $timeout(function(){
-                        $scope.toggleFeedbackDiv();
-                        $scope.reportOn = false;
-                    },1000);
-                }
-                
-			
-			},
-	        function(error) {
-	            console.log("Something went wrong! Please try again later!");
-	        });
-        }
-        $scope.initializeSelect2 = function(){
-            jQuery(document).ready(function($) {
-                $('.Select_report').select2({
-                    placeholder: "Type of Error",
-                    dropdownParent: $("#ReportQuesModal")
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_lang_code = $scope.show_single_data[13];
+                let url = '/api/v1/testapp/testreport/question_quality_check';
+                let data = {
+                    qc_id: $scope.quality_checked_data[current_q_id][current_lang_code].id,
+                    comment: qc_review_comment
+                };
+                $http.post(url, data).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        if (Object.keys($scope.p_analytics_data[current_section].qc_ids[current_q_id]).length > 1) {
+                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code];
+                            delete $scope.quality_checked_data[current_q_id][current_lang_code];
+                        }
+                        else {
+                            delete $scope.p_analytics_data[current_section].qc_ids[current_q_id];
+                            delete $scope.quality_checked_data[current_q_id];
+                        }
+
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                        $scope.current_question_qc_checked = false;
+                        $("#quality_checked").prop("checked", false);
+                        $('#overrightQCModal').modal('hide');
+                        $scope.qc_review_comment = '';
+                    }
+                    else {
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                },
+                function (error) {
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
                 });
-            });
-        };   
-    }]);
+            };
+
+            $scope.submitQualityChecked = function () {
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_sce_id = $scope.sec_id,
+                    current_lang_code = $scope.show_single_data[13];
+                let url = '/api/v1/testapp/testreport/question_quality_check';
+                let data = {
+                    test_id: $scope.report_data.test_details.tid,
+                    sec_id: current_sce_id,
+                    q_id: current_q_id,
+                    lang_code: current_lang_code
+                };
+                $http.post(url, data).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        if (!$scope.p_analytics_data[current_section].qc_ids.hasOwnProperty(current_q_id)) {
+                            $scope.p_analytics_data[current_section].qc_ids[current_q_id] = {};
+                            $scope.quality_checked_data[current_q_id] = {};
+                        }
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code] = response.data.result.data;
+                        $scope.quality_checked_data[current_q_id][current_lang_code] = response.data.result.data;
+                        $scope.postReview.status = true;
+                        $scope.postReview.msg = "Success";
+                        $scope.current_question_qc_checked = true;
+                    }
+                    else {
+                        $scope.current_question_qc_checked = false;
+                        $("#quality_checked").prop("checked", false);
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                },
+                function (error) {
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.current_question_qc_checked = false;
+                    $("#quality_checked").prop("checked", false);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                });
+            };
+            $scope.get_sec_details = function(index_id) {
+                $scope.current_index = 0;
+                $scope.current_sec = index_id;
+                $scope.sec_id = $scope.report_data.scorecard[index_id][7];
+                $scope.sec_name = $scope.report_data.scorecard[index_id][0];
+                if ($scope.p_analytics_data[index_id].data.length > 0) {
+                    $scope.show_data = $scope.p_analytics_data[index_id].data;
+                    $scope.show_data_passages =
+                        $scope.p_analytics_data[index_id].passages;
+                    $scope.show_single_data = $scope.show_data[0];
+                    if ($rootScope.root_user_data.level < 9) {
+                        $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
+                        var quality_checked_value = false;
+                        if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                            if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
+                                quality_checked_value = true;
+                                $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
+                            }
+                        }
+                        $scope.current_question_qc_checked = quality_checked_value;
+                        $("#quality_checked").prop("checked", quality_checked_value);
+                    }
+                    setMathJaxWithTimeout();
+                } else {
+                    $scope.get_details_analytics($scope.sec_id, index_id);
+                }
+            };
+            $scope.next_jump = function(index) {
+                $scope.show_single_data = $scope.show_data[index];
+                $scope.current_index = index;
+                var quality_checked_value = false;
+                if($scope.quality_checked_data[$scope.show_single_data[12]]) {
+                    if ($scope.quality_checked_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
+                        quality_checked_value = true;
+                        $scope.qc_username = $scope.quality_checked_data[$scope.show_single_data[12]][$scope.show_single_data[13]].username;
+                    }
+                }
+                $scope.current_question_qc_checked = quality_checked_value;
+                $("#quality_checked").prop("checked", quality_checked_value);
+                setMathJaxWithTimeout();
+            };
+            $scope.toogle_div = function(arg) {
+                angular.element('html, body').animate({ scrollTop: 0 }, 'slow');
+                if (arg == "close") {
+                    $scope.show_one = false;
+                    $scope.get_sec_details(0);
+                } else {
+                    $scope.show_one = true;
+                }
+            };
+            $scope._toString = function(arg) {
+                return String.fromCharCode(65 + arg);
+            };
+            $scope.swapArray = function(index1, index2) {
+                if (index2 > 1) {
+                    var temp = $scope.sec_home[index1];
+                    $scope.sec_home[index1] = $scope.sec_home[index2];
+                    $scope.sec_home[index2] = temp;
+                }
+            };
+            $scope.check_right_wrong_ans_class = function(
+                index,
+                correct_ans_keys,
+                user_inputs
+            ) {
+                if (correct_ans_keys.indexOf(index) > -1) {
+                    return "ts_right_ans";
+                } else if (user_inputs) {
+                    if (user_inputs.indexOf(index.toString()) > -1) {
+                        return "ts_wrong_ans";
+                    } else {
+                        return "";
+                    }
+                } else {
+                    return "";
+                }
+            };
+            $scope.convert_to_timer = function(secTime) {
+                if (secTime) {
+                    var hours = Math.floor(secTime / 3600);
+                    var min_left = Math.floor(secTime - hours * 3600);
+                    var min = Math.floor(min_left / 60);
+                    var sec = Math.floor(min_left - min * 60);
+                    return $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+                } else if (secTime == 0) {
+                    return "00:01";
+                }
+            };
+            $scope.add_zero_front = function(arg) {
+                return arg < 10 ? "0" + arg : arg;
+            };
+            $scope.toggleFeedbackDiv = function() {
+                $scope.showReport = !$scope.showReport;
+                $scope.errorMSG = "";
+                $scope.initializeSelect2();
+                // $scope.reportOn = false;
+            };
+            function setMathJaxWithTimeout() {
+                $timeout(function() {
+                    MathJax.typesetPromise();
+                }, 200);
+            }
+            /* Report Question */
+            $scope.reportQuestion = function(q_index, reportType, commentBox) {
+                var qid = $scope.show_single_data[12];
+                $scope.onGoingReport = true;
+                $scope.reportOn = false;
+                $scope.reportStatus = false;
+                var req = {
+                    method: "POST",
+                    url: "/api/v1/testapp/questionerrorreport",
+                    data: {
+                        qid: qid,
+                        test_id: $scope.report_data.test_details.tid,
+                        report_key: reportType,
+                        comment: commentBox,
+                        sec_id: $scope.sec_id,
+                        sec_name: $scope.sec_name,
+                        q_no: q_index + 1
+                    },
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                };
+                $http(req).then(
+                    function(response) {
+                        $scope.onGoingReport = false;
+                        $scope.reportOn = true;
+                        if (response.data.status) {
+                            $scope.reportStatus = true;
+                            $timeout(function() {
+                                $scope.toggleFeedbackDiv();
+                                $scope.reportOn = false;
+                            }, 500);
+                        } else {
+                            $scope.errorMSG = response.data.msg;
+                            $timeout(function() {
+                                $scope.toggleFeedbackDiv();
+                                $scope.reportOn = false;
+                            }, 1000);
+                        }
+                    },
+                    function(error) {
+                        console.log("Something went wrong! Please try again later!");
+                    }
+                );
+            };
+            $scope.initializeSelect2 = function() {
+                jQuery(document).ready(function($) {
+                    $(".Select_report").select2({
+                        placeholder: "Type of Error",
+                        dropdownParent: $("#ReportQuesModal")
+                    });
+                });
+            };
+            function setMathJax() {
+                return new Promise(function(resolve, reject) {
+                    MathJax.typesetPromise().then(() => resolve(1));
+                });
+            }
+
+            // Get text data for different languages from json file to use on page
+            function getVernacularTextContent(lang_code) {
+                var json_file_path= 'static/json/final_static_text_json/test_report_'+lang_code+'.json'
+                $http.get(json_file_path).then(function Success(response) {
+                    $scope.vernacularStaticTextContent = response.data;
+                },
+                function Error(response) {
+                    if (response.status == 404) {
+                        getVernacularTextContent("1")
+                    }
+                });
+            }
+
+            // initialize language code
+            function getLanguageCode() {
+                var languageCode = $.cookie("lang");
+                if (!languageCode) {
+                    languageCode = "1"
+                }
+                return languageCode
+            }
+            $scope.downloadReportPDF = function() {
+                $scope.ongoingDownloadPDF = true;
+                let report_id = location.pathname.split("/")[3]
+                let url = "/api/v1/mytests/test_report_data_for_pdf?rid=" + report_id;
+                $http.get(url).then(function(response) {
+                    if (response.data.status) {
+                        let pdfURL = response.data.result.data.report_file_path;
+                        var link = document.createElement('a');
+                        link.href = pdfURL;
+                        link.download = `report_${report_id}.pdf`;
+                        link.dispatchEvent(new MouseEvent('click'));
+                    }
+                },
+                function(error) {
+                    console.log(error);
+                }).then(function(res) {
+                    $scope.ongoingDownloadPDF = false;
+                });
+            }
+        }
+
+    ]);
 })(angular);

@@ -52,7 +52,14 @@ MULTIUSE_AUTH_MODES = {
         'header_based': 'X-Device-Test-Auth',
         'cookie_based': 'eg_test_session',
         'lifetime': 0.25                            # 6 hours  (currently functional only for cookie based)
+    },
+    # Quiz-Evaluation auth (Used when quiz is submitted for evaluation)
+    4: {
+        'header_based': 'X-Device-Test-Auth',
+        'cookie_based': 'eg_quiz_session',
+        'lifetime': 0.25                            # 1 hours  (currently functional only for cookie based)
     }
+
 }
 #############################################################
 
@@ -450,6 +457,34 @@ def userLevel5(method):
         else:
             # Check access level for the logged in user
             if int(self.access_level) <= 5:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def vaibhav(method):
+    # We are defining custome handlers for people for specific jobs as the current authentication methods cannot allow single person role access
+    # without creating a new level for it. And we are currently short of levels
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            # 1    - Shashwat
+            # 182  - Alendra
+            # 1938 - Vaibhav
+            if self.current_user in [1, 47, 182, 1938]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

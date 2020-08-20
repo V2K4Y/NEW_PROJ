@@ -5,7 +5,7 @@
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.9/angular-cookies.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/angular-cookies@1.6.9/angular-cookies.min.js"></script>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/mobile/signup.css') }}">
@@ -22,8 +22,7 @@
 			<div class="row">
 				<div class="ts_lg_leftPart">
 					<div class="ts_lgSide_image">
-						<span>Get 24x7 online access to more than 400 exams.
-							Practice unlimited mock tests and evaluate your performance.
+						<span ng-bind="vernacularStaticTextContent['para_text_1']">
 						</span>
 					</div>
 				</div>
@@ -33,34 +32,76 @@
 							<div class="Ts_loginPage">
 								<div class="SignUp_Section_tst">
 									<div class="ts_lgText_section">
-										<span class="ts_lg_heading">Hello!</span>
-										<span class="ts_lg_text">Go ahead fill up your details and start practicing!</span>
+										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']"></span>
+										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group has-error">
 											<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required">Full name can't be empty</span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error">
 											<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="Email address*">
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email">Invalid email id</span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
 										<div class="form-group has-error">
 											<input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.phone_no.$error.pattern">Invalid phone no</span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
 										<div class="form-group has-error">
 											<input type="password" pattern=".{6,}" name="password" ng-model="password" value="{{!password}}" autocomplete="password" class="form-control" placeholder="Password*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern">Minimum length should be 6</span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.password.$touched && sign_up_user1.password.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
 											<!-- <span><i class="fa fa-eye"></i></span> -->
 										</div>
 										<div class="form-group has-error">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)">Minimum length should be 6</span>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)">Confirm password does not match</span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										{% if r_data['id'] == 189 %}
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.coaching_branch" required>
+													<option value="" disabled selected ng-bind="vernacularStaticTextContent['select_branch_text'][0]"></option>
+													<option value="Kohat (Pitampura/Rohini)" ng-bind="vernacularStaticTextContent['select_branch_text'][1]"></option>
+													<option value="Vikaspuri" ng-bind="vernacularStaticTextContent['select_branch_text'][2]"></option>
+													<option value="Dwarka" ng-bind="vernacularStaticTextContent['select_branch_text'][3]"></option>
+													<option value="Patel Nagar" ng-bind="vernacularStaticTextContent['select_branch_text'][4]"></option>
+													<option value="South Ex." ng-bind="vernacularStaticTextContent['select_branch_text'][5]"></option>
+													<option value="Other" ng-bind="vernacularStaticTextContent['select_branch_text'][6]"></option>
+												</select>
+											</div>
+											<div class="form-group has-error" ng-if="coaching_branch == 'Other'">
+												<input type="text" class="form-control" name="custom_coaching_branch" ng-model="$parent.$parent.custom_coaching_branch" placeholder="Specify the branch name" required />
+											</div>
+											<div class="form-group has-error">
+												<input type="text" class="form-control" name="school_college_name" ng-model="$parent.school_college_name" placeholder="School / College Name" required />
+											</div>
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.course_enrolled_for" required>
+													<option value="" disabled selected ng-bind="vernacularStaticTextContent['select_course'][0]"></option>
+													<option value="UG2-2020 Crash Course" ng-bind="vernacularStaticTextContent['select_course'][1]"></option>
+													<option value="UG-19-20 One Year Program" ng-bind="vernacularStaticTextContent['select_course'][2]"></option>
+													<option value="UG-18-20 Two Year Program" ng-bind="vernacularStaticTextContent['select_course'][3]"></option>
+													<option value="UG-19-21 Two Year Program" ng-bind="vernacularStaticTextContent['select_course'][4]"></option>
+													<option value="UG-20-21 One Year Program" ng-bind="vernacularStaticTextContent['select_course'][5]"></option>
+													<option value="UG-20-22 Two Year Program" ng-bind="vernacularStaticTextContent['select_course'][6]"></option>
+													<option value="PG-Program" ng-bind="vernacularStaticTextContent['select_course'][7]"></option>
+												</select>
+											</div>
+											<div class="form-group has-error">
+												<select class="form-control" ng-model="$parent.qualification" required>
+													<option value="" disabled selected ng-bind="vernacularStaticTextContent['select_qualification'][0]"></option>
+													<option value="Class 12th 2018-20" ng-bind="vernacularStaticTextContent['select_qualification'][1]"></option>
+													<option value="Class 12th 2019-21" ng-bind="vernacularStaticTextContent['select_qualification'][2]"></option>
+													<option value="Class 12th 2019-22" ng-bind="vernacularStaticTextContent['select_qualification'][3]"></option>
+													<option value="Graduate" ng-bind="vernacularStaticTextContent['select_qualification'][4]"></option>
+													<option value="Post Graduate" ng-bind="vernacularStaticTextContent['select_qualification'][5]"></option>
+													<option value="Diploma Holder" ng-bind="vernacularStaticTextContent['select_qualification'][0]"></option>
+												</select>
+											</div>
+										{% end %}
+										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group">
@@ -79,42 +120,45 @@
 										<div class="form-group ts_lg_seePass">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
 										</div>
+										<div class="form-group">
+											<select class="form-control" name="clg_name" ng-model="clg_name" required>
+												<option value="" disabled selected hidden ng-bind="vernacularStaticTextContent['college_name'][0]"></option>
+												<option value="Amity University Lucknow" ng-bind="vernacularStaticTextContent['college_name'][1]"></option>
+												<option value="KIET Group of Institutions, Ghaziabad" ng-bind="vernacularStaticTextContent['college_name'][2]"></option>
+											</select>
+										</div>
 										<div ng-if="false">
 											<div class="form-group">
-												<input type="text" pattern="[a-zA-Z0-9_\.\- ]{1,40}" name="clg_name" ng-model="clg_name" value="{{!clg_name}}" autocomplete="clg_name" class="form-control" placeholder="College Name*" required>
-											</div>
-											<div class="form-group">
 												<select class="form-control" ng-model="job_profile" required>
-													<option value="" disabled selected hidden>Job Profile*</option>
-													<option value="content-writer">Content Writer</option>
+													<option value="" disabled selected hidden ng-bind="vernacularStaticTextContent['job_profile'][0]"></option>
+													<option value="content-writer" ng-bind="vernacularStaticTextContent['job_profile'][1]"></option>
 												</select>
 											</div>
 											<div class="Ins_ModeSelect">
-												<p>Interested in *</p>
+												<p ng-bind="vernacularStaticTextContent['interested_in'][0]"></p>
 												<div class="Ins_typeSelect_Section">
 													<div class="form-group DirD_form_radio">
 														<input type="radio" id="internship" name="emp_type" ng-model="emp_type" value="internship" required>
-														<label for="internship">Internship</label>
+														<label for="internship" ng-bind="vernacularStaticTextContent['interested_in'][1]"></label>
 													</div>
 													<div class="form-group DirD_form_radio">
 														<input type="radio" id="fte" name="emp_type" ng-model="emp_type" value="fte" >
-														<label for="fte">FTE (Full Time Employee)</label>
-													</div>
-												</div>
+														<label for="fte" ng-bind="vernacularStaticTextContent['interested_in'][2]"></label>
+													</div>												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password)) ? true : false)">Sign Up <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password) || !clg_name) ? true : false)"><span ng-bind="vernacularStaticTextContent['sign_up']"> <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText">Already have an account? <a target="_self" ng-href="{{! createLogin() }}"> Login</a></span>
+									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
-									<span class="ts_lgConnect">or connect with</span>
+									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								<div class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}>Login with {{ r_data['name_brand'] }}</span>
+										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with']"></span> {{ r_data['name_brand'] }}</span>
 									</div>
 								</div>
 								{% end %}
@@ -141,20 +185,20 @@
 						<span class="test_series_close">&times;</span>
 					</div>
 					<div class="test_series_modal-body">
-						<p>We've sent you a message on your phone, please enter the OTP to verify yourself. Alternatively, check your email!!</p>
+						<p ng-bind="vernacularStaticTextContent['verify_otp']"></p>
 						<form>
 							<div class="form-group">
 								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
 								<p class="text-danger" ng-bind="wrong_otp"></p>
 							</div>
-							<button ng-disabled="!otp" type="button" class="btn btn-default" ng-click="verify_otp()">Submit
+							<button ng-disabled="!otp" type="button" class="btn btn-default" ng-click="verify_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span>
 								<span ng-hide="otp_ == 0" class="ro">
 									<span class="rotate_icon">
 										<i class="fa fa-spinner" aria-hidden="true"></i>
 									</span>
 								</span>
 							</button>
-							<button ng-disabled="timer > 0 || r_diss == 1" type="button" class="btn btn-default" ng-click="resend_otp()">Resend OTP
+							<button ng-disabled="timer > 0 || r_diss == 1" type="button" class="btn btn-default" ng-click="resend_otp()"><span ng-bind="vernacularStaticTextContent['resend_otp']">
 								<span ng-hide="rr == 0" class="ro">
 									<span class="rotate_icon">
 										<i class="fa fa-spinner" aria-hidden="true"></i>
@@ -209,13 +253,7 @@
 					console.log('Fired!!');
 				});
 				if(data.status) {
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
-					}
-					else {
-						window.location.href = '/';
-					}
+					notify_mo_engage_user_login_signup("google", data.result.data.type);
 				}
 			}
 		};
@@ -258,13 +296,7 @@
 				if (this.readyState == 4 && this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-					next = getUrlArgument("next");
-					if (next) {
-						window.location.href = getUrlArgument("next");
-					}
-					else {
-						window.location.href = '/';
-					}
+					notify_mo_engage_user_login_signup("facebook", data.result.data.type);
 				}
 			};
 			xhttp.open("POST", url, true);

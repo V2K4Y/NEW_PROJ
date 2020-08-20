@@ -33,6 +33,7 @@
 		$scope.add_new_phone_no_ongoing = false;
 		$scope.add_phone_no_error = null;
 		$scope.resend_otp_time = 60;
+		$scope.vernacularStaticTextContent = null;
 
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
@@ -42,6 +43,7 @@
             return keyValue ? keyValue[2] : null;
         }
 		$scope.load = function () {
+			getVernacularTextContent(getLanguageCode())
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'AddToCart');
 			}
@@ -80,7 +82,23 @@
 					$scope.product = response.data.result.data;
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
+					analyticsProductData = {
+						'id': $scope.product[5],
+						'name': $scope.product[0],
+						'original_price' : $scope.product[2],
+						'price' : $scope.product[2], // This price can change if coupon code is applied
+						'brand': 'EG_Test series',
+						'variant': $scope.product[4],
+						'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
+						'quantity': 1
+					}; // Added product detail in a global variable for E-Commerce Analytics Tracking
+					triggerECommerceTracking('view');
+					triggerMoenageTracking('Click_offer_Package');
 					$scope.refreshDESC($scope.product[0], $scope.product[1]);
+					//if this package is purchased earlier by user and it is currently active
+					if($scope.product[7]){
+						$("#error_modal").modal();
+					}
 					// if coupon code presents in query string then call 'applyCoupon()'
 					var couponQuery = $location.search();
 					if (couponQuery.q) {
@@ -116,6 +134,8 @@
 					$scope.couponResponse.discount = data.discount;
 					$scope.totalPrice = parseFloat(($scope.product[2] - $scope.couponResponse.discount).toFixed(2));
 					$scope.couponID = $scope.couponResponse.id;
+					analyticsProductData['coupon'] = couponCode; // Adding coupon code on E-Commerce analytics data
+					analyticsProductData['price'] = $scope.totalPrice;
 					$scope.couponResponse.discount = parseFloat($scope.couponResponse.discount.toFixed(2));
 				}
 				else {
@@ -137,6 +157,8 @@
 			$scope.coupon_code = null;
 			$scope.couponID = null;
 			$scope.couponError = "";
+			analyticsProductData['coupon'] = ""; // removed coupon code
+			analyticsProductData['price'] = $scope.product[2];
 		};
 		$scope.login = function(username, password) {
 			$scope.loginMSG = "Please Wait...";
@@ -243,10 +265,12 @@
 			},1000);
 		}
 		$scope.send_payment = function (arg) {
+			gateway_type = arg;
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
-			gateway_type = arg;
+			triggerECommerceTracking('checkout', gateway_type);
+			triggerMoenageTracking('Payment_Initiate', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -301,6 +325,19 @@
 						</form>
 						`;
 					}
+					else if(gateway_type == 'mobik') {
+						payment_form_html = `
+						<form action="${payment_data.mobikwik_gateway_url}" method="post" name="payment_form" style="display: none;">
+							<input type="hidden" name="amount" value="${payment_data.amount}" />
+							<input type="hidden" name="buyerEmail" value="${payment_data.buyerEmail}" />
+							<input type="hidden" name="currency" value="${payment_data.currency}" />
+							<input type="hidden" name="merchantIdentifier" value="${payment_data.merchantIdentifier}" />
+							<input type="hidden" name="orderId" value="${payment_data.orderId}" />
+							<input type="hidden" name="returnUrl" value="${payment_data.returnUrl}" />
+							<input type="hidden" name="checksum" value="${payment_data.checksum}" />
+						</form>
+						`;
+					}
 					$("#payment_form_id").html(payment_form_html);
 					document.payment_form.submit();
 				}
@@ -314,6 +351,8 @@
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
+			triggerECommerceTracking('checkout', 'razor');
+			triggerMoenageTracking('Payment_Initiate', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -331,6 +370,7 @@
 				if(response.data.status){
 					$("#signupLoadingPayment").hide();
 					var data = response.data.result.data;
+					$scope.eg_order_id = data.order_id;
 					var options = {
 						'key': data.key,
 						'amount': data.amount,
@@ -600,5 +640,90 @@
 				$scope.resend_otp_time --;
 			}, 1000);
 		}
+
+		// Get text data for different languages from json file to use on page
+		function getVernacularTextContent(lang_code) {
+			var json_file_path= 'static/json/final_static_text_json/package_details_'+lang_code+'.json'
+			$http.get(json_file_path).then(function Success(response) {
+				$scope.vernacularStaticTextContent = response.data;
+			},
+			function Error(response) {
+				if (response.status == 404) {
+					getVernacularTextContent("1")
+				}
+			});
+		}
+
+		// initialize language code
+		function getLanguageCode() {
+			var languageCode = $.cookie("lang");
+			if (!languageCode) {
+				languageCode = "1"
+			}
+			return languageCode
+		}
 	}]);
 })(angular);
+var analyticsProductData = {};
+async function triggerECommerceTracking(tracking_option="view", extra_param="") { // Purpose of making this function async is that it loads ec google analytics plugin and blocks the code below it, So calling it in async with main function
+	// extra_param is used for tracking payment gateway
+	if (location.host != 'testseries.edugorilla.com' || typeof ga != "function") { // Tracking is only supposed to happen for our site, additional test to check whether ga(google analytics) is used or not
+		return;
+	}
+	if (tracking_option == "view") {
+		ga('create', 'UA-77283231-2'); // This needs to added
+		ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
+
+		ga('ec:addImpression', analyticsProductData);
+		ga('ec:setAction', 'detail', {'list': 'Package Page'});
+		ga('send', 'pageview');
+		/* ***** Since Product Page View and Add to Cart are the same action hence triggering add to cart as well ******/
+		ga('ec:addProduct', analyticsProductData);
+		ga('ec:setAction', 'add', {'list': 'Package Page'});
+		ga('send', 'event', 'E-Commerce', 'Click', 'Add to Cart');
+	}
+	else if (tracking_option == "checkout") {
+		ga('ec:addProduct', analyticsProductData);
+		if (extra_param) {
+			ga('ec:setAction', 'checkout', {'list': 'Package Page'}, {'option': extra_param}); // using extra_param for payment gateway
+		}
+		else {
+			ga('ec:setAction', 'checkout', {'list': 'Package Page'});
+		}
+		ga('send', 'event', 'E-Commerce', 'Click', 'Checkout');
+	}
+}
+
+// function to decode and get query argument in url based on key, if present
+function getUrlArgument(arg) {
+	var vars = {};
+	var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+		vars[key] = value;
+	});
+	if (arg in vars) {
+		return decodeURIComponent(vars[arg]);
+	}
+	return "";
+}
+
+async function triggerMoenageTracking(event, extra_param="") {
+	let source = getUrlArgument("source");
+	let event_param = {
+		'Package_Id' : analyticsProductData['id'],
+		'Pakage_Name' : analyticsProductData['name'],
+		'Package_Value' : analyticsProductData['original_price'],
+		'Package_Validity' : analyticsProductData['variant'],
+	};
+
+	if (source == "homepage_banner") {
+		event_param['View_Offer'] = 'Banner';
+	}
+	else if (source == "exam") {
+		event_param['View_Offer'] = 'Exam';
+		event_param['Parent_L2_value'] = getUrlArgument('id');
+	}
+	else {
+		event_param['View_Offer'] = 'Other';
+	}
+	Moengage.track_event(event, event_param);
+}

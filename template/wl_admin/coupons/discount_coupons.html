@@ -1,0 +1,104 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+    th,
+    td {
+        vertical-align: middle !important;
+    }
+
+    .egAlertTop {
+        position: fixed;
+        top: 60px;
+        z-index: 999999;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <!-- Existing Discount Coupons -->
+    <div class="col-12">
+        <div class="card" id="existing_discount_coupons" style="opacity: 0">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Existing Coupons</strong>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+    </div>
+    <!-- Section to create discount coupons -->
+    <div class="col-12">
+        <div class="card" id="create_discount_coupon" style="opacity: 0">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Create New Discount Coupon</strong>
+            </div>
+            <div class="card-body">
+                <form class="form-horizontal">
+                    <div class="row">
+                        <div class="form-group col-md-3 offset-md-3">
+                            <label>% Discount Value</label>
+                            <input class="form-control" type="number" name="percent_discount" min="1" max="80" value="5" step="1" onclick="discountPercentChange()" onkeyup="discountPercentChange()" required />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="postal-code">Min. Product Price <span class="small text-muted">(min. product price for coupon to work)</span></label>
+                            <input class="form-control" type="number" name="min_cart_value" disabled>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-3 offset-md-3">
+                            <label>Coupon Code <span class="small text-muted">(user will apply this at payment)</span></label>
+                            <input id="coupon_code" class="form-control" type="text" name="coupon_code" required />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mt-1">
+                            <div class="text-center">
+                                <button class="btn btn-sm btn-primary" type="button" onclick="createCoupon()">
+                                    <i class="fa fa-dot-circle-o"></i> <span>Create coupon</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Invisible submit to explicitly trigger check -->
+                    <input type="submit" style="display: none">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Alloted Coupon</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick=""><span
+                        aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body TScoupon_table"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong> </strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/coupons/discount_coupons.js') }}"></script>
+{% end %}

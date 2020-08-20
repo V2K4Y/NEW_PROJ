@@ -1,0 +1,146 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Toggle Features</title>
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 25px;
+        font-family: monospace;
+    }
+    td { text-align: center; padding: 5px 5px;}
+    th { text-align: center; }
+    button.page-item.active {
+        background: lightgray;
+        border: 1px solid;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>Toggle Current Affairs</h1>
+</div>
+<div style="text-align: center;">
+    <input type="text" name="search" id="search" onkeyup="searchApp()" placeholder="Search by app name" />
+    <br /><br />
+</div>
+<div id="GBTable">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    LIVE_AJAX = null;
+    window.onload = getGBtable();
+
+    function getGBtable(page_id=1, search=null) {
+        var url = `/admin/ajaxtogglecurrentaffairs?action=get_data&page=${page_id}`;
+        if (search && search!="null") {
+            url += `&search=${search}`;
+        }
+        LIVE_AJAX = $.getJSON(url, function(resp) {
+            if (resp.result.data.app_data.length == 0) {
+                var html = `
+                    <div style="text-align:center;">
+                        <b>No app available</b>
+                    </div>
+                `;
+                $('#GBTable').html(html);
+                return;
+            }
+            var html =`
+                <tr>
+                    <th>ID</th>
+                    <th>App Package Name</th>
+                    <th>Active Current Affairs</th>
+                </tr>
+            `;
+            
+            $.each(resp.result.data.app_data, function(idx, dt) {
+                html += `
+                    <tr>
+                        <td>${dt[0]}</td>
+                        <td>${dt[1]}</td>
+                        <td><input type="checkbox" name="active_current_affairs" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                    </tr>`;
+            });
+            html = `
+                <table border="1" width="1000" align="center">
+                    ${html}
+                </table>`;
+
+            html_footer = "";
+            var no_of_pages = Math.ceil(resp.result.data.total_apps / 50);
+            var pages_with_pagination = pagination(page_id, no_of_pages);
+            $.each(pages_with_pagination, function(_, data){
+                if(isNaN(data)) {
+                    html_footer += `<span class="page-link dot-pagination">${data}</span>`;
+                } else {
+                    html_footer += `
+                        <button onclick="getGBtable(${data}, '${search}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                            <span class="page-link">${data}</span>
+                        </button>`;
+                }
+            });
+            html_footer = `
+                <br />
+                <div aria-label="..." style="text-align:center;">
+                    <div class="pagination flex-wrap">
+                        ${html_footer}
+                    </div>
+                </div>
+                <br />
+                <br />`;
+            
+            $('#GBTable').html(html+html_footer);
+        }); 
+    }
+
+    function submitForm(obj) {
+        if(confirm("Confirm ?")) {
+            var app_id = $(obj).parent().parent().find('td:eq(0)').html();;
+            var active_google_billing = $(obj).attr('name');
+            data = {'app_id': app_id};
+            $.post('/admin/ajaxtogglecurrentaffairs', data).done(function(resp) {
+                if(!resp.status) {
+                    // Request error (show message and undo the change)
+                    alert(resp.msg);
+                    $(obj).prop("checked", !$(obj).prop("checked"));
+                } else {
+                    // Request success
+                    alert("Successfully Updated");
+                }
+            }).fail(function() {
+                // Server error
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                alert("Something went wrong!");
+            });
+        }
+        else {
+            $(obj).prop("checked", !$(obj).prop("checked"));
+        }
+    }
+
+    function searchApp() {
+        let search = $("#search").val();
+        LIVE_AJAX.abort();
+        getGBtable(1, search);
+    }
+
+    function pagination(current, last) {
+        // pagination system with dot
+        var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+        for (var i = 1; i <= last; i++) {
+            if (i == 1 || i == last || i >= left && i < right) {
+                if (prev_i && i - prev_i != 1) {
+                    paginationData.push(' . . . . ');
+                }
+                paginationData.push(i);
+                prev_i = i;
+            }
+        }
+        return paginationData;
+    }
+</script>
+{% end %}

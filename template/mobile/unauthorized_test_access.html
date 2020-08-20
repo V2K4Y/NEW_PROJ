@@ -7,6 +7,8 @@
     <title>Test not scheduled &#8211; {{ r_data['name_brand'] }}</title>
     {% elif error_code == 413 %}
     <title>Daily test limit reached &#8211; {{ r_data['name_brand'] }}</title>
+    {% elif error_code == 415 %}
+    <title>Warning message &#8211; {{ r_data['name_brand'] }}</title>
     {% end %}
 	<link rel="stylesheet" href="{{ static_url('css/unauthorized_test_access.css') }}">
 {% end %}
@@ -35,10 +37,32 @@
                             <h3 class="nfp_headingText">Daily test limit reached</h3>
                             {% raw error_msg %}
                         </div>
+                        {% elif error_code == 414 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">Re-attempt now allowed</h3>
+                            {% raw error_msg %}
+                        </div>
+                        {% elif error_code == 415 %}
+                        <div class="nfp_center_block">
+                            <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
+                            <h3 class="nfp_headingText">Previous test was not submitted!</h3>
+                            {% raw error_msg %}
+                        </div>
                         {% end %}
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <script>
+        jQuery(document).ready(function($) {
+            if($('#test_confirm_url').length > 0) {
+                let urlParams = new URLSearchParams(window.location.search);
+                urlParams.append('attempt_current_test', '1')
+                let final_url = `${window.location.pathname}?${urlParams}`;
+                $('#test_confirm_url > a').attr('href', final_url);
+            }
+        });
+    </script>
 {% end %}

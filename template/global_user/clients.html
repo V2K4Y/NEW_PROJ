@@ -1,7 +1,7 @@
 {% extends base.html %}
 
 {% block resources_header %}
-
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <style>
 .egAlertTop {
     position: fixed;
@@ -31,6 +31,14 @@ th, td {
     max-width: 80%;
 }
 
+.cross {
+    margin-left: -25px; 
+    /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+    reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+    z-index: 3;
+    cursor: pointer;
+    background-color: white;
+}
 </style>
 
 {% end %}
@@ -44,6 +52,33 @@ th, td {
                 <strong>Clients</strong>
             </div>
             <div class="card-body">
+                <!-- Filters -->
+                <form>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="callout callout-info">
+                                <small class="text-muted">Search By Date</small><br>
+                                <div class="input-group">
+                                    <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                    <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="callout callout-info">
+                                <small class="text-muted">Search By Name</small><br>
+                                <input class="form-control" id="brand_name" name="brand_name">
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
+                            <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
+                            <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+                        </div>
+                    </div>
+                </form>
                 <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12" id="client_table"></div>
             </div>
             <div class="card-footer">
@@ -54,7 +89,7 @@ th, td {
 
 <!--Modal-->
 <div class="row">
-    <div class="modal fade modal-fullscreen w-100 h-100" id="clients_detail_modal" tabindex="-1" role="dialog" aria-labelledby="clients_detail_modal_label" aria-hidden="true"
+    <div class="modal fade modal-fullscreen w-100 h-100" id="clients_detail_modal" tabindex="-1" role="dialog" aria-hidden="true"
         style="display: none;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -64,121 +99,249 @@ th, td {
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div role="tabpanel">
-                        <!-- Nav tabs -->
-                        <ul class="nav nav-tabs" id="myTab" role="tablist">
-                            <li class="nav-item active">
-                                <a class="nav-link active" id="nav_details" data-toggle="tab" href="#tab_deatils" role="tab" aria-controls="tab_deatils" aria-selected="true">Details</a>
-                            </li>
-                            <!--
-                            <li class="nav-item" onclick="tabClientRelationshipAction()">
-                                <a class="nav-link" id="nav_client_relationship" href="#tab_client_relationship" aria-controls="tab_client_relationship" role="tab" data-toggle="tab" aria-selected="true">Client Relationship</a>
-                            </li>
-                            -->
-                            <li class="nav-item" onclick="tabAllottedCouponAction()">
-                                <a class="nav-link" id="nav_allotted_coupons" href="#tab_allotted_coupons" aria-controls="tab_allotted_coupons" role="tab" data-toggle="tab" aria-selected="true">Alloted Coupons</a>
-                            </li>
-                            <li class="nav-item" onclick="tabCouponGroupPricesAction()">
-                                <a class="nav-link" id="nav_coupon_group_prices" href="#tab_coupon_group_prices" aria-controls="tab_coupon_group_prices" role="tab" data-toggle="tab" aria-selected="true">Coupon Group Prices</a>
-                            </li>
-                            <li class="nav-item" onclick="tabGraphAction()">
-                                <a class="nav-link" id="nav_transaction" href="#tab_transaction" aria-controls="tab_transaction" role="tab" data-toggle="tab" aria-selected="true">Transactions Graph</a>
-                            </li>
-                            <li class="nav-item" onclick="tabCouponUsage()">
-                                <a class="nav-link" id="nav_coupon_usage" href="#tab_coupon_usage" aria-controls="tab_coupon_usage" role="tab" data-toggle="tab" aria-selected="true">Coupon Usage</a>
-                            </li>
-                        </ul>
-                        <!-- Tab panes -->
-                        <div class="tab-content">
-                            <!-- Details tab -->
-                            <div role="tabpanel" class="tab-pane active" id="tab_deatils" aria-labelledby="nav_details">
-                                <div class="form-horizontal">
-                                    <!-- Below client_id will be used for awareness of other operations -->
-                                    <input class="form-control" id="client_id" name="client_id" style="display: none;" disabled>
-                                    <!-- Website Details -->
-                                    <div id="website_details">
-                                    </div>
-                                    <hr />
-                                    <!-- Owner Details -->
-                                    <div class="text-center mb-3">
-                                        <div>
-                                            <b>Owner Details</b>
-                                            <button class="btn btn-square" id="owner_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit owner details" style="background-color: transparent;" onclick="ownerDetailsEdit()">
-                                                <i class="icon-pencil icons mb-1"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <form>
-                                        <div id="owner_details">
-                                        </div>
-                                        <div id="owner_details_submit_button" style="display: none; text-align: center;">
-                                            <button class="btn btn-sm btn-primary" type="button" onclick="submitOwnerDetails();">
-                                                <i class="fa fa-dot-circle-o"></i> Submit
-                                            </button>
-                                            <input type="submit" style="display: none;">
-                                        </div>
-                                    </form>
-                                    <hr />
-                                    <!-- Bank Account Details -->
-                                    <div class="text-center mb-3">
-                                        <div>
-                                            <i class="fa fa-bank"></i>
-                                            <b>Bank Account Details</b>
-                                            <button class="btn btn-square" id="bank_account_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit bank details" style="background-color: transparent;" onclick="bankAccountDetailsEdit()">
-                                                <i class="icon-pencil icons mb-1"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <form>
-                                        <div id="bank_account_details">
-                                        </div>
-                                        <div id="bank_account_details_submit_button" style="display: none; text-align: center;">
-                                            <button class="btn btn-sm btn-primary" type="button" onclick="submitBankAccountDetails();">
-                                                <i class="fa fa-dot-circle-o"></i> Submit
-                                            </button>
-                                        </div>
-                                    </form>
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs" id="primary_tablist">
+                        <li class="nav-item active">
+                            <a class="nav-link" data-toggle="tab" href="#tab_deatils">Details</a>
+                        </li>
+                        <li class="nav-item" onclick="tabAggregatedCouponsMenu()">
+                            <a class="nav-link" href="#tab_aggregated_coupons_menu" data-toggle="tab">Coupons</a>
+                        </li>
+                        <li class="nav-item" onclick="tabPaymentTransactions()">
+                            <a class="nav-link" href="#tab_payment_transactions" data-toggle="tab">Payment Transactions</a>
+                        </li>
+                        <li class="nav-item" id="nav_item_aggregated_revenue_sharing_menu" onclick="tabAggregatedRevenueSharingMenu()">
+                            <a class="nav-link" href="#tab_aggregated_revenue_sharing_menu" data-toggle="tab">Revenue Sharing</a>
+                        </li>
+                    </ul>
+                    <!-- Tab panes -->
+                    <div class="tab-content">
+                        <!-- Details tab -->
+                        <div class="tab-pane active" id="tab_deatils">
+                            <div class="form-horizontal">
+                                <!-- Below client_id will be used for awareness of other operations -->
+                                <input class="form-control" id="client_id" name="client_id" style="display: none;" disabled>
+                                <!-- Website Details -->
+                                <div id="website_details">
                                 </div>
-                            </div>
-                            <!-- Client Relationship tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_client_relationship" aria-labelledby="nav_client_relationship">
-                            </div>
-                            <!-- Alloted Coupons tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_allotted_coupons" aria-labelledby="nav_allotted_coupons">
-                            </div>
-                            <!-- Coupon-group Prices tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_coupon_group_prices" aria-labelledby="nav_coupon_group_prices">
-                            </div>
-                            <!-- Transactions tab -->
-                            <div role="tabpanel" class="tab-pane" id="tab_transaction" aria-labelledby="nav_transaction">
-                                <!-- This construct allows for scrolling -->
-                                <div class="canvasWrapper">
-                                    <div class="canvasAreaWrapper">
-                                        <canvas class="chartjs-render-monitor">
-                                        </canvas>
-                                    </div>
-                                    <div style="display: none;" class="no_data text-center">
-                                        <div class="text-center">
-                                            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                            <div class="text-muted">No Payment Activity</div>
-                                        </div>
+                                <hr />
+                                <!-- Owner Details -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <b>Owner Details</b>
+                                        <button class="btn btn-square" id="owner_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit owner details" style="background-color: transparent;" onclick="ownerDetailsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
                                     </div>
                                 </div>
-                            </div>
-                            <!-- Coupon Usage -->
-                            <div role="tabpanel" class="tab-pane" id="tab_coupon_usage" aria-labelledby="nav_coupon_usage">
-                                <!-- This construct allows for scrolling -->
-                                <div class="canvasWrapper">
-                                    <div class="canvasAreaWrapper">
-                                        <canvas class="chartjs-render-monitor">
-                                        </canvas>
+                                <form>
+                                    <div id="owner_details">
                                     </div>
-                                    <div style="display: none;" class="no_data text-center">
-                                        <div class="text-center">
-                                            <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
-                                            <div class="text-muted">No Coupon Usage</div>
+                                    <div id="owner_details_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="submitOwnerDetails();">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                        <input type="submit" style="display: none;">
+                                    </div>
+                                </form>
+                                <hr />
+                                <!-- Bank Account Details -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <i class="fa fa-bank"></i>
+                                        <b>Bank Account Details</b>
+                                        <button class="btn btn-square" id="bank_account_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit bank details" style="background-color: transparent;" onclick="bankAccountDetailsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form>
+                                    <div id="bank_account_details">
+                                    </div>
+                                    <div id="bank_account_details_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="submitBankAccountDetails();">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                </form>
+                                <hr />
+                                <!-- Sales Representative Details -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <i class="fa fa-user-circle-o"></i>
+                                        <b>Sales Representative</b>
+                                        <button class="btn btn-square" id="sales_representative_details_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit sales representative details" style="background-color: transparent;" onclick="salesRepresentativeDetailsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form>
+                                    <div id="sales_representative_details">
+                                    </div>
+                                    <div id="sales_representative_details_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="salesRepresentativeDetailsSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                                <hr />
+                                <!-- Client Onboarding Transactions -->
+                                <div class="text-center mb-3">
+                                    <div>
+                                        <i class="fa fa-suitcase"></i>
+                                        <b>Client Onboarding Transactions</b>
+                                        <button class="btn btn-square" id="client_onboarding_transactions_edit_icon" type="button" data-toggle="tooltip" data-original-title="Click to edit transactions related to client onboarding" style="background-color: transparent;" onclick="clientOnboardingTransactionsEdit()">
+                                            <i class="icon-pencil icons mb-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <form>
+                                    <div id="client_onboarding_transactions">
+                                    </div>
+                                    <div id="client_onboarding_transactions_submit_button" style="display: none; text-align: center;">
+                                        <button class="btn btn-sm btn-primary" type="button" onclick="clientOnboardingTransactionsSubmit(this);">
+                                            <i class="fa fa-dot-circle-o"></i> Submit
+                                        </button>
+                                    </div>
+                                    <input type="submit" style="display: none;">
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Aggregated Coupons Tab -->
+                        <div class="tab-pane" id="tab_aggregated_coupons_menu">
+                            <ul class="nav nav-tabs">
+                                <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedCouponsMenu()" -->
+                                <li class="nav-item" onclick="tabAllottedCouponGroupDetails()">
+                                    <a class="nav-link active" href="#tab_allotted_coupon_group_details" data-toggle="tab">Alloted Coupon Groups</a>
+                                </li>
+                                <li class="nav-item" onclick="tabCouponGroupPricesViewUpdate()">
+                                    <a class="nav-link" href="#tab_coupon_group_prices" data-toggle="tab">Coupon Group Prices</a>
+                                </li>
+                                <li class="nav-item" onclick="tabCouponUsage()">
+                                    <a class="nav-link" href="#tab_coupon_usage" data-toggle="tab">Coupon Usage</a>
+                                </li>
+                                <li class="nav-item" onclick="tabManualAllotCoupon()">
+                                    <a class="nav-link" href="#tab_manual_allot_coupon" data-toggle="tab">Manual Allot Coupons</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+                                <!-- Alloted Coupons tab -->
+                                <div class="tab-pane active" id="tab_allotted_coupon_group_details">
+                                </div>
+                                <!-- Coupon-group Prices tab -->
+                                <div class="tab-pane" id="tab_coupon_group_prices">
+                                </div>
+                                <!-- Coupon Usage Graph -->
+                                <div class="tab-pane" id="tab_coupon_usage">
+                                    <!-- This construct allows for scrolling -->
+                                    <div class="canvasWrapper">
+                                        <div class="canvasAreaWrapper">
+                                            <canvas class="chartjs-render-monitor">
+                                            </canvas>
+                                        </div>
+                                        <div style="display: none;" class="no_data text-center">
+                                            <div class="text-center">
+                                                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                                <div class="text-muted">No Coupon Usage</div>
+                                            </div>
                                         </div>
                                     </div>
+                                </div>
+                                <!-- Manual Allot New Coupons -->
+                                <div class="tab-pane" id="tab_manual_allot_coupon">
+                                    <div class="row">
+                                        <!-- Allot New -->
+                                        <div class="col-12">
+                                            <form>
+                                                <!-- Coupon Group -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Group</label>
+                                                    <div class="col-md-6">
+                                                        <select class="form-control" name="coupon_group" required>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- Coupon Quantity -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Quantity</label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="number" min="1" name="coupon_quantity" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Amount paid by client -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Coupon Sales Amount<div class="small text-muted">Exclusive of GST</div></label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="number" min="0" step="0.01" name="coupon_sales_amount" required>
+                                                    </div>
+                                                </div>
+                                                <!-- Sales Representative -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Sales Representative</label>
+                                                    <div class="col-md-6">
+                                                        <select class="form-control" name="sales_representative_id" required>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <!-- Reason for creating coupons -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-3 col-form-label">Reason</label>
+                                                    <div class="col-md-6">
+                                                        <input class="form-control" type="text" name="coupon_creation_reason" placeholder="Write reason for creating coupons" required>
+                                                    </div>
+                                                </div>
+                                                <div class="text-center">
+                                                    <button class="btn btn-sm btn-primary" type="button" name="allot_coupons_btn" onclick="manualAllotCouponFormSubmit();">
+                                                        <i class="fa fa-dot-circle-o"></i> Allot
+                                                    </button>
+                                                </div>
+                                                <input type="submit" style="display: none;">
+                                            </form>
+                                        </div>
+                                        <!-- Show existing -->
+                                        <div class="col-12">
+                                            <div id="manual_created_coupons_table">
+                                            </div>
+                                            <div id="manual_created_coupons_pagination" class="row justify-content-center">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Transactions tab -->
+                        <div class="tab-pane" id="tab_payment_transactions">
+                            <!-- This construct allows for scrolling -->
+                            <div class="canvasWrapper">
+                                <div class="canvasAreaWrapper">
+                                    <canvas class="chartjs-render-monitor">
+                                    </canvas>
+                                </div>
+                                <div style="display: none;" class="no_data text-center">
+                                    <div class="text-center">
+                                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                                        <div class="text-muted">No Payment Activity</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Aggregated Revenue Sharing Tab -->
+                        <div class="tab-pane" id="tab_aggregated_revenue_sharing_menu">
+                            <ul class="nav nav-tabs">
+                                <!-- In case of making another menu as the first option inside, make sure to update its name in the onclick action function "tabAggregatedRevenueSharingMenu()" -->
+                                <li class="nav-item" onclick="tabClientRevenueRelationship()">
+                                    <a class="nav-link active" href="#tab_client_revenue_relationship" data-toggle="tab">Current Revenue Relationship</a>
+                                </li>
+                                <li class="nav-item" onclick="tabClientRevenueSettlementTransactions()">
+                                    <a class="nav-link" href="#tab_client_revenue_settlement_transactions" data-toggle="tab">Revenue Settlement Transactions</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+                                <!-- Client Current Revenue Relationship tab -->
+                                <div class="tab-pane active" id="tab_client_revenue_relationship">
+                                </div>
+                                <div class="tab-pane" id="tab_client_revenue_settlement_transactions">
                                 </div>
                             </div>
                         </div>
@@ -206,6 +369,8 @@ th, td {
 
 {% block resources_footer %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
 <script src="{{ static_url('js/global_user/clients.js') }}"></script>
 {% end %}

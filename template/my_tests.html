@@ -18,8 +18,8 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<ul class="TS_breadcrumb_div">
-					  	<li><a target="_self" href="/">Home</a></li>
-					  	<li>My Tests</li>
+					  	<li><a target="_self" href="/" ng-bind="vernacularStaticTextContent['header_tabs'][0]"></a></li>
+					  	<li ng-bind="vernacularStaticTextContent['header_tabs'][1]"></li>
 					</ul> 
 				</div>
 			</div>
@@ -38,24 +38,24 @@
 							<div class="tab-pane fade in active">
 								<div class="profile_test_paper" ng-if="bought_test == 0">
 									<div ng-if="!(show_test_data[1].length > 0)">
-										<center><h4>You have not attempted any test yet.</h4></center>
+										<center><h4 ng-bind="vernacularStaticTextContent['tab-content'][0]"></h4></center>
 									</div>
 									<div class="exam_course_test_paper" ng-repeat="x in show_test_data[1]">
 										<div class="exam_course_test_paper_name">
 											<h3 ng-bind="x[0]"></h3>
-											<p><span ng-bind="x[1]"></span> Questions&nbsp;|&nbsp; <span ng-bind="x[2]"></span> Marks&nbsp;|&nbsp; <span ng-bind="min_converter(x[3])"></span></p>
+											<p><span ng-bind="x[1]"></span> <span ng-bind="vernacularStaticTextContent['tab-content'][1]"></span>&nbsp;|&nbsp; <span ng-bind="x[2]"></span> <span ng-bind="vernacularStaticTextContent['tab-content'][2]"></span>&nbsp;|&nbsp; <span ng-bind="min_converter(x[3])"></span></p>
 											<p class="data_str" ng-bind="getStrDate(x[6])"></p>
 										</div>
 										<div class="exam_course_test_paper_start">
-											<a ng-href="{{!'/testapp/'+x[5]}}" target="_self" class="tst_reAtmptLink">Re attempt</a> 
-											<a target="_self" ng-href="{{!x[4]}}">Result</a>
+											<a ng-href="{{!'/testapp/'+x[5]}}" target="_self" class="tst_reAtmptLink" ng-bind="vernacularStaticTextContent['tab-content'][3]"></a> 
+											<a target="_self" ng-href="{{!x[4]}}" ng-bind="vernacularStaticTextContent['tab-content'][4]"></a>
 										</div>
 									</div>
 								</div>
 								<!--  package bought start-->
 								<div id="TS_bought" class="tab-pane" ng-if="bought_test == 1">
 									<div ng-if="!(show_test_data[1].length > 0)">
-										<center><h4>You have not purchased any package yet.</h4></center>
+										<center><h4 ng-bind="vernacularStaticTextContent['tab-content'][5]"></h4></center>
 									</div>
 									<div ng-if="show_test_data[1].length > 0">
 										<div class="profile_test_paper" ng-repeat="x in show_test_data[1]" ng-show="(($index > 9) ? moreValue : true)" ng-init="showPackModel=false;showExams=false">
@@ -64,7 +64,7 @@
 													<h3 ng-bind="x[0]"></h3>
 													<div class="TSpackage_exp_modal">
 														<span ng-click="getPackModel(x[1], $index, $event);showPackModel=changePackModel(showPackModel, $event, $index)">
-															<i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;<ins>Package info</ins>
+															<i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;<ins><span ng-bind="vernacularStaticTextContent['tab-content'][6]"></span></ins>
 														</span>
 														<div class="TSpackage_open" id="TSpackage_modal" ng-if=" x[2].length>0 && closeAnother==$index">
 															<table class="table Package_informtn_tble" border="1">
@@ -89,7 +89,7 @@
 														<p ng-bind="z[2]+ ' Tests'"></p>
 													</div>
 													<div class="tS_NamePackage_attempt">
-														<a target="_self" ng-href="{{! z[1] }}">Attempt</a>
+														<a target="_self" ng-href="{{! z[1] }}" ng-bind="vernacularStaticTextContent['tab-content'][7]"></a>
 													</div>
 												</div>
 											</div>
@@ -100,7 +100,7 @@
 								<!-- pending package start-->
 								<div id="TS_bought" class="tab-pane" ng-if="bought_test == 2">
 									<div ng-if="!(show_test_data[1].length > 0)">
-										<center><h4>You have not purchased any package yet.</h4></center>
+										<center><h4 ng-bind="vernacularStaticTextContent['TS_bought'][0]"></h4></center>
 									</div>
 									<div ng-if="show_test_data[1].length > 0">
 										<div class="profile_test_paper" ng-repeat="x in show_test_data[1]" ng-click="showPP=!showPP" ng-init="showPP=false">
@@ -116,21 +116,21 @@
 											<div class="tS_Package_content_open" ng-show="showPP">
 												<table class="table table-bordered">
 													<tr>
-														<td><b>Name:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][1]"></b></td>
 														<td ng-bind="x[2]"></td>
-														<td><b>TXN ID:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][2]"></b></td>
 														<td ng-bind="x[3]"></td>
 													</tr>
 													<tr>
-														<td><b>Payment Type:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][3]"></b></td>
 														<td ng-bind="x[1]"></td>
-														<td><b>Amount:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][4]"></b></td>
 														<td ng-bind="'₹ '+x[4]"></td>
 													</tr>
 													<tr>
-														<td><b>Status:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][5]"></b></td>
 														<td><span class="label" ng-class="x[5]==0?'label-warning':(x[5]==1?'label-primary':(x[5]==2?'label-success':(x[5]==3?'label-danger':'')))" ng-bind="offline_purchases_status[x[5]]"></span></td>
-														<td><b>Date:</b></td>
+														<td><b ng-bind="vernacularStaticTextContent['TS_bought'][6]"></b></td>
 														<td ng-bind="nonDevReadableDateTime(x[6])"></td>
 													</tr>
 												</table>
@@ -140,9 +140,9 @@
 								</div>
 								<!-- pending package end -->
 								<div class="test_exam_load_more" ng-if="show_test_data[1].length >= 10">
-									<a ng-if="bought_test == 0 && (test_details.attempted[2]/10 >= page_no_attempted)" id="loadMore_test" ng-click="loadMoreTests(page_no_attempted+1)">Load More Tests</a>
+									<a ng-if="bought_test == 0 && (test_details.attempted[2]/10 >= page_no_attempted)" id="loadMore_test" ng-click="loadMoreTests(page_no_attempted+1)" ng-bind="vernacularStaticTextContent['TS_bought'][7]"></a>
 
-									<a ng-if="bought_test == 1" id="loadMore_test" ng-click="show_all_data()">View <span ng-bind="show_test_data[1].length - 10"></span> More Package<span ng-if="show_test_data[1].length > 11">s</span> +</a>
+									<a ng-if="bought_test == 1" id="loadMore_test" ng-click="show_all_data()"><span ng-bind="vernacularStaticTextContent['TS_bought'][8]"></span> <span ng-bind="show_test_data[1].length - 10"></span> <span ng-bind="vernacularStaticTextContent['TS_bought'][9]"></span> <span ng-if="show_test_data[1].length > 11">s</span> +</a>
 								</div>
 							</div>
 						</div>
@@ -150,7 +150,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 col-md-4">
 					<div class="TsC_calender">
-						<span class="TsC_Icon"><img src="{{ static_url('images/icon.png') }}" class="img-responsive " alt="CalendarIcon"> <span class="TsC_Heading">Upcoming Exams</span></span>
+						<span class="TsC_Icon"><img src="{{ static_url('images/icon.png') }}" class="img-responsive " alt="CalendarIcon"> <span class="TsC_Heading" ng-bind="vernacularStaticTextContent['TsC_calndrShow'][0]"></span></span>
 						<div class="TsC_calndrShow">
 							<div class="TsC_calndrMonth">
 								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"><span ng-bind="currentMonth"></span>
@@ -163,19 +163,19 @@
 								<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown"><span ng-bind="currentYear"></span>
 								<span class="fa fa-angle-down"></span></button>
 								<ul class="dropdown-menu">
-									<li ng-click="calenderINIT('', 2019)"><a href="javascript:void(0);">2019</a></li>
-									<li ng-click="calenderINIT('', 2020)"><a href="javascript:void(0));">2020</a></li>
+									<li ng-click="calenderINIT('', 2019)"><a href="javascript:void(0);" ng-bind="vernacularStaticTextContent['TsC_calndrShow'][1]"></a></li>
+									<li ng-click="calenderINIT('', 2020)"><a href="javascript:void(0));" ng-bind="vernacularStaticTextContent['TsC_calndrShow'][2]"></a></li>
 								</ul>
 							</div>
 							<div class="TsC_calView">
 								<ul class="TsC_weekdays">
-									<li>Sun</li>
-									<li>Mon</li>
-									<li>Tue</li>
-									<li>Wed</li>
-									<li>Thu</li>
-									<li>Fri</li>
-									<li>Sat</li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][3]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][4]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][5]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][6]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][7]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][8]"></li>
+									<li ng-bind="vernacularStaticTextContent['TsC_calndrShow'][9]"></li>
 								</ul>
 								<ul class="TsC_days">
 									<li ng-repeat="x in [] | range:calMonths[currentMonthIndex][1]" ng-click="getSingleDayData($index+1)">
@@ -183,7 +183,7 @@
 									</li>
 								</ul>
 							</div>
-							<a href="javascript:void(0);" class="TsC_upComingLink">Click to view upcoming exams</a>
+							<a href="javascript:void(0);" class="TsC_upComingLink" ng-bind="vernacularStaticTextContent['TsC_calndrShow'][10]"></a>
 						</div>
 						<div class="TsC_eventShow">
 							<div class="eventBlock">
@@ -202,10 +202,10 @@
 											<b class="calender_DetailsName" ng-bind="data[1]"></b>
 										</div>
 										<div class="TsC_Evnt_right">
-											<p class="calender_DetailsName" ng-if="dataDiffrence(data[3], data[4]) == 'Upcoming'">unlock in</p>
+											<p class="calender_DetailsName" ng-if="dataDiffrence(data[3], data[4]) == 'Upcoming'" ng-bind="vernacularStaticTextContent['TsC_eventScroll'][0]"></p>
 											<p class="calender_DetailsName exam_DetailTime" ng-bind="timerTime[$index]" ng-if="dataDiffrence(data[3], data[4]) == 'Upcoming'"></p>
-											<p ng-if="dataDiffrence(data[3], data[4]) == 'Ongoing'" class="text-success">Ongoing</p>
-											<p ng-if="dataDiffrence(data[3], data[4]) == 'Expired'" class="text-danger">Expired</p>
+											<p ng-if="dataDiffrence(data[3], data[4]) == 'Ongoing'" class="text-success" ng-bind="vernacularStaticTextContent['TsC_eventScroll'][1]"></p>
+											<p ng-if="dataDiffrence(data[3], data[4]) == 'Expired'" class="text-danger" ng-bind="vernacularStaticTextContent['TsC_eventScroll'][2]"></p>
 										</div>
 									</div>
 									<div ng-repeat="childData in data[5]" class="View_moreEvnt">
@@ -214,7 +214,7 @@
 												<p class="calender_DetailsName" ng-bind="childData[1]"></p>
 											</div>
 											<div class="TsC_Evnt_right" ng-show="dataDiffrence(data[3], data[4]) == 'Ongoing'">
-												<a class="start_test_btn" ng-href="{{!'/testapp/'+childData[0]}}" target="_self">Start</a>
+												<a class="start_test_btn" ng-href="{{!'/testapp/'+childData[0]}}" target="_self" ng-bind="vernacularStaticTextContent['TsC_eventScroll'][3]"></a>
 											</div>
 										</div>
 									</div>
