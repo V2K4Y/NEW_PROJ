@@ -33,6 +33,7 @@ function addSection() {
     if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
         $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#disable_partial_marking').attr("disabled", true);    // Disable partial time checkbox
         $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
