@@ -133,6 +133,11 @@ function createTestSectionCards(qdata, sect_data) {
         tokenSeparators: [','],
         multiple:true,
     });
+    
+    if(qdata.disable_partial_marking) {
+        // Check if partial marking is enabled
+        $('input[name="disable_partial_marking"]').prop('checked', true);
+    }
 
     if(qdata.sec_timing) {
         // Trigger onclick event to show section timing for each section
