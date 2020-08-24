@@ -815,6 +815,11 @@ bottom: -61px;
 .PrepExam_Second {
 margin: 0 0 10px 0;
 }
+#load_more_quiz{
+  background: #f1f1f1;
+  text-align: center;
+  padding: 9px 0;
+}
 @media (min-width: 280px) and (max-width: 767px) {
 .usrMT_modal-content {
   margin: 35px auto 0px;
