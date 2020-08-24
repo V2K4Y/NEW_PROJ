@@ -1848,6 +1848,11 @@ background-position: 0px -157px;
     transform: rotateZ(-29deg);
     opacity: 0.2;
   }
+  #load_more_quiz{
+  background: #f1f1f1;
+  text-align: center;
+  padding: 9px 0;
+  }
  @media (min-width: 280px) and (max-width: 767px) {
   .no-data-text {
     font-size: 18px;
