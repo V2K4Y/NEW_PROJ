@@ -125,6 +125,13 @@
                                 </div>
                             </div>
                             <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Disable Partial Marking</label>
+                                <div class="col-md-9">
+                                    <input type="checkbox" id="disable_partial_marking" name="disable_partial_marking" value="1">
+                                    <div class="text-muted small">Disable partial marking for the test. For multi-select question if no wrong answer is marked and its not exactly same as the original answers.</div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
                                 <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing</label>
                                 <div class="col-md-9">
                                     <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">

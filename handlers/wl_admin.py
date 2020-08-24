@@ -1098,6 +1098,7 @@ class TaxonomyCreateL5(BaseHandler):
         duration = self.get_body_argument('duration')
         origin_source = self.get_body_argument('origin_source', None)
         lang_supported = self.get_arguments('lang_supported')
+        disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
         enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
         enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
         mn_non_comp = self.get_body_argument('mn_non_comp', None)
@@ -1165,7 +1166,8 @@ class TaxonomyCreateL5(BaseHandler):
                     'test_name': test_name,
                     'test_id': uuid4().hex,
                     'test_time': duration,
-                    'sec_timing': enable_sec_timing
+                    'sec_timing': enable_sec_timing,
+                    'disable_partial_marking': disable_partial_marking
                 },
             'answer': dict(),
             'sect_data': dict(),
@@ -1341,6 +1343,7 @@ class ContentEditTestProperties(BaseHandler):
             test_name = self.get_body_argument('test_name')
             duration = self.get_body_argument('duration')
             sec_ids = self.get_body_arguments('sec_id')
+            disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
 
             async with self.settings['pool'].acquire() as connection:
@@ -1375,6 +1378,8 @@ class ContentEditTestProperties(BaseHandler):
 
                 user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, [existing_topic_id, new_topic]]
 
+            # Update sec_timing
+            qdata['disable_partial_marking'] = disable_partial_marking
             # Update sec_timing
             qdata['sec_timing'] = enable_sec_timing
             # Update Test duration

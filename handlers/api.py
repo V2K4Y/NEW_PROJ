@@ -688,6 +688,8 @@ class TestEvaluation(BaseHandler):
         qdata_decoded = escape.json_decode(res['qdata'])
         org_answers = escape.json_decode(res['answer'])
         sec_meta_data = escape.json_decode(res['sect_data'])
+        # Check if pertial marking is disabled or not
+        disable_partial_marking = qdata_decoded.get('disable_partial_marking')
         # This will be later used to retrieve the order of the section
         sec_id_order_idx_map = {sec['sec_id']: idx_sec for idx_sec, sec in enumerate(qdata_decoded['sec_details'])}
         # This will make the test evaluation easy
@@ -761,11 +763,17 @@ class TestEvaluation(BaseHandler):
                             # If Any wrong answer is marked
                             if len(user_input['ans_arr'])-correct_count > 0:
                                 all_correct = False
-                            if 0 < correct_count < len(orig_ans_arr_mod) and all_correct:
-                                # Only if no wrong answer is marked and its not exactly same as the original answer
-                                # In short: Partially correct with no combination of wrong
-                                max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
-                                qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)
+                            else:
+                                if disable_partial_marking:
+                                    if correct_count != len(orig_ans_arr_mod):
+                                        # Only if partial marking is disabled & all the right answers are not marked
+                                        all_correct = False
+                                else:
+                                    if 0 < correct_count < len(orig_ans_arr_mod):
+                                        # Only if partial marking is not disabled & no wrong answer is marked and its not exactly same as the original answer
+                                        # In short: Partially correct with no combination of wrong
+                                        max_mark = qdata_reformed[sec_id]['sec_questions'][qid][0]
+                                        qdata_reformed[sec_id]['sec_questions'][qid][0] = (correct_count * max_mark)/len(orig_ans_arr_mod)          
                         elif qtmpl == 4:
                             orig_ans_arr_mod = orig_ans_arr[lang_code][0]
                             # Temporary check to ensure compliance
