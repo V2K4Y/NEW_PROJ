@@ -173,10 +173,9 @@
 													<div class="tsMt_examLeft_p">
 														<h3 ng-bind="quizes[0]"></h3>
 														<p ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])"></p>
-														<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
+														<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 													</div>
 													<div class="tsMt_examRight_p">
-														<a ng-href="{{!location.host+'/quizapp/'+quizes[5]}}" target="_self" class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
 														<a ng-href="{{!quizes[4]}}" target="_self" class="tsMt_startLink" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
 													</div>
 												</div>
