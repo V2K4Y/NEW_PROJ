@@ -68,7 +68,7 @@ async def main():
         l0_ids = []
         l3_ids = [33803, 14680]
         # Below l3_id needs to be deleted but has tests that got used in book's project. Hence it needs to be notified to them and then can be deleted
-        l3_ids.append(14556)
+        l3_ids.extend([14556, 3311, 3299, 3316, 19332])
         '''
         Skip below domains as of now:
             1. onlinetest.bscacademy.com
