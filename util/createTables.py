@@ -2335,7 +2335,7 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
-    FOREIGN KEY (review_user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (qc_review_user_id) REFERENCES eg_%s_users(ID),
     UNIQUE (test_id, sec_id, q_id, lang_code, qc_status)
 );
 '''
@@ -2836,6 +2836,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
