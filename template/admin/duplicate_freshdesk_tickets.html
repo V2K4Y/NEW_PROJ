@@ -1,0 +1,90 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Duplicate Freshdesk Tickets</title>
+<style>
+    #GBTable th, #GBTable td {
+        text-align: center;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center">
+    <h1>Duplicate Freshdesk Tickets</h1>
+</div>
+<div style="text-align: center;">
+    <input oninput="this.value = this.value.replace(/[^0-9.]/g, ''); this.value = this.value.replace(/(\..*)\./g, '$1');" type="text" name="freshdesk_ticket_id" id="freshdesk_ticket_id" placeholder="Enter FreshDesk id" />
+    <button type="button" id="search_btn" onclick="findDuplicateFreshdeskIds()">Search</button>
+    <br /><br />
+</div>
+<div id="GBTable">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+    function findDuplicateFreshdeskIds() {
+        let freshdesk_ticket_id = $('#freshdesk_ticket_id').val();
+        if (!freshdesk_ticket_id) return;
+        $('#search_btn').prop('disabled', true);
+        let html = `
+            <div style="text-align:center;">
+                <b>Loading...</b>
+            </div>
+        `;
+        $('#GBTable').html(html);
+        var url = `/admin/get_open_duplicate_freshdesk_tickets?action=get_data&freshdesk_ticket_id=${freshdesk_ticket_id}`;
+        $.getJSON(url).done(function(resp) {
+            let html = '';
+            let data = resp.result.data;
+            if (Object.keys(data).length == 0) {
+                html = `
+                    <div style="text-align:center;">
+                        <b>No details available</b>
+                    </div>
+                `;
+            }
+            else {
+                let question_link =  `<a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=${data.test_id}&sec_id=${data.sec_id}&qid=${data.q_id}" target="_blank">Open Question</a>`;
+                data.freshdesk_details.forEach((element, index) => {
+                    let freshdesk_link = element[0] ? `<a target="_blank" href="https://edugorilla.freshdesk.com/a/tickets/${element[0]}">${element[0]}</a>` : '';
+                    let freshdesk_date = localDatetimeString(element[1]);
+                    html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${question_link}</td>
+                        <td>${freshdesk_link}</td>
+                        <td>${freshdesk_date}</td>
+                    </tr>
+                    `;
+                });
+                html =`
+                    <table border="1" width="700" align="center">
+                        <tr>
+                            <th>SL.</th>
+                            <th>Question details</th>
+                            <th>Freshdesk Ticket</th>
+                            <th>Date</th>
+                        </tr>
+                        ${html}
+                    </table>
+                `;
+            }
+            $('#GBTable').html(html);
+        }).fail(function(error) {
+            $('#GBTable').html('');
+        }).always(function(res) {
+            $('#search_btn').prop('disabled', false);
+        }); 
+    }
+
+    function localDatetimeString(date) {
+        if (!date) return '-';
+        // Generate a user friendly, readable & local time from a string version of standard timestamp
+        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+        date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        return (new Date(date)).toLocaleDateString("en-US", options);
+    }
+</script>
+{% end %}
