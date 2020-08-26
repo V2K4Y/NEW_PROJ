@@ -1593,6 +1593,7 @@ class updateAjaxQuePreload(BaseHandler):
             'sec_topic': None,
             'qa_topic_id': None,
             'qa_difficulty_id': None,
+            'qc_id': None
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -1624,6 +1625,13 @@ class updateAjaxQuePreload(BaseHandler):
 
                         if 0 <= q_no < len(sec_node['sec_questions']):
                             que_node = sec_node['sec_questions'][q_no]
+                            
+                            # Find QC details
+                            async with self.settings['pool'].acquire() as connection:
+                                q = 'SELECT ID FROM eg_1_question_quality_check_tracking WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4 AND qc_status;'
+                                qc_id = await connection.fetchval(q, L5_id, L5_Section, que_node['qid'], lang_code)
+                            q_data['qc_id'] = qc_id
+
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
@@ -2846,3 +2854,46 @@ class QueLocationFromStringAndL4(BaseHandler):
                             search_insight.append((cookie_location_data, que_data, human_read_location_data, idx_que+1))
 
             self.write_api_response(search_insight)
+
+class OpenDuplicateFreshdeskTickets(BaseHandler):
+    @userLevel8
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render('admin/duplicate_freshdesk_tickets.html')
+        
+        elif action == 'get_data':
+            freshdesk_ticket_id = int(self.get_argument('freshdesk_ticket_id'))
+            response_ds = {}
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT test_id, sec_id, q_id FROM eg_%s_report_question WHERE freshdesk_ticket_id=$1;" % self.eg_hosttable_prefix
+                test_details = await connection.fetchrow(q, freshdesk_ticket_id)
+                if test_details is None:
+                    return self.write_api_response(response_ds)
+                
+                q = "SELECT ID FROM eg_whitelabel_clients;"
+                clients = await connection.fetch(q)
+                qft = '''
+                    SELECT ERQ.freshdesk_ticket_id, EFTI.date_created::TEXT
+                    FROM eg_%s_report_question AS ERQ
+                    INNER JOIN eg_freshdesk_ticket_insight AS EFTI ON EFTI.freshdesk_ticket_id=ERQ.freshdesk_ticket_id
+                    WHERE EFTI.freshdesk_ticket_status=2 AND ERQ.test_id=%s AND sec_id='%s' AND ERQ.q_id = '%s'
+                    '''
+                qft1 = [qft % (cl['id'], test_details['test_id'], test_details['sec_id'], test_details['q_id']) for cl in clients]
+                q = " UNION ".join(qft1)
+                q += ' ORDER BY date_created DESC;'
+                result = await connection.fetch(q)
+            if result:
+                response_ds = {
+                    'test_id': test_details['test_id'],
+                    'sec_id': test_details['sec_id'],
+                    'q_id': test_details['q_id'],
+                    'freshdesk_details': []
+                }
+                for res in result:
+                    response_ds['freshdesk_details'].append([res['freshdesk_ticket_id'], res['date_created']])
+            return self.write_api_response(response_ds)
+        
+        else:
+            return self.write_api_response("", False, "Invalid request!")

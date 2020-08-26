@@ -205,6 +205,7 @@ class Application(tornado.web.Application):
             (r"/admin/get_android_app_metrics",handlers.admin.AndroidAppMetrics),
             (r"/admin/get_all_exam_details",handlers.admin.AllExamDetails),
             (r"/admin/get_openfreshdesk_tickets",handlers.admin.OpenFreshdeskTickets),
+            (r"/admin/get_open_duplicate_freshdesk_tickets",handlers.admin.OpenDuplicateFreshdeskTickets),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),

@@ -157,6 +157,11 @@ function editNext() {
     }
 }
 
+function editNextQCPass() {
+    $('#edit_next_qc_pass').val("1");           // Set edit next & QC Pass to True
+    editNext();
+}
+
 function addAnotherOption() {
     function getNewOptionID() {
         // Retrun a unique id for new option

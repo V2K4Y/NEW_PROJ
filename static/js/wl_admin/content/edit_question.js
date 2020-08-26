@@ -1,5 +1,7 @@
 "use strict";
 
+let QC_ID = null;
+
 $(document).on('card_visible', function() {
     // This trigger implies that the question is getting edited
     console.log(">> card visible");
@@ -61,6 +63,16 @@ function load_body() {
                 $('body').html(resp.msg);
             } else {
                 var resp_data = resp.result.data;
+                
+                // Show modal if QC is passed
+                if (resp_data.qc_id) {
+                    failPreviousQC(0);
+                    $('#qc_id').val(resp_data.qc_id);
+                    $('#qc_warning_modal').modal();
+                    // Show `Submit & Edit Next & QC Pass` button only if we wnat to set the question as QC pass
+                    $('#submit_n_edit_next_n_qc_pass').show();
+                }
+
                 add_edit_q(resp_data.last_q_no+1);                                                                                  // Update question number dropdown
                 $('#edit_q select').val(q_no);                                                                                      // Update selected question number
                 $('#load_data_from_que').show();                                                                                    // Show load data question, as its a very handy function
@@ -234,3 +246,58 @@ function add_edit_q(last_q_no) {
     $('#dangerModal select').html(html_modal_select);       // Update load question modal
 }
 
+function failPreviousQC(step=0) {
+    let step_0_body = `
+        <p>QC status of this question is already <span class="text-success">passed</span>.</p>
+        <p>You can only edit this question after removing the QC and mentioning the issue with it.</p>
+        <p>Do you want to continue ?</p>
+    `;
+    let step_0_footer = `
+        <button type="button" class="btn btn-warning" onclick="redirectToNewQuestion()">Back</button>
+        <button type="button" class="btn btn-success" onclick="failPreviousQC(1)">Mention issue and proceed editing</button>
+    `;
+    let step_1_body = `
+        <div class="form-group row">
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-xs-12" style="margin: auto;">
+                Comment
+            </div>
+            <div class="col-xl-10 col-lg-10 col-md-10 col-sm-10 col-xs-12">
+                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editting this question" required></textarea>
+            </div>
+        </div>
+    `;
+    let step_1_footer = `
+        <button type="button" class="btn btn-warning" onclick="failPreviousQC(0)">Back</button>
+        <button type="submit" class="btn btn-success">Next</button>
+    `;
+    if (step == 0) {
+        $('#qc_warning_modal .modal-body').html(step_0_body);
+        $('#qc_warning_modal .modal-footer').html(step_0_footer);
+    }
+    else if (step == 1) {
+        $('#qc_warning_modal .modal-body').html(step_1_body);
+        $('#qc_warning_modal .modal-footer').html(step_1_footer);
+    }
+    else {
+        let comment = $('#qc_failed_comment').val();
+        if (!comment) return;
+        let data = {
+            'qc_id': $('#qc_id').val(),
+            'comment': comment
+        }
+        $('#qc_warning_modal button').prop('disabled', true);
+        $.post('/api/v1/testapp/testreport/question_quality_check?action=remove_qc_status', data).done(function(response) {
+            if (response.status) {
+                $('#qc_warning_modal').modal('hide');
+            }
+        }).fail(function(error) {
+            console.log(error);
+        }).always(function(response) {
+            $('#qc_warning_modal button').prop('disabled', false);
+        });
+    }
+}
+
+function redirectToNewQuestion() {
+    window.location = location.origin + location.pathname;
+}
