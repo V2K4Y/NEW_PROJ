@@ -320,6 +320,7 @@
                                     <i class="fa fa-lightbulb-o"></i>&nbsp;Add Another Option
                                 </button>
                             </div>
+                            <div class="text-center" id="qc_details"></div>
                         </div>
                         <div class="card-footer text-center">
                             <button class="btn btn-sm btn-primary" type="submit" onclick="checkQuesEditorValidity();enableTaxonomyDropdown();">
@@ -327,6 +328,9 @@
                             </button>
                             <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
                                 <i class="fa fa-arrow-circle-right"></i>&nbsp;Submit & Edit Next
+                            </button>
+                            <button class="btn btn-sm btn-info" id="submit_n_edit_next_n_qc_pass" style="display:none" type="button" onclick="editNextQCPass()">
+                                <i class="fa fa-check-circle"></i></i>&nbsp;Submit & QC Pass & Edit Next
                             </button>
                         </div>
                     </div>
@@ -345,6 +349,7 @@
                 -->
                 <input type="text" name='q_no' id="hidden_q_no" value="{{ q_no }}">
                 <input type="text" name='edit_next' id="edit_next" value="0">
+                <input type="text" name='edit_next_qc_pass' id="edit_next_qc_pass" value="0">
                 {% end %}
             </div>
             <input type="submit" style="display: none;">
@@ -427,6 +432,21 @@
             </div>
             <!-- Stores the ID of the trumbowyg container that triggered it. This will be later used to route text into the correct container -->
             <div style="display: none;" class="triggerer_trumbowyg_id"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="qc_warning_modal" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-warning">
+            <form name="" onsubmit="failPreviousQC(2);return false;">
+                <input type="hidden" id="qc_id">
+                <div class="modal-header bg-warning" style="transform: translate(0.3px, -1px);">
+                    <h5 class="modal-title" id="qc_warning_modal_title">QC Warning!</h5>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer"></div>
+            </form>
         </div>
     </div>
 </div>
