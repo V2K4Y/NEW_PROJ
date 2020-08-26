@@ -1593,6 +1593,7 @@ class updateAjaxQuePreload(BaseHandler):
             'sec_topic': None,
             'qa_topic_id': None,
             'qa_difficulty_id': None,
+            'qc_id': None
         }
         q_no = int(self.get_argument('q_no'))
         L5_id = int(self.get_argument('qs_L5'))
@@ -1624,6 +1625,13 @@ class updateAjaxQuePreload(BaseHandler):
 
                         if 0 <= q_no < len(sec_node['sec_questions']):
                             que_node = sec_node['sec_questions'][q_no]
+                            
+                            # Find QC details
+                            async with self.settings['pool'].acquire() as connection:
+                                q = 'SELECT ID FROM eg_1_question_quality_check_tracking WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4 AND qc_status;'
+                                qc_id = await connection.fetchval(q, L5_id, L5_Section, que_node['qid'], lang_code)
+                            q_data['qc_id'] = qc_id
+
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
