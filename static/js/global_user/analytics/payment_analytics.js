@@ -161,6 +161,20 @@ function updateRecurringPaymentGraphCanvas(payments_graph_ds, date_format, unit,
                     }
                 }
             },
+            legend: {
+                display: true,
+                labels: {
+                    filter: function(item, data) {
+                        // We are showing the percentage in legend of "Recurring Transaction" to allow for more easy analysis
+                        if(item.datasetIndex == 1) {
+                            let total_transactions = data['datasets'][0]['data'].reduce((a, b) => a + b, 0);
+                            let recurring_transaction = data['datasets'][1]['data'].reduce((a, b) => a + b, 0);
+                            item['text'] = `${item['text']} (${round2DecimalPlaces(recurring_transaction*100/total_transactions)}%)`;
+                        }
+                        return item;
+                    }
+                }
+            },
             maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
         }
     });
