@@ -64,13 +64,33 @@ function load_body() {
             } else {
                 var resp_data = resp.result.data;
                 
-                // Show modal if QC is passed
-                if (resp_data.qc_id) {
-                    failPreviousQC(0);
-                    $('#qc_id').val(resp_data.qc_id);
-                    $('#qc_warning_modal').modal();
-                    // Show `Submit & Edit Next & QC Pass` button only if we wnat to set the question as QC pass
-                    $('#submit_n_edit_next_n_qc_pass').show();
+                let qc_details = resp_data.qc_details;
+                if (qc_details) {
+                    // Show modal if QC is passed
+                    if (qc_details.qc_status) {
+                        failPreviousQC(0);
+                        $('#qc_id').val(qc_details.qc_id);
+                        $('#qc_warning_modal').modal();
+                        // Show `Submit & Edit Next & QC Pass` button only if we wnat to set the question as QC pass
+                        $('#submit_n_edit_next_n_qc_pass').show();
+                    }
+                    else {
+                        let fail_data = {};
+                        // For Question Fail
+                        if (qc_details.fail_type == 1) {
+                            fail_data = {
+                                comment: qc_details.qc_comment,
+                                screenshot: JSON.parse(qc_details.qc_screenshots)[0]
+                            }
+                        }
+                        else {
+                            fail_data = {
+                                comment: qc_details.qc_review_comment,
+                                screenshot: JSON.parse(qc_details.qc_review_screenshots)[0]
+                            }
+                        }
+                        displayQCfeedback(fail_data);
+                    }
                 }
 
                 add_edit_q(resp_data.last_q_no+1);                                                                                  // Update question number dropdown
@@ -300,4 +320,40 @@ function failPreviousQC(step=0) {
 
 function redirectToNewQuestion() {
     window.location = location.origin + location.pathname;
+}
+
+function displayQCfeedback(qc_data) {
+    let html = '';
+    if (qc_data.comment) {
+        html += `
+            <div class="form-group row">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-12" style="margin: auto;">
+                    Comment:
+                </div>
+                <div class="col-xl-9 col-lg-9 col-md-9 col-sm-9 col-xs-12" style="text-align:left;">
+                    <span>${qc_data.comment}</span>
+                </div>
+            </div>
+        `;
+    }
+    if (qc_data.screenshot) {
+        html += `
+            <div class="form-group row">
+                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-12" style="margin: auto;">
+                    Screenshot:
+                </div>
+                <div class="col-xl-9 col-lg-9 col-md-9 col-sm-9 col-xs-12" style="text-align:left;">
+                    <span><img style="max-width: 60%; cursor:pointer;" src="${qc_data.screenshot}" class="img-responsive qc_screenshot" onclick="expandImage()"></span>
+                </div>
+            </div>
+        `;
+    }
+    $('.card_003 .card-body').html(html);
+    $('.card_003').fadeIn();
+}
+
+function expandImage() {
+    let img_scr = $('.qc_screenshot').attr('src');
+    $('#imgExpanded').attr('src', img_scr);
+    $('#expandedImgViewModaal').show();
 }
