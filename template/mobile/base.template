@@ -705,6 +705,9 @@
         });
     </script>
     {% end %}
+    <script>
+		Moengage.add_user_attribute("last_viewed_url", window.location.href)
+	</script>
 </body>
 
 </html>

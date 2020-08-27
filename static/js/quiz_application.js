@@ -218,6 +218,7 @@
             loadQuestion(initial_index);
             saveAnswer($scope.allQuestions[initial_index].qid);
             questionTimer();
+            Moengage.add_user_attribute("last_attempted_quiz_name", $scope.quizData.quiz_name);
         }
 
         // Load question one by one
