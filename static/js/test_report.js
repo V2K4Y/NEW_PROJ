@@ -1202,14 +1202,14 @@
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_status = null;
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].fail_type = 2;
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_review_comment = qc_review_comment;
-                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.qc_review_screenshots;
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.review_screenshots;
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].username = response.data.result.data.username;
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_history = null;
 
                         $scope.quality_checked_data[current_q_id][current_lang_code].status = null;
                         $scope.quality_checked_data[current_q_id][current_lang_code].fail_type = 2;
                         $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_comment = qc_review_comment;
-                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.qc_review_screenshots;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.review_screenshots;
                         $scope.quality_checked_data[current_q_id][current_lang_code].username = response.data.result.data.username;
                         $scope.quality_checked_data[current_q_id][current_lang_code].qc_history = null;
 
