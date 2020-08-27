@@ -45,7 +45,10 @@
             app_id:"MRH25VI2T3WBD4AMTWFA95EA",
             debug_logs: 0
         });
-        {% end %}
+		{% end %}
+		Moengage.add_user_attribute("last_viewed_url", window.location.href)
+		Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
+		Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
     </script>
 </head>
 <body>

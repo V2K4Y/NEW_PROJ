@@ -464,6 +464,7 @@
 						}
 						$scope.allImagesData[i] = $scope.allImagesData[i].slice(6, $scope.allImagesData[i].length);
 					}
+					Moengage.add_user_attribute("last_attempted_test_name", $scope.test_name)
 				}
 			},
 	        function(error) {

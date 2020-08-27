@@ -104,6 +104,9 @@
 					if (couponQuery.q) {
 						$scope.applyCoupon(atob(couponQuery.q));
 					}
+					Moengage.add_user_attribute("last_exam_package_viewed_id", analyticsProductData['id']);
+					Moengage.add_user_attribute("last_exam_package_viewed_name", analyticsProductData['name']);
+					Moengage.add_user_attribute("last_exam_package_viewed_url", window.location.href);
 				}
 			},
 	        function(error) {
