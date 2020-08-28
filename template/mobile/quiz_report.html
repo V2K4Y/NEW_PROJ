@@ -13,6 +13,10 @@
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    Moengage.add_user_attribute("last_viewed_quiz_result_url", window.location.href)
+    Moengage.add_user_attribute("last_viewed_quiz_result_id", location.pathname.split('/')[2])
+</script>
 {% end %}
 
 {% block body %}

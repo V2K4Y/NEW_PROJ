@@ -23,6 +23,10 @@
         }
     };
 </script>
+<script>
+    Moengage.add_user_attribute("last_viewed_test_report_url", window.location.href)
+    Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.split("/")[3])
+</script>
 <style>
     .MathJax {
         position: unset !important;
@@ -638,7 +642,7 @@
                                             </div>
                                             <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5" style="margin-top: 11px;">
                                                 <div ng-if="root_user_data.level < 9 && quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type!=2" style="vertical-align: text-top;text-align: center;">
-                                                    <b ng-if="current_question_qc_checked" class="text-success">QC Passed</b>
+                                                    <b ng-if="current_question_qc_checked" class="text-success"><i class="fas fa-check"></i>QC Passed &nbsp; <span class="text-info" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].proof_reading"><i class="fas fa-check"></i>Review Passed</span></b>
                                                     <b ng-if="!current_question_qc_checked && quality_checked_data[show_single_data[12]][show_single_data[13]].fail_type==1" class="text-danger">Question Failed</b>
                                                     <div class="text-center" ng-if="qc_username" style="margin-top: -3px;margin-bottom: 2px;">
                                                         <span class="small text-secondary" ng-bind="'Marked by: ' + qc_username"></span>
@@ -649,7 +653,8 @@
                                                     <button class="btn btn-danger btn-xs" type="button" name="qc_fail_btn" id="qc_fail_btn" ng-disabled="qc_btn_disabled" ng-click="openQCFailModal()" ng-disabled="current_question_qc_checked">QC Fail</button>
                                                 </div>
                                                 <div ng-if="root_user_data.level < 9 && current_question_qc_checked" style="text-align: center;">
-                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">Raise Issue in QC</button>
+                                                    <button class="btn btn-info btn-xs" type="button" name="proof_reading_qc_btn" id="proof_reading_qc_btn" ng-click="proofReadingQC()" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].proof_reading" ng-disabled="qc_btn_disabled">QC Review Pass</button>
+                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">QC Review Fail</button>
                                                 </div>
                                             </div>
                                             <div style="" class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
@@ -812,11 +817,13 @@
                                     <table class="table table-responsive">
                                         <thead>
                                             <th>Status</th>
+                                            <th>Name</th>
                                             <th>Date</th>
                                         </thead>
                                         <tbody>
                                             <tr ng-repeat="x in quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history track by $index">
                                                 <td ng-class="(x.status == 'QC Passed') ? 'text-success' : (x.status == 'QC Failed') ? 'text-danger' : 'text-warning'" ng-bind="x.status"></td>
+                                                <td ng-bind="x.user"></td>
                                                 <td ng-bind="x.date"></td>
                                             </tr>
                                         </tbody>

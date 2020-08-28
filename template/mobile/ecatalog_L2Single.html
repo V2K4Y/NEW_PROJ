@@ -26,6 +26,8 @@
 			"Parent_L1": "{{ data['L1_name'] }}",
 			"Parent_L0": "{{ data['L0_name'] }}"
 		});
+		Moengage.add_user_attribute("last_viewed_l2_id", "{{ data['L2_id'] }}")
+		Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 	</script>
 {% end %}
 
