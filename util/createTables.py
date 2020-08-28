@@ -2326,6 +2326,8 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     qc_comment TEXT,
     qc_screenshots TEXT,
     qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    qc_proof_reading_user_id INTEGER,
+    qc_proof_reading_date TIMESTAMP WITH TIME ZONE,
     qc_review_user_id INTEGER,
     qc_review_comment TEXT,
     qc_review_screenshots TEXT,
