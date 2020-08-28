@@ -1178,15 +1178,17 @@ class SubmitQuestionQualityCheckData(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT qc_status, fail_type::INTEGER, qc_date::TEXT, qc_review_date::TEXT
-                    FROM eg_%s_question_quality_check_tracking
+                    SELECT QQCT.qc_status, QQCT.fail_type::INTEGER, QQCT.qc_date::TEXT, QQCT.qc_review_date::TEXT, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
+                    FROM eg_%s_question_quality_check_tracking AS QQCT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=QQCT.qc_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID=QQCT.qc_review_user_id
                     WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
                     ORDER BY qc_date DESC;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, test_id, q_id, lang_code)
-            # DS: [qc_status, fail_type, qc_date, qc_review_date]
+            # DS: [qc_status, fail_type, qc_date, qc_review_date, qc_user_name, qc_review_user_name]
             response_ds = [
-                [_['qc_status'], _['fail_type'], _['qc_date'], _['qc_review_date']] for _ in res
+                [_['qc_status'], _['fail_type'], _['qc_date'], _['qc_review_date'], _['qc_user_name'], _['qc_review_user_name']] for _ in res
             ]
             return self.write_api_response(response_ds)
         

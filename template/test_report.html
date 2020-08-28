@@ -817,11 +817,13 @@
                                     <table class="table table-responsive">
                                         <thead>
                                             <th>Status</th>
+                                            <th>Name</th>
                                             <th>Date</th>
                                         </thead>
                                         <tbody>
                                             <tr ng-repeat="x in quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history track by $index">
                                                 <td ng-class="(x.status == 'QC Passed') ? 'text-success' : (x.status == 'QC Failed') ? 'text-danger' : 'text-warning'" ng-bind="x.status"></td>
+                                                <td ng-bind="x.user"></td>
                                                 <td ng-bind="x.date"></td>
                                             </tr>
                                         </tbody>

@@ -1425,21 +1425,24 @@
                             if (!value[0] && value[1] == 2) {
                                 restructured_data.push({
                                     status: 'QC Failed',
-                                    date: localDatetimeString(value[2])
+                                    date: localDatetimeString(value[2]),
+                                    user: value[5]
                                 });
                             }
 
                             if (value[0] && value[1] == null || value[0] == null && value[1] == 2) {
                                 restructured_data.push({
                                     status: 'QC Passed',
-                                    date: localDatetimeString(value[2])
+                                    date: localDatetimeString(value[2]),
+                                    user: value[4]
                                 });
                             }
 
                             if (!value[0] && value[1] == 1) {
                                 restructured_data.push({
                                     status: 'QUE Failed',
-                                    date: localDatetimeString(value[2])
+                                    date: localDatetimeString(value[2]),
+                                    user: value[4]
                                 });
                             }
                         });
