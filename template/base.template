@@ -195,9 +195,9 @@
                                 </li>
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" ><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" ><i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
                                 {% else %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
                                 {% end %}
                                 {% elif r_data.get('contact_email') %}
                                 <li class="tS_Phone_modal"><a id="phoneMenu" href="mailto:{{ r_data['contact_email'] }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ r_data['contact_email'] }}</a></li>
