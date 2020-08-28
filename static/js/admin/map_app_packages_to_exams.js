@@ -7,16 +7,22 @@ function init() {
 
 function updateAppPackageTable() {
     function generateTableHTML(filter_data) {
+        let filtered_idx = 0;
         let html = "";
         $.each(filter_data, function (index, data) {
+            if (data[1].startsWith("com.app.testseries.")) {
+                // skipping rendering of whitelabel apps and main apps as they cannot be mapped with an exam. Pattern of the package names of these apps are as follows "com.app.testseries.{company_name}"
+                return;
+            }
             html += `
                 <tr>
-                    <td>${index + 1}</td>
+                    <td>${filtered_idx + 1}</td>
                     <td>${data[1]}</td>
                     <td><button onclick="updatePackageExamId(${data[0]}, '${data[1]}')" type="button" class="btn ${data[2] ==0 ? '':'btn-primary'} btn-sm" ${data[4] == 0 ? 'disabled': ''}>
                     ${data[4] == 0 ? 'No Test Given':'Add Exam'}
                 </button></td>
                 </tr>`;
+            filtered_idx++;
         });
         html = `
         <table border="1" width="1000" align="center" style="text-align: center;">
