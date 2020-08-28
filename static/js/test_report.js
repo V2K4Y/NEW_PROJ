@@ -1206,7 +1206,7 @@
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].username = response.data.result.data.username;
                         $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].qc_history = null;
 
-                        $scope.quality_checked_data[current_q_id][current_lang_code].status = null;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].qc_status = null;
                         $scope.quality_checked_data[current_q_id][current_lang_code].fail_type = 2;
                         $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_comment = qc_review_comment;
                         $scope.quality_checked_data[current_q_id][current_lang_code].qc_review_screenshots = response.data.result.data.review_screenshots;
@@ -1237,6 +1237,48 @@
                     $scope.qc_btn_disabled = false;
                 });
             };
+
+            $scope.proofReadingQC = function() {
+                $scope.qc_btn_disabled = true;
+                let current_section = $scope.current_sec,
+                    current_q_id = $scope.show_single_data[12],
+                    current_lang_code = $scope.show_single_data[13];
+
+                let url = '/api/v1/testapp/testreport/question_quality_check?action=proof_read_qc';
+                let formData = new FormData();
+                formData.append('qc_id', $scope.quality_checked_data[current_q_id][current_lang_code].id);
+
+                $http({
+                    url: url,
+                    method: 'POST',
+                    data: formData,
+                    headers: { 'Content-Type': undefined},
+                    transformRequest: angular.identity
+                }).then(function(response) {
+                    $(".reportPageAlert").fadeIn(200);
+                    if(response.data.status) {
+                        $scope.p_analytics_data[current_section].qc_ids[current_q_id][current_lang_code].proof_reading = true;
+                        $scope.quality_checked_data[current_q_id][current_lang_code].proof_reading = true;
+                    }
+                    else {
+                        $scope.postReview.status = false;
+                        $scope.postReview.msg = "Failed";
+                    }
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                    $scope.qc_btn_disabled = false;
+                },
+                function (error) {
+                    $(".reportPageAlert").fadeIn(200);
+                    $scope.postReview.status = false;
+                    $scope.postReview.msg = "Failed";
+                    $timeout(function() {
+                        $(".reportPageAlert").fadeOut(200);
+                    }, 1000);
+                    $scope.qc_btn_disabled = false;
+                });
+            }
 
             $scope.submitQualityChecked = function () {
                 $scope.qc_btn_disabled = true;
