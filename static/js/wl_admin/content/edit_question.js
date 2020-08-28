@@ -80,13 +80,13 @@ function load_body() {
                         if (qc_details.fail_type == 1) {
                             fail_data = {
                                 comment: qc_details.qc_comment,
-                                screenshot: JSON.parse(qc_details.qc_screenshots)[0]
+                                screenshot: qc_details.qc_screenshots ? JSON.parse(qc_details.qc_screenshots)[0] : null
                             }
                         }
                         else {
                             fail_data = {
                                 comment: qc_details.qc_review_comment,
-                                screenshot: JSON.parse(qc_details.qc_review_screenshots)[0]
+                                screenshot: qc_details.qc_review_screenshots ? JSON.parse(qc_details.qc_review_screenshots)[0] : null
                             }
                         }
                         displayQCfeedback(fail_data);
