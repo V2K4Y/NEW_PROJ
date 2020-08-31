@@ -13,25 +13,6 @@
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
 	<link rel="stylesheet" href="{{ static_url('css/whitelabel_enquiry_landing_page.css') }}" />
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;600;800&display=swap" rel="stylesheet">
-	<!-- Mo Engage Start -->
-	<script>
-		(function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
-
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		Moengage = moe({
-			app_id: "AAVLQ5J5WO9NG3FLGKGJWG0T",
-			debug_logs: 0
-		});
-		{% else %}
-		Moengage = moe({
-			app_id: "MRH25VI2T3WBD4AMTWFA95EA",
-			debug_logs: 0
-		});
-		{% end %}
-    </script>
-    <script>
-		Moengage.add_user_attribute("last_viewed_url", window.location.href)
-	</script>
 </head>
 
 <body>
@@ -1119,7 +1100,7 @@
 
 							</div>
 							<div class="col-6 col-md-6 col-lg-6 col-xl-6">
-								<img src="{{ static_url('images/whitelabel_enquiry_landing_page/ribbon_august.png') }}" class="img-fluid" style="position: absolute; top: -19px; left: 7%; width: 100%; " alt="whitelabel"/>
+								<img src="{{ static_url('images/whitelabel_enquiry_landing_page/ribbon_sept.png') }}" class="img-fluid" style="position: absolute; top: -19px; left: 7%; width: 100%; " alt="whitelabel"/>
 							</div>
 						</div>
 						<div class="row">
@@ -1975,7 +1956,7 @@
 
 					</div>
 					<div class="col-3 col-md-3 col-lg-3 col-xl-3">
-						<img src="{{ static_url('images/whitelabel_enquiry_landing_page/ribbon_august.png') }}"
+						<img src="{{ static_url('images/whitelabel_enquiry_landing_page/ribbon_sept.png') }}"
 							style="position: absolute; width: 77%; margin-top: -7%; left: 33%; " class="img-fluid"
 							alt="whitelabel"/>
 					</div>
@@ -2122,12 +2103,12 @@
 						<div class="col-12 col-md-12 col-lg-12 col-xl-12 mt-5 mb-5">
 							<div class="row divi-st">
 								<div class="col-md-3 col-3 col-lg-3 col-xl-3">
-									<a href="" class="last-foot-img"><img
+									<a href="https://testseries.edugorilla.com/" class="last-foot-img"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/EduG_footer_logo.png') }}"
 											class="img-fluid" style="width: 80%;" alt="whitelabel" />
 									</a>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="mailto:hello@edugorilla.com" style="color: #a6a6a6; text-decoration: none;">
 											hello@edugorilla.com
 										</a>
 									</p>
@@ -2137,23 +2118,23 @@
 
 									</p>
 									<hr class="hr-social" />
-									<a class="mt-2 last-foot-img" href=""><img
+									<a class="mt-2 last-foot-img" href="https://www.linkedin.com/company/edugorilla-pvt-ltd"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/linkedin.png') }}"
 											class="img-fluid" alt="whitelabel" />
 									</a>
-									<a class="mt-2 last-foot-img" href=""><img
+									<a class="mt-2 last-foot-img" href="https://www.instagram.com/edugorilla/"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/insta.png') }}"
 											class="img-fluid" alt="whitelabel" />
 									</a>
-									<a class="mt-2 last-foot-img" href=""><img
+									<a class="mt-2 last-foot-img" href="https://www.facebook.com/edugorillacommunity"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/facebook.png') }}"
 											class="img-fluid" alt="whitelabel" />
 									</a>
-									<a class="mt-2 last-foot-img" href=""><img
+									<a class="mt-2 last-foot-img" href="https://twitter.com/edugorilla"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/twitter.png') }}"
 											class="img-fluid" alt="whitelabel" />
 									</a>
-									<a class="mt-2 last-foot-img" href=""><img
+									<a class="mt-2 last-foot-img" href="https://www.youtube.com/channel/UC03sLPdlVDnplAGFQ88NrCA"><img
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/youtube.png') }}"
 											class="img-fluid" alt="whitelabel" />
 									</a>
@@ -2162,20 +2143,20 @@
 									style="color: #a6a6a6; text-decoration: none;">
 									<h5 style="font-size: 18px;">ABOUT</h5>
 									<p class="pt-4" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/about-us/" style="color: #a6a6a6; text-decoration: none;">
 											About Us
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/category/impactstories/" style="color: #a6a6a6; text-decoration: none;">
 											Impact Stories
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;"> Media</a>
+										<a href="https://edugorilla.com/media/" style="color: #a6a6a6; text-decoration: none;"> Media</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://market.edugorilla.com/our_vendors/" style="color: #a6a6a6; text-decoration: none;">
 											Our Partners
 										</a>
 									</p>
@@ -2184,22 +2165,22 @@
 									style="color: #a6a6a6; text-decoration: none;">
 									<h5 style="font-size: 18px;">HELP</h5>
 									<p class="pt-4" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/contact-us/" style="color: #a6a6a6; text-decoration: none;">
 											Contact
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/category/jobs/" style="color: #a6a6a6; text-decoration: none;">
 											Carrier With Us
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/" style="color: #a6a6a6; text-decoration: none;">
 											Exam Calendar
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.freshdesk.com/support/home/?src=fMenu" style="color: #a6a6a6; text-decoration: none;">
 											Support
 										</a>
 									</p>
@@ -2208,28 +2189,28 @@
 									style="color: #a6a6a6; text-decoration: none;">
 									<h5 style="font-size: 18px;">STUDENT</h5>
 									<p class="pt-4" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://directory.edugorilla.com/coaching/" style="color: #a6a6a6; text-decoration: none;">
 											List of Coaching
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://directory.edugorilla.com/schools/" style="color: #a6a6a6; text-decoration: none;">
 											List of Schools
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;"> Forum</a>
+										<a href="https://edugorilla.com/forum/" style="color: #a6a6a6; text-decoration: none;"> Forum</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://edugorilla.com/career-maps/" style="color: #a6a6a6; text-decoration: none;">
 											All Careers
 										</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;"> Blog</a>
+										<a href="https://edugorilla.com/blog/" style="color: #a6a6a6; text-decoration: none;"> Blog</a>
 									</p>
 									<p class="pt-1" style="font-size: 14px;">
-										<a href="" style="color: #a6a6a6; text-decoration: none;">
+										<a href="https://market.edugorilla.com/" style="color: #a6a6a6; text-decoration: none;">
 											Market Place
 										</a>
 									</p>
@@ -2237,21 +2218,21 @@
 								<div class="col-md-3 col-3 col-lg-3 col-xl-3" class="text-center"
 									style="color: #a6a6a6; text-decoration: none;">
 									<h5 style="font-size: 18px;">Buy Test Series also on</h5>
-									<a href="" class="last-foot-img"><img class="img-fluid pt-4" style="width: 31%;"
+									<a href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ" class="last-foot-img"><img class="img-fluid pt-4" style="width: 31%;"
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/amazon.png') }}"
 											alt="whitelabel" />
 									</a>
-									<a href="" class="last-foot-img">
+									<a href="https://www.snapdeal.com/seller/Sec961" class="last-foot-img">
 										<img class="img-fluid pt-4" style="width: 31%;"
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/snapdeal.png') }}"
 											alt="whitelabel" />
 									</a>
-									<a href="" class="last-foot-img"> <img class="img-fluid pt-4" style="width: 31%;"
+									<a href="https://www.flipkart.com/search?q=%20EduGorilla&otracker=search&otracker1=search&marketplace=FLIPKART&as-show=on&as=off" class="last-foot-img"> <img class="img-fluid pt-4" style="width: 31%;"
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/flipkart.png') }}"
 											alt="whitelabel" />
 									</a>
 									<h5 class="pt-4" style="font-size: 18px;">Payment Method</h5>
-									<a href="" class="last-foot-img"><img class="img-fluid pt-2"
+									<a href="#" class="last-foot-img"><img class="img-fluid pt-2"
 											src="{{ static_url('images/whitelabel_enquiry_landing_page/Payment-Method.jpg') }}"
 											alt="whitelabel" />
 									</a>
@@ -2269,23 +2250,23 @@
 								</div>
 								<div class="col-md-1 col-1 col-lg-1 col-xl-1" style="padding: 0px; margin: 0px;"></div>
 								<div class="col-md-4 col-4 col-lg-4 col-xl-4" style="padding: 0px; margin: 0px;">
-									<a href="" class="last-foot"><span class="foot-span">
+									<a href="https://edugorilla.com/disclaimer/" class="last-foot"><span class="foot-span">
 											Disclaimer </span></a>
-									<a href="" class="last-foot"><span class="foot-span">Terms and Conditions</span></a>
-									<a href="" class="last-foot"><span class="foot-span">Our Code of ethics</span></a>
-									<a href="" class="last-foot"><span class="foot-span">Privacy Policy</span> </a>
+									<a href="https://edugorilla.com/terms-and-conditions/" class="last-foot"><span class="foot-span">Terms and Conditions</span></a>
+									<a href="https://edugorilla.com/our-code-of-ethics/" class="last-foot"><span class="foot-span">Our Code of ethics</span></a>
+									<a href="https://edugorilla.com/privacy-policy-2/" class="last-foot"><span class="foot-span">Privacy Policy</span> </a>
 									</p>
 								</div>
 								<div class="col-md-1 col-1 col-lg-1 col-xl-1" style="padding: 0px; margin: 0px;">
-									<a href="" class="last-foot"><span class="foot-span">
+									<a href="https://edugorilla.com/copyright-2/" class="last-foot"><span class="foot-span">
 											Copyright
 										</span></a>
 								</div>
 								<div class="col-md-1 col-1 col-lg-1 col-xl-1" style="padding: 0px; margin: 0px;">
-									<a href="" class="last-foot"><span class="foot-span">Return Policy</span></a>
+									<a href="https://edugorilla.com/return-refund-policy/" class="last-foot"><span class="foot-span">Return Policy</span></a>
 								</div>
 								<div class="col-md-1 col-1" style="padding: 0px; margin: 0px;">
-									<a href="" class="last-foot"><span class="foot-span">Sitemap</span></a>
+									<a href="https://testseries.edugorilla.com/sitemap.xml" class="last-foot"><span class="foot-span">Sitemap</span></a>
 								</div>
 							</div>
 						</div>
