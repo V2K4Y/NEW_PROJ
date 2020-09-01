@@ -142,12 +142,17 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         if(document.getElementById("ex_exams")){
         btn = document.getElementById("ex_exams");
         btn.onclick = function() {
-                modal.style.display = "block";
-                $("#mobQ_mobSidenav").css('width', '0');
-            // $(".mobQS_closebtn").css('right', '');
-            $('.menu_overlay').css('display', 'none');
+                $("#new_menu").css('display', 'block');
             }
         }
+
+        var menu_back = '';
+        if(document.getElementById("back_button")){
+            menu_back = document.getElementById("back_button");
+            menu_back.onclick = function() {
+                    $("#new_menu").css('display', 'none');
+                }
+            }
 
         // Get the <span> element that closes the modal
         var span = "";
