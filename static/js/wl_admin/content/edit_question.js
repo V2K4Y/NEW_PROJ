@@ -71,8 +71,6 @@ function load_body() {
                         failPreviousQC(0);
                         $('#qc_id').val(qc_details.qc_id);
                         $('#qc_warning_modal').modal();
-                        // Show `Submit & Edit Next & QC Pass` button only if we wnat to set the question as QC pass
-                        $('#submit_n_edit_next_n_qc_pass').show();
                     }
                     else {
                         let fail_data = {};

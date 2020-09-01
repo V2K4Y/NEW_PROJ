@@ -430,6 +430,15 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                     '''
                 test_edit_history = await connection.fetch(q, test_id, max_edit_history_rows)
 
+                # Get QC details of this question
+                q = '''
+                    SELECT lang_code
+                    FROM eg_%s_question_quality_check_tracking
+                    WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND qc_status
+                    ORDER BY qc_date DESC;
+                    ''' % self.eg_hosttable_prefix
+                qc_details = await connection.fetch(q, test_id, sec_id, qid)
+
             response_ds = {
                 'test_hierarchy_ids': None,
                 'test_location': None,
@@ -440,7 +449,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
-                'q_ans': None
+                'q_ans': None,
+                'qc_details': []
             }
 
             if result_test_details:
@@ -459,6 +469,9 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 # Update edit history data
                 response_ds['test_edit_history'] = list(map(lambda row: [row['user_name'], row['date_created']], test_edit_history))
                 response_ds['question_edit_history'] = list(map(lambda row: [row['user_name'], row['date_created']], question_edit_history))
+
+                # Update QC details
+                response_ds['qc_details'] = list(map(lambda row: int(row['lang_code']), qc_details))
 
                 # Update question related data
                 qdata = escape.json_decode(result_test_details['qdata'])
