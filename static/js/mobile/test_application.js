@@ -928,6 +928,15 @@
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
 			$scope.onGoingReport = true;
+			let modifiedComment = `
+				<b>Client Name:</b> ${$('#wl_client_name').text()}
+				<br />
+			`;
+			if (commentBox) {
+				modifiedComment += `
+				<b>Comment:</b> ${commentBox}
+				`;
+			}
 			var req = {
 				method: 'POST',
 				url: '/api/v1/testapp/questionerrorreport',
@@ -935,7 +944,7 @@
 					'qid': $scope.show_single_question.qid,
 					'test_id': $scope.test_data['test_id'],
 					'report_key': reportType,
-					'comment': commentBox,
+					'comment': modifiedComment,
 					'sec_id': $scope.show_questions.sec_id,
 					'sec_name': $scope.show_questions.sec_name[$scope.viewLangInt],
 					'q_no': $scope.q_no_count
