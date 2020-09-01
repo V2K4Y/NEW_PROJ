@@ -167,9 +167,6 @@
                                 </div>
                             </div>
                         </div>
-                        {% if r_data.get('whitelabel_priviledge_client') %}
-                        ##$$%%%_desktop_model
-                        {% end %}
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
                                 {% if r_data.get('whitelabel_priviledge_client') %}
@@ -598,6 +595,7 @@
     <script>
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
 	</script>
+    ###new_menu_script
 </body>
 
 </html>

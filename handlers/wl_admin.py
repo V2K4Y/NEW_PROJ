@@ -513,7 +513,7 @@ class AddQuestion(BaseHandler):
                     # Safe for typeconversion, as their identity is already checked above
                     q_no = int(q_no)
                 L5 = int(L5)
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, mark_qc_pass)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -525,7 +525,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, mark_qc_pass):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -1056,14 +1056,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         q = 'UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;'
                         await connection.execute(q, has_passage, L5_id)
                         self.settings['log'].info(" ## DB_CALL: UPDATED TEST META")
-                    ################################################################################################
-                    if mark_qc_pass:
-                        # Mark this question as QC passed
-                        q = '''
-                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id)
-                            VALUES ($1, $2, $3, $4, $5)
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, L5_id, L5_Section, curr_q_id, lang_code, self.current_user)
                     ################################################################################################
             break
     return (1, "<h1>Updated</h1>")

@@ -108,6 +108,14 @@ function updateQuestionDetailsOfSelectedLanguage() {
 
     // Update explanation
     $('#explanation_string').html(QUESTION_DATA['q_ans'][lang_code][1]);
+
+    // Show or Hide QC pass button
+    if (QUESTION_DATA.qc_details.includes(parseInt(lang_code))) {
+        $("#mark_qc_pass").hide();
+    }
+    else {
+        $("#mark_qc_pass").show();
+    }
 }
 
 function renderEditHistoryTables() {
@@ -191,6 +199,33 @@ function redirectToEditQuestion() {
     });
     let edit_question_url = `/wl_admin/content/add_question?q_no=${QUESTION_DATA.idx_que+1}`;
     window.open(edit_question_url, '_blank');
+}
+
+function markQCpass() {
+    if (!confirm('Want to mark as QC Pass?')) return;
+    $('#mark_qc_pass').prop('disabled', true);
+    let lang_code = $('#lang_dropdown').val();
+    let url = '/api/v1/testapp/testreport/question_quality_check?action=submit_qc_status&qc_type=pass';
+    let data = {
+        'test_id': getUrlArgument('test_id'),
+        'sec_id': getUrlArgument('sec_id'),
+        'q_id': getUrlArgument('qid'),
+        'lang_code': lang_code
+    };
+    $.post(url, data).done(function(response) {
+        if (response.status) {
+            QUESTION_DATA.qc_details.push(lang_code);
+            $('#mark_qc_pass').hide();
+            alert('Success!');
+        }
+        else {
+            alert('Failed!');
+        }
+    }).fail(function(error) {
+        alert('Failed!');
+    }).always(function() {
+        $('#mark_qc_pass').prop('disabled', false);
+    });
 }
 
 

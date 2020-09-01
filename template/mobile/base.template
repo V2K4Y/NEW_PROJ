@@ -206,8 +206,8 @@
 
             <!-- ################## New Header ##################### -->
             {% if r_data.get('whitelabel_priviledge_client') %}
-        ##$$%%_mobile
-        {% end %}
+            ##$$%%_mobile
+            {% end %}
             <div id="tsN_main">
                 <div class="tsN_head-one">
                     <a class="tsN_headLogo" href="/" target="_self">
