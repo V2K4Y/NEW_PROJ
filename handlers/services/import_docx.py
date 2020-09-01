@@ -158,16 +158,23 @@ def importDoc(session_id , user_cookie , testData):
 		answer_ascii_value = ord(answer)
 		answer_index = abs(start_ascii - answer_ascii_value)
 
+		if answer_index >= len(answer_arr):
+			import_msg = "Invalid answer in question %s" %(qno)
+			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+			exit()
+			
 		answer_arr[answer_index] = "1"
 
-		solution = extract_answer_sol[1].strip()
+		solution = ''
+		if len(extract_answer_sol) > 1:
+			solution = "<p>%s</p>" % (extract_answer_sol[1].strip())
 		solution = chopSubStringFromString(solution, [ '<br />' ])
 
 		temp_arr = dict()
 		temp_arr['question'] = "<p>%s</p>" % (question)
 		temp_arr['options_arr'] = options_arr
 		temp_arr['answer'] = answer_arr
-		temp_arr['solution'] = "<p>%s</p>" % (solution)
+		temp_arr['solution'] = solution
 		question_arr.append(temp_arr)
 
 		q_lang = dict()
