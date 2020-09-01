@@ -595,7 +595,32 @@
     <script>
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
 	</script>
-    ###new_menu_script
+    <script>
+        let count = 0;
+        jQuery(document).ready(function($){
+            $(".dropdown").hover(function() {
+                $('.dropdown-menu', this).stop().fadeIn("fast");
+                if (count === 0){
+                    $('.targetDiv').hide();
+                    $('.div1').show();
+                    $('.main-li:first').addClass('menu_selected');
+                }
+                count = count + 1
+            },
+            function() {
+                $('.dropdown-menu', this).stop().fadeOut("fast");
+            });
+
+            $('.showSingle').hover(function() {
+                $('.main-li:first').removeClass('menu_selected');
+                $('.targetDiv').hide();
+                $('#div1').hide();
+                $('.div'+$(this).attr('target')).show();
+                $(".showSingle").removeClass("main");
+                $(this).addClass("main");
+            });
+        });
+    </script>
 </body>
 
 </html>

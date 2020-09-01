@@ -4578,4 +4578,7 @@ div.our-partners > a > span {
 .main{
     background-color: #f5f8fa;
 }
+.menu_selected {
+    background-color: #f5f8fa;
+}
 /*-------------------------------*/

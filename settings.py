@@ -1186,8 +1186,6 @@ async def generate_menu(pool):
                             </ul
                         </li>
                         '''
-
-    
     menu_main_col_desktop =  '''
                             <li class="col-xs-3 col-3" style="padding: 0; min-height: 500px;  max-height: fit-content;">
                                 <ul>
@@ -1195,21 +1193,18 @@ async def generate_menu(pool):
                                 </ul>
                             </li>        
                             '''
-    
     first_l0 =  '''
                 <li class="main-li test">
                     <span class="exam-img"><img src="%s" width="23" height="22" ></span>
                     <a href="%s" class="nav-child main-exam showSingle" target="%d">%s</a><span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
                 </li>
                 '''
-    
     other_l0 = '''
                 <li class="main-li">
                     <span class="exam-img"><img src="%s" width="23" height="22" ></span>
                     <a href="%s" class="main-exam showSingle" target="%d">%s</a> <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
                 </li>
                '''
-
     l1_items = '''
                 <li><a href="%s" class="nav-child side-main">%s<i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i></a></li>
                '''  
@@ -1220,40 +1215,12 @@ async def generate_menu(pool):
     menu_col_1_desktop = ['<li class="col-xs-3 col-3" style="background-color: #f5f8fa !important; padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
     menu_col_1_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
     menu_col_1_desktop.extend(['</li>'])
-
     menu_col_2_desktop = ['<li class="col-xs-3 col-3" style="padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
     menu_col_2_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
     menu_col_2_desktop.extend(['</li>'])
-
     menu_col_3_desktop = ['<li class="col-xs-3 col-3" style="background-color: #f5f8fa !important; padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
     menu_col_3_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
     menu_col_3_desktop.extend(['</li>'])
-
-    new_menu_script =   '''
-                        <script>
-                            let count = 0;
-                            jQuery(document).ready(function(){
-                                $(".dropdown").hover(
-                                function() { $('.dropdown-menu', this).stop().fadeIn("fast");
-                                if (count === 0){
-                                    jQuery('.targetDiv').hide();
-                                }
-                                count = count + 1
-                                },
-                                function() { $('.dropdown-menu', this).stop().fadeOut("fast");
-                                });
-
-
-                            jQuery('.showSingle').hover(function(){
-                                jQuery('.targetDiv').hide();
-                                jQuery('#div1').hide();
-                                jQuery('.div'+$(this).attr('target')).show();
-                                $(".showSingle").removeClass("main");
-                                $(this).addClass("main");
-                                });
-                            });
-                        </script>
-                        '''
 
     #aggregating the data for desktop menu
     data = [] 
@@ -1327,7 +1294,6 @@ async def generate_menu(pool):
                                             </h4>
                                         </div>
                                     </div>
-
                                     <div class="row" style="padding-top:5%;">
                                         <div class="col-xs-12">
                                             <div class="main-exam-div-wrap">
@@ -1340,7 +1306,6 @@ async def generate_menu(pool):
                             </div>
                         </div>
                             '''
-    
     mobile_menu_block = '''
                         <div class="exam-div-content">
                             %s
@@ -1353,26 +1318,22 @@ async def generate_menu(pool):
                         <span class="heading-exam-big" onclick="window.location.href='%s'">%s </span>
                     </div>
                      '''
-
     mobile_menu_l1_l2_block = '''
                                 <div class="repeating-exam">
                                     %s
                                 </div>
                               '''
-
     mobile_menu_l1 = '''
                         <div class="sub-heading-exam">
                             <span class="sub-heading-span" onclick="window.location.href='%s'">%s </span>
                             <i class="fa fa-chevron-right icon-sub-right" aria-hidden="true"></i>
                         </div>
                      '''
-
     mobile_menu_l2_block = ''' 
                             <div class="exam-list">
                                 %s
                             </div>
                            '''
-
     mobile_menu_l2 = '''
                         <span class="box-span">
                             <a href="javascript:void(0)" onclick="window.location.href='%s'" class="box-anchor" id='link'>%s <i class="fa fa-chevron-right icon-sub-right-2" aria-hidden="true"></i></a>
@@ -1407,7 +1368,6 @@ async def generate_menu(pool):
     with open('template/mobile/base.template','r',encoding='utf-8') as fm:
         html_m = fm.read()
     html = html.replace('##$$%%_desktop', new_menu_desktop)
-    html = html.replace('###new_menu_script', new_menu_script)
     html_m = html_m.replace("##$$%%_mobile", final_mobile_menu)
     with open('template/base.html', 'w', encoding='utf-8') as f:
         f.write(html)
