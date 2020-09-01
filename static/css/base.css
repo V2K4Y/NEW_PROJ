@@ -4471,3 +4471,111 @@ div.our-partners > a > span {
       }
   }
 /* test_series_menu.css -> end */
+
+/*---new exam_menu css---*/
+.exam-head{
+    color: #646f79;
+}
+.exam-head:hover{
+    color: #0ad0f4;
+    background-color: #fff !important;
+}
+
+.nav_bar {
+    background-color: #fff;
+    border-bottom: 1px solid #dfe4e8;
+}
+.grater-than{
+    font-size: 10px !important;
+}
+.grater-than-2{
+    color: #86a1ae;
+    font-size: 10px;
+}
+.grater-than-2:hover{
+    color: #86a1ae;
+}
+.exam-icon{
+    position: absolute;
+    left: 93%;
+    top: 40%;
+}
+.menu-drop{
+    width: 85% !important;
+    padding-top: 0 !important;
+    max-height: 545px;
+    height: 500px;
+    overflow-y: scroll;
+    border: 1px solid #dee2e6!important;
+}
+.main-exam , .main-exam:hover{
+    color: #000;
+}
+.main-exam{
+    padding-top: 8% !important;
+    padding-left: 33px !important;
+    padding-bottom: 8% !important;
+    color: #000;
+    font-weight: 400;
+    font-size: 15px;
+}
+
+.main-li{
+    /* padding-top: 5%; */
+    cursor: pointer;
+    position: relative;
+}
+.main-li:hover{
+    background-color: #f5f8fa;
+    
+}
+.side-main{
+    color: #000;
+    padding-top: 5% !important;
+    font-weight: 600 !important;
+}
+.side-main:hover{
+    color: #0ad0f4;
+}
+.side-not-main{
+    color: #646f79;
+}
+.side-not-main:hover{
+    color: #0ad0f4;
+}
+.menu-large {
+    position: static !important;
+}
+.megamenu {
+    padding: 20px 0px;
+    width: 100%;
+}
+.megamenu>li>ul {
+    padding: 0;
+    margin: 0;
+}
+.megamenu>li>ul>li {
+    list-style: none;
+}
+.megamenu>li>ul>li>a {
+    display: block;
+    padding: 3px 20px;
+    clear: both;
+    font-weight: normal;
+    line-height: 1.428571429;
+    white-space: normal;
+    text-decoration: none;
+}
+.exam-img{
+    position: absolute;
+    top: 31%;
+    left: 3%;
+}
+
+.hide-div{
+    display: none;
+}
+.main{
+    background-color: #f5f8fa;
+}
+/*-------------------------------*/
