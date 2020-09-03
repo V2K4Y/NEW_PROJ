@@ -1152,223 +1152,189 @@ They are listed below:
 #################################################################
 # 1. Create base.html from base.template having the updated static menu
 async def generate_menu(pool):
+
+    def generate_link(exam_id, exam_name, level):
+        url = ''
+        if level == 0:
+            url = "/exams/%s/%d" % (seo_transform(exam_name), exam_id)
+        elif level == 1:
+            url = "/ecatalog/%d/%s" % (exam_id, seo_transform(exam_name))
+        elif level == 2:
+            url = "/tests/%d/%s" % (exam_id, seo_transform(exam_name))
+        return url
     
     #getting L0,L1,L2
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "SELECT * FROM eg_exams WHERE level=0 ORDER BY popularity;"
-            L0_ids = await connection.fetch(q)
-            q = "SELECT * FROM eg_exams WHERE level=1;"
-            L1_ids = await connection.fetch(q)
-            q = "SELECT * FROM eg_exams WHERE level=2;"
-            L2_ids = await connection.fetch(q)
-    
-    def generate_link(exam_id,exam_name,level):
-        if level == 0:
-            return "/exams/%s/%d" % (seo_transform(exam_name), exam_id)
-
-        elif level == 1:
-            return "/ecatalog/%d/%s" % (exam_id, seo_transform(exam_name))
-
-        elif level == 2:
-            return "/tests/%d/%s" % (exam_id, seo_transform(exam_name))
-
-
-    ############# destop menu ################# 
-    new_menu_desktop =  '''
-                        <li class="dropdown menu-large TsH_moreEx">
-                        <a href="#" class="dropdown-toggle exam-head" data-toggle="dropdown"> Exams
-                            <span>
-                                <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i></a>
-                            </span>
-                            <ul class="dropdown-menu megamenu row menu-drop">
-                                %s
-                            </ul
-                        </li>
-                        '''
-    menu_main_col_desktop =  '''
-                            <li class="col-xs-3 col-3" style="padding: 0; min-height: 500px;  max-height: fit-content;">
-                                <ul>
-                                    %s
-                                </ul>
-                            </li>        
-                            '''
-    first_l0 =  '''
-                <li class="main-li test">
-                    <span class="exam-img"><img src="%s" width="23" height="22" ></span>
-                    <a href="%s" class="nav-child main-exam showSingle" target="%d">%s</a><span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
-                </li>
+            q = '''
+                SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
+                FROM eg_exams AS L0
+                INNER JOIN eg_exams AS L1 ON L1.parent_id=L0.ID
+                INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                INNER JOIN eg_1_exam_subscription AS LL2 ON LL2.ID=L2.ID
+                ORDER BY L0.popularity;
                 '''
-    other_l0 = '''
-                <li class="main-li">
-                    <span class="exam-img"><img src="%s" width="23" height="22" ></span>
-                    <a href="%s" class="main-exam showSingle" target="%d">%s</a> <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
-                </li>
-               '''
-    l1_items = '''
-                <li><a href="%s" class="nav-child side-main">%s<i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i></a></li>
-               '''  
-    l2_items = '''
-                <li><a href="%s" class="side-not-main">%s</a></li>
-               ''' 
+            exams = await connection.fetch(q)
 
-    menu_col_1_desktop = ['<li class="col-xs-3 col-3" style="background-color: #f5f8fa !important; padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
-    menu_col_1_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
-    menu_col_1_desktop.extend(['</li>'])
-    menu_col_2_desktop = ['<li class="col-xs-3 col-3" style="padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
-    menu_col_2_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
-    menu_col_2_desktop.extend(['</li>'])
-    menu_col_3_desktop = ['<li class="col-xs-3 col-3" style="background-color: #f5f8fa !important; padding: 0; min-height: 500px; max-height: fit-content;">',['<ul class="targetDiv div1" id="div1">',[],'</ul>']]
-    menu_col_3_desktop.extend([['<ul class="targetDiv div%d hide-dive" id="div%d">'%(i,i),[],'</ul>'] for i in range(2,len(L0_ids)+1)])
-    menu_col_3_desktop.extend(['</li>'])
-
-    #aggregating the data for desktop menu
-    data = [] 
-    for l0 in L0_ids:
-        if L0_ids.index(l0)+1 == 1:
-            l0_item = first_l0 % ("/static/images/l0_logos/%s.svg"%seo_transform(l0['exam_name']), generate_link(l0['id'],l0['exam_name'],l0['level']), L0_ids.index(l0)+1, l0['exam_name']) 
+    # Restructure exams
+    restructured_exams = {}
+    for exam in exams:
+        if exam['l0_id'] in restructured_exams:
+            if exam['l1_id'] in restructured_exams[exam['l0_id']]['L1']:
+                restructured_exams[exam['l0_id']]['L1'][exam['l1_id']]['L2'].append(
+                    [exam['l2_id'], exam['l2_name']]
+                )
+            else:
+                restructured_exams[exam['l0_id']]['L1'][exam['l1_id']] = {
+                    'l1_name': exam['l1_name'],
+                    'L2': [[exam['l2_id'], exam['l2_name']]]
+                }
         else:
-            l0_item = other_l0 % ("/static/images/l0_logos/%s.svg"%seo_transform(l0['exam_name']), generate_link(l0['id'],l0['exam_name'],l0['level']), L0_ids.index(l0)+1, l0['exam_name'])
-
-        temp = []
-        for l1 in L1_ids:
-            if l1['parent_id'] == l0['id']:
-                l1_item = l1_items % (generate_link(l1['id'],l1['exam_name'],l1['level']),l1['exam_name'])
-                temp.append(l1_item)
-                for l2 in L2_ids:
-                    if l2['parent_id'] == l1['id']:
-                        l2_item = l2_items % (generate_link(l2['id'],l2['exam_name'],l2['level']),l2['exam_name'])
-                        temp.append(l2_item)
-        data.append([l0_item,temp])
-
-    col_list = [menu_col_1_desktop,menu_col_2_desktop,menu_col_3_desktop]
-
-    def divide_list(lst,size): 
-        if len(lst)>15: 
-            res = [] 
-            i = 0 
-            j = len(lst)//size
-            while True: 
-                res.append(lst[i:j])
-                if j>=len(lst): 
-                    break 
-                i=j 
-                j+=j 
-            return res 
-        else: 
-            return [lst] 
-
-    #structuring data for desktop menu
-    final_l0=''
-    for l0 in data:
-        final_l0+=l0[0]
-        l1_l2 = divide_list(l0[1],3)
-        for i in l1_l2:
-            col = col_list[l1_l2.index(i)]
-            col[data.index(l0)+1][1].append(i)
+            restructured_exams[exam['l0_id']] = {
+                'l0_name': exam['l0_name'],
+                'l0_image': exam['l0_image'],
+                'L1': {
+                    exam['l1_id']: {
+                        'l1_name': exam['l1_name'],
+                        'L2': [[exam['l2_id'], exam['l2_name']]]
+                    }
+                }
+            }
     
-    menu_main_col_desktop = menu_main_col_desktop % final_l0
+    ############# destop menu ################# 
+    L0_html, L1_html = '', ''
+    l0_index = 0
+    for (l0_id, single_l0_data) in restructured_exams.items():
+        l0_index += 1
+        l0_image = single_l0_data['l0_image'] if single_l0_data['l0_image'] else 'static/images/default_exam.png'
+        L0_html += '''
+            <li class="main-li test">
+                <span class="exam-img"><img src="%s" width="23" height="22"></span>
+                <a href="%s" target="_self" class="nav-child main-exam showSingle" title="%s">%s</a>
+                <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
+            </li>
+            ''' % (l0_image, generate_link(l0_id, single_l0_data['l0_name'], 0), single_l0_data['l0_name'], single_l0_data['l0_name'])
+        
+        temp_html = ''
+        for l1_id, single_l1_data in single_l0_data['L1'].items():
+            temp_html += '''
+                <li>
+                    <a href="%s" target="_self" class="nav-child side-main">
+                        <span class="l1_name" title="%s">%s</span>
+                        <span class="l1_arrow"> <i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i></span>
+                    </a>
+                </li>
+                ''' % (generate_link(l1_id, single_l1_data['l1_name'], 1), single_l1_data['l1_name'], single_l1_data['l1_name'])
+            
+            for l2 in single_l1_data['L2']:
+                temp_html += '''
+                    <li>
+                        <a href="%s" target="_self" class="side-not-main" title="%s">%s</a>
+                    </li>
+                    ''' % (generate_link(l2[0], l2[1], 2), l2[1], l2[1])
+            
+        L1_html += '''
+            <ul class="targetDiv hide-div div%s">
+            %s
+            </ul>
+            ''' % (l0_index, temp_html)
+    
+    desktop_menu_html = '''
+        <li class="dropdown menu-large">
+            <a class="dropdown-toggle exam-head" data-toggle="dropdown"> Exams
+                <span style="padding-left: 5px;">
+                    <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
+                </span>
+            </a>
+            <ul class="dropdown-menu megamenu row menu-drop" style="overflow:hidden;">
+                <li class="col-xs-3 col-3 menu_lo_list">
+                    <ul>%s</ul>
+                </li>
+                <div class="col-xs-9 col-9 child_exam_div">
+                    <li class="child_exams">
+                    %s
+                    </li>
+                </div>
+            </ul>
+        </li>
+        ''' % (L0_html, L1_html)
+    # ############################################
 
-    final_menu_cols = []
-    def list_flat(l): 
-        for i in l: 
-            if type(i) == list: 
-                list_flat(i) 
-            else: 
-                final_menu_cols.append(i)
-    list_flat(col_list)
-    final_data = menu_main_col_desktop + ''.join(final_menu_cols)
-    new_menu_desktop = new_menu_desktop % final_data
-    ############################################
+    # ########## mobile menu ####################
+    mobile_html = ''
+    for (l0_id, single_l0_data) in restructured_exams.items():
+        l0_image = single_l0_data['l0_image'] if single_l0_data['l0_image'] else 'static/images/default_exam.png'
+        L0_html = '''
+            <div class="heading-exam-div">
+                <a href="%s" target="_self">
+                    <img src="%s" alt="l0_logo" class="icon-img" />
+                    <span class="heading-exam-big" title="%s">%s</span>
+                </a>
+            </div>
+            ''' % (generate_link(l0_id, single_l0_data['l0_name'], 0), l0_image, single_l0_data['l0_name'], single_l0_data['l0_name'])
 
-    ########## mobile menu ####################
+        L1_html = ''
+        for l1_id, single_l1_data in single_l0_data['L1'].items():
+            L1_html += '''
+                <div class="sub-heading-exam">
+                    <a href="%s" target="_self">
+                        <span class="sub-heading-span" title="%s">%s</span>
+                        <span class="sub-heading-span-icon"> <i class="fa fa-chevron-right icon-sub-right" aria-hidden="true"></i></span>
+                    </a>
+                </div>
+                ''' % (generate_link(l1_id, single_l1_data['l1_name'], 1), single_l1_data['l1_name'], single_l1_data['l1_name'])
+            
+            L2_html = ''
+            for l2 in single_l1_data['L2']:
+                L2_html += '''
+                    <span class="box-span">
+                        <a href="%s" target="_self" class="box-anchor" title="%s">%s</a>
+                    </span>
+                    ''' % (generate_link(l2[0], l2[1], 2), l2[1], l2[1])
+            L1_html += '''
+                <div class="exam-list">
+                %s
+                </div>
+                ''' % L2_html
+        mobile_html += '''
+            <div class="exam-div-content">
+                %s
+                <div class="repeating-exam">
+                %s
+                </div>
+            </div>
+            ''' % (L0_html, L1_html)
 
-    new_menu_mobile_part1 = '''
-                            <div class="container-fluid exam-side-bar" id="new_menu" style="display: none;">
-                            <div class="row">
-                                <div class="col-xs-12" style="padding-top:5%; padding-bottom:5%;">
-                                    <div class="row">
-                                        <div class="col-sm-12">
-                                            <h4 id="back_button">
-                                                <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i><b> Exams</b>
-                                            </h4>
-                                        </div>
-                                    </div>
-                                    <div class="row" style="padding-top:5%;">
-                                        <div class="col-xs-12">
-                                            <div class="main-exam-div-wrap">
-                            '''
-    new_menu_mobile_part2 = '''                   %s
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+    mobile_menu_html = '''
+        <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu">
+            <div class="row">
+                <div class="col-xs-12 special_padding_top special_padding_bottom">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <h4 id="back_button">
+                                <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i>
+                                <b> Exams</b>
+                            </h4>
                         </div>
-                            '''
-    mobile_menu_block = '''
-                        <div class="exam-div-content">
-                            %s
-                            %s  
-                        </div>
-                        '''
-    mobile_menu_l0 = '''
-                    <div class="heading-exam-div">
-                        <img src="%s" alt="image" class="icon-img" />
-                        <span class="heading-exam-big" onclick="window.location.href='%s'">%s </span>
                     </div>
-                     '''
-    mobile_menu_l1_l2_block = '''
-                                <div class="repeating-exam">
-                                    %s
-                                </div>
-                              '''
-    mobile_menu_l1 = '''
-                        <div class="sub-heading-exam">
-                            <span class="sub-heading-span" onclick="window.location.href='%s'">%s </span>
-                            <i class="fa fa-chevron-right icon-sub-right" aria-hidden="true"></i>
-                        </div>
-                     '''
-    mobile_menu_l2_block = ''' 
-                            <div class="exam-list">
-                                %s
+                    <div class="row special_padding_top">
+                        <div class="col-xs-12">
+                            <div class="main-exam-div-wrap">
+                            %s
                             </div>
-                           '''
-    mobile_menu_l2 = '''
-                        <span class="box-span">
-                            <a href="javascript:void(0)" onclick="window.location.href='%s'" class="box-anchor" id='link'>%s <i class="fa fa-chevron-right icon-sub-right-2" aria-hidden="true"></i></a>
-                        </span>
-                     '''
-    
-    # structuring the data for mobile menu
-    mobile_menu_string = ''
-    for l0 in L0_ids:
-        l0_item = mobile_menu_l0 % ("/static/images/l0_logos/%s.svg" % seo_transform(l0['exam_name']), generate_link(l0['id'],l0['exam_name'],l0['level']), l0['exam_name'])
-        l1_l2_string = ''
-        for l1 in L1_ids:
-            if l1['parent_id'] == l0['id']:
-                l1_item = mobile_menu_l1 % (generate_link(l1['id'],l1['exam_name'],l1['level']), l1['exam_name'])
-                l2_string = ''
-                for l2 in L2_ids:
-                    if l2['parent_id'] == l1['id']:
-                        l2_item = mobile_menu_l2 % (generate_link(l2['id'],l2['exam_name'],l2['level']), l2['exam_name'])
-                        l2_string+=l2_item
-                l2_block = mobile_menu_l2_block % l2_string
-                l1_l2_string += l1_item+l2_block
-        l1_l2_block = mobile_menu_l1_l2_block % l1_l2_string
-        menu_block = mobile_menu_block % (l0_item,l1_l2_block)
-        mobile_menu_string += menu_block
-    
-    final_mobile_menu = new_menu_mobile_part2 % mobile_menu_string
-    final_mobile_menu = new_menu_mobile_part1 + final_mobile_menu
-
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        ''' % mobile_html
 
     with open('template/base.template', 'r', encoding='utf-8') as f:
         html = f.read()
     with open('template/mobile/base.template','r',encoding='utf-8') as fm:
         html_m = fm.read()
-    html = html.replace('##$$%%_desktop', new_menu_desktop)
-    html_m = html_m.replace("##$$%%_mobile", final_mobile_menu)
+    html = html.replace('##$$%%_desktop', desktop_menu_html)
+    html_m = html_m.replace("##$$%%_mobile", mobile_menu_html)
     with open('template/base.html', 'w', encoding='utf-8') as f:
         f.write(html)
     with open('template/mobile/base.html', 'w', encoding='utf-8') as fm:
