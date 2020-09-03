@@ -4508,7 +4508,11 @@ ul.mobEx_breadcrumb_div li+li::before {
         border: 1px solid #f1f4f6;
         border-radius: 5px;
         padding: 1% 2% 1% 2%;
-        margin: 1% 2% 1% 0%;
+		margin: 1% 2% 1% 0%;
+		max-width: 100%;
+		overflow: hidden;
+    	text-overflow: ellipsis;
+    	white-space: nowrap;
     }
 
     .box-anchor {
@@ -4522,12 +4526,16 @@ ul.mobEx_breadcrumb_div li+li::before {
     }
 
     .heading-exam-div {
-        padding-top: 7%;
-    }
+        /* padding-top: 7%; */
+	}
+	.exam-div-content {
+		margin-bottom: 7%;
+	}
 
     .icon-img {
         height: 20px;
-        width: 20px;
+		width: 20px;
+		vertical-align: sub;
     }
 
     .heading-exam-big {
@@ -4544,8 +4552,24 @@ ul.mobEx_breadcrumb_div li+li::before {
     }
 
     .sub-heading-span {
-        color: #000;
-    }
+		color: #000;
+		max-width: 95%;
+		display: inline-block;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	
+	.sub-heading-span-icon {
+		display: inline-block;
+		vertical-align: super;
+	}
+
+	.sub-heading-exam>a {
+		width: 100%;
+		margin: auto;
+		display: block;
+	}
 
     .box-main {
         border: 1px solid black;
@@ -4581,4 +4605,10 @@ ul.mobEx_breadcrumb_div li+li::before {
         color: #646f79;
         margin-left: 5px;
 	}
+.special_padding_top {
+	padding-top: 2%;
+}
+.special_padding_bottom {
+	padding-bottom: 2%;
+}
 /*---------------*/
