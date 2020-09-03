@@ -601,7 +601,6 @@
             $(".dropdown").hover(function() {
                 $('.dropdown-menu', this).stop().fadeIn("fast");
                 if (count === 0){
-                    $('.targetDiv').hide();
                     $('.div1').show();
                     $('.main-li:first').addClass('menu_selected');
                 }
@@ -612,12 +611,11 @@
             });
 
             $('.showSingle').hover(function() {
-                $('.main-li:first').removeClass('menu_selected');
+                $('.main-li').removeClass('menu_selected');
+                $(this).parent().addClass('menu_selected');
                 $('.targetDiv').hide();
-                $('#div1').hide();
-                $('.div'+$(this).attr('target')).show();
-                $(".showSingle").removeClass("main");
-                $(this).addClass("main");
+                console.log()
+                $('.div'+($(this).parent().index()+1)).show();
             });
         });
     </script>

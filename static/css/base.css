@@ -4496,9 +4496,9 @@ div.our-partners > a > span {
     color: #86a1ae;
 }
 .exam-icon{
-    position: absolute;
+    /* position: absolute;
     left: 93%;
-    top: 40%;
+    top: 40%; */
 }
 .menu-drop{
     width: 85% !important;
@@ -4512,9 +4512,9 @@ div.our-partners > a > span {
     color: #000;
 }
 .main-exam{
-    padding-top: 8% !important;
+    /* padding-top: 8% !important;
     padding-left: 33px !important;
-    padding-bottom: 8% !important;
+    padding-bottom: 8% !important; */
     color: #000;
     font-weight: 400;
     font-size: 15px;
@@ -4556,20 +4556,29 @@ div.our-partners > a > span {
 }
 .megamenu>li>ul>li {
     list-style: none;
+    padding-left: 4%;
+    padding-top: 7px;
+    padding-bottom: 7px;
 }
 .megamenu>li>ul>li>a {
-    display: block;
-    padding: 3px 20px;
+    display: inline-block;
+    padding: 9px 1px 9px 5px;
     clear: both;
     font-weight: normal;
     line-height: 1.428571429;
-    white-space: normal;
+    white-space: nowrap;
     text-decoration: none;
+    width: 79%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
 }
 .exam-img{
-    position: absolute;
+    /* position: absolute;
     top: 31%;
-    left: 3%;
+    left: 3%; */
+    width: 10%;
+    display: inline-block;
 }
 
 .hide-div{
@@ -4580,5 +4589,62 @@ div.our-partners > a > span {
 }
 .menu_selected {
     background-color: #f5f8fa;
+}
+.child_exams {
+    column-count: 3;
+    padding: 0;
+}
+.menu_lo_list {
+    padding: 0;
+    overflow-y: scroll;
+    max-height: 500px;
+}
+.megamenu>div>li>ul {
+    padding: 0;
+    margin: 0;
+}
+.megamenu>div>li>ul>li {
+    list-style: none;
+}
+.megamenu>div>li>ul>li>a {
+    display: block;
+    padding: 3px 3px 3px 14px;
+    clear: both;
+    font-weight: 400;
+    line-height: 1.428571429;
+    white-space: normal;
+    text-decoration: none;
+}
+.child_exam_div {
+    padding: 0 0;
+    overflow-y: scroll;
+    height: 500px;
+    background-color: rgb(245, 248, 250);
+}
+.menu_lo_list::-webkit-scrollbar, .child_exam_div::-webkit-scrollbar {
+    width: 10px;
+}
+.menu_lo_list::-webkit-scrollbar-track, .child_exam_div::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 1px grey;
+}
+.menu_lo_list::-webkit-scrollbar-thumb, .child_exam_div::-webkit-scrollbar-thumb {
+    background: lightgray; 
+}
+.menu_lo_list::-webkit-scrollbar-thumb:hover, .child_exam_div::-webkit-scrollbar-thumb:hover {
+    background: #056d8d; 
+}
+.l1_name {
+    max-width: 88%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    display: inline-block;
+}
+.l1_arrow {
+    margin: auto;
+    vertical-align: super;
+}
+.exam-img img {
+    vertical-align: sub;
 }
 /*-------------------------------*/
