@@ -1124,6 +1124,15 @@
                 $scope.onGoingReport = true;
                 $scope.reportOn = false;
                 $scope.reportStatus = false;
+                let modifiedComment = `
+                    <b>Brand Name:</b> ${$('#wl_client_name').text()}
+                    <br />
+                `;
+                if (commentBox) {
+                    modifiedComment += `
+                    <b>Comment:</b> ${commentBox}
+                    `;
+                }
                 var req = {
                     method: "POST",
                     url: "/api/v1/testapp/questionerrorreport",
