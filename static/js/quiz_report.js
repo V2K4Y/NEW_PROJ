@@ -230,6 +230,8 @@
                 }
                 $scope.ajaxLoading = false;
                 // $scope.initializeSelect2();
+
+                setMathJaxWithTimeout();
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
@@ -245,6 +247,8 @@
                 $scope.show_data = $scope.p_analytics_data[index_id].data;
                 $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                 $scope.show_single_data = $scope.show_data[0];
+                
+                setMathJaxWithTimeout();
             }
             else {
                 $scope.get_details_analytics($scope.sec_id, index_id);
@@ -256,6 +260,8 @@
             }, 'fast');
             $scope.show_single_data = $scope.show_data[index];
             $scope.current_index = index;
+
+            setMathJaxWithTimeout();
         };
         $scope.toogle_div = function (arg) {
             if (arg == 'close') {
@@ -359,6 +365,13 @@
 				languageCode = "1"
 			}
 			return languageCode
-		}
+        }
+        
+        function setMathJaxWithTimeout() {
+            $timeout(function() {
+                MathJax.typesetPromise();
+            }, 200);
+        }
+
     }]);
 })(angular);
