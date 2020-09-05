@@ -1296,7 +1296,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class ContentEditTestProperties(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
