@@ -926,7 +926,7 @@
 			$scope.reportOn = false;
 			$scope.reportStatus = false;
 			let modifiedComment = `
-				<b>Client Name:</b> ${$('#wl_client_name').text()}
+				<b>Brand Name:</b> ${$('#wl_client_name').text()}
 				<br />
 			`;
 			if (commentBox) {
