@@ -2883,14 +2883,25 @@ class OpenDuplicateFreshdeskTickets(BaseHandler):
             self.render('admin/duplicate_freshdesk_tickets.html')
         
         elif action == 'get_data':
-            freshdesk_ticket_id = int(self.get_argument('freshdesk_ticket_id'))
-            response_ds = {}
+            test_id = self.get_argument("test_id", None)
+            sec_id = await self.sanitize_input(self.get_argument("sec_id", None))
+            q_id = await self.sanitize_input(self.get_argument("qid", None))
+            freshdesk_ticket_id = self.get_argument('freshdesk_ticket_id', None)
+
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT test_id, sec_id, q_id FROM eg_%s_report_question WHERE freshdesk_ticket_id=$1;" % self.eg_hosttable_prefix
-                test_details = await connection.fetchrow(q, freshdesk_ticket_id)
-                if test_details is None:
-                    return self.write_api_response(response_ds)
-                
+                response_ds = {}  
+                if freshdesk_ticket_id:
+                    q = "SELECT test_id, sec_id, q_id FROM eg_%s_report_question WHERE freshdesk_ticket_id=$1;" % self.eg_hosttable_prefix
+                    test_details = await connection.fetchrow(q, int(freshdesk_ticket_id))
+                    if test_details is None:
+                        return self.write_api_response(response_ds)
+                else:
+                    test_details = {
+                        'test_id': int(test_id),
+                        'sec_id': sec_id,
+                        'q_id': q_id
+                    }   
+
                 q = "SELECT ID FROM eg_whitelabel_clients;"
                 clients = await connection.fetch(q)
                 qft = '''
