@@ -40,43 +40,6 @@ function init() {
         });
     });
 
-    function renderFreshdeskTicketTable(){
-        var url = '/admin/get_open_duplicate_freshdesk_tickets?action=get_data';
-        var request_ds = {
-            'test_id': getUrlArgument('test_id'),
-            'sec_id': getUrlArgument('sec_id'),
-            'qid': getUrlArgument('qid')
-        };
-        $.get(url, request_ds, function(resp) {
-            let html = '';
-            let data = resp.result.data;
-            if(Object.keys(data).length == 0){
-                html = `<b> No Feshdesk Tickets</b>`
-                $("#freshdesk_tickets").html(html);
-                return
-            }
-            html = `
-                <tr>
-                    <th>#</th>
-                    <th>Fresdesk Ticket</th>
-                    <th>Date created</th>
-                </tr>`;
-            
-            $.each(data.freshdesk_details, function(idx,data){
-                html+=`<tr>
-                            <td>${idx+1}</td>
-                            <td><a target='_blank' href="https://edugorilla.freshdesk.com/a/tickets/${data[0]}">${data[0]}</a></td>
-                            <td>${data[1]}</td>
-                        </tr>`;
-            });
-            html = `
-                <table border="1" style="display: inline-block; margin: 1em; vertical-align: top; max-width: 40%;">
-                    ${html}
-                </table>`;
-            $("#freshdesk_tickets").html(html);
-        })
-    }
-
     // Update UI if all promises succeed
     Promise.all([promise_1, promise_2]).then(function(promise_responses) {
         let lang_map = promise_responses[0];
@@ -238,6 +201,49 @@ function redirectToEditQuestion() {
     });
     let edit_question_url = `/wl_admin/content/add_question?q_no=${QUESTION_DATA.idx_que+1}`;
     window.open(edit_question_url, '_blank');
+}
+
+function renderFreshdeskTicketTable() {
+    var url = '/admin/get_open_duplicate_freshdesk_tickets?action=get_data';
+    var request_ds = {
+        'test_id': getUrlArgument('test_id'),
+        'sec_id': getUrlArgument('sec_id'),
+        'qid': getUrlArgument('qid')
+    };
+    $.get(url, request_ds, function(resp) {
+        let html = '';
+        let data = resp.result.data;
+        if(Object.keys(data).length == 0){
+            html = `<b> No Feshdesk Tickets</b>`
+            $("#freshdesk_tickets").html(html);
+            return
+        }
+        html = `
+            <tr>
+                <th colspan="3">
+                    <div>Freshdesk Tickets</div>
+                </th>
+            </tr>
+            <tr>
+                <th>#</th>
+                <th>Ticket Id</th>
+                <th>Date created</th>
+            </tr>`;
+        
+        $.each(data.freshdesk_details, function(idx, data){
+            html += `
+                <tr>
+                    <td>${idx+1}</td>
+                    <td><a target='_blank' href="https://edugorilla.freshdesk.com/a/tickets/${data[0]}">${data[0]}</a></td>
+                    <td><div>${localDatetimeString(data[1])}</div><small class="text-faded">${getTimeDifferenceFromCurrentTime(data[1])}</small></td>
+                </tr>`;
+        });
+        html = `
+            <table border="1" style="display: inline-block; margin: 1em; vertical-align: top; max-width: 40%;">
+                ${html}
+            </table>`;
+        $("#freshdesk_tickets").html(html);
+    })
 }
 
 function markQCpass() {
