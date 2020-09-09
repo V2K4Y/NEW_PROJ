@@ -71,7 +71,7 @@
             $scope.vernacularStaticTextContent = null;
 
             $scope.load = function(p) {
-                getVernacularTextContent(getLanguageCode)
+                getVernacularTextContent(getLanguageCode());
                 p = p || 1;
                 $scope.page_num = p;
                 $scope.get_ca_list(
