@@ -425,6 +425,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 [9448, 9449]                                # Client got these 2 packages exclusively created for himself to conduct an online test
             ]
+        },
+        # testseries.iitianschoice.com
+        263: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1504, 1504],
+                [1510, 1510],
+                [1512, 1512],
+                [3807, 3807]
+            ]
         }
     }
 

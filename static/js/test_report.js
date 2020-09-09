@@ -278,8 +278,10 @@
                         else if ($scope.check_right_wrong_ans_class(ans_index, single_question[4], single_question[5])=='ts_wrong_ans') {
                             html += `<span class="solution_wrong_ans">Wrong Answer</span>`;
                         }
-                        if (single_question[5].indexOf(ans_index.toString()) > -1) {
-                            html += `</span><span class="your_ans_tag" ng-if=""><b>Your Answer</b></span>`;
+                        if (single_question[5]) {
+                            if (single_question[5].indexOf(ans_index.toString()) > -1) {
+                                html += `</span><span class="your_ans_tag" ng-if=""><b>Your Answer</b></span>`;
+                            }
                         }
                         html += `</li>`;
                     }); 
