@@ -5193,18 +5193,18 @@ class CurrentAffairs(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) OVER() AS total_count, ID, title, date_created::TEXT FROM eg_current_affairs ORDER BY ID DESC OFFSET $1 LIMIT $2;"
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
                 res = await connection.fetch(q, offset, max_row_per_page)
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [ [_['id'], _['title'], _['date_created']] for _ in res ]
+                response_ds['data'] = [ [_['id'], _['title_1'], _['date_created']] for _ in res ]
 
             return self.write_api_response(response_ds)
 
         elif action == 'get_single_current_affair_by_id':
             current_affair_id = int(self.get_argument('id'))
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT title, content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                q = "SELECT title_1, content_1, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
                 res = await connection.fetchrow(q, current_affair_id)
             if res:
                 response_ds = dict(res)

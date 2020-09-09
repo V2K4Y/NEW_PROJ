@@ -1429,16 +1429,22 @@ CREATE TABLE eg_current_news_l0_id_map (
 
 '''
 This stores record of current affairs
-  • title           : Title of current affiar
-  • content         : description of current affair in html format
+  • title_1           : English title of current affiar
+  • title_2           : Hindi title of current affiar
+  • content_1         : hindi description of current affair in html format
+  • content_2         : hindi description of current affair in html format
+  • target_date       : Date of current affairs to launch
   • origin_source   : how we added this current affair. If you insert it from wl_admin panel then it will me manual or theat current affair coppied from any site automatically then it will be the short form of that site.
 '''
 eg_current_affairs = '''
 CREATE TABLE eg_current_affairs (
     ID SERIAL NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    content TEXT NOT NULL,
+    title_1 VARCHAR(255),
+    title_2 VARCHAR(255),
+    content_1 TEXT,
+    content_1 TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    target_date DATE NOT NULL UNIQUE,
     origin_source VARCHAR(10),
     origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
