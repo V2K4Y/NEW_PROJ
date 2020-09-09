@@ -3743,6 +3743,66 @@ class ajaxL2SinglePageDescription(BaseHandler):
         self.write_api_response(1)
 
 
+class ajaxCurrentAffairs(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/create_current_affairs.html", rdata = self.eg_hosttable_meta)
+
+        if action == 'get_current_affairs':
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            page = int(self.get_argument('page'))
+            optional_q, optional_q_args = [], []
+            # CASE: Date
+            if from_date:
+                q = 'target_date >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'target_date <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            
+            max_rows = 20
+            offset = (page - 1) * max_rows
+            optional_q = 'WHERE %s' % ' AND '.join(optional_q) if optional_q else ''
+            async with self.settings['pool'].acquire() as connection:
+                q = """
+                    SELECT id, title_1, title_2, content_1, content_2, target_date::TEXT, date_created::TEXT, COUNT(1) OVER() AS total_count
+                    FROM eg_current_affairs
+                    %s
+                    ORDER BY target_date DESC
+                    LIMIT %s OFFSET %s;
+                    """ % (optional_q, max_rows, offset)
+                res = await connection.fetch(q, *optional_q_args)
+            response_ds = {}
+            response_ds["info"] = [[{'1': _['title_1'], '2': _['title_2']}, {'1': _['content_1'], '2': _['content_2']}, _['id'], _['target_date']] for _ in res]
+            response_ds['count'] = res[0]['total_count'] if res else 0
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        content = escape.json_decode(self.get_body_argument('content'))
+        # Check content data
+        if not content:
+            return self.write_api_response("", False, "content not found")
+        target_date = datetime.strptime(self.get_body_argument('target_date'), "%Y-%m-%d")
+        # Insert current affairs data and if editing is preformed then update the data
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_current_affairs(title_1, title_2, content_1, content_2, target_date, origin_wl_id) 
+                    VALUES($1, $2, $3, $4, $5, $6)
+                    ON CONFLICT(target_date) DO UPDATE
+                    SET title_1=$1, title_2=$2, content_1=$3, content_2=$4, target_date=$5, origin_wl_id=$6;
+                    '''
+                await connection.execute(q, content["1"]['title'], content["2"]['title'], escape.json_encode(content["1"]['desc']), escape.json_encode(content["2"]['desc']), target_date, self.eg_hosttable_prefix)
+
+        self.write_api_response(1)
+
+
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def get(self):

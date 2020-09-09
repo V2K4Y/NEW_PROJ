@@ -113,7 +113,12 @@ async def daytodayGkScrapper(pool):
                         if( ca_heading.parent and ca_heading.parent.next_sibling):
                             CA_CONTENT.append(restructureCAcontent(ca_heading.parent.next_sibling.text, ca_heading))
                     CA_CONTENT = json.dumps(CA_CONTENT)
-                    ca_data_for_insert = (CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1)
+                    target_date = CA_DATE_GROUP[1].strip()
+                    # Extract single date from two dates
+                    if "&" in target_date:
+                        date_splited = target_date.split(" ")
+                        target_date = '%s %s %s' % (date_splited[0], date_splited[-2], date_splited[-1])
+                    ca_data_for_insert = (CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
                     CA_DATA_FOR_INSERT.append(ca_data_for_insert)
                     print("  | "+CA_TITLE +" : Aggregated")
                 continue
@@ -126,7 +131,7 @@ async def daytodayGkScrapper(pool):
             async with connection.transaction():
                 # To preserve the Order reverse the list
                 for row in reversed(CA_DATA_FOR_INSERT):
-                    q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
+                    q = "INSERT INTO eg_current_affairs (title_1, content_1, origin_source, origin_wl_id, target_date) VALUES ($1, $2, $3, $4, $5);"
                     await connection.execute(q, *row)
         print('>> All Aggregated Current Affairs are inserted Successfully!')
         history_data['last_article_date'] = updated_last_article_date

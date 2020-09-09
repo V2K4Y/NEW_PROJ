@@ -181,6 +181,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/wl_admin/classroom_assist/groups", handlers.wl_admin.ajaxClassroomGroups),
             (r"/api/v1/wl_admin/ajax_offers", handlers.wl_admin.ajaxOffers),
             (r"/api/v1/wl_admin/ajax_L2_single_page_description", handlers.wl_admin.ajaxL2SinglePageDescription),
+            (r"/api/v1/wl_admin/ajax_current_affairs", handlers.wl_admin.ajaxCurrentAffairs),
             (r"/api/v1/wl_admin/ajax_allot_activation_key", handlers.wl_admin.ajaxAllotActivationKey),
             ##################
             # Broadcast Handlers
