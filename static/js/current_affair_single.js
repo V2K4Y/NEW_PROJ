@@ -49,8 +49,8 @@
                             let date = new Date(response.data.result.data.date_created);
 
                             //format the html if in desired format and set as trusted html for frontend to consume.
-                            $scope.content_html =  $sce.trustAsHtml(format_html_content(response.data.result.data.content_1));
-                            $scope.content_title = response.data.result.data.title_1;
+                            $scope.content_html =  $sce.trustAsHtml(format_html_content(response.data.result.data.content));
+                            $scope.content_title = response.data.result.data.title;
 
                             // check to show the Last updated component only if date is present in correct format.
                             if (date.toDateString() != 'Invalid Date') {

@@ -5204,7 +5204,7 @@ class CurrentAffairs(BaseHandler):
         elif action == 'get_single_current_affair_by_id':
             current_affair_id = int(self.get_argument('id'))
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT title_1, content_1, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                q = "SELECT title_1 AS title, content_1 AS content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
                 res = await connection.fetchrow(q, current_affair_id)
             if res:
                 response_ds = dict(res)
