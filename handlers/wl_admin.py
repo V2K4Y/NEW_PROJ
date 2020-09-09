@@ -3744,6 +3744,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
 
 class ajaxCurrentAffairs(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -3782,6 +3783,7 @@ class ajaxCurrentAffairs(BaseHandler):
             response_ds['count'] = res[0]['total_count'] if res else 0
             return self.write_api_response(response_ds)
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         content = escape.json_decode(self.get_body_argument('content'))
