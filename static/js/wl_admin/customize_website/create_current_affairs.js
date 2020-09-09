@@ -302,10 +302,10 @@ function dataSubmit() {
             content_data[id.split("_")[2]] = {};
             content_data[id.split("_")[2]]['desc'] = desc_data;
             if (parseInt(id.split("_")[2]) == 1) {
-                content_data[id.split("_")[2]]['title'] = "Current Affairs Daily Digest -  " + (new Date(target_date).toLocaleString('default', { month: 'long', day: '2-digit', year: 'numeric' }).replace(",", ""));
+                content_data[id.split("_")[2]]['title'] = "Current Affairs Daily Digest -  " + (new Date(target_date).toLocaleString('en', { month: 'long', day: '2-digit', year: 'numeric' }).replace(",", ""));
             }
             else if (parseInt(id.split("_")[2]) == 2) {
-                content_data[id.split("_")[2]]['title'] = "सामयिकी डेली संग्रह -  " + (new Date(target_date).toLocaleString('default', { month: 'long', day: '2-digit', year: 'numeric' }).replace(",", ""));
+                content_data[id.split("_")[2]]['title'] = "सामयिकी डेली संग्रह -  " + (new Date(target_date).toLocaleString('en', { month: 'long', day: '2-digit', year: 'numeric' }).replace(",", ""));
             }
         }
     });
