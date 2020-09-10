@@ -1,4 +1,4 @@
-import os, re
+import os, re, sys
 import random, copy
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -517,6 +517,8 @@ class AddQuestion(BaseHandler):
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
+                # Write the exception in the common error file
+                requestHandlerErrorLogging(self, sys.exc_info())
                 return self.write("<h1>Something went wrong: Error Code - 121</h1>")
             if q_no is not None and edit_next == "1":
                 return self.redirect("/wl_admin/content/add_question?q_no=%s" % str(q_no+2))
