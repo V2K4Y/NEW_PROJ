@@ -46,11 +46,13 @@ def getFreshdeskLink(test_id, sec_id, qid):
     return "https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s" % (test_id, sec_id, qid)
 
 
-async def getL5FromRowId(connection, origin_wl_id, level, row_id):
+async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
     if level == 2:
         q_args = "L4.exam_id"
     elif level == 3:
         q_args = "L4.parent_id"
+    elif level == 5:
+        q_args = "L5.ID"
     else:
         return None
 
@@ -60,15 +62,15 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_id):
         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-        WHERE %s = $1
+        WHERE %s = ANY($1::INT[])
         AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2 AND ETM.visibility IN (9)
         ORDER BY L4.parent_id, L4.ID, L5.ID;
         ''' % (origin_wl_id, q_args)
-    resp = await connection.fetch(q, row_id, origin_wl_id)
+    resp = await connection.fetch(q, row_ids_array, origin_wl_id)
     return resp
 
 
-async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, row_id):
+async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, row_ids_array):
     '''
     Detect duplicate report within the same level using "String Comparison Method".
     The primary function to reduce the string into simple form is "preprocessText()".
@@ -76,10 +78,10 @@ async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, r
     '''
     data_mappings = OrderedDict()
 
-    all_l5_id_nodes_in_l2 = await getL5FromRowId(connection, origin_wl_id, level, row_id)
+    all_l5_id_nodes_in_level = await getL5FromRowId(connection, origin_wl_id, level, row_ids_array)
     batch_size = 200
-    for st_idx in range(0, len(all_l5_id_nodes_in_l2), batch_size):
-        curr_batch_l5_ids = list(map(lambda node: node['l5_id'], all_l5_id_nodes_in_l2[st_idx : st_idx + batch_size]))
+    for st_idx in range(0, len(all_l5_id_nodes_in_level), batch_size):
+        curr_batch_l5_ids = list(map(lambda node: node['l5_id'], all_l5_id_nodes_in_level[st_idx : st_idx + batch_size]))
         q = '''
             SELECT L5.ID AS l5_id, L5.qdata, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
             FROM eg_tests AS L5
@@ -133,7 +135,7 @@ async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, r
             # Append to CSV rows
             csv_rows.append(que_location)
         csv_rows.append([""])
-    return csv_rows, duplicates_count
+    return csv_rows, duplicates_count, len(all_l5_id_nodes_in_level)
 
 
 ################################# RESOURCE INITIALIZATIONS #####################################

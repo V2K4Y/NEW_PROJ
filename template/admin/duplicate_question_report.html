@@ -7,6 +7,7 @@
     <ol>
         <li><a href="javascript:void(0);" onclick="updateInterface(0)">Generate Duplicate Report at L3</a></li>
         <li><a href="javascript:void(0);" onclick="updateInterface(1)">Generate Duplicate Report at L2</a></li>
+        <li><a href="javascript:void(0);" onclick="updateInterface(2)">Generate Duplicate Report by Test Links</a></li>
     </ol>
 </div>
 
@@ -32,9 +33,19 @@
     </div>
     <br /><br />
     <div style="text-align: center;">
-        <button id="download_report_btn_text" onclick="downloadReport()" disabled></button>
+        <button class="download_report_btn_text" onclick="downloadReport()" disabled></button>
         <br /><br />
-        <div id="duplicates_count_message"></div>
+        <div class="duplicates_count_message"></div>
+    </div>
+</div>
+
+<div id="interface_3" style="display: none;">
+    <div style="text-align: center;">
+        <textarea style="width: 50%;" rows="25"></textarea>
+        <br /><br />
+        <button class="download_report_btn_text" onclick="downloadReport()" disabled></button>
+        <br /><br />
+        <div class="duplicates_count_message"></div>
     </div>
 </div>
 
