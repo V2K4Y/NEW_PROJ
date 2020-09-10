@@ -1,4 +1,4 @@
-import json, string, re
+import json, string
 import html2text
 from hashlib import sha256
 from collections import OrderedDict
@@ -12,7 +12,7 @@ def initResources():
 
     # We are using "HTML2Text" instead of other libraries like "BeautifulSoup" because it is faster than them
     h2t = html2text.HTML2Text()
-    h2t.ignore_links = True
+    h2t.ignore_images, h2t.ignore_links = True, True
     RESOURCSES['h2t'] = h2t
 
     table_punctaion_remove = str.maketrans('', '', string.punctuation)
@@ -24,10 +24,6 @@ def initResources():
     RESOURCSES['lang_mapping'] = {"1":{"fullname":"English","lang_code":"ENG","symbol":"E"},"2":{"fullname":"हिन्दी","lang_code":"HIN","symbol":"ह"},"3":{"fullname":"Bi-Lingual","lang_code":"BIL","symbol":"BL"},"4":{"fullname":"తెలుగు","lang_code":"TEL","symbol":"తే"},"5":{"fullname":"संस्कृत","lang_code":"SAN","symbol":"सं"},"6":{"fullname":"বাংলা","lang_code":"BEN","symbol":"ব"},"7":{"fullname":"मराठी","lang_code":"MAR","symbol":"म"},"8":{"fullname":"ગુજરાતી","lang_code":"GUJ","symbol":"ગુ"},"9":{"fullname":"ಕನ್ನಡ","lang_code":"KAN","symbol":"ಕ"},"10":{"fullname":"ଓଡ଼ିଆ","lang_code":"ODI","symbol":"ଓ"},"11":{"fullname":"മലയാളം","lang_code":"MLYM","symbol":"മീ"},"12":{"fullname":"தமிழ்","lang_code":"TAML","symbol":"டி"},"13":{"fullname":"اردو","lang_code":"URD","symbol":"ار"}}
 
 
-def removeURL(text):
-    return re.sub(r'http\S+', '', text)
-
-
 def preprocessText(string_data):
     # Get text from HTML
     str1 = RESOURCSES['h2t'].handle(string_data)
@@ -35,9 +31,7 @@ def preprocessText(string_data):
     str2 = str1.translate(RESOURCSES['table_punctaion_remove'])
     # Remove whitespaces
     str3 = str2.translate(RESOURCSES['table_whitespace_remove'])
-    # Remove URL if present (Weirdly the parameter "ignore_links" in "HTML2Text" doesn't ignores the URLs present in the string. Hence we expliitly do it via regex)
-    str4 = re.sub(r'http\S+', '', str3)
-    return str4
+    return str3
 
 
 def getStringHash(string_data):
