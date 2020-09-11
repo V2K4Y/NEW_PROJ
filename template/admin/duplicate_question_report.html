@@ -1,0 +1,57 @@
+{% extends admin_base.html %}
+
+{% block body %}
+
+<!-- Interface for user's serach mode: Text / Number -->
+<div id="interface_1">
+    <ol>
+        <li><a href="javascript:void(0);" onclick="updateInterface(0)">Generate Duplicate Report at L3</a></li>
+        <li><a href="javascript:void(0);" onclick="updateInterface(1)">Generate Duplicate Report at L2</a></li>
+        <li><a href="javascript:void(0);" onclick="updateInterface(2)">Generate Duplicate Report by Test Links</a></li>
+    </ol>
+</div>
+
+<!-- Playground for the intreface choosen by user in previous step -->
+<div id="interface_2" style="display: none;">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" required></select></td>
+                <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" required></select></td>
+                <!-- The importance of this is to detect whether L3 was filled either (manually or automatically). Because when its automatically updated by cookies "onChange" event is not triggered -->
+                <td hidden><select id='L4' name='L4' onchange="Order(this.value, 'qs_L3');" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <br /><br />
+    <div style="text-align: center;">
+        <button class="download_report_btn_text" onclick="downloadReport()" disabled></button>
+        <br /><br />
+        <div class="duplicates_count_message"></div>
+    </div>
+</div>
+
+<div id="interface_3" style="display: none;">
+    <div style="text-align: center;">
+        <textarea style="width: 50%;" rows="25"></textarea>
+        <br /><br />
+        <button class="download_report_btn_text" onclick="downloadReport()" disabled></button>
+        <br /><br />
+        <div class="duplicates_count_message"></div>
+    </div>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/duplicate_question_report.js') }}"></script>
+{% end %}

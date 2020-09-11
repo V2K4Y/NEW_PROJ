@@ -2874,6 +2874,7 @@ class QueLocationFromStringAndL4(BaseHandler):
 
             self.write_api_response(search_insight)
 
+
 class OpenDuplicateFreshdeskTickets(BaseHandler):
     @userLevel8
     async def get(self):
@@ -2927,3 +2928,30 @@ class OpenDuplicateFreshdeskTickets(BaseHandler):
         
         else:
             return self.write_api_response("", False, "Invalid request!")
+
+
+class DuplicateQuestionReport(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render('admin/duplicate_question_report.html')
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'download_report':
+            level = int(self.get_body_argument("level"))
+            row_ids_array = escape.json_decode(self.get_body_argument("row_ids_array"))
+            async with self.settings['pool'].acquire() as connection:
+                csv_rows, duplicates_count, total_l5s_count = await services.detect_duplictes.detectWithinSameLevelByStringMethod(connection, self.eg_hosttable_prefix, level, row_ids_array)
+                response_ds = {
+                    'duplicates_count': duplicates_count,
+                    'total_l5s_count': total_l5s_count,
+                    'csv_rows': csv_rows
+                }
+            return self.write_api_response(response_ds)
+        else:
+            return self.write_api_response("", False, "Invalid action")

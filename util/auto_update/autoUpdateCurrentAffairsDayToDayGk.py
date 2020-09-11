@@ -23,8 +23,8 @@ def restructureCAcontent(content, heading):
     Restructure current affairs data into a constant format.
     We are storing the data dividing into heading and content
     '''
-
-    restructure_heading = '<strong>'+ unidecode(str(heading)).replace('<span style="color: #0000ff;"><strong>','').replace('</strong></span>','') + '</strong>'
+    restructure_heading = unidecode(str(heading)).replace('<span style="color: #0000ff;"><strong>','').replace('</strong></span>','')
+    restructure_heading = '<strong>%s</strong>' % restructure_heading[3:].strip()
     restructure_content = '<p>' + unidecode(str(content)).replace('<p style="text-align: justify;">', '').replace('</p>', '').replace('<span style="color: #0000ff;"><strong>','').replace('</strong></span>','') + '</p>'
     return restructure_heading + restructure_content
 

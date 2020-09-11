@@ -49,7 +49,7 @@ function questionDropdownSelectionOnChange() {
     $('#selected_question_result').fadeOut();
 
     // Make API call and update question view container
-    let url = '/admin/que_location_from_string_and_l4?action=get_question_data_by_search_string';
+    let url = '/admin/que_location_from_string_and_l4?action=get_question_data_by_location';
     $.post(url, getRequestDS(), function (resp) {
         if (resp.status) {
             // Update global storage
