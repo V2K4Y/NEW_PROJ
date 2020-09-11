@@ -5,6 +5,220 @@
     src:url(../roboto/Roboto-Medium.ttf) format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
+  .NwQsExplore_modal{
+    display: inline-block;
+    position:relative;
+    cursor:pointer;
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    -ms-user-select:none;
+    user-select:none;
+    right:0px;
+    color:#949494;
+    top:0px;
+    margin-left: 7px;
+    padding: 0px 0px 0 0;
+  }
+  .icon_nob_cirle{
+    border-radius:50%;
+    height:20px;
+    width:20px;
+    text-align:center;
+    border:1px solid #b8b8b8;
+    display:inline-block;
+    margin-right:4px;
+  }
+
+
+  .ts_reportQModel .modal-content {
+    padding: 18px 15px 7px 24px;
+  }
+  .ts_reportQModel {
+    top: 17%;
+  }
+  .ts_reportQModel .modal-header {
+    border-bottom: unset;
+    position: relative;
+  }
+  .ts_reportQModel .close {
+    opacity: 1;
+    font-size: 38px;
+    position: absolute;
+    right: 3px;
+    top: -10px;
+  }
+  .ts_reportQModel .modal-content {
+    padding: 18px 15px 7px 300px;
+    margin-bottom: 300;
+  }
+  .ts_reportQModel .modal-header {
+    border-bottom: unset;
+    position: relative;
+  }
+  .confSubmitModel {
+    background: #000000b0;
+    top: 0;
+    z-index: 9999;
+    transition: all 1s ease-out;
+  }
+  .confSubmitModel.ng-hide {
+    opacity: 0;
+}
+.marginConf {
+  margin-top: 20%;
+}
+.ts_reportQModel .modal-content {
+  padding: 18px 15px 7px 24px;
+}
+.ts_reportQModel .modal-header {
+  border-bottom: unset;
+  position: relative;
+}
+.ts_reportQModel {
+  top: 0%;
+  overflow: auto;
+}
+.ts_reportQModel .close {
+  opacity: 1;
+  font-size: 38px;
+  position: absolute;
+  right: 3px;
+  top: -10px;
+}
+.ts_select_reprt .select2.select2-container.select2-container--default {
+  max-width: 100%;
+  min-width: 97%;
+}
+.ts_select_reprt .select2-selection.select2-selection--single {
+  height: 39px;
+  border-radius: 0px;
+  border: 1px solid #ebebeb;
+}
+.ts_select_reprt .select2-selection__placeholder {
+  color: #b7b7b7;
+  font-style: italic;
+}
+.ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 36px;
+  font-size: 16px;
+  color: #2f9cdb;
+  background: #f8f8f8;
+}
+.ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 12px;
+  width: 12px;
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  pointer-events: none;
+  border: solid #bababa;
+  border-top-width: medium;
+  border-right-width: medium;
+  border-bottom-width: medium;
+  border-left-width: medium;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  -webkit-transform: rotate(45deg);
+}
+.ts_select_reprt .select2-container--default .select2-selection--single .select2-selection__arrow b {
+  display: none;
+}
+.Ts_report_input .form-control {
+  margin: 27px 0 0 0;
+  border-radius: 0px;
+  border: 1px solid #ebebeb;
+  box-shadow: unset;
+  max-width: 97%;
+  min-width: 97%;
+  font-size: 16px;
+}
+.Ts_report_input .form-control::placeholder {
+  color: #b6b3b3;
+  font-family: 'Roboto';
+}
+.NwQsSelect_Lang .form-control{
+  width:25%;
+  display:inline-block;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .NwQsSelect_Lang .form-control {
+      width: 59%;
+  }
+  .Second_pgInstruction {
+    overflow-y: auto;
+    height: -moz-calc(100vh - (40px +  469px));
+    height: -webkit-calc(100vh - (40px +  469px));
+    height: calc(100vh - (40px + 469px));
+  }
+  .NwQs_ExamTopic {
+    padding: 5px 10px 5px 15px;
+  }
+  .NwQs_ExamNameTab {
+    width: 69%;
+  }
+  .NwQs_langSelectOption {
+    width: 27% !important;
+    margin-left: 7px;
+  }
+  .NwQs_ExTiming .NwQs_ExamNameTab {
+    width: 31%;
+  }
+  .NwQs_langS {
+    width: 65%;
+  }
+  .TsC_calender {
+    width: 270px;
+    margin: 25px 0 25px -26px;
+  }
+  .TsC_weekdays{
+    font-size: 12px;
+  }
+  .TsC_days li {
+    
+    width: 14%;
+  }
+  .TsC_weekdays li {
+    width: 31px;
+  }
+  .NwQsSelect_Lang .form-control {
+      width: 44% !important;
+  }
+  .ques_paper_breadcrumb {
+      padding: 0px 11px !important;
+  }
+  .NwQs_ResponseBtn {
+      margin: 0 0 5px 0;
+  }
+}
+.report_submit {
+  text-align: right;
+  padding: 0 16px 0 13px;
+}
+.report_submit button {
+  background: #bc1f18;
+  border: 1px solid #bc1f18;
+  border-radius: 5px;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-family: 'Roboto';
+  margin: 6px 0 4px 0;
+  width: 100%;
+}
+.report_submit button[disabled] {
+  cursor: not-allowed;
+  background: #b3b3b3;
+  border: 1px solid #b3b3b3;
+}
+.report_submit .yes_conf, .report_submit .no_conf {
+  width: unset;
+}
+.report_btn_style {
+  margin: 10px 0px;
+}
+
+
+
   .ts_qz_bg{
     background: #f6f8f9;
     display: none;
@@ -456,6 +670,12 @@
 }
 
   @media (min-width: 300px) and (max-width: 768px) {
+    .NwQsExplore_modal{
+      margin-left: 17px;
+    }
+    .QuizQ-heading {
+      width: 70%;
+    }
     .Ts_QuizQues {
       font-size: 14px;
     }

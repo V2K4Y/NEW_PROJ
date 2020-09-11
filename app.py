@@ -61,6 +61,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/quizapp/quizget/(\d+)", handlers.api.QuizLoad),
             (r"/api/v1/quizapp/quizsubmit", handlers.api.QuizEvaluate),
             (r"/api/v1/quizapp/quizreport/(\d+)", handlers.api.QuizReport),
+            (r"/api/v1/quizapp/get_test_id_sec_id_of_question_in_quiz", handlers.api.GetTestIdSecIdOfQuestionInQuiz),
             # API: Profile Edit
             (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),

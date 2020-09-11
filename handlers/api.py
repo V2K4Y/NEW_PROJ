@@ -1851,7 +1851,8 @@ class QuizReport(BaseHandler):
             DS = {
                 'quiz_details' : {
                     'quiz_rid': report_id,
-                    'quiz_name': res_user_report['quiz_name']
+                    'quiz_name': res_user_report['quiz_name'],
+                    'quiz_id': res_user_report['quiz_id']
                 },
                 'overall_performance': {
                     'air': [rank, total_unique_aspirants],
@@ -1942,6 +1943,26 @@ class QuizReport(BaseHandler):
 
         else:
             self.write_api_response("", False, "Invalid request")
+
+
+class GetTestIdSecIdOfQuestionInQuiz(BaseHandler):
+    @authenticated
+    async def get(self):
+        quiz_id = int(self.get_argument('quiz_id'))
+        q_id = await self.sanitize_input(self.get_argument('q_id'))
+
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT section_id, test_id FROM eg_generated_quiz_ids_data WHERE q_id=$1 AND quiz_id=$2;'
+            res = await connection.fetchrow(q, q_id, quiz_id)
+
+        if not res:
+            return self.write_api_response("", False, "Data is not present")
+        
+        response_ds = {
+            "sec_id": res['section_id'],
+            "test_id": res['test_id']
+        }
+        return self.write_api_response(response_ds)
 
 
 ###########################################################################################
