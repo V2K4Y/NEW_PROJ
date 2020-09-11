@@ -34,16 +34,17 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         // Update the global variable `CLIENT_JSON_BASE_FOLDER`. This will be used to form the full path of JSON
         CLIENT_JSON_BASE_FOLDER = resp.result.data.base_folder;
         let json_data_for_table = resp.result.data; 
-        let html_table ="";
-        if (json_data_for_table['l2_info'].length) {
-            html_table = generateL2DescTableHTML(json_data_for_table['l2_info'], page_id)
-        }else {
-            noDataAction();
-        }
-        if(show_after_update=true){
-        $('#card_3').fadeIn(500);
-        $('#existing_l2_single_desc').html(html_table);
-        updatePaginationFooter(page_id, json_data_for_table['count']);
+
+        if (show_after_update) {
+            let html_table ="";
+            if (json_data_for_table['l2_info'].length) {
+                html_table = generateL2DescTableHTML(json_data_for_table['l2_info'], page_id)
+            }else {
+                noDataAction();
+            }
+            $('#card_3').fadeIn(500);
+            $('#existing_l2_single_desc').html(html_table);
+            updatePaginationFooter(page_id, json_data_for_table['count']);
         }
     });
 }

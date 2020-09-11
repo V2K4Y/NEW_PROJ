@@ -12,6 +12,7 @@
 	<link href="https://fonts.googleapis.com/css?family=Roboto Slab" rel="stylesheet">
 	<link href="{{ static_url('node_modules/coreui/dist/vendors/pace-progress/css/pace.min.css') }}" rel="stylesheet" />
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
@@ -76,6 +77,7 @@
 								<div class="QuizQ-heading">
 									<h4 ng-show="allQuestions.length > 0" ng-bind="'Question '  + (currentQuestionIndex+1) + ' of ' + allQuestions.length"></h4>
 								</div>
+								<div style="display: none;" class="NwQsExplore_modal" ng-click="showHideReport(true)"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span>Report</span></div>
 								<div class="QuizQ-moreIcon">
 								</div>
 							</div>
@@ -153,5 +155,48 @@
 	</div>
 	<!-- Toast -->
 	<div id="snackbar" ng-bind="'Language changed to ' + visiableLanguageFullName"></div>
+	<!-- report popup start -->
+	<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+		<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+			<div class="modal-dialog marginConf">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" ng-click="showReport=false;commentBox='';reportOn=false;">&times;</button>
+					</div>
+					<div class="modal-body">
+						<div class="Ts_report_blog">
+							<form method="post" ng-submit="reportQuestion(reportType, commentBox)">
+								<div class="ts_select_reprt">
+									<select class="Select_report" ng-model="reportType" required="required">
+										<option></option>
+										<option value="1">Wrong Question</option>
+										<option value="2">Wrong Options</option>
+										<option value="3">Incomplete Question</option>
+										<option value="4">Incorrect Grammar</option>
+										<option value="5">Question out of syllabus</option>
+										<option value="6">Question on old pattern</option>
+										<option value="7">Repeated Question</option>
+									</select>
+								</div>
+								<div class="form-group Ts_report_input">
+									<textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+								</div>
+								<div class="report_submit">
+									<b ng-if="reportOn">
+										<span class="text-success" ng-if="reportStatus"><i class="fa fa-check-circle"></i>Success</span>
+
+										<span class="text-danger" ng-if="!reportStatus"><i class="fa fa-times-circle"></i> <span ng-bind="reportErrorMsg"></span></span>
+									</b>
+									<button type="submit" ng-disabled="onGoingReport">Submit Report</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- report popup end -->
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 </body>
 </html>

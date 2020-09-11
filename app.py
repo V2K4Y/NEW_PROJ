@@ -61,6 +61,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/quizapp/quizget/(\d+)", handlers.api.QuizLoad),
             (r"/api/v1/quizapp/quizsubmit", handlers.api.QuizEvaluate),
             (r"/api/v1/quizapp/quizreport/(\d+)", handlers.api.QuizReport),
+            (r"/api/v1/quizapp/get_test_id_sec_id_of_question_in_quiz", handlers.api.GetTestIdSecIdOfQuestionInQuiz),
             # API: Profile Edit
             (r"/api/v1/profile/profileupdate", handlers.api.ProfileUpdate),
             (r"/api/v1/profile/passwordupdate", handlers.api.PasswordUpdate),
@@ -86,7 +87,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/signup/resendotp", handlers.api.Signup_ResendOTP),
             (r"/api/v1/auth/signup/st2", handlers.api.Signup_ST2),
             (r"/api/v1/auth/signup/getL1", handlers.api.Signup_GetL1),
-            (r"/api/v(\d)/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebook_ST1),
+            (r"/api/v(\d)/auth/loginsignup/fb/go/st1", handlers.api.LoginSignupGoogleFacebookTruecaller_ST1),
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
             (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),

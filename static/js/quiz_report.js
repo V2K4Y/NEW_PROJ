@@ -105,6 +105,9 @@
         $scope.commentBox = "";
         $scope.errorMSG = "";
         $scope.reportOn = false;
+        $scope.sec_and_test_id = null;
+        $scope.reportStatus = false;
+        $scope.onGoingReport = false;
         $scope.postReview = {
             'status': true,
             'msg': null
@@ -365,6 +368,81 @@
 				languageCode = "1"
 			}
 			return languageCode
+        }
+        $scope.showHideReport = function(status) {
+            $scope.showReport = status;
+            jQuery(document).ready(function($) {
+                $('.Select_report').select2({
+                    placeholder: "Type of Error",
+                    dropdownParent: $("#ReportQuesModal")
+                });
+            });
+            getTestAndSecID();
+        }
+        $scope.reportQuestion = function (reportType, commentBox) {
+			$scope.onGoingReport = true;
+			$scope.reportOn = false;
+            $scope.reportStatus = false;
+            if (!$scope.sec_and_test_id) {
+                return console.log("sec_and_test_id not found for q_id: " + $scope.show_single_data[12] + " and quiz_id: " + $scope.report_data.quiz_details.quiz_id)
+            }
+			var req = {
+				method: 'POST',
+				url: '/api/v1/testapp/questionerrorreport',
+				data: {
+					'qid': $scope.show_single_data[12],
+					'test_id': $scope.sec_and_test_id.test_id,
+					'report_key': reportType,
+					'comment': commentBox,
+					'sec_id': $scope.sec_and_test_id.sec_id,
+					'sec_name': "NA",
+					'q_no': "NA"
+				},
+				headers: {
+					'Content-Type': 'application/json'
+				}
+			};
+			$http(req).then(function (response) {
+				$scope.onGoingReport = false;
+				if (response.data.status) {
+					$scope.reportStatus = true;
+				}
+				else {
+                    $scope.errorMSG = response.data.msg;
+				}
+				$scope.reportOn = true;
+                $timeout(function(){
+                    $scope.showReport = false;
+                    $scope.showReport=false;
+                    $scope.reportType='';
+                    $scope.commentBox='';
+                    $scope.reportOn=false;
+                    jQuery(document).ready(function($) {
+                        $('.Select_report').select2({
+                            placeholder: "Type of Error",
+                            dropdownParent: $("#ReportQuesModal")
+                        });
+                    });
+                },1000);
+			},
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
+		}
+
+        function getTestAndSecID() {
+            let url = `/api/v1/quizapp/get_test_id_sec_id_of_question_in_quiz?q_id=${$scope.show_single_data[12]}&quiz_id=${$scope.report_data.quiz_details.quiz_id}`;
+			$http.get(url).then(function (response) {
+                if(response.data.status) {
+                    $scope.sec_and_test_id = response.data.result.data;
+                }
+                else {
+                    $scope.sec_and_test_id = null;
+                }
+            },
+	        function(error) {
+	            console.log("Something went wrong! Please try again later!");
+	        });
         }
         
         function setMathJaxWithTimeout() {

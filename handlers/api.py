@@ -1,5 +1,5 @@
 import os, sys, re, random, calendar, urllib, imghdr, traceback
-from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
+from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode, b64decode
 from collections import OrderedDict
 
 from datetime import datetime, timedelta
@@ -9,6 +9,9 @@ from hashlib import sha256, sha512
 import hmac
 from uuid import uuid4
 from Crypto.Cipher import AES
+from Crypto.PublicKey import RSA
+from Crypto.Signature import PKCS1_v1_5
+from Crypto.Hash import SHA512
 
 import aiohttp, asyncio
 from tornado import escape
@@ -1851,7 +1854,8 @@ class QuizReport(BaseHandler):
             DS = {
                 'quiz_details' : {
                     'quiz_rid': report_id,
-                    'quiz_name': res_user_report['quiz_name']
+                    'quiz_name': res_user_report['quiz_name'],
+                    'quiz_id': res_user_report['quiz_id']
                 },
                 'overall_performance': {
                     'air': [rank, total_unique_aspirants],
@@ -1942,6 +1946,26 @@ class QuizReport(BaseHandler):
 
         else:
             self.write_api_response("", False, "Invalid request")
+
+
+class GetTestIdSecIdOfQuestionInQuiz(BaseHandler):
+    @authenticated
+    async def get(self):
+        quiz_id = int(self.get_argument('quiz_id'))
+        q_id = await self.sanitize_input(self.get_argument('q_id'))
+
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT section_id, test_id FROM eg_generated_quiz_ids_data WHERE q_id=$1 AND quiz_id=$2;'
+            res = await connection.fetchrow(q, q_id, quiz_id)
+
+        if not res:
+            return self.write_api_response("", False, "Data is not present")
+        
+        response_ds = {
+            "sec_id": res['section_id'],
+            "test_id": res['test_id']
+        }
+        return self.write_api_response(response_ds)
 
 
 ###########################################################################################
@@ -3023,7 +3047,7 @@ class Signup_ST2(BaseHandler):
 
 
 # Login and Sign up through google and facebook
-class LoginSignupGoogleFacebook_ST1(BaseHandler):
+class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
     '''
         This handler is currentluy used for 2 versions (v1 & v2). Both versions are discussed below:
         • version 1
@@ -3136,9 +3160,10 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
             social_login_type = self.get_body_argument('from')
             social_login_idToken = self.get_body_argument('idToken')
             user_name = await self.sanitize_input(self.get_body_argument('name'))
-            user_email = await self.sanitize_input(self.get_body_argument('email'))
+            user_email = await self.sanitize_input(self.get_body_argument('email', '')) # user_email can be blank for truecaller
             # saving email in lower format
             user_email = user_email.lower()
+            user_phone = ""
 
             '''
             Extract FB & GOOGLE client credentials based on request origin device. If the request originates from:
@@ -3202,6 +3227,58 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                             if token_verified_data['data']['app_id'] == FB_ID:
                                 data_verified = True
 
+            elif social_login_type == 'truec_user': # true caller user
+                # Doc link : https://docs.truecaller.com/truecaller-sdk/android/server-side-response-validation/for-truecaller-users-verification-flow
+                payload = await self.sanitize_input(self.get_body_argument('payload'))
+                url = os.getenv('TRUECALLER_RSA_KEY_URL')
+                rsa_key = ""
+                async with aiohttp.ClientSession() as session:
+                    rsa_key_result = await session.get(url)
+
+                    if rsa_key_result.status == 200:
+                        rsa_key_data = await rsa_key_result.json()
+                        for key_data in rsa_key_data:
+                            if key_data["keyType"] == "RSA":
+                                rsa_key = key_data["key"]
+
+                if rsa_key: # Check if RSA key is available
+                    msg_hash = SHA512.new()
+                    msg_hash.update(bytes(payload, "utf-8"))
+                    key_DER = b64decode(rsa_key)
+                    imported_rsa_key = RSA.importKey(key_DER)
+                    signer = PKCS1_v1_5.new(imported_rsa_key)
+                    if signer.verify(msg_hash, b64decode(social_login_idToken)):
+                        decoded_payload = escape.json_decode(b64decode(payload))
+                        if "email" in decoded_payload: # email is not neccessarily present in truecaller
+                            user_email = decoded_payload["email"]
+                        user_phone = decoded_payload["phoneNumber"].replace("+91", "") # truecaller returns country code along with phone number and country code is not there in user_phone field
+                        data_verified = True
+                    else:
+                        return self.write_api_response("", False, "Truecaller user verification error.")
+                else:
+                    return self.write_api_response("", False, "Invalid response from truecaller server. Cannot verify login.")
+
+            elif social_login_type == 'truec_nonuser': # non true caller user but verification done by truecaller
+                # Doc link : https://docs.truecaller.com/truecaller-sdk/android/server-side-response-validation/for-non-truecaller-users-verification-flow
+                # social_login_idToken will contain Truecaller's accessToken
+                url = "%s/%s" %(os.getenv('TRUECALLER_TOKEN_VERIFY_URL'), social_login_idToken)
+                headers = {"appKey" : self.get_body_argument('appKey')}
+                async with aiohttp.ClientSession() as session:
+                    token_result = await session.get(url, headers=headers)
+                    if token_result.status == 200:
+                        token_result_data = await token_result.json()
+                        if 'phoneNumber' in token_result_data:
+                            user_phone = token_result_data['phoneNumber']
+                            if token_result_data['countryCode'] == 'IN':
+                                '''
+                                Removing 91 from the begining of number for india to keep data aligned with majority of the data already present in the DB.
+                                truecaller returns country code along with phone number for india it is in format "91{phonenumber}" and the response is in integer
+                                '''
+                                user_phone = re.sub('^91', '', str(user_phone))
+                            data_verified = True
+                    else:
+                        return self.write_api_response("", False, "Truecaller user verification error.")
+
             if data_verified:
                 # Data Structure which app expects to know the social login type
                 response_ds = {
@@ -3209,11 +3286,22 @@ class LoginSignupGoogleFacebook_ST1(BaseHandler):
                 }
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
-                        user_data = await connection.fetchrow(q, user_email)
+                        if user_email:
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
+                            user_data = await connection.fetchrow(q, user_email)
+                        elif user_phone:
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_phone)=$1;" % self.eg_hosttable_prefix
+                            user_data = await connection.fetchrow(q, user_phone)
+
                         if not user_data:
-                            otp, phone_no, password = 0, '', ''                           # Default values.
-                            new_user_data = await insertNewUserInDB(self, user_name, user_email, password, phone_no, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
+                            otp, password = 0, ''                           # Default values.
+
+                            if not user_email: # if user_email is blank generating a random email as email is required and truecaller only provides email address if saved by user
+                                user_email = "000_%s@gmail.com" % self.hash_password(user_email + str(random.randint(0,100000)))[:10]
+                            if user_phone: # user_phone is present in case of truecaller login but in other forms of social login it is absent.
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=False, phone_verified=True)
+                            else:
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
                             response_ds['type'] = 'signup'
                         else:
                             # If the user already exists, then we can login directly
