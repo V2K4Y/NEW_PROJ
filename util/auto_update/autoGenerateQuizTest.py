@@ -77,6 +77,7 @@ async def main():
             max_l5_limit = 20               # Max L5s will be used to generate a quiz
             lang_supported = ['1','2']      # Preference for dual languge quiz
             skip_current_l2 = False         # Skip the current L2
+            save_ids_data = []              # List of ids data(qid, sect_id and test_id) to save in eg_generated_quiz_ids_data table
             '''
             We are picking random L5s and questions from those L5s to create a quiz according to the question count limit we have assigned.
             This algorithm chooses some L5 to pick some random questions according to L3 form the current L2 according to some conditions.
@@ -168,6 +169,7 @@ async def main():
                                         questions.append(random_question)
                                         answers[random_question['qid']] = answer[random_single_section_id][random_question['qid']]
                                         used_questions[l5_id].append(random_question['qid'])
+                                        save_ids_data.append([random_question['qid'], int(l5_id), random_single_section_id])
                         # Trial count increment
                         trial_count += 1
                         # If the selected question count is less than questions_count_limit after using 4 trial for a spefic L2 then skip that L2
@@ -238,6 +240,15 @@ async def main():
                             SET used_questions = excluded.used_questions;
                             '''
                         await connection.execute(q, node_l2['id'], json.dumps(used_questions))
+                        
+                        # Add returned quiz_id to the lists
+                        for ids_list in save_ids_data:
+                            ids_list.append(quiz_id)
+                        q = '''
+                            INSERT INTO eg_generated_quiz_ids_data (q_id, test_id, section_id, quiz_id)
+                            VALUES ($1, $2, $3, $4);
+                            '''
+                        await connection.executemany(q, save_ids_data)
             else:
                 print('Skipped L2 Id: %s' % node_l2['id'])
             print('Added Quiz: %s/%s' % ((st_idx + idx_l2 + 1), len(l2_exam_details)), end='\r')
