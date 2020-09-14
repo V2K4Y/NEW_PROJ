@@ -577,5 +577,49 @@
 		</div>
 		<div id="payment_form_id"></div>
 	</div>
+	<script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '234225377664211');
+		fbq('track', 'PageView');
+		
+		fb_pixel_param =  {};
+
+		const queryString = window.location.search;
+		const urlParams = new URLSearchParams(queryString);
+
+		let validity = Number(document.getElementsByClassName('TS_pkgDesText')[0].innerText.split(" ")[1]);
+		let price = Number(document.getElementsByClassName('TS_pkgPrice')[0].innerText.slice(1));
+		let Package_name = document.getElementsByClassName(TS_pkgDesHeading)[0].title;
+		let package_id = Number(window.location.pathname.slice(1).split('/')[2]);
+		let l2_id = Number(urlParams.get('id'));
+
+		fb_pixel_param['value'] = price;
+		fb_pixel_param['currency'] = "INR";
+		fb_pixel_param['validity'] = validity;
+		
+		if(urlParams.get('source') == 'homepage_banner'){
+			fb_pixel_param['contents'] = [{'id': package_id}];
+		}
+		else{
+			fb_pixel_param['contents'] = [{'id': l2_id}];
+		}
+
+		fb_pixel_param['contents'][0]['quantity'] = 1;
+
+		fb_pixel_param['content_name'] = Package_name;
+		if (!Package_name == 'Mega Package'||'Premium Package'){
+			fb_pixel_param['content_type'] = Package_name;
+		}
+		
+		fbq('track', 'package_viewed', fb_pixel_param);
+
+    </script>
 	{% end %}
 {% end %}
