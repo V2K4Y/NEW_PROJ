@@ -58,9 +58,10 @@ async def main():
             2. staging
             3. recruitment
             4. testseries.navigateinstitute.com - wanted to conduct an scholership test in their portal
-            5. onlinetest.warriorsdefenceacademy.com - these people specifically got portal made for Online Test L0
+            5. tests.ezeeclasses.com - wanted to conduct an scholership test in their portal
+            6. onlinetest.warriorsdefenceacademy.com - these people specifically got portal made for Online Test L0
         '''
-        skip_origin_wl_ids = [2, 9, 28, 139, 233]
+        skip_origin_wl_ids = [2, 9, 28, 139, 192, 233]
 
     elif primary_argument == 'l3_only':
         # Below 2 l3 ids corresponds to Sectional tests data that were no organized properly.
