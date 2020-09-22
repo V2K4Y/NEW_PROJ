@@ -71,3 +71,12 @@ or behave like bootstrap.
     background: none;
     border-bottom: none;
 }
+
+/*
+adding this class because the table-responsive class in bootstrap doesn't have enough vertical height
+and it make use of overflow-y: hidden, which clips off any content that goes beyond the bottom or top
+ edges of the table
+*/
+.table-vh{
+    min-height: 50vh;
+}
