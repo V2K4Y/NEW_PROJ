@@ -105,6 +105,9 @@ async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, r
                         que_hash = getStringHash(processed_que)                                                     # "que_hash" is useful to detect sameness
                         location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
                         if que_hash in data_mappings:
+                            if location_hash == data_mappings[que_hash][-1][-1]:
+                                # Ignore the commoness coming due to same location but different language
+                                continue
                             curr_que_location = [l5_data_node['l3_name'], l5_data_node['l4_name'], l5_data_node['l5_name'], sec_node['sec_name'][lang_key], idx_que+1, lang_key, getFreshdeskLink(l5_data_node['l5_id'], sec_node['sec_id'], que_node['qid']), location_hash]
                             data_mappings[que_hash].append(curr_que_location)
                         else:
@@ -114,15 +117,6 @@ async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, r
     csv_rows = [['L3', 'L4', 'L5', 'sec_name', 'que_number', 'language', 'Direct Link']]
     duplicates_count = 0
     for value_ds in data_mappings.values():
-        # Delete the commoness coming due to same location but different language
-        location_hash_history, del_idx_array = set(), []
-        for idx_row, row in enumerate(value_ds):
-            location_hash = row[-1]
-            if location_hash in location_hash_history:
-                del_idx_array.append(idx_row)
-            location_hash_history.add(location_hash)
-        for idx_row in reversed(del_idx_array):
-            del value_ds[idx_row]
         # Consider only the cases where the count is more than 1 after cases coming from locations sameness is removed
         if len(value_ds) == 1:
             continue
