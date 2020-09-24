@@ -12,7 +12,8 @@ var PIE_CHART_CLICK_STATE_LABEL = {                             // Store recentl
 var PIE_CHART_DATASETS = {                                      // Dataset to store API data for signup and payment pie-chart
     'signup_distribution': {},
     'payment_distribution': {},
-    'free_tests_attempted_distribution': {}
+    'free_tests_attempted_distribution': {},
+    'current_days': 0
 };
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
     'payment_distribution': '/wl_admin/analytics/payment',
@@ -50,7 +51,7 @@ function updateHomepageElements(days) {
     
         // Prepare dataset for bar-chart, line-chart & pie-charts
         updateGlobalBarChartDataset(resp_data);
-        updateGlobalPieChartDataset(resp_data);
+        updateGlobalPieChartDataset(resp_data, days);
         updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
         drawSignupPaymentBarChart();                                                      // Bar-chart
@@ -684,7 +685,7 @@ function drawSignupPaymentBarChart(plot_direction=0) {
 
 //########################################################## PIE CHART #####################################################################
 
-function updateGlobalPieChartDataset(api_response) {
+function updateGlobalPieChartDataset(api_response, days) {
     /* This is one of the most crucial function that aggregates all the child functions used to generate PieChart DS for various situations */
 
     function prepareFreeTestPieChartDS(data) {
@@ -823,12 +824,20 @@ function updateGlobalPieChartDataset(api_response) {
                 'data_values': [],
                 'packages': [],
             };
+            let download_report = []
             $.each(sortable, function(_, data) {
                 pie_chart_ds['data_names'].push(data[0]);
-                pie_chart_ds['data_values'].push(parseFloat(((data[2] / total_value) * 100).toFixed(2)));
+                let percentage_vlaue = parseFloat(((data[2] / total_value) * 100).toFixed(2))
+                pie_chart_ds['data_values'].push(percentage_vlaue);
                 pie_chart_ds['packages'].push(data[1]);
+                download_report.push([data[0], percentage_vlaue, data[2]])
+
             });
-            return pie_chart_ds;
+            let pie_chart_and_download_ds = {
+                'pie_chart_ds': pie_chart_ds,
+                'download_report' : download_report
+            };
+            return pie_chart_and_download_ds;
         }
 
         data = createDatasetOfUniqueLabels(data);
@@ -883,11 +892,14 @@ function updateGlobalPieChartDataset(api_response) {
             'device_dist': {},
             'device_label_dist': {}
         };
+        let download_data = null;
         final_device_dist['device_dist'] = generateSortedDevcePieChartDS(data_grouped_by_device);
         $.each(data_grouped_by_label, function(device, node) {
-            final_device_dist['device_label_dist'][device] = generateSortedLabelPieChartDS(node);
+            let data = generateSortedLabelPieChartDS(node);
+            final_device_dist['device_label_dist'][device] = data['pie_chart_ds'];
+            download_data = data['download_report']
         });
-        return final_device_dist;
+        return {'final_device_dist': final_device_dist, 'download_data': download_data};
     }
 
 
@@ -923,12 +935,16 @@ function updateGlobalPieChartDataset(api_response) {
 
     // Signup Dataset
     if(api_response['signup_distribution'] != null) {
-        PIE_CHART_DATASETS['signup_distribution'] = prepareDevicePieChartDS(api_response['signup_distribution']);
+        let data = prepareDevicePieChartDS(api_response['signup_distribution']);;
+        PIE_CHART_DATASETS['signup_distribution'] = data['final_device_dist'];
+        PIE_CHART_DATASETS['signup_download_data'] = data['download_data'];
     }
 
     // Payment Dataset
     if(api_response['payment_distribution'] != null) {
-        PIE_CHART_DATASETS['payment_distribution'] = prepareDevicePieChartDS(api_response['payment_distribution']);
+        let data = prepareDevicePieChartDS(api_response['payment_distribution']);;
+        PIE_CHART_DATASETS['payment_distribution'] = data['final_device_dist'];
+        PIE_CHART_DATASETS['payment_download_data'] = data['download_data'];
     }
 
     // Free Test Dataset
@@ -937,6 +953,7 @@ function updateGlobalPieChartDataset(api_response) {
         // Update last_update_date
         updateLastUpdateDate('free_tests_attempted_distribution', api_response['free_tests_attempted_distribution']['last_update_date']);
     }
+    PIE_CHART_DATASETS['current_days'] = days;
 }
 
 function directDrawPieChart(card_id) {
@@ -994,6 +1011,7 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
         }
         // Draw pie charts
         drawPieChart(dataset, next_chart_node, hover);                              // Draw next pie chart, as it gets destroyed
+        $(`#${card_id}_download_csv_btn`).css('display', 'inline-block');
     }
 }
 
@@ -1012,6 +1030,7 @@ function backArrowClick(object, level=1) {
     }
     // Delete saved state of pie chart
     delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
+    $(card_id + '_download_csv_btn').css('display', 'none');
 }
 
 function updatePieChart(el) {
@@ -1027,7 +1046,7 @@ function updatePieChart(el) {
     var url = `/wl_admin?action=${card_id}&days=${selected_dropdown_days}&${extra_args}`;
     $.get(url, function (resp) {
         var resp_data = resp.result.data;
-        updateGlobalPieChartDataset(resp_data);
+        updateGlobalPieChartDataset(resp_data, selected_dropdown_days);
         // Redraw all graphs in the card
         var curr_level = chart_level;
         for(; curr_level >=0; curr_level--) {
@@ -1167,6 +1186,28 @@ function toggleNodes(curr_wrapper_node, next_wrapper_node) {
     next_wrapper_node.fadeIn();
 }
 
+function downloadReport(id=null) {
+    if (id) {
+        let download_data = PIE_CHART_DATASETS[id + '_download_data']
+        let csvColumnNames = 'Exam Name,User Count,Percentage\n';
+        let csvData = csvColumnNames;
+        let filename = `${id}_report_(${PIE_CHART_DATASETS['current_days']} days).csv`;
+        $.each(download_data, function(_, value) {
+            csvData += `"${value[0]}","${value[2]}","${value[1]}"\n` 
+        })
+        // Check if the element is already in DOM
+        if (!document.getElementById("csvHiddenLink")) {
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+        }
+        var hiddenElement = document.getElementById("csvHiddenLink");
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.target = '_blank';
+        hiddenElement.download = filename;                                                  // File name
+        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV fil
+    } else {
+        generateAlert(false, "Data not available")
+    }
+}
 function updateDaysDropdown() {
     // The data for the free_test_attempted and user_test_attempted graphs will be fetched according to the "no of days" mentioned here.
     // Any change in "no of days" here, will require an update in logic of "autoUpdatePortalCachedData.py"
