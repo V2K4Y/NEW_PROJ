@@ -1025,13 +1025,25 @@ class TestReportSubmissionData(BaseHandler):
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
-                    SELECT QQCT.ID, QQCT.q_id, QQCT.lang_code, QQCT.qc_status, QQCT.fail_type::INTEGER AS fail_type, QQCT.qc_comment, QQCT.qc_screenshots, QQCT.qc_review_comment, QQCT.qc_review_screenshots, QQCT.qc_proof_reading_user_id IS NOT NULL AS proof_reading, EU.user_name
+                    SELECT QQPT.ID, QQPT.q_id, QQPT.lang_code, QQPT.status, QQPT.qp_review_fail_comment, QQPT.qp_review_fail_screenshots, EU.user_name AS qp_user_name, EUR.user_name AS qp_review_user_name
+                    FROM eg_%s_question_question_pass_tracking AS QQPT
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQPT.test_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQPT.qp_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQPT.qp_review_fail_user_id
+                    WHERE QQPT.sec_id=$1 AND UR.ID=$2
+                    ORDER BY QQPT.qp_date DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                question_passed_res = await connection.fetch(q, sec_id, report_id)
+
+                q = '''
+                    SELECT QQCT.ID, QQCT.q_id, QQCT.lang_code, QQCT.status, QQCT.qc_review_fail_comment, QQCT.qc_review_fail_screenshots, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
                     FROM eg_%s_question_quality_check_tracking AS QQCT
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id=QQCT.test_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = QQCT.qc_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQCT.qc_review_user_id
                     WHERE QQCT.sec_id=$1 AND UR.ID=$2
                     ORDER BY QQCT.qc_date DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
 
         '''
@@ -1117,40 +1129,48 @@ class TestReportSubmissionData(BaseHandler):
                 response_ds['sec_questions'].append(single_question)
         # QC feature is available for only priviledge_user
         if priviledge_user:
+
+            question_passed_q_ids = {}
+            if question_passed_res:
+                for qp in question_passed_res:
+                    optonal_single_qp_data = {}
+                    if not qp['status']:
+                        optonal_single_qp_data = {
+                            'qp_review_fail_comment': qp['qp_review_fail_comment'],
+                            'qp_review_fail_screenshots': qp['qp_review_fail_screenshots'],
+                            'qp_review_user_name': qp['qp_review_user_name']
+                        }
+                    single_qp_data = {
+                        'id': qp['id'],
+                        'status': qp['status'],
+                        'qp_user_name': qp['qp_user_name'],
+                        **optonal_single_qp_data
+                    }
+
+                    if qp['q_id'] in question_passed_q_ids:
+                        if qp['lang_code'] in question_passed_q_ids[qp['q_id']]:
+                            continue
+                        question_passed_q_ids[qp['q_id']][qp['lang_code']] = single_qp_data
+                    else:
+                        question_passed_q_ids[qp['q_id']] = {
+                            qp['lang_code']: single_qp_data
+                        }
+            response_ds['qp_ids'] = question_passed_q_ids
+
             quality_checked_q_ids = {}
             if quality_checked_res:
                 for qc in quality_checked_res:
-                    # Detecting the quesestion status
-                    #   > 1: QC Passed
-                    #   > 2: Question Failed
-                    #   > 3: QC Failed
-                    if qc['qc_status']:
-                        question_status = 1
-                    else:
-                        if qc['fail_type'] == 1:
-                            question_status = 2
-                        else:
-                            question_status = 3
-
-                    if question_status == 1 or question_status == 2:
-                        # QC passed or Question Failed
+                    optonal_single_qc_data = {}
+                    if not qc['status']:
                         optonal_single_qc_data = {
-                            'qc_comment': qc['qc_comment'],
-                            'qc_screenshots': qc['qc_screenshots']
+                            'qc_review_fail_comment': qc['qc_review_fail_comment'],
+                            'qc_review_fail_screenshots': qc['qc_review_fail_screenshots']
                         }
-                    else:
-                        # QC failed
-                        optonal_single_qc_data = {
-                            'qc_review_comment': qc['qc_review_comment'],
-                            'qc_review_screenshots': qc['qc_review_screenshots']
-                        }
-                    
                     single_qc_data = {
                         'id': qc['id'],
-                        'username': qc['user_name'],
-                        'qc_status': qc['qc_status'],
-                        'fail_type': qc['fail_type'],
-                        'proof_reading': qc['proof_reading'],
+                        'status': qc['status'],
+                        'qc_user_name': qc['qc_user_name'],
+                        'qc_review_user_name': qc['qc_review_user_name'],
                         **optonal_single_qc_data
                     }
                     
@@ -1165,6 +1185,7 @@ class TestReportSubmissionData(BaseHandler):
                         }
                 
             response_ds['qc_ids'] = quality_checked_q_ids
+
         self.write_api_response(response_ds)
 
 
@@ -1173,7 +1194,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
 
-        if action == 'get_qc_history':
+        if action == 'get_qp_qc_history':
             # Get QC history data
             test_id = int(self.get_argument('test_id'))
             q_id = await self.sanitize_input(self.get_argument('q_id'))
@@ -1181,17 +1202,27 @@ class SubmitQuestionQualityCheckData(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT QQCT.qc_status, QQCT.fail_type::INTEGER, QQCT.qc_date::TEXT, QQCT.qc_review_date::TEXT, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
+                    SELECT QQPT.status AS status, QQPT.qp_date::TEXT AS qc_date, QQPT.qp_review_fail_date::TEXT AS qc_review_fail_date, EU.user_name AS qc_user_name,
+                    EUR.user_name AS qc_review_user_name, 'qp' AS verification_type, NULL AS passed_qc_review_fail_date, NULL AS passed_qc_review_fail_user_name
+                    FROM eg_%s_question_question_pass_tracking AS QQPT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID=QQPT.qp_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID=QQPT.qp_review_fail_user_id
+                    WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
+                    UNION
+                    SELECT QQCT.status AS status, QQCT.qc_date::TEXT AS qc_date, QQCT.qc_review_date::TEXT AS qc_review_fail_date, EU.user_name AS qc_user_name,
+                    EUR.user_name AS qc_review_user_name, 'qc' AS verification_type, QQCT.passed_qc_review_fail_date::TEXT AS passed_qc_review_fail_date, EURF.user_name AS passed_qc_review_fail_user_name
                     FROM eg_%s_question_quality_check_tracking AS QQCT
                     INNER JOIN eg_%s_users AS EU ON EU.ID=QQCT.qc_user_id
                     LEFT JOIN eg_%s_users AS EUR ON EUR.ID=QQCT.qc_review_user_id
+                    LEFT JOIN eg_%s_users AS EURF ON EURF.ID=QQCT.passed_qc_review_fail_user_id
                     WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
                     ORDER BY qc_date DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                print(q)
                 res = await connection.fetch(q, test_id, q_id, lang_code)
-            # DS: [qc_status, fail_type, qc_date, qc_review_date, qc_user_name, qc_review_user_name]
+            # DS: [status, qc_date, qc_user_name, qc_review_fail_date, qc_review_user_name, verification_type, passed_qc_review_fail_date, passed_qc_review_fail_user_name]
             response_ds = [
-                [_['qc_status'], _['fail_type'], _['qc_date'], _['qc_review_date'], _['qc_user_name'], _['qc_review_user_name']] for _ in res
+                [_['status'], _['qc_date'], _['qc_user_name'], _['qc_review_fail_date'], _['qc_review_user_name'], _['verification_type'], _['passed_qc_review_fail_date'], _['passed_qc_review_fail_user_name']] for _ in res
             ]
             return self.write_api_response(response_ds)
         
@@ -1202,99 +1233,163 @@ class SubmitQuestionQualityCheckData(BaseHandler):
     async def post(self):
         '''
         This handler handles two type of requests These are:
-            1. submit_qc_status: Insert the data into the table when someone does QC a question. It can be QC pass or Question Fail
-            2. remove_qc_status: Update the previous QC.
+            1. set_question_status: This block of code for Question Pass or Question Fail
+            2. set_qc_status: QC Pass or QC Fail.
+            3. qc_review_pass: QC review pass
         '''        
         action = self.get_argument('action')
 
-        if action == 'submit_qc_status':
+        if action == 'set_question_status':
+            status_type = self.get_argument('status_type')
+
+            if status_type == 'pass':
+                test_id = int(self.get_body_argument('test_id'))
+                sec_id = await self.sanitize_input(self.get_body_argument('sec_id'))
+                q_id = await self.sanitize_input(self.get_body_argument('q_id'))
+                lang_code = await self.sanitize_input(self.get_body_argument('lang_code'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id) 
+                            VALUES ($1, $2, $3, $4, $5) RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        qp_id = await connection.fetchval(q, test_id, sec_id, q_id, lang_code, self.current_user)
+                return_ds = {
+                    'id': qp_id,
+                    'status': True,
+                    'qp_user_name': self.current_user_name
+                }
+                return self.write_api_response(return_ds)
+            
+            elif status_type == 'fail':
+                qp_id = int(self.get_body_argument('qp_id'))
+                qp_review_fail_comment = self.get_body_argument('qp_review_fail_comment', None)
+                qp_review_fail_screenshots_raw_file = self.request.files.get('qp_review_fail_screenshots')
+
+                if qp_review_fail_comment:
+                    qp_review_fail_comment = await self.sanitize_input(qp_review_fail_comment)
+                qp_review_fail_screenshots = None
+                if qp_review_fail_screenshots_raw_file:
+                    qp_review_fail_screenshots = []
+                    # Save the screenshots
+                    file_handle = qp_review_fail_screenshots_raw_file[0]
+                    qp_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                    qp_review_fail_screenshots.append(qp_review_screenshot_file_path)
+                    qp_review_fail_screenshots = escape.json_encode(qp_review_fail_screenshots)
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_%s_question_question_pass_tracking
+                            SET status=$1, qp_review_fail_user_id=$2, qp_review_fail_comment=$3, qp_review_fail_screenshots=$4, qp_review_fail_date=NOW() at time zone 'utc'
+                            WHERE ID=$5;
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_id)
+                return_ds = {
+                    'qp_review_user_name': self.current_user_name,
+                    'qp_review_fail_screenshots': qp_review_fail_screenshots
+                }
+                return self.write_api_response(return_ds)
+
+        elif action == 'set_qc_status':
             qc_type = self.get_argument('qc_type')
-            test_id = int(self.get_body_argument('test_id'))
-            sec_id = await self.sanitize_input(self.get_body_argument('sec_id'))
-            q_id = await self.sanitize_input(self.get_body_argument('q_id'))
-            lang_code = await self.sanitize_input(self.get_body_argument('lang_code'))
-            qc_comment = self.get_body_argument('qc_comment', None)
-            qc_screenshot_raw_file = self.request.files.get('qc_screenshots')
             
-            qc_status, fail_type, qc_screenshots = None, None, None
-
             if qc_type == 'pass':
-                qc_status = True
+                test_id = int(self.get_body_argument('test_id'))
+                sec_id = await self.sanitize_input(self.get_body_argument('sec_id'))
+                q_id = await self.sanitize_input(self.get_body_argument('q_id'))
+                lang_code = await self.sanitize_input(self.get_body_argument('lang_code'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id) 
+                            VALUES ($1, $2, $3, $4, $5) RETURNING ID;
+                            ''' % self.eg_hosttable_prefix
+                        qc_id = await connection.fetchval(q, test_id, sec_id, q_id, lang_code, self.current_user)
+                return_ds = {
+                    'id': qc_id,
+                    'status': True,
+                    'qc_user_name': self.current_user_name
+                }
+                return self.write_api_response(return_ds)
+            
             elif qc_type == 'fail':
-                fail_type = 1
-                # QC comment is avialable in question fail
-                if qc_comment:
-                    qc_comment = await self.sanitize_input(qc_comment)
-                if qc_screenshot_raw_file:
-                    # Save the screenshots if available
-                    qc_screenshots = []
-                    file_handle = qc_screenshot_raw_file[0]
-                    qc_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
-                    qc_screenshots.append(qc_screenshot_file_path)
-                    qc_screenshots = escape.json_encode(qc_screenshots)
-            else:
-                return self.write_api_response("", False, "Invalid Request!")
-            
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, qc_user_id, lang_code, qc_status, fail_type, qc_comment, qc_screenshots)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-                        RETURNING ID;
-                        ''' % self.eg_hosttable_prefix
-                    qc_return_id = await connection.fetchval(q, test_id, sec_id, q_id, self.current_user, lang_code, qc_status, fail_type, qc_comment, qc_screenshots)
-            
-            response_ds = {
-                'id': qc_return_id,
-                'username': self.current_user_name
-            }
-            if qc_type == 'fail':
-                response_ds['qc_screenshots'] = qc_screenshots
-            return self.write_api_response(response_ds)
-        
-        elif action == 'remove_qc_status':   
-            qc_id = int(self.get_body_argument('qc_id'))
-            qc_review_comment = self.get_body_argument('comment')
-            qc_review_screenshot_raw_file = self.request.files.get('review_screenshots')
-            
-            qc_review_screenshots = None
+                qc_id = int(self.get_body_argument('qc_id'))
+                qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
+                qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
 
-            if qc_review_comment:
-                qc_review_comment = await self.sanitize_input(qc_review_comment)
-            if qc_review_screenshot_raw_file:
-                # Save the screenshots
-                qc_review_screenshots = []
-                file_handle = qc_review_screenshot_raw_file[0]
-                qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
-                qc_review_screenshots.append(qc_review_screenshot_file_path)
-                qc_review_screenshots = escape.json_encode(qc_review_screenshots)
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        UPDATE eg_%s_question_quality_check_tracking
-                        SET qc_status=$1, fail_type=$2, qc_review_comment=$3, qc_review_user_id=$4, qc_review_screenshots=$5, qc_review_date=NOW() at time zone 'utc'
-                        WHERE ID=$6;
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, None, 2, qc_review_comment, self.current_user, qc_review_screenshots, qc_id)
-            
-            response_ds = {
-                'username': self.current_user,
-                'review_screenshots': qc_review_screenshots
-            }
-            return self.write_api_response(response_ds)
+                if qc_review_fail_comment:
+                    qc_review_fail_comment = await self.sanitize_input(qc_review_fail_comment)
+                qc_review_fail_screenshots = None
+                if qc_review_fail_screenshots_raw_file:
+                    # Save the screenshots
+                    qc_review_fail_screenshots = []
+                    file_handle = qc_review_fail_screenshots_raw_file[0]
+                    qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                    qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
+                    qc_review_fail_screenshots = escape.json_encode(qc_review_fail_screenshots)
+                
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_%s_question_quality_check_tracking
+                            SET status=$1, qc_review_user_id=$2, qc_review_fail_comment=$3, qc_review_fail_screenshots=$4, qc_review_date=NOW() at time zone 'utc'
+                            WHERE ID=$5;
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_id)
+                return_ds = {
+                    'qc_review_user_name': self.current_user_name,
+                    'qc_review_fail_screenshots': qc_review_fail_screenshots
+                }
+                return self.write_api_response(return_ds)
         
-        elif action == 'proof_read_qc':
-            qc_id = int(self.get_body_argument('qc_id'))
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        UPDATE eg_%s_question_quality_check_tracking
-                        SET qc_proof_reading_user_id=$1, qc_proof_reading_date=NOW() at time zone 'utc'
-                        WHERE ID=$2;
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, self.current_user, qc_id)
-            return self.write_api_response(1)
+        elif action == 'set_qc_review_status':
+            review_status = self.get_argument('review_status')
+
+            if review_status == 'pass':
+                qc_id = int(self.get_body_argument('qc_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_%s_question_quality_check_tracking
+                            SET qc_review_user_id=$1, qc_review_date=NOW() at time zone 'utc'
+                            WHERE ID=$2;
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, qc_id)
+                return_ds = {
+                    'qc_review_user_name': self.current_user_name
+                }
+                return self.write_api_response(return_ds)
+            
+            elif review_status == 'fail':
+                qc_id = int(self.get_body_argument('qc_id'))
+                passed_qc_review_fail_comment = self.get_body_argument('passed_qc_review_fail_comment', None)
+                passed_qc_review_fail_screenshots_raw_file = self.request.files.get('passed_qc_review_fail_screenshots')
+
+                if passed_qc_review_fail_comment:
+                    passed_qc_review_fail_comment = await self.sanitize_input(passed_qc_review_fail_comment)
+                passed_qc_review_fail_screenshots = None
+                if passed_qc_review_fail_screenshots_raw_file:
+                    # Save the screenshots
+                    passed_qc_review_fail_screenshots = []
+                    file_handle = passed_qc_review_fail_screenshots_raw_file[0]
+                    qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                    passed_qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
+                    passed_qc_review_fail_screenshots = escape.json_encode(passed_qc_review_fail_screenshots)
+                
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_%s_question_quality_check_tracking
+                            SET status=$1, passed_qc_review_fail_user_id=$2, passed_qc_review_fail_comment=$3, passed_qc_review_fail_screenshots=$4, passed_qc_review_fail_date=NOW() at time zone 'utc'
+                            WHERE ID=$5;
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, None, self.current_user, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, qc_id)
+                return_ds = {
+                    'passed_qc_review_fail_user_name': self.current_user_name,
+                    'passed_qc_review_fail_screenshots': passed_qc_review_fail_screenshots
+                }
+                return self.write_api_response(return_ds)
 
 
 class TestReportDataForPdf(BaseHandler):

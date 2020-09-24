@@ -434,7 +434,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 q = '''
                     SELECT lang_code
                     FROM eg_%s_question_quality_check_tracking
-                    WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND qc_status
+                    WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND status
                     ORDER BY qc_date DESC;
                     ''' % self.eg_hosttable_prefix
                 qc_details = await connection.fetch(q, test_id, sec_id, qid)
@@ -1642,14 +1642,21 @@ class updateAjaxQuePreload(BaseHandler):
                             # Find QC details
                             async with self.settings['pool'].acquire() as connection:
                                 q = '''
-                                    SELECT ID AS qc_id, qc_status, fail_type::INTEGER, qc_comment, qc_screenshots, qc_review_comment, qc_review_screenshots
-                                    FROM eg_1_question_quality_check_tracking
+                                    SELECT ID AS id, status AS status, qc_review_fail_comment AS comment, qc_review_fail_screenshots AS screenshots, qc_review_user_id, 'qc' AS verified_type
+                                    FROM eg_1_question_quality_check_tracking_1
                                     WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
                                     ORDER BY qc_date DESC;
                                     '''
                                 qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
-                            if qc_res:
-                                q_data['qc_details'] = dict(qc_res)
+                                if not qc_res:
+                                    q = '''
+                                        SELECT ID AS id, status AS status, qp_review_fail_comment AS comment, qp_review_fail_screenshots AS screenshots, 'qp' AS verified_type
+                                        FROM eg_1_question_question_pass_tracking_1
+                                        WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
+                                        ORDER BY qp_date DESC;
+                                        '''
+                                    qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
+                            q_data['qc_details'] = dict(qc_res)
 
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]

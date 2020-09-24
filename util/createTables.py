@@ -2325,23 +2325,21 @@ CREATE TABLE eg_%s_question_input_analytics (
 
 '''
 Holds records of QC
-    • test_id                : ID of tests
-    • sec_id                 : Section ID of a test
-    • q_id                   : Question ID
-    • lang_code              : Language code of the question
-    • qc_user_id             : User ID who has done QC
-    • qc_comment             : Comment of Question Failed
-    • qc_screenshots         : Screenshots of Question Failed
-    • qc_date                : Timestamp when QC is being done
-    • qc_review_user_id      : User ID who has reviewed QC
-    • qc_review_comment      : Comment of QC Failed
-    • qc_review_screenshots  : Screenshots of QC Failed
-    • qc_review_date         : Timestamp when QC is being reviewed
-    • qc_status              : QC status (True: QC Passed, NULL: QUE Failed or QC Failed)
-    • fail_type              : Distinguish between QC Fail and Question Fail
-                               NULL: QC Passed
-                               1: QUE Failed
-                               2: QC Failed
+    • test_id                           : ID of tests
+    • sec_id                            : Section ID of a test
+    • q_id                              : Question ID
+    • lang_code                         : Language code of the question
+    • qc_user_id                        : User ID who has done QC
+    • qc_date                           : Timestamp when QC is being done
+    • qc_review_user_id                 : User ID who has reviewed QC
+    • qc_review_date                    : Timestamp when QC is being reviewed
+    • qc_review_fail_comment            : Comment of QC Failed
+    • qc_review_fail_screenshots        : Screenshots of Question Failed
+    • passed_qc_review_fail_user_id     : User ID who has failed the reviewed QC
+    • passed_qc_review_fail_date        : Reviewed Failed QC date
+    • passed_qc_review_fail_comment     : Comment of QC Review Failed
+    • passed_qc_review_fail_screenshots : Screenshots of QC Review Failed
+    • status                            : QC status (True: QC Passed, NULL: QC Failed or QCR Railed)
 '''
 eg_question_quality_check_tracking = '''
 CREATE TABLE eg_%s_question_quality_check_tracking (
@@ -2351,22 +2349,44 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     q_id VARCHAR(255) NOT NULL,
     lang_code VARCHAR(2) NOT NULL,
     qc_user_id INTEGER NOT NULL,
-    qc_comment TEXT,
-    qc_screenshots TEXT,
     qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    qc_proof_reading_user_id INTEGER,
-    qc_proof_reading_date TIMESTAMP WITH TIME ZONE,
     qc_review_user_id INTEGER,
-    qc_review_comment TEXT,
-    qc_review_screenshots TEXT,
     qc_review_date TIMESTAMP WITH TIME ZONE,
-    qc_status BOOLEAN DEFAULT TRUE,
-    fail_type NUMERIC(1),
+    qc_review_fail_comment TEXT,
+    qc_review_fail_screenshots TEXT,
+    passed_qc_review_fail_user_id INTEGER,
+    passed_qc_review_fail_date TIMESTAMP WITH TIME ZONE,
+    passed_qc_review_fail_comment TEXT,
+    passed_qc_review_fail_screenshots TEXT,
+    status BOOLEAN DEFAULT TRUE,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (qc_review_user_id) REFERENCES eg_%s_users(ID),
-    UNIQUE (test_id, sec_id, q_id, lang_code, qc_status)
+    FOREIGN KEY (passed_qc_review_fail_user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id, lang_code, status)
+);
+'''
+
+eg_question_question_pass_tracking = '''
+CREATE TABLE eg_%s_question_question_pass_tracking (
+    ID SERIAL NOT NULL,
+    test_id INTEGER NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    lang_code VARCHAR(2) NOT NULL,
+    qp_user_id INTEGER NOT NULL,
+    qp_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    qp_review_fail_user_id INTEGER,
+    qp_review_fail_date TIMESTAMP WITH TIME ZONE,
+    qp_review_fail_comment TEXT,
+    qp_review_fail_screenshots TEXT,
+    status BOOLEAN DEFAULT TRUE,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (qp_user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (qp_review_fail_user_id) REFERENCES eg_%s_users(ID),
+    UNIQUE (test_id, sec_id, q_id, lang_code, status)
 );
 '''
 ################################################################################################################
@@ -2852,7 +2872,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_quiz_report % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_quiz_ranker % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
