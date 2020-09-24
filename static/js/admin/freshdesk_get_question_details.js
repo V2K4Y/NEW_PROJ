@@ -250,7 +250,7 @@ function markQCpass() {
     if (!confirm('Want to mark as QC Pass?')) return;
     $('#mark_qc_pass').prop('disabled', true);
     let lang_code = $('#lang_dropdown').val();
-    let url = '/api/v1/testapp/testreport/question_quality_check?action=submit_qc_status&qc_type=pass';
+    let url = '/api/v1/testapp/testreport/question_quality_check?action=set_qc_status&qc_type=pass';
     let data = {
         'test_id': getUrlArgument('test_id'),
         'sec_id': getUrlArgument('sec_id'),
