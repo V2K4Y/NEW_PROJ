@@ -67,25 +67,30 @@ function load_body() {
                 let qc_details = resp_data.qc_details;
                 if (qc_details) {
                     // Show modal if QC is passed
-                    if (qc_details.qc_status) {
-                        failPreviousQC(0);
-                        $('#qc_id').val(qc_details.qc_id);
+                    if (qc_details.status) {
+                        let verified_type = qc_details.verified_type;
+                        if (qc_details.verified_type == 'qc' && qc_details.qc_review_user_id) {
+                            verified_type = 'qcr';
+                        }
+                        $('#verification_type').val(verified_type);
+                        if (verified_type == 'qp') {
+                            passedQuestionFail(0);
+                        }
+                        else if (verified_type == 'qc' || verified_type == 'qcr') {
+                            failPreviousQC(0);
+                        }
+                        $('#qc_id').val(qc_details.id);
                         $('#qc_warning_modal').modal();
                     }
                     else {
                         let fail_data = {};
                         // For Question Fail
-                        if (qc_details.fail_type == 1) {
+                        if (qc_details.id) {
                             fail_data = {
-                                comment: qc_details.qc_comment,
-                                screenshot: qc_details.qc_screenshots ? JSON.parse(qc_details.qc_screenshots)[0] : null
-                            }
-                        }
-                        else {
-                            fail_data = {
-                                comment: qc_details.qc_review_comment,
-                                screenshot: qc_details.qc_review_screenshots ? JSON.parse(qc_details.qc_review_screenshots)[0] : null
-                            }
+                                verified_type: qc_details.verified_type,
+                                comment: qc_details.comment,
+                                screenshot: qc_details.screenshots ? JSON.parse(qc_details.screenshots)[0] : null
+                            };
                         }
                         displayQCfeedback(fail_data);
                     }
@@ -265,15 +270,16 @@ function add_edit_q(last_q_no) {
 }
 
 function failPreviousQC(step=0) {
+    /**
+     * Step 0: To show the details
+     * Step 1: To show the form
+     */
+    let verification_type = $('#verification_type').val();
     let step_0_body = `
-        <p>QC status of this question is already <span class="text-success">passed</span>.</p>
-        <p>You can only edit this question after removing the QC and mentioning the issue with it.</p>
-        <p>Do you want to continue ?</p>
-    `;
+        <p>This question is already marked as <span class="text-success"><u>QC Passed</u></span>.</p>
+        <p>You must first fail the QC mentioning the issue with it and then proceed to edit.</p>`;
     let step_0_footer = `
-        <button type="button" class="btn btn-warning" onclick="redirectToNewQuestion()">Back</button>
-        <button type="button" class="btn btn-success" onclick="failPreviousQC(1)">Mention issue and proceed editing</button>
-    `;
+        <button type="button" class="btn btn-success" onclick="failPreviousQC(1)">Mention issue and proceed editing</button>`;
     let step_1_body = `
         <div class="form-group row">
             <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-xs-12" style="margin: auto;">
@@ -282,12 +288,10 @@ function failPreviousQC(step=0) {
             <div class="col-xl-10 col-lg-10 col-md-10 col-sm-10 col-xs-12">
                 <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editting this question" required></textarea>
             </div>
-        </div>
-    `;
+        </div>`;
     let step_1_footer = `
         <button type="button" class="btn btn-warning" onclick="failPreviousQC(0)">Back</button>
-        <button type="submit" class="btn btn-success">Next</button>
-    `;
+        <button type="submit" class="btn btn-success">Next</button>`;
     if (step == 0) {
         $('#qc_warning_modal .modal-body').html(step_0_body);
         $('#qc_warning_modal .modal-footer').html(step_0_footer);
@@ -299,12 +303,28 @@ function failPreviousQC(step=0) {
     else {
         let comment = $('#qc_failed_comment').val();
         if (!comment) return;
-        let data = {
-            'qc_id': $('#qc_id').val(),
-            'comment': comment
-        }
         $('#qc_warning_modal button').prop('disabled', true);
-        $.post('/api/v1/testapp/testreport/question_quality_check?action=remove_qc_status', data).done(function(response) {
+        let url_ext = '';
+        let data = {};
+        if (verification_type == 'qc') {
+            data = {
+                'qc_id': $('#qc_id').val(),
+                'qc_review_fail_comment': comment
+            };
+            url_ext = 'action=set_qc_status&qc_type=fail';
+        }
+        else if (verification_type == 'qcr') {
+            data = {
+                'qc_id': $('#qc_id').val(),
+                'passed_qc_review_fail_comment': comment
+            };
+            url_ext = 'action=set_qc_review_status&review_status=fail';
+        }
+        else {
+            return;
+        }
+        
+        $.post(`/api/v1/testapp/testreport/question_quality_check?${url_ext}`, data).done(function(response) {
             if (response.status) {
                 $('#qc_warning_modal').modal('hide');
             }
@@ -316,8 +336,57 @@ function failPreviousQC(step=0) {
     }
 }
 
-function redirectToNewQuestion() {
-    window.location = location.origin + location.pathname;
+function passedQuestionFail(step=0) {
+    /**
+     * Step 0: To show the details
+     * Step 1: To show the form
+     */
+    let step_0_body = `
+        <p>This question is already marked as <span class="text-success"><u>Question Passed</u></span>.</p>
+        <p>If the issue is at level "Question  Pass", you should first fail the question mentioning the issue with it and then proceed to edit.</p>
+        <p>Else if the issue is at level "QC Pass", you can directly stat editing.</p>`;
+    let step_0_footer = `
+        <button type="button" class="btn btn-success" onclick="passedQuestionFail(1)">Mention issue and proceed editing</button>
+        <button type="button" class="btn btn-info" onclick="simplyEdit()">Simply edit</button>`;
+    let step_1_body = `
+        <div class="form-group row">
+            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-xs-12" style="margin: auto;">
+                Comment
+            </div>
+            <div class="col-xl-10 col-lg-10 col-md-10 col-sm-10 col-xs-12">
+                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editting this question" required></textarea>
+            </div>
+        </div>`;
+    let step_1_footer = `
+        <button type="button" class="btn btn-warning" onclick="passedQuestionFail(0)">Back</button>
+        <button type="submit" class="btn btn-success">Next</button>`;
+    if (step == 0) {
+        $('#qc_warning_modal .modal-body').html(step_0_body);
+        $('#qc_warning_modal .modal-footer').html(step_0_footer);
+    }
+    else if (step == 1) {
+        $('#qc_warning_modal .modal-body').html(step_1_body);
+        $('#qc_warning_modal .modal-footer').html(step_1_footer);
+    }
+    else {
+        let comment = $('#qc_failed_comment').val();
+        if (!comment) return;
+        $('#qc_warning_modal button').prop('disabled', true);
+        
+        let data = {
+            'qp_id': $('#qc_id').val(),
+            'qp_review_fail_comment': comment
+        };
+        $.post(`/api/v1/testapp/testreport/question_quality_check?action=set_question_status&status_type=fail`, data).done(function(response) {
+            if (response.status) {
+                $('#qc_warning_modal').modal('hide');
+            }
+        }).fail(function(error) {
+            console.log(error);
+        }).always(function(response) {
+            $('#qc_warning_modal button').prop('disabled', false);
+        });
+    }
 }
 
 function displayQCfeedback(qc_data) {
@@ -354,4 +423,8 @@ function expandImage() {
     let img_scr = $('.qc_screenshot').attr('src');
     $('#imgExpanded').attr('src', img_scr);
     $('#expandedImgViewModaal').show();
+}
+
+function simplyEdit() {
+    $('#qc_warning_modal').modal('hide');
 }

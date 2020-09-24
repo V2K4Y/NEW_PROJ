@@ -204,7 +204,7 @@ function generateTableHTML(filter_data) {
         prev_exam_names = curr_exam_names;
     });
     html = `
-        <div class="col-12 table-responsive text-center">
+        <div class="col-12 table-responsive text-center table-vh">
             <table class="table table-bordered">
                 <tbody>${html}</tbody>
             </table>
