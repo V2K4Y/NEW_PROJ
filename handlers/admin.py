@@ -1643,20 +1643,23 @@ class updateAjaxQuePreload(BaseHandler):
                             async with self.settings['pool'].acquire() as connection:
                                 q = '''
                                     SELECT ID AS id, status AS status, qc_review_fail_comment AS comment, qc_review_fail_screenshots AS screenshots, qc_review_user_id, 'qc' AS verified_type
-                                    FROM eg_1_question_quality_check_tracking_1
+                                    FROM eg_1_question_quality_check_tracking
                                     WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
                                     ORDER BY qc_date DESC;
                                     '''
                                 qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
-                                if not qc_res:
+                                if qc_res:
+                                    q_data['qc_details'] = dict(qc_res)
+                                else:
                                     q = '''
                                         SELECT ID AS id, status AS status, qp_review_fail_comment AS comment, qp_review_fail_screenshots AS screenshots, 'qp' AS verified_type
-                                        FROM eg_1_question_question_pass_tracking_1
+                                        FROM eg_1_question_question_pass_tracking
                                         WHERE test_id=$1 AND sec_id=$2 AND q_id=$3 AND lang_code=$4
                                         ORDER BY qp_date DESC;
                                         '''
                                     qc_res = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], lang_code)
-                            q_data['qc_details'] = dict(qc_res)
+                                    if qc_res:
+                                        q_data['qc_details'] = dict(qc_res)
 
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
