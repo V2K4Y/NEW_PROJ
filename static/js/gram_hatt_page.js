@@ -1,0 +1,162 @@
+let PACKAGE_DETAILS = {};
+let USER_DETAILS = {};
+
+function getPackageDetails() {
+    let package_id = $("#package_id").val();
+    if (!package_id) return;
+    $("#package_search_btn").prop('disabled', true);
+    let data = {
+        package_id: package_id
+    };
+    let url = '/api/v1/gram_haat/user_login?action=fetch_package_details';
+    $.post(url, data).done(function(response) {
+        if (response.status) {
+            PACKAGE_DETAILS = response.result.data;
+
+            let html = '';
+            if ( (Object.keys(PACKAGE_DETAILS)).length > 0) {
+                html = `
+                    <table border="1" style="vertical-align: middle; min-width: 100%; margin: 0 auto;">
+                        <tr>
+                            <th colspan="4">
+                                <div>Package Details</div>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Validity</th>
+                        </tr>
+                        <tr>
+                            <td><input type="radio" name="selected_package_id" id="selected_package_id" value="${PACKAGE_DETAILS.id}" checked /></td>
+                            <td>${PACKAGE_DETAILS.pack_name}</td>
+                            <td>${PACKAGE_DETAILS.pack_price}</td>
+                            <td>${PACKAGE_DETAILS.validity}</td>
+                        </tr>
+                    </table>`;
+            }
+            else {
+                html = 'Wrong package id!';
+            }
+            $('#package_search_result').parent().show();
+            $('#package_search_result').html(html).fadeIn(200);
+            $("#user_details").fadeIn(200);
+        }
+    }).fail(function(error) {
+        alert("Something went wrong!");
+    }).always(function() {
+        $("#package_search_btn").prop('disabled', false);
+    });
+}
+
+function getUserDetails() {
+    let user_search_text = $("#user_search_text").val();
+    if (!user_search_text) return;
+    $("#user_search_btn").prop('disabled', true);
+    let data = {
+        search_text: user_search_text
+    };
+    let url = '/api/v1/gram_haat/user_login?action=fetch_user_details';
+    $.post(url, data).done(function(response) {
+        if (response.status) {
+            USER_DETAILS = response.result.data;
+
+            let html = '';
+            if ( (Object.keys(USER_DETAILS)).length > 0) {
+                html = `
+                    <table border="1" style="vertical-align: middle; min-width: 100%; margin: 0 auto;">
+                        <tr>
+                            <th colspan="4">
+                                <div>User Details</div>
+                            </th>
+                        </tr>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                        </tr>
+                        <tr>
+                            <td><input type="radio" name="selected_user_id" id="selected_user_id" value="${USER_DETAILS.id}" checked /></td>
+                            <td>${USER_DETAILS.user_name}</td>
+                            <td>${USER_DETAILS.user_email}</td>
+                            <td>${USER_DETAILS.user_phone}</td>
+                        </tr>
+                    </table>`;
+            }
+            else {
+                html = '<b>Wrong user email or phone no!</b>';
+            }
+            $('#user_search_result').parent().show();
+            $('#user_search_result').html(html).fadeIn(200);
+            $("#purchase_details").fadeIn(200);
+        }
+    }).fail(function(error) {
+        alert("Something went wrong!");
+    }).always(function() {
+        $("#user_search_btn").prop('disabled', false);
+    });
+}
+
+function initRazorpayPayment() {
+    $("#purchase_package_btn").prop('disabled', true);
+    let url ='/payment';
+    let data = {
+        'pack_id': PACKAGE_DETAILS.id,
+        'gateway_type': 'razor',
+        'allot_package_user_id': USER_DETAILS.id
+    };
+    $.post(url, JSON.stringify(data)).done(function(response){
+        if(response.status){
+            let data = response.result.data;
+            var options = {
+                'key': data.key,
+                'amount': data.amount,
+                'name': data.name,
+                'description': data.description,
+                'order_id': data.order_id,
+                'prefill': {
+                    'name': data.prefil.name,
+                    'email': data.prefil.email,
+                    'contact': data.prefil.phone
+                },
+                'notes': data.notes,
+                'handler': completeRazorpayPayment
+            }
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        }
+    }).fail(function () {
+        alert('Something went wrong! Please try again later!');
+    }).always(function() {
+        $("#purchase_package_btn").prop('disabled', false);
+    });
+}
+
+function completeRazorpayPayment(result) {
+    $("#purchase_package_btn").prop('disabled', true);
+    let url = '/payment/gateways/razor';
+    let data = {
+        'gateway_type': 'razor',
+        'data':{
+            'order_id': result.razorpay_order_id,
+            'payment_id': result.razorpay_payment_id,
+            'signature': result.razorpay_signature
+        }
+    };
+    $.post(url, JSON.stringify(data)).done(function(response){
+        if(response.status) {
+            if(response.result.data.status == 1) {
+                $("#package_search_btn").hide();
+                $("#user_search_btn").hide();
+                $("#purchase_details").hide();
+                $("#purchase_complete").fadeIn(200);
+            }
+        }
+    }).fail(function (error) {
+        alert('Something went wrong! Please try again later!');
+    }).always(function() {
+        $("#purchase_package_btn").prop('disabled', false);
+    });
+}

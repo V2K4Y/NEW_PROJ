@@ -115,6 +115,10 @@ You will find a reference to these IDs in the setting key "prestigious_exam_l0_i
 '''
 
 async def get_config():
+    # Load the GRAM HATT decrypt key
+    with open('grm_haat_secret_key', 'rb') as f:
+        grm_haat_secret_key = f.read()
+   
     return {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
@@ -129,7 +133,8 @@ async def get_config():
         'recruitment_client_id': 28,
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
-        'default_handler_class': common.Default404Handler
+        'default_handler_class': common.Default404Handler,
+        'grm_haat_secret_key': grm_haat_secret_key
     }
 ################################################################################################################################
 
