@@ -24,6 +24,7 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
+from .sso_utils import autoLoginSignupSSO
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
@@ -3870,20 +3871,27 @@ class PaymentHandler(BaseHandler):
         # Aggregate data
         payment_req = escape.json_decode(self.request.body)
         pack_id = payment_req['pack_id']
-        coupon_code = payment_req['coupon_code']
         gateway_type = payment_req['gateway_type']
+        coupon_code = payment_req.get('coupon_code')
+        allot_package_user_id = payment_req.get('allot_package_user_id')
+        ref_user_id = None
 
-        # Verify gateway_type: ['payu', 'razor', 'paytm']
+        # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
         if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
+        if allot_package_user_id:
+            ref_user_id = self.current_user
+        else:
+            allot_package_user_id = self.current_user
+
         # Validate coupon & discout if applicable
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, pack_id, coupon_code, self.current_user)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, pack_id, coupon_code, allot_package_user_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -3892,8 +3900,8 @@ class PaymentHandler(BaseHandler):
         allow_runtime_revenue_sharing, affiliate_client_revenue_relationship = False, None
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
-            user = await connection.fetchrow(q, self.current_user)
-            self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % self.current_user)
+            user = await connection.fetchrow(q, allot_package_user_id)
+            self.settings['log'].info(" ## DB_CALL: Getting user information for id %s." % allot_package_user_id)
 
             q = '''
                 SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price, EP.pack_type, EP.validity::INTEGER
@@ -4003,10 +4011,10 @@ class PaymentHandler(BaseHandler):
                     # Update details in "eg_payment_temp_session"
                     q = '''
                         INSERT INTO eg_%s_payment_temp_session
-                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, self.current_user, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, package['id'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
 
                     if gateway_type != '-':
                         # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -4789,11 +4797,11 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                        (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'])
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
                     # Also there is a reason we are calling "client_earning_initiated_by_edugorilla" instead of "client_earning" because there is a
@@ -5519,3 +5527,73 @@ class InsertStudentLead(BaseHandler):
             msg = "Old Lead Inserted Successfully"
 
         return self.write_api_response("", True, msg)
+
+
+class GramHaatUseCase(BaseHandler):
+    async def get(self):
+
+        def unpad(block_size, msg_string):
+            return msg_string[:-ord(msg_string[len(msg_string)-1:])]
+
+        def decrypt(share_data):
+            iv, ct = b64decode(share_data['iv']), b64decode(share_data['ct'])
+            cipher = AES.new(self.settings['grm_haat_secret_key'], AES.MODE_CBC, iv=iv)
+            msg_string = unpad(16, cipher.decrypt(ct))
+            return escape.json_decode(msg_string.decode())
+
+        action = self.get_argument('action', None)
+        
+        if action is None:
+            try:
+                share_data = {
+                    'iv': self.get_argument('iv'),
+                    'ct': self.get_argument('ct')
+                }
+                decrypted_json = await IOLoop.current().run_in_executor(None, decrypt, share_data)
+                user_details = {
+                    'user_name': decrypted_json['name'],
+                    'user_email': decrypted_json['email'],
+                    'user_phone': decrypted_json['mobile']
+                }
+            except:
+                return self.write_api_response("", False, "Invalid data")
+            # Check the user is already not logged in then call the sso function
+            if not self.current_user:
+                # Auto login or signup the user
+                await autoLoginSignupSSO(self, user_details)
+            return self.render('gram_haat_page.html', page_type='homepage')
+        
+        elif action == 'buy_package':
+            return self.render('gram_haat_page.html', page_type='buy_package')
+    
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'fetch_package_details':
+            package_id = int(self.get_body_argument('package_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Get package details
+                q = '''
+                    SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price::FLOAT AS pack_price, EP.validity::INTEGER
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, package_id)
+            response_ds = dict(res) if res else dict()
+            return self.write_api_response(response_ds)
+
+        elif action == 'fetch_user_details':
+            search_text = self.get_argument('search_text')
+            if search_text.isdigit():
+                search_column = 'user_phone'
+            else:
+                search_column = 'user_email'
+                search_text = await self.sanitize_input(search_text)
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT id, user_name, user_email, user_phone FROM eg_%s_users WHERE %s=$1 ORDER BY id;' % (self.eg_hosttable_prefix, search_column)
+                res = await connection.fetchrow(q, search_text)
+            response_ds = dict(res) if res else dict()
+            return self.write_api_response(response_ds)
