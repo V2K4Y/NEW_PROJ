@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Gram Haat</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    {% if page_type == 'homepage' %}
+    <div style="text-align: center;" >
+        <h1>Gram Haat Menu</h1>
+    </div>
+    <div>
+        <ol>
+            <li><a target="_self" href="/">Back to Homepage</a></li>
+            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=buy_package">Buy Package</a></li>
+        </ol>
+    </div>
+    {% elif page_type == 'buy_package' %}
+    <div style="text-align:center">
+        <h2>Buy package</h2>
+    </div>
+    <div style="text-align:center">
+        <div id="package_details" style="max-width: 70%;margin: 0 auto;">
+            <div style="border: 1px solid; padding: 10px 10px;">
+                <form onsubmit="getPackageDetails(); return false;">
+                    <input type="text" name="package_id" id="package_id" placeholder="Enter package id" required />
+                    <button type="submit" name="package_search_btn" id="package_search_btn">Search</button>
+                </form>
+                <div style="text-align: center; display: none;">
+                    <br />
+                    <div id="package_search_result"></div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div id="user_details" style="text-align: center; display: none; max-width: 70%; margin: 0 auto;">
+            <div style="border: 1px solid; padding: 10px 10px;">
+                <form onsubmit="getUserDetails(); return false;">
+                    <input type="text" name="user_search_text" id="user_search_text" placeholder="Enter user email or phone no" required />
+                    <button type="submit" name="user_search_btn" id="user_search_btn">Search</button>
+                </form>
+                <div style="display: none;">
+                    <br />
+                    <div id="user_search_result"></div>
+                </div>
+            </div>
+        </div>
+        <div id="purchase_details" style="text-align: center; display: none;">
+            <br />
+            <form onsubmit="initRazorpayPayment(); return false;">
+                <button type="submit" name="purchase_package_btn" id="purchase_package_btn">Purchase</button>
+            </form>
+        </div>
+        <br />
+        <div id="purchase_complete" style="text-align: center; display: none; max-width: 70%; margin: 0 auto;color: green;">
+            <div style="border: 1px solid; padding: 0 0 3px 0;">
+                <h3>
+                    <span>&#10004;</span>
+                    <span>Purchase Successfull</span>
+                </h3>
+            </div>
+        </div>
+    </div>
+    <script src="{{ static_url('js/gram_hatt_page.js') }}"></script>
+    {% end %}
+</body>
+</html>

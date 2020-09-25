@@ -797,6 +797,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
+    ref_user_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
@@ -804,7 +805,8 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
-    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID),
+    FOREIGN KEY (ref_user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
@@ -849,13 +851,15 @@ CREATE TABLE eg_%s_payment_transactions (
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    ref_user_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
-    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID)
+    FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID),
+    FOREIGN KEY (ref_user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
