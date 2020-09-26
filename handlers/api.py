@@ -5570,11 +5570,19 @@ class GramHaatUseCase(BaseHandler):
             if not self.current_user:
                 # Auto login or signup the user
                 await autoLoginSignupSSO(self, user_details)
+            else:
+                # Check if the already logged in user and the currently logging in user are the same or not.
+                # If they are not the same, then auto login the new user
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    already_logged_user_email = await connection.fetchval(q, self.current_user)
+                if already_logged_user_email != user_details['user_email']:
+                    await autoLoginSignupSSO(self, user_details)
             return self.render('gram_haat_page.html', page_type='homepage')
-        
+
         elif action == 'buy_package':
             return self.render('gram_haat_page.html', page_type='buy_package')
-    
+
     @authenticated
     async def post(self):
         action = self.get_argument('action', None)
