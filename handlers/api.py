@@ -5550,10 +5550,17 @@ class GramHaatUseCase(BaseHandler):
                     'ct': self.get_argument('ct')
                 }
                 decrypted_json = await IOLoop.current().run_in_executor(None, decrypt, share_data)
+                # Sanitize the data
+                user_name = await self.sanitize_input(decrypted_json['name'])
+                user_email = await self.sanitize_input(decrypted_json['email'])
+                user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+                if not user_phone:
+                    return self.write_api_response("", False, "Invalid phone no!")
+
                 user_details = {
-                    'user_name': decrypted_json['name'],
-                    'user_email': decrypted_json['email'],
-                    'user_phone': decrypted_json['mobile']
+                    'user_name': user_name,
+                    'user_email': user_email,
+                    'user_phone': user_phone
                 }
             except:
                 return self.write_api_response("", False, "Invalid data")
