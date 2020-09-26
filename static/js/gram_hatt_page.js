@@ -31,8 +31,8 @@ function getPackageDetails() {
                         <tr>
                             <td><input type="radio" name="selected_package_id" id="selected_package_id" value="${PACKAGE_DETAILS.id}" checked /></td>
                             <td>${PACKAGE_DETAILS.pack_name}</td>
-                            <td>${PACKAGE_DETAILS.pack_price}</td>
-                            <td>${PACKAGE_DETAILS.validity}</td>
+                            <td>₹ ${PACKAGE_DETAILS.pack_price}</td>
+                            <td>${PACKAGE_DETAILS.validity} days</td>
                         </tr>
                     </table>`;
             }

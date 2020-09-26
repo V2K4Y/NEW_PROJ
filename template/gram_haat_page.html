@@ -14,19 +14,20 @@
     </div>
     <div>
         <ol>
-            <li><a target="_self" href="/">Back to Homepage</a></li>
-            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=buy_package">Buy Package</a></li>
+            <li><a target="_self" href="/">Open Homepage</a></li>
+            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=buy_package">Buy Package for Student</a></li>
         </ol>
     </div>
     {% elif page_type == 'buy_package' %}
     <div style="text-align:center">
-        <h2>Buy package</h2>
+        <h2>Buy Package for Student</h2>
     </div>
     <div style="text-align:center">
         <div id="package_details" style="max-width: 70%;margin: 0 auto;">
             <div style="border: 1px solid; padding: 10px 10px;">
                 <form onsubmit="getPackageDetails(); return false;">
-                    <input type="text" name="package_id" id="package_id" placeholder="Enter package id" required />
+                    <span>Please enter package id to allot: </span>
+                    <input type="text" name="package_id" id="package_id" required />
                     <button type="submit" name="package_search_btn" id="package_search_btn">Search</button>
                 </form>
                 <div style="text-align: center; display: none;">
@@ -39,7 +40,8 @@
         <div id="user_details" style="text-align: center; display: none; max-width: 70%; margin: 0 auto;">
             <div style="border: 1px solid; padding: 10px 10px;">
                 <form onsubmit="getUserDetails(); return false;">
-                    <input type="text" name="user_search_text" id="user_search_text" placeholder="Enter user email or phone no" required />
+                    <span>Search User By Email or Phone number: </span>
+                    <input type="text" name="user_search_text" id="user_search_text" required />
                     <button type="submit" name="user_search_btn" id="user_search_btn">Search</button>
                 </form>
                 <div style="display: none;">

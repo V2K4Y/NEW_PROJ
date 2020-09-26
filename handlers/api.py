@@ -12,6 +12,7 @@ from Crypto.Cipher import AES
 from Crypto.PublicKey import RSA
 from Crypto.Signature import PKCS1_v1_5
 from Crypto.Hash import SHA512
+from Crypto.Util import Padding
 
 import aiohttp, asyncio
 from tornado import escape
@@ -5531,23 +5532,22 @@ class InsertStudentLead(BaseHandler):
 
 class GramHaatUseCase(BaseHandler):
     async def get(self):
-
-        def unpad(block_size, msg_string):
-            return msg_string[:-ord(msg_string[len(msg_string)-1:])]
-
         def decrypt(share_data):
             iv, ct = b64decode(share_data['iv']), b64decode(share_data['ct'])
             cipher = AES.new(self.settings['grm_haat_secret_key'], AES.MODE_CBC, iv=iv)
-            msg_string = unpad(16, cipher.decrypt(ct))
+            msg_string = Padding.unpad(cipher.decrypt(ct), 16)
             return escape.json_decode(msg_string.decode())
 
         action = self.get_argument('action', None)
-        
+
         if action is None:
             try:
                 share_data = {
-                    'iv': self.get_argument('iv'),
-                    'ct': self.get_argument('ct')
+                    # The client didn't URL encode the Base64 string, and until they fix the code at their end, we are fixing the 3 problematic characters of base64 string (+, /, and =)
+                    # The impact of '/' and '=' hasn't created any issue yet for tornado URL routing or query argument processing. There was only the case of '+' which was creating an extra space.
+                    # Hence we are fixing it for the time-being until fixed on client's end
+                    'iv': self.get_argument('iv').replace(' ', '+'),
+                    'ct': self.get_argument('ct').replace(' ', '+')
                 }
                 decrypted_json = await IOLoop.current().run_in_executor(None, decrypt, share_data)
                 # Sanitize the data
@@ -5560,7 +5560,9 @@ class GramHaatUseCase(BaseHandler):
                 user_details = {
                     'user_name': user_name,
                     'user_email': user_email,
-                    'user_phone': user_phone
+                    'user_phone': user_phone,
+                    # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                    'picture': ''
                 }
             except:
                 return self.write_api_response("", False, "Invalid data")
@@ -5598,7 +5600,7 @@ class GramHaatUseCase(BaseHandler):
             else:
                 search_column = 'user_email'
                 search_text = await self.sanitize_input(search_text)
-            
+
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT id, user_name, user_email, user_phone FROM eg_%s_users WHERE %s=$1 ORDER BY id;' % (self.eg_hosttable_prefix, search_column)
                 res = await connection.fetchrow(q, search_text)
