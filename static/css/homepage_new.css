@@ -235,7 +235,7 @@ html {
     box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.18);
     background: #fff;
     display: block;
-    margin: 0 0 25px 0;
+    margin: 0 5px 25px 5px;
     border-radius: 9px;
     overflow: hidden;
     white-space: nowrap;
@@ -341,7 +341,7 @@ html {
 }
 .Nhm_tsleft, .Nhm_tsright {
     position: absolute;
-    top: -6px;
+    top: -5px;
 }
 .Nhm_Tabscenter{
     
