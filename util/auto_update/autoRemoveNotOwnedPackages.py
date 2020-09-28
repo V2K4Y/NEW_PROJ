@@ -444,6 +444,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1512, 1512],
                 [3807, 3807]
             ]
+        },
+        # examdriller.in
+        286: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 
