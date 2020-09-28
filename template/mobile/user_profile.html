@@ -172,7 +172,7 @@
 											<div class="tsMt_Attempted_test">
 												<div class="tsMt_exam_details" ng-repeat = "exams in attemptedExams">
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="exams[0]"></h3>
+														<h3 ng-bind="exams[0]" title="{{!exam[0]}}"></h3>
 														<p ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])"></p>
 														<p ng-bind="getStrDate(exams[6])"></p>
 													</div>
@@ -189,7 +189,7 @@
 											<div class="tsMt_Attempted_quiz">
 												<div class="tsMt_exam_details" ng-repeat = "quizes in attemptedQuizes">
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="quizes[0]"></h3>
+														<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}"></h3>
 														<p ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])"></p>
 														<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 													</div>
@@ -692,6 +692,14 @@
 			prevScrollpos = currentScrollPos;
 		}
 	});
+
+
+
+	$('.Ts_bottomTab').click(function(e){
+		var scrollTopStoppingPoint = 100;
+		$('html, body').animate({ scrollTop: ($('.usrM_rightPart').offset().top - scrollTopStoppingPoint) }, 'slow');
+		return false;
+    });
 	  
 //mob filterlist
   	$('.Mb_filterOpen').click(function() {

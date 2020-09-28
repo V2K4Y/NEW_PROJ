@@ -113,6 +113,10 @@ To store meta data of tests
         Ex: {'show_calculator': true}
     • has_passage
         if the qdata holds passage in any section then it should be true
+    • qc_completed
+        Store percentage of completed qc of questions in a test
+    • test_qc_pass
+        if the qc passed in L5 level then it will be true.
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -127,6 +131,8 @@ CREATE TABLE eg_test_meta (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     custom_features JSON,
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
+    qc_completed NUMERIC(3) NOT NULL DEFAULT 0,
+    test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -2471,22 +2477,16 @@ CREATE TABLE eg_firebase_notification_log (
 ################################################################################################################
 
 '''
-Used for scheduling scripts(specific to firebase for now) on specific time intervals and defined time to start
+Used to store cron script data
     • ID                : cron service id.
-    • first_run_time    : time on which the script should execute for the first time.
-    • time_interval     : time interval in seconds between execution of scripts.
-    • last_executed     : timestamp on which the query was last executed.
-    • script            : name of script file to execute.
+    • script_name       : name of script file to execute.
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
 eg_cron_services = '''
 CREATE TABLE eg_cron_services (
     ID SERIAL NOT NULL,
-    first_run_time TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    time_interval INTEGER NOT NULL,
-    last_executed TIMESTAMP WITH TIME ZONE,
-    script VARCHAR(255) NOT NULL,
+    script_name VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID)
 );
 '''
@@ -2495,14 +2495,12 @@ CREATE TABLE eg_cron_services (
 Used for logging of time on which the cron was executed
     • ID                : log id
     • cron_id           : cron service id
-    • cron_status       : status of cron (0 = started, 1 = success, 2 = error)
     • date_created      : date and time on which cron service ran.
 '''
 eg_cron_services_log = '''
 CREATE TABLE eg_cron_services_log (
     ID SERIAL NOT NULL,
-    cron_id INTEGER,
-    cron_status INTEGER NOT NULL DEFAULT 0,
+    cron_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (cron_id) REFERENCES eg_cron_services(ID)

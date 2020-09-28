@@ -97,6 +97,41 @@
         </button>
     </div>
 </div>
+
+<div class="modal fade" id="test_qc_modal" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-info" role="document">
+        <div class="modal-content">
+            <form onsubmit="passL5Qc(); return false;">
+                <div class="modal-header">
+                    <h5 class="modal-title">Test QC Confirmation</h5>
+                </div>
+                <div class="modal-body">
+                    <div id="test_qc_data" hidden>
+                        <input type="hidden" id="test_qc_l5_id" />
+                        <input type="hidden" id="test_qc_l5_index" />
+                    </div>
+                    <div id="qc_checkbox_area">
+                        <p><b>Please check the below points to mark the test as L5 QC passed.</b></p>
+                        <ul style="list-style:none;">
+                            <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_1" /> <label for="test_qc_points_1">Test Name & Duration</label></li>
+                            <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_2" /> <label for="test_qc_points_2">Section Name & Sectional Time if available</label></li>
+                            <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_3" /> <label for="test_qc_points_3">Total Marks</label></li>
+                            <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_4" /> <label for="test_qc_points_4">Question Marking (+ve, -ve)</label></li>
+                            <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_5" /> <label for="test_qc_points_5">Available Languages</label></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeTestQCModal()">No</button>
+                    <button type="submit" id="test_qc_modal_submit_btn" class="btn btn-primary" disabled>Yes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Client ID -->
+<div id="client_id" hidden>{{ rdata.get('id') }}</div>
 {% end %}
 
 {% block resources_footer %}

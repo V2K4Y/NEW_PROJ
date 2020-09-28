@@ -28,11 +28,11 @@
 							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span></button>
 							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></button>
 						</div>
-						{% if r_data.get('whitelabel_priviledge_client') %}
+						{% if r_data.get('android_main_app_url') %}
 						<div class="usrTS_tab MTSt_downloadApp">
 							<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 							<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span> {{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
-							<a href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en"><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
+							<a href="{{ r_data['android_main_app_url'] }}""><img src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive" alt="playstore"></a>
 						</div>
 						{% end %}
 					</div>
@@ -154,7 +154,7 @@
 											<div class="tsMt_Attempted_test">
 												<div class="tsMt_exam_details" ng-repeat = "exams in attemptedExams">
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="exams[0]"></h3>
+														<h3 ng-bind="exams[0]" title="{{!exams[0]}}"></h3>
 														<p ng-bind="exams[1] + ' Questions &nbsp;|&nbsp; '+exams[2]+' Marks&nbsp;|&nbsp;'+min_converter(exams[3])"></p>
 														<p ng-bind="getStrDate(exams[6])" class="tsM_dateT"></p>
 													</div>
@@ -171,7 +171,7 @@
 											<div class="tsMt_Attempted_quiz">
 												<div class="tsMt_exam_details" ng-repeat = "quizes in attemptedQuizes">
 													<div class="tsMt_examLeft_p">
-														<h3 ng-bind="quizes[0]"></h3>
+														<h3 ng-bind="quizes[0]" title="{{!quizes[0]}}"></h3>
 														<p ng-bind="quizes[1] + ' Questions &nbsp;|&nbsp; '+quizes[2]+' Marks&nbsp;|&nbsp;'+min_converter(quizes[3])"></p>
 														<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 													</div>
