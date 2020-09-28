@@ -145,6 +145,7 @@ function restructureJson(res){
                 'name':res[i][1],
                 'lang':[res[i][2]],
                 'count':[res[i][3]],
+                'qc':[res[i][4]],
             });
         }
 
@@ -152,6 +153,7 @@ function restructureJson(res){
             
             temp[flag].lang.push(res[i][2]);
             temp[flag].count.push(res[i][3]);
+            temp[flag].qc.push(res[i][4]);
         }
     }
     return temp;
@@ -160,7 +162,7 @@ function restructureJson(res){
 function fetch_lang(lang) {
     let l="";
     $.each(JSON.parse(lang),function(_,k){
-        l+=LANG_MAP[k]+",";
+        l+=LANG_MAP[k]+", ";
     });
     return l;
 };
@@ -172,20 +174,13 @@ async function updateExamLanguageTable(dataset){
     let index = 0;
     for (node in dataset){
         let nested_data="";
-        for( let ll=0;ll< dataset[node].lang.length;ll++){
+        for(let ll=0; ll<dataset[node].lang.length; ll++) {
             lang_data = fetch_lang(dataset[node].lang[ll]);
-            if(ll==0){  
             nested_data+=`
-                        <td style="vertical-align: middle;">${lang_data.substring(0, lang_data.length-1)}</td>
-                        <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
-                        ` 
-            }
-            else{
-            nested_data+=`<tr>
-                            <td style="vertical-align: middle;">${lang_data.substring(0,lang_data.length-1)}</td>
-                            <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
-                          </tr>`                
-            }
+                <td style="vertical-align: middle;">${lang_data.substring(0, lang_data.length-2)}</td>
+                <td style="vertical-align: middle;">${dataset[node].count[ll]}</td>
+                <td style="vertical-align: middle;">${(round2DecimalPlaces(dataset[node].qc[ll]/dataset[node].count[ll]))}%</td>
+            `;
         }
         html += `
             <tr>
@@ -197,17 +192,20 @@ async function updateExamLanguageTable(dataset){
     };
     html = `
         <div class="col-12">
-            <table class="table table-responsive-xl table-bordered animated fadeIn text-center" >
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Section</th>
-                        <th>Language </th>
-                        <th>Count</th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-bordered animated fadeIn text-center" >
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Section</th>
+                            <th>Language </th>
+                            <th>Count</th>
+                            <th>QC Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+            </div>
         </div>`;
         $('#l2_exam_card .card-body').html(html);// Update table
         $('#l2_exam_card').fadeTo(500, 1);       //Update Card
@@ -292,6 +290,7 @@ function updateL2ExamSummary() {
             $("#recent_app_version").html(resp_data.app_version_no == null ? `<span class="small text-muted">App not mapped</span>`:resp_data.app_version_no);
             $("#exam_date").html(resp_data.exam_date.length== 0 ? `<div>Date Not Announced Yet.</div>`:`<div>Start Date : ${localDateString(resp_data.exam_date[0][0] )}</br>End Date : ${localDateString(resp_data.exam_date[0][1] )}</div>`);
             $("#exam_date_type").html(resp_data.exam_date.length== 0 ?"Exam Date":( resp_data.exam_date[0][2]==true ?"Exam Date (Tentative)": "Exam Date" ));
+            $("#qc_complete").html((round2DecimalPlaces(resp_data.qc_completd/resp_data.test_count) + "%").toLocaleString("en-IN"))
             
 
             $("#recent_app_version").parents('.card').fadeTo(400, 1);
@@ -308,6 +307,7 @@ function updateL2ExamSummary() {
             $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
             $("#exam_date_type").parents('.card').fadeTo(400, 1);
             $("#exam_date").parents('.card').fadeTo(400, 1);
+            $("#qc_complete").parents('.card').fadeTo(400, 1);
             
 
             //Update Revenue Graph

@@ -4839,7 +4839,7 @@ class ContentAllTest(BaseHandler):
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name AS l5_name,
                            L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
-                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER
+                           ETM.visibility::INTEGER, ETM.date_created::text, L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER, ETM.qc_completed, ETM.test_qc_pass
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
@@ -4853,11 +4853,12 @@ class ContentAllTest(BaseHandler):
                 marks = 0
                 for val in sect_data.values():
                     marks += val['max_marks']
-
+                    
                 response_ds['paged_results'].append([
                     _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
                     _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
-                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free']
+                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free'],
+                    int(_['qc_completed']),  _['test_qc_pass']
                 ])
 
             self.write_api_response(response_ds)
@@ -4904,6 +4905,20 @@ class ContentAllTest(BaseHandler):
                 l5_id = int(l5_id)
 
             return self.write_api_response("", False, msg="Test not deleted. This feature will be available soon !")
+
+        elif action == 'pass_test_qc':
+            l5_id = self.get_body_argument('l5_id')
+            # Update test_qc_pass in database
+            if not l5_id.isdigit():
+                return self.write_api_response("", False, "Invalid L5 id")
+            else:
+                l5_id = int(l5_id)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'UPDATE eg_test_meta SET test_qc_pass = TRUE WHERE ID = $1'
+                    await connection.execute(q, l5_id)
+            return self.write_api_response("", True, "QC Passed Successfully")
+
 
 class DeleteQuestion(BaseHandler):
     @userLevel8
@@ -6281,6 +6296,7 @@ class L2ExamSummary(BaseHandler):
                 'language_breakdown':None,
                 'revenue_data':None,
                 'exam_date':None,
+                'qc_completd': 0
             }
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
@@ -6319,7 +6335,7 @@ class L2ExamSummary(BaseHandler):
                 
                 # Get number of tests
                 q = '''
-                    SELECT COUNT(1) AS test_count
+                    SELECT COUNT(1) AS test_count, SUM(ETM.qc_completed)::INTEGER as qc_completed
                     FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
@@ -6328,7 +6344,9 @@ class L2ExamSummary(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
                     WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                response_ds['test_count'] = await connection.fetchval(q, l2_id, self.eg_hosttable_prefix)
+                res = await connection.fetchrow(q, l2_id, self.eg_hosttable_prefix)
+                response_ds['test_count'] = res['test_count']
+                response_ds['qc_completd'] = res['qc_completed']
 
                 ###############################################
                 # Get number of user
@@ -6416,7 +6434,7 @@ class L2ExamSummary(BaseHandler):
                 ###############################################
                 #Get Language Table Data 
                 q = '''
-                    SELECT L3.ID as id, L3.section_name as section_name, ETM.lang_supported, COUNT(1) AS test_count
+                    SELECT L3.ID as id, L3.section_name as section_name, ETM.lang_supported, COUNT(1) AS test_count, SUM(ETM.qc_completed)::INTEGER AS qc_completed
                     FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
@@ -6430,7 +6448,7 @@ class L2ExamSummary(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
                         
-                response_ds['language_breakdown'] = [[res['id'], res['section_name'], res['lang_supported'], res['test_count']] for res in results]
+                response_ds['language_breakdown'] = [[res['id'], res['section_name'], res['lang_supported'], res['test_count'], res['qc_completed']] for res in results]
                 
                 optional_q, optional_q_args = [], []
                 # CASE: Date
