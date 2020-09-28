@@ -6,6 +6,7 @@ var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
 
 var LANG_MAP = {}                                                                // Store language name mapped by language id
 var TEST_DATA = null;                                                            // Store Test data fron the ajax call.
+var CURRENT_L5_QC = null;
 
 window.onload = init();
 
@@ -127,7 +128,7 @@ function generateTableHTML(filter_data) {
         return full_name;
     }
 
-    $.each(filter_data, function (_, da) {
+    $.each(filter_data, function (l5_index, da) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
         if(prev_exam_names != curr_exam_names) {
@@ -151,6 +152,34 @@ function generateTableHTML(filter_data) {
             lang_html += `<span class="lang_style">${lang_symbol}</span>`;
         });
 
+        let tick_html = ""
+        let whiteliat_clients = ["1", "2"];
+        if (whiteliat_clients.includes($('#client_id').text())) {
+            if (da[18] == 100) {
+                tick_html = `
+                    <span class="triangle_shape" title="100% QC Completed"></span>
+                    <span title="100% QC Completed" style="cursor: default; color: white; font-size:16px; position: absolute; top: -3px; right: 3px">&#10003;</span>
+                    `
+            }
+            else if (da[18] > 0) {
+                tick_html = `
+                    <span class="triangle_shape" title="${da[18] + "%"} QC Completed" style="border-top: 30px solid #ffc107;"></span>
+                    <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; right: 1px">${da[18]}%</span>
+                    `
+            }
+            else if (da[18] == 0) {
+                tick_html = `
+                    <span class="triangle_shape" title="${da[18] + "%"} QC Completed" style="border-top: 30px solid #ed5249;"></span>
+                    <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; right: 1px">${da[18]}%</span>
+                    `
+            }
+        }
+
+        let l5_tick_html = `
+            <div class="small text-muted" title="Test QC Passed">
+                <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
+                <span>Test QC passed</span>
+            </div>`;
         // Add test ediy history button for whitelabel client
         let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
 
@@ -158,11 +187,13 @@ function generateTableHTML(filter_data) {
             <tr>
                 <td style="min-width:10em;">${serachKeyHighlighter(da[9])}</td>
                 <td style="min-width:10em;">${serachKeyHighlighter(da[10])}</td>
-                <td style="min-width:11em;">
+                <td style="min-width:11em; position: relative;">
+                    ${tick_html}
                     <div>${serachKeyHighlighter(da[11])}</div>
                     <div class="small text-muted">${localDatetimeString(da[13])}</div>
+                    ${(da[19]) ? l5_tick_html : ''}
                 </td>
-                <td style="min-width: 13em;">
+                <td id="l5_td_${l5_index}" style="min-width: 13em;">
                     <div class="text-muted">${lang_html}</div>
                     <div class="text-muted">
                         <span><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])} </span>
@@ -196,6 +227,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
+                            ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index});">Test QC Pass</button>` : ''}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -262,6 +294,60 @@ function deleteTest(el, l5_id) {
         // This needs to be updated after the access right changes are merged. Because currently error is
         // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
         generateAlert(false, "Access not allowed");
+    });
+}
+
+// ###################################### PASS QC FOR TEST #####################################################
+
+function openTestQCModal(el, l5_id, id_index) {
+    CURRENT_L5_QC = el;
+    $("#test_qc_l5_id").val(l5_id);
+    $("#test_qc_l5_index").val(id_index);
+    $('#test_qc_modal_submit_btn').prop('disabled', true);
+    $("#test_qc_modal").modal('show');
+}
+
+function closeTestQCModal() {
+    $("#test_qc_modal").modal('hide');
+    $('#test_qc_modal_submit_btn').prop('disabled', true);
+    $('#qc_checkbox_area :checkbox').prop('checked', false);
+}
+
+$('.test_qc_points').change(function() {
+    let total_checkboxes = $('#qc_checkbox_area :checkbox').length;
+    let checked_checkbox = $('#qc_checkbox_area :checkbox:checked').length;
+    if (checked_checkbox == total_checkboxes) {
+        $('#test_qc_modal_submit_btn').prop('disabled', false);
+    }
+    else {
+        $('#test_qc_modal_submit_btn').prop('disabled', true);
+    }
+});
+
+function passL5Qc() {
+    $('#test_qc_modal_submit_btn').prop('disabled', true);
+    let l5_id = $("#test_qc_l5_id").val();
+    let id_index = $("#test_qc_l5_index").val();
+    // This function pass the QC for l5 test
+    let url = `/wl_admin/content/all_test?action=pass_test_qc`;
+    $.post(url, {'l5_id': l5_id}).done(function(resp) {
+        if(resp.status) {
+            closeTestQCModal();
+            generateAlert(true, resp.msg);
+            let tick_html = `
+                <div class="small text-muted" title="Test QC Passed">
+                    <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
+                    <span>Test QC passed</span>
+                </div>`;
+            $("#l5_td_" + id_index).append(tick_html);
+            CURRENT_L5_QC.remove();
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    }).always(function() {
+        $('#test_qc_modal_submit_btn').prop('disabled', false);
     });
 }
 

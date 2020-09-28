@@ -113,6 +113,10 @@ To store meta data of tests
         Ex: {'show_calculator': true}
     • has_passage
         if the qdata holds passage in any section then it should be true
+    • qc_completed
+        Store percentage of completed qc of questions in a test
+    • test_qc_pass
+        if the qc passed in L5 level then it will be true.
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -127,6 +131,8 @@ CREATE TABLE eg_test_meta (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     custom_features JSON,
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
+    qc_completed NUMERIC(3) NOT NULL DEFAULT 0,
+    test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
