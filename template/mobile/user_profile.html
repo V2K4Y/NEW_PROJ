@@ -692,6 +692,14 @@
 			prevScrollpos = currentScrollPos;
 		}
 	});
+
+
+
+	$('.Ts_bottomTab').click(function(e){
+		var scrollTopStoppingPoint = 100;
+		$('html, body').animate({ scrollTop: ($('.usrM_rightPart').offset().top - scrollTopStoppingPoint) }, 'slow');
+		return false;
+    });
 	  
 //mob filterlist
   	$('.Mb_filterOpen').click(function() {
