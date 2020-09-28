@@ -16,6 +16,7 @@ python autoCompressOfferSliderImages.py >> /home/ubuntu/public_html/wl_shaman/cr
 python autoUpdateUserCountPostgresCache.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoGenerateQuizTest.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python ../single_run_script_changes/userSignupIntentUpdateSchema.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python autoUpdateAllQcCompletedInEgTestMetaTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

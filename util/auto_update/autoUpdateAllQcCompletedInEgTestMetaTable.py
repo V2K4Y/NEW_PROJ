@@ -18,6 +18,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 async def main():
+    CRON_ID = 1
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     whitelist_client_ids = [1, 2]
@@ -29,17 +30,17 @@ async def main():
         
         batch_size = 1000
         for st_idx in range(0, len(test_qc_details), batch_size):
-            curr_batch_test_qc_details = test_qc_details[st_idx : st_idx + batch_size]
-            curr_batch_test_qc_details = dict(curr_batch_test_qc_details)
+            curr_batch_test_qc_details_list = test_qc_details[st_idx : st_idx + batch_size]
+            curr_batch_test_qc_details = dict(curr_batch_test_qc_details_list)
 
             async with pool.acquire() as connection:
                 q = '''
                     SELECT ET.ID AS test_id, ET.sect_data, ETM.lang_supported
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    WHERE ET.ID=ANY($1::INT[]);
+                    WHERE origin_wl_id=$1 AND ET.ID=ANY($2::INT[]);
                     '''
-                test_details = await connection.fetch(q, curr_batch_test_qc_details.keys())
+                test_details = await connection.fetch(q, wlc, curr_batch_test_qc_details.keys())
 
             qc_completed_data_to_insert = []
             for test in test_details:
@@ -57,7 +58,13 @@ async def main():
                         q = 'UPDATE eg_test_meta SET qc_completed=$1 WHERE ID=$2;'
                         await connection.executemany(q, qc_completed_data_to_insert)
             
-            print('   | Updated calculated QC: %s/%s' % (st_idx, len(test_qc_details)), end='r')
+            print('   | Updated calculated QC: %s/%s' % ((st_idx*batch_size)+len(curr_batch_test_qc_details_list), len(test_qc_details)), end='\r')
+    
+    # Update eg_cron_services_log Table
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = 'INSERT INTO eg_cron_services_log (cron_id) VALUES ($1);'
+            await connection.execute(q, CRON_ID)
 
 
 if __name__ == '__main__':

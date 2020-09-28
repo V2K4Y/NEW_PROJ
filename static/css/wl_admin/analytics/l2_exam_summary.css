@@ -102,6 +102,10 @@
     cursor: default !important;
 }
 
+#l2_exam_card .card-body table th {
+    vertical-align: middle;
+}
+
 
 /* Small devices  (767px and low) */
 @media (max-width: 767px) {
