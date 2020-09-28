@@ -2477,22 +2477,16 @@ CREATE TABLE eg_firebase_notification_log (
 ################################################################################################################
 
 '''
-Used for scheduling scripts(specific to firebase for now) on specific time intervals and defined time to start
+Used to store cron script data
     • ID                : cron service id.
-    • first_run_time    : time on which the script should execute for the first time.
-    • time_interval     : time interval in seconds between execution of scripts.
-    • last_executed     : timestamp on which the query was last executed.
-    • script            : name of script file to execute.
+    • script_name       : name of script file to execute.
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
 eg_cron_services = '''
 CREATE TABLE eg_cron_services (
     ID SERIAL NOT NULL,
-    first_run_time TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    time_interval INTEGER NOT NULL,
-    last_executed TIMESTAMP WITH TIME ZONE,
-    script VARCHAR(255) NOT NULL,
+    script_name VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID)
 );
 '''
@@ -2501,14 +2495,12 @@ CREATE TABLE eg_cron_services (
 Used for logging of time on which the cron was executed
     • ID                : log id
     • cron_id           : cron service id
-    • cron_status       : status of cron (0 = started, 1 = success, 2 = error)
     • date_created      : date and time on which cron service ran.
 '''
 eg_cron_services_log = '''
 CREATE TABLE eg_cron_services_log (
     ID SERIAL NOT NULL,
-    cron_id INTEGER,
-    cron_status INTEGER NOT NULL DEFAULT 0,
+    cron_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (cron_id) REFERENCES eg_cron_services(ID)

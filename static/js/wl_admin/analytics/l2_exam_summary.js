@@ -167,11 +167,13 @@ function fetch_lang(lang) {
     return l;
 };
 //########################################  EXAM TABLE DATA  #########################################
-async function updateExamLanguageTable(dataset){
+async function updateExamLanguageTable(dataset, qc_last_updated){
     let html = "";
     let lang_data;
     let node;
     let index = 0;
+    let last_updated_html = '';
+
     for (node in dataset){
         let nested_data="";
         for(let ll=0; ll<dataset[node].lang.length; ll++) {
@@ -189,7 +191,12 @@ async function updateExamLanguageTable(dataset){
                 ${nested_data}
             </tr>`;
         index=index+1;
-    };
+    }
+
+    if (qc_last_updated) {
+        last_updated_html = `<div><small>(Last Updated: ${getTimeDifferenceFromCurrentTime(qc_last_updated)} ago)</small></div>`;
+    }
+
     html = `
         <div class="col-12">
             <div class="table-responsive">
@@ -200,7 +207,10 @@ async function updateExamLanguageTable(dataset){
                             <th>Section</th>
                             <th>Language </th>
                             <th>Count</th>
-                            <th>QC Completed</th>
+                            <th>
+                                <div>QC Completed</div>
+                                ${last_updated_html}
+                            </th>
                         </tr>
                     </thead>
                     <tbody>${html}</tbody>
@@ -315,7 +325,7 @@ function updateL2ExamSummary() {
             //Restructuring Data for Language Table
             let lang_table_data = restructureJson(resp_data['language_breakdown']);
             //Update language breakdown 
-            updateExamLanguageTable(lang_table_data);
+            updateExamLanguageTable(lang_table_data, resp_data['qc_last_updated']);
             //Update App Rating Graph
             updateAppRatingLineGraph(resp_data['app_rating_graph']);
             // Update freshdesk ticket status bar graph

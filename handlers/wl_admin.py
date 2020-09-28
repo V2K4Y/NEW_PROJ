@@ -6296,7 +6296,8 @@ class L2ExamSummary(BaseHandler):
                 'language_breakdown':None,
                 'revenue_data':None,
                 'exam_date':None,
-                'qc_completd': 0
+                'qc_completd': 0,
+                'qc_last_updated': None
             }
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
@@ -6347,6 +6348,12 @@ class L2ExamSummary(BaseHandler):
                 res = await connection.fetchrow(q, l2_id, self.eg_hosttable_prefix)
                 response_ds['test_count'] = res['test_count']
                 response_ds['qc_completd'] = res['qc_completed']
+
+                ###############################################
+                # Get last updated date of QC
+                q = 'SELECT MAX(date_created)::TEXT AS qc_last_updated_date FROM eg_cron_services_log WHERE cron_id=$1;'
+                qc_last_updated_date = await connection.fetchval(q, 1)       # QC cron id is 1
+                response_ds['qc_last_updated'] = qc_last_updated_date
 
                 ###############################################
                 # Get number of user
