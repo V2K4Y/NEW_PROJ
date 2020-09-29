@@ -35,7 +35,7 @@ function loadTableData(page_id = 1) {
         var html_table = "", html_footer = "";
         if (json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id);
+            html_table = generateTableHTML(json_data['paged_results'], json_data['qc_last_updated_date'], page_id);
             // Update pagination numbers with correct URLs
             var no_of_pages = Math.ceil(json_data['count'] / PAGE_MAX_DATA);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -69,19 +69,31 @@ function loadTableData(page_id = 1) {
 }
 
 
-function generateTableHTML(filter_data, page_id = 1) {
+function generateTableHTML(filter_data, qc_updated_date, page_id = 1) {
     var html = "";
     BOOK_DATA = filter_data;
     $.each(filter_data, function (index, data) {
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * PAGE_MAX_DATA}</td>
-                <td>${data[0]}</td>
+                <td>
+                    <div style="display:inline-table">${data[0]}</div>
+                    <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons">
+                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showL3BookDetails(${data[5]}, '${data[0]}')">
+                            <i class="fa fa-clone fa-flip-horizontal"></i>
+                        </button>
+                    </div>
+                </td>
+                </td>
                 <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
                 <td>
-                <span>${data[3].length}</span>
-                <span onclick="showBookDetails(${index})"> <i class="nav-icon fa fa-external-link"></i> </span>
+                    <div style="display:inline-table">${data[3].length}</div>
+                    <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons">
+                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showBookDetails(${index})">
+                            <i class="fa fa-clone fa-flip-horizontal"></i>
+                        </button>
+                    </div>
                 </td>
                 <td>${data[4]}%</td>
             </tr>`;
@@ -91,19 +103,27 @@ function generateTableHTML(filter_data, page_id = 1) {
             <thead class="thead-light">
                 <tr>
                     <th>#</th>
-                    <th>Exam Name</th>
-                    <th style="position: relative;">
-                    <span style="display: inline-block;">Total Available Tests</span>
-                    <span id="total_test_0" style="display: inline-block; cursor: pointer; position:absolute; top: 3px; right: 5px;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
-                    <span id="total_test_1" style="display: inline-block; cursor: pointer; position:absolute; top: 22px; right: 5px;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
+                    <th class="pb-4">
+                        <span class="mb-4">Exam Name</span>
                     </th>
-                    <th style="position: relative;">
-                    <span style="display: inline-block;">Used Tests</span>
-                    <span id="book_test_0" style="display: inline-block; cursor: pointer; position:absolute; top: 3px; right: 5px;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
-                    <span id="book_test_1" style="display: inline-block; cursor: pointer; position:absolute; top: 22px; right: 5px;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
+                    <th>
+                        <span class="mt-4" style="display: inline-block;">Total Available Tests</span>
+                        <span class="ml-3" id="total_test_0" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
+                        <span class="ml-1" id="total_test_1" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
                     </th>
-                    <th>Total Books</th>
-                    <th>Total QC</th>
+                    <th>
+                        <span class="mt-4" style="display: inline-block;">Used Tests</span>
+                        <span class="ml-3" id="book_test_0" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
+                        <span class="ml-1" id="book_test_1" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
+                    </th>
+                    <th class="pb-4">
+                        <span >Total Books</span>
+                    </th>
+                    <th>
+                        <div>Total QC</div>
+                        <div class="text-muted small margin-left-md google_play_data_last_fetch" style="vertical-align: middle;">Last Updated ${getTimeDifferenceFromCurrentTime(qc_updated_date)} ago</div>
+                    
+                    </th>
                 </tr>
             </thead>
             <tbody>${html}</tbody>
@@ -160,6 +180,46 @@ function showBookDetails(idx) {
     $('#book_details').html(html);
     $('#book').modal('show');
     return html;
+};
+
+function showL3BookDetails(l2_id, l2_name) {
+    let url = `/wl_admin/analytics/book_details?action=get_l3_book_details&l2_id=${l2_id}`
+    $.getJSON(url, function(response) {
+        let l3_book_data = response.result.data;
+        let html = '';
+        if (l3_book_data.length) {
+            $.each(l3_book_data, function(index, data) {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${data[0]}</td>
+                        <td>${data[1]}</td>
+                        <td>${data[2]}</td>
+                        <td>${data[3]}%</td>
+                    </tr>`;
+                });
+                html = `
+                    <table class="table table-bordered animated fadeIn text-center">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>L3 Name</th>
+                                <th>Total Tests</th>
+                                <th>Used Tests</th>
+                                <th>Total QC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${html}
+                        </tbody>
+                    </table>`;
+        } else {
+            html += `<div class="text-center">Data Not Available</div>`
+        }
+        $('#myLargeModalLabel_3').html(`${l2_name} Exam L3 Breakdown`);
+        $('#l3_book_details').html(html);
+        $('#l3_book').modal('show');
+    })
 };
 
 // ##################################### EVENT LISTENERS ##############################################

@@ -5906,6 +5906,7 @@ class SignupsAnalytics(BaseHandler):
 
 
 class BookAnalytics(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -5963,13 +5964,37 @@ class BookAnalytics(BaseHandler):
                     ''' 
                 book_data = await connection.fetch(q, book_ids)
 
+                # Get last updated date of QC
+                q = 'SELECT MAX(date_created)::TEXT AS qc_last_updated_date FROM eg_cron_services_log WHERE cron_id=$1;'
+                qc_last_updated_date = await connection.fetchval(q, 1)       # QC cron id is 1
+
             response_ds = dict()
             book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date']] for _ in book_data}
             final_book_data = []
             for data in l2_book_data:
-                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], int(data['total_qc'])))
+                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], int(data['total_qc']), data['l2_id']))
             response_ds['paged_results'] = final_book_data
             response_ds['count'] = l2_book_data[0]['total_row_count'] if l2_book_data else 0
+            response_ds['qc_last_updated_date'] = qc_last_updated_date
+            return self.write_api_response(response_ds)
+
+        elif action == "get_l3_book_details":
+            l2_id = int(self.get_argument("l2_id"))
+            # Get L3 book data
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L3.section_name AS l3_name, COUNT(1) AS total_tests, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed) AS total_qc
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    WHERE L3.exam_id=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9
+                    GROUP BY L3.ID;
+                    ''' % self.eg_hosttable_prefix
+                l3_book_data = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+            response_ds = [(_['l3_name'], _['total_tests'], _['l5_added_count'], int(_['total_qc'])) for _ in l3_book_data]
             return self.write_api_response(response_ds)
 
 

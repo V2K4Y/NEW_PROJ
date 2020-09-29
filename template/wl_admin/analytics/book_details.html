@@ -17,26 +17,24 @@
             <div class="card-body">
                 <!-- Filters -->
                 <form>
-                    <div class="row">
-                        <div class="col-12">
+                    <div class="row justify-content-center">
+                        <div class="col-6">
                             <div class="row">
                                 <div class="col-sm-12 ">
-                                    <label class="col-md-3 col-form-label" for="search_text">Search By Exam Name</label>
-                                    <div class="col-md-6">
+                                    <label class="col-form-label" for="search_text">Search By Exam Name</label>
                                         <div class="input-group">
                                             <input type="search" id="search_exam" class="form-control" placeholder="Type Exam Name">
                                             <div class="input-group-append" onclick="searchByExam()">
                                                 <span class="input-group-text"><i class="fa fa-search"></i></span>
                                             </div>
                                         </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <input type="submit" onplay="searchByExam()" hidden>
                 </form>
-                <div class="col-12 table-responsive" id="book_table">
+                <div class="col-12 table-responsive mt-4" id="book_table">
                 </div>
             </div>
             <div class="card-footer">
@@ -52,6 +50,19 @@
               <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
           </div>
           <div class="modal-body table-responsive" id="book_details"></div>
+          <div class="modal-footer book-footer" id ="footer" ></div>
+      </div>
+    </div>
+</div>
+
+<div class="modal table-book " tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" id ="l3_book">
+    <div class="modal-dialog modal-lg book-lg ">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h4 class="modal-title" id="myLargeModalLabel_3">L3 Book Details</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body table-responsive" id="l3_book_details"></div>
           <div class="modal-footer book-footer" id ="footer" ></div>
       </div>
     </div>
