@@ -235,11 +235,12 @@ jQuery(document).ready(function($) {
 			name: $('#full_name').val(),
 			email: $('#email').val(),
 			phone: $('#phone_no').val(),
-			ins_name: $('#ins_name').val()
+			ins_name: $('#ins_name').val(),
+			ticket_code: 1
 		};
 		console.log($('#full_name').val());
 		
-		let url = '/api/v1/sendwhitelabelenquiry';
+		let url = '/api/v1/gen_freshdesk_ticket?action=whitelable_enquiry';
 		let fresh_desk_msg = `
           <b><u>Message:</u></b>
           <br>
