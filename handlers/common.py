@@ -367,6 +367,25 @@ class AllOffers(BaseHandler):
         else:
             self.render("temp_offers/offer_mega/offers_desktop.html", r_data=self.eg_hosttable_meta)
 
+# Live Class Single Page
+class LiveClasses(BaseHandler):
+    async def get(self):
+        l2_id = self.get_argument('l2_id', None)
+        page_data = { 'l2_id':l2_id, 'user_name':'', 'user_email':'', 'user_phone':'', 'exam_name':''}
+        async with self.settings['pool'].acquire() as connection:
+            # Getting user details and L2 name
+            if self.current_user is not None:
+                q = "SELECT user_name, user_email, user_phone FROM eg_%s_users WHERE ID=$1;" % (self.eg_hosttable_prefix)
+                user_details = await connection.fetch(q, self.current_user)
+                page_data['user_name'] = user_details[0]['user_name']
+                page_data['user_email'] = user_details[0]['user_email']
+                page_data['user_phone'] = user_details[0]['user_phone']
+            if l2_id is not None:
+                q = "SELECT exam_name FROM eg_exams WHERE level = 2 AND ID = $1;"
+                exam_name = await connection.fetchval(q, int(l2_id))
+                page_data['exam_name'] = exam_name
+        self.render("mobile/live_class_page.html", page_data=page_data, r_data=self.eg_hosttable_meta)
+
 ##############################################
 # Buy exam package
 
