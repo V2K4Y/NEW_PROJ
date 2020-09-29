@@ -298,7 +298,42 @@
 										<img ng-src="static/images/my_test_page/no-event.png" class="img-responsive" alt="Find-Image">
 										<p class="no-data-text" ng-bind="vernacularStaticTextContent['package_info'][8]"></p>
 									</div>
-									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages">
+									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages" ng-if="(packages[7] > 0)">
+										<div class="tsMt_exam_details">
+											<div class="tsMt_examLeft_p">
+												<h3 class="ts_MT_textH" ng-bind="packages[0]"></h3>
+												<p class="ts_MT_Pkgnob" ng-bind="packages[2] + ' Exams'"></p>
+											</div>
+											<div class="tsMt_examRight_p">
+												<p class="ts_MT_Ptext" ng-bind="'₹'+packages[1]"></p>
+											</div>
+											<div class="mtSt_bottom_line"></div>
+											<table class="ts_MTpkg_table">
+												<tr>
+											        <td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+											        <td ng-bind="packages[3].split(', ')[0]"></td>
+										      	</tr>
+										      	<tr>
+										        	<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
+										        	<td ng-bind="packages[4] + ' days'"></td>
+										      	</tr>
+										      	<tr>
+											       	<td ng-bind="vernacularStaticTextContent['package_info'][4]"></td>
+											        <td ng-bind="packages[6]"></td>
+												</tr>
+												<tr>
+													<td ng-bind="vernacularStaticTextContent['package_info'][5]"></td>
+													<td ng-bind="(packages[7] < 0)?'Expired':packages[7]+' Days Remaining'"></td>
+											    </tr>
+										      	<tr>
+											       	<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+											        <td ng-bind="packages[5]"></td>
+										      	</tr>
+											</table>
+											<!-- <button class="btn btn-default pkgPrint_btn">Print info <i class="fa fa-print" aria-hidden="true"></i></button> -->
+										</div>
+									</div>
+									<div class="MT-PkgDetails" ng-repeat="packages in purchasedPackages" ng-if="(packages[7] < 0)">
 										<div class="tsMt_exam_details" ng-style="{'opacity':(packages[7] < 0)?0.6:1}">
 											<div class="tsMt_examLeft_p">
 												<h3 class="ts_MT_textH" ng-bind="packages[0]"></h3>
@@ -335,7 +370,7 @@
 											</div>
 											<!-- <button class="btn btn-default pkgPrint_btn">Print info <i class="fa fa-print" aria-hidden="true"></i></button> -->
 										</div>
-									</div>
+                                    </div>
 								</div>
 							</div>
 						</div>
