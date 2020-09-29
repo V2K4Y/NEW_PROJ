@@ -376,9 +376,12 @@ class TaxonomyCreateHome(BaseHandler):
 
 
 class FreshDeskGetQuestionDetails(BaseHandler):
-    @privdomainauthenticated
     @userLevel8
     async def get(self):
+        if self.eg_hosttable_prefix not in [self.settings['whitelabel_priviledge_client_id'], 2]:
+            # Currently this is needed by careerbreeder team as well
+            return self.write_api_response("", False, "Not allowed on this domain")
+
         action = self.get_argument('action', None)
         if action is None:
             return self.render("admin/freshdesk_get_question_details.html")
