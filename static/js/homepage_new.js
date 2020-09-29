@@ -155,9 +155,12 @@
                             $scope.offerData = response.data.result.data;
                             $timeout(function(){
                                 if ($scope.offerData.length > 1) {
-                                    $("#NwBanner-Slider-Offer").lightSlider({
+                                   let offer_slide = $("#NwBanner-Slider-Offer").lightSlider({
                                         loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: true
                                     });
+
+                                    window.addEventListener("focus", offer_slide.play);
+                                    window.addEventListener("blur", offer_slide.pause);
                                 }
                                 else {
                                     $("#NwBanner-Slider-Offer").lightSlider({
