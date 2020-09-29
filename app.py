@@ -33,6 +33,7 @@ class Application(tornado.web.Application):
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
+            (r"/live_classes", handlers.common.LiveClasses),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             # Route for promotional landing page
@@ -75,7 +76,7 @@ class Application(tornado.web.Application):
             (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
             # API: Whitelabel Landing Page
-            (r"/api/v1/sendwhitelabelenquiry", handlers.api.WhitelabelSendEnquiry),
+            (r"/api/v1/gen_freshdesk_ticket", handlers.api.genFreshdeskTicket),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
@@ -167,6 +168,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
             (r"/wl_admin/analytics/free_test_user_details", handlers.wl_admin.FreeTestUserDetails),
             (r"/wl_admin/analytics/exam_summary", handlers.wl_admin.L2ExamSummary),
+            (r"/wl_admin/analytics/book_details", handlers.wl_admin.BookAnalytics),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),

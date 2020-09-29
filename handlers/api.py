@@ -5308,32 +5308,57 @@ class SocialSigninCredentials(BaseHandler):
 
         return self.write_api_response(response_ds)
 
-# Create ticket of Whitelable interested clients
-class WhitelabelSendEnquiry(BaseHandler):
+# Create ticket in freshdesk
+class genFreshdeskTicket(BaseHandler):
+    # This def is used to call send the Data to Freshdesk
+    async def freshdeskApiCall(self, subject, description, name, email, phone, ticket_code):
+        freshdesk_type_map = {
+            1 : 'Whitelabel Enquiry',
+            2 : 'Live Class Enquiry'
+        }
+        url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
+        headers = {'Content-Type':'application/json'}
+        ticket = {
+            'subject': subject,
+            'description': description,
+            'name': name,
+            'email': email,
+            'phone': phone,
+            'type': freshdesk_type_map[ticket_code],
+            'priority': 1,
+            'status': 2
+        }
+        # Calling FRESHDESK api to create ticket
+        async with aiohttp.ClientSession() as session:
+            await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
+
     async def post(self):
+        action = self.get_argument('action', None)
         data = escape.json_decode(self.request.body)
+
         name = data.get("name")
         email = data.get("email")
         phone = data.get("phone")
-        ins_name = data.get("ins_name")
-        msg = data.get("msg")
-        if name and email and phone and ins_name and msg:
-            url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
-            headers = {'Content-Type':'application/json'}
-            ticket = {
-                'subject': 'Whitelabel enquiry by %s' % ins_name,
-                'description': msg,
-                'name': name,
-                'email': email,
-                'phone': phone,
-                'type': 'Whitelabel Enquiry',
-                'priority': 1,
-                'status': 2
-            }
-            # Calling FRESHDESK api to create ticket
-            async with aiohttp.ClientSession() as session:
-                await session.post(url, auth = aiohttp.helpers.BasicAuth(os.getenv('FRESHDESK_API_KEY'), 'x'), headers = headers, data = escape.json_encode(ticket))
-            self.write_api_response("Success")
+        if name and email and phone:
+            if action == 'whitelable_enquiry':
+                ins_name = data.get("ins_name")
+                msg = data.get("msg")
+                ticket_code = data.get("ticket_code")
+                if ins_name and msg:
+                    await self.freshdeskApiCall('Whitelabel enquiry by %s' %(ins_name), msg, name, email, phone, ticket_code)
+                    self.write_api_response("Success")
+                else:
+                    self.write_api_response("", False, "Failed")
+            elif action == 'live_class_enquiry':
+                alternate_phone = data.get("alternate_phone")
+                if alternate_phone == '':
+                    alternate_phone = 'N/A'
+                l2_id = data.get("l2_id")
+                l2_name = data.get("l2_name")
+                msg = "Name: %s <br/> Email: %s <br/> Phone No.: %s <br/> Alternate phone no.: %s <br/> Exam Name: <a href='%s/tests/%s/%s' target='_blank'>%s</a>" %(name, email, phone, alternate_phone, self.eg_hosttable_meta['fqdn'], l2_id, seo_transform(l2_name), l2_name)
+                ticket_code = data.get("ticket_code")
+                await self.freshdeskApiCall('Live Class Booking Request', msg, name, email, phone, ticket_code)
+                self.write_api_response("Success")
         else:
             self.write_api_response("", False, "Failed")
 
