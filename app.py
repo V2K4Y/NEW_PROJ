@@ -167,6 +167,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/analytics/android", handlers.wl_admin.AndroidAnalytics),
             (r"/wl_admin/analytics/free_test_user_details", handlers.wl_admin.FreeTestUserDetails),
             (r"/wl_admin/analytics/exam_summary", handlers.wl_admin.L2ExamSummary),
+            (r"/wl_admin/analytics/book_details", handlers.wl_admin.BookAnalytics),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
