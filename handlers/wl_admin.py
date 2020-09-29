@@ -5886,6 +5886,74 @@ class SignupsAnalytics(BaseHandler):
             return self.write_api_response(DS)
 
 
+class BookAnalytics(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/analytics/book_details.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == "get_book_details":
+            order_by = self.get_argument('order_by', None)
+            search_by_exam = self.get_argument('exam_name', None)
+            page_no = int(self.get_argument('page', 1))
+            page_max_data = 50
+            offset = (page_no - 1) * page_max_data
+            optional_q = []
+            optional_args = []
+            # Add query for searching data
+            if search_by_exam:
+                search_by_exam = await self.sanitize_input(search_by_exam)
+                optional_q.append('AND L2.exam_name ILIKE $2')
+                optional_args.append('%' + (search_by_exam) + '%')
+            # Add condition for sorting data(this is not optional query) 
+            order_by_check = ''
+            if order_by:
+                check_order = order_by.split("_")
+                count_check = 'COUNT(1) %s ' if check_order[0] == 'total' else 'COUNT(EBD.test_id) %s '
+                order_by_check = count_check % ('DESC' if int(check_order[-1]) == 1 else '')
+            else:
+                order_by_check = 'L2.ID'
+            optional_q = ''.join(optional_q)
+            # Get L2 book data
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed) AS total_qc, COUNT(1) OVER() AS total_row_count
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    WHERE ETM.origin_wl_id=$1 AND ETM.visibility=9 %s
+                    GROUP BY L2.ID 
+                    ORDER BY %s LIMIT %s OFFSET %s;
+                    ''' % (self.eg_hosttable_prefix, optional_q, order_by_check, page_max_data, offset)
+                l2_book_data = await connection.fetch(q, self.eg_hosttable_prefix, *optional_args)
+
+                book_ids = []
+                for data in l2_book_data:
+                    [book_ids.append(book_id) for book_id in data['book_ids'] if book_id]
+
+                # Get book details by book ids
+                q = '''
+                    SELECT EBD.ID AS book_id, EBD.book_title AS book_title, EBD.book_subtitle AS subtitle, ETTBPA.date_created::TEXT AS updated_date
+                    FROM eg_book_details AS EBD
+                    LEFT JOIN eg_tracking_testseries_book_project_activities AS ETTBPA ON ETTBPA.book_id = EBD.ID AND ETTBPA.activity_type = 2
+                    WHERE EBD.ID = ANY($1::INT[]);
+                    ''' 
+                book_data = await connection.fetch(q, book_ids)
+
+            response_ds = dict()
+            book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date']] for _ in book_data}
+            final_book_data = []
+            for data in l2_book_data:
+                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], int(data['total_qc'])))
+            response_ds['paged_results'] = final_book_data
+            response_ds['count'] = l2_book_data[0]['total_row_count'] if l2_book_data else 0
+            return self.write_api_response(response_ds)
+
+
 class ajaxRevenueAnalytics(BaseHandler):
     @userLevel5
     async def get(self):
