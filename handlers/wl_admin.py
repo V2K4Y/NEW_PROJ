@@ -5938,7 +5938,7 @@ class BookAnalytics(BaseHandler):
             # Get L2 book data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed) AS total_qc, COUNT(1) OVER() AS total_row_count
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc, COUNT(1) OVER() AS total_row_count
                     FROM eg_tests AS L5
                     LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -5972,7 +5972,7 @@ class BookAnalytics(BaseHandler):
             book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date']] for _ in book_data}
             final_book_data = []
             for data in l2_book_data:
-                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], int(data['total_qc']), data['l2_id']))
+                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], round(data['total_qc']/data['total_tests'], 2), data['l2_id']))
             response_ds['paged_results'] = final_book_data
             response_ds['count'] = l2_book_data[0]['total_row_count'] if l2_book_data else 0
             response_ds['qc_last_updated_date'] = qc_last_updated_date
@@ -5983,7 +5983,7 @@ class BookAnalytics(BaseHandler):
             # Get L3 book data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L3.section_name AS l3_name, COUNT(1) AS total_tests, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed) AS total_qc
+                    SELECT L3.section_name AS l3_name, COUNT(1) AS total_tests, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc
                     FROM eg_tests AS L5
                     LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -5994,7 +5994,7 @@ class BookAnalytics(BaseHandler):
                     GROUP BY L3.ID;
                     ''' % self.eg_hosttable_prefix
                 l3_book_data = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
-            response_ds = [(_['l3_name'], _['total_tests'], _['l5_added_count'], int(_['total_qc'])) for _ in l3_book_data]
+            response_ds = [(_['l3_name'], _['total_tests'], _['l5_added_count'], round(_['total_qc']/_['total_tests'], 2)) for _ in l3_book_data]
             return self.write_api_response(response_ds)
 
 
