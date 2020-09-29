@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Live Classes</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" media="print" onload="this.media='all'">
+	<link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
+	<link rel="stylesheet" href="{{ static_url('css/mobile/live_class_page.css') }}" />
+</head>
+<body>
+	<div class="page_header">
+		<div class="col-xs-2 col-sm-1 blk" id="close_btn">
+			<div class="inner_blk"><i class="fa fa-angle-left back_btn_icon"></i></div>
+		</div>
+		<div class="col-xs-10 col-sm-11 blk">
+			<h2 class="page_heading">Live Classes</h2>
+			<h4 class="l2_name">
+				{% if 'exam_name' in page_data %}
+					{{ page_data['exam_name'] }}
+				{% end %}
+			</h4>
+		</div>
+	</div>
+	<div class="container page-content">
+		<div class="col-sm-12 page-banner"></div>
+		<div class="col-sm-12 live_class_desc">
+			<h4>Advantages of Live Classes</h4>
+			<ul>
+				<li>Live online classes allow interaction with students through chats and comments, which helps to make the class more dynamic, encourages debate and allows immediate answers to questions.	</li>
+				<li>Using a simple messaging system, those watching can interact with the teacher and other viewers.</li>
+			</ul>
+		</div>
+		<div class="col-sm-12 form_container">
+			<form id="booking_form" class="form-inline">
+				<div class="form-group">
+					<label class="sr-only" for="email">Name:</label>
+					<input type="text" class="form-control" id="user_name" placeholder="Full Name"  name="user_name" value="{{ page_data['user_name'] }}" required>
+				</div>
+				<div class="form-group">
+					<label class="sr-only" for="email">Phone no.:</label>
+					<input type="text" class="form-control" id="user_phone" placeholder="Phone no."  name="user_phone" value="{{ page_data['user_phone'] }}" required>
+				</div>
+				<div class="form-group">
+					<label class="sr-only" for="email">Alternate Phone no.:</label>
+					<input type="text" class="form-control" id="alternate_phone" placeholder="Alternate Phone no."  name="alternate_phone">
+				</div>
+				<div class="form-group">
+					<label class="sr-only" for="email">Email:</label>
+					<input type="email" class="form-control" id="user_email" placeholder="Email"  name="user_email" value="{{ page_data['user_email'] }}" required>
+				</div>
+				<input type="hidden" name="l2_id" id="l2_id" value="{{ page_data['l2_id'] }}">
+				<input type="hidden" name="l2_name" id="l2_name" value="{{ page_data['exam_name'] }}">
+				<input class="btn btn-lg btn-default" type="submit" name="l2_id" value="Book My Session">
+			</form>
+		</div>
+	</div>
+	<div class="alert_box">
+		<div class="alert"></div>
+	</div>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<script src="{{ static_url('js/mobile/live_class_page.js') }}"></script>
+</body>
+</html>

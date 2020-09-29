@@ -33,6 +33,7 @@ class Application(tornado.web.Application):
             (r"/cart/exam_package/(\d+)", handlers.common.PackageDetails),
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
+            (r"/live_classes", handlers.common.LiveClasses),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             # Route for promotional landing page
