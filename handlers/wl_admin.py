@@ -6441,7 +6441,7 @@ class L2ExamSummary(BaseHandler):
                 ###############################################
                 #Get Language Table Data 
                 q = '''
-                    SELECT L3.ID as id, L3.section_name as section_name, ETM.lang_supported, COUNT(1) AS test_count, SUM(ETM.qc_completed)::INTEGER AS qc_completed
+                    SELECT L3.ID as id, L3.section_name as section_name, MAX(ETM.lang_supported) AS lang_supported, COUNT(1) AS test_count, SUM(ETM.qc_completed)::INTEGER AS qc_completed
                     FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
@@ -6450,7 +6450,7 @@ class L2ExamSummary(BaseHandler):
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L3.ID
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
                     WHERE L2.ID=$1 AND ETM.origin_wl_id=$2 AND ETM.visibility=9
-                    GROUP BY ETM.lang_supported, L3.ID, LL4.popularity
+                    GROUP BY L3.ID, LL4.popularity
                     ORDER BY LL4.popularity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 results = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
