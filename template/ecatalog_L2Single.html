@@ -60,11 +60,11 @@
 		<div class="container">
 			<div class="row exam_course_details">
 				<h1 class="exam_course_heading">{{ data['seo_l2_name'] or data['L2_name'] }}</h1>
-				<div class="{% if r_data['id'] == 279 %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
+				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
 					<b ng-bind="all_test.tests_available.toLocaleString('en-IN')"></b>
 					<p ng-bind='vernacularStaticTextContent["block_1_text"][0]'></p>
 				</div>
-				{% if r_data['id'] != 279 %}
+				{% if r_data['id'] not in [276, 279] %}
 				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
 					<b ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></b>
 					<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>

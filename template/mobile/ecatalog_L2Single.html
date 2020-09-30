@@ -57,11 +57,11 @@
 							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent["start_free_test"]'></button>
 							</div>
-							<div class="{% if r_data['id'] == 279 %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
+							<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
 									<b ng-bind="all_test.tests_available.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][0]'></p>
 							</div>
-							{% if r_data['id'] != 279 %}
+							{% if r_data['id'] not in [276, 279] %}
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
 									<b ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
