@@ -5611,6 +5611,9 @@ class GramHaatUseCase(BaseHandler):
 
         elif action == 'buy_package':
             return self.render('gram_haat_page.html', page_type='buy_package')
+        
+        elif action == 'create_new_user':
+            return self.render('gram_haat_page.html', page_type='create_new_user')
 
     @authenticated
     async def post(self):
@@ -5643,3 +5646,19 @@ class GramHaatUseCase(BaseHandler):
                 res = await connection.fetchrow(q, search_text)
             response_ds = dict(res) if res else dict()
             return self.write_api_response(response_ds)
+
+        elif action == 'create_new_user':
+            user_name = await self.sanitize_input(self.get_body_argument('user_name'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            user_phone = await sanitizePhoneNo(self.get_body_argument('user_phone'))
+
+            if user_name and user_email and user_phone:
+                user_details = {
+                    'user_name': user_name,
+                    'user_email': user_email,
+                    'user_phone': user_phone,
+                    # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                    'picture': ''
+                }
+                await autoLoginSignupSSO(self, user_details, just_get_user_id=True)
+                self.write_api_response(1)
