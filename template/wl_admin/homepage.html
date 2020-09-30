@@ -49,20 +49,20 @@
                 <div class="row">
                     <!-- Heading with pagination data -->
                     <div class="col-12">
-                        <span><strong id="singup_payment_qc_title">Signup vs. Payment Volume</strong></span>
-                        <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display" style="position: absolute; right: 17px;"></span>
+                        <span><strong>Signup vs. Payment Volume</strong></span>
+                        <span class="pull-right text-muted small" id="signup_payment_chart_pagination_display"></span>
                     </div>
                     <!-- Arrow display -->
                     <div class="col-12 mb-1 noselect">
                         <span class="pull-right mt-1 mb-1" style="display: none;">
-                            <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawSignupPaymentQCBarChart(-1);"></i>
-                            <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawSignupPaymentQCBarChart(1);"></i>
+                            <i class="icons fa fa-arrow-circle-o-left bar_chart_arrow" onclick="drawSignupPaymentBarChart(-1);"></i>
+                            <i class="icons fa fa-arrow-circle-o-right bar_chart_arrow" onclick="drawSignupPaymentBarChart(1);"></i>
                         </span>
                     </div>
                     <!-- Dropdowns for duration and sort -->
                     <div class="col-12">
-                        <span style="margin: 0 1em;" style="display: none;">
-                            <select class="time_interval" id="singup_payment_time_interval" onchange="durationChangeUpdateChart(this)" required>
+                        <span style="margin: 0 1em;">
+                            <select class="time_interval" onchange="durationChangeUpdateChart(this)" required>
                             </select>
                         </span>
                         <span>

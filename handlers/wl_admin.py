@@ -4087,8 +4087,7 @@ class HomePage(BaseHandler):
             'signup_distribution': None,
             'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
             'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
-            'free_tests_attempted_distribution': None,
-            'user_passed_qc': None
+            'free_tests_attempted_distribution': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -4139,24 +4138,6 @@ class HomePage(BaseHandler):
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
-
-        if (action in ['user_passed_qc', 'all']) and (self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 2]):
-            async with self.settings['pool'].acquire() as connection:
-                # extract data for QC
-                q = '''
-                    SELECT SUM(ETM.qc_completed) AS total_completed_qc, COUNT(1) AS qc_count, L2.exam_name AS l2_name, L1.exam_name AS l1_name
-                    FROM eg_test_meta AS ETM
-                    INNER JOIN eg_tests AS ET ON ET.ID = ETM.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    WHERE ETM.origin_wl_id=$1 AND ETM.visibility=9
-                    GROUP BY L2.ID, L1.ID;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                resp = await connection.fetch(q, self.eg_hosttable_prefix)
-            response_ds['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
