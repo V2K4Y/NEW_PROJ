@@ -122,10 +122,27 @@ async def delLevel(connection, wl_clients, level, lid):
             q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]) AND level=4;" % wl_id
             await connection.execute(q, L4_ids)
         # Delete L5s from global table
+        q = '''
+            DELETE FROM eg_analytics_freshdesk_ticket_status WHERE freshdesk_ticket_id IN (
+                SELECT freshdesk_ticket_id
+                FROM eg_freshdesk_ticket_insight
+                WHERE l5_id = ANY($1::int[])
+            );
+            '''
+        await connection.execute(q, L5_ids)
+        q = "DELETE FROM eg_all_imports WHERE L5_id = ANY($1::int[]);"
+        await connection.execute(q, L5_ids)
+        q = "DELETE FROM eg_freshdesk_ticket_insight WHERE l5_id = ANY($1::int[]);"
+        await connection.execute(q, L5_ids)
+        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = ANY($1::int[]);"
+        await connection.execute(q, L5_ids)
         q = "DELETE FROM eg_test_meta WHERE ID = ANY($1::int[]);"
         await connection.execute(q, L5_ids)
         q = "DELETE FROM eg_tests WHERE ID = ANY($1::int[]);"
         await connection.execute(q, L5_ids)
+        # Delelet from re-ordering tracking table
+        q = "DELETE FROM eg_tracking_exams_reordering WHERE section_id = ANY($1::int[]);"
+        await connection.execute(q, L4_ids)
         # Delete L4s from global table
         q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]) AND level=4;"
         await connection.execute(q, L4_ids)
@@ -153,6 +170,8 @@ async def delLevel(connection, wl_clients, level, lid):
         if packages:
             q = "DELETE FROM eg_examid_package_map_theoretical WHERE package_id = ANY($1::int[]);"
             await connection.execute(q, packages)
+            q = "DELETE FROM eg_coupongroup_package_map WHERE package_id = ANY($1::int[]);"
+            await connection.execute(q, packages)
             for wl_id in wl_clients:
                 q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID = ANY($1::int[]);" % wl_id
                 await connection.execute(q, packages)
@@ -167,7 +186,10 @@ async def delLevel(connection, wl_clients, level, lid):
         for wl_id in wl_clients:
             q = "DELETE FROM eg_%s_section_subscription WHERE ID = ANY($1::int[]) AND level=3;" % wl_id
             await connection.execute(q, L3_ids)
-        # STEP 6: Delete L3 from global table
+        # STEP 6: Delete if it existed reordering tracking in table
+        q = "DELETE FROM eg_tracking_exams_reordering WHERE section_id = ANY($1::int[]);"
+        await connection.execute(q, L3_ids)
+        # STEP 7: Delete L3 from global table
         q = "DELETE FROM eg_sections WHERE ID = ANY($1::int[]) AND level=3;"
         await connection.execute(q, L3_ids)
 
@@ -205,26 +227,16 @@ async def delLevel(connection, wl_clients, level, lid):
         raise Exception
 
 
-async def main(db_commit):
-    fpath = 'C:/Users/Lenovo/Downloads/missing_levels.txt'
-    fpath = 'missing_levels.txt'
-    with open(fpath, 'r') as f:
-        lines = [i.strip() for i in f.readlines() if i.strip()]
-
+async def main():
     # Interpret
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "SELECT ID FROM eg_whitelabel_clients;"
             wl_clients = [_['id'] for _ in await connection.fetch(q)]
-
-            for ln in lines:
-                row = await interpretLevelAndIdFromLine(connection, ln)
-                print(ln, '\n   |', row, '\n')
-                if db_commit:
-                    await delLevel(connection, wl_clients, row['level'], row['lid'])
+            await delLevel(connection, wl_clients, 3, 43697)
 
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(db_commit=False))
+    loop.run_until_complete(main())
