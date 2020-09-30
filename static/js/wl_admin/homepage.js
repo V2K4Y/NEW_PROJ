@@ -20,7 +20,6 @@ var CARD_ID_URL_MAP = {                                         // Map card_id t
     'signup_distribution': '/wl_admin/analytics/signups',
     'free_tests_attempted_distribution': '/wl_admin/analytics/free_test_user_details',
 };
-var QC_BAR_CHART_DATASET = {};
 var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
 var MULTI_LINE_CHART_INSTANCE = null;                           // Holds the chart.js refernce for bar chart
 
@@ -51,12 +50,11 @@ function updateHomepageElements(days) {
         var resp_data = resp.result.data;
     
         // Prepare dataset for bar-chart, line-chart & pie-charts
-        QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data, days);
         updateGlobalLineChartDataset(resp_data['user_test_attempted']);
         // Update all homepage elements
-        drawSignupPaymentQCBarChart();                                                      // Bar-chart
+        drawSignupPaymentBarChart();                                                      // Bar-chart
         drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
         directDrawPieChart('exam_distribution');                                          // Pie-Chart
         directDrawPieChart('signup_distribution');                                        // Pie-Chart
@@ -259,30 +257,7 @@ function toggleTotalLineSeries(el, value) {
 
 //######################################################################################################################################
 
-//################################################### PAYMENT VS SIGNUP AND QC PERCENTAGE BAR CHART $#####################################################
-// Prepare dataset for QC bar chart
-function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }    // Function to round decimal values
-function createQcDatasetWithLabel(dataset) {
-    let l2_qc_ds = {}
-    $.each(dataset, function(_, node) {
-        if (node[1] == null) return;
-        if (!(node[1] in l2_qc_ds)) {
-            l2_qc_ds[node[1]] = new Set();
-        }
-        l2_qc_ds[node[1]].add(node[0]);
-    });
-
-    let final_dataset = [];
-    $.each(dataset, function(_, node) {
-        let unique_label = node[1];
-        if (l2_qc_ds[node[1]].size > 1) {
-            unique_label += ` (${node[0]})`;
-        }
-        final_dataset.push([unique_label, roundDecimals((node[2]/node[3]) * 100)])
-    });
-    return final_dataset;
-}
-
+//################################################### PAYMENT VS SIGNUP BAR CHART $#####################################################
 
 function updateGlobalBarChartDataset(api_response) {
     function deviceNameInterpret(device_name, package_name) {
@@ -339,31 +314,13 @@ function updateGlobalBarChartDataset(api_response) {
         var device_array_index = {};                                                // Dictionary to hold the index of device in BAR_CHART_DATASETS
         let signup_distribution = createDatasetOfUniqueLabels(dataset['signup_distribution']);
         let payment_distribution = createDatasetOfUniqueLabels(dataset['payment_distribution']);
-        let qc_distribution = null;
-        if (QC_BAR_CHART_DATASET != null) {
-            qc_distribution = createQcDatasetWithLabel(QC_BAR_CHART_DATASET);
-            // Check if option is not available for Qc then add
-            if ($('#bar_chart_sort_param_dropdown option[value="qc"]').length === 0) $('#bar_chart_sort_param_dropdown').append(`<option value="qc">QC</option>`);
-            // Chenge the card title if qc data is present to draw graph
-            $('#singup_payment_qc_title').html('Signup vs Payment | QC Percentage');
-        }
+
         let payment_distirbution_ds = {};
-        let qc_distribution_ds = {};
         $.each(payment_distribution, function(_, node) {
             if(node[1] == null) {
                 payment_distirbution_ds[node[0]] = node[2];
             } else {
                 payment_distirbution_ds[node[1]] = node[2];
-            }
-            
-        });
-        $.each(qc_distribution, function(_, node) {
-            qc_distribution_ds[node[0]] = node[1];
-            if (!(node[0] in payment_distirbution_ds)) {
-                BAR_CHART_DATASETS.push({
-                    'label': node[0],
-                    'value': [0, 0, 0, node[1]],
-                });
             }
         });
         // Just like in signup graph, we only show unknown primary name cases when there is no other option.
@@ -391,7 +348,6 @@ function updateGlobalBarChartDataset(api_response) {
 
             var signup_value = node[2];
             var payment_value = (payment_distirbution_ds[node[0]] || 0);
-            let qc_value = qc_distribution_ds[node[1]] || 0;
             if(node[1] != null) {
                 payment_value = payment_distirbution_ds[node[1]] || 0;
             }
@@ -405,7 +361,7 @@ function updateGlobalBarChartDataset(api_response) {
             } else {
                 BAR_CHART_DATASETS.push({
                     'label' : device_name,
-                    'value': (qc_distribution == null) ? [signup_value, payment_value, 0] : [signup_value, payment_value, 0, qc_value],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
+                    'value': [signup_value, payment_value, 0],   // Initially difference between signup and payment value is set to be zero which will be updated when signup and payment percentage volume will be calculated.
                 });
                 device_array_index[device_name] = BAR_CHART_DATASETS.length-1;
             }
@@ -413,24 +369,21 @@ function updateGlobalBarChartDataset(api_response) {
 
         // Convert absolute values in BAR_CHART_DATASETS into %. Its not done while calculating because when devices get clubbed we
         // will start aggregating approximation errors.
-        if (signup_distribution.length > 0) {
-            BAR_CHART_DATASETS.forEach(node => {
-                node['value'][0] = roundDecimals(node['value'][0]*100/total_signup_volume);
-                if(total_payment_volumne)
-                    // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
-                    node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
-                // Difference between payment and signup volume.
-                node['value'][2] = roundDecimals(node['value'][0] - node['value'][1]);
-            });
-        } else if ((qc_distribution != null) && (qc_distribution.length > 0)){
-            $('#bar_chart_sort_param_dropdown').val('qc');
-        }
+        function roundDecimals(x) { return Number(Math.round(x+'e2')+'e-2'); }
+        BAR_CHART_DATASETS.forEach(node => {
+            node['value'][0] = roundDecimals(node['value'][0]*100/total_signup_volume);
+            if(total_payment_volumne)
+                // There can be cases when "total_payment_volumne" is 0 as device type may signup but not pay necessarily
+                node['value'][1] = roundDecimals(node['value'][1]*100/total_payment_volumne);
+            // Difference between payment and signup volume.
+            node['value'][2] = roundDecimals(node['value'][0] - node['value'][1]);
+        });
     }
 
     BAR_CHART_DATASETS = [];
     aggregateDataByDeviceName(api_response);
     sortBarChartDataset();
-    // Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentQCBarChart()",
+    // Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
     // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
     $("#signup_payment_chart_pagination_display").html('');
 }
@@ -448,7 +401,7 @@ function durationChangeUpdateChart(el) {
             drawExamAnalyticsLineGraph(card_id, show_trend_graph);
         } else {
             updateGlobalBarChartDataset(resp_data);
-            drawSignupPaymentQCBarChart();
+            drawSignupPaymentBarChart();
         }
     });
 }
@@ -456,33 +409,29 @@ function durationChangeUpdateChart(el) {
 function sortParamterChangeUpdateBarChart() {
     // STEP 1: Sort dataset based on new requirement
     sortBarChartDataset();
-    // STEP 2: Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentQCBarChart()",
+    // STEP 2: Pagination data should be emptied for graph re-draw because in the function "drawSignupPaymentBarChart()",
     // we are checking for the current page number to draw plot. And empty HTML case will be treates as a case of new plot starting from page 1
     $("#signup_payment_chart_pagination_display").html('');
     // STEP 3: Plot stacked bar chart
-    drawSignupPaymentQCBarChart();
+    drawSignupPaymentBarChart();
 }
 
 function sortBarChartDataset(value=null) {
     if(value == null) {
         value = $("#bar_chart_sort_param_dropdown").val();                          // If value is null, get default selected value of 'Sort By' dropdown
     }
-    $('#singup_payment_time_interval').parent().show()
     BAR_CHART_DATASETS.sort(function(a, b) {
         if(value == 'signup') {
             return b['value'][0] - a['value'][0];                                   // Sort by signup value
         } else if(value == 'payment') {
             return b['value'][1] - a['value'][1];                                   // Sort by payment value
-        } else if (value == 'qc') {
-            $('#singup_payment_time_interval').parent().hide();
-            return b['value'][3] - a['value'][3];                                   // Sort by qc value
         } else {
             return (b['value'][2] - a['value'][2]);                                 // Sort by differnce between signup and payment value
         }
     });
 }
 
-function drawSignupPaymentQCBarChart(plot_direction=0) {
+function drawSignupPaymentBarChart(plot_direction=0) {
     /*
     This function has 2 responsibilities:
         STEP 1 - Calculate "curr_page_number" and "next_page_number" using "plot_direction". This will help in later calculations.
@@ -578,14 +527,6 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
             'difference': []
         };
 
-        if (BAR_CHART_DATASETS[0]['value'].length > 3) {
-            let dataset_ds_for_qc = {
-                "label": "QC Volume",
-                "data": [],
-                'backgroundColor': []
-            }
-            graph_ds['datasets'].push(dataset_ds_for_qc);
-        }
         var start_idx = (next_page_number-1)*MAX_BAR_CHART_PER_PAGE;
         // Below logic becomes relevant on last page when total value will be less than: start_idx+MAX_BAR_CHART_PER_PAGE
         var end_idx = Math.min(start_idx+MAX_BAR_CHART_PER_PAGE, BAR_CHART_DATASETS.length);
@@ -601,12 +542,7 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
             // Signup Value
             graph_ds['datasets'][1]['data'].push(BAR_CHART_DATASETS[idx]['value'][0]);
             graph_ds['datasets'][1]['backgroundColor'].push("#ff6384");
-            
-            if (BAR_CHART_DATASETS[idx]['value'].length > 3) {
-                // QC Value
-                graph_ds['datasets'][2]['data'].push(BAR_CHART_DATASETS[idx]['value'][3]);
-                graph_ds['datasets'][2]['backgroundColor'].push("#e67e22");
-            }
+
             // Difference Value
             graph_ds['difference'].push(BAR_CHART_DATASETS[idx]['value'][2]);
         }
@@ -688,12 +624,7 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
                         },
                         footer: function(tooltipItem, data) {
                             let difference = data.difference[tooltipItem[0]['index']];
-                            // If qc data is present then change footer text
-                            if ((BAR_CHART_DATASETS[idx]['value'].length > 3) && !(tooltipItem[0].xLabel == 'web_mobile' || tooltipItem[0].xLabel == 'web_desktop')) {
-                                return `Singup / Payment (Difference): ${difference}%`;
-                            } else {
-                                return `Difference: ${difference}%`;
-                            }
+                            return `Difference: ${difference}%`;
                         },
                         label: function(tooltipItem, data) {
                             // We are re-arranging the tool-tip information to make the "difference paramter" goto-bottom for more user-friendly experience
@@ -705,7 +636,6 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
                             }
                             var label_name = data.datasets[tooltipItem.datasetIndex].label;
                             var label_value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem['index']];
-                            if ((tooltipItem.xLabel == 'web_mobile' || tooltipItem.xLabel == 'web_desktop') && (label_name == 'QC Volume'))  return ''
                             return `${label_name}: ${label_value}%`;
                         },
                         labelColor: function(tooltipItem, chart) {
