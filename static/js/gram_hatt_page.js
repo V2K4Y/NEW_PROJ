@@ -172,3 +172,49 @@ function completeRazorpayPayment(result) {
         $("#purchase_package_btn").prop('disabled', false);
     });
 }
+
+function createNewUser() {
+    $("#create_new_user_btn").prop('disabled', true);
+    $('#create_new_user_result').html('');
+    $('#create_new_user_result').parent().hide();
+    $('#create_new_user_complete').hide();
+    let user_data = {
+        user_name: $('#user_name').val(),
+        user_email: $('#user_email').val(),
+        user_phone: $('#user_phone').val()
+    };
+    let url = '/api/v1/gram_haat/user_login?action=create_new_user';
+    $.post(url, user_data).done(function(response) {
+        if (response.status) {
+            let html = `
+                <table border="1" style="vertical-align: middle; min-width: 100%; margin: 0 auto;">
+                    <tr>
+                        <th colspan="4">
+                            <div>Newly Added User Details</div>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                    <tr>
+                        <td>${user_data.user_name}</td>
+                        <td>${user_data.user_email}</td>
+                        <td>${user_data.user_phone}</td>
+                    </tr>
+                </table>`;
+            $('#create_new_user_result').html(html);
+            $('#create_new_user_result').parent().fadeIn(200);
+            $('#create_new_user_complete').fadeIn();
+        }
+        else {
+            html = '<b>Failed</b>';
+        }
+    }).fail(function(error) {
+        alert("Something went wrong!");
+    }).always(function() {
+        $("#create_new_user_btn").prop('disabled', false);
+    });
+    return false;
+}
