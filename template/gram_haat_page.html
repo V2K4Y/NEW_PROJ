@@ -25,9 +25,9 @@
     <div style="text-align:center">
         <div id="package_details" style="max-width: 70%;margin: 0 auto;">
             <div style="border: 1px solid; padding: 10px 10px;">
-                <form onsubmit="getPackageDetails(); return false;">
-                    <span>Please enter package id to allot: </span>
-                    <input type="text" name="package_id" id="package_id" required />
+                <form onsubmit="return getPackageDetails();">
+                    <span>Please enter package Url to allot: </span>
+                    <input type="text" name="package_url" id="package_url" autocomplete="off" required />
                     <button type="submit" name="package_search_btn" id="package_search_btn">Search</button>
                 </form>
                 <div style="text-align: center; display: none;">
@@ -39,7 +39,7 @@
         <br />
         <div id="user_details" style="text-align: center; display: none; max-width: 70%; margin: 0 auto;">
             <div style="border: 1px solid; padding: 10px 10px;">
-                <form onsubmit="getUserDetails(); return false;">
+                <form onsubmit="return getUserDetails();">
                     <span>Search User By Email or Phone number: </span>
                     <input type="text" name="user_search_text" id="user_search_text" required />
                     <button type="submit" name="user_search_btn" id="user_search_btn">Search</button>
@@ -52,7 +52,7 @@
         </div>
         <div id="purchase_details" style="text-align: center; display: none;">
             <br />
-            <form onsubmit="initRazorpayPayment(); return false;">
+            <form onsubmit="return initRazorpayPayment();">
                 <button type="submit" name="purchase_package_btn" id="purchase_package_btn">Purchase</button>
             </form>
         </div>

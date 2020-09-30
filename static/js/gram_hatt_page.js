@@ -2,8 +2,16 @@ let PACKAGE_DETAILS = {};
 let USER_DETAILS = {};
 
 function getPackageDetails() {
-    let package_id = $("#package_id").val();
-    if (!package_id) return;
+    let package_url = $("#package_url").val();
+    let package_id = null;
+    try {
+        let pack_url = new URL(package_url).pathname.split('/');
+        package_id = pack_url[pack_url.length - 1];
+        package_id = Number(package_id);
+    } catch (error) {
+        return false;
+    }
+    if (!package_id) return false;
     $("#package_search_btn").prop('disabled', true);
     let data = {
         package_id: package_id
@@ -37,7 +45,7 @@ function getPackageDetails() {
                     </table>`;
             }
             else {
-                html = 'Wrong package id!';
+                html = 'Wrong package url!';
             }
             $('#package_search_result').parent().show();
             $('#package_search_result').html(html).fadeIn(200);
@@ -48,11 +56,13 @@ function getPackageDetails() {
     }).always(function() {
         $("#package_search_btn").prop('disabled', false);
     });
+    return false;
 }
 
 function getUserDetails() {
     let user_search_text = $("#user_search_text").val();
-    if (!user_search_text) return;
+    if (!user_search_text) return false;
+    $("#purchase_details").hide();
     $("#user_search_btn").prop('disabled', true);
     let data = {
         search_text: user_search_text
@@ -84,19 +94,20 @@ function getUserDetails() {
                             <td>${USER_DETAILS.user_phone}</td>
                         </tr>
                     </table>`;
+                $("#purchase_details").fadeIn(200);
             }
             else {
                 html = '<b>Wrong user email or phone no!</b>';
             }
             $('#user_search_result').parent().show();
             $('#user_search_result').html(html).fadeIn(200);
-            $("#purchase_details").fadeIn(200);
         }
     }).fail(function(error) {
         alert("Something went wrong!");
     }).always(function() {
         $("#user_search_btn").prop('disabled', false);
     });
+    return false;
 }
 
 function initRazorpayPayment() {
@@ -132,6 +143,7 @@ function initRazorpayPayment() {
     }).always(function() {
         $("#purchase_package_btn").prop('disabled', false);
     });
+    return false;
 }
 
 function completeRazorpayPayment(result) {
