@@ -5563,6 +5563,10 @@ class GramHaatUseCase(BaseHandler):
             msg_string = Padding.unpad(cipher.decrypt(ct), 16)
             return escape.json_decode(msg_string.decode())
 
+        # Theis handler only for gram-haat
+        if self.request.host != 'gram-haat.edugorilla.com':
+            return self.settings['default_handler_class'].get(self)
+
         action = self.get_argument('action', None)
 
         if action is None:
