@@ -2799,7 +2799,7 @@ class LoginHandler(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
             else:
                 # Login using email
-                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
+                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_email=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, username.lower(), hpassword)
                 self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
@@ -3217,7 +3217,7 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                     # Check if user already exists
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
-                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email) = $1;" % self.eg_hosttable_prefix
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
                             user_data = await connection.fetchrow(q, email_r)
                             if not user_data:
                                 # If user doesn't exist, then we need their phone number. This would require a partial signup flow
@@ -3384,10 +3384,10 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         if user_email:
-                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_email)=$1;" % self.eg_hosttable_prefix
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
                             user_data = await connection.fetchrow(q, user_email)
                         elif user_phone:
-                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE LOWER(user_phone)=$1;" % self.eg_hosttable_prefix
+                            q = "SELECT id, user_name, access_level FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                             user_data = await connection.fetchrow(q, user_phone)
 
                         if not user_data:
