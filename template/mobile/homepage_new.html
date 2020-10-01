@@ -370,7 +370,11 @@
 				{% else %}
 				<div class="row">
 					<div class="col-xs-12 col-sm-12">
+						{% if r_data['id'] == 279 %}
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Testimonials & Features</h2>
+						{% else %}
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h4>
+						{% end %}
 						<div class="NwH-bottomLine"></div>
 					</div>
 					<div class="col-xs-12 col-sm-12">

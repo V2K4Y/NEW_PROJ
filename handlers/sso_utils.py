@@ -133,6 +133,8 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
                 await connection.execute(q, uid)
         # Check if "ID needs to be returned" or "cookie needs to be set for AUTO-LOGIN"
         if just_get_user_id:
+            # Set header to distinguish between login & signup
+            self.set_header('x-signup', 1)
             return uid
         else:
             # AUTO-LOGIN

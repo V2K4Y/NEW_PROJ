@@ -1274,11 +1274,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if qp_review_fail_screenshots_raw_file:
                     qp_review_fail_screenshots = []
                     # Save the screenshots
-                    file_handle = qp_review_fail_screenshots_raw_file[0]
-                    qp_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
-                    qp_review_fail_screenshots.append(qp_review_screenshot_file_path)
+                    for single_screenshot in qp_review_fail_screenshots_raw_file:
+                        file_handle = single_screenshot
+                        qp_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                        qp_review_fail_screenshots.append(qp_review_screenshot_file_path)
                     qp_review_fail_screenshots = escape.json_encode(qp_review_fail_screenshots)
-
+                # return self.write_api_response("", False, "Test")
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
@@ -1324,11 +1325,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     qc_review_fail_comment = await self.sanitize_input(qc_review_fail_comment)
                 qc_review_fail_screenshots = None
                 if qc_review_fail_screenshots_raw_file:
-                    # Save the screenshots
                     qc_review_fail_screenshots = []
-                    file_handle = qc_review_fail_screenshots_raw_file[0]
-                    qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
-                    qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
+                    # Save the screenshots
+                    for review_screenshot in qc_review_fail_screenshots_raw_file:
+                        file_handle = review_screenshot
+                        qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                        qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
                     qc_review_fail_screenshots = escape.json_encode(qc_review_fail_screenshots)
                 
                 async with self.settings['pool'].acquire() as connection:
@@ -5564,7 +5566,7 @@ class GramHaatUseCase(BaseHandler):
             return escape.json_decode(msg_string.decode())
 
         # Theis handler only for gram-haat
-        if self.request.host != 'gram-haat.edugorilla.com':
+        if self.eg_hosttable_prefix != 282:
             return self.settings['default_handler_class'].get(self)
 
         action = self.get_argument('action', None)

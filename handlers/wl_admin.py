@@ -390,7 +390,6 @@ class AddQuestion(BaseHandler):
         qa_template = int(self.get_body_argument('qa_template'))
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
-        mark_qc_pass = self.get_body_argument('edit_next_qc_pass', None) == "1"
 
         '''
         "qa_topic_id" and "qa_difficulty_id" will be stored in strong form so that explicit type conversion can be avoided each time while accessing the respected ids. In "JSON", key has to be string
@@ -597,6 +596,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                     curr_que_node['max_marks'] = max_marks
                     curr_que_node['neg_marks'] = neg_marks
+                    curr_que_node['qtmpl'] = qa_template
                     curr_que_node['que'][lang_code]['q_string'] = qstring
                     curr_que_node['que'][lang_code]['q_option'] = options
                     if qa_difficulty_id is not None:
@@ -1212,8 +1212,6 @@ class TaxonomyCreateL5(BaseHandler):
             for idx_mp, mp in enumerate(mark_pos_variations):
                 if mp < 0:
                     return self.write("<h1>+ve marks cannot be negative.</h1>")
-                elif mp > 5:
-                    return self.write("<h1>+ve marks cannot be more than 5.</h1>")
                 else:
                     if mp.is_integer():
                         mark_pos_variations[idx_mp] = int(mp)
@@ -1223,8 +1221,6 @@ class TaxonomyCreateL5(BaseHandler):
             for idx_mn, mn in enumerate(mark_neg_variations):
                 if mn < 0:
                     return self.write("<h1>-ve marks cannot be negative.</h1>")
-                elif mn > 5:
-                    return self.write("<h1>-ve marks cannot be more than 5.</h1>")
                 else:
                     if mn.is_integer():
                         mark_neg_variations[idx_mn] = int(mn)
@@ -4087,7 +4083,8 @@ class HomePage(BaseHandler):
             'signup_distribution': None,
             'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
             'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
-            'free_tests_attempted_distribution': None
+            'free_tests_attempted_distribution': None,
+            'user_passed_qc': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -4138,6 +4135,21 @@ class HomePage(BaseHandler):
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
+
+        if (action in ['user_passed_qc', 'all']) and (self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 2]):
+            async with self.settings['pool'].acquire() as connection:
+                # extract data for QC
+                q = '''
+                    SELECT SUM(ETM.qc_completed) AS total_completed_qc, COUNT(1) AS qc_count, L2.exam_name AS l2_name, L1.exam_name AS l1_name
+                    FROM eg_test_meta AS ETM
+                    INNER JOIN eg_tests AS ET ON ET.ID = ETM.ID
+                    INNER JOIN eg_sections AS ES ON ES.ID = ET.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    GROUP BY L2.ID, L1.ID;
+                    '''
+                resp = await connection.fetch(q)
+            response_ds['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
@@ -5910,8 +5922,26 @@ class BookAnalytics(BaseHandler):
             # Add condition for sorting data(this is not optional query) 
             order_by_check = ''
             if order_by:
+                '''
+                Ckeck order_by by using 'order_by' argument which can contains the check value as 
+                String which for:
+
+                test  : Order by all available tests in l2
+                utest : Order by all used tests in book
+                books : Order by all available book ids in l2
+                qc    : Order by all completed percentage of qc
+                '''
                 check_order = order_by.split("_")
-                count_check = 'COUNT(1) %s ' if check_order[0] == 'total' else 'COUNT(EBD.test_id) %s '
+                if check_order[0] == 'test':
+                    count_check = 'COUNT(1) %s '
+                elif check_order[0] == 'utest':
+                    count_check = 'COUNT(EBD.test_id) %s '
+                elif check_order[0] == 'books':
+                    count_check = 'COUNT(DISTINCT EBD.book_id) %s '
+                elif check_order[0] == 'qc':
+                    count_check = 'SUM(ETM.qc_completed) %s '
+                else:
+                    count_check = 'L2.ID %s'
                 order_by_check = count_check % ('DESC' if int(check_order[-1]) == 1 else '')
             else:
                 order_by_check = 'L2.ID'
@@ -5919,15 +5949,17 @@ class BookAnalytics(BaseHandler):
             # Get L2 book data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc, COUNT(1) OVER() AS total_row_count
+                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc, COUNT(1) OVER() AS total_row_count
                     FROM eg_tests AS L5
                     LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE ETM.origin_wl_id=$1 AND ETM.visibility=9 %s
-                    GROUP BY L2.ID 
+                    GROUP BY L2.ID, L1.ID, L0.ID 
                     ORDER BY %s LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, optional_q, order_by_check, page_max_data, offset)
                 l2_book_data = await connection.fetch(q, self.eg_hosttable_prefix, *optional_args)
@@ -5953,7 +5985,7 @@ class BookAnalytics(BaseHandler):
             book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date']] for _ in book_data}
             final_book_data = []
             for data in l2_book_data:
-                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], round(data['total_qc']/data['total_tests'], 2), data['l2_id']))
+                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], round(data['total_qc']/data['total_tests'], 2), data['l2_id'], data['l0_name'], data['l1_name']))
             response_ds['paged_results'] = final_book_data
             response_ds['count'] = l2_book_data[0]['total_row_count'] if l2_book_data else 0
             response_ds['qc_last_updated_date'] = qc_last_updated_date

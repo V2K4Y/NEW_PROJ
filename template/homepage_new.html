@@ -489,7 +489,11 @@
 					</div>
 					{% else %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
+						{% if r_data['id'] == 279 %}
+						<h2 class="Nhm_heading-1 Nhm_heading-2">Testimonials & Features</h2>
+						{% else %}
 						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
+						{% end %}
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item ts_QualitySlide">
