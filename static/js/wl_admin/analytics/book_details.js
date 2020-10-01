@@ -18,7 +18,7 @@ function init() {
 
 //################################ BOOK TABLE ########################################
 
-function loadTableData(page_id = 1) {
+function loadTableData(page_id = 1, order_by=null) {
     /*
     Loads data for book detail table
         STEP 1: Generate request DS based on values from current filter
@@ -35,7 +35,7 @@ function loadTableData(page_id = 1) {
         var html_table = "", html_footer = "";
         if (json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], json_data['qc_last_updated_date'], page_id);
+            html_table = generateTableHTML(json_data['paged_results'], json_data['qc_last_updated_date'], page_id, order_by);
             // Update pagination numbers with correct URLs
             var no_of_pages = Math.ceil(json_data['count'] / PAGE_MAX_DATA);
             var pages_with_pagination = pagination(page_id, no_of_pages);
@@ -69,17 +69,21 @@ function loadTableData(page_id = 1) {
 }
 
 
-function generateTableHTML(filter_data, qc_updated_date, page_id = 1) {
+function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=null) {
     var html = "";
+    let order_by_check = ['test_0', 'test_1', 'utest_0', 'utest_1', 'books_0', 'books_1', 'qc_0', 'qc_1'];  // Ckeck given id to hide the sorting sign(up or down arrow).
+    let order_by_css = ['style="display: inline-block; cursor: pointer;"', 'style="display: none"'];
     BOOK_DATA = filter_data;
     $.each(filter_data, function (index, data) {
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * PAGE_MAX_DATA}</td>
+                <td>${data[6]}</td>
+                <td>${data[7]}</td>
                 <td>
                     <div style="display:inline-table">${data[0]}</div>
                     <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons">
-                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showL3BookDetails(${data[5]}, '${data[0]}')">
+                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showL3BookDetails(${data[5]}, '${getTimeDifferenceFromCurrentTime(qc_updated_date)}', '${data[6]}', '${data[7]}' , '${data[0]}')">
                             <i class="fa fa-clone fa-flip-horizontal"></i>
                         </button>
                     </div>
@@ -102,27 +106,38 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1) {
         <table class="table table-bordered text-center mt-2">
             <thead class="thead-light">
                 <tr>
-                    <th>#</th>
-                    <th class="pb-4">
-                        <span class="mb-4">Exam Name</span>
+                    <th style="vertical-align: middle;">#</th>
+                    <th style="vertical-align: middle;">
+                        <span>L0 Name</span>
                     </th>
-                    <th>
-                        <span class="mt-4" style="display: inline-block;">Total Available Tests</span>
-                        <span class="ml-3" id="total_test_0" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
-                        <span class="ml-1" id="total_test_1" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
+                    <th style="vertical-align: middle;">
+                        <span>L1 Name</span>
                     </th>
-                    <th>
-                        <span class="mt-4" style="display: inline-block;">Used Tests</span>
-                        <span class="ml-3" id="book_test_0" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25B2;</p></span>
-                        <span class="ml-1" id="book_test_1" style="display: inline-block; cursor: pointer;" onclick="showSortedData(this.id)"><p>&#x25BC;</p></span>
+                    <th style="vertical-align: middle;">
+                        <span>L2 Name</span>
                     </th>
-                    <th class="pb-4">
-                        <span >Total Books</span>
+                    <th style="vertical-align: middle;">
+                        <div>Total Available Tests</div>
+                        <span class="order_by ml-3" id="${order_by_check[0]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[0] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
+                        <span class="order_by ml-1" id="${order_by_check[1]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[1] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
                     </th>
-                    <th>
-                        <div>Total QC</div>
+                    <th style="vertical-align: middle;">
+                        <div>Used Tests</div>
+                        <span class="order_by ml-3" id="${order_by_check[2]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[2] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
+                        <span class="order_by ml-1" id="${order_by_check[3]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[3] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
+                    </th>
+                    <th style="vertical-align: middle;">
+                        <div>Total Books</div>
+                        <span class="order_by ml-3" id="${order_by_check[4]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[4] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
+                        <span class="order_by ml-1" id="${order_by_check[5]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[5] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
+                    </th>
+                    <th style="vertical-align: middle;">
+                        <div>
+                            <div>Total QC</div>
+                            <span class="order_by ml-3" id="${order_by_check[6]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[6] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
+                            <span class="order_by ml-1" id="${order_by_check[7]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[7] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
+                        </div>
                         <div class="text-muted small margin-left-md google_play_data_last_fetch" style="vertical-align: middle;">Last Updated ${getTimeDifferenceFromCurrentTime(qc_updated_date)} ago</div>
-                    
                     </th>
                 </tr>
             </thead>
@@ -182,7 +197,7 @@ function showBookDetails(idx) {
     return html;
 };
 
-function showL3BookDetails(l2_id, l2_name) {
+function showL3BookDetails(l2_id, qc_updated_date, l0_name, l1_name, l2_name) {
     let url = `/wl_admin/analytics/book_details?action=get_l3_book_details&l2_id=${l2_id}`
     $.getJSON(url, function(response) {
         let l3_book_data = response.result.data;
@@ -206,7 +221,9 @@ function showL3BookDetails(l2_id, l2_name) {
                                 <th>L3 Name</th>
                                 <th>Total Tests</th>
                                 <th>Used Tests</th>
-                                <th>Total QC</th>
+                                <th>Total QC
+                                    <div class="text-muted small margin-left-md google_play_data_last_fetch" style="vertical-align: middle;">Last Updated ${qc_updated_date} ago</div>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -216,7 +233,8 @@ function showL3BookDetails(l2_id, l2_name) {
         } else {
             html += `<div class="text-center">Data Not Available</div>`
         }
-        $('#myLargeModalLabel_3').html(`${l2_name} Exam L3 Breakdown`);
+        let l2_breakdown_title_html = [l0_name, l1_name, l2_name].join(' <i class="icons cui-chevron-right"></i> ')
+        $('#myLargeModalLabel_3').html(`${l2_breakdown_title_html} Exam L3 Breakdown`);
         $('#l3_book_details').html(html);
         $('#l3_book').modal('show');
     })
@@ -289,6 +307,6 @@ function getTimeDifferenceFromCurrentTime(date) {
 
 function showSortedData(order_value) {
     ORDER_VAL = order_value;
-    loadTableData();
+    loadTableData(1, ORDER_VAL);
 }
 //#######################################################################################
