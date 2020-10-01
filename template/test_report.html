@@ -863,7 +863,7 @@
                             <div class="exm_reporttabcontent text-center" ng-if="!question_passed_data[show_single_data[12]][show_single_data[13]].status || !quality_checked_data[show_single_data[12]][show_single_data[13]].status">
                                 <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_comment || quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_screenshots">
                                     <div id="screenshots_container_feedback_failed" ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_screenshots">
-                                        <img ng-src="{{!x}}" onclick="expandImage()" class="img-responsive qc_screenshot" ng-repeat="x in scJsonDcode(quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_screenshots)" />
+                                        <img ng-src="{{!x}}" onclick="expandImage(this)" class="img-responsive qc_screenshot" ng-repeat="x in scJsonDcode(quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_screenshots)" />
                                     </div>
                                     <div ng-if="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_comment">
                                         <b>Comment: </b> <span ng-bind="quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_comment"></span>
@@ -871,7 +871,7 @@
                                 </div>
                                 <div ng-if="!(quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_comment || quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_fail_screenshots) && (question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_comment || question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_screenshots)">
                                     <div id="screenshots_container_feedback_review" ng-if="question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_screenshots">
-                                        <img ng-src="{{!x}}" onclick="expandImage()" class="img-responsive qc_screenshot" ng-repeat="x in scJsonDcode(question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_screenshots)" />
+                                        <img ng-src="{{!x}}" onclick="expandImage(this)" class="img-responsive qc_screenshot" ng-repeat="x in scJsonDcode(question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_screenshots)" />
                                     </div>
                                     <div ng-if="question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_comment">
                                         <b>Comment: </b> <span ng-bind="question_passed_data[show_single_data[12]][show_single_data[13]].qp_review_fail_comment"></span>
@@ -969,7 +969,7 @@
     </div>
 </div>
 
-<div id="overrightQCModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="overrightQCModal" aria-hidden="true">
+<div id="overrightQCModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="overrightQCModal" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -997,11 +997,11 @@
     </div>
 </div>
 
-<div id="QCFailModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true">
+<div id="QCFailModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" onclick="$('#QCFailModal').modal('hide')">&times;</button>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true" ng-click="closeModal('fail')">&times;</button>
                 <h3 class="modal-title TsRt_heading">QC Fail</h4>
             </div>
             <div class="modal-body">
@@ -1091,8 +1091,8 @@
         });
     });
 
-    function expandImage() {
-        let img_scr = $('.qc_screenshot').attr('src');
+    function expandImage(el) {
+        let img_scr = $(el).attr('src');
         $('#imgExpanded').attr('src', img_scr);
         $('#expandedImgViewModaal').show();
     }
