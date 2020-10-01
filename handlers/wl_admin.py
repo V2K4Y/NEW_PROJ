@@ -390,7 +390,6 @@ class AddQuestion(BaseHandler):
         qa_template = int(self.get_body_argument('qa_template'))
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
-        mark_qc_pass = self.get_body_argument('edit_next_qc_pass', None) == "1"
 
         '''
         "qa_topic_id" and "qa_difficulty_id" will be stored in strong form so that explicit type conversion can be avoided each time while accessing the respected ids. In "JSON", key has to be string
@@ -597,6 +596,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                     curr_que_node['max_marks'] = max_marks
                     curr_que_node['neg_marks'] = neg_marks
+                    curr_que_node['qtmpl'] = qa_template
                     curr_que_node['que'][lang_code]['q_string'] = qstring
                     curr_que_node['que'][lang_code]['q_option'] = options
                     if qa_difficulty_id is not None:
@@ -1212,8 +1212,6 @@ class TaxonomyCreateL5(BaseHandler):
             for idx_mp, mp in enumerate(mark_pos_variations):
                 if mp < 0:
                     return self.write("<h1>+ve marks cannot be negative.</h1>")
-                elif mp > 5:
-                    return self.write("<h1>+ve marks cannot be more than 5.</h1>")
                 else:
                     if mp.is_integer():
                         mark_pos_variations[idx_mp] = int(mp)
@@ -1223,8 +1221,6 @@ class TaxonomyCreateL5(BaseHandler):
             for idx_mn, mn in enumerate(mark_neg_variations):
                 if mn < 0:
                     return self.write("<h1>-ve marks cannot be negative.</h1>")
-                elif mn > 5:
-                    return self.write("<h1>-ve marks cannot be more than 5.</h1>")
                 else:
                     if mn.is_integer():
                         mark_neg_variations[idx_mn] = int(mn)
