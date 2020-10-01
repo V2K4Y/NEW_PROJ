@@ -4083,7 +4083,8 @@ class HomePage(BaseHandler):
             'signup_distribution': None,
             'payment_distribution': None,                       # Store payment amount/payment transaction data which will used by payment pie chart.
             'payment_distribution_transaction': None,           # Store payment transaction data which will be used by payment_vs_signup_graph bar chart
-            'free_tests_attempted_distribution': None
+            'free_tests_attempted_distribution': None,
+            'user_passed_qc': None
         }
         # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
         datetime_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -4134,6 +4135,21 @@ class HomePage(BaseHandler):
                     ''' % (self.eg_hosttable_prefix)
                 resp = await connection.fetch(q, datetime_start, datetime_end)
             response_ds['signup_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['count']) for _ in resp]
+
+        if (action in ['user_passed_qc', 'all']) and (self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 2]):
+            async with self.settings['pool'].acquire() as connection:
+                # extract data for QC
+                q = '''
+                    SELECT SUM(ETM.qc_completed) AS total_completed_qc, COUNT(1) AS qc_count, L2.exam_name AS l2_name, L1.exam_name AS l1_name
+                    FROM eg_test_meta AS ETM
+                    INNER JOIN eg_tests AS ET ON ET.ID = ETM.ID
+                    INNER JOIN eg_sections AS ES ON ES.ID = ET.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    GROUP BY L2.ID, L1.ID;
+                    '''
+                resp = await connection.fetch(q)
+            response_ds['user_passed_qc'] = [(_['l1_name'], _['l2_name'], int(_['total_completed_qc']), _['qc_count']*100) for _ in resp]
 
         if action in ['payment_distribution', 'payment_vs_signup_graph', 'all']:
             payment_graph_type = self.get_argument('payment_graph_type', None)
