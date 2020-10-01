@@ -26,24 +26,7 @@ class ManageBookDetails(BaseHandler):
     @userLevel8
     async def get(self):
         action = self.get_argument('action')
-        if action == 'get_book_data':
-            '''
-            This action is used to get the Book Data of any particular Book ID
-            '''
-            book_id = self.get_argument('book_id', None)
-            if book_id is not None:
-                book_id = int(book_id)
-                response_ds = []
-                async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT book_id, test_id, chapter_name, test_data, qid_json_map, generate_status FROM eg_book_data WHERE book_id = $1"
-                    book_test_data_list = await connection.fetch(q, book_id)
-                for test_data_row in book_test_data_list:
-                    test_data = { 'book_id': test_data_row['book_id'], 'test_id': test_data_row['test_id'], 'chapter_name': test_data_row['chapter_name'], 'test_data': test_data_row['test_data'], 'qid_json_map': test_data_row['qid_json_map'], 'generate_status': test_data_row['generate_status'] }
-                    response_ds.append(test_data)
-
-                return self.write_api_response(response_ds)
-
-        elif action == 'get_book_details':
+        if action == 'get_book_details':
             '''
             This action is used to get the Book details of any book
             This Api get Book details by using book_id OR by using book_title, book_subtitle, edition
@@ -124,32 +107,7 @@ class ManageBookDetails(BaseHandler):
     async def post(self):
         action = self.get_argument('action', None)
         if action is not None:
-            if action == "save_book_test_data":
-                '''
-                This action is used to save the Book Data of any particular book_id and test_id
-                '''
-                book_id = self.get_body_argument('book_id', None)
-                test_id = self.get_body_argument('test_id', None)
-                chapter_name = self.get_body_argument('chapter_name')
-                test_data = self.get_body_argument('test_data')
-                qid_json_map = self.get_body_argument('qid_json_map')
-                generate_status = int(self.get_body_argument('generate_status', 0))
-                if book_id is not None:
-                    book_id = int(book_id)
-                    test_id = int(test_id)
-                    async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = "SELECT COUNT(*) AS avail FROM eg_book_data WHERE book_id = $1 AND test_id = $2"
-                            is_test_data_available = await connection.fetch(q, book_id, test_id)
-                            if is_test_data_available[0]['avail'] > 0:
-                                q = "UPDATE eg_book_data SET chapter_name = $1, test_data = $2, qid_json_map = $3, generate_status = $4 WHERE book_id = $5 AND test_id = $6"
-                                await connection.execute(q, chapter_name, test_data, qid_json_map, generate_status, book_id, test_id)
-                            else:
-                                q = "INSERT INTO eg_book_data (book_id, test_id, chapter_name, test_data, qid_json_map, generate_status) VALUES ($1, $2, $3, $4, $5, $6);"
-                                await connection.execute(q, book_id, test_id, chapter_name, test_data, qid_json_map, generate_status)
-                    return self.write_api_response(1)
-
-            elif action == "save_book_details":
+            if action == "save_book_details":
                 '''
                 This action is used to save the Book Details of any particular book
                 '''
@@ -279,5 +237,51 @@ class ManageBookOperations(BaseHandler):
                     q = "UPDATE eg_book_details SET status = $1 WHERE ID = $2"
                     await connection.execute(q, book_status, book_id)
                 return self.write_api_response(1)
+
+            elif action == 'get_book_data':
+                '''
+                This action is used to get the Book Data of any particular Book ID
+                '''
+                book_id = self.get_argument('book_id', None)
+                if book_id is not None:
+                    book_id = int(book_id)
+                    response_ds = []
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT book_id, test_id, chapter_name, test_data, generate_status FROM eg_book_data WHERE book_id = $1"
+                        book_test_data_list = await connection.fetch(q, book_id)
+                    for test_data_row in book_test_data_list:
+                        test_data = { 'book_id': test_data_row['book_id'], 'test_id': test_data_row['test_id'], 'chapter_name': test_data_row['chapter_name'], 'test_data': test_data_row['test_data'], 'generate_status': test_data_row['generate_status'] }
+                        response_ds.append(test_data)
+
+                    return self.write_api_response(response_ds)
+
+            elif action == "save_book_test_data":
+                '''
+                This action is used to save the Book Data of any particular book_id and test_id
+                '''
+                tests_data_dict_str = self.get_body_argument('tests_data_dict', None)
+                if tests_data_dict_str is not None:
+                    tests_data_dict = escape.json_decode(tests_data_dict_str)
+                    book_id = int(tests_data_dict['book_id'])
+                    tests_data = tests_data_dict['tests_data']
+                    test_ids = list()
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            for test_id in tests_data:
+                                chapter_name = tests_data[test_id]['chapter_name']
+                                test_data = tests_data[test_id]['test_data']
+                                generate_status = tests_data[test_id]['generate_status']
+                                test_id = int(test_id)
+                                q = '''
+                                    INSERT INTO eg_book_data (book_id, test_id, chapter_name, test_data, generate_status) 
+                                    VALUES ($1, $2, $3, $4, $5)
+                                    ON CONFLICT(book_id, test_id) DO UPDATE
+                                    SET chapter_name=$3, test_data=$4, generate_status=$5;
+                                    '''
+                                await connection.execute(q, book_id, test_id, chapter_name, test_data, generate_status)
+                                test_ids.append(test_id)
+                            q = "DELETE FROM eg_book_data WHERE book_id = $1 AND NOT test_id = ANY($2)"
+                            await connection.execute(q, book_id, test_ids)
+                    return self.write_api_response(1)
 
             return self.write_api_response('', False, 'Invalid data!')
