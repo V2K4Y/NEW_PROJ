@@ -1589,3 +1589,33 @@ span.select2-container.select2-container--default.select2-container--open {
 .qc_screenshot {
     cursor: pointer;
 }
+#overrightQCModal .modal-dialog, #QCFailModal .modal-dialog {
+    width: 600px;
+}
+
+#overrightQCModal .modal-body .exm_reporttabcontent, #QCFailModal .modal-body .exm_reporttabcontent {
+    max-width: 100%;
+}
+
+#screenshots_container_failed img, #screenshots_container_review img {
+    border: 1px solid lightgray;
+    margin: 11px 0;
+    min-width: 100%;
+}
+.screenshot_cointainer {
+    position: relative;
+}
+.screenshot_remove {
+    padding: 0 6px;
+    background-color: lightgrey;
+    border: 1px solid lightgray;
+    border-radius: 50%;
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    cursor: pointer;
+}
+#screenshots_container_feedback_review img, #screenshots_container_feedback_failed img {
+    border: 1px solid lightgray;
+    margin: 5px 0;
+}
