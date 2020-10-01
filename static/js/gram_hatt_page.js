@@ -178,19 +178,33 @@ function createNewUser() {
     $('#create_new_user_result').html('');
     $('#create_new_user_result').parent().hide();
     $('#create_new_user_complete').hide();
+    // Validate user_details
+    let user_name = $('#user_name').val();
+    let user_email = $('#user_email').val();
+    let user_phone = $('#user_phone').val();
+    if (!isFinite(user_phone) && user_phone.length != 10) {
+        alert('Invalid Phone No!');
+        return false;
+    }
     let user_data = {
-        user_name: $('#user_name').val(),
-        user_email: $('#user_email').val(),
-        user_phone: $('#user_phone').val()
+        user_name: user_name,
+        user_email: user_email,
+        user_phone: user_phone
     };
     let url = '/api/v1/gram_haat/user_login?action=create_new_user';
-    $.post(url, user_data).done(function(response) {
+    $.post(url, user_data).done(function(response, status, request) {
         if (response.status) {
+            let success_msg = '✔ Successfully Created New User!',
+                success_color = 'green';
+            if (!request.getResponseHeader('x-signup')) {
+                success_msg = 'This user is already added. Please allot the package directly.';
+                success_color = 'red';
+            }
             let html = `
                 <table border="1" style="vertical-align: middle; min-width: 100%; margin: 0 auto;">
                     <tr>
                         <th colspan="4">
-                            <div>Newly Added User Details</div>
+                            <div>User Details</div>
                         </th>
                     </tr>
                     <tr>
@@ -205,8 +219,10 @@ function createNewUser() {
                     </tr>
                 </table>`;
             $('#create_new_user_result').html(html);
+            $('#success_msg').html(success_msg);
             $('#create_new_user_result').parent().fadeIn(200);
-            $('#create_new_user_complete').fadeIn();
+            $('#create_new_user_complete').css('color', success_color).fadeIn();
+            $('#create_new_user_form')[0].reset();
         }
         else {
             html = '<b>Failed</b>';

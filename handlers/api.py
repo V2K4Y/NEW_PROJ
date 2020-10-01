@@ -5566,7 +5566,7 @@ class GramHaatUseCase(BaseHandler):
             return escape.json_decode(msg_string.decode())
 
         # Theis handler only for gram-haat
-        if self.request.host != 'gram-haat.edugorilla.com':
+        if self.eg_hosttable_prefix != 282:
             return self.settings['default_handler_class'].get(self)
 
         action = self.get_argument('action', None)
