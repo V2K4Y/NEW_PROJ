@@ -588,8 +588,7 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
             graph_ds['labels'].push(BAR_CHART_DATASETS[idx]['label']);
 
             // Payment Value
-            graph_ds['datasets'][0]['data'].push(100);
-            // graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
+            graph_ds['datasets'][0]['data'].push(BAR_CHART_DATASETS[idx]['value'][1]);
             graph_ds['datasets'][0]['backgroundColor'].push("#36a2eb");
 
             // Signup Value
