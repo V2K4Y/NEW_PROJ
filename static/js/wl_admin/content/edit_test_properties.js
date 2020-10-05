@@ -45,6 +45,7 @@ function updateTestDetails(l5_id) {
         }
         var qdata = JSON.parse(test_data[1]);
         var sect_data = JSON.parse(test_data[3]);
+        var custom_features = test_data[4] ? JSON.parse(test_data[4]) : {};
 
         // Update Test Details
         $('#test_details input[name="test_name"]').val(test_data[0]);                    // update test_Name Input
@@ -52,11 +53,11 @@ function updateTestDetails(l5_id) {
         $('#test_details').fadeTo(500, 1);
 
         // Update Test Section Details
-        createTestSectionCards(qdata, sect_data);
+        createTestSectionCards(qdata, sect_data, custom_features);
     });
 }
 
-function createTestSectionCards(qdata, sect_data) {
+function createTestSectionCards(qdata, sect_data, custom_features) {
     function getInputTextBox(input_name, text_visible, text_placeholder, value) {
         return `
             <div class="form-group row">
@@ -142,8 +143,18 @@ function createTestSectionCards(qdata, sect_data) {
     if(qdata.sec_timing) {
         // Trigger onclick event to show section timing for each section
         $('input[name="enable_sec_timing"]').trigger('click');
-        // Initialize the added tooltips
+        // Initialize the added tooltips`
         $('[data-toggle="tooltip"]').tooltip();
+    }
+
+    if(custom_features.show_calculator) {
+        // Check if show calculator is enabled
+        $('input[name="show_calculator"]').prop('checked', true);
+    }
+
+    if(custom_features.show_custom_instruction) {
+        // Check if show custom instruction is enabled
+        $('input[name="show_custom_instruction"]').prop('checked', true);
     }
 
     // Unhide section card
