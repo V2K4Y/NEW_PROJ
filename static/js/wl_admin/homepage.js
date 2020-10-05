@@ -391,7 +391,7 @@ function updateGlobalBarChartDataset(api_response) {
 
             var signup_value = node[2];
             var payment_value = (payment_distirbution_ds[node[0]] || 0);
-            let qc_value = qc_distribution_ds[node[1]] || 0;
+            let qc_value = qc_distribution_ds[node[1]] || null;
             if(node[1] != null) {
                 payment_value = payment_distirbution_ds[node[1]] || 0;
             }
@@ -719,7 +719,7 @@ function drawSignupPaymentQCBarChart(plot_direction=0) {
                     for (var i = 0; i < datasets[0].data.length; i++) {
                         // Get the dataset which have current value maximun to set the qc percentage label on top of hieghst volume
                         let dataset = datasets[[datasets[0].data[i], datasets[1].data[i]].indexOf(Math.max(datasets[0].data[i], datasets[1].data[i]))];
-                        if (!(labels[i] == 'web_mobile' || labels[i] == 'web_desktop' || labels[i] == 'sso') && (qc_dataset[i] != 0 || dataset.data[i] != 0))  {
+                        if ((qc_dataset[i]) && (qc_dataset[i] != 0 || dataset.data[i] != 0)) {
                         var model = dataset._meta[Object.keys(dataset._meta)[0]].data[i]._model;
                         var textY = model.y + (dataset.type == "line" ? -3 : 15);
 
