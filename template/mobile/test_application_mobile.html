@@ -192,6 +192,9 @@
                                     <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
                                 </ul>
                             </li>
+                            <li ng-if="custom_features.show_custom_instruction">
+                                {{!all_lang_instructions.page_2.custom_instructions[viewLangINS]}}
+                            </li>
                         </ol>
 					</div>
 					<div class="MobN_Qs_startExam">
