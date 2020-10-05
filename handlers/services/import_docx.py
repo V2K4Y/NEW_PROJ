@@ -1,5 +1,6 @@
 from pypandoc import convert_file
 import hashlib, json, os, requests, sys
+from shutil import rmtree
 
 
 def update_import_status(import_id, import_status, import_msg, user_cookie, base_api_url):
@@ -74,6 +75,7 @@ def importDoc(session_id , user_cookie , testData):
 
 	if html.find('[Q]') < 0:
 		import_msg = "Question Not available In Docx file."
+		rmtree(docx_file_folder_path)
 		update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 		exit()
 	questions = html.split('[Q]')	# Split all Question from html string
@@ -113,6 +115,7 @@ def importDoc(session_id , user_cookie , testData):
 		break_question = question.split('[ANS]')
 		if len(break_question) == 1:
 			import_msg = "Answer Not available in question %s" %(qno)
+			rmtree(docx_file_folder_path)
 			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 			exit()
 
@@ -121,6 +124,7 @@ def importDoc(session_id , user_cookie , testData):
 
 		if len(extract_question_option) == 1:
 			import_msg = "Option not available or not started with (a) in question %s" %(qno)
+			rmtree(docx_file_folder_path)
 			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 			exit()
 
@@ -160,6 +164,7 @@ def importDoc(session_id , user_cookie , testData):
 
 		if answer_index >= len(answer_arr):
 			import_msg = "Invalid answer in question %s" %(qno)
+			rmtree(docx_file_folder_path)
 			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 			exit()
 			
