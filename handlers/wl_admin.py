@@ -1323,7 +1323,7 @@ class ContentEditTestProperties(BaseHandler):
             l5_id = int(self.get_argument('l5_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.duration, ET.sect_data
+                    SELECT ET.test_name, ET.qdata, ET.duration, ET.sect_data, ETM.custom_features
                     FROM eg_tests AS ET 
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
                     WHERE ET.id=$1 AND ETM.origin_wl_id=$2;
@@ -1331,7 +1331,7 @@ class ContentEditTestProperties(BaseHandler):
                 res = await connection.fetchrow(q, l5_id, self.eg_hosttable_prefix)
             data = []
             if res:
-                data = [res['test_name'], res['qdata'], res['duration'], res['sect_data']]
+                data = [res['test_name'], res['qdata'], res['duration'], res['sect_data'], res['custom_features']]
             self.write_api_response(data)
 
     @userLevel6
@@ -1344,10 +1344,12 @@ class ContentEditTestProperties(BaseHandler):
             sec_ids = self.get_body_arguments('sec_id')
             disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+            show_calculator = self.get_body_argument('show_calculator', None) == '1'
+            show_custom_instruction = self.get_body_argument('show_custom_instruction', None) == '1'
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.qdata, ET.sect_data, ETM.lang_supported
+                    SELECT ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
                     WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
@@ -1357,6 +1359,7 @@ class ContentEditTestProperties(BaseHandler):
             qdata = escape.json_decode(res['qdata'])
             sect_data = escape.json_decode(res['sect_data'])
             lang_supported = escape.json_decode(res['lang_supported'])
+            custom_features = escape.json_decode(res['custom_features']) if res['custom_features'] else dict()
 
             user_aggregated_sec_dataset = dict()
             for sec_id in sec_ids:
@@ -1383,6 +1386,10 @@ class ContentEditTestProperties(BaseHandler):
             qdata['sec_timing'] = enable_sec_timing
             # Update Test duration
             qdata['test_time'] = duration
+            # Update Show/Hide Calculator
+            custom_features['show_calculator'] = show_calculator
+            # Update Show/Hide Calculator
+            custom_features['show_custom_instruction'] = show_custom_instruction
             # Update Section name and section timing in qdata
             for sec_data in qdata['sec_details']:
                 if sec_data['sec_id'] in user_aggregated_sec_dataset:
@@ -1432,10 +1439,13 @@ class ContentEditTestProperties(BaseHandler):
             # Encode data so as to store in the database
             qdata = escape.json_encode(qdata)
             sect_data = escape.json_encode(sect_data)
+            custom_features = escape.json_encode(custom_features)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET test_name=$1, qdata=$2, sect_data=$3, duration=$4 WHERE ID=$5;"
                     await connection.execute(q, test_name, qdata, sect_data, duration, l5_id)
+                    q = "UPDATE eg_test_meta SET custom_features=$1 WHERE ID=$2;"
+                    await connection.execute(q, custom_features, l5_id)
             self.write_api_response(1)
 
 
