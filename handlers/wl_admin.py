@@ -5939,7 +5939,7 @@ class BookAnalytics(BaseHandler):
                 elif check_order[0] == 'books':
                     count_check = 'COUNT(DISTINCT EBD.book_id) %s '
                 elif check_order[0] == 'qc':
-                    count_check = 'SUM(ETM.qc_completed) %s '
+                    count_check = '(SUM(ETM.qc_completed) / COUNT(1)) %s '
                 else:
                     count_check = 'L2.ID %s'
                 order_by_check = count_check % ('DESC' if int(check_order[-1]) == 1 else '')
