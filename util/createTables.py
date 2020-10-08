@@ -2582,6 +2582,7 @@ CREATE TABLE eg_book_data(
     test_data TEXT,
     generate_status INTEGER NOT NULL DEFAULT 0,
     UNIQUE (book_id, test_id),
+    PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
 );
@@ -2601,6 +2602,32 @@ CREATE TABLE eg_book_queue(
     book_id INTEGER UNIQUE NOT NULL,
     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
+);
+'''
+
+'''
+Holds records of Book's chapter QC
+    • chapter_id                        : ID of book's chapter
+    • qc_user_id                        : User ID who has done QC
+    • qc_date                           : Timestamp when QC is being done
+    • passed_qc_review_fail_user_id     : User ID who has failed the passed QC
+    • passed_qc_review_fail_date        : Passed QC Failed date
+    • status                            : QC status (True: QC Passed, NULL: QC Failed)
+'''
+eg_book_chapter_quality_check_tracking = '''
+CREATE TABLE eg_book_chapter_quality_check_tracking (
+    ID SERIAL NOT NULL,
+    chapter_id INTEGER NOT NULL,
+    qc_user_id INTEGER NOT NULL,
+    qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    passed_qc_review_fail_user_id INTEGER,
+    passed_qc_review_fail_date TIMESTAMP WITH TIME ZONE,
+    status BOOLEAN DEFAULT TRUE,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (chapter_id) REFERENCES eg_book_data(ID),
+    FOREIGN KEY (qc_user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (passed_qc_review_fail_user_id) REFERENCES eg_1_users(ID),
+    UNIQUE (chapter_id, status)
 );
 '''
 
@@ -2763,6 +2790,7 @@ async def addMainTables(pool):
             await connection.execute(eg_book_details)
             await connection.execute(eg_book_data)
             await connection.execute(eg_book_queue)
+            await connection.execute(eg_book_chapter_quality_check_tracking)
             await connection.execute(eg_quizes)
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)

@@ -22,6 +22,53 @@ class CreateBookTestDataZip(BaseHandler):
             return self.write_api_response("Access denied!")
 
 
+class SubmitChapterQualityCheckData(BaseHandler):
+    @userLevel8
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == "chapter_quality_check":
+            '''
+            This action is used to set qc status (QC Pass or QC Fail) of book's chapter.
+            '''
+            qc_type = self.get_argument('qc_type')
+
+            if qc_type == 'pass':
+                chapter_id = int(self.get_body_argument('chapter_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_book_chapter_quality_check_tracking (chapter_id, qc_user_id) 
+                            VALUES ($1, $2) 
+                            RETURNING ID;
+                            '''
+                        qc_id = await connection.fetchval(q, chapter_id, self.current_user)
+
+                return_ds = {
+                    'id': qc_id,
+                    'qc_user_name': self.current_user_name
+                }
+                return self.write_api_response(return_ds)
+
+            elif qc_type == 'fail':
+                qc_id = int(self.get_body_argument('qc_id'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_book_chapter_quality_check_tracking
+                            SET status=$1, passed_qc_review_fail_user_id=$2, passed_qc_review_fail_date=NOW() at time zone 'utc'
+                            WHERE ID=$3;
+                            '''
+                        await connection.execute(q, None, self.current_user, qc_id)
+
+                return_ds = { 'passed_qc_review_fail_user_name': self.current_user_name }
+                return self.write_api_response(return_ds)
+
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
 class ManageBookDetails(BaseHandler):
     @userLevel8
     async def get(self):
