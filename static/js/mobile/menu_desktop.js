@@ -52,8 +52,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 $('.MobTs_Promo_code').css('top', '48%');
             }
             else{
-                $('.mob_app_Div').css('display', "block");
-                if(location.host == 'testseries.edugorilla.com') {
+                if ($('.mob_app_Div')[0]) {
+                    $('.mob_app_Div').css('display', "block");
                     $('header').css('margin-bottom', "150px");
                 }
             }
