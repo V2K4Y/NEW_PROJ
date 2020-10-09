@@ -4183,7 +4183,7 @@ class HomePage(BaseHandler):
 
                 if payment_graph_type == 'amount':
                     q = '''
-                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, SUM(amount)::FLOAT AS amount
+                        SELECT XDA.device_name, APP.package_name, L2.exam_name AS l2_name, SUM(amount)::FLOAT AS amount, COUNT(PT.user_id) AS user_count
                         FROM eg_%s_payment_transactions AS PT
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
@@ -4192,8 +4192,8 @@ class HomePage(BaseHandler):
                         WHERE PT.coupon_id IS NULL AND PT.date_created BETWEEN $1 AND $2
                         GROUP BY XDA.ID, APP.ID, L2.ID;
                         ''' % (self.eg_hosttable_prefix)
-                    resp = await connection.fetch(q, datetime_start, datetime_end)
-                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount']) for _ in resp]
+                    resp = await connection.fetch(q, datetime_start, datetime_end)  
+                    response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
 
         if action in ['free_tests_attempted_distribution', 'all']:

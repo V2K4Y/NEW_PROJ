@@ -56,19 +56,23 @@ var notify_mo_engage_user_login_signup;
                 return false;
             }
         }
-        notify_mo_engage_user_login_signup = function(source="edugorilla", event="login"){
+        notify_mo_engage_user_login_signup = function(source="edugorilla", event="Login_Web"){
             // source can also be equal to "google","facebook" this is used to differentiate the type of login
             // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
             $.get("/api/v2/mytests/profilecard", function(response){
                 if (response.status) {
-                    Moengage.add_user_name(response.result.data.name);
-                    Moengage.add_email(response.result.data.email);
-                    Moengage.add_mobile(response.result.data.phone_no);
-                    Moengage.add_user_attribute("address", response.result.data.address);
-                    Moengage.add_unique_user_id(response.result.data.user_id);
-                    Moengage.track_event(event, {
-                        "source": source
-                    });
+                    try {
+                        Moengage.add_user_name(response.result.data.name);
+                        Moengage.add_email(response.result.data.email);
+                        Moengage.add_mobile(response.result.data.phone_no);
+                        Moengage.add_user_attribute("address", response.result.data.address);
+                        Moengage.add_unique_user_id(response.result.data.user_id);
+                        Moengage.track_event(event, {
+                            "source": source
+                        });
+                    } catch(err) {
+                        console.log("Moengage Error : " + err)
+                    }
                 }
                 setTimeout(function() {
                     window.location.href = getUrlArgument("next");

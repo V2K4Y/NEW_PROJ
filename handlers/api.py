@@ -1220,7 +1220,6 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                     WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
                     ORDER BY qc_date DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                print(q)
                 res = await connection.fetch(q, test_id, q_id, lang_code)
             # DS: [status, qc_date, qc_user_name, qc_review_fail_date, qc_review_user_name, verification_type, passed_qc_review_fail_date, passed_qc_review_fail_user_name]
             response_ds = [

@@ -847,7 +847,11 @@ function updateGlobalPieChartDataset(api_response, days) {
             let unique_label_dataset = [];
             $.each(dataset, function(_, node) {
                 if(node[2] == null) {
-                    unique_label_dataset.push([node[0], node[1], node[3], node[1]]);
+                    if ($('select[name="payment_graph_type"]').val() == 'amount') {
+                        unique_label_dataset.push([node[0], node[1], node[3], node[1], node[4]]);
+                    } else {
+                        unique_label_dataset.push([node[0], node[1], node[3], node[1]]);
+                    }
                     return;
                 }
                 let new_label = node[2];
@@ -855,7 +859,11 @@ function updateGlobalPieChartDataset(api_response, days) {
                     // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
                     new_label += ` (${node[1]})`;
                 }
-                unique_label_dataset.push([node[0], new_label, node[3], node[1]]);
+                if ($('select[name="payment_graph_type"]').val() == 'amount') {
+                    unique_label_dataset.push([node[0], new_label, node[3], node[1], node[4]]);
+                } else {
+                    unique_label_dataset.push([node[0], new_label, node[3], node[1]]);
+                }
             });
             return unique_label_dataset;
         }
@@ -884,7 +892,11 @@ function updateGlobalPieChartDataset(api_response, days) {
         function generateSortedLabelPieChartDS(dataset) {
             let sortable = [], total_value = 0;
             $.each(dataset, function(key, node) {
-                sortable.push([key, node['package'], node['value']]);
+                if (node.hasOwnProperty('count')) {
+                    sortable.push([key, node['package'], node['value'], node['count']]);
+                } else {
+                    sortable.push([key, node['package'], node['value']]);
+                }
                 total_value += node['value'];
             })
             sortable = sortable.sort(function(a, b) {
@@ -902,7 +914,7 @@ function updateGlobalPieChartDataset(api_response, days) {
                 let percentage_vlaue = parseFloat(((data[2] / total_value) * 100).toFixed(2))
                 pie_chart_ds['data_values'].push(percentage_vlaue);
                 pie_chart_ds['packages'].push(data[1]);
-                download_report.push([data[0], percentage_vlaue, data[2]])
+                download_report.push(data.length==4 ? [data[0], percentage_vlaue, data[2], data[3]] : [data[0], percentage_vlaue, data[2]])
 
             });
             let pie_chart_and_download_ds = {
@@ -952,10 +964,18 @@ function updateGlobalPieChartDataset(api_response, days) {
                 data_grouped_by_label[device] = {};
             }
             if(!(android_package in data_grouped_by_label[device])) {
-                data_grouped_by_label[device][android_package] = {
-                    'package': node[3],
-                    'value': 0
-                };
+                if (node.length == 5) {
+                    data_grouped_by_label[device][android_package] = {
+                        'package': node[3],
+                        'value': 0,
+                        'count': node[4]
+                    };
+                } else {
+                    data_grouped_by_label[device][android_package] = {
+                        'package': node[3],
+                        'value': 0,
+                    };
+                }
             }
             data_grouped_by_label[device][android_package]['value'] += node[2];
         });
@@ -1079,11 +1099,11 @@ function clickEventDrawPieChart(evt, el, chart_level=0, curr_label=null, toggle=
             var curr_arrow_node = $(`#${card_id} .arrow_level_${chart_level}`);
             var next_arrow_node = $(`#${card_id} .arrow_level_${chart_level+1}`);
             toggleNodes(curr_arrow_node, next_arrow_node);                          // Make current level arrow invisible, and next visible
-            toggleNodes($(el).parent(), next_chart_node);                           // Hide current Pie-chart wrapper, and make the next one visible
+            toggleNodes($(el).parent(), next_chart_node);                           // Hide current Pie-chart wrapper, and make the next one 
+            $(`#${card_id}_download_csv_btn`).css('display', 'inline-block');
         }
         // Draw pie charts
         drawPieChart(dataset, next_chart_node, hover);                              // Draw next pie chart, as it gets destroyed
-        $(`#${card_id}_download_csv_btn`).css('display', 'inline-block');
     }
 }
 
@@ -1102,7 +1122,7 @@ function backArrowClick(object, level=1) {
     }
     // Delete saved state of pie chart
     delete PIE_CHART_CLICK_STATE_LABEL[card_id][level-1];
-    $(card_id + '_download_csv_btn').css('display', 'none');
+    $(`#${card_id}_download_csv_btn`).css('display', 'none');
 }
 
 function updatePieChart(el) {
@@ -1261,12 +1281,21 @@ function toggleNodes(curr_wrapper_node, next_wrapper_node) {
 function downloadReport(id=null) {
     if (id) {
         let download_data = PIE_CHART_DATASETS[id + '_download_data']
-        let csvColumnNames = 'Exam Name,User Count,Percentage\n';
-        let csvData = csvColumnNames;
         let filename = `${id}_report_(${PIE_CHART_DATASETS['current_days']} days).csv`;
-        $.each(download_data, function(_, value) {
-            csvData += `"${value[0]}","${value[2]}","${value[1]}"\n` 
-        })
+        let csvData = null;
+        if (id == 'payment' && $('select[name="payment_graph_type"]').val() == 'amount') {
+            let csvColumnNames = 'Exam Name,amount,Percentage,user_count\n';
+            csvData = csvColumnNames;
+            $.each(download_data, function(_, value) {
+                csvData += `"${value[0]}","${value[2]}","${value[1]}","${value[3]}"\n` 
+            });
+        } else {
+            let csvColumnNames = 'Exam Name,User Count,Percentage\n';
+            csvData = csvColumnNames;
+            $.each(download_data, function(_, value) {
+                csvData += `"${value[0]}","${value[2]}","${value[1]}"\n` 
+            });
+        }
         // Check if the element is already in DOM
         if (!document.getElementById("csvHiddenLink")) {
             $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
