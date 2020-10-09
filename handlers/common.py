@@ -435,7 +435,51 @@ class PaymentFailure(BaseHandler):
     @authenticated
     def post(self):
         self.write("<h1>Damn ! The payment failed miserably.</h1>")
+
 ##############################################
+# Used Coupon Analytics
+
+class UsedCouponAnalytics(BaseHandler):
+    '''
+    This handler is responsible to show data of transactions according to the coupons
+    '''
+    @authenticated
+    async def get(self):
+        # This handler only for onlinetest.examfitsolution.co.in
+        if self.eg_hosttable_prefix != 216:
+            return self.settings['default_handler_class'].get(self)
+
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render('analytics/used_coupon_analytics.html', rdata=self.eg_hosttable_meta)
+        
+        elif action == 'get_data':
+            coupon_code = await self.sanitize_input(self.get_argument('coupon_code'))
+            page = int(self.get_argument('page', 1))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.user_name, PT.amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_count
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.user_id=EU.ID
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID=PT.package_id
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID=PT.coupon_id
+                    WHERE EC.coupon_code=$1
+                    ORDER BY PT.date_created DESC LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res = await connection.fetch(q, coupon_code, max_items_per_page, offset)
+            
+            response_ds = {
+                'paged_result': [ [_['user_name'], _['amount'], _['date_created']] for _ in res],
+                'total_count': res[0]['total_count'] if res else 0
+            }
+            return self.write_api_response(response_ds)
+        
+        else:
+            return self.write_api_response('', False, 'Invalid Request!')
 
 ##############################################
 # 404 page

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Used Coupon Analytics</title>
+    <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
+    <style>
+        table td {
+            vertical-align: middle;
+            padding: 8px;
+        }
+        button.page-item.active {
+            background-color: lightgrey;
+        }
+    </style>
+</head>
+<body>
+    <div style="text-align:center">
+        <h2>Used Coupon Analytics</h2>
+    </div>
+    <div style="text-align:center">
+        <div id="package_details">
+            <div>
+                <form onsubmit="getCouponUsedUsers(); return false;">
+                    <span>Please enter coupon code: </span>
+                    <input type="text" name="coupon_code" id="coupon_code" autocomplete="off" required />
+                    <button type="submit" name="search_btn" id="search_btn">Search</button>
+                </form>
+                <div style="text-align: center; display: none;">
+                    <br />
+                    <div id="user_details"></div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; display: none;">
+            <br>
+            <div id="pagination_footer"></div>
+        </div>
+    </div>
+    <script src="{{ static_url('js/analytics/used_coupon_analytics.js') }}"></script>
+</body>
+</html>
