@@ -325,6 +325,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/insert_student_lead", handlers.api.InsertStudentLead),
             ##########################################################################################
             (r"/api/v1/gram_haat/user_login", handlers.api.GramHaatUseCase),
+            ##########################################################################################
+            (r"/analytics/used_coupons", handlers.common.UsedCouponAnalytics)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
