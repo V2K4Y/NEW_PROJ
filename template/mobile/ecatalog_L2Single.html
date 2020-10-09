@@ -20,7 +20,7 @@
 	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}" media="print" onload="this.media='all'">
 	<script>
-		Moengage.track_event("View_Category_L2", {
+		Moengage.track_event("View_Category_L2_Web", {
 			"Name": "{{ data['L2_name'] }}",
 			"L2_id": "{{ data['L2_id'] }}",
 			"Parent_L1": "{{ data['L1_name'] }}",
@@ -208,11 +208,11 @@
 																	<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
 																{% if r_data.get('whitelabel_priviledge_client') %}
-																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 																{% else %}
-																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 																{% end %}
 															</div>
 															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">

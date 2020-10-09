@@ -250,7 +250,7 @@
 		};
         $scope.start_test = function () {
         	$scope.ajaxLoading = true;
-			$scope.moengageEvent("Start_test");
+			$scope.moengageEvent("Start_test_Web");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
         		if (response.data.status) {
 					$scope.test_status = 1;
@@ -831,7 +831,7 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
-			$scope.moengageEvent("Submit_test");
+			$scope.moengageEvent("Submit_test_Web");
 			angular.element('#submitTestProgressModal').modal('show');
 			$scope.onGoingTestSubmit = true;
 			var data = {

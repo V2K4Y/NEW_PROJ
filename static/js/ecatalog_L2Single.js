@@ -369,6 +369,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(val){
 			location.href = val;
 		}
+		Moengage.track_event('Buy_now_Web', {
+			'exam_id' : l2_id
+		});
 	}
 	var refreshData = function(html) {
 		if (!html) return;
@@ -680,5 +683,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		return languageCode
 	};
+
+	// Moengage event to send re-attempt test info
+	$scope.re_attemptMoengageEvent = function (paper) {
+		Moengage.track_event('Re_attempt_Web', {
+			'test_name' : paper[0],
+			'test_id' : paper[5].split('/')[2]
+		});
+	}
+	// Moengage event to send free test info
+	$scope.freeTestMoengageEvent = function (paper) {
+		if (paper[9]) {
+			Moengage.track_event('Free_test_Web', {
+				'test_name' : paper[0],
+				'test_id' : paper[5].split('/')[2]
+			});
+		}
+	}
 }]);
 })(angular);
