@@ -1933,25 +1933,24 @@ CREATE TABLE eg_%s_quiz_ranker (
 
 '''
 This table is created for save ids data of quiz where it has following columns:
-    • q_id      : ID of question
-    • test_id      : ID of test in which question belongs
-    • sec_id      : ID of section
-    • quiz_id      : ID of quiz in which question belongs
+    • q_id          : ID of question
+    • section_id    : ID of section
+    • test_id       : ID of test in which question belongs
+    • quiz_id       : ID of quiz in which question belongs
 '''
-
 eg_generated_quiz_ids_data = '''
-    CREATE TABLE eg_generated_quiz_ids_data(
-        ID SERIAL NOT NULL,
-        q_id VARCHAR(64) NOT NULL,
-        test_id INTEGER NOT NULL,
-        quiz_id INTEGER NOT NULL,
-        section_id VARCHAR(64) NOT NULL,
-        PRIMARY KEY (ID),
-        UNIQUE (test_id, quiz_id, section_id, q_id),
-        FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
-        FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
-    );
-    '''
+CREATE TABLE eg_generated_quiz_ids_data (
+    ID SERIAL NOT NULL,
+    q_id VARCHAR(64) NOT NULL,
+    section_id VARCHAR(64) NOT NULL,
+    test_id INTEGER NOT NULL,
+    quiz_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    UNIQUE (test_id, quiz_id, section_id, q_id),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (quiz_id) REFERENCES eg_quizes(ID)
+);
+'''
 
 ########################################## DATA TRACKING TABLES #######################################################
 
