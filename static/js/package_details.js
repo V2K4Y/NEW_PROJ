@@ -93,7 +93,7 @@
 						'quantity': 1
 					}; // Added product detail in a global variable for E-Commerce Analytics Tracking
 					triggerECommerceTracking('view');
-					triggerMoenageTracking('Click_offer_Package');
+					triggerMoenageTracking('Click_offer_Package_Web');
 					$scope.refreshDESC($scope.product[0], $scope.product[1]);
 					//if this package is purchased earlier by user and it is currently active
 					if($scope.product[7]){
@@ -273,7 +273,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', gateway_type);
-			triggerMoenageTracking('Payment_Initiate', gateway_type);
+			triggerMoenageTracking('Payment_inititation_Web', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -355,7 +355,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', 'razor');
-			triggerMoenageTracking('Payment_Initiate', 'razor');
+			triggerMoenageTracking('Payment_inititation_Web', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -728,5 +728,9 @@ async function triggerMoenageTracking(event, extra_param="") {
 	else {
 		event_param['View_Offer'] = 'Other';
 	}
-	Moengage.track_event(event, event_param);
+	try {
+		Moengage.track_event(event, event_param);
+	} catch(err) {
+		console.log("Moengage Error : " + err)
+	}
 }
