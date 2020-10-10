@@ -22,7 +22,42 @@ class CreateBookTestDataZip(BaseHandler):
             return self.write_api_response("Access denied!")
 
 
-class SubmitChapterQualityCheckData(BaseHandler):
+class ChapterQualityCheckData(BaseHandler):
+    @userLevel8
+    async def get(self):
+        book_id = int(self.get_argument('book_id'))
+        return_ds = dict()
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT ID AS chapter_id FROM eg_book_data WHERE book_id = $1;"
+            res = await connection.fetch(q, book_id)
+            chapter_ids = [chapter_detail['chapter_id'] for chapter_detail in res]
+
+            q = '''
+                SELECT BD.ID AS chapter_id, BD.test_id, BD.chapter_name, BQC.ID AS qc_id, BQC.qc_date::TEXT, BQC.passed_qc_review_fail_date::TEXT, BQC.status, EU.user_name AS qc_username, EURF.user_name AS passed_qc_review_fail_username 
+                FROM eg_book_chapter_quality_check_tracking AS BQC 
+                INNER JOIN eg_book_data AS BD ON BD.id = BQC.chapter_id 
+                INNER JOIN eg_1_users AS EU ON EU.ID = BQC.qc_user_id
+                LEFT JOIN eg_1_users AS EURF ON EURF.ID = BQC.passed_qc_review_fail_user_id
+                WHERE  BD.ID = ANY($1::int[])
+                ORDER BY BQC.ID DESC;
+                '''
+            qc_details = await connection.fetch(q, chapter_ids)
+
+        for qc_detail in qc_details:
+            if qc_detail['test_id'] not in return_ds:
+                return_ds[qc_detail['test_id']] = {
+                    'qc_id': qc_detail['qc_id'],
+                    'chapter_id': qc_detail['chapter_id'],
+                    'chapter_name': qc_detail['chapter_name'],
+                    'qc_username': qc_detail['qc_username'],
+                    'qc_date': qc_detail['qc_date'],
+                    'passed_qc_review_fail_username': qc_detail['passed_qc_review_fail_username'],
+                    'passed_qc_review_fail_date': qc_detail['passed_qc_review_fail_date'],
+                    'status': qc_detail['status']
+                }
+        return self.write_api_response(return_ds)
+
     @userLevel8
     async def post(self):
         action = self.get_argument('action', None)
@@ -294,10 +329,10 @@ class ManageBookOperations(BaseHandler):
                     book_id = int(book_id)
                     response_ds = []
                     async with self.settings['pool'].acquire() as connection:
-                        q = "SELECT book_id, test_id, chapter_name, test_data, generate_status FROM eg_book_data WHERE book_id = $1"
+                        q = "SELECT ID AS chapter_id, book_id, test_id, chapter_name, test_data, generate_status FROM eg_book_data WHERE book_id = $1"
                         book_test_data_list = await connection.fetch(q, book_id)
                     for test_data_row in book_test_data_list:
-                        test_data = { 'book_id': test_data_row['book_id'], 'test_id': test_data_row['test_id'], 'chapter_name': test_data_row['chapter_name'], 'test_data': test_data_row['test_data'], 'generate_status': test_data_row['generate_status'] }
+                        test_data = { 'chapter_id': test_data_row['chapter_id'], 'book_id': test_data_row['book_id'], 'test_id': test_data_row['test_id'], 'chapter_name': test_data_row['chapter_name'], 'test_data': test_data_row['test_data'], 'generate_status': test_data_row['generate_status'] }
                         response_ds.append(test_data)
 
                     return self.write_api_response(response_ds)
