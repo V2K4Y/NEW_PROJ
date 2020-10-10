@@ -1897,7 +1897,12 @@ class RecentExams(BaseHandler):
 
         if action == 'get_l2_exams':
             page_no = int(self.get_argument('page'))
-            offset = (page_no - 1) * 50
+            limit = self.get_argument('limit', None)
+            if limit == 'ALL' :
+                offset = 0
+            else:
+                offset = (page_no - 1) * 50
+                limit = 50
             response_ds = {
                 'count': 0,
                 'paged_results': {
@@ -1909,23 +1914,17 @@ class RecentExams(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Inner join needs to be done becuase there are abandoned L2s floating around which needs to be cleaned
                 # Ones they are cleaned, we can go with direct count using level 2 checks
-                q_count = '''
-                    SELECT COUNT(1)
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription  AS LL2 ON LL2.ID = L2.ID
-                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
-                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
-                    WHERE L2.level=2
-                    ''' % (self.eg_hosttable_prefix)
                 q_data = '''
-                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT
+                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.date_created::TEXT, ARRAY_AGG(AAP.package_name) AS package_names, COUNT(1) OVER() as total_count
                     FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID 
                     INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    LEFT JOIN eg_android_app_packages AS AAP ON AAP.l2_id=L2.ID
                     WHERE L2.level=2
+                    GROUP BY L2.ID, L1.ID, L0.ID
                     ORDER BY L2.date_created DESC, L2.ID DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, limit, offset)
                 q = '''
                     SELECT L2.ID AS l2_id, COUNT(1) AS l5_count
                     FROM eg_exams AS L2
@@ -1940,12 +1939,12 @@ class RecentExams(BaseHandler):
                     GROUP BY l2_id;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
-                count = await connection.fetchval(q_count)
                 exam_data = await connection.fetch(q_data)
+                if limit != 'ALL':
+                    response_ds['count'] = exam_data[0]['total_count']
                 test_count = await connection.fetch(q, self.eg_hosttable_prefix)
 
-            response_ds['count'] = count
-            response_ds['paged_results']['exam_data'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created'], _['l2_id']) for _ in exam_data]
+            response_ds['paged_results']['exam_data'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['date_created'], _['l2_id'], _['package_names']) for _ in exam_data]
             response_ds['paged_results']['test_count_data'] = { _['l2_id']: _['l5_count'] for _ in test_count }
             self.write_api_response(response_ds)
 
