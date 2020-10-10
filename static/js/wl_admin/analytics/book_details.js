@@ -94,7 +94,7 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
                 <td>
                     <div style="display:inline-table">${data[3].length}</div>
                     <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons">
-                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showBookDetails(${index})">
+                        <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showBookDetails(${index}, '${data[6]}', '${data[7]}' , '${data[0]}')">
                             <i class="fa fa-clone fa-flip-horizontal"></i>
                         </button>
                     </div>
@@ -106,7 +106,7 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
         <table class="table table-bordered text-center mt-2">
             <thead class="thead-light">
                 <tr>
-                    <th style="vertical-align: middle;">#</th>
+                    <th style="vertical-align: middle;">S.No.</th>
                     <th style="vertical-align: middle;">
                         <span>L0 Name</span>
                     </th>
@@ -122,7 +122,7 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
                         <span class="order_by ml-1" id="${order_by_check[1]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[1] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
                     </th>
                     <th style="vertical-align: middle;">
-                        <div>Used Tests</div>
+                        <div>Used Tests in Book</div>
                         <span class="order_by ml-3" id="${order_by_check[2]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[2] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
                         <span class="order_by ml-1" id="${order_by_check[3]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[3] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
                     </th>
@@ -161,7 +161,7 @@ function pagination(current, last) {
     return paginationData;
 }
 
-function showBookDetails(idx) {
+function showBookDetails(idx, l0_name, l1_name, l2_name) {
     let html = '';
     if(BOOK_DATA[idx][3].length) {
         $.each(BOOK_DATA[idx][3], function(index, data) {
@@ -178,7 +178,7 @@ function showBookDetails(idx) {
             <table class="table table-bordered animated fadeIn text-center">
                 <thead class="thead-light">
                     <tr>
-                        <th>#</th>
+                        <th>S.No.</th>
                         <th>Book Id</th>
                         <th>Book Title</th>
                         <th>Book Subtitle</th>
@@ -193,6 +193,8 @@ function showBookDetails(idx) {
         html += `<div class="text-center">Data Not Available</div>`
     }
     $('#book_details').html(html);
+    let book_details_title_html = [l0_name, l1_name, l2_name].join(' <i class="icons cui-chevron-right"></i> ')
+    $('#myLargeModalLabel').html(`${book_details_title_html} Exam Book Details`);
     $('#book').modal('show');
     return html;
 };
@@ -217,10 +219,10 @@ function showL3BookDetails(l2_id, qc_updated_date, l0_name, l1_name, l2_name) {
                     <table class="table table-bordered animated fadeIn text-center">
                         <thead class="thead-light">
                             <tr>
-                                <th>#</th>
+                                <th>S.No</th>
                                 <th>L3 Name</th>
                                 <th>Total Tests</th>
-                                <th>Used Tests</th>
+                                <th>Used Tests in Book</th>
                                 <th>Total QC
                                     <div class="text-muted small margin-left-md google_play_data_last_fetch" style="vertical-align: middle;">Last Updated ${qc_updated_date} ago</div>
                                 </th>
