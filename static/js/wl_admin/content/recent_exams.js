@@ -61,6 +61,10 @@ function getL2Exams(page_id = 1) {
 function generateTableHTML(filter_data, current_page) {
     var html = "";
     $.each(filter_data['exam_data'], function (index, node) {
+        let app_package_html = '';
+        $.each(node[5], function(_, package_name) {
+            app_package_html += package_name != null ? `<a href="https://play.google.com/store/apps/details?id=${package_name}" target="_blank">${package_name}</a><br>` : '<p class="text-danger">Unavailable </p>'
+        });
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -72,6 +76,7 @@ function generateTableHTML(filter_data, current_page) {
                     <div>${localDatetimeString(node[3])}</div>
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(node[3])}</div>
                 </td>
+                <td>${app_package_html}</td>
             </tr>`;
     });
     html = `
@@ -85,6 +90,7 @@ function generateTableHTML(filter_data, current_page) {
                         <th>L2 Name</th>
                         <th>Test Count</th>
                         <th>L2 Creation Date</th>
+                        <th>App Package</th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
@@ -95,6 +101,30 @@ function generateTableHTML(filter_data, current_page) {
 
 
 // ################################### UTILITY FUNCTIONS ##############################################
+
+function downloadCsv() {
+    // Download Csv file for page data
+    var url = `/wl_admin/content/recent_exams?action=get_l2_exams&page=1&limit=ALL`;
+    $.get(url, function(response) {
+        var json_data = response.result.data;
+        let page_data = json_data['paged_results'];
+        let filename = `recent_exam.csv`;
+        let csvColumnNames = 'L0_name,L1_name,L2_name,Test count,L2 Creation Date,App Package\n';
+        let csvData = csvColumnNames;
+        $.each(page_data['exam_data'], function(_, values) {
+            csvData += `"${values[0]}","${values[1]}","${values[2]}","${page_data['test_count_data'][values[4]] || 0}","${localDatetimeString(values[3])}","${values[5] != null ? values[5] : 'Unavailable'}"\n` 
+        });
+        // Check if the element is already in DOM
+        if (!document.getElementById("csvHiddenLink")) {
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+        }
+        var hiddenElement = document.getElementById("csvHiddenLink");
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.target = '_blank';
+        hiddenElement.download = filename;                                                  // File name
+        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV fil
+    });
+}
 
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
