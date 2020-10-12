@@ -1,4 +1,45 @@
-var notify_mo_engage_user_login_signup;
+// This function is exposed globally to be used by global js functions.
+let notify_mo_engage_user_login_signup = function(source, event_success, error_msg='') {
+    // source can also be equal to "google","facebook" this is used to differentiate the type of login
+    // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
+    if (event_success) {
+        $.get("/api/v2/mytests/profilecard", function(response){
+            if (response.status) {
+                try {
+                    Moengage.add_user_name(response.result.data.name);
+                    Moengage.add_email(response.result.data.email);
+                    Moengage.add_mobile(response.result.data.phone_no);
+                    Moengage.add_user_attribute("address", response.result.data.address);
+                    Moengage.add_unique_user_id(response.result.data.user_id);
+                    Moengage.track_event('login', {
+                        "type": "success",
+                        "source": source
+                    });
+                } catch(err) {
+                    console.log("Moengage Error : " + err);
+                }
+            }
+            setTimeout(function() {
+                window.location.href = getUrlArgument("next");
+            }, 500); // Timeout to let the above moengage request complete.
+        }).fail(function(error) {
+            Moengage.track_event('login', {
+                'type': 'failed',
+                'error': `Error HTTP Status: ${error.status}`,
+                'source': source
+            });
+            console.log("Something went wrong! Please try again later!");
+        });
+    }
+    else {
+        Moengage.track_event('login', {
+            "type": "failed",
+            "error": error_msg,
+            "source": source
+        });
+    }
+};
+
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
@@ -39,13 +80,12 @@ var notify_mo_engage_user_login_signup;
                     $scope.sl = 0;
                     data = response.data;
                     if (data.status) {
-                        if (data.result.data == 1) {
-                            $scope.logedin = 1;
-                            $window.location.href = getUrlArgument("next");
-                        }
-                        else {
-                            $scope.logedin = 2;
-                        }
+                        $scope.logedin = 1;
+                        notify_mo_engage_user_login_signup('edugorilla', true);
+                    }
+                    else {
+                        $scope.logedin = 2;
+                        notify_mo_engage_user_login_signup('edugorilla', false, data.msg);
                     }
                 },
                 function(error) {
@@ -56,31 +96,7 @@ var notify_mo_engage_user_login_signup;
                 return false;
             }
         }
-        notify_mo_engage_user_login_signup = function(source="edugorilla", event="Login_Web"){
-            // source can also be equal to "google","facebook" this is used to differentiate the type of login
-            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
-            $.get("/api/v2/mytests/profilecard", function(response){
-                if (response.status) {
-                    try {
-                        Moengage.add_user_name(response.result.data.name);
-                        Moengage.add_email(response.result.data.email);
-                        Moengage.add_mobile(response.result.data.phone_no);
-                        Moengage.add_user_attribute("address", response.result.data.address);
-                        Moengage.add_unique_user_id(response.result.data.user_id);
-                        Moengage.track_event(event, {
-                            "source": source
-                        });
-                    } catch(err) {
-                        console.log("Moengage Error : " + err)
-                    }
-                }
-                setTimeout(function() {
-                    window.location.href = getUrlArgument("next");
-                }, 500); // Timeout to let the above moengage request complete.
-            }).fail(function() {
-                console.log("Something went wrong! Please try again later!");
-            });
-        }
+        
         $scope.send_otp = function (){
             $scope.forgot_pwd_error_msg = ''; 
             phone = $scope.phone_no;
