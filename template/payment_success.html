@@ -123,7 +123,7 @@
             var raw = atob(getUrlArgument('q'));
             var data = raw.split('+');
             try {
-                Moengage.track_event("Payment_complete_Web", {
+                Moengage.track_event("payment_complete", {
                     "Pakage_Name" : decodeURIComponent(data[4]),
                     "Package_Value" : data[0],
                     "Package_Validity" : data[5],

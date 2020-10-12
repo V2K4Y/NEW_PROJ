@@ -280,31 +280,31 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                             $scope.couponResponse = data_j;
                             $scope.rmodel_sub = 2;
                             $scope.successCoupon = couponCode;
-                            Moengage.track_event('successfully_added_activation_key_Web', {
+                            Moengage.track_event('successfully_added_activation_key', {
                                 'coupon_code': couponCode
                             });
                         },
                         function(error) {
                             console.log("Something went wrong! Please try again later!");
-                            Moengage.track_event('failed_activation_key_Web', {
+                            Moengage.track_event('failed_activation_key', {
                                 'coupon_code': couponCode
                             });
                         });
                     }
                     else {
                         $scope.errorMsg = response.data.msg;
-                        Moengage.track_event('failed_activation_key_Web', {
+                        Moengage.track_event('failed_activation_key', {
                             'coupon_code': couponCode
                         });
                     }
                 },
                 function(error) {
                     console.log("Something went wrong! Please try again later!");
-                    Moengage.track_event('failed_activation_key_Web', {
+                    Moengage.track_event('failed_activation_key', {
                         'coupon_code': couponCode
                     });
                 });
-                Moengage.track_event('Activation_key_Web', {
+                Moengage.track_event('activation_key', {
                     'coupon_code': couponCode
                 });
         }
@@ -327,7 +327,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         }
         $scope.unlockCouponCode = function () {
             $scope.rmodel_sub = 3;
-            Moengage.track_event('Unlock_Web', {
+            Moengage.track_event('unlock', {
                 'coupon_code': $scope.headerCouponCode
             });
         }

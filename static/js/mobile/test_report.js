@@ -557,11 +557,11 @@
                             /************** Mo Engage event *************/
                             let test_name = $scope.report_data['test_details']['L5'];
                             let test_id = $scope.report_data['test_details']['tid'];
-                            Moengage.track_event("View_results_Web", {
+                            Moengage.track_event("view_results", {
                                 "test_name": test_name,
                                 "test_id": test_id,
                             });
-                            Moengage.track_event("Percentage_in_view_result_web", {
+                            Moengage.track_event("percentage_in_view_result", {
                                 "test_name": test_name,
                                 "test_id": test_id,
                                 "percentage": $scope.your_data["Overall"].percentage,
