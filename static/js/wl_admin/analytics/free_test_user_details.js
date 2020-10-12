@@ -130,7 +130,7 @@ function getStudentTestReprtsById(user_id, user_name) {
     let url = `/wl_admin/analytics/signups?action=get_student_test_details&user_id=${user_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
-            let json_data = resp.result.data;
+            let json_data = resp.result.data.paged_results;
             let html = '';
             if(json_data.length) {
                 $.each(json_data, function(index, data) {

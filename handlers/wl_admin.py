@@ -5671,35 +5671,27 @@ class SignupsAnalytics(BaseHandler):
         elif action == "get_student_test_details":
             user_id = int(self.get_argument('user_id'))
             page_no = int(self.get_argument('page_id', 1))
-            offset = (page_no - 1) * 10
+            page_max_row = 10
+            offset = (page_no - 1) * page_max_row
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
-                           EGT.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count
+                           ET.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count, MAX(ER.marks_scored)::FLOAT AS topper_score
                     FROM eg_%s_user_report AS UR
-                    LEFT JOIN eg_tests AS EGT ON EGT.id = UR.test_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID = EGT.section_id
+                    LEFT JOIN eg_tests AS ET ON ET.id = UR.test_id
+                    LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = ET.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE UR.user_id = $1
-                    ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
-                    ''' % self.eg_hosttable_prefix
+                    GROUP BY UR.ID, ET.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
+                    ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
                 res = await connection.fetch(q, user_id, offset)
-                test_ids = [_['test_id'] for _ in res]
-                    
-                # Get topper score of all tests in which user of id "user_id" has also taken part
-                q = '''
-                    SELECT ER.test_id, MAX(ER.marks_scored)::FLOAT AS topper_score
-                    FROM eg_%s_ranker AS ER
-                    WHERE ER.test_id = ANY($1::int[])
-                    GROUP BY ER.test_id;
-                    ''' % (self.eg_hosttable_prefix)
-                top_result = await connection.fetch(q, test_ids)
-                topper_scores = {_['test_id']: _['topper_score'] for _ in top_result}
             response_ds = dict()
-            response_ds['paged_results'] = [[_['test_name'], _['marks_scored'], topper_scores[_['test_id']], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
+            response_ds['paged_results'] = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
             response_ds['count'] = res[0]['total_row_count']
 
         elif action == 'get_xda_devices':
