@@ -2724,8 +2724,8 @@ class mapAppPackagesToExams(BaseHandler):
                 q = '''
                     SELECT ID, package_name
                     FROM eg_android_app_packages
-                    WHERE l2_id IS NULL
-                    ORDER BY ID ;
+                    WHERE l2_id IS NULL AND unpublished IS NOT TRUE
+                    ORDER BY ID;
                     '''
                 res = await connection.fetch(q)
 

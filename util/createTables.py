@@ -1579,6 +1579,7 @@ Column definitions:
                                       {"google_client_id": "", "fb_app_id": "", "fb_app_secret": ""}
     • l2_id                         : FOREIGN KEY     : Reference to eg_exams.
     • active_current_affairs        : This column store the flag whether the current affairs tab should be shown in app or not
+‌    • unpublished                   : This column store the flag whether the app is unpublished or not 
 Android package are of 3 types:
     • Whitelabel app    : code 0
 ‌    • L2 App            : code 1
@@ -1596,6 +1597,7 @@ CREATE TABLE eg_android_app_packages (
     active_google_billing BOOLEAN NOT NULL DEFAULT FALSE,
     force_update_version_id INTEGER,
     active_current_affairs BOOLEAN NOT NULL DEFAULT TRUE,
+    unpublished BOOLEAN,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
