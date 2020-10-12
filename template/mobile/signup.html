@@ -245,15 +245,24 @@
 		
 		var xhttp = new XMLHttpRequest();
 		xhttp.onreadystatechange = function() {
-			if (this.readyState == 4 && this.status == 200) {
-				var data = JSON.parse(xhttp.responseText);
-				document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-				var auth2 = gapi.auth2.getAuthInstance();
-				auth2.signOut().then(function () {
-					console.log('Fired!!');
-				});
-				if(data.status) {
-					notify_mo_engage_user_login_signup("google", data.result.data.type);
+			if (this.readyState == 4) {
+				if (this.status == 200) {
+					var data = JSON.parse(xhttp.responseText);
+					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
+					var auth2 = gapi.auth2.getAuthInstance();
+					auth2.signOut().then(function () {
+						console.log('Fired!!');
+					});
+					if(data.status) {
+						notify_mo_engage_user_login_signup("google", true);
+					}
+					else {
+						notify_mo_engage_user_login_signup("google", false, data.msg);
+					}
+				}
+				else {
+					let error_msg = `Error HTTP Status: ${this.status}`;
+					notify_mo_engage_user_login_signup("google", false, error_msg);
 				}
 			}
 		};
@@ -293,10 +302,21 @@
 			var url = "/api/v2/auth/loginsignup/fb/go/st1";
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
-				if (this.readyState == 4 && this.status == 200) {
-					var data = JSON.parse(xhttp.responseText);
-					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-					notify_mo_engage_user_login_signup("facebook", data.result.data.type);
+				if (this.readyState == 4) {
+					if (this.status == 200) {
+						var data = JSON.parse(xhttp.responseText);
+						document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
+						if (data.status) {
+							notify_mo_engage_user_login_signup("facebook", true);
+						}
+						else {
+							notify_mo_engage_user_login_signup("facebook", false, data.msg);
+						}
+					}
+					else {
+						let error_msg = `Error HTTP Status: ${this.status}`;
+						notify_mo_engage_user_login_signup("facebook", false, error_msg);
+					}
 				}
 			};
 			xhttp.open("POST", url, true);
