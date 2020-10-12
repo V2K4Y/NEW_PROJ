@@ -352,7 +352,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(val){
 			location.href = val;
 		}
-		Moengage.track_event('Buy_now_Web', {
+		Moengage.track_event('buy_now', {
 			'exam_id' : l2_id
 		});
 	}
@@ -663,7 +663,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptMoengageEvent = function (paper) {
-		Moengage.track_event('Re_attempt_Web', {
+		Moengage.track_event('re_attempt', {
 			'test_name' : paper[0],
 			'test_id' : paper[5].split('/')[2]
 		});
@@ -671,7 +671,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	// Moengage event to send free test info
 	$scope.freeTestMoengageEvent = function (paper) {
 		if (paper[9]) {
-			Moengage.track_event('Free_test_Web', {
+			Moengage.track_event('free_test', {
 				'test_name' : paper[0],
 				'test_id' : paper[5].split('/')[2]
 			});

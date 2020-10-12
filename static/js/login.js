@@ -97,6 +97,11 @@ let notify_mo_engage_user_login_signup = function(source, event_success, error_m
                     }
                 },
                 function(error) {
+                    Moengage.track_event('login', {
+                        'type': 'failed',
+                        'error': `Error HTTP Status: ${error.status}`,
+                        'source': source
+                    });
                     console.log("Something went wrong! Please try again later!");
                 });
             }

@@ -358,8 +358,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return JSON.parse(arg);
 	}
 	$scope.redirectPack = function () {
-		var val = $("input:radio[name=radio-group-normal]:checked").val();
-		var l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		Moengage.track_event('buy_now', {
+			'type': 'success',
+			'exam_id' : l2_id
+		});
+		let val = $("input:radio[name=radio-group-normal]:checked").val();
 		if (val.includes('?')) {
 			val += "&source=exam&id="+l2_id;
 		}
@@ -369,9 +373,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(val){
 			location.href = val;
 		}
-		Moengage.track_event('Buy_now_Web', {
-			'exam_id' : l2_id
-		});
 	}
 	var refreshData = function(html) {
 		if (!html) return;
@@ -686,7 +687,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptMoengageEvent = function (paper) {
-		Moengage.track_event('Re_attempt_Web', {
+		Moengage.track_event('re_attempt', {
+			'type': 'success',
 			'test_name' : paper[0],
 			'test_id' : paper[5].split('/')[2]
 		});
@@ -694,7 +696,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	// Moengage event to send free test info
 	$scope.freeTestMoengageEvent = function (paper) {
 		if (paper[9]) {
-			Moengage.track_event('Free_test_Web', {
+			Moengage.track_event('free_test', {
+				'type': 'success',
 				'test_name' : paper[0],
 				'test_id' : paper[5].split('/')[2]
 			});
