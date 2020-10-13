@@ -1243,8 +1243,8 @@ class TaxonomyDuplicate(BaseHandler):
                             new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
                             # Update eg_test_meta
                             q = '''
-                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
-                                    SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
+                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
+                                    SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
                                     FROM eg_test_meta WHERE ID=$2;
                                 '''
                             await connection.execute(q, new_l5_id, L5['id'])
@@ -1278,8 +1278,8 @@ class TaxonomyDuplicate(BaseHandler):
                     new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
                     # Update eg_test_meta
                     q = '''
-                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id)
-                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
+                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
                             FROM eg_test_meta WHERE ID=$2;
                         '''
                     await connection.execute(q, new_l5_id, source_l5_id)
