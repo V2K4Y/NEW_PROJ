@@ -121,55 +121,85 @@ function updateUserDetailTable(page_id = 1) {
     });
 }
 
+function generateTableHTMLforTests (filter_data, page_id, user_name) {
+    let html = "";
+    let current_page = page_id || 1;
+    $.each (filter_data, function (index, data) {
+      html += `
+          <tr>
+              <td>${index + 1 + (current_page - 1) * 10}</td>
+              <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
+              <td>${data[1]}</td>
+              <td>${data[2]}</td>
+              <td style="min-width: 8em;">
+                  <div>${localDatetimeString(data[3])}</div>
+                  <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[3])}</div>
+              </td>
+              <td>
+                  <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
+              </td>
+          </tr>`;
+    });
+    html = `
+        <table class="table table-bordered animated fadeIn text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Test Location</th>
+                    <th>Student Score</th>
+                    <th>Topper Score</th>
+                    <th>Test Date</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${html}
+            </tbody>
+        </table>`;
+    return html;
+}
 
-function getStudentTestReprtsById(user_id, user_name) {
+function getStudentTestReprtsById(user_id, user_name, page_id=1) {
     if(!user_id) {
         return;
     }
-
-    let url = `/wl_admin/analytics/signups?action=get_student_test_details&user_id=${user_id}`;
+    let url = `/wl_admin/analytics/signups?action=get_student_test_details&user_id=${user_id}&page_id=${page_id}`;
     $.get(url, function(resp) {
         if(resp.status) {
-            let json_data = resp.result.data.paged_results;
-            let html = '';
-            if(json_data.length) {
-                $.each(json_data, function(index, data) {
-                    html += `
-                        <tr>
-                            <td>${index + 1}</td>
-                            <td style="min-width: 16em;">${data.slice(6, 11).concat([`<u>${data[0]}</u>`]).join(NAME_SEPARATORS)}</td>
-                            <td>${data[1]}</td>
-                            <td>${data[2]}</td>
-                            <td style="min-width: 8em;">
-                                <div>${localDatetimeString(data[3])}</div>
-                                <div class="small text-muted">${getTimeDifferenceFromCurrentTime(data[3])}</div>
-                            </td>
-                            <td>
-                                <a href="/my_report/${data[5]}/${data[4]}?user=${user_name}" target="_blank">View Report</a>
-                            </td>
-                        </tr>`;
-                });
-                html = `
-                    <table class="table table-bordered animated fadeIn text-center">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>#</th>
-                                <th>Test Location</th>
-                                <th>Student Score</th>
-                                <th>Topper Score</th>
-                                <th>Test Date</th>
-                                <th>Report</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${html}
-                        </tbody>
-                    </table>`;
+            let json_data = resp.result.data;
+            let html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+              html_table = generateTableHTMLforTests(json_data['paged_results'], page_id, user_name);
+              // Update pagination numbers with correct URLs
+              let no_of_pages = Math.ceil(json_data['count'] / 10);
+              if(no_of_pages > 1) {
+                  // Show Pagination only if "no_of_pages" is more than 1
+                  let pages_with_pagination = pagination(page_id, no_of_pages);
+                  $.each (pages_with_pagination, function(_, data){
+                      if (isNaN(data)) {
+                          html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                      } else {
+                        let link_info = 'getStudentTestReprtsById('+user_id+',"'+ user_name+'",'+data+');';
+                          html_footer += `
+                              <li onclick='${link_info}' class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                  <a class="page-link">${data}</a>
+                              </li>`;
+                      }
+                      
+                  });
+                  html_footer = `
+                      <nav aria-label="..." style="float:right;">
+                          <ul class="pagination flex-wrap">
+                              ${html_footer}
+                          </ul>
+                      </nav>`;
+              }
             }
             else {
-                html = '<center><h4 class="text-danger">No details avaible</h4></center>';
+                html_table = '<center><h4 class="text-danger">No details avaible</h4></center>';
             }
-            $("#test_details").html(html);
+            $("#test_details").html(html_table);
+            $("#modal_footer").html(html_footer);
             $('.modal').modal("show");
         } else {
             generateAlert(false, "Something went wrong");
