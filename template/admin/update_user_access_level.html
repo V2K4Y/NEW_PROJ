@@ -1,0 +1,106 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Update User's Access Level</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    table td {
+        text-align: left;
+        padding: 5px 0px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <div>
+        <h2>Update User's Access Level</h2>
+    </div>
+    <div style="border: 1px solid; padding: 10px; max-width: 70%; margin: 0 auto;">
+        <form id="update_user_access_form" onsubmit="updateClientAccessLevel(); return false;">
+            <table align="center">
+                <tr>
+                    <td>WL Client Name:</td>
+                    <td>
+                        <select name="wl_client_id" id="wl_client_id" required></select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>User Email</td>
+                    <td>
+                        <input type="email" name="user_email" id="user_email" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Access Level:</td>
+                    <td>
+                        <select name="access_level" id="access_level" required>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align: center;">
+                        <button type="submit" id="update_user_level_btn">Submit</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script>
+    window.init = init();
+    
+    function init() {
+        getWLClientData();
+        $('#access_level').prop('selectedIndex', -1);
+    };
+
+    function getWLClientData() {
+        let url = '/admin/get_openfreshdesk_tickets?action=get_client_data';
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let html = '';
+                let clients_data = response.result.data;
+                $.each(clients_data, function(index, node) {
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                });
+                $('#wl_client_id').html(html);
+                $("#wl_client_id").select2();
+            }
+        });
+    }
+
+    function updateClientAccessLevel() {
+        $('#update_user_level_btn').prop('disabled', true);
+        let url = 'admin/update_user_access_level';
+        let data = $('#update_user_access_form').serialize();
+
+        $.post(url, data).done(function(response) {
+            if (response.status) {
+                alert('Success!');
+            }
+            else {
+                alert(response.msg);
+            }
+        }).fail(function(error) {
+            alert('Something went wrong! Please try again later.');
+        }).always(function() {
+            $('#update_user_level_btn').prop('disabled', false);
+        });
+    }
+</script>
+{% end %}

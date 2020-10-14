@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -2968,3 +2968,32 @@ class DuplicateQuestionReport(BaseHandler):
             return self.write_api_response(response_ds)
         else:
             return self.write_api_response("", False, "Invalid action")
+
+
+class UpdateUserAccessLevel(BaseHandler):
+    '''
+    This handler is responsible for user's access level changes
+    '''
+    @techTeam
+    async def get(self):
+        return self.render('admin/update_user_access_level.html')
+
+    @techTeam
+    async def post(self):
+        origin_wl_id = int(self.get_body_argument('wl_client_id'))
+        user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+        access_level = int(self.get_body_argument('access_level'))
+        if access_level < 0 or access_level > 9:
+            return self.write_api_response('', False, "Invalid access level!")
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = 'SELECT ID FROM eg_%s_users WHERE user_email=$1;' % origin_wl_id
+                user_exists = await connection.fetchval(q, user_email)
+                if not user_exists:
+                    return self.write_api_response('', False, 'User does not exists!')
+
+                q = 'UPDATE eg_%s_users SET access_level=$1 WHERE user_email=$2;' % origin_wl_id
+                await connection.execute(q, access_level, user_email)
+        
+        return self.write_api_response(1)
