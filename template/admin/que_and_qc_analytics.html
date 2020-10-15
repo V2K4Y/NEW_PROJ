@@ -1,0 +1,187 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Que and QC Analytics</title>
+<style>
+    #fea_1_div, #fea_2_div{
+        display: none;
+    }
+    .fields{
+    	text-align: center;
+    	padding-bottom: 25px;
+    	font-family: monospace;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>  
+    <div id="button_div">
+        <ol>
+            <li><a href="javascript:void(0);" onclick="updateInterface(0)">Question Insert, Delete Analytics</a></li>
+            <li><a href="javascript:void(0);" onclick="updateInterface(1)">Question QC Analytics</a></li>
+        </ol>
+    </div>
+    
+    <div id="fea_1_div">
+        <h2 class="fields">Question Insert, Delete Analytics</h2>
+            <div class="fields">
+                Client:
+                <select name="origin_wl_client_id_insert_dlt" id="select_box_insert_dlt" required>
+					<option value="1">EduGorilla</option>
+                    <option value="2">career breeder</option>
+                </select>
+            </div>
+            <div class="fields">Date From: <input type="date" id="from_date_que_ins_dlt" name="from_date_que_ins_dlt" required></div>
+            <div class="fields">Date To: <input type="date" id="to_date_que_ins_dlt" name="to_date_que_ins_dlt" required></div>
+        <div class="fields">
+			<input type="submit" value="Submit" onclick="downloadReportInsertDlt()">
+			<button onclick="updateInterface(2)" style="cursor: pointer;">Back</button>
+		</div>
+	</div>
+    
+    <div id="fea_2_div">
+        <h2 class="fields">Question QC Analytics</h2>
+            <div class="fields">
+                Client:
+                <select name="origin_wl_client_id" id="select_box" required>
+					<option value="1">EduGorilla</option>
+                    <option value="2">career breeder</option>
+                </select>
+            </div>
+            <div class="fields">Date From: <input type="date" id="from_date_qc_analytics" name="from_date_qc_analytics" required></div>
+            <div class="fields">Date To: <input type="date" id="to_date_qc_analytics" name="to_date_qc_analytics" required></div>
+        <div class="fields">
+            <input type="submit" value="Submit" onclick="downloadReportQC()">
+			<button onclick="updateInterface(2)" style="cursor: pointer;">Back</button>
+		</div>
+    </div>
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+function updateInterface(mode) {
+	if (mode == 0) {
+		$('#fea_1_div').show();
+		$('#fea_2_div').hide();
+		$('#button_div').hide();
+	} else if (mode == 1) {
+		$('#fea_2_div').show();
+		$('#fea_1_div').hide();
+		$('#button_div').hide();
+	} else if (mode == 2){
+		$('#fea_2_div').hide();
+		$('#fea_1_div').hide();
+		$('#button_div').show();
+	} else {
+		alert("Invalid mode selected");
+		return;
+	}
+}
+
+function downloadReportInsertDlt() {
+	let client_id = $("#select_box_insert_dlt").val();
+	let from_date = $("#from_date_que_ins_dlt").val();
+	let to_date = $("#to_date_que_ins_dlt").val();
+	const date1 = new Date(from_date);
+	const date2 = new Date(to_date);
+	const diff_in_days = (date2 - date1) / (1000 * 60 * 60 * 24);
+	
+    if (diff_in_days > 30) {
+		alert('Maximum report should be 31 days');
+		return;
+	} 
+    else if (diff_in_days < 0){
+        alert('Invalid Date Input');
+        return;
+    }
+	else if (from_date.trim().length == 0 && to_date.trim().length == 0) {
+        alert("Empty fields are not allowed");
+        return;
+    }
+	
+	let url = "/admin/que_and_qc_analytics?action=question_insert_delete_analytics";
+	let request_ds = {
+		'client_id' : client_id,
+		'from_date' : `${from_date} 12:00:00 AM`,
+		'to_date' : `${to_date} 11:59:00 PM`
+	};
+	$.post(url, request_ds, function (res) {
+		let json_data = res.result.data;
+		let csv_data = "";
+		csv_data = ['Name', 'Test_Names', 'Edited', 'Inserted'] + "\n";
+		json_data.forEach(function (row) {
+			csv_data += row.map(data => `"${data}"`).join(',') + "\n"
+		});
+		if (!document.getElementById("csv_hidden_link")) {
+		$('body').append('<a id="csv_hidden_link" hidden></a>'); // Need to append a hidden link in present DOM
+		}
+		let file_name = `${from_date} - ${to_date} QueInsDltAnalytics.csv`;
+		let hidden_element = document.getElementById("csv_hidden_link");
+		hidden_element.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv_data); // Add the string formated payment data into the href in encoded URI format
+		hidden_element.target = '_blank';
+		hidden_element.download = file_name; // File name
+		hidden_element.click();
+	})
+	.done(function () {
+		alert("success");
+	})
+	.fail(function () {
+		alert("error");
+	});
+}
+
+function downloadReportQC() {
+	let client_id =  $("#select_box").val();
+	let from_date = $("#from_date_qc_analytics").val();
+	let to_date = $("#to_date_qc_analytics").val();
+	const date1 = new Date(from_date);
+	const date2 = new Date(to_date);
+	const diff_in_days = (date2 - date1) / (1000 * 60 * 60 * 24);
+
+	if (diff_in_days > 30) {
+		alert('Maximum report should be 31 days');
+		return;
+	}
+    else if (diff_in_days < 0){
+        alert('Invalid Date Input');
+        return;
+    }
+	else if (from_date.trim().length == 0 && to_date.trim().length == 0) {
+        alert("Empty fields are not allowed");
+        return;
+    } 
+    
+	let url = "/admin/que_and_qc_analytics?action=question_qc_analytics";
+	let request_ds = {
+		'client_id' : client_id,
+		'from_date' : `${from_date} 12:00:00 AM`,
+		'to_date' : `${to_date} 11:59:00 PM`
+	};
+	$.post(url, request_ds, function (res) {
+		let json_data = res.result.data;
+		let csv_data = "";
+		csv_data = ['Name', 'Question PassTest Names', 'Question Pass', 'QC Pass Test Names', 'QC Pass', 'QC Review Pass Test Names', 'QC Review Pass'] + "\n";
+		json_data.forEach(function (row) {
+			csv_data += row.map(data => `"${data}"`).join(',') + "\n"
+		});
+		if (!document.getElementById("csv_hidden_link")) {
+			$('body').append('<a id="csv_hidden_link" hidden></a>'); // Need to append a hidden link in present DOM
+		}
+		let file_name = `${from_date} - ${to_date} QC Analytics.csv`;
+		let hidden_element = document.getElementById("csv_hidden_link");
+		hidden_element.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv_data); // Add the string formated payment data into the href in encoded URI format
+		hidden_element.target = '_blank';
+		hidden_element.download = file_name; // File name
+		hidden_element.click();
+	})
+	.done(function () {
+		alert("success");
+	})
+	.fail(function () {
+		alert("error");
+	});
+}
+</script>
+{% end %}

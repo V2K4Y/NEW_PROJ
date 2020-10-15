@@ -2997,3 +2997,157 @@ class UpdateUserAccessLevel(BaseHandler):
                 await connection.execute(q, access_level, user_email)
         
         return self.write_api_response(1)
+
+
+class QUEnQCAnalytics(BaseHandler):
+    ''' This Handler is responsible for the two api request and generate the report in csv format in specific given time
+        1st- Question insert delete analytics
+        2nd- Question qc analytics
+    '''
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        return self.render("admin/que_and_qc_analytics.html")
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument("action")
+        origin_wl_client_id = int(self.get_body_argument('client_id'))
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        from_date = datetime.strptime(from_date, "%Y-%m-%d %I:%M:%S %p").replace(tzinfo=tz.gettz('Asia/Kolkata')).astimezone(tz.gettz('UTC'))
+        to_date = datetime.strptime(to_date, "%Y-%m-%d %I:%M:%S %p").replace(tzinfo=tz.gettz('Asia/Kolkata')).astimezone(tz.gettz('UTC'))
+        diff_in_days = to_date - from_date
+        
+        if action == "question_insert_delete_analytics":
+            if diff_in_days.days > 30:
+                return self.write_api_response("", False, "Maximum report should be 31 days")
+              
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT U.ID as user_id, U.user_name, ET.test_name, QIA.editing, QIA.date_created
+                    FROM eg_%s_question_input_analytics AS QIA
+                    INNER JOIN eg_%s_users AS U ON U.ID = QIA.user_id
+                    INNER JOIN eg_tests AS ET ON ET.ID = QIA.test_id
+                    WHERE QIA.date_created BETWEEN $1 AND $2
+                    ORDER BY QIA.date_created;
+                    ''' % (origin_wl_client_id, origin_wl_client_id)
+                res = await connection.fetch(q, from_date, to_date)
+            
+            user_insight = dict()
+            for ins in res:
+                uid = ins['user_id']
+                if uid not in user_insight:
+                    user_insight[uid] = {
+                        'name': ins['user_name'].title(),
+                        'test_names': set(),
+                        'edited': 0,
+                        'inserted': 0
+                    }
+                user_insight[uid]['test_names'].add(ins['test_name'])
+                if ins['editing']:
+                    user_insight[uid]['edited'] += 1
+                else:
+                    user_insight[uid]['inserted'] += 1
+
+            # Sort by username
+            user_insight_reformed = []
+            for uid, node in user_insight.items():
+                test_names = ', '.join(sorted(list(node['test_names'])))
+                user_insight_reformed.append([node['name'], test_names, node['edited'], node['inserted']])
+            user_insight_reformed.sort(key=lambda x: x[0])
+            
+            return self.write_api_response(user_insight_reformed)
+        
+        elif action == "question_qc_analytics":
+            if diff_in_days.days > 30:
+                return self.write_api_response("", False, "Maximum report should be 31 days")
+                
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT U.ID AS user_id, U.user_name, ET.test_name, COUNT(1) AS question_pass_count
+                    FROM eg_%s_question_question_pass_tracking AS QQPT
+                    INNER JOIN eg_%s_users AS U ON U.ID = QQPT.qp_user_id
+                    INNER JOIN eg_tests AS ET ON ET.ID = QQPT.test_id
+                    WHERE QQPT.status AND QQPT.qp_date BETWEEN $1 AND $2
+                    GROUP BY (U.ID, ET.test_name)
+                    ORDER BY U.ID;
+                    ''' % (origin_wl_client_id, origin_wl_client_id)
+                question_pass_data = await connection.fetch(q, from_date, to_date)
+
+                q = '''
+                    SELECT U.ID AS qc_user_id, U.user_name AS qc_user_name, ET.test_name, UU.ID AS qc_review_user_id, UU.user_name AS qc_review_user_name, QQCT.qc_date, QQCT.qc_review_date
+                    FROM eg_%s_question_quality_check_tracking AS QQCT
+                    INNER JOIN eg_%s_users AS U ON U.ID = QQCT.qc_user_id
+                    LEFT JOIN eg_%s_users AS UU ON UU.ID = QQCT.qc_review_user_id
+                    INNER JOIN eg_tests AS ET ON ET.ID = QQCT.test_id
+                    WHERE QQCT.status AND ( (QQCT.qc_date BETWEEN $1 AND $2) OR (QQCT.qc_review_date BETWEEN $1 AND $2) )
+                    ORDER BY U.ID;
+                    ''' % (origin_wl_client_id, origin_wl_client_id, origin_wl_client_id)
+                qc_pass_data = await connection.fetch(q, from_date, to_date)
+
+            user_insight = dict()
+            for q_pass in question_pass_data:
+                uid = q_pass['user_id']
+                if uid not in user_insight:
+                    user_insight[uid] = {
+                        'name': None,
+                        'question_pass_test_names': set(),
+                        'question_pass': 0,
+                        'qc_pass_test_names': set(),
+                        'qc_pass': 0,
+                        'qc_review_pass_test_names': set(),
+                        'qc_review_pass': 0
+                    }
+                    user_insight[uid]['name'] = q_pass['user_name']
+                user_insight[uid]['question_pass_test_names'].add(q_pass['test_name'])
+                user_insight[uid]['question_pass'] += q_pass['question_pass_count']
+
+            for qc_pass in qc_pass_data:
+                uid = qc_pass['qc_user_id']
+                review_user_id = qc_pass['qc_review_user_id']
+                qc_date = datetime.strptime(datetime.strftime(qc_pass['qc_date'], '%Y-%m-%d %H:%M:%S.%f%z'), '%Y-%m-%d %H:%M:%S.%f%z')
+                
+                if qc_date >= from_date and qc_date <= to_date:
+                    if uid not in user_insight:
+                        user_insight[uid] = {
+                            'name': None,
+                            'question_pass_test_names': set(),
+                            'question_pass': 0,
+                            'qc_pass_test_names': set(),
+                            'qc_pass': 0,
+                            'qc_review_pass_test_names': set(),
+                            'qc_review_pass': 0
+                        }
+                        user_insight[uid]['name'] = qc_pass['qc_user_name']
+                    user_insight[uid]['qc_pass_test_names'].add(qc_pass['test_name'])
+                    user_insight[uid]['qc_pass'] += 1
+                
+                if review_user_id:
+                    qc_review_date = datetime.strptime(datetime.strftime(qc_pass['qc_review_date'], '%Y-%m-%d %H:%M:%S.%f%z'), '%Y-%m-%d %H:%M:%S.%f%z')
+                    if qc_review_date >= from_date and qc_review_date <= to_date:
+                        if review_user_id not in user_insight:
+                            user_insight[review_user_id] = {
+                                'name': None,
+                                'question_pass_test_names': set(),
+                                'question_pass': 0,
+                                'qc_pass_test_names': set(),
+                                'qc_pass': 0,
+                                'qc_review_pass_test_names': set(),
+                                'qc_review_pass': 0
+                            }
+                            user_insight[review_user_id]['name'] = qc_pass['user_name']
+                        user_insight[review_user_id]['qc_review_pass_test_names'].add(qc_pass['test_name'])
+                        user_insight[review_user_id]['qc_review_pass'] += 1
+
+            # Sort by username
+            user_insight_reformed = []
+            for uid, node in user_insight.items():
+                qp_test_names = ', '.join(sorted(list(node['question_pass_test_names'])))
+                qc_test_names = ', '.join(sorted(list(node['qc_pass_test_names'])))
+                qc_review_test_names = ', '.join(sorted(list(node['qc_review_pass_test_names'])))
+                user_insight_reformed.append([node['name'], qp_test_names, node['question_pass'], qc_test_names, node['qc_pass'], qc_review_test_names, node['qc_review_pass']])
+            user_insight_reformed.sort(key=lambda x: x[0])
+            
+            return self.write_api_response(user_insight_reformed)
