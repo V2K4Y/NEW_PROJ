@@ -5950,9 +5950,12 @@ class BookAnalytics(BaseHandler):
             # Get L2 book data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc, COUNT(1) OVER() AS total_row_count
+                    SELECT L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, COUNT(1) AS total_tests, ARRAY_AGG(DISTINCT EBD.book_id) AS book_ids, COUNT(EBD.test_id) AS l5_added_count, SUM(ETM.qc_completed)::INT AS total_qc, COUNT(1) OVER() AS total_row_count, COUNT(EBCQCT.status) AS b_qc_completed, COUNT(EBD.ID) AS b_qc_all
                     FROM eg_tests AS L5
                     LEFT JOIN eg_book_data AS EBD ON EBD.test_id = L5.ID
+                    LEFT JOIN (SELECT DISTINCT ON (EBCQCTTEMP.chapter_id) EBCQCTTEMP.chapter_id, EBCQCTTEMP.status 
+                        FROM eg_book_chapter_quality_check_tracking AS EBCQCTTEMP
+                        ORDER BY EBCQCTTEMP.chapter_id ASC, EBCQCTTEMP.ID DESC) EBCQCT ON EBCQCT.chapter_id = EBD.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
@@ -5971,10 +5974,15 @@ class BookAnalytics(BaseHandler):
 
                 # Get book details by book ids
                 q = '''
-                    SELECT EBD.ID AS book_id, EBD.book_title AS book_title, EBD.book_subtitle AS subtitle, ETTBPA.date_created::TEXT AS updated_date
+                    SELECT EBD.ID AS book_id, EBD.book_title AS book_title, EBD.book_subtitle AS subtitle, ETTBPA.date_created::TEXT AS updated_date, COUNT(EBCQCT.status) AS b_qc_completed, COUNT(EBDATA.ID) AS b_qc_all
                     FROM eg_book_details AS EBD
                     LEFT JOIN eg_tracking_testseries_book_project_activities AS ETTBPA ON ETTBPA.book_id = EBD.ID AND ETTBPA.activity_type = 2
-                    WHERE EBD.ID = ANY($1::INT[]);
+                    LEFT JOIN eg_book_data AS EBDATA ON EBDATA.book_id = EBD.ID
+                    LEFT JOIN (SELECT DISTINCT ON (EBCQCTTEMP.chapter_id)  EBCQCTTEMP.chapter_id, EBCQCTTEMP.status
+                        FROM eg_book_chapter_quality_check_tracking AS EBCQCTTEMP
+                        ORDER BY EBCQCTTEMP.chapter_id ASC, EBCQCTTEMP.ID DESC) EBCQCT ON EBCQCT.chapter_id = EBDATA.ID
+                    WHERE EBD.ID = ANY($1::INT[])
+                    GROUP BY EBD.ID, ETTBPA.date_created;
                     ''' 
                 book_data = await connection.fetch(q, book_ids)
 
@@ -5983,10 +5991,10 @@ class BookAnalytics(BaseHandler):
                 qc_last_updated_date = await connection.fetchval(q, 1)       # QC cron id is 1
 
             response_ds = dict()
-            book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date']] for _ in book_data}
+            book_details = {_['book_id']: [_['book_id'], _['book_title'], _['subtitle'], _['updated_date'], round((_['b_qc_completed']/_['b_qc_all'])*100 if _['b_qc_all'] else 0, 2)] for _ in book_data}
             final_book_data = []
             for data in l2_book_data:
-                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], round(data['total_qc']/data['total_tests'], 2), data['l2_id'], data['l0_name'], data['l1_name']))
+                final_book_data.append((data['l2_name'], data['total_tests'], data['l5_added_count'], [book_details[book_id] for book_id in data['book_ids'] if book_id], round(data['total_qc']/data['total_tests'], 2), data['l2_id'], data['l0_name'], data['l1_name'], round((data['b_qc_completed']/data['b_qc_all'])*100 if data['b_qc_all'] else 0, 2)))
             response_ds['paged_results'] = final_book_data
             response_ds['count'] = l2_book_data[0]['total_row_count'] if l2_book_data else 0
             response_ds['qc_last_updated_date'] = qc_last_updated_date
