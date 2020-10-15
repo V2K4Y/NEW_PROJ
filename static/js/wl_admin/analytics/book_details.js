@@ -75,6 +75,27 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
     let order_by_css = ['style="display: inline-block; cursor: pointer;"', 'style="display: none"'];
     BOOK_DATA = filter_data;
     $.each(filter_data, function (index, data) {
+        // Show QC value HTML
+        let tick_html = '';
+        if (data[8] == 100) {
+            tick_html = `
+                <span class="triangle_shape" title="100% QC Completed"></span>
+                <span title="100% QC Completed" style="cursor: default; color: white; font-size:16px; position: absolute; top: -3px; right: 3px">&#10003;</span>
+                `;
+        }
+        else if (data[8] > 0) {
+            tick_html = `
+                <span class="triangle_shape" title="${data[8] + "%"} QC Completed" style="border-top: 25px solid #ffc107;"></span>
+                <span title="${data[8] + "%"} QC Completed" style="cursor: default; color: black; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
+                `;
+        }
+        else if (data[8] == 0) {
+            tick_html = `
+                <span class="triangle_shape" title="${data[8] + "%"} QC Completed" style="border-top: 25px solid #ed5249;"></span>
+                <span title="${data[8] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
+                `;
+        }
+
         html += `
             <tr>
                 <td>${index + 1 + (page_id - 1) * PAGE_MAX_DATA}</td>
@@ -91,7 +112,8 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
                 </td>
                 <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
-                <td>
+                <td style="min-width:11em; position: relative;">
+                    ${tick_html}
                     <div style="display:inline-table">${data[3].length}</div>
                     <div style="display: inline-table" data-toggle="tooltip" data-original-title="Show alloted coupons">
                         <button class="btn btn-square btn-block btn-link popup-btn" type="button" data-toggle="modal" onclick="showBookDetails(${index}, '${data[6]}', '${data[7]}' , '${data[0]}')">
@@ -133,7 +155,7 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
                     </th>
                     <th style="vertical-align: middle;">
                         <div>
-                            <div>Total QC</div>
+                            <div>Question Level QC</div>
                             <span class="order_by ml-3" id="${order_by_check[6]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[6] ? order_by_css[1] : order_by_css[0]}><p>&#x25B2;</p></span>
                             <span class="order_by ml-1" id="${order_by_check[7]}" onclick="showSortedData(this.id)" ${order_by == order_by_check[7] ? order_by_css[1] : order_by_css[0]}><p>&#x25BC;</p></span>
                         </div>
@@ -167,22 +189,22 @@ function showBookDetails(idx, l0_name, l1_name, l2_name) {
         $.each(BOOK_DATA[idx][3], function(index, data) {
             html += `
                 <tr>
-                    <td>${index + 1}</td>
                     <td>${data[0]}</td>
                     <td>${data[1]}</td>
                     <td>${data[2]}</td>
                     <td>${data[3] && !(data[3] == 'None') ? getTimeDifferenceFromCurrentTime(data[3]) + ' ago' : 'Not Available'}</td>
+                    <td>${data[4]}%</td>
                 </tr>`;
         });
         html = `
             <table class="table table-bordered animated fadeIn text-center">
                 <thead class="thead-light">
                     <tr>
-                        <th>S.No.</th>
                         <th>Book Id</th>
                         <th>Book Title</th>
                         <th>Book Subtitle</th>
                         <th>Last Updated Date</th>
+                        <th>Book Level QC</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -210,6 +210,7 @@ class Application(tornado.web.Application):
             (r"/admin/get_all_exam_details",handlers.admin.AllExamDetails),
             (r"/admin/get_openfreshdesk_tickets",handlers.admin.OpenFreshdeskTickets),
             (r"/admin/get_open_duplicate_freshdesk_tickets",handlers.admin.OpenDuplicateFreshdeskTickets),
+            (r"/admin/que_and_qc_analytics", handlers.admin.QUEnQCAnalytics),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
@@ -255,6 +256,7 @@ class Application(tornado.web.Application):
             (r"/admin/que_location_from_string_and_l4", handlers.admin.QueLocationFromStringAndL4),
             (r"/admin/duplicate_question_report", handlers.admin.DuplicateQuestionReport),
             (r"/admin/update_user_access_level", handlers.admin.UpdateUserAccessLevel),
+            (r"/admin/switch_package_refund_transaction", handlers.admin.SwitchPackageRefundPayment),
             ##########################################################################################
             # Android popup form submit
             (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),

@@ -1,0 +1,162 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>User's Package Modification</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    table td {
+        text-align: left;
+        padding: 5px 0px;
+    }
+    li {
+        padding-top: 10px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div>
+    {% if action is None %}
+    <div>
+        <div style="text-align: center;">
+            <h2>User's Package Modification</h2>
+        </div>
+        <br />
+        <div>
+            <ol>
+                <li><a href="/admin/switch_package_refund_transaction?action=switch_package">Switch User's Package</a></li>
+                <li><a href="/admin/switch_package_refund_transaction?action=refund_transaction">Refund User's Transaction</a></li>
+            </ol>
+        </div>
+    </div>
+    {% elif action == 'switch_package' %}
+    <div style="text-align: center;">
+        <div>
+            <h2>Switch User's Package</h2>
+        </div>
+        <div style="border: 1px solid; padding: 10px; max-width: 70%; margin: 0 auto;">
+            <form id="switch_package_form" onsubmit="switch_package_refund_transaction('switch_package'); return false;">
+                <table align="center">
+                    <tr>
+                        <td>WL Client Name:</td>
+                        <td>
+                            <select name="wl_client_id" id="wl_client_id" required></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>User Email:</td>
+                        <td>
+                            <input type="email" name="user_email" id="user_email" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Transaction Id:</td>
+                        <td>
+                            <input type="text" name="txn_id" id="txn_id" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Old Package Id:</td>
+                        <td>
+                            <input type="text" name="old_package_id" id="old_package_id" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>New Package Id:</td>
+                        <td>
+                            <input type="text" name="new_package_id" id="new_package_id" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: center;">
+                            <button type="submit" id="switch_package_btn">Submit</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+    {% elif action == 'refund_transaction' %}
+    <div style="text-align: center;">
+        <div>
+            <h2>Refund User's Transaction</h2>
+        </div>
+        <div style="border: 1px solid; padding: 10px; max-width: 70%; margin: 0 auto;">
+            <form id="refund_transaction_form" onsubmit="switch_package_refund_transaction('refund_transaction'); return false;">
+                <table align="center">
+                    <tr>
+                        <td>WL Client Name:</td>
+                        <td>
+                            <select name="wl_client_id" id="wl_client_id" required></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>User Email:</td>
+                        <td>
+                            <input type="email" name="user_email" id="user_email" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Transaction Id:</td>
+                        <td>
+                            <input type="text" name="txn_id" id="txn_id" required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: center;">
+                            <button type="submit" id="refund_transaction_btn">Submit</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+    {% end %}
+</div>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script>
+    window.init = init();
+    
+    function init() {
+        getWLClientData();
+    };
+
+    function getWLClientData() {
+        let url = '/admin/get_openfreshdesk_tickets?action=get_client_data';
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let html = '';
+                let clients_data = response.result.data;
+                $.each(clients_data, function(index, node) {
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                });
+                $('#wl_client_id').html(html);
+                $("#wl_client_id").select2();
+            }
+        });
+    }
+
+    function switch_package_refund_transaction(action) {
+        if (!confirm("Want to proceed?")) return;
+        $(`#${action}_btn`).prop('disabled', true);
+        let url = `admin/switch_package_refund_transaction?action=${action}`;
+        let data = $(`#${action}_form`).serialize();
+
+        $.post(url, data).done(function(response) {
+            if (response.status) {
+                alert('Success!');
+            }
+            else {
+                alert(response.msg);
+            }
+        }).fail(function(error) {
+            alert('Something went wrong! Please try again later.');
+        }).always(function() {
+            $(`#${action}_btn`).prop('disabled', false);
+        });
+    }
+</script>
+{% end %}
