@@ -2974,10 +2974,12 @@ class UpdateUserAccessLevel(BaseHandler):
     '''
     This handler is responsible for user's access level changes
     '''
+    @privdomainauthenticated
     @techTeam
     async def get(self):
         return self.render('admin/update_user_access_level.html')
 
+    @privdomainauthenticated
     @techTeam
     async def post(self):
         origin_wl_id = int(self.get_body_argument('wl_client_id'))
@@ -2997,6 +2999,76 @@ class UpdateUserAccessLevel(BaseHandler):
                 await connection.execute(q, access_level, user_email)
         
         return self.write_api_response(1)
+
+
+class SwitchPackageRefundPayment(BaseHandler):
+    @privdomainauthenticated
+    @techTeam
+    async def get(self):
+        action = self.get_argument('action', None)
+        return self.render('admin/switch_package_refund_transaction.html', action=action)
+
+    @privdomainauthenticated
+    @techTeam
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'switch_package':
+            origin_wl_client_id = int(self.get_body_argument('wl_client_id'))
+            old_package_id = int(self.get_body_argument('old_package_id'))
+            new_package_id = int(self.get_body_argument('new_package_id'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            txn_id = await self.sanitize_input(self.get_body_argument('txn_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_%s_payment_transactions 
+                        SET package_id=$1 
+                        WHERE package_id=$2 AND txnid=$3 AND user_id = (
+                            SELECT ID FROM eg_%s_users WHERE user_email=$4
+                        ) RETURNING ID;
+                        ''' % (origin_wl_client_id, origin_wl_client_id)
+                    transaction_id = await connection.fetchval(q, new_package_id, old_package_id, txn_id, user_email)
+                    q = 'UPDATE eg_%s_user_id_package_map SET package_id=$1 WHERE transaction_id=$2;' % origin_wl_client_id
+                    await connection.execute(q, new_package_id, transaction_id)
+            
+            return self.write_api_response(1)
+
+        elif action == 'refund_transaction':
+            origin_wl_client_id = int(self.get_body_argument('wl_client_id'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            txn_id = await self.sanitize_input(self.get_body_argument('txn_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT ID FROM eg_affiliate_client_revenue_relationship WHERE currently_active AND origin_wl_id=$1;'
+                    client_revenue_relationship_id = await connection.fetchval(q, origin_wl_client_id)
+                    if client_revenue_relationship_id:
+                        return self.write_api_response('', False, 'T+2 is enabled for this client.')
+                    
+                    q = '''
+                        SELECT PT.ID AS transaction_id, PT.user_id
+                        FROM eg_%s_payment_transactions AS PT
+                        WHERE txnid=$1 AND user_id = (
+                            SELECT ID FROM eg_%s_users WHERE user_email=$2
+                        );
+                        ''' % (origin_wl_client_id, origin_wl_client_id)
+                    transaction_details = await connection.fetchrow(q, txn_id, user_email)
+                    if not transaction_details:
+                        return self.write_api_response('', False, 'Invalid transaction data!')
+
+                    q = 'DELETE FROM eg_%s_user_id_package_map WHERE user_id=$1 AND transaction_id=$2;' % origin_wl_client_id
+                    await connection.execute(q, transaction_details['user_id'], transaction_details['transaction_id'])
+                    q = 'DELETE FROM all_wl_client_payment_transactions WHERE local_primary_key=$1 AND origin_wl_id=$2;'
+                    await connection.execute(q, transaction_details['transaction_id'], origin_wl_client_id)
+                    q = 'DELETE FROM eg_%s_payment_transactions WHERE ID=$1;' % origin_wl_client_id
+                    await connection.execute(q, transaction_details['transaction_id'])
+            
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response('', False, 'Invalid Request!')
 
 
 class QUEnQCAnalytics(BaseHandler):

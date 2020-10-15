@@ -256,6 +256,7 @@ class Application(tornado.web.Application):
             (r"/admin/que_location_from_string_and_l4", handlers.admin.QueLocationFromStringAndL4),
             (r"/admin/duplicate_question_report", handlers.admin.DuplicateQuestionReport),
             (r"/admin/update_user_access_level", handlers.admin.UpdateUserAccessLevel),
+            (r"/admin/switch_package_refund_transaction", handlers.admin.SwitchPackageRefundPayment),
             ##########################################################################################
             # Android popup form submit
             (r"/api/v1/leads/form_1_submit", handlers.api.LeadsForm1Submit),
