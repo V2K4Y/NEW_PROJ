@@ -5608,6 +5608,12 @@ class GramHaatUseCase(BaseHandler):
                     already_logged_user_email = await connection.fetchval(q, self.current_user)
                 if already_logged_user_email != user_details['user_email']:
                     await autoLoginSignupSSO(self, user_details)
+            
+            # Set a cookie to identify the users who has logged in through encrypted link
+            buy_package_url = '/api/v1/gram_haat/user_login?action=buy_package'
+            encoded_buy_package_url = urlsafe_b64encode(buy_package_url.encode()).decode('utf-8')
+            self.set_cookie("gram_hatt_special_user", encoded_buy_package_url, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=3)
+            
             return self.render('gram_haat_page.html', page_type='homepage')
 
         elif action == 'buy_package':

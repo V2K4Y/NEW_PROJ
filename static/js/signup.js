@@ -56,8 +56,12 @@ let notify_mo_engage_user_login_signup = function(source, event_success, error_m
 		$scope.vernacularStaticTextContent = null
 
 		$scope.load = function(){
+			function delete_cookie(name) {
+                document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            }
 			getVernacularTextContent(getLanguageCode())
 			$scope.get_states_cities('states');
+			delete_cookie('gram_hatt_special_user');
 		}
 		$scope.get_states_cities = function (arg) {
 			var req = {method:"GET",url:"/static/json/" + ((arg == 'states') ? "states": "cities") + '.json',headers:{'Content-Type':'application/json'}};

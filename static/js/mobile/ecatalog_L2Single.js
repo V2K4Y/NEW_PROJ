@@ -341,20 +341,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return JSON.parse(arg);
 	}
 	$scope.redirectPack = function () {
-		var val = $("input:radio[name=radio-group-normal]:checked").val();
-		var l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-		if (val.includes('?')) {
-			val += "&source=exam&id="+l2_id;
+		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		Moengage.track_event('buy_now', {
+			'exam_id' : l2_id
+		});
+		let val = $("input:radio[name=radio-group-normal]:checked").val();
+		let gram_hatt_cookie = getCookie('gram_hatt_special_user');
+		if (gram_hatt_cookie) {
+			let decoded_data = atob(gram_hatt_cookie);
+			let pack_url_encoded = btoa(`${location.origin}${val}`);
+			val = `${decoded_data}&p=${pack_url_encoded}`;
 		}
 		else {
-			val += "?source=exam&id="+l2_id;
+			if (val.includes('?')) {
+				val += "&source=exam&id="+l2_id;
+			}
+			else {
+				val += "?source=exam&id="+l2_id;
+			}
 		}
 		if(val){
 			location.href = val;
 		}
-		Moengage.track_event('buy_now', {
-			'exam_id' : l2_id
-		});
 	}
 	var refreshData = function(html) {
 		if (!html) return;
@@ -660,6 +668,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		return languageCode
 	};
+
+	function getCookie(key) {
+		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+		return keyValue ? keyValue[2].replace(/"/g, '') : null;
+	}
 
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptMoengageEvent = function (paper) {
