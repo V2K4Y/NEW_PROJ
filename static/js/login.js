@@ -88,12 +88,14 @@ let notify_mo_engage_user_login_signup = function(source, event_success, error_m
                     $scope.sl = 0;
                     data = response.data;
 			        if (data.status) {
-                        notify_mo_engage_user_login_signup("edugorilla", true);
-                        $scope.logedin = 1;
-                    }
-                    else {
-                        notify_mo_engage_user_login_signup("edugorilla", false, data.msg);
-                        $scope.logedin = 2;
+                        if (data.result.data == 1) {
+                            notify_mo_engage_user_login_signup("edugorilla", true);
+                            $scope.logedin = 1;
+                        }
+                        else {
+                            notify_mo_engage_user_login_signup("edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
                     }
                 },
                 function(error) {
