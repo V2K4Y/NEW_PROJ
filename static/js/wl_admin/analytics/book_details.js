@@ -79,20 +79,20 @@ function generateTableHTML(filter_data, qc_updated_date, page_id = 1, order_by=n
         let tick_html = '';
         if (data[8] == 100) {
             tick_html = `
-                <span class="triangle_shape" title="100% QC Completed"></span>
-                <span title="100% QC Completed" style="cursor: default; color: white; font-size:16px; position: absolute; top: -3px; right: 3px">&#10003;</span>
+                <span class="triangle_shape" title="100% Book Level QC"></span>
+                <span title="100% Book Level QC" style="cursor: default; color: white; font-size:16px; position: absolute; top: -3px; right: 3px">&#10003;</span>
                 `;
         }
         else if (data[8] > 0) {
             tick_html = `
-                <span class="triangle_shape" title="${data[8] + "%"} QC Completed" style="border-top: 25px solid #ffc107;"></span>
-                <span title="${data[8] + "%"} QC Completed" style="cursor: default; color: black; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
+                <span class="triangle_shape" title="${data[8] + "%"} Book Level QC" style="border-top: 25px solid #ffc107;"></span>
+                <span title="${data[8] + "%"} Book Level QC" style="cursor: default; color: black; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
                 `;
         }
         else if (data[8] == 0) {
             tick_html = `
-                <span class="triangle_shape" title="${data[8] + "%"} QC Completed" style="border-top: 25px solid #ed5249;"></span>
-                <span title="${data[8] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
+                <span class="triangle_shape" title="${data[8] + "%"} Book Level QC" style="border-top: 25px solid #ed5249;"></span>
+                <span title="${data[8] + "%"} Book Level QC" style="cursor: default; color: white; font-size:8px; position: absolute; top: 2px; right: 1px">${data[8]}%</span>
                 `;
         }
 
