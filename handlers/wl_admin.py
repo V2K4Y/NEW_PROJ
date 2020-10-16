@@ -5752,40 +5752,42 @@ class SignupsAnalytics(BaseHandler):
         ###################################################
         optional_q = []
         optional_q_args = []
-        # CASE: Date
-        if from_date:
-            q = 'U.date_created >= $%s' % str(len(optional_q)+1)
-            from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-            optional_q.append(q); optional_q_args.append(from_date)
-        if to_date:
-            q = 'U.date_created <= $%s' % str(len(optional_q)+1)
-            to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            optional_q.append(q); optional_q_args.append(to_date)
         # CASE: User Info
         if user_info:
             if user_info.isdigit():
-                q = 'U.user_phone ILIKE $%s' % str(len(optional_q) + 1)
+                q = 'U.user_phone ILIKE $%s' % str(len(optional_q_args) + 1)
             else:
-                q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q) + 1), str(len(optional_q) + 1))
+                q = '(U.user_email ILIKE $%s OR U.user_name ILIKE $%s)' %  (str(len(optional_q_args) + 1), str(len(optional_q_args) + 1))
             user_info = '%'+user_info+'%'
             optional_q.append(q); optional_q_args.append(user_info)
-        # CASE: XDA Device
-        if xda_device:
-            xda_device = int(xda_device)
-            q = 'U.xda_device_id=$%s' % str(len(optional_q) + 1)
-            optional_q.append(q); optional_q_args.append(xda_device)
         # CASE: Android Device
         if android_device:
             android_device = int(android_device)
             q = 'APV.app_package_id=$%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(android_device)
-
-        # Merge the cases
-        optional_q = ' AND '.join(optional_q)
-        mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
         ###################################################
 
         if action == "get_graph_data":
+            ###################################################
+            # CASE: XDA Device
+            if xda_device:
+                xda_device = int(xda_device)
+                q = 'U.xda_device_id = $%s' % str(len(optional_q_args) + 1)
+                optional_q.append(q); optional_q_args.append(xda_device)
+            # CASE: Date
+            if from_date:
+                q = 'U.date_created >= $%s' % str(len(optional_q_args)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'U.date_created <= $%s' % str(len(optional_q_args)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            ###################################################
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             response_ds = {
                 'data': [],
                 'date_unit': None,
@@ -5840,6 +5842,53 @@ class SignupsAnalytics(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "get_student_details":
+            exam_name = self.get_body_argument('exam_name')
+            extra_join_query = ''
+            optional_q_date_value = 'U.date_created'
+            ###################################################
+            # CASE Exam Name
+            if exam_name:
+                optional_q_date_value = 'ER.date_submitted'
+                q = 'L2.exam_name = $%s' % str(len(optional_q_args) + 1)
+                optional_q.append(q); optional_q_args.append(exam_name)
+                q = 'purchases.pack_count IS NULL'
+                optional_q.append(q)
+                q = 'ETM.test_free = TRUE'
+                optional_q.append(q)
+                # Add query for free tests
+                extra_join_query += '''
+                                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = U.ID
+                                INNER JOIN eg_tests AS L5 ON L5.ID = ER.test_id
+                                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                                INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                                LEFT JOIN (
+                                    SELECT user_id, COUNT(1) AS pack_count
+                                    FROM eg_%s_payment_transactions
+                                    GROUP BY user_id
+                                ) AS purchases ON purchases.user_id = U.ID 
+                                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            else:
+                # CASE: XDA Device
+                if xda_device:
+                    xda_device = int(xda_device)
+                    q = 'U.xda_device_id = $%s' % str(len(optional_q_args) + 1)
+                    optional_q.append(q); optional_q_args.append(xda_device)
+
+            # CASE: Date
+            if from_date:
+                q = '%s >= $%s' % (optional_q_date_value, str(len(optional_q_args)+1))
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = '%s <= $%s' % (optional_q_date_value, str(len(optional_q_args)+1))
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
             custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification']
@@ -5851,18 +5900,20 @@ class SignupsAnalytics(BaseHandler):
                 q_user_ids = '''
                     SELECT U.id, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_users AS U
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID = U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
                     %s
+                    %s
+                    GROUP BY U.ID
                     ORDER BY U.id DESC LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q, 50, offset)
+                    ''' % (self.eg_hosttable_prefix, extra_join_query, mod_optional_q, 50, offset)
                 q_data = '''
-                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name, EUM.custom_meta
+                    SELECT U.id, U.user_name, U.user_phone, U.user_email, U.date_created::TEXT, COALESCE(purchases.pack_count, 0) AS pack_count, COALESCE(tests.test_count, 0) AS test_count, XDA.device_name, APP.package_name, EUM.custom_meta, COUNT(1) OVER() AS count_all
                     FROM eg_%s_users AS U
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=U.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=U.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID = U.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = U.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
                     LEFT JOIN (
                         SELECT user_id, COUNT(1) AS pack_count
                         FROM eg_%s_payment_transactions

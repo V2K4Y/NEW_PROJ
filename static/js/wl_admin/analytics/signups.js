@@ -12,7 +12,7 @@ const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 //#########################################
 
-var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device'];
+var SEARCH_FIELDS = ['user_info', 'xda_device', 'android_device', 'exam_name'];
 var MULTI_LINE_CHART_DS = {};                   // Store dataset for multi-line series graph
 var MULTI_LINE_CHART_INSTANCE = null;           // Store chart_js instance for the multi-line series graph
 var ANDROID_DEVICE_ID = null;                   // Store id of "android", which will be used to identify whether selected device is android or not.
@@ -734,6 +734,7 @@ function updateFieldsByUrlArguments() {
     var user_info = getUrlArgument('user');
     var xda_device = getUrlArgument('primary_device');
     var android_device = getUrlArgument('device');
+    let exam_name = getUrlArgument('exam')
 
     if(days) {
         updateDatedaterangepickerValue(days);
@@ -753,6 +754,18 @@ function updateFieldsByUrlArguments() {
                 return false;
             }
         });
+    }
+    // Show free test user data of exam
+    if(exam_name) {
+        $('input, select, .btn-brand').prop('disabled', true);
+        $('.cui-circle-x').hide();
+        $('#free_test_details_label').show();
+        $('#free_test_details_label li').html(`${exam_name}`);
+        let l2_exam_name = document.createElement('input');
+        l2_exam_name.setAttribute('id', 'exam_name');
+        l2_exam_name.setAttribute('type', 'hidden');
+        l2_exam_name.setAttribute('value', exam_name);
+        $('body').append(l2_exam_name);
     }
 }
 
