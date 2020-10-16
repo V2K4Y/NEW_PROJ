@@ -1,8 +1,18 @@
 let PACKAGE_DETAILS = {};
 let USER_DETAILS = {};
 
+window.init = init();
+
+function init() {
+    let qurey_parameters = new URLSearchParams(window.location.search);
+    let raw_package_url = qurey_parameters.get('p');
+    let package_url = atob(raw_package_url);
+    $("#package_url").val(package_url);
+    getPackageDetails();
+}
+
 function getPackageDetails() {
-    let package_url = $("#package_url").val();
+    package_url = $("#package_url").val();
     let package_id = null;
     try {
         let pack_url = new URL(package_url).pathname.split('/');

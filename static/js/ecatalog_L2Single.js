@@ -364,11 +364,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			'exam_id' : l2_id
 		});
 		let val = $("input:radio[name=radio-group-normal]:checked").val();
-		if (val.includes('?')) {
-			val += "&source=exam&id="+l2_id;
+		let gram_hatt_cookie = getCookie('gram_hatt_special_user');
+		if (gram_hatt_cookie) {
+			let decoded_data = atob(gram_hatt_cookie);
+			let pack_url_encoded = btoa(`${location.origin}${val}`);
+			val = `${decoded_data}&p=${pack_url_encoded}`;
 		}
 		else {
-			val += "?source=exam&id="+l2_id;
+			if (val.includes('?')) {
+				val += "&source=exam&id="+l2_id;
+			}
+			else {
+				val += "?source=exam&id="+l2_id;
+			}
 		}
 		if(val){
 			location.href = val;
@@ -684,6 +692,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		return languageCode
 	};
+
+	function getCookie(key) {
+		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+		return keyValue ? keyValue[2].replace(/"/g, '') : null;
+	}
 
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptMoengageEvent = function (paper) {

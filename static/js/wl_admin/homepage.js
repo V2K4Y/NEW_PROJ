@@ -18,7 +18,7 @@ var PIE_CHART_DATASETS = {                                      // Dataset to st
 var CARD_ID_URL_MAP = {                                         // Map card_id to url where, on click event on graph, it will be redirected
     'payment_distribution': '/wl_admin/analytics/payment',
     'signup_distribution': '/wl_admin/analytics/signups',
-    'free_tests_attempted_distribution': '/wl_admin/analytics/free_test_user_details',
+    'free_tests_attempted_distribution': '/wl_admin/analytics/signups',
 };
 var QC_BAR_CHART_DATASET = {};
 var MULTI_LINE_CHART_DS = {};                                   // Dataset to store API data for l2 exam analytics
