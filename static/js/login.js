@@ -56,6 +56,9 @@ let notify_mo_engage_user_login_signup = function(source, event_success, error_m
             $scope.loadder();
         }
         $scope.loadder = function () {
+            function delete_cookie(name) {
+                document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            }
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -66,6 +69,7 @@ let notify_mo_engage_user_login_signup = function(source, event_success, error_m
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
+            delete_cookie('gram_hatt_special_user');
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
