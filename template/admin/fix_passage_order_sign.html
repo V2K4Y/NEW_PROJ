@@ -1,0 +1,47 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Order Sign</title>
+<style>
+    .style_input{
+    	text-align: center;
+    	font-family: monospace;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div class="style_input">
+    Test ID: <input type="number" name="l5_id_input" id="l5_id_input">
+    <input type="submit" name="submit_btn" id="submit_btn" onclick="orderSignResult()" style="cursor: pointer;">
+</div>
+{% end %}
+
+{% block footer %}
+<script>
+function orderSignResult(){
+    let l5_id =  $("#l5_id_input").val();
+
+    if(l5_id.trim().length == 0){
+        alert("Empty Input Field");
+        return;
+    }
+    
+    let url = "/admin/fix_passage_order_sign";
+	let request_ds = {
+		'l5_id' : l5_id
+	};
+    $.post(url, request_ds, function (res) {
+        if (res.status) {
+            alert('Success');
+        }
+        else {
+            alert('Invalid test ID');
+        }
+    })
+    .fail(function () {
+		alert("Invalid Test ID");
+	});
+}
+</script>
+{% end %}

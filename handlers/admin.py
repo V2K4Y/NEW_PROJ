@@ -3223,3 +3223,44 @@ class QUEnQCAnalytics(BaseHandler):
             user_insight_reformed.sort(key=lambda x: x[0])
             
             return self.write_api_response(user_insight_reformed)
+
+
+class FixPassageOrderSign(BaseHandler):
+    @privdomainauthenticated
+    @techTeam
+    def get(self):
+        return self.render("admin/fix_passage_order_sign.html")
+
+    @privdomainauthenticated
+    @techTeam
+    async def post(self):
+        l5_id = int(self.get_body_argument('l5_id'))
+        
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+            qdata = await connection.fetchval(q, l5_id)
+        
+        if not qdata:
+            return self.write_api_response('', False, 'Invalid Test ID')
+        
+        qdata = escape.json_decode(qdata)
+        for sec in qdata['sec_details']:
+            prev_pid, group_code = None, -1
+            for idx_que, que_node in enumerate(sec['sec_questions']):
+                curr_pid = que_node.get('pid')
+                if curr_pid is None or curr_pid == '':
+                    group_code += 1
+                else:
+                    if curr_pid != prev_pid:
+                        group_code += 1
+                order_sign = [idx_que, group_code]
+                que_node['order_sign'] = order_sign
+                prev_pid = curr_pid
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                qdata = escape.json_encode(qdata)
+                q = "UPDATE eg_tests SET qdata=$1 WHERE ID=$2;"
+                await connection.execute(q, qdata, l5_id)
+        
+        return self.write_api_response(1)
