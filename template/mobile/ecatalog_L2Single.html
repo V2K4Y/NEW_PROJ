@@ -89,7 +89,7 @@
 										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
 										
 										{% if r_data['id'] == 1 %}
-										<a style="text-decoration: none;" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
+										<a style="text-decoration: none;" id="quizzes_scroll" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
 										{% end %}
 										
 										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
@@ -123,7 +123,7 @@
 							<div class="exam_course_test_section" id="quizes-section" ng-show="show_quizes_section==1">
 								<div class="" style="padding:10px 25px">
 									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
-										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"ng-class="dropdown? 'fa fa-caret-down	' : 'fa fa-caret-up'" aria-hidden="true" class="fa fa-caret-up" style=""></i></h2>
+										<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"  id="down_up_icon" aria-hidden="true" class="fa fa-caret-down"></i></h2>
 									</div>
 									<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
 										<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
@@ -447,14 +447,24 @@
 			return false;
 		});
 
-		$("#head_div").click(function () {
+		$("#head_div, #quizzes_scroll").click(function () {
+			if($(this).attr("id") == "head_div"){
+			if ( $( physics_quiz ).is( ":hidden" ) ) {
+				$( physics_quiz ).slideDown( "slow" );
+				$("#down_up_icon").attr('class', 'fa fa-caret-up'); 
+			} 
+			else {
+				$( physics_quiz ).slideUp( 'slow');
+				$("#down_up_icon").attr('class', 'fa fa-caret-down');
+			}
+			}
+			else if($(this).attr("id") == "quizzes_scroll"){
 				if ( $( physics_quiz ).is( ":hidden" ) ) {
-					$( physics_quiz ).slideDown( "slow" );
+					$( physics_quiz ).slideDown( "slow" ); 
+					$("#down_up_icon").attr('class', 'fa fa-caret-up');
 				} 
-				else {
-					$( physics_quiz ).slideUp( 'slow');
-				}
-			});
+			}
+		});
 			$('#M_examPopup').show();
 			var title = document.getElementById('L2_name').textContent;
 			var brand_name = document.getElementById('brand_name').textContent;
