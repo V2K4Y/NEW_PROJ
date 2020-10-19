@@ -12,6 +12,7 @@
         <meta name="language" content="English"/>
         <!-- facebook meta start -->
         {% if r_data.get('whitelabel_priviledge_client') %}
+        <script src="https://accounts.google.com/gsi/client" async defer></script>
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website"/>
         <meta property="og:url" content="{{ 'https://' + request.host + request.uri }}"/>
@@ -140,6 +141,17 @@
     <header>
         {% block header %}
         <div ng-controller="MenuCtrl">
+            
+            <div class="google-one-tap-signin-highlights">
+                <div class="gotsh-text">
+                    <div class="head">Sign in</div>
+                    <div class="subhead">Create your free account to access free Mocktests, Quizzes, Current Affairs & Daily News.</div>
+                </div>
+                <div class="gotsh-arrow-container">
+                    <img class="desktop" src="{{ static_url('images/gotsh-highlight.svg') }}">
+                </div>
+            </div>
+
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
                 <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
@@ -178,6 +190,14 @@
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a>
                                     {% if r_data.get('whitelabel_priviledge_client') %}
                                     <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" > <span class="TsH_signUp">Signup</span></a>
+                                        {% if r_data.get('social_login_google_cl_id') %}
+                                        <div id="g_id_onload"
+                                            data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
+                                            data-skip_prompt_cookie="eg_user"
+                                            data-moment_callback="continueWithNextStep"
+                                            data-callback="handleCredentialResponse">
+                                        </div>
+                                        {% end %}
                                     {% else %}
                                     <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a>
                                     {% end %}
@@ -590,9 +610,119 @@
             $("#langSwitcherHeading").show();
             $("#langSwitcher").show();
         });
+
+        
+        function parseJwt (token) {
+            let base64Url = token.split('.')[1];
+            let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            let jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+
+            return JSON.parse(jsonPayload);
+        }
+
+        function handleCredentialResponse(response) {
+            let one_tap_return_data = parseJwt(response.credential);
+            // Request Start
+            let google_user_id = one_tap_return_data.sub,
+                google_name = one_tap_return_data.name,
+                google_image_url = one_tap_return_data.picture,
+                google_email = one_tap_return_data.email,
+                google_id_token = response.credential;
+            var data = `from=google&id=${google_user_id}&name=${google_name}&imgURL=${google_image_url}&email=${google_email}&idToken=${google_id_token}`;
+            var url = "/api/v2/auth/loginsignup/fb/go/st1";
+            
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4) {
+                    if (this.status == 200) {
+                        var data = JSON.parse(xhttp.responseText);
+                        google.accounts.id.disableAutoSelect();
+                        let google_mo_event_name = "google_onetap";
+                        if(data.status) {
+                            notify_mo_engage_user_login_signup(google_mo_event_name, true);
+                        }
+                        else {
+                            notify_mo_engage_user_login_signup(google_mo_event_name, false, data.msg);
+                        }
+                    }
+                    else {
+                        let error_msg = `Error HTTP Status: ${this.status}`;
+                        notify_mo_engage_user_login_signup(google_mo_event_name, false, error_msg);
+                    }
+                    $("ajaxLoadingSignUp").css('display', 'none');
+                }
+            };
+            xhttp.open("POST", url, true);
+            xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+            xhttp.send(data);
+            // // Request End
+        }
+
+        function continueWithNextStep(notification) {
+            if (notification.isDisplayed()) {
+                $('.google-one-tap-signin-highlights').addClass('active');
+            }
+            else if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                $('.google-one-tap-signin-highlights').removeClass('active');
+            }
+        }
     </script>
     {% end %}
     <script>
+        function notify_mo_engage_user_login_signup(source, event_success, error_msg='') {
+            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
+            if (event_success) {
+                $.get("/api/v2/mytests/profilecard", function(response){
+                    if (response.status) {
+                        try {
+                            Moengage.add_user_name(response.result.data.name);
+                            Moengage.add_email(response.result.data.email);
+                            Moengage.add_mobile(response.result.data.phone_no);
+                            Moengage.add_user_attribute("address", response.result.data.address);
+                            Moengage.add_unique_user_id(response.result.data.user_id);
+                            Moengage.track_event('login', {
+                                'type': 'success',
+                                'source': source
+                            });
+                        } catch(err) {
+                            console.log("Moengage Error : " + err);
+                        }
+                    }
+                    setTimeout(function() {
+                        window.location.href = getUrlArgument("next");
+                    }, 500); // Timeout to let the above moengage request complete.
+                }).fail(function(error) {
+                    Moengage.track_event('login', {
+                        'type': 'failed',
+                        'error': `Error HTTP Status: ${error.status}`,
+                        'source': source
+                    });
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+            else {
+                Moengage.track_event('login', {
+                    'type': 'failed',
+                    'error': error_msg,
+                    'source': source
+                });
+            }
+        }
+
+        // function to decode and get query argument in url based on key, if present
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
