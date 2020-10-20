@@ -372,9 +372,9 @@
 			$http(req).then(function(response){
 				if(response.data.status){
 					$("#signupLoadingPayment").hide();
-					var data = response.data.result.data;
+					let data = response.data.result.data;
 					$scope.eg_order_id = data.order_id;
-					var options = {
+					let options = {
 						'key': data.key,
 						'amount': data.amount,
 						'name': data.name,
@@ -387,8 +387,15 @@
 						},
 						'notes': data.notes,
 						'handler': razorpay_response
+					};
+					// Disabling UPI payment for testseries.marvelprofs.com
+					let wl_client_id = $('#wl_client_id').val();
+					if (wl_client_id == "279") {
+						options.method = {
+							'upi': false
+						};
 					}
-					var rzp1 = new Razorpay(options);
+					let rzp1 = new Razorpay(options);
 					rzp1.open();
 				}
 			},
