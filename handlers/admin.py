@@ -89,6 +89,99 @@ class UserCreate(BaseHandler):
 
 '''This handler will update user Details And reset Password'''
 
+
+class addUserForExam(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/add_user_for_exams.html")
+
+        elif action == "get_l1_data":
+            l0_id = int(self.get_argument('l0_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id = $1 AND EE.level = 1
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, l0_id)
+            response_ds = [[_['id'], _['exam_name']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == "get_l2_data":
+            l1_id = int(self.get_argument('l1_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id = $1 AND EE.level = 2
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, l1_id)
+            response_ds = [[_['id'], _['exam_name']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == "get_user_email":
+            email = await self.sanitize_input(self.get_argument('email'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.ID AS id, EU.user_email AS email
+                    FROM eg_%s_users AS EU
+                    WHERE user_email = $1
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, email)
+            response_ds = []
+            if not res:
+                return self.write_api_response('', False, "Data Not Found!")
+            response_ds = [res['id'], res['email']]
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'update_l1_user':
+            l1_user_data = escape.json_decode(self.get_argument('l1_user_data'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_l1_user_mapping(l1_id, user_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(l1_id) DO UPDATE SET user_id = $2;
+                        '''
+                    await connection.executemany(q, l1_user_data)
+
+            return self.write_api_response(1)
+        
+        elif action == 'update_l2_user':
+            l2_user_data = escape.json_decode(self.get_argument('l2_user_data'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_l2_user_mapping(l2_id, user_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(l2_id) DO UPDATE SET user_id = $2;
+                        '''
+                    await connection.executemany(q, l2_user_data)
+
+            return self.write_api_response(1)
+
+
 class EditUserDetails(BaseHandler):
     @privdomainauthenticated
     @userLevel6

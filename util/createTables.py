@@ -2065,6 +2065,39 @@ CREATE TABLE eg_tracking_student_leads (
 );
 '''
 
+'''
+This table stores L1 exam id with user id here one l1 exam can have only one user
+l1_id   - L1 exam id
+user_id - User id
+'''
+eg_l1_user_mapping = '''
+CREATE TABLE eg_l1_user_mapping (
+    ID SERIAL NOT NULL,
+    l1_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l1_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(user_id) REFERENCES eg_1_users(ID),
+    UNIQUE (l1_id)
+);
+'''
+
+'''
+This table stores L1 exam id with user id here one l2 exam can have only one user
+l2_id   - L2 exam id
+user_id - User id
+'''
+eg_l2_user_mapping = '''
+CREATE TABLE eg_l2_user_mapping (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY(user_id) REFERENCES eg_1_users(ID),
+    UNIQUE (l2_id)
+);
+'''
 
 ######################################### UPCOMING EXAMS TABLES ################################################
 
@@ -2780,6 +2813,8 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)
             await connection.execute(eg_tracking_student_leads)
+            await connection.execute(eg_l1_user_mapping)
+            await connection.execute(eg_l2_user_mapping)
             await connection.execute(eg_exams_calendar)
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)

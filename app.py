@@ -197,6 +197,7 @@ class Application(tornado.web.Application):
             (r"/admin/user_create", handlers.admin.UserCreate),
             (r"/admin/edit_user_details", handlers.admin.EditUserDetails),
 
+            (r"/admin/add_exam_users", handlers.admin.addUserForExam),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
