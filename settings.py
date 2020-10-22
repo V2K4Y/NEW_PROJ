@@ -51,7 +51,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'offers': 'offer_images',
     'reports': 'pdf_reports',
     'firebase_notification': 'firebase_notification_images',
-    'qc_screenshots': 'qc_screenshots'
+    'qc_screenshots': 'qc_screenshots',
+    'emam_menu': 'exam_menu'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -173,8 +174,9 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
     22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
     23. sanitizePhoneNo()                 : This function is used to sanitize phone no
-    24. generateType3Coupons()          : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
-    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup 
+    24. generateType3Coupons()            : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
+    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup.
+    26. createMenuJson()                  : This function will generate the json structured data for menu according to client.
 '''
 
 def seo_transform(x):
@@ -1147,208 +1149,14 @@ async def generateType3Coupons(connection, eg_hosttable_prefix, coupongroup_id, 
 '''
 Below functions initialize various states, that are critical for application while running.
 They are listed below:
-    1. generate_menu()                      :  Create base.html from base.template having the updated static menu
-    2. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
-    3. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
-    4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
-    5. generatePackageBundleLocationJSON()  :  JS file that holds the location of the exam on which the current bundle applies
+    1. generate_external_common_menu_json() :  Generates the JSON for testseries menu shown in the edugorilla.com
+    2. initializeWhiteLabelClientConfig()   :  Initializes whilelabel client list critical for in-memory quick access throughout the application
+    3. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+    4. generatePackageBundleLocationJSON()  :  JS file that holds the location of the exam on which the current bundle applies
 '''
 
 #################################################################
-# 1. Create base.html from base.template having the updated static menu
-async def generate_menu(pool):
-
-    def generate_link(exam_id, exam_name, level):
-        url = ''
-        if level == 0:
-            url = "/exams/%s/%d" % (seo_transform(exam_name), exam_id)
-        elif level == 1:
-            url = "/ecatalog/%d/%s" % (exam_id, seo_transform(exam_name))
-        elif level == 2:
-            url = "/tests/%d/%s" % (exam_id, seo_transform(exam_name))
-        return url
-    
-    #getting L0,L1,L2
-    async with pool.acquire() as connection:
-        async with connection.transaction():
-            q = '''
-                SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
-                FROM eg_exams AS L0
-                INNER JOIN eg_exams AS L1 ON L1.parent_id=L0.ID
-                INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
-                INNER JOIN eg_1_exam_subscription AS LL2 ON LL2.ID=L2.ID
-                ORDER BY L0.popularity;
-                '''
-            exams = await connection.fetch(q)
-
-    # Restructure exams
-    restructured_exams = {}
-    for exam in exams:
-        if exam['l0_id'] in restructured_exams:
-            if exam['l1_id'] in restructured_exams[exam['l0_id']]['L1']:
-                restructured_exams[exam['l0_id']]['L1'][exam['l1_id']]['L2'].append(
-                    [exam['l2_id'], exam['l2_name']]
-                )
-            else:
-                restructured_exams[exam['l0_id']]['L1'][exam['l1_id']] = {
-                    'l1_name': exam['l1_name'],
-                    'L2': [[exam['l2_id'], exam['l2_name']]]
-                }
-        else:
-            restructured_exams[exam['l0_id']] = {
-                'l0_name': exam['l0_name'],
-                'l0_image': exam['l0_image'],
-                'L1': {
-                    exam['l1_id']: {
-                        'l1_name': exam['l1_name'],
-                        'L2': [[exam['l2_id'], exam['l2_name']]]
-                    }
-                }
-            }
-    
-    ############# destop menu ################# 
-    L0_html, L1_html = '', ''
-    l0_index = 0
-    for (l0_id, single_l0_data) in restructured_exams.items():
-        l0_index += 1
-        l0_image = single_l0_data['l0_image'] if single_l0_data['l0_image'] else 'static/images/default_exam.png'
-        L0_html += '''
-            <li class="main-li test">
-                <span class="exam-img"><img src="%s" width="23" height="22"></span>
-                <a href="%s" target="_self" class="nav-child main-exam showSingle" title="%s">%s</a>
-                <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
-            </li>
-            ''' % (l0_image, generate_link(l0_id, single_l0_data['l0_name'], 0), single_l0_data['l0_name'], single_l0_data['l0_name'])
-        
-        temp_html = ''
-        for l1_id, single_l1_data in single_l0_data['L1'].items():
-            temp_html += '''
-                <li>
-                    <a href="%s" target="_self" class="nav-child side-main">
-                        <span class="l1_name" title="%s">%s</span>
-                        <span class="l1_arrow"> <i class="fa fa-chevron-right grater-than-2" aria-hidden="true"></i></span>
-                    </a>
-                </li>
-                ''' % (generate_link(l1_id, single_l1_data['l1_name'], 1), single_l1_data['l1_name'], single_l1_data['l1_name'])
-            
-            for l2 in single_l1_data['L2']:
-                temp_html += '''
-                    <li>
-                        <a href="%s" target="_self" class="side-not-main" title="%s">%s</a>
-                    </li>
-                    ''' % (generate_link(l2[0], l2[1], 2), l2[1], l2[1])
-            
-        L1_html += '''
-            <ul class="targetDiv hide-div div%s">
-            %s
-            </ul>
-            ''' % (l0_index, temp_html)
-    
-    desktop_menu_html = '''
-        <li class="dropdown menu-large">
-            <a class="dropdown-toggle exam-head" data-toggle="dropdown"> Exams
-                <span style="padding-left: 5px;">
-                    <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
-                </span>
-            </a>
-            <ul class="dropdown-menu megamenu row menu-drop" style="overflow:hidden;">
-                <li class="col-xs-3 col-3 menu_lo_list">
-                    <ul>%s</ul>
-                </li>
-                <div class="col-xs-9 col-9 child_exam_div">
-                    <li class="child_exams">
-                    %s
-                    </li>
-                </div>
-            </ul>
-        </li>
-        ''' % (L0_html, L1_html)
-    # ############################################
-
-    # ########## mobile menu ####################
-    mobile_html = ''
-    for (l0_id, single_l0_data) in restructured_exams.items():
-        l0_image = single_l0_data['l0_image'] if single_l0_data['l0_image'] else 'static/images/default_exam.png'
-        L0_html = '''
-            <div class="heading-exam-div">
-                <a href="%s" target="_self">
-                    <img src="%s" alt="l0_logo" class="icon-img" />
-                    <span class="heading-exam-big" title="%s">%s</span>
-                </a>
-            </div>
-            ''' % (generate_link(l0_id, single_l0_data['l0_name'], 0), l0_image, single_l0_data['l0_name'], single_l0_data['l0_name'])
-
-        L1_html = ''
-        for l1_id, single_l1_data in single_l0_data['L1'].items():
-            L1_html += '''
-                <div class="sub-heading-exam">
-                    <a href="%s" target="_self">
-                        <span class="sub-heading-span" title="%s">%s</span>
-                        <span class="sub-heading-span-icon"> <i class="fa fa-chevron-right icon-sub-right" aria-hidden="true"></i></span>
-                    </a>
-                </div>
-                ''' % (generate_link(l1_id, single_l1_data['l1_name'], 1), single_l1_data['l1_name'], single_l1_data['l1_name'])
-            
-            L2_html = ''
-            for l2 in single_l1_data['L2']:
-                L2_html += '''
-                    <span class="box-span">
-                        <a href="%s" target="_self" class="box-anchor" title="%s">%s</a>
-                    </span>
-                    ''' % (generate_link(l2[0], l2[1], 2), l2[1], l2[1])
-            L1_html += '''
-                <div class="exam-list">
-                %s
-                </div>
-                ''' % L2_html
-        mobile_html += '''
-            <div class="exam-div-content">
-                %s
-                <div class="repeating-exam">
-                %s
-                </div>
-            </div>
-            ''' % (L0_html, L1_html)
-
-    mobile_menu_html = '''
-        <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu">
-            <div class="row">
-                <div class="col-xs-12 special_padding_top special_padding_bottom">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <h4 id="back_button">
-                                <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i>
-                                <b> Exams</b>
-                            </h4>
-                        </div>
-                    </div>
-                    <div class="row special_padding_top">
-                        <div class="col-xs-12">
-                            <div class="main-exam-div-wrap">
-                            %s
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        ''' % mobile_html
-
-    with open('template/base.template', 'r', encoding='utf-8') as f:
-        html = f.read()
-    with open('template/mobile/base.template','r',encoding='utf-8') as fm:
-        html_m = fm.read()
-    html = html.replace('##$$%%_desktop', desktop_menu_html)
-    html_m = html_m.replace("##$$%%_mobile", mobile_menu_html)
-    with open('template/base.html', 'w', encoding='utf-8') as f:
-        f.write(html)
-    with open('template/mobile/base.html', 'w', encoding='utf-8') as fm:
-        fm.write(html_m)
-    
-#################################################################
-
-#################################################################
-# 2. Generates the JSON for testseries menu shown in the edugorilla.com
+# 1. Generates the JSON for testseries menu shown in the edugorilla.com
 async def generate_external_common_menu_json(pool):
     DATA = {
         'L0': [],
@@ -1385,7 +1193,7 @@ async def generate_external_common_menu_json(pool):
 
 #################################################################
 '''
-3. Initializes whilelabel client list critical for in-memory quick access throughout the application
+2. Initializes whilelabel client list critical for in-memory quick access throughout the application
    This is invoked on 2 events:
         a) When the application starts
             > Invoked in app.py ('eg_hosttable_prefix' is None in this case)
@@ -1482,7 +1290,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 config['whitelabel_clientlist'][dom] = data
 #################################################################
 
-# 4. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
+# 3. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use
 def getSupportedLanguages():
     with open('static/json/languages_map.json', 'r', encoding='utf-8') as f:
         lang_data = escape.json_decode(f.read())
@@ -1572,3 +1380,54 @@ async def generatePackageBundleLocationJSON(pool):
     # Dump as JSON
     with open('static/json/package_bundle_info.json', 'w', encoding='utf-8') as f:
         f.write(escape.json_encode(DS))
+
+
+async def createMenuJson(pool, eg_hosttable_prefix):
+    async with pool.acquire() as connection:
+        '''
+        Check the exam_menu setting is enabled or not.
+        If not enabled then skip the menu generation.
+        '''
+        q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
+        enable_exam_menu_enabled = await connection.fetchval(q, 'show_exam_menu', eg_hosttable_prefix)
+        if not enable_exam_menu_enabled:
+            return
+        
+        q = '''
+            SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
+            FROM eg_exams AS L0
+            INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+            WHERE ETM.visibility=9
+            GROUP BY (L0.ID, L1.ID, L2.ID)
+            ORDER BY L0.popularity;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+        exams = await connection.fetch(q)
+
+    restructured_exams = {}
+    for exam in exams:
+        if exam['l0_id'] in restructured_exams:
+            # pass
+            if exam['l1_id'] in restructured_exams[exam['l0_id']][2]:
+                restructured_exams[exam['l0_id']][2][exam['l1_id']][1].append([exam['l2_id'], exam['l2_name']])
+            else:
+                restructured_exams[exam['l0_id']][2][exam['l1_id']] = [exam['l1_name'], [[exam['l2_id'], exam['l2_name']]]]
+        else:
+            restructured_exams[exam['l0_id']] = [
+                exam['l0_name'],
+                exam['l0_image'] if exam['l0_image'] else '/static/images/default_exam.png', 
+                {
+                    exam['l1_id']: [exam['l1_name'], [[exam['l2_id'], exam['l2_name']]]]
+                }
+            ]
+    
+    menu_dir = getWhitelabelClientMediaLocation('emam_menu', eg_hosttable_prefix)
+    if not exists(menu_dir):
+        mkdir(menu_dir)
+    with open('%s/main_menu.json' % menu_dir, 'w', encoding='utf-8') as f:
+        f.write(json.dumps(restructured_exams))

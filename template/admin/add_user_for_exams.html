@@ -1,0 +1,59 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<div id="l1_layout" class="layout" style="display: none;">
+    <div class="header" style='text-align-last: center;'>
+        <h3>L1 User Assignment</h3>
+    </div>
+    <div class="body" style="text-align: center;">
+        <div class="taxonomy_band band">
+            <table border="1" width="1000" align="center" style="text-align: center;">
+                <tr>
+                    <th style="text-align: center;">Level 0</th>
+                </tr>
+                <tr>
+                    <td><select name='L0' onchange="populateAllL1(this.value);" required></select></td>
+                </tr>
+            </table>
+        </div>
+        <!-- Alert -->
+        <div class="egAlertTop" style="display: none; text-align: center; margin-top: 10px;">
+            <strong style="color: white; position: absolute;"></strong>
+        </div>
+        <table id="l1_table" class="user_table" border="1" width="1000" align="center" style=" display: none; text-align: center; margin-top: 50px;"></table>
+        <button type="submit" class="sm-btn" style="display: none; margin-top: 20px; text-align: center;" onclick="submitL1Users();">Submit</button>
+    </div>
+</div>
+
+<div id="l2_layout" class="layout" style="display: none;">
+    <div class="header" style='text-align-last: center;'>
+        <h3>L2 User Assignment</h3>
+    </div>
+    <div class="body" style="text-align: center;">
+        <div class="taxonomy_band band">
+            <table border="1" width="1000" align="center" style="text-align: center;">
+                <tr>
+                    <th style="text-align: center;">Level 0</th>
+                    <th style="text-align: center;">Level 1</th>
+                </tr>
+                <tr>
+                    <td><select name='L0' onchange="Order(this.value, 'qs_L0'); reset();" required></select></td>
+                    <td><select name='L1' onchange="populateAllL2(this.value);" required></select></td>
+                </tr>
+            </table>
+        </div>
+        <!-- Alert -->
+        <div class="egAlertTop" style="display: none; text-align: center; margin-top: 10px;">
+            <strong style="color: white; position: absolute;"></strong>
+        </div>
+        <table id="l2_table" class="user_table" border="1" width="1000" align="center" style="display: none; text-align: center; margin-top: 50px;"></table>
+        <button type="submit" class="sm-btn" style="display: none; margin-top: 20px; text-align: center;" onclick="submitL2Users();">Submit</button>
+    </div>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/add_user_for_exams.js') }}"></script>
+{% end %}

@@ -1,17 +1,7 @@
-import os
-from uuid import uuid4
-from zipfile import ZipFile, ZIP_DEFLATED
 from tornado.web import escape
-from tornado.ioloop import IOLoop
 
-
-async def dumpTestJsonData(connection, test_ids, target_path, current_user):
-    def zipFileUtil(src_file, out_file):
-        # Function responsible for zipping
-        with ZipFile(out_file, 'w', compression=ZIP_DEFLATED) as zip:
-            zip.write(src_file) 
-
-    # Function is used to create the dump of test json data and archieve that data file in zip format
+async def dumpTestJsonData(connection, test_ids):
+    # Function is used to create the dump of test json data
     test_json_data = dict()
     for test_id in test_ids:
         sql = "SELECT qdata, answer, sect_data FROM eg_tests WHERE id = $1"
@@ -44,18 +34,7 @@ async def dumpTestJsonData(connection, test_ids, target_path, current_user):
             test_score_data['total_marks'] = total_marks
             test_json_data[test_id]['test-score-data'] = test_score_data
 
-    file_name = uuid4().hex[:10]
-    test_data_json_file_path = "%s/%s" %(target_path,file_name)
-
-    with open(test_data_json_file_path, 'w') as f:
-        f.write(escape.json_encode(test_json_data))
-
-    zip_file_path = "%s/%s.%s" %(target_path, file_name, "zip")
-
-    await IOLoop.current().run_in_executor(None, zipFileUtil, test_data_json_file_path, zip_file_path)
-    os.remove(test_data_json_file_path)
-
-    return zip_file_path
+    return test_json_data
 
 
 async def getTestScoreData(connection, test_id):

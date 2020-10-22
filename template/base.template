@@ -140,7 +140,7 @@
     {% end %}
     <header>
         {% block header %}
-        <div ng-controller="MenuCtrl">
+        <div ng-controller="MenuCtrl" ng-init="header_init()">
             
             <div class="google-one-tap-signin-highlights">
                 <div class="gotsh-text">
@@ -181,9 +181,6 @@
                         </div>
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
-                                {% if r_data.get('whitelabel_priviledge_client') %}
-                                ##$$%%_desktop
-                                {% end %}
                                 {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                                 <li><a ng-click="open_redeem_promo()">Activation Key</a></li>
                                 {% end %}
@@ -726,30 +723,6 @@
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
-    <script>
-        let count = 0;
-        jQuery(document).ready(function($){
-            $(".dropdown").hover(function() {
-                $('.dropdown-menu', this).stop().fadeIn("fast");
-                if (count === 0){
-                    $('.div1').show();
-                    $('.main-li:first').addClass('menu_selected');
-                }
-                count = count + 1
-            },
-            function() {
-                $('.dropdown-menu', this).stop().fadeOut("fast");
-            });
-
-            $('.showSingle').hover(function() {
-                $('.main-li').removeClass('menu_selected');
-                $(this).parent().addClass('menu_selected');
-                $('.targetDiv').hide();
-                console.log()
-                $('.div'+($(this).parent().index()+1)).show();
-            });
-        });
-    </script>
 </body>
 
 </html>

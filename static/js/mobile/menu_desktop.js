@@ -137,23 +137,6 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             }, {passive: false});
         }
 
-        // Get the button that opens the modal
-        var btn = "";
-        if(document.getElementById("ex_exams")){
-        btn = document.getElementById("ex_exams");
-        btn.onclick = function() {
-                $("#new_menu").css('display', 'block');
-            }
-        }
-
-        var menu_back = '';
-        if(document.getElementById("back_button")){
-            menu_back = document.getElementById("back_button");
-            menu_back.onclick = function() {
-                    $("#new_menu").css('display', 'none');
-                }
-            }
-
         // Get the <span> element that closes the modal
         var span = "";
         if(document.getElementsByClassName("exam_popupclose")[0]){
@@ -217,6 +200,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         $scope.showNoDataInSearchResult = false;
         
         $scope.load = function(){
+            generateMenu();
             $scope.getLiveStats();
         }
         $scope.getUserTransactions = function() {
@@ -579,6 +563,138 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
+            });
+        }
+
+        function generateMenu() {
+            let check_menu_url = '/api/v1/generic_handler?action=get_exam_menu_json_url';
+            $http.get(check_menu_url).then(function(response) {
+                let data = response.data;
+                if (data.status) {
+                    let json_menu_url = data.result.data.exam_menu_url;
+                    $http.get(json_menu_url).then(function(response) {
+                        let html = generateHTMLforMenu(response.data);
+                        $('#new_menu').html(html);
+                        $("#ex_exams").show();
+                        initilizeMenuJs();
+                    },
+                    function(error) {
+                        console.log("Something went wrong. Please try again later!");
+                    });
+                }
+            },
+            function(error) {
+                console.log('Something went wrong. Please try again later!');
+            });
+        }
+
+        function generateHTMLforMenu(exam_data) {
+            let html = '';
+            if (Object.entries(exam_data).length > 0) {
+                for (let [l0_id, l0_exam] of Object.entries(exam_data)) {
+                    let l0_html = `
+                        <div class="heading-exam-div">
+                            <a href="${generateExamLink(0, l0_id, l0_exam[0])}" target="_self">
+                                <img src="${l0_exam[1]}" alt="l0_logo" class="icon-img" />
+                                <span class="heading-exam-big" title="${l0_exam[0]}">${l0_exam[0]}</span>
+                            </a>
+                        </div>
+                    `;
+                    let all_l1s_html = '';
+                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[2])) {
+                        let l1_html = `
+                            <div class="sub-heading-exam">
+                                <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self">
+                                    <span class="sub-heading-span" title="${l1_exam[0]}">${l1_exam[0]}</span>
+                                    <span class="sub-heading-span-icon"> <i class="fa fa-chevron-right icon-sub-right" aria-hidden="true"></i></span>
+                                </a>
+                            </div>
+                        `;
+                        let l2_html = '';
+                        for (let l2_exam of l1_exam[1]) {
+                            l2_html += `
+                                <span class="box-span">
+                                    <a href="${generateExamLink(2, l2_exam[0], l2_exam[1])}" target="_self" class="box-anchor" title="${l2_exam[1]}">${l2_exam[1]}</a>
+                                </span>
+                            `;
+                        }
+                        l2_html = `
+                            <div class="exam-list">
+                                ${l2_html}
+                            </div>
+                        `;
+                        all_l1s_html += l1_html + l2_html;
+                    }
+                    html += `
+                        <div class="exam-div-content">
+                            ${l0_html}
+                            <div class="repeating-exam">
+                                ${all_l1s_html}
+                            </div>
+                        </div>
+                    `;
+                }
+                html = `
+                    <div class="row">
+                        <div class="col-xs-12 special_padding_top special_padding_bottom">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <h4 id="back_button">
+                                        <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i>
+                                        <b> Exams</b>
+                                    </h4>
+                                </div>
+                            </div>
+                            <div class="row special_padding_top">
+                                <div class="col-xs-12">
+                                    <div class="main-exam-div-wrap">
+                                        ${html}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return html;
+        }
+
+        function generateExamLink(exam_level, exam_id, exam_name) {
+            function seo_transform(name) {
+                // Keeping only alphabets, numbers and space
+                let t1 = name.split('').filter(function(ch){
+                    if (ch.match(/^[0-9A-Za-z/ ]$/)) {
+                        return ch;
+                    }
+                }).join('');
+
+                // Remove consecutive space
+                let t2 = t1.replace(/\s+/g, ' ');
+                // (Converting space and '/' to '-') and (Converting overall to lowercase)
+                let t3 = t2.replace(/\s/g, '-').replace(/\//g, '-');
+                return t3;
+            }
+
+            let url = '';
+            if (exam_level == 0) {
+                url = `/exams/${seo_transform(exam_name)}/${exam_id}`;
+            }
+            else if(exam_level == 1){
+                url = `/ecatalog/${exam_id}/${seo_transform(exam_name)}`;
+            }
+            else {
+                url = `/tests/${exam_id}/${seo_transform(exam_name)}`;
+            }
+            return url.toLowerCase();
+        }
+
+        function initilizeMenuJs() {
+            $('#ex_exams').click(function() {
+                $('#new_menu').fadeIn();
+            });
+
+            $('#back_button').click(function() {
+                $('#new_menu').fadeOut();
             });
         }
     }]);

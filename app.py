@@ -128,6 +128,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/firebase_topics_to_subscribe", handlers.api.FirebaseAppTopic),
             # Site Live Stats Handler
             (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
+            # Generic handler
+            (r"/api/v1/generic_handler", handlers.api.GenericHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
@@ -195,6 +197,7 @@ class Application(tornado.web.Application):
             (r"/admin/user_create", handlers.admin.UserCreate),
             (r"/admin/edit_user_details", handlers.admin.EditUserDetails),
 
+            (r"/admin/add_exam_users", handlers.admin.addUserForExam),
             (r"/admin/render_test", handlers.admin.RenderTest),
             (r"/admin/get_que_shuffle_map", handlers.admin.GetQueShuffleMap),
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
@@ -318,7 +321,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/my_tests", handlers.android_handlers.MyTestsList),
             ##########################################################################################
             # handlers to manage the Test JSON zip
-            (r"/api/v1/book/create_book_test_data_zip", handlers.books.CreateBookTestDataZip),
             (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
             (r"/api/v1/book/manage_book_operations", handlers.books.ManageBookOperations),
             (r"/api/v1/book/chapter_quality_check", handlers.books.ChapterQualityCheckData),
@@ -349,7 +351,6 @@ async def init():
         > Generate in-memory whitelabel clientlist
     '''
     config = await settings.get_config()                                # Get config
-    await settings.generate_menu(config['pool'])                        # Generate base.html with staic menu
     await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
     await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
     await settings.initializeWhiteLabelClientConfig(config)

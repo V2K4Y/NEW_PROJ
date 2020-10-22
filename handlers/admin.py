@@ -13,7 +13,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification)
+                      replaceSupSub, sendMailNotification, createMenuJson)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -88,6 +88,99 @@ class UserCreate(BaseHandler):
 
 
 '''This handler will update user Details And reset Password'''
+
+
+class addUserForExam(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/add_user_for_exams.html")
+
+        elif action == "get_l1_data":
+            l0_id = int(self.get_argument('l0_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id = $1 AND EE.level = 1
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, l0_id)
+            response_ds = [[_['id'], _['exam_name']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == "get_l2_data":
+            l1_id = int(self.get_argument('l1_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EE.ID, EE.exam_name
+                    FROM eg_exams AS EE
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
+                    WHERE EE.parent_id = $1 AND EE.level = 2
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetch(q, l1_id)
+            response_ds = [[_['id'], _['exam_name']] for _ in res]
+
+            return self.write_api_response(response_ds)
+
+        elif action == "get_user_email":
+            email = await self.sanitize_input(self.get_argument('email'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.ID AS id, EU.user_email AS email
+                    FROM eg_%s_users AS EU
+                    WHERE user_email = $1
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, email)
+            response_ds = []
+            if not res:
+                return self.write_api_response('', False, "Data Not Found!")
+            response_ds = [res['id'], res['email']]
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'update_l1_user':
+            l1_user_data = escape.json_decode(self.get_argument('l1_user_data'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_l1_user_mapping(l1_id, user_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(l1_id) DO UPDATE SET user_id = $2;
+                        '''
+                    await connection.executemany(q, l1_user_data)
+
+            return self.write_api_response(1)
+        
+        elif action == 'update_l2_user':
+            l2_user_data = escape.json_decode(self.get_argument('l2_user_data'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_l2_user_mapping(l2_id, user_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(l2_id) DO UPDATE SET user_id = $2;
+                        '''
+                    await connection.executemany(q, l2_user_data)
+
+            return self.write_api_response(1)
+
 
 class EditUserDetails(BaseHandler):
     @privdomainauthenticated
@@ -1804,7 +1897,7 @@ class updateAjaxUserInfo(BaseHandler):
 
 class ajaxToggleFeature(BaseHandler): 
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -1847,7 +1940,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -1883,7 +1976,7 @@ class ajaxToggleFeature(BaseHandler):
             return self.write_api_response("", False, "Invalid request!")
 
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def post(self):
         '''
         This handler does update two tables eg_whitelabel_clients & eg_whitelabel_client_features as per requirement.
@@ -1926,7 +2019,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -1939,8 +2032,14 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
-            # Broadcase app-servers to update their memory
-            await broadcastUpdate(self.settings['log'], wc_id)
+
+            # Some specific task mast be done during the feature settings change for some special setting
+            if feature_name == 'ft_allow_coupon_menu':
+                # Broadcase app-servers to update their memory
+                await broadcastUpdate(self.settings['log'], wc_id)
+            elif feature_name == 'show_exam_menu':
+                await createMenuJson(self.settings['pool'], wc_id)
+                
             # Return response
             self.write_api_response(1)
 
