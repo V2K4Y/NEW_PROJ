@@ -5,23 +5,6 @@ from . import services
 from .base import (BaseHandler, userLevel8)
 
 
-class CreateBookTestDataZip(BaseHandler):
-    @userLevel8
-    async def get(self):
-        action = self.get_argument('action')
-        if action == 'get_test_json_data':
-            '''
-            This action is used to get the JSON Data of any test id in zip format.
-            '''
-            test_ids = escape.json_decode(self.get_argument('test_id'))
-            async with self.settings['pool'].acquire() as connection:
-                zip_file_path = await services.create_book_test_data_zip.dumpTestJsonData(connection, test_ids, getenv('TEMP_DUMP_FOLDER'), self.current_user)
-
-            return self.write_api_response(zip_file_path)
-        else:
-            return self.write_api_response("Access denied!")
-
-
 class ChapterQualityCheckData(BaseHandler):
     @userLevel8
     async def get(self):
@@ -346,14 +329,15 @@ class ManageBookOperations(BaseHandler):
                     tests_data_dict = escape.json_decode(tests_data_dict_str)
                     book_id = int(tests_data_dict['book_id'])
                     tests_data = tests_data_dict['tests_data']
-                    test_ids = list()
+                    test_ids = [int(test_id) for test_id in tests_data.keys()]
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
+                            book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_ids)
                             for test_id in tests_data:
                                 chapter_name = tests_data[test_id]['chapter_name']
-                                test_data = tests_data[test_id]['test_data']
                                 generate_status = tests_data[test_id]['generate_status']
                                 test_id = int(test_id)
+                                test_data = escape.json_encode(book_test_json_data[test_id])
                                 q = '''
                                     INSERT INTO eg_book_data (book_id, test_id, chapter_name, test_data, generate_status) 
                                     VALUES ($1, $2, $3, $4, $5)
@@ -361,7 +345,6 @@ class ManageBookOperations(BaseHandler):
                                     SET chapter_name=$3, test_data=$4, generate_status=$5;
                                     '''
                                 await connection.execute(q, book_id, test_id, chapter_name, test_data, generate_status)
-                                test_ids.append(test_id)
                             q = "DELETE FROM eg_book_data WHERE book_id = $1 AND NOT test_id = ANY($2)"
                             await connection.execute(q, book_id, test_ids)
                     return self.write_api_response(1)

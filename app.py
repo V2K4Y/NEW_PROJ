@@ -320,7 +320,6 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/my_tests", handlers.android_handlers.MyTestsList),
             ##########################################################################################
             # handlers to manage the Test JSON zip
-            (r"/api/v1/book/create_book_test_data_zip", handlers.books.CreateBookTestDataZip),
             (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
             (r"/api/v1/book/manage_book_operations", handlers.books.ManageBookOperations),
             (r"/api/v1/book/chapter_quality_check", handlers.books.ChapterQualityCheckData),
