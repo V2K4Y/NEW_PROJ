@@ -60,6 +60,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow SiteMap</th>
                 <th>Allow Coupon Menu</th>
                 <th>Show popular exam</th>
+                <th>Show Exam Menu</th>
                 <th>Online Pay</th>
             </tr>
             `;
@@ -80,6 +81,7 @@ function getWCtable(page_id=1, text=null) {
                     <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
                     <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
                     <td><input type="checkbox" name="ft_hide_popular_exams" onclick="submitForm(this, true)" ${'ft_hide_popular_exams' in dt[10] ? '':'checked'}></td>
+                    <td><input type="checkbox" name="show_exam_menu" onclick="submitForm(this, true, true)" ${'show_exam_menu' in dt[10] ? 'checked':''}></td>
                     <td style="text-align:left;">
                         <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
                         <label for="pg_no_razorpay">Razorpay</label>

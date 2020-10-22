@@ -1,4 +1,6 @@
-{% extends base.html %} {% block head %}
+{% extends base.template %}
+
+{% block head %}
 <title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
 <link rel="stylesheet" href="{{ static_url('css/mobile/test_report.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}" />
@@ -27,7 +29,9 @@
     Moengage.add_user_attribute("last_viewed_test_report_url", window.location.href)
     Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.split("/")[3])
 </script>
-{% end %} {% block body %}
+{% end %}
+
+{% block body %}
 <div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div class="test_data_full">
     </div>

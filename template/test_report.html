@@ -1,4 +1,6 @@
-{% extends base.html %} {% block head %}
+{% extends base.template %}
+
+{% block head %}
 <title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
 <link rel="stylesheet" href="{{ static_url('css/test_report.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}" />
@@ -35,7 +37,9 @@
         vertical-align: middle;
     }
 </style>
-{% end %} {% block body %}
+{% end %}
+
+{% block body %}
 <div class="IIT_JEELanding page" lang="en" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div class="test_data_full">
     </div>
