@@ -128,6 +128,8 @@ class Application(tornado.web.Application):
             (r"/api/v1/firebase_topics_to_subscribe", handlers.api.FirebaseAppTopic),
             # Site Live Stats Handler
             (r"/api/v2/live_stats", handlers.api.LiveStatsHandler),
+            # Generic handler
+            (r"/api/v1/generic_handler", handlers.api.GenericHandler),
             ##################
             # WL Admin
             (r"/wl_admin", handlers.wl_admin.HomePage),
@@ -349,7 +351,6 @@ async def init():
         > Generate in-memory whitelabel clientlist
     '''
     config = await settings.get_config()                                # Get config
-    await settings.generate_menu(config['pool'])                        # Generate base.html with staic menu
     await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
     await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
     await settings.initializeWhiteLabelClientConfig(config)

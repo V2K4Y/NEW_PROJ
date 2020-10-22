@@ -5669,3 +5669,27 @@ class GramHaatUseCase(BaseHandler):
                 }
                 await autoLoginSignupSSO(self, user_details, just_get_user_id=True)
                 self.write_api_response(1)
+
+
+class GenericHandler(BaseHandler):
+    '''
+    This handler is for some specific distinct tasks.
+    '''
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action == 'get_exam_menu_json_url':
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
+                show_exam_menu = await connection.fetchval(q, 'show_exam_menu', self.eg_hosttable_prefix)
+            if not show_exam_menu:
+                return self.write_api_response('', False, 'Exam menu is not available!')
+            
+            exam_menu_url = '%s/main_menu.json' % getWhitelabelClientMediaLocation('emam_menu', self.eg_hosttable_prefix)
+            response_ds = {
+                'exam_menu_url': exam_menu_url
+            }
+            return self.write_api_response(response_ds)
+
+        else:
+            return self.write_api_response('', False, 'Invalid Request!')

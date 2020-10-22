@@ -209,9 +209,7 @@
                         </div>
                     </li>
                     <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span>  Home</a> </li>
-                    {% if r_data.get('whitelabel_priviledge_client') %}
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span> Exam Menu</a></li>
-                    {% end %}
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span> My Profile</a> </li>
                     <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span> Admin Panel</a></li>
                     {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
@@ -234,9 +232,7 @@
             </div>
 
             <!-- ################## New Header ##################### -->
-            {% if r_data.get('whitelabel_priviledge_client') %}
-            ##$$%%_mobile
-            {% end %}
+            <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
                 <div class="tsN_head-one">
                     <a class="tsN_headLogo" href="/" target="_self">
