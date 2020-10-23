@@ -259,7 +259,7 @@
 				<div class="container">
 					<div class="row">
 						<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-							<h3 class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="package_data.name"></span><span ng-bind="'on ' + pack_discount(package_data.data[0][0], package_data.data[0][1])+'% Discount'" ng-if="package_data.data[0][0] < package_data.data[0][1]"></span></h3>
+							<h3 class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="package_data.name"></span><span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0"></span></h3>
 							<p class="testSunlock_text" style="margin-top:15px;" ng-bind='vernacularStaticTextContent["heading_1_para"]'></p>
 						</div>
 					</div>
