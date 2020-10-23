@@ -92,7 +92,7 @@ class UserCreate(BaseHandler):
 
 class addUserForExam(BaseHandler):
     @privdomainauthenticated
-    @userLevel5
+    @adminauthenticated
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -149,7 +149,7 @@ class addUserForExam(BaseHandler):
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel5
+    @adminauthenticated
     async def post(self):
         action = self.get_argument('action')
 
