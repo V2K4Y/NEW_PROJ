@@ -3,14 +3,17 @@
 {% block head %}
 <title>Que and QC Analytics</title>
 <style>
-    #fea_1_div, #fea_2_div{
+    #fea_1_div, #fea_2_div {
         display: none;
     }
-    .fields{
+    .fields {
     	text-align: center;
     	padding-bottom: 25px;
     	font-family: monospace;
     }
+	#msg_fields {
+		display: none;
+	}
 </style>
 {% end %}
 
@@ -24,38 +27,45 @@
     </div>
     
     <div id="fea_1_div">
-        <h2 class="fields">Question Insert, Delete Analytics</h2>
+		<h2 class="fields">Question Insert, Delete Analytics</h2>
+		<form onsubmit="downloadReportInsertDlt(); return false;">
             <div class="fields">
                 Client:
-                <select name="origin_wl_client_id_insert_dlt" id="select_box_insert_dlt" required>
+                <select name="origin_wl_client_id_insert_dlt" id="select_box_insert_dlt" class="onchange_event" required>
 					<option value="1">EduGorilla</option>
                     <option value="2">career breeder</option>
                 </select>
             </div>
-            <div class="fields">Date From: <input type="date" id="from_date_que_ins_dlt" name="from_date_que_ins_dlt" required></div>
-            <div class="fields">Date To: <input type="date" id="to_date_que_ins_dlt" name="to_date_que_ins_dlt" required></div>
-        <div class="fields">
-			<input type="submit" value="Submit" onclick="downloadReportInsertDlt()">
-			<button onclick="updateInterface(2)" style="cursor: pointer;">Back</button>
-		</div>
+            <div class="fields">Date From: <input type="date" id="from_date_que_ins_dlt" class="onchange_event" name="from_date_que_ins_dlt" required></div>
+            <div class="fields">Date To: <input type="date" id="to_date_que_ins_dlt" class="onchange_event" name="to_date_que_ins_dlt" required></div>
+			<div class="fields">
+				<input type="submit" value="Submit" id="btn_1">
+				<button onclick="updateInterface(2); enable_submit_btn();" type="button">Back</button>
+			</div>
+		</form>
 	</div>
     
     <div id="fea_2_div">
-        <h2 class="fields">Question QC Analytics</h2>
+		<h2 class="fields">Question QC Analytics</h2>
+		<form onsubmit="downloadReportQC(); return false;">
             <div class="fields">
                 Client:
-                <select name="origin_wl_client_id" id="select_box" required>
+                <select name="origin_wl_client_id" id="select_box" class="onchange_event" required>
 					<option value="1">EduGorilla</option>
                     <option value="2">career breeder</option>
                 </select>
             </div>
-            <div class="fields">Date From: <input type="date" id="from_date_qc_analytics" name="from_date_qc_analytics" required></div>
-            <div class="fields">Date To: <input type="date" id="to_date_qc_analytics" name="to_date_qc_analytics" required></div>
-        <div class="fields">
-            <input type="submit" value="Submit" onclick="downloadReportQC()">
-			<button onclick="updateInterface(2)" style="cursor: pointer;">Back</button>
-		</div>
-    </div>
+            <div class="fields">Date From: <input type="date" id="from_date_qc_analytics" class="onchange_event" name="from_date_qc_analytics" required></div>
+            <div class="fields">Date To: <input type="date" id="to_date_qc_analytics" class="onchange_event" name="to_date_qc_analytics" required></div>
+			<div class="fields">
+				<input type="submit" value="Submit" id="btn_2">
+				<button onclick="updateInterface(2); enable_submit_btn();" type="button">Back</button>
+			</div>
+		</form>
+	</div>
+	<div class="fields" id="msg_fields">
+		<h2>Success</h2>
+	</div>
 </div>
 {% end %}
 
@@ -96,10 +106,7 @@ function downloadReportInsertDlt() {
         alert('Invalid Date Input');
         return;
     }
-	else if (from_date.trim().length == 0 && to_date.trim().length == 0) {
-        alert("Empty fields are not allowed");
-        return;
-    }
+	$('#btn_1, #btn_2').prop('disabled', true);
 	
 	let url = "/admin/que_and_qc_analytics?action=question_insert_delete_analytics";
 	let request_ds = {
@@ -110,7 +117,7 @@ function downloadReportInsertDlt() {
 	$.post(url, request_ds, function (res) {
 		let json_data = res.result.data;
 		let csv_data = "";
-		csv_data = ['Name', 'Test_Names', 'Edited', 'Inserted'] + "\n";
+		csv_data = ['Name', 'Test_Names', 'Edited', 'Inserted','Edited + Inserted + Question Pass'] + "\n";
 		json_data.forEach(function (row) {
 			csv_data += row.map(data => `"${data}"`).join(',') + "\n"
 		});
@@ -125,7 +132,7 @@ function downloadReportInsertDlt() {
 		hidden_element.click();
 	})
 	.done(function () {
-		alert("success");
+		$('#msg_fields').show();
 	})
 	.fail(function () {
 		alert("error");
@@ -148,10 +155,7 @@ function downloadReportQC() {
         alert('Invalid Date Input');
         return;
     }
-	else if (from_date.trim().length == 0 && to_date.trim().length == 0) {
-        alert("Empty fields are not allowed");
-        return;
-    } 
+	$('#btn_1, #btn_2').prop('disabled', true);
     
 	let url = "/admin/que_and_qc_analytics?action=question_qc_analytics";
 	let request_ds = {
@@ -177,11 +181,21 @@ function downloadReportQC() {
 		hidden_element.click();
 	})
 	.done(function () {
-		alert("success");
+		$('#msg_fields').show();
 	})
 	.fail(function () {
 		alert("error");
 	});
 }
+
+$(".onchange_event").change(function(){
+    enable_submit_btn();
+});
+
+function enable_submit_btn(){
+	$('#btn_1, #btn_2').prop('disabled', false);
+	$('#msg_fields').hide();
+}
+
 </script>
 {% end %}
