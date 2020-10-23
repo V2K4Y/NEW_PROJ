@@ -129,10 +129,10 @@ function downloadCatalogue(previous_year = false) {
     $.get(url, function(resp) {
         if(resp.status) {
             var data = resp.result.data;
-            var csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count\n';
+            var csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count,Question Count\n';
             var csvData = csvColumnTitle;
             data.forEach(function(row) {
-                csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]}\n`;
+                csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]},${row[4]}\n`;
             });
 
             // Check if the element is already in DOM
