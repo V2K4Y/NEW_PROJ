@@ -65,7 +65,8 @@ async def downloadAllFreshdeskTicketsData():
                 break
 
             # If api rate limit reach to the threashold value then sleep it for 1 hrs 5 min because after 1 hrs api quota will be updated
-            if int(headers['x-ratelimit-remaining']) <= 700:
+            # UPDATE: The key for ratelimit remaining has been changes by freshdesk
+            if int(headers['X-Ratelimit-Remaining']) <= 700:
                 time.sleep(3900)
     finally:
         with open(filename_freshdesk_ticket_data, 'w') as f:

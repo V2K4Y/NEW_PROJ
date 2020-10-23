@@ -266,6 +266,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [1164, 1164]
             ]
         },
+        # targetwithpsparihar.com
+        132: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # testseries.edunguru.com (currently we are dealing with edunguru to sell only 3 month and 12 month L2 packages. Rest is nto added to prevent any package confusion for client)
         # (demo domain for edunguru)
         135: {
