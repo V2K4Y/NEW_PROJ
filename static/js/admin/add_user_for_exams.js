@@ -94,7 +94,7 @@ function submitL1Users() {
         contentType: false,
         success: function(response) {
             if (response.status) {
-                generateAlert(true, 'Tag Updated');
+                generateAlert(true, 'User Assined for L1');
             }
             $('.body .sm-btn').prop('disabled', false);
         },
@@ -127,7 +127,7 @@ function submitL2Users() {
         contentType: false,
         success: function(response) {
             if (response.status) {
-                generateAlert(true, 'Tag Updated');
+                generateAlert(true, 'User Assined for L2');
             }
             $('.body .sm-btn').prop('disabled', false);
         },
