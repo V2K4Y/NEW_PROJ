@@ -1755,6 +1755,40 @@ CREATE TABLE eg_exams_tag_name_mapping (
 '''
 
 '''
+This table created to store all tags for L3 section. It will be used in l3 tagging
+Table have following columns:
+    • tag_name   : tag name for l3 some L3 tags are
+                    . Mock Test
+                    . Sectional Test
+                    . Topic-Wise Test
+                    . Previous Year Paper
+                    . Current Affairs
+'''
+eg_l3_tags = '''
+CREATE TABLE eg_l3_tags (
+    ID SERIAL NOT NULL,
+    tag_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (tag_name)
+);
+'''
+
+'''
+Holds mapping for l3_id and L3 tag to get tags data by L3 id
+'''
+eg_l3_tag_name_mapping = '''
+CREATE TABLE eg_l3_tag_name_mapping (
+    ID SERIAL NOT NULL,
+    l3_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l3_id) REFERENCES eg_sections(ID)
+    FOREIGN KEY(tag_id) REFERENCES eg_l3_tags(ID)
+    UNIQUE (l3_id, tag_id)
+);
+'''
+
+'''
 Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
     • qdata: updated qdata where passage is combined with q_string
 '''
@@ -2803,6 +2837,8 @@ async def addMainTables(pool):
             await connection.execute(eg_android_app_metrics)
             await connection.execute(eg_exams_tag_name)
             await connection.execute(eg_exams_tag_name_mapping)
+            await connection.execute(eg_l3_tags)
+            await connection.execute(eg_l3_tag_name_mapping)
             await connection.execute(eg_cron_services)
             await connection.execute(eg_cron_services_log)
             await connection.execute(eg_firebase_android_activity)

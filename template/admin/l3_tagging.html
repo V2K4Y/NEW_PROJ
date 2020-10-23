@@ -1,0 +1,132 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<!-- Playground for the intreface choosen by user in previous step -->
+<div class="header" style='text-align-last: center;'>
+    <h3>L3 Tagging</h3>
+</div>
+<div class="body" style="text-align: center;">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0'); reset();" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1'); reset();" required></select></td>
+                <td><select id='L2' name='L2' onchange="populateAllL3Tags(this.value);" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <table id="l3_table"  border="1" width="1000" align="center" style=" display: none; text-align: center; margin-top: 50px;"></table>
+    <button type="submit" style="display: none; margin-top: 20px; text-align: center;" onclick="submitTag();">Submit</button>
+</div>
+<!-- Alert -->
+<div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
+    <strong style="color: white;"></strong>
+    </button>
+</div>
+{% end %}
+
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+window.onload = init();
+
+function init() {
+    updateL0();
+}
+function reset() {
+    $('.body button').hide();
+    $('#l3_table').hide();
+    $('#l3_table').children().remove();
+}
+
+function populateAllL3Tags(l2_id) {
+    $('.body button').show();
+    let url =  `/admin/l3_tagging?action=get_l3_data_with_tags&l2_id=${l2_id}`;
+    $.getJSON(url, function(response) {
+        if (response.status) {
+            let html = '';
+            let data = response.result.data;
+            let default_options_html = '';
+            $.each(data.l3_tags, function(_, value) {
+                default_options_html += `<option value="${value[0]}">${value[1]}</option>`;
+            })
+            // Add table rows with l3 data
+            l3_data = data.l3_data
+            $.each(l3_data, function(_, value) {
+                html += `
+                <tr>
+                    <td>${value[1]}</td>
+                    <td><select class='tag_name' id='${value[0]}'>${default_options_html}</select></td>
+                </tr>`;
+            });
+            let table_html = `
+                <tr>
+                    <th>L3 Section Name</th>
+                    <th>Tag Section</th>
+                </tr>
+                ${html}
+                `;
+            $('#l3_table').html(table_html);
+            $('#l3_table').show();
+            $.each(l3_data, function(idx, value) {
+                if (value[2]) {
+                    $(`#l3_table tr:eq(${idx + 1}) td:eq(1) select option[value="${value[2]}"]`).attr("selected", "selected");
+                } else {
+                    $(`#l3_table tr:eq(${idx + 1}) td:eq(1) select`)[0].selectedIndex = -1;
+                }
+            });
+        }
+    });
+}
+
+function submitTag() {
+    let l2_id = $('#L2').val();
+    if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
+    // Prepare form data to submit
+    let tag_data = [];
+    $.each($('.tag_name'), function(_, obj) {
+        if (obj.value.trim() !== '') tag_data.push([Number(obj.value), Number(obj.id)])
+    });
+    // Validation for all empty tags
+    if (tag_data.length == 0) return generateAlert(false, 'No One Tag is Selected! Please Select a Tag');
+
+    $('.body button').prop('disabled', true);
+    let url = `/admin/l3_tagging?tag_data=${JSON.stringify(tag_data)}`;
+    $.ajax({
+        type: 'POST',
+        url: url,
+        contentType: false,
+        success: function(response) {
+            if (response.status) {
+                generateAlert(true, 'Tag Updated');
+            }
+            $('.body button').prop('disabled', false);
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, err);
+            $('.body button').prop('disabled', false);
+        }
+    });
+}
+
+// #######################################################################################
+// Utility functions
+function generateAlert(status, msg) {
+    if (status){
+        $(".egAlertTop strong").css('color', '#4BB543');
+    } else {
+        $(".egAlertTop strong").css('color', '#FC100D');
+    }
+    $('.egAlertTop strong').html(msg);
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+// #######################################################################################
+</script>
+{% end %}

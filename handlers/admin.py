@@ -92,7 +92,7 @@ class UserCreate(BaseHandler):
 
 class addUserForExam(BaseHandler):
     @privdomainauthenticated
-    @userLevel5
+    @adminauthenticated
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -149,7 +149,7 @@ class addUserForExam(BaseHandler):
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel5
+    @adminauthenticated
     async def post(self):
         action = self.get_argument('action')
 
@@ -459,6 +459,53 @@ class PluggableImportFromJSON(BaseHandler):
             }
         agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
         await externalServices(self.settings['log'], agent_url, data)
+
+
+class L3Tagging(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/l3_tagging.html")
+
+        elif action == "get_l3_data_with_tags":
+            l2_id = int(self.get_argument('l2_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT tag_name, ID FROM eg_l3_tags;'
+                l3_tags = await connection.fetch(q)
+                q = '''
+                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.tag_id AS tag_id
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = ES.ID
+                    WHERE ES.exam_id = $1 AND ES.level = 3
+                    ''' % self.eg_hosttable_prefix
+                l3_section_tag_data = await connection.fetch(q, l2_id)
+
+            response_ds = dict()
+            response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
+            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['tag_id'] if _['tag_id'] else None] for _ in l3_section_tag_data]
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        tag_data = escape.json_decode(self.get_argument('tag_data'))
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_l3_tag_name_mapping(tag_id, l3_id)
+                    VALUES($1, $2)
+                    ON CONFLICT(l3_id) DO UPDATE SET tag_id = $2;
+                    '''
+                await connection.executemany(q, tag_data)
+
+        self.write_api_response(1)
 
 
 class TaxonomyCreateHome(BaseHandler):
@@ -3205,6 +3252,17 @@ class QUEnQCAnalytics(BaseHandler):
                     ORDER BY QIA.date_created;
                     ''' % (origin_wl_client_id, origin_wl_client_id)
                 res = await connection.fetch(q, from_date, to_date)
+                
+                q = '''
+                    SELECT U.ID AS user_id, U.user_name, ET.test_name, COUNT(1) AS question_pass_count
+                    FROM eg_%s_question_question_pass_tracking AS QQPT
+                    INNER JOIN eg_%s_users AS U ON U.ID = QQPT.qp_user_id
+                    INNER JOIN eg_tests AS ET ON ET.ID = QQPT.test_id
+                    WHERE QQPT.status AND QQPT.qp_date BETWEEN $1 AND $2
+                    GROUP BY (U.ID, ET.test_name)
+                    ORDER BY U.ID;
+                    ''' % (origin_wl_client_id, origin_wl_client_id)
+                question_pass_data = await connection.fetch(q, from_date, to_date)
             
             user_insight = dict()
             for ins in res:
@@ -3214,19 +3272,36 @@ class QUEnQCAnalytics(BaseHandler):
                         'name': ins['user_name'].title(),
                         'test_names': set(),
                         'edited': 0,
-                        'inserted': 0
+                        'inserted': 0,
+                        'question_pass': 0
                     }
                 user_insight[uid]['test_names'].add(ins['test_name'])
                 if ins['editing']:
                     user_insight[uid]['edited'] += 1
                 else:
                     user_insight[uid]['inserted'] += 1
-
+            
+            if question_pass_data:
+                for q_pass in question_pass_data:
+                    uid = q_pass['user_id']
+                    test_name_in_q_pass = q_pass['test_name']
+                    if uid not in user_insight:
+                        user_insight[uid]={
+                            'name' : q_pass['user_name'].title(),
+                            'test_names': set(),
+                            'edited': 0,
+                            'inserted': 0,
+                            'question_pass': 0
+                        }
+                    if test_name_in_q_pass not in user_insight[uid]['test_names']:
+                        user_insight[uid]['test_names'].add(test_name_in_q_pass)
+                    user_insight[uid]['question_pass'] += q_pass['question_pass_count']
+                    
             # Sort by username
             user_insight_reformed = []
             for uid, node in user_insight.items():
                 test_names = ', '.join(sorted(list(node['test_names'])))
-                user_insight_reformed.append([node['name'], test_names, node['edited'], node['inserted']])
+                user_insight_reformed.append([node['name'], test_names, node['edited'], node['inserted'], (node['question_pass'] + node['edited'] + node['inserted'])])
             user_insight_reformed.sort(key=lambda x: x[0])
             
             return self.write_api_response(user_insight_reformed)
