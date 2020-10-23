@@ -461,6 +461,53 @@ class PluggableImportFromJSON(BaseHandler):
         await externalServices(self.settings['log'], agent_url, data)
 
 
+class L3Tagging(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/l3_tagging.html")
+
+        elif action == "get_l3_data_with_tags":
+            l2_id = int(self.get_argument('l2_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT tag_name, ID FROM eg_l3_tags;'
+                l3_tags = await connection.fetch(q)
+                q = '''
+                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.tag_id AS tag_id
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = ES.ID
+                    WHERE ES.exam_id = $1 AND ES.level = 3
+                    ''' % self.eg_hosttable_prefix
+                l3_section_tag_data = await connection.fetch(q, l2_id)
+
+            response_ds = dict()
+            response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
+            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['tag_id'] if _['tag_id'] else None] for _ in l3_section_tag_data]
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        tag_data = escape.json_decode(self.get_argument('tag_data'))
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_l3_tag_name_mapping(tag_id, l3_id)
+                    VALUES($1, $2)
+                    ON CONFLICT(l3_id) DO UPDATE SET tag_id = $2;
+                    '''
+                await connection.executemany(q, tag_data)
+
+        self.write_api_response(1)
+
+
 class TaxonomyCreateHome(BaseHandler):
     @privdomainauthenticated
     @userLevel6

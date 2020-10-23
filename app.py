@@ -222,6 +222,7 @@ class Application(tornado.web.Application):
             (r"/admin/coupons_home/coupon_status", handlers.admin.CouponCheckBySerialRange),
             (r"/admin/coupons_home/change_coupon_group", handlers.admin.ChangeCouponGroup),
             # Admin handlers : Add / Rename taxonomy
+            (r"/admin/l3_tagging", handlers.admin.L3Tagging),
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),
             (r"/admin/taxonomy_create/L2", handlers.admin.TaxonomyCreateL2),
