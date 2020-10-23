@@ -85,14 +85,13 @@ class Homepage(GlobalUser_BaseHandler):
             return self.write_api_response(data)
 
         if action == 'get_catalogue_data':
+            whitelabel_priviledge_client_id = self.settings['whitelabel_priviledge_client_id']
+            previous_year_query_filter = ''
+            if self.get_argument('previous_year', None) is not None:
+                previous_year_query_filter = "AND (L2.exam_name ILIKE '%PREVIOUS%' OR L3.section_name ILIKE '%PREVIOUS%' OR L4.section_name ILIKE '%PREVIOUS%')"
             async with self.settings['pool'].acquire() as connection:
-                whitelabel_priviledge_client_id = self.settings['whitelabel_priviledge_client_id']
-                previous_year_query_filter = ''
-                if self.get_argument('previous_year', None) is not None:
-                    previous_year_query_filter = "AND (L2.exam_name ILIKE '%PREVIOUS%' OR L3.section_name ILIKE '%PREVIOUS%' OR L4.section_name ILIKE '%PREVIOUS%')"
-
                 q = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2_INSIGHT.test_count
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2_INSIGHT.test_count, L2.ID AS l2_id
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -109,9 +108,44 @@ class Homepage(GlobalUser_BaseHandler):
                     ) AS L2_INSIGHT ON L2_INSIGHT.ID = L2.ID
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name;
                     ''' % (whitelabel_priviledge_client_id, previous_year_query_filter)
-                res = await connection.fetch(q, whitelabel_priviledge_client_id)
+                catalogue_data = await connection.fetch(q, whitelabel_priviledge_client_id)
 
-            data = [(_['l0_name'], _['l1_name'], _['l2_name'], _['test_count']) for _ in res]
+            batch_size = 300
+            batched_l2_ids = []
+            current_batch_size = 0
+            q_count_for_l2 = {}
+            # Get question counts for l2 in batches
+            for idx, data in enumerate(catalogue_data):
+                current_batch_size += data['test_count']
+                batched_l2_ids.append(data['l2_id'])
+                if current_batch_size > batch_size or idx + 1 == len(catalogue_data):
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT L2.ID, ARRAY_AGG((L5.sect_data, ETM.lang_supported)) AS sec_data
+                            FROM eg_exams AS L2
+                            INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                            INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                            INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                            WHERE L2.ID = ANY($1::INT[]) AND L4.level=4 AND L4.origin_wl_id=$2 AND ETM.origin_wl_id=$2 AND ETM.visibility=9 %s
+                            GROUP BY L2.ID
+                            ''' % (whitelabel_priviledge_client_id, previous_year_query_filter)
+                        l2_sec_data = await connection.fetch(q, batched_l2_ids, whitelabel_priviledge_client_id)
+
+                    for l2_data in l2_sec_data:
+                        q_count = 0
+                        for sec_data in l2_data['sec_data']:
+                            langs_count = len(escape.json_decode(sec_data[1]))
+                            for sec_values in (escape.json_decode(sec_data[0])).values():
+                                q_count += sec_values['q_count'] * langs_count
+                        q_count_for_l2[l2_data['id']] = q_count
+
+                    current_batch_size = 0
+                    batched_l2_ids = []
+
+            data = [(_['l0_name'], _['l1_name'], _['l2_name'], _['test_count'], q_count_for_l2[_['l2_id']]) for _ in catalogue_data]
+
             return self.write_api_response(data)
 
 
