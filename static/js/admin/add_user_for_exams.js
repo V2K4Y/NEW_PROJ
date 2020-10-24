@@ -138,17 +138,29 @@ function submitL2Users() {
     });
 }
 
+// Applying 'taxonomy_dropdown_updated' according to current layout by getting index from current_layout_id
+$(`#L${CURRENT_LAYOUT_ID[1]}`).on('taxonomy_dropdown_updated', function (event) {
+    let level_id = $(`#L${CURRENT_LAYOUT_ID[1] - 1} option:selected`).val();
+    if(level_id) {
+        if (CURRENT_LAYOUT_ID[1] == 1) populateAllL1(level_id);
+        if (CURRENT_LAYOUT_ID[1] == 2) populateAllL2(level_id);
+    }
+})
+
 // #######################################################################################
 // Utility functions
+// Assigning dynamic id to avoid id conflict for same ids in both layouts
 function showLayout(id) {
     $('#button_div').hide();
     $('#' + id).show();
     if (id === 'l1_layout') {
         $(`#${id} select[name="L0"]`).attr('id', 'L0');
+        $(`#${id} select[name="L1"]`).attr('id', 'L1');
     }
     if (id === 'l2_layout') {
         $(`#${id} select[name="L0"]`).attr('id', 'L0');
         $(`#${id} select[name="L1"]`).attr('id', 'L1');
+        $(`#${id} select[name="L2"]`).attr('id', 'L2');
     }
     updateL0();
 }
