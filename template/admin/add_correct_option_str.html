@@ -1,0 +1,62 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Update Test Answer</title>
+<style>
+    .input{
+    	text-align: center;
+    	margin-top: 10px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<!-- Playground for the intreface choosen by user in previous step -->
+<div class="header" style='text-align-last: center;'>
+    <h3>Update Test Answer</h3>
+</div>
+<div class="test_details" style="margin-top: 50px; text-align: center;">
+    <label>Test Id</label>
+    <input type="text" name="test_id" id="test_id"><br>
+    <input type="submit" class="input" onclick="UpdateTestAnswer();">
+</div>
+<!-- Alert -->
+<div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
+    <strong style="color: white;"></strong>
+    </button>
+</div>
+{% end %}
+
+
+{% block footer %}
+<script>
+
+function UpdateTestAnswer() {
+    let test_id = $('#test_id').val();
+    if (test_id == '') return generateAlert(false, "Please fill test id");
+    if (isNaN(test_id)) return generateAlert(false, "Please fill valid test_id");
+    let url = `/admin/update_test_answer?test_id=${test_id}`;
+    $.post(url, function(response) {
+        if (response.status) {
+            generateAlert(true, "Updated");
+        }
+        else {
+            generateAlert(false, response.msg);
+        }
+    })
+}
+// #######################################################################################
+// Utility functions
+function generateAlert(status, msg) {
+    if (status){
+        $(".egAlertTop strong").css('color', '#4BB543');
+    } else {
+        $(".egAlertTop strong").css('color', '#FC100D');
+    }
+    $('.egAlertTop strong').html(msg);
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+// #######################################################################################
+</script>
+{% end %}

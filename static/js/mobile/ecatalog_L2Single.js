@@ -329,6 +329,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.pack_discount = function (price, orig_price) {
 		return Math.round(((orig_price-price)/orig_price)*100);
 	}
+	$scope.max_discount = function () {
+		let maximun_discount = 0;
+		for(let single_element of $scope.freshSinglePackageData.varieties) {
+			let discount = $scope.pack_discount(single_element[0], single_element[1]);
+			maximun_discount = discount > maximun_discount ? discount : maximun_discount;
+		}
+		return maximun_discount;
+	};
 	$scope.toggle_div = function (_name) {
         if ($scope.show_name == _name) {
             $scope.show_name = null;

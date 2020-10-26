@@ -215,6 +215,7 @@ class Application(tornado.web.Application):
             (r"/admin/get_open_duplicate_freshdesk_tickets",handlers.admin.OpenDuplicateFreshdeskTickets),
             (r"/admin/que_and_qc_analytics", handlers.admin.QUEnQCAnalytics),
             (r"/admin/fix_passage_order_sign", handlers.admin.FixPassageOrderSign),
+            (r"/admin/update_test_answer", handlers.admin.UpdateTestAnswer),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
