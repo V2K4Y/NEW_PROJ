@@ -2683,7 +2683,27 @@ class LocalServiceOperation(BaseHandler):
                 else:
                     response_ds = {'url':fqdn}
                     return self.write_api_response(response_ds)
-        if action == 'get_l0_id_from_l2_id':
+
+        elif action == 'get_client_id_from_search_term':
+            search_term = self.get_body_argument('search_term')
+            if len(search_term) < 5:
+                return self.write_api_response("", False, "There should be atleaset 5 characters in the serach")
+            else:
+                search_term = "%%%s%%" % search_term
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EWC.ID, EWC.fqdn, EWCA.meta_value
+                    FROM eg_whitelabel_clients AS EWC
+                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWC.ID = EWCA.client_id
+                    WHERE EWCA.meta_key='name_brand' AND (EWCA.meta_value ILIKE $1 or EWC.fqdn ILIKE $1)
+                    ORDER BY EWC.ID;
+                    '''
+                db_result = await connection.fetch(q, search_term)
+            response_ds = [[_['meta_value'], _['fqdn'], _['id']] for _ in db_result]
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_l0_id_from_l2_id':
             l2_id = self.get_argument('l2_id', None)
 
             if l2_id is None:
