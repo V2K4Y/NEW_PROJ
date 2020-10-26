@@ -87,9 +87,6 @@ class UserCreate(BaseHandler):
         self.redirect("/admin")
 
 
-'''This handler will update user Details And reset Password'''
-
-
 class addUserForExam(BaseHandler):
     @privdomainauthenticated
     @adminauthenticated
@@ -182,6 +179,7 @@ class addUserForExam(BaseHandler):
             return self.write_api_response(1)
 
 
+'''This handler will update user Details And reset Password'''
 class EditUserDetails(BaseHandler):
     @privdomainauthenticated
     @userLevel6
@@ -3417,6 +3415,60 @@ class QUEnQCAnalytics(BaseHandler):
             user_insight_reformed.sort(key=lambda x: x[0])
             
             return self.write_api_response(user_insight_reformed)
+
+
+'''
+This handler modify the solution of the question by adding suffix sentence and update in eg_tests table
+'''
+class UpdateTestAnswer(BaseHandler):
+    @privdomainauthenticated
+    @userLevel5
+    async def get(self):
+        return self.render('admin/add_correct_option_str.html')
+
+
+    @privdomainauthenticated
+    @userLevel5
+    async def post(self):
+        test_id = int(self.get_argument('test_id'))
+        # Update test solution details
+        sentences_to_check = ['the correct answer', 'the correct option', "correct option is"]
+        sentence_to_add = 'Hence, the correct option is'
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT ET.ID, ET.answer, ET.qdata FROM eg_tests AS ET WHERE ET.ID = $1;'
+            test_data = await connection.fetchrow(q, test_id)
+
+        if not test_data:
+            return self.write_api_response("", False, "Data Not Found")
+
+        answer_data = escape.json_decode(test_data['answer'])
+        qdata = escape.json_decode(test_data['qdata'])
+
+        # Arrange all qtmpl by sec_id and question id
+        sec_qtml_wit_que_id = {}
+        for sec_details in qdata['sec_details']:
+            sec_qtml_wit_que_id[sec_details['sec_id']] = {_['qid']: _['qtmpl'] for _ in sec_details['sec_questions'] if _['qtmpl'] in [1, 3]}
+
+        for sec_id in answer_data:
+            for q_id in sec_qtml_wit_que_id[sec_id].keys():
+                # check question answer template
+                update = True
+                for sentence in sentences_to_check:
+                    if sentence in answer_data[sec_id][q_id]['1'][1]:
+                        update = False
+                        break
+
+                if update:
+                    answer_data[sec_id][q_id]['1'][1] += '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+
+        # Update data
+        answer_data = escape.json_encode(answer_data)
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET answer=$1 WHERE ID=$2;"
+                await connection.execute(q, answer_data, test_data['id'])
+
+        return self.write_api_response(1)
 
 
 class FixPassageOrderSign(BaseHandler):
