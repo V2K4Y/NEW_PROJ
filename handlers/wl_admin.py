@@ -1935,7 +1935,7 @@ class RecentExams(BaseHandler):
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id=L3.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                    WHERE L2.level=2 AND ETM.origin_wl_id=$1
+                    WHERE L2.level=2 AND ETM.visibility=9 AND ETM.origin_wl_id=$1
                     GROUP BY l2_id;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
