@@ -284,36 +284,19 @@ class EC_L3(BaseHandler):
             'quizes': []
         }
         async with self.settings['pool'].acquire() as connection:
-            # Get quiz data
-            if self.current_user is None:
-                q = '''
-                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
-                    FROM eg_quizes AS EQ
-                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
-                    WHERE EQM.visibility=9 AND EQ.l2_id=$1
-                    ORDER BY EQM.popularity;
-                    '''
-                quizes = await connection.fetch(q, L2_id)
-            else:
-                q = '''
-                    SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
-                    FROM eg_quizes AS EQ
-                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
-                    LEFT JOIN (
-                        SELECT DISTINCT ID AS report_id, quiz_id
-                        FROM eg_%s_quiz_report
-                        WHERE user_id=$1
-                    ) AS UQR ON UQR.quiz_id=EQ.ID
-                    WHERE EQM.visibility=9 AND EQ.l2_id=$2
-                    ORDER BY EQM.popularity;
-                    ''' % self.eg_hosttable_prefix
-                quizes = await connection.fetch(q, self.current_user, L2_id)
+            q = '''
+                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image
+                FROM eg_exams AS L1
+                INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+                WHERE L2.level=2 AND L2.ID=$1;
+                ''' % self.eg_hosttable_prefix
+            l2_details = await connection.fetchrow(q, L2_id)
 
             # Get a general list
             q = '''
-                SELECT DISTINCT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, SS.popularity
-                FROM eg_exams AS L1
-                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                SELECT DISTINCT L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, SS.popularity
+                FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
                 LEFT JOIN (
@@ -326,76 +309,103 @@ class EC_L3(BaseHandler):
                 ORDER BY SS.popularity;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             L3s = await connection.fetch(q, self.current_user, L2_id)
-            # Getting stats data for tests_available & tests_taken
-            stat = [0, 0, 0] # [tests_available, tests_taken, total users]
-            q = '''
-                SELECT x1.tests_available, x2.tests_taken FROM
-                    (
-                        SELECT COUNT(1) AS tests_available
-                        FROM eg_sections AS L4
-                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                        INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
-                        INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                        WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
-                    ) AS x1,
-                    (
-                        SELECT SUM(test_submitted_count) AS tests_taken
-                        FROM eg_test_meta AS ETM
-                        INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
-                        INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
-                        INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
-                        WHERE ES.exam_id=$1
-                    ) AS x2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
-            # Re-attempt setting of the wl_client
-            q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
-            disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
+            
+            if L3s:
+                q = '''
+                    SELECT x1.tests_available, x2.tests_taken FROM
+                        (
+                            SELECT COUNT(1) AS tests_available
+                            FROM eg_sections AS L4
+                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                            INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                            WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
+                        ) AS x1,
+                        (
+                            SELECT SUM(test_submitted_count) AS tests_taken
+                            FROM eg_test_meta AS ETM
+                            INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
+                            INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
+                            INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
+                            WHERE ES.exam_id=$1
+                        ) AS x2;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
 
-        if res_stat is None:
-            # This happens when the L2 is newly created and we don't have any L5s listed in it.
+                # Get quiz data
+                if self.current_user is None:
+                    q = '''
+                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                        WHERE EQM.visibility=9 AND EQ.l2_id=$1
+                        ORDER BY EQM.popularity;
+                        '''
+                    quizes = await connection.fetch(q, L2_id)
+                else:
+                    q = '''
+                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
+                        FROM eg_quizes AS EQ
+                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                        LEFT JOIN (
+                            SELECT DISTINCT ID AS report_id, quiz_id
+                            FROM eg_%s_quiz_report
+                            WHERE user_id=$1
+                        ) AS UQR ON UQR.quiz_id=EQ.ID
+                        WHERE EQM.visibility=9 AND EQ.l2_id=$2
+                        ORDER BY EQM.popularity;
+                        ''' % self.eg_hosttable_prefix
+                    quizes = await connection.fetch(q, self.current_user, L2_id)
+
+                # Re-attempt setting of the wl_client
+                q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
+                disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
+        
+        data['name'] = l2_details['l2_name']
+        data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
+        data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
+
+        if L3s:      
             stat = [0, 0, 0]
-        else:
-            # Increase the test count & students count
-            # The count should be realistic
-            calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
-            calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
-            stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
+            if res_stat['tests_available'] != 0 and res_stat['tests_taken'] is not None:
+                # Increase the test count & students count
+                # The count should be realistic
+                calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+                calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
+                stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
 
-        # Preparing Data for standard L3 format
-        data['name'] = L3s[0]['l2_name']
-        data['image'] = L3s[0]['l2_image'] if L3s[0]['l2_image'] else '/static/images/default_exam.png'
-        data['tests_available'] = stat[0]
-        data['tests_taken'] = stat[1]
-        data['students'] = stat[2]
-        data['disallow_reattempt'] = disallow_reattempt
-        data['l0_image'] = '/static/images/L0_Images/%s.png' % L3s[0]['l0_id']
-        ##############################################################
-        for L3 in L3s:
-            data['L3'].append({
-                'name': L3['l3_name'],
-                'id': L3['l3_id'],
-                'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
-                'mt_coming': L3['more_tests_coming'],
-                'package_bought': L3['pack_bought'],
-                'L4': []
-            })
-        data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
-        ###############################################################
-        for quiz in quizes:
-            sect_data = escape.json_decode(quiz['sect_data'])
-            sect_data_values = list(sect_data.values())[0]
-            single_quiz_data_structured = {
-                'id': quiz['quiz_id'],
-                'name': quiz['quiz_name'],
-                'duration': quiz['duration'],
-                'marks': sect_data_values['max_marks'],
-                'q_count': sect_data_values['q_count'],
-                'lang': quiz['lang_supported']
-            }
-            if self.current_user:
-                single_quiz_data_structured['report_id'] = quiz['report_id']
-            data['quizes'].append(single_quiz_data_structured)
+            # Preparing Data for standard L3 format
+            data['tests_available'] = stat[0]
+            data['tests_taken'] = stat[1]
+            data['students'] = stat[2]
+            data['disallow_reattempt'] = disallow_reattempt
+            
+            ##############################################################
+            for L3 in L3s:
+                data['L3'].append({
+                    'name': L3['l3_name'],
+                    'id': L3['l3_id'],
+                    'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
+                    'mt_coming': L3['more_tests_coming'],
+                    'package_bought': L3['pack_bought'],
+                    'L4': []
+                })
+            data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
+            ###############################################################
+            for quiz in quizes:
+                sect_data = escape.json_decode(quiz['sect_data'])
+                sect_data_values = list(sect_data.values())[0]
+                single_quiz_data_structured = {
+                    'id': quiz['quiz_id'],
+                    'name': quiz['quiz_name'],
+                    'duration': quiz['duration'],
+                    'marks': sect_data_values['max_marks'],
+                    'q_count': sect_data_values['q_count'],
+                    'lang': quiz['lang_supported']
+                }
+                if self.current_user:
+                    single_quiz_data_structured['report_id'] = quiz['report_id']
+                data['quizes'].append(single_quiz_data_structured)
         ###############################################################
         self.write_api_response(data)
 

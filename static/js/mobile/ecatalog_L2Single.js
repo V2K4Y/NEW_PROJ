@@ -163,14 +163,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.Load_more_quizes();
 					}
 					$rootScope.root_user_data = result.data.result.user;
-					$scope.sub_data = $scope.all_test.L3[0];
-					$scope.toggle_div($scope.sub_data.name);
-					$scope.quest_paper_tab_button = true;
-					if($location.search().id) {
-						var searchId = $location.search().id;
-						var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
-						if(L3IndexId > -1) {
-							$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
+					if($scope.all_test.L3.length > 0) {
+						$scope.sub_data = $scope.all_test.L3[0];
+						$scope.toggle_div($scope.sub_data.name);
+						$scope.quest_paper_tab_button = true;
+						if($location.search().id) {
+							var searchId = $location.search().id;
+							var L3IndexId = $scope.all_test.L3.findIndex(akey => akey.id == searchId);
+							if(L3IndexId > -1) {
+								$scope.load_another_data($scope.all_test.L3[L3IndexId].name, $scope.all_test.L3[L3IndexId].url);
+							}
 						}
 					}
 				}
@@ -180,24 +182,26 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
 				}
-				$scope.show_pk();
-				var temp = [];
-				for (var i = 0; i < $scope.sub_data.L4.length; i++) {
-					$scope.sub_data.L4[i].free = 0;
-					if ($scope.sub_data.L4[i].L5.length > 0) {
-						if (!$scope.all_test.package_bought) {
-							for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
-								if ($scope.sub_data.L4[i].L5[j][5]) {
-									++ $scope.sub_data.L4[i].free;
+				if($scope.all_test.L3.length > 0) {
+					$scope.show_pk();
+					var temp = [];
+					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+						$scope.sub_data.L4[i].free = 0;
+						if ($scope.sub_data.L4[i].L5.length > 0) {
+							if (!$scope.all_test.package_bought) {
+								for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
+									if ($scope.sub_data.L4[i].L5[j][5]) {
+										++ $scope.sub_data.L4[i].free;
+									}
 								}
 							}
+							temp.push($scope.sub_data.L4[i]);
 						}
-						temp.push($scope.sub_data.L4[i]);
 					}
+					$scope.check_l5_zero();
+					$scope.sub_data.L4 = temp;
 				}
-				$scope.check_l5_zero();
 				$scope.ajaxLoading = false;
-				$scope.sub_data.L4 = temp;
 			}
 		},
         function(error) {
