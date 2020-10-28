@@ -17,8 +17,9 @@ body{
 	display: inline-block;
 }
 .MobN_Qs_exam_hedaer .MobN_Qs_logo_image img {
-	width: 70%;
 	display: block;
+	max-width: 107px;
+	max-height: 37px;
 }
 .MobN_Qs_exam_hedaer p {
 	color: #545454;
