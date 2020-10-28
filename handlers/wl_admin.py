@@ -1,4 +1,4 @@
-import os, re, sys
+import os, re, sys, subprocess
 import random, copy
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
@@ -4883,6 +4883,50 @@ class ContentAllTest(BaseHandler):
                 ])
 
             self.write_api_response(response_ds)
+
+        elif action == 'check_question_duplicacy_for_l5':
+            def runInCmd(l3_id, l5_id, level):
+                # Run this services in seperate process to prevent resources
+                cmd = 'python handlers/services/checkQuestionDuplicationByTest.py %s %s %s %s' % (l3_id, l5_id, level, self.eg_hosttable_prefix)
+                out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
+                return out
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1"
+                check_duplicate_que_proc_count = int(await connection.fetchval(q, 'check_duplicate_que_proc_count'))
+
+            if check_duplicate_que_proc_count > 2:                      # Maximun 2 process can run at a time
+                return self.write_api_response('', False, "Server busy, Please try after few second")
+ 
+            l3_id = int(self.get_argument('l3_id'))
+            l5_id = self.get_argument('l5_id')
+            level = int(self.get_argument('level'))
+            check_duplicate_que_proc_count += 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_cached_data_per_portal(key_name, key_value, origin_wl_id, last_update_date)
+                        VALUES($1, $2, $3, $4)
+                        ON CONFLICT(origin_wl_id, key_name)
+                        DO UPDATE  SET key_value = $2;
+                        '''
+                    await connection.execute(q, "check_duplicate_que_proc_count", str(check_duplicate_que_proc_count), self.eg_hosttable_prefix, datetime.utcnow().replace(tzinfo=timezone.utc))
+
+            output = await IOLoop.current().run_in_executor(None, runInCmd, l3_id, l5_id, level)
+            check_duplicate_que_proc_count -= 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_cached_data_per_portal SET key_value = $1 WHERE key_name = $2"
+                    await connection.execute(q, str(check_duplicate_que_proc_count), "check_duplicate_que_proc_count")
+
+            question_duplicate_status = False
+            if int(output.decode('utf-8')):
+                question_duplicate_status = True
+
+            return self.write_api_response(question_duplicate_status)
+
 
     @userLevel6
     async def post(self):
