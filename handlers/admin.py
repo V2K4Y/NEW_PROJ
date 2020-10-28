@@ -3401,7 +3401,7 @@ class QUEnQCAnalytics(BaseHandler):
                                 'qc_review_pass_test_names': set(),
                                 'qc_review_pass': 0
                             }
-                            user_insight[review_user_id]['name'] = qc_pass['user_name']
+                            user_insight[review_user_id]['name'] = qc_pass['qc_review_user_name']
                         user_insight[review_user_id]['qc_review_pass_test_names'].add(qc_pass['test_name'])
                         user_insight[review_user_id]['qc_review_pass'] += 1
 
@@ -3459,7 +3459,7 @@ class UpdateTestAnswer(BaseHandler):
                         break
 
                 if update:
-                    answer_data[sec_id][q_id]['1'][1] += '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+                    answer_data[sec_id][q_id]['1'][1] += '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
 
         # Update data
         answer_data = escape.json_encode(answer_data)
