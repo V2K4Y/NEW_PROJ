@@ -174,7 +174,9 @@ function generateTableHTML(filter_data) {
                     `
             }
         }
-
+        
+        let check_que_duplication_html = ''
+        if ($('#priviledge_client').text() == 'True') check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`
         let l5_tick_html = `
             <div class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
@@ -228,6 +230,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
                             ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index});">Test QC Pass</button>` : ''}
+                            ${check_que_duplication_html}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
                     </div>
@@ -350,6 +353,28 @@ function passL5Qc() {
         $('#test_qc_modal_submit_btn').prop('disabled', false);
     });
 }
+
+// ###################################### CHECK QUESTION DUPLICACY FOR L5 ##########################################
+function checkQuestionDuplicacy(l3_id, l5_id, level) {
+    if (!l3_id || !l5_id) {
+        return generateAlert(false, "Something Went Wrong");
+    }
+
+    let url = `/wl_admin/content/all_test?action=check_question_duplicacy_for_l5&l3_id=${l3_id}&l5_id=${l5_id}&level=${level}`
+    $.get(url, function(response) {
+        if (response.status) {
+            if (response.result.data) {
+                generateAlert(false, "Question Duplicacy Found By This Test");
+            }
+            else {
+                generateAlert(true, "No Question Duplicacy By This Test");
+            }
+        } else {
+            generateAlert(false, response.msg);
+        }
+    });
+}
+
 
 // ###################################### ADD / EDIT QUESTIONS #####################################################
 

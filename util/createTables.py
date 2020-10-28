@@ -1493,6 +1493,8 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
                                                 • analytics_user_test_attempted_180_days
                                                 • analytics_user_test_attempted_365_days
     • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
+
+    • check_duplicate_que_proc_count : It store count of running processes for check duplicate question by test
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
