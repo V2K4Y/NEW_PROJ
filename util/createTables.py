@@ -52,6 +52,11 @@ CREATE TABLE eg_exams (
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not
     It gets configured through admin panel.
+
+• user_id
+    It stores user id of person creating the L3 or L4.
+    We can't add foreign key constraints because it's a global table and any wl client can create L3 or L4.
+    To find the user who has created that L3 or L4, you have to use origin_wl_id & user_id both.
 '''
 eg_sections = '''
 CREATE TABLE eg_sections (
@@ -63,6 +68,7 @@ CREATE TABLE eg_sections (
     level NUMERIC(1) NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     more_tests_coming BOOLEAN NOT NULL DEFAULT TRUE,
+    user_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),

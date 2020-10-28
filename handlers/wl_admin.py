@@ -325,8 +325,8 @@ class TaxonomyCreateL3L4(BaseHandler):
                     '''
                     if data['level_val'] == 3:
                         # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
-                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
                         await connection.execute(q, l3_id)
@@ -337,8 +337,8 @@ class TaxonomyCreateL3L4(BaseHandler):
                             await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
                     elif data['level_val'] == 4:
                         # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
+                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
                         await connection.execute(q, l4_id)
