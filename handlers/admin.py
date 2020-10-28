@@ -3401,7 +3401,7 @@ class QUEnQCAnalytics(BaseHandler):
                                 'qc_review_pass_test_names': set(),
                                 'qc_review_pass': 0
                             }
-                            user_insight[review_user_id]['name'] = qc_pass['user_name']
+                            user_insight[review_user_id]['name'] = qc_pass['qc_review_user_name']
                         user_insight[review_user_id]['qc_review_pass_test_names'].add(qc_pass['test_name'])
                         user_insight[review_user_id]['qc_review_pass'] += 1
 
