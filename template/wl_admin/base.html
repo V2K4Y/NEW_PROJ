@@ -93,6 +93,7 @@
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Content</a>
                         <ul class="nav-dropdown-items">
+                            {% if rdata['id'] != 298 %}
                             <li class="nav-item nav-dropdown">
                                 <a class="nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon icon-drop"></i>Imports
@@ -113,6 +114,7 @@
                                     {% end %}
                                 </ul>
                             </li>
+                            {% end %}
                             <li class="nav-item nav-dropdown">
                                 <a class="nav-title nav-link nav-dropdown-toggle" href="#">
                                     <i class="nav-icon icon-user"></i>Personal Content

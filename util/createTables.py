@@ -52,6 +52,11 @@ CREATE TABLE eg_exams (
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not
     It gets configured through admin panel.
+
+• user_id
+    It stores user id of person creating the L3 or L4.
+    We can't add foreign key constraints because it's a global table and any wl client can create L3 or L4.
+    To find the user who has created that L3 or L4, you have to use origin_wl_id & user_id both.
 '''
 eg_sections = '''
 CREATE TABLE eg_sections (
@@ -63,6 +68,7 @@ CREATE TABLE eg_sections (
     level NUMERIC(1) NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     more_tests_coming BOOLEAN NOT NULL DEFAULT TRUE,
+    user_id INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
@@ -1493,6 +1499,8 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
                                                 • analytics_user_test_attempted_180_days
                                                 • analytics_user_test_attempted_365_days
     • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
+
+    • check_duplicate_que_proc_count : It store count of running processes for check duplicate question by test
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
@@ -2603,6 +2611,8 @@ Stores records of Books
     • status                : Store the status in numeric format
                               0 = Pending, 1 = Processing, 2 = Completed
     • created_by            : Store user's id who created a book 
+    • total_pages_in_book   : Store the total number of pages in a book.
+    • all_merged_pdf_files  : Store the file path of final pdf files.
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -2624,6 +2634,8 @@ CREATE TABLE eg_book_details(
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status INTEGER,
     created_by TEXT,
+    total_pages_in_book INTEGER,
+    all_merged_pdf_files TEXT,
     PRIMARY KEY (ID)
 );
 '''

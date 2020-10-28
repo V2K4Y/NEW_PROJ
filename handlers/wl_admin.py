@@ -1,4 +1,4 @@
-import os, re, sys
+import os, re, sys, subprocess
 import random, copy
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
@@ -325,8 +325,8 @@ class TaxonomyCreateL3L4(BaseHandler):
                     '''
                     if data['level_val'] == 3:
                         # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5) RETURNING ID;"
-                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
                         await connection.execute(q, l3_id)
@@ -337,8 +337,8 @@ class TaxonomyCreateL3L4(BaseHandler):
                             await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
                     elif data['level_val'] == 4:
                         # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix)
+                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
+                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
                         await connection.execute(q, l4_id)
@@ -4883,6 +4883,50 @@ class ContentAllTest(BaseHandler):
                 ])
 
             self.write_api_response(response_ds)
+
+        elif action == 'check_question_duplicacy_for_l5':
+            def runInCmd(l3_id, l5_id, level):
+                # Run this services in seperate process to prevent resources
+                cmd = 'python handlers/services/checkQuestionDuplicationByTest.py %s %s %s %s' % (l3_id, l5_id, level, self.eg_hosttable_prefix)
+                out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
+                return out
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1"
+                check_duplicate_que_proc_count = int(await connection.fetchval(q, 'check_duplicate_que_proc_count'))
+
+            if check_duplicate_que_proc_count > 2:                      # Maximun 2 process can run at a time
+                return self.write_api_response('', False, "Server busy, Please try after few second")
+ 
+            l3_id = int(self.get_argument('l3_id'))
+            l5_id = self.get_argument('l5_id')
+            level = int(self.get_argument('level'))
+            check_duplicate_que_proc_count += 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_cached_data_per_portal(key_name, key_value, origin_wl_id, last_update_date)
+                        VALUES($1, $2, $3, $4)
+                        ON CONFLICT(origin_wl_id, key_name)
+                        DO UPDATE  SET key_value = $2;
+                        '''
+                    await connection.execute(q, "check_duplicate_que_proc_count", str(check_duplicate_que_proc_count), self.eg_hosttable_prefix, datetime.utcnow().replace(tzinfo=timezone.utc))
+
+            output = await IOLoop.current().run_in_executor(None, runInCmd, l3_id, l5_id, level)
+            check_duplicate_que_proc_count -= 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_cached_data_per_portal SET key_value = $1 WHERE key_name = $2"
+                    await connection.execute(q, str(check_duplicate_que_proc_count), "check_duplicate_que_proc_count")
+
+            question_duplicate_status = False
+            if int(output.decode('utf-8')):
+                question_duplicate_status = True
+
+            return self.write_api_response(question_duplicate_status)
+
 
     @userLevel6
     async def post(self):
