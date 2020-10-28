@@ -4887,7 +4887,7 @@ class ContentAllTest(BaseHandler):
         elif action == 'check_question_duplicacy_for_l5':
             def runInCmd(l3_id, l5_id, level):
                 # Run this services in seperate process to prevent resources
-                cmd = 'python handlers/services/checkQuestionDuplicationByTest.py %s %s %s %s' % (l3_id, l5_id, level, self.eg_hosttable_prefix)
+                cmd = ['python', 'handlers/services/checkQuestionDuplicationByTest.py', str(l3_id), str(l5_id), str(level), str(self.eg_hosttable_prefix)]
                 out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
                 return out
 
