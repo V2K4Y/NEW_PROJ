@@ -3459,7 +3459,7 @@ class UpdateTestAnswer(BaseHandler):
                         break
 
                 if update:
-                    answer_data[sec_id][q_id]['1'][1] += '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+                    answer_data[sec_id][q_id]['1'][1] += '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
 
         # Update data
         answer_data = escape.json_encode(answer_data)
