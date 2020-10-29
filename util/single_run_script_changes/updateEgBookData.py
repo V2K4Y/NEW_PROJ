@@ -21,9 +21,12 @@ async def main():
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "ALTER TABLE eg_book_data ADD UNIQUE (book_id, test_id);"
-            await connection.execute(q)
-            q = "ALTER TABLE eg_book_data DROP qid_json_map;"
+            q = '''
+                ALTER TABLE eg_book_data 
+                ADD COLUMN l3_id INTEGER,
+                ADD COLUMN l3_name VARCHAR(150),
+                ADD FOREIGN KEY (l3_id) REFERENCES eg_sections(ID);
+                '''
             await connection.execute(q)
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
