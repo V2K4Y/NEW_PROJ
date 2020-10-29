@@ -97,8 +97,13 @@ function downloadReportInsertDlt() {
 	const date1 = new Date(from_date);
 	const date2 = new Date(to_date);
 	const diff_in_days = (date2 - date1) / (1000 * 60 * 60 * 24);
-	
-    if (diff_in_days > 30) {
+	const options = {year: 'numeric', month: 'numeric', day: 'numeric'};
+	let new_from_date = date1.toLocaleDateString("en-IN", options);
+	new_from_date = new_from_date.split("/").reverse().join("-");
+	let new_to_date = date2.toLocaleDateString("en-IN", options);
+	new_to_date = new_to_date.split("/").reverse().join("-");
+
+	if (diff_in_days > 30) {
 		alert('Maximum report should be 31 days');
 		return;
 	} 
@@ -111,8 +116,8 @@ function downloadReportInsertDlt() {
 	let url = "/admin/que_and_qc_analytics?action=question_insert_delete_analytics";
 	let request_ds = {
 		'client_id' : client_id,
-		'from_date' : `${from_date} 12:00:00 AM`,
-		'to_date' : `${to_date} 11:59:00 PM`
+		'from_date' : `${new_from_date} 12:00:00 AM`,
+		'to_date' : `${new_to_date} 11:59:00 PM`
 	};
 	$.post(url, request_ds, function (res) {
 		let json_data = res.result.data;
@@ -146,6 +151,11 @@ function downloadReportQC() {
 	const date1 = new Date(from_date);
 	const date2 = new Date(to_date);
 	const diff_in_days = (date2 - date1) / (1000 * 60 * 60 * 24);
+	const options = {year: 'numeric', month: 'numeric', day: 'numeric'};
+	let new_from_date = date1.toLocaleDateString("en-IN", options);
+	new_from_date = new_from_date.split("/").reverse().join("-");
+	let new_to_date = date2.toLocaleDateString("en-IN", options);
+	new_to_date = new_to_date.split("/").reverse().join("-");
 
 	if (diff_in_days > 30) {
 		alert('Maximum report should be 31 days');
@@ -160,8 +170,8 @@ function downloadReportQC() {
 	let url = "/admin/que_and_qc_analytics?action=question_qc_analytics";
 	let request_ds = {
 		'client_id' : client_id,
-		'from_date' : `${from_date} 12:00:00 AM`,
-		'to_date' : `${to_date} 11:59:00 PM`
+		'from_date' : `${new_from_date} 12:00:00 AM`,
+		'to_date' : `${new_to_date} 11:59:00 PM`
 	};
 	$.post(url, request_ds, function (res) {
 		let json_data = res.result.data;
