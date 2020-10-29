@@ -686,6 +686,7 @@ body{
     position: relative;
 }
 .small-image-box{
+  width: 100%;
   height: 96px !important;
 }
 .on-your-magni{
@@ -798,6 +799,7 @@ margin-left: -10% !important;
   height: 278px !important; 
 }
 .small-image-box{
+  width: 100%;
   height: 136px !important;
 }
 .on-your-magni{
@@ -895,6 +897,7 @@ margin-left: -10% !important;
   height: 278px !important; 
 }
 .small-image-box{
+  width: 100%;
   height: 136px !important;
 }
 .big-heading-box{
