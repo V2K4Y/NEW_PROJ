@@ -3459,7 +3459,8 @@ class UpdateTestAnswer(BaseHandler):
                         break
 
                 if update:
-                    answer_data[sec_id][q_id]['1'][1] += '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+                    # Update answer with neaxt line after check break line if there is already break line at end of the string then not to add '<br>' tag
+                    answer_data[sec_id][q_id]['1'][1] += '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1))) if '<br' in answer_data[sec_id][q_id]['1'][1][-5:] else '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
 
         # Update data
         answer_data = escape.json_encode(answer_data)
