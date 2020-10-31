@@ -48,14 +48,15 @@
                 var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
                 $http(req).then(function(response){
                     $scope.sl = 0;
+                    let auth_type = "login";
                     data = response.data;
 			        if (data.status) {
                         if (data.result.data == 1) {
-                            notify_mo_engage_user_login_signup("edugorilla", true);
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
                             $scope.logedin = 1;
                         }
                         else {
-                            notify_mo_engage_user_login_signup("edugorilla", false, data.msg);
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
                             $scope.logedin = 2;
                         }
                     }
