@@ -86,11 +86,12 @@
 							}
 							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
+								let auth_type = "signup";
 								if (response.data.status) {
-									notify_mo_engage_user_login_signup("edugorilla", true);
+									notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
 								}
 								else {
-									notify_mo_engage_user_login_signup("edugorilla", false, response.data.msg);
+									notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, response.data.msg);
 								}
 							},
 							function(error) {

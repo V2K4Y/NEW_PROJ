@@ -156,6 +156,7 @@
 		var xhttp = new XMLHttpRequest();
 		xhttp.onreadystatechange = function() {
 			if (this.readyState == 4) {
+				let auth_type = "login";
 				if (this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUp").style.display = 'none';
@@ -164,15 +165,16 @@
 						console.log('Fired!!');
 					});
 					if(data.status) {
-						notify_mo_engage_user_login_signup("google", true);
+						auth_type = data.result.data.type;
+						notify_mo_engage_user_login_signup(auth_type, "google", true);
 					}
 					else {
-						notify_mo_engage_user_login_signup("google", false, data.msg);
+						notify_mo_engage_user_login_signup(auth_type, "google", false, data.msg);
 					}
 				}
 				else {
 					let error_msg = `Error HTTP Status: ${this.status}`;
-					notify_mo_engage_user_login_signup("google", false, error_msg);
+					notify_mo_engage_user_login_signup(auth_type, "google", false, error_msg);
 				}
 			}
 		};
@@ -212,19 +214,21 @@
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (this.readyState == 4) {
+					let auth_type = "login";
 					if (this.status == 200) {
 						var data = JSON.parse(xhttp.responseText);
 						document.getElementById("ajaxLoadingSignUp").style.display = 'none';
 						if (data.status) {
-							notify_mo_engage_user_login_signup("facebook", true);
+							auth_type = data.result.data.type;
+							notify_mo_engage_user_login_signup(auth_type, "facebook", true);
 						}
 						else {
-							notify_mo_engage_user_login_signup("facebook", false, data.msg);
+							notify_mo_engage_user_login_signup(auth_type, "facebook", false, data.msg);
 						}
 					}
 					else {
 						let error_msg = `Error HTTP Status: ${this.status}`;
-						notify_mo_engage_user_login_signup("facebook", false, error_msg);
+						notify_mo_engage_user_login_signup(auth_type, "facebook", false, error_msg);
 					}
 				}
 			};
