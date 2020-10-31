@@ -755,20 +755,22 @@
             var xhttp = new XMLHttpRequest();
             xhttp.onreadystatechange = function() {
                 if (this.readyState == 4) {
+                    let auth_type = 'signup';
                     if (this.status == 200) {
                         var data = JSON.parse(xhttp.responseText);
                         google.accounts.id.disableAutoSelect();
                         let google_mo_event_name = "google_onetap";
                         if(data.status) {
-                            notify_mo_engage_user_login_signup(google_mo_event_name, true);
+                            auth_type = data.result.data.type;
+                            notify_mo_engage_user_login_signup(auth_type, google_mo_event_name, true);
                         }
                         else {
-                            notify_mo_engage_user_login_signup(google_mo_event_name, false, data.msg);
+                            notify_mo_engage_user_login_signup(auth_type, google_mo_event_name, false, data.msg);
                         }
                     }
                     else {
                         let error_msg = `Error HTTP Status: ${this.status}`;
-                        notify_mo_engage_user_login_signup(google_mo_event_name, false, error_msg);
+                        notify_mo_engage_user_login_signup(auth_type, google_mo_event_name, false, error_msg);
                     }
                     $('#ajaxLoadingSignUpBase').fadeOut();
                 }
@@ -781,7 +783,7 @@
     </script>
     {% end %}
     <script>
-        function notify_mo_engage_user_login_signup(source, event_success, error_msg='') {
+        function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg='') {
             // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
             if (event_success) {
                 $.get("/api/v2/mytests/profilecard", function(response){
@@ -792,19 +794,19 @@
                             Moengage.add_mobile(response.result.data.phone_no);
                             Moengage.add_user_attribute("address", response.result.data.address);
                             Moengage.add_unique_user_id(response.result.data.user_id);
-                            Moengage.track_event('login', {
+                            Moengage.track_event(auth_type, {
                                 'type': 'success',
                                 'source': source
+                            }).then(function() {
+                                window.location.href = getUrlArgument("next");
                             });
                         } catch(err) {
                             console.log("Moengage Error : " + err);
+                            window.location.href = getUrlArgument("next");
                         }
                     }
-                    setTimeout(function() {
-                        window.location.href = getUrlArgument("next");
-                    }, 500); // Timeout to let the above moengage request complete.
                 }).fail(function(error) {
-                    Moengage.track_event('login', {
+                    Moengage.track_event(auth_type, {
                         'type': 'failed',
                         'error': `Error HTTP Status: ${error.status}`,
                         'source': source
@@ -813,7 +815,7 @@
                 });
             }
             else {
-                Moengage.track_event('login', {
+                Moengage.track_event(auth_type, {
                     'type': 'failed',
                     'error': error_msg,
                     'source': source
