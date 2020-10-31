@@ -142,6 +142,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 1018],   # Exclude Mega Packs
             'package_owned_ranges': None,
         },
+        # testseries.shielddefenceacademy.com
+        26: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1499, 1499],
+                [3807, 3807]
+            ],
+        },
         # Oswal Publishers
         33: {
             'allow_only_owned_packs': False,
