@@ -74,14 +74,14 @@ $(function () {
                         <div class="col-sm-12 special_padding_top special_padding_bottom">
                             <div class="row">
                                 <div class="col-sm-12">
-                                    <h4 id="back_button">
-                                        <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 15px; color: #646f79;"></i>
-                                        <b> Exams</b>
-                                    </h4>
+                                    <p id="back_button">
+                                        <i class="fa fa-chevron-left" aria-hidden="true" style="font-size: 13px; color: #333;"></i>
+                                        Exams
+                                    </p>
                                 </div>
                             </div>
                             <div class="row special_padding_top">
-                                <div class="col-sm-12">
+                                <div class="col-sm-12" style="padding: 0;">
                                     <div class="main-exam-div-wrap">
                                         ${html}
                                     </div>
