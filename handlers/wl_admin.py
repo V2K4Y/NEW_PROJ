@@ -4885,16 +4885,18 @@ class ContentAllTest(BaseHandler):
             self.write_api_response(response_ds)
 
         elif action == 'check_question_duplicacy_for_l5':
-            def runInCmd(l3_id, l5_id, level):
+            def runInCmd(row_ids, level):
                 # Run this services in seperate process to prevent resources
-                cmd = ['python', 'handlers/services/checkQuestionDuplicationByTest.py', str(l3_id), str(l5_id), str(level), str(self.eg_hosttable_prefix)]
+                cmd = ['python', 'handlers/services/detect_duplictes.py', str(row_ids), str(level), str(self.eg_hosttable_prefix)]
                 out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
                 return out
 
+            process_count_key = 'check_duplicate_que_proc_count'
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1"
-                check_duplicate_que_proc_count = int(await connection.fetchval(q, 'check_duplicate_que_proc_count'))
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1 AND origin_wl_id = $2"
+                check_duplicate_que_proc_count = await connection.fetchval(q, process_count_key, self.eg_hosttable_prefix)
 
+            check_duplicate_que_proc_count = int(check_duplicate_que_proc_count) if check_duplicate_que_proc_count else 0
             if check_duplicate_que_proc_count > 2:                      # Maximun 2 process can run at a time
                 return self.write_api_response('', False, "Server busy, Please try after few second")
  
@@ -4907,25 +4909,40 @@ class ContentAllTest(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_cached_data_per_portal(key_name, key_value, origin_wl_id, last_update_date)
-                        VALUES($1, $2, $3, $4)
+                        VALUES($1, $2, $3, NOW())
                         ON CONFLICT(origin_wl_id, key_name)
-                        DO UPDATE  SET key_value = $2;
+                        DO UPDATE  SET last_update_date=NOW(), key_value = $2;
                         '''
-                    await connection.execute(q, "check_duplicate_que_proc_count", str(check_duplicate_que_proc_count), self.eg_hosttable_prefix, datetime.utcnow().replace(tzinfo=timezone.utc))
+                    await connection.execute(q, process_count_key, str(check_duplicate_que_proc_count), self.eg_hosttable_prefix)
 
-            output = await IOLoop.current().run_in_executor(None, runInCmd, l3_id, l5_id, level)
+            output = await IOLoop.current().run_in_executor(None, runInCmd, [l3_id], level)
             check_duplicate_que_proc_count -= 1
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_cached_data_per_portal SET key_value = $1 WHERE key_name = $2"
-                    await connection.execute(q, str(check_duplicate_que_proc_count), "check_duplicate_que_proc_count")
+                    q = "UPDATE eg_cached_data_per_portal SET last_update_date=NOW(), key_value = $1 WHERE key_name = $2"
+                    await connection.execute(q, str(check_duplicate_que_proc_count), process_count_key)
+
+            output = output.decode('utf-8')
+            json_file_path = "%s/%s.json" % (os.getenv('TEMP_DUMP_FOLDER'), output[:-2])
+            response_ds = dict()
+
+            # Open save json file to send csv data of duplicate questions
+            with open(json_file_path, 'r') as f:
+                json_data = escape.json_decode(f.read())
+            os.remove(json_file_path)
 
             question_duplicate_status = False
-            if int(output.decode('utf-8')):
-                question_duplicate_status = True
+            response_ds['csv_data'] = ''
+            for csv_row in json_data['csv_rows']:
+                if csv_row[0]:                                    # Check for filled row
+                    if str(l5_id) in csv_row[6]:
+                        question_duplicate_status = True            # If l5 id is found in csv row then true
+                        response_ds['csv_data'] = json_data
 
-            return self.write_api_response(question_duplicate_status)
+            response_ds['question_duplicate_status'] = question_duplicate_status
+
+            return self.write_api_response(response_ds)
 
 
     @userLevel6

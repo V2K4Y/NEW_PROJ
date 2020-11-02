@@ -1,4 +1,4 @@
-import os, random, re
+import os, random, re, subprocess
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import datetime
 from dateutil import tz
@@ -3120,15 +3120,50 @@ class DuplicateQuestionReport(BaseHandler):
         action = self.get_argument('action', None)
 
         if action == 'download_report':
+            def runInCmd(row_ids, level):
+                # Run this services in seperate process to prevent resources
+                cmd = ['python', 'handlers/services/detect_duplictes.py', str(row_ids), str(level), str(self.eg_hosttable_prefix)]
+                out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
+                return out
+
             level = int(self.get_body_argument("level"))
             row_ids_array = escape.json_decode(self.get_body_argument("row_ids_array"))
+            process_count_key = 'check_duplicate_que_proc_count'
             async with self.settings['pool'].acquire() as connection:
-                csv_rows, duplicates_count, total_l5s_count = await services.detect_duplictes.detectWithinSameLevelByStringMethod(connection, self.eg_hosttable_prefix, level, row_ids_array)
-                response_ds = {
-                    'duplicates_count': duplicates_count,
-                    'total_l5s_count': total_l5s_count,
-                    'csv_rows': csv_rows
-                }
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1 AND origin_wl_id = $2"
+                check_duplicate_que_proc_count = await connection.fetchval(q, process_count_key, self.eg_hosttable_prefix)
+
+            check_duplicate_que_proc_count = int(check_duplicate_que_proc_count) if check_duplicate_que_proc_count else 0
+            if check_duplicate_que_proc_count > 2:                      # Maximun 2 process can run at a time
+                return self.write_api_response('', False, "Server busy, Please try after few second")
+ 
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_cached_data_per_portal(key_name, key_value, origin_wl_id, last_update_date)
+                        VALUES($1, $2, $3, NOW())
+                        ON CONFLICT(origin_wl_id, key_name)
+                        DO UPDATE  SET last_update_date=NOW(), key_value = $2;
+                        '''
+                    await connection.execute(q, process_count_key, str(check_duplicate_que_proc_count), self.eg_hosttable_prefix)
+
+            output = await IOLoop.current().run_in_executor(None, runInCmd, row_ids_array, level)
+            check_duplicate_que_proc_count -= 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_cached_data_per_portal SET last_update_date=NOW(), key_value = $1 WHERE key_name = $2"
+                    await connection.execute(q, str(check_duplicate_que_proc_count), process_count_key)
+
+            output = output.decode('utf-8')
+            json_file_path = "%s/%s.json" % (os.getenv('TEMP_DUMP_FOLDER'), output[:-2])
+
+            # Open save json file to send csv data of duplicate questions
+            with open(json_file_path, 'r') as f:
+                response_ds = escape.json_decode(f.read())
+            
+            os.remove(json_file_path)
+
             return self.write_api_response(response_ds)
         else:
             return self.write_api_response("", False, "Invalid action")
