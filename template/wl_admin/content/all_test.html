@@ -109,8 +109,6 @@
                     <div id="test_qc_data" hidden>
                         <input type="hidden" id="test_qc_l5_id" />
                         <input type="hidden" id="test_qc_l5_index" />
-                        <input type="hidden" id="que_duplicate_status" />
-                        <input type="hidden" id="que_duplicate_l3_name" />
                     </div>
                     <div id="qc_checkbox_area">
                         <p><b>Please check the below points to mark the test as L5 QC passed.</b></p>
@@ -121,11 +119,9 @@
                             <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_4" /> <label for="test_qc_points_4">Question Marking (+ve, -ve)</label></li>
                             <li><input type="checkbox" name="test_qc_points" class="test_qc_points" id="test_qc_points_5" /> <label for="test_qc_points_5">Available Languages</label></li>
                         </ul>
-                        <span class="text-danger" id="que_duplicate_text" style="display: none;">Question Duplicacy Found By This Test. <br>QC can't be submit</span>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" id="download_csv_btn" onclick="downloadCsvData()" style="display: none;">Download Question CSV</button>
                     <button type="button" class="btn btn-secondary" onclick="closeTestQCModal()">No</button>
                     <button type="submit" id="test_qc_modal_submit_btn" class="btn btn-primary" disabled>Yes</button>
                 </div>
@@ -133,19 +129,6 @@
         </div>
     </div>
 </div>
-<!--PROGRESS Modal -->
-<div class="row" style="z-index: 9999999999;">
-    <div class="modal fade" id="progressModal" tabindex="-1" role="dialog" aria-labelledby="progressModal" aria-hidden="true" data-backdrop="static" style="display: none;">
-        <div class="modal-dialog modal-danger" role="document">
-            <div class="modal-content">
-                <div class="progress">
-                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width: 100%"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 
 <!-- Client ID -->
 <div id="client_id" hidden>{{ rdata.get('id') }}</div>
