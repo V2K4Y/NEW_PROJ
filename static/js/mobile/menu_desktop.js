@@ -646,7 +646,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                                 </div>
                             </div>
                             <div class="row special_padding_top">
-                                <div class="col-xs-12">
+                                <div class="col-xs-12" style="padding-left: 0 !important; padding-right: 0 !important;">
                                     <div class="main-exam-div-wrap">
                                         ${html}
                                     </div>

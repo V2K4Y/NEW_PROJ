@@ -607,10 +607,10 @@ background-color: #6894f7;
 /*instruction end css*/
 @media (min-width:768px) and (max-width:1024px){
   .NwQs_show_Ques{
-      height:475px
+    max-height:475px;
   }
   .NwQs_FormatLeftPart,.NwQs_FormatLeftRight{
-      width:47%
+    width:47%;
   }
 }
 @media (min-width:800px) and (max-width:1280px){
