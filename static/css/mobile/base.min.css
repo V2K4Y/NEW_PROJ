@@ -4521,15 +4521,20 @@ ul.mobEx_breadcrumb_div li+li::before {
     .box-anchor {
         outline: 0 !important;
         box-shadow: none !important;
-        font-size: 11px;
-        font-weight: 400 !important;
+        font-size: 12px;
+        font-weight: 600 !important;
         cursor: pointer;
         text-decoration: none;
         color: #86a1ae !important;
     }
 
     .heading-exam-div {
-        /* padding-top: 7%; */
+		background-color: #f5f8fa;
+		padding: 10px 15px;
+	}
+	.repeating-exam{
+		padding-left: 15px;
+		padding-right: 15px;
 	}
 	.exam-div-content {
 		margin-bottom: 7%;
@@ -4543,7 +4548,7 @@ ul.mobEx_breadcrumb_div li+li::before {
 
     .heading-exam-big {
         font-size: 15px;
-        font-weight: 400;
+        font-weight: 600;
         color: #000 !important;
         margin-left: 2%;
     }
@@ -4557,6 +4562,7 @@ ul.mobEx_breadcrumb_div li+li::before {
     .sub-heading-span {
 		color: #000;
 		max-width: 95%;
+		font-weight: 600;
 		display: inline-block;
 		overflow: hidden;
 		white-space: nowrap;
