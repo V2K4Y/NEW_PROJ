@@ -1,25 +1,7 @@
-import json, string, os, sys
+import json, string
 import html2text
 from hashlib import sha256
 from collections import OrderedDict
-from dotenv import load_dotenv
-import asyncpg, asyncio
-from uuid import uuid4
-
-
-dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
-load_dotenv(dotenv_path)
-
-
-PG_CONFIG = {
-    'user': os.getenv('DB_USER'),
-    'pass': os.getenv('DB_PASS'),
-    'host': os.getenv('DB_HOST'),
-    'database': os.getenv('DB_NAME'),
-    'port': os.getenv('DB_PORT')
-}
-PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
-                                                  PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
 RESOURCSES = dict()
@@ -88,7 +70,7 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
     return resp
 
 
-async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array):
+async def detectWithinSameLevelByStringMethod(connection, origin_wl_id, level, row_ids_array):
     '''
     Detect duplicate report within the same level using "String Comparison Method".
     The primary function to reduce the string into simple form is "preprocessText()".
@@ -96,22 +78,19 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
     '''
     data_mappings = OrderedDict()
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-
-    async with pool.acquire() as connection:
-        all_l5_id_nodes_in_level = await getL5FromRowId(connection, origin_wl_id, level, row_ids_array)
-        batch_size = 200
-        for st_idx in range(0, len(all_l5_id_nodes_in_level), batch_size):
-            curr_batch_l5_ids = list(map(lambda node: node['l5_id'], all_l5_id_nodes_in_level[st_idx : st_idx + batch_size]))
-            q = '''
-                SELECT L5.ID AS l5_id, L5.qdata, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
-                FROM eg_tests AS L5
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                WHERE L5.ID = ANY($1::int[])
-                ORDER BY L5.ID;
-                '''
-            l5_nodes_data_array = await connection.fetch(q, curr_batch_l5_ids)
+    all_l5_id_nodes_in_level = await getL5FromRowId(connection, origin_wl_id, level, row_ids_array)
+    batch_size = 200
+    for st_idx in range(0, len(all_l5_id_nodes_in_level), batch_size):
+        curr_batch_l5_ids = list(map(lambda node: node['l5_id'], all_l5_id_nodes_in_level[st_idx : st_idx + batch_size]))
+        q = '''
+            SELECT L5.ID AS l5_id, L5.qdata, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
+            FROM eg_tests AS L5
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+            WHERE L5.ID = ANY($1::int[])
+            ORDER BY L5.ID;
+            '''
+        l5_nodes_data_array = await connection.fetch(q, curr_batch_l5_ids)
 
         for l5_data_node in l5_nodes_data_array:
             qdata = json.loads(l5_data_node['qdata'])
@@ -150,31 +129,9 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
             # Append to CSV rows
             csv_rows.append(que_location)
         csv_rows.append([""])
-    
-    # Json file data
-    final_json_ds = {
-        'csv_rows': csv_rows,
-        'duplicates_count': duplicates_count,
-        'total_l5_counts': len(all_l5_id_nodes_in_level)
-    }
-
-    # Generate json file for csv data
-    csv_file_token = uuid4().hex
-    # name of json file
-    csv_filename = "%s/%s.json" % (os.getenv('TEMP_DUMP_FOLDER'), csv_file_token)
-    with open(csv_filename, 'w') as f:
-        f.write(json.dumps(final_json_ds))
-    return csv_file_token
+    return csv_rows, duplicates_count, len(all_l5_id_nodes_in_level)
 
 
 ################################# RESOURCE INITIALIZATIONS #####################################
 initResources()
 ################################################################################################
-
-if __name__ == "__main__":
-    row_ids = json.loads(sys.argv[1])
-    level = int(sys.argv[2])
-    client_id = int(sys.argv[3])
-    loop = asyncio.get_event_loop()
-    out = loop.run_until_complete(detectWithinSameLevelByStringMethod(client_id, level, row_ids))
-    print(out)
