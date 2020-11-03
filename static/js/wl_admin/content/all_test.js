@@ -373,7 +373,8 @@ function passL5Qc() {
 function checkQuestionDuplicacy(l3_id, l5_id, level) {
     getQuestionDuplicacyStatusByTest(l3_id, l5_id, level).then(function(question_dupicacy_status) {
         generateAlert(question_dupicacy_status[0], question_dupicacy_status[1]);
-    })
+        if (question_dupicacy_status[0]) downloadCsvData();
+    });
 }
 
 function getQuestionDuplicacyStatusByTest(l3_id, l5_id, level) {
@@ -388,10 +389,10 @@ function getQuestionDuplicacyStatusByTest(l3_id, l5_id, level) {
             if (response.status) {
                 if (response.result.data.question_duplicate_status) {
                     DOWNLOAD_DUPLICATE_QUE_DATA = response.result.data.csv_data
-                    generateAlert(false, "Question Duplicacy Found By This Test");
+                    return_msg = [true, "Question Duplicacy Found By This Test"];
                 }
                 else {
-                    return_msg = [true, "No Question Duplicacy By This Test"];
+                    return_msg = [false, "No Question Duplicacy By This Test"];
                 }
             } else {
                 return_msg = [false, response.msg];
