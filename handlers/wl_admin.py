@@ -5768,33 +5768,50 @@ class SignupsAnalytics(BaseHandler):
             response_ds = [(_['id'], _['package_name']) for _ in res]
 
         elif action == 'get_students_data':
+            MAX_USER_PREMITTED_TO_DOWNLOAD = 15000
             duration_option = self.get_argument('duration')
+
+            optional_q = 'WHERE date_created BETWEEN $1 AND $2'
+            optional_q_arg = []
             # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
             current_day_datetime = datetime.now(tz.gettz('Asia/Kolkata'))
             current_day_datetime_start = current_day_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
+            
             if duration_option == 'this_week':                                   # CASE : This week
                 this_week_first_day_datetime_start = current_day_datetime_start - timedelta(days=current_day_datetime_start.weekday())
                 datetime_end = current_day_datetime
-                datetime_start = this_week_first_day_datetime_start        
+                datetime_start = this_week_first_day_datetime_start
+                optional_q_arg.extend([datetime_start, datetime_end])
             elif duration_option == 'this_month':                                # CASE : This Month
                 this_month_first_day_datetime_start = current_day_datetime_start - timedelta(days=1)      
                 datetime_end = current_day_datetime
                 datetime_start = this_month_first_day_datetime_start.replace(day=1)
+                optional_q_arg.extend([datetime_start, datetime_end])
             elif duration_option == 'last_month':                                # CASE : Last Month
                 prev_month_last_day_datetime_start = current_day_datetime_start.replace(day=1) - timedelta(days=1)
                 datetime_end = prev_month_last_day_datetime_start.replace(hour=23, minute=59, second=59, microsecond=999999)
                 datetime_start = prev_month_last_day_datetime_start.replace(day=1)
+                optional_q_arg.extend([datetime_start, datetime_end])
+            elif duration_option == 'all_time':
+                optional_q = ''
             else:
                 return self.write_api_response("", False, "Invalid duration")
             
             async with self.settings['pool'].acquire() as connection:
+                if duration_option == 'all_time':
+                    q = 'SELECT COUNT(1) FROM eg_%s_users;' % self.eg_hosttable_prefix
+                    user_count = await connection.fetchval(q)
+                    if user_count > MAX_USER_PREMITTED_TO_DOWNLOAD:
+                        return self.write_api_response("", False, "You can't download more the %s user's data!" % MAX_USER_PREMITTED_TO_DOWNLOAD)
+                
                 q = '''
                     SELECT user_name, user_email, user_phone, date_created::TEXT
                     FROM eg_%s_users
-                    WHERE date_created BETWEEN $1 AND $2
+                    %s
                     ORDER BY ID DESC;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, datetime_start, datetime_end)
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                res = await connection.fetch(q, *optional_q_arg)
+            
             response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created']] for _ in res]
 
         self.write_api_response(response_ds)

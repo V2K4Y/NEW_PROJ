@@ -530,30 +530,31 @@ function clearDateFilter() {
 function getSignupReport() {
     let report_option_value = $("#report_dropdown").val();
     if (!report_option_value) return;
-    if (report_option_value == 'all_time') {
-        generateAlert(false, 'Contact EDUGORILLA for all time data!');
-        return;
-    }
     let url = `/wl_admin/analytics/signups?action=get_students_data&duration=${report_option_value}`;
     let filename = `signup_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
-        // Generate payment details CSV file
-        var data = response.result.data;
-        var csvColumnTitle = 'Name,Email,Phone,Date\n';
-        var csvData = csvColumnTitle;
-        data.forEach(function(row) {
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
-        });
-
-        // Check if the element is already in DOM
-        if (!document.getElementById("csvHiddenLink")) {
-            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+        if (response.status) {
+            // Generate payment details CSV file
+            let data = response.result.data;
+            let csvColumnTitle = 'Name,Email,Phone,Date\n';
+            let csvData = csvColumnTitle;
+            data.forEach(function(row) {
+                csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
+            });
+    
+            // Check if the element is already in DOM
+            if (!document.getElementById("csvHiddenLink")) {
+                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
+            }
+            let hiddenElement = document.getElementById("csvHiddenLink");
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.target = '_blank';
+            hiddenElement.download = filename;                                                  // File name
+            hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
         }
-        var hiddenElement = document.getElementById("csvHiddenLink");
-        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
-        hiddenElement.target = '_blank';
-        hiddenElement.download = filename;                                                  // File name
-        hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
+        else {
+            generateAlert(false, response.msg);
+        }
     }).fail(function() {
         generateAlert(false, 'You are not allowed to download!');
     });
