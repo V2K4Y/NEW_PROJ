@@ -4885,16 +4885,20 @@ class ContentAllTest(BaseHandler):
             self.write_api_response(response_ds)
 
         elif action == 'check_question_duplicacy_for_l5':
-            def runInCmd(l3_id, l5_id, level):
+            def runInCmd(row_ids, level):
+                # Generate token for json file
+                token = uuid4().hex
                 # Run this services in seperate process to prevent resources
-                cmd = ['python', 'handlers/services/checkQuestionDuplicationByTest.py', str(l3_id), str(l5_id), str(level), str(self.eg_hosttable_prefix)]
-                out = subprocess.Popen(cmd, stdout=subprocess.PIPE).communicate()[0]
-                return out
+                cmd = ['python', 'handlers/services/detect_duplictes.py', str(row_ids), str(level), str(self.eg_hosttable_prefix), str(token)]
+                subprocess.Popen(cmd).communicate()
+                return token
 
+            process_count_key = 'check_duplicate_que_proc_count'
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1"
-                check_duplicate_que_proc_count = int(await connection.fetchval(q, 'check_duplicate_que_proc_count'))
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = $1 AND origin_wl_id = $2"
+                check_duplicate_que_proc_count = await connection.fetchval(q, process_count_key, self.eg_hosttable_prefix)
 
+            check_duplicate_que_proc_count = int(check_duplicate_que_proc_count) if check_duplicate_que_proc_count else 0
             if check_duplicate_que_proc_count > 2:                      # Maximun 2 process can run at a time
                 return self.write_api_response('', False, "Server busy, Please try after few second")
  
@@ -4907,25 +4911,38 @@ class ContentAllTest(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_cached_data_per_portal(key_name, key_value, origin_wl_id, last_update_date)
-                        VALUES($1, $2, $3, $4)
+                        VALUES($1, $2, $3, NOW())
                         ON CONFLICT(origin_wl_id, key_name)
-                        DO UPDATE  SET key_value = $2;
+                        DO UPDATE  SET last_update_date=NOW(), key_value = $2;
                         '''
-                    await connection.execute(q, "check_duplicate_que_proc_count", str(check_duplicate_que_proc_count), self.eg_hosttable_prefix, datetime.utcnow().replace(tzinfo=timezone.utc))
+                    await connection.execute(q, process_count_key, str(check_duplicate_que_proc_count), self.eg_hosttable_prefix)
 
-            output = await IOLoop.current().run_in_executor(None, runInCmd, l3_id, l5_id, level)
+            output = await IOLoop.current().run_in_executor(None, runInCmd, [l3_id], level)
             check_duplicate_que_proc_count -= 1
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_cached_data_per_portal SET key_value = $1 WHERE key_name = $2"
-                    await connection.execute(q, str(check_duplicate_que_proc_count), "check_duplicate_que_proc_count")
+                    q = "UPDATE eg_cached_data_per_portal SET last_update_date=NOW(), key_value = $1 WHERE key_name = $2"
+                    await connection.execute(q, str(check_duplicate_que_proc_count), process_count_key)
+
+            json_file_path = "%s/%s.json" % (os.getenv('TEMP_DUMP_FOLDER'), output)
+            response_ds = dict()
+            # Open save json file to send csv data of duplicate questions
+            with open(json_file_path, 'r') as f:
+                json_data = escape.json_decode(f.read())
+            os.remove(json_file_path)
 
             question_duplicate_status = False
-            if int(output.decode('utf-8')):
-                question_duplicate_status = True
+            response_ds['csv_data'] = ''
+            for csv_row in json_data['csv_rows']:
+                if csv_row[0]:                                    # Check for filled row
+                    if str(l5_id) in csv_row[6]:
+                        question_duplicate_status = True            # If l5 id is found in csv row then true
+                        response_ds['csv_data'] = json_data
 
-            return self.write_api_response(question_duplicate_status)
+            response_ds['question_duplicate_status'] = question_duplicate_status
+
+            return self.write_api_response(response_ds)
 
 
     @userLevel6
@@ -5751,33 +5768,50 @@ class SignupsAnalytics(BaseHandler):
             response_ds = [(_['id'], _['package_name']) for _ in res]
 
         elif action == 'get_students_data':
+            MAX_USER_PREMITTED_TO_DOWNLOAD = 15000
             duration_option = self.get_argument('duration')
+
+            optional_q = 'WHERE date_created BETWEEN $1 AND $2'
+            optional_q_arg = []
             # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
             current_day_datetime = datetime.now(tz.gettz('Asia/Kolkata'))
             current_day_datetime_start = current_day_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
+            
             if duration_option == 'this_week':                                   # CASE : This week
                 this_week_first_day_datetime_start = current_day_datetime_start - timedelta(days=current_day_datetime_start.weekday())
                 datetime_end = current_day_datetime
-                datetime_start = this_week_first_day_datetime_start        
+                datetime_start = this_week_first_day_datetime_start
+                optional_q_arg.extend([datetime_start, datetime_end])
             elif duration_option == 'this_month':                                # CASE : This Month
                 this_month_first_day_datetime_start = current_day_datetime_start - timedelta(days=1)      
                 datetime_end = current_day_datetime
                 datetime_start = this_month_first_day_datetime_start.replace(day=1)
+                optional_q_arg.extend([datetime_start, datetime_end])
             elif duration_option == 'last_month':                                # CASE : Last Month
                 prev_month_last_day_datetime_start = current_day_datetime_start.replace(day=1) - timedelta(days=1)
                 datetime_end = prev_month_last_day_datetime_start.replace(hour=23, minute=59, second=59, microsecond=999999)
                 datetime_start = prev_month_last_day_datetime_start.replace(day=1)
+                optional_q_arg.extend([datetime_start, datetime_end])
+            elif duration_option == 'all_time':
+                optional_q = ''
             else:
                 return self.write_api_response("", False, "Invalid duration")
             
             async with self.settings['pool'].acquire() as connection:
+                if duration_option == 'all_time':
+                    q = 'SELECT COUNT(1) FROM eg_%s_users;' % self.eg_hosttable_prefix
+                    user_count = await connection.fetchval(q)
+                    if user_count > MAX_USER_PREMITTED_TO_DOWNLOAD:
+                        return self.write_api_response("", False, "You can't download more the %s user's data!" % MAX_USER_PREMITTED_TO_DOWNLOAD)
+                
                 q = '''
                     SELECT user_name, user_email, user_phone, date_created::TEXT
                     FROM eg_%s_users
-                    WHERE date_created BETWEEN $1 AND $2
+                    %s
                     ORDER BY ID DESC;
-                    ''' % self.eg_hosttable_prefix
-                res = await connection.fetch(q, datetime_start, datetime_end)
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                res = await connection.fetch(q, *optional_q_arg)
+            
             response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created']] for _ in res]
 
         self.write_api_response(response_ds)
