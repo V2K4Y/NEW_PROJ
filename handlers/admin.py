@@ -3434,6 +3434,9 @@ class UpdateTestAnswer(BaseHandler):
         # Update test solution details
         sentences_to_check = ['the correct answer', 'the correct option', "correct option is"]
         sentence_to_add = 'Hence, the correct option is'
+        # Tags to check at the end of solution string
+        end_tags = ['</div>', '</p>', '<br/>', '<\/div>', '<\/p>', '<br\/>', '<div>', '<p>', '<br>']
+
         async with self.settings['pool'].acquire() as connection:
             q = 'SELECT ET.ID, ET.answer, ET.qdata FROM eg_tests AS ET WHERE ET.ID = $1;'
             test_data = await connection.fetchrow(q, test_id)
@@ -3460,7 +3463,18 @@ class UpdateTestAnswer(BaseHandler):
 
                 if update:
                     # Update answer with neaxt line after check break line if there is already break line at end of the string then not to add '<br>' tag
-                    answer_data[sec_id][q_id]['1'][1] += '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1))) if '<br' in answer_data[sec_id][q_id]['1'][1][-5:] else '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+                    sol_str_without_end_tag = answer_data[sec_id][q_id]['1'][1]
+                    end_tag_str = ''
+                    check_tag_str = answer_data[sec_id][q_id]['1'][1][-7:]
+                    for tag in end_tags:
+                        if tag in check_tag_str:
+                            end_tag_str = tag
+                            sol_str_without_end_tag = answer_data[sec_id][q_id]['1'][1].replace(tag, '')
+                            break
+
+                    correct_option_str = '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1))) if answer_data[sec_id][q_id]['1'][1] else '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
+                    # Update final solution
+                    answer_data[sec_id][q_id]['1'][1] = sol_str_without_end_tag + correct_option_str + end_tag_str
 
         # Update data
         answer_data = escape.json_encode(answer_data)
