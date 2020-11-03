@@ -7,6 +7,7 @@ var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
 var LANG_MAP = {}                                                                // Store language name mapped by language id
 var TEST_DATA = null;                                                            // Store Test data fron the ajax call.
 var CURRENT_L5_QC = null;
+let DOWNLOAD_DUPLICATE_QUE_DATA = null;                                          // Store duplicate Question csv data to download
 
 window.onload = init();
 
@@ -147,6 +148,8 @@ function generateTableHTML(filter_data) {
         // Sort languages by key so that ordering of languages remain same for different test
         lang_list = lang_list.sort();
         lang_list = lang_list.map(lang_id => LANG_MAP[lang_id]);
+        // Set value to use for duplicate questions csv filename
+        $("#que_duplicate_l3_name").val(da[9]);
         var lang_html = "";
         $.each(lang_list, function(_, lang_symbol) {
             lang_html += `<span class="lang_style">${lang_symbol}</span>`;
@@ -229,7 +232,7 @@ function generateTableHTML(filter_data) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
-                            ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index});">Test QC Pass</button>` : ''}
+                            ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>` : ''}
                             ${check_que_duplication_html}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
@@ -302,24 +305,36 @@ function deleteTest(el, l5_id) {
 
 // ###################################### PASS QC FOR TEST #####################################################
 
-function openTestQCModal(el, l5_id, id_index) {
-    CURRENT_L5_QC = el;
-    $("#test_qc_l5_id").val(l5_id);
-    $("#test_qc_l5_index").val(id_index);
-    $('#test_qc_modal_submit_btn').prop('disabled', true);
-    $("#test_qc_modal").modal('show');
+function openTestQCModal(el, l5_id, id_index, l3_id) {
+    getQuestionDuplicacyStatusByTest(l3_id, l5_id, 3).then(function(question_dupicacy_status) {
+        CURRENT_L5_QC = el;
+        $("#test_qc_l5_id").val(l5_id);
+        $("#test_qc_l5_index").val(id_index);
+        $('#test_qc_modal_submit_btn').prop('disabled', true);
+        $("#test_qc_modal").modal('show');
+        if (question_dupicacy_status[0]) {
+            $("#que_duplicate_status").val(1);
+        } else {
+            $('#que_duplicate_text').show();
+            $('#download_csv_btn').show();
+            $("#que_duplicate_status").val(0);
+        }
+    });
 }
 
 function closeTestQCModal() {
     $("#test_qc_modal").modal('hide');
     $('#test_qc_modal_submit_btn').prop('disabled', true);
     $('#qc_checkbox_area :checkbox').prop('checked', false);
+    $('#que_duplicate_text').hide();
+    $('#download_csv_btn').show();
 }
 
 $('.test_qc_points').change(function() {
     let total_checkboxes = $('#qc_checkbox_area :checkbox').length;
     let checked_checkbox = $('#qc_checkbox_area :checkbox:checked').length;
-    if (checked_checkbox == total_checkboxes) {
+    let que_duplicate_status = $("#que_duplicate_status").val();
+    if ((checked_checkbox == total_checkboxes) && Number(que_duplicate_status)) {
         $('#test_qc_modal_submit_btn').prop('disabled', false);
     }
     else {
@@ -356,23 +371,35 @@ function passL5Qc() {
 
 // ###################################### CHECK QUESTION DUPLICACY FOR L5 ##########################################
 function checkQuestionDuplicacy(l3_id, l5_id, level) {
-    if (!l3_id || !l5_id) {
-        return generateAlert(false, "Something Went Wrong");
-    }
+    getQuestionDuplicacyStatusByTest(l3_id, l5_id, level).then(function(question_dupicacy_status) {
+        generateAlert(question_dupicacy_status[0], question_dupicacy_status[1]);
+    })
+}
 
-    let url = `/wl_admin/content/all_test?action=check_question_duplicacy_for_l5&l3_id=${l3_id}&l5_id=${l5_id}&level=${level}`
-    $.get(url, function(response) {
-        if (response.status) {
-            if (response.result.data) {
-                generateAlert(false, "Question Duplicacy Found By This Test");
+function getQuestionDuplicacyStatusByTest(l3_id, l5_id, level) {
+    $('#progressModal').modal("show");
+    if (!l3_id || !l5_id) {
+        return [false, "Something Went Wrong"];
+    }
+    let return_msg =  [];
+    return new Promise(function(resolve, reject) {
+        let url = `/wl_admin/content/all_test?action=check_question_duplicacy_for_l5&l3_id=${l3_id}&l5_id=${l5_id}&level=${level}`
+        $.get(url, function(response) {
+            if (response.status) {
+                if (response.result.data.question_duplicate_status) {
+                    DOWNLOAD_DUPLICATE_QUE_DATA = response.result.data.csv_data
+                    generateAlert(false, "Question Duplicacy Found By This Test");
+                }
+                else {
+                    return_msg = [true, "No Question Duplicacy By This Test"];
+                }
+            } else {
+                return_msg = [false, response.msg];
             }
-            else {
-                generateAlert(true, "No Question Duplicacy By This Test");
-            }
-        } else {
-            generateAlert(false, response.msg);
-        }
-    });
+            $('#progressModal').modal("hide");
+            resolve(return_msg)
+        });
+    })
 }
 
 
@@ -518,6 +545,27 @@ $('form').on('keypress', function(e) {
 });
 
 // ################################### UTILITY FUNCTIONS ##############################################
+function downloadCsvData() {
+    if (DOWNLOAD_DUPLICATE_QUE_DATA) {
+        let csv_data = "";
+        let l3_name = $("#que_duplicate_l3_name").val();
+        DOWNLOAD_DUPLICATE_QUE_DATA['csv_rows'].forEach(function(row) {
+            csv_data += row.map(x => `"${x}"`).join(',')+"\n"
+        });
+        // Add download link for csv in HTML
+        if (!document.getElementById("csv_hidden_link")) {
+            $('body').append('<a id="csv_hidden_link" hidden></a>');                    // Need to append a hidden link in present DOM
+        }
+        let file_name = `${l3_name} - ${DOWNLOAD_DUPLICATE_QUE_DATA.duplicates_count} duplicates.csv`;
+        let hidden_element = document.getElementById("csv_hidden_link");
+        hidden_element.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv_data);     // Add the string formated payment data into the href in encoded URI format
+        hidden_element.target = '_blank';
+        hidden_element.download = file_name;                                            // File name
+        hidden_element.click();
+    } else {
+        generateAlert(false, "Data Not Available")
+    }
+}
 
 function getReadableTestDuration(sec) {
     var hrs = Math.floor(sec / 3600);
