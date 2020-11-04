@@ -1198,6 +1198,18 @@
                 var json_file_path= 'static/json/final_static_text_json/test_report_'+lang_code+'.json'
                 $http.get(json_file_path).then(function Success(response) {
                     $scope.vernacularStaticTextContent = response.data;
+                    if ($('#wl_client_id').text() == "1") {
+                        $http.get('/api/v2/live_stats?p=user_profile_stats').then(function(response) {
+                            let total_exams = 1200,
+                                total_tests = 40000;
+                            if (response.data.status) {
+                                total_exams = response.data.result.data.total_exams;
+                                total_tests = response.data.result.data.total_tests;
+                            }
+                            $scope.vernacularStaticTextContent['footer_section'][0] = $scope.vernacularStaticTextContent['footer_section'][0].replace('#test_count#', parseInt(total_tests).toLocaleString('en-IN'));
+                            $scope.vernacularStaticTextContent['footer_section'][1] = $scope.vernacularStaticTextContent['footer_section'][1].replace('#exam_count#', parseInt(total_exams).toLocaleString('en-IN'));
+                        });
+                    }
                 },
                 function Error(response) {
                     if (response.status == 404) {

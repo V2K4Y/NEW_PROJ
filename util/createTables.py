@@ -2226,6 +2226,24 @@ eg_tracking_testseries_book_project_activities = '''
     );
 '''
 
+'''
+This table is used to track user for update test solution
+    • user_id                   : ID of user who update test
+    • test_id                   : ID of test which updated
+    • date_updated              : The time at which user update test solution
+'''
+
+eg_user_tracking_for_update_solution = '''
+    CREATE TABLE eg_user_tracking_for_update_solution (
+        ID SERIAL NOT NULL,
+        user_id INTEGER NOT NULL,
+        test_id INTEGER NOT NULL,
+        date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+        PRIMARY KEY(ID),
+        FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+        FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    );
+'''
 ######################################### YOUTUBE PROJECT TABLES ################################################
 
 '''
@@ -2872,6 +2890,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)
             await connection.execute(eg_tracking_testseries_book_project_activities)
+            await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
             await connection.execute(eg_analytics_android_app_installs)
