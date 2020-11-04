@@ -212,7 +212,7 @@ async def main():
                             # Get data in required timeframe
                             date_unit = getDateUnitUsingDaysgap(None, [res['from_date'], res['to_date']])
                             q = '''
-                                SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
+                                SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1), COUNT(DISTINCT UR.user_id) AS user_count
                                 FROM eg_%s_user_report AS UR
                                 INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
                                 INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
@@ -224,9 +224,10 @@ async def main():
                                 ''' % (date_unit, wlc['id'])
 
                             resp = await connection.fetch(q, res['from_date'], res['to_date'])
-                            user_test_attempted_graph_data['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count']) for _ in resp]
-                            user_test_attempted_graph_data['date_unit'] = date_unit
 
+                            user_test_attempted_graph_data['data'] = [(_['l1_name'], _['l2_name'], _['truncated_date'], _['count'], _['user_count']) for _ in resp]
+                            user_test_attempted_graph_data['date_unit'] = date_unit
+                        
                         ######################################################################
                         # Aggregate data of free_test_attempted and user_test_attempted
                         db_keys_data['analytics_free_test_attempted_%s_days' % days] = escape.json_encode(free_test_attempted_graph_data)
