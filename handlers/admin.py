@@ -3519,6 +3519,10 @@ class UpdateTestAnswer(BaseHandler):
                 q = "UPDATE eg_tests SET answer=$1 WHERE ID=$2;"
                 await connection.execute(q, answer_data, test_data['id'])
 
+                # Insert user tracking data
+                q = "INSERT INTO eg_user_tracking_for_update_solution(user_id, test_id) VALUES($1, $2)"
+                await connection.execute(q, int(self.current_user), test_data['id'])
+
         return self.write_api_response(1)
 
 

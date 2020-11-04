@@ -18,7 +18,7 @@
 <div class="test_details" style="margin-top: 50px; text-align: center;">
     <label>Test Id</label>
     <input type="text" name="test_id" id="test_id"><br>
-    <input type="submit" class="input" onclick="UpdateTestAnswer();">
+    <input type="submit" class="input" onclick="ConfirmDialog();">
 </div>
 <!-- Alert -->
 <div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
@@ -57,6 +57,11 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+function ConfirmDialog() {
+    if (confirm('Do you want to update test solution?')) {
+        UpdateTestAnswer();
+    } 
+};
 // #######################################################################################
 </script>
 {% end %}
