@@ -108,7 +108,7 @@ function updateGlobalLineChartDataset(api_response) {
                 // If there is more than one L1 exam for a specific L2 exam then add L1 exam name next to L2 exam name
                 new_label += ` (${node[0]})`;
             }
-            unique_label_dataset.push([new_label, node[2], node[3]]);
+            unique_label_dataset.push([new_label, node[2], node[3], node[4]]);
         });
         return unique_label_dataset;
     }
@@ -123,10 +123,10 @@ function updateGlobalLineChartDataset(api_response) {
             dataset_clubbed_by_exam[node[0]] = [];
         }
         if(!(node[1] in total_dataset)) {
-            total_dataset[node[1]] = 0;
+            total_dataset[node[1]] = [];
         }
         dataset_clubbed_by_exam[node[0]].push([node[1], node[2]]);
-        total_dataset[node[1]] += node[2];
+        total_dataset[node[1]] = [node[2], node[3]];
         total_count += node[2];
     });
     /* Generate multi line chartjs data-structure */
@@ -150,10 +150,14 @@ function updateGlobalLineChartDataset(api_response) {
     });
 
     var data = [];
+    let user_count_data = [];
     $.each(total_dataset, function(date, value) {
-        data.push({ x: date, y: value });
+        data.push({ x: date, y: value[0] });
+        user_count_data.push(value[1]);
     });
     pushDataInMultiLineDataset(1, data, 'Total Test Attempted', total_count);
+    // Add user count data
+    MULTI_LINE_CHART_DS['user_count_data'] = user_count_data
     // Update last_update_date
     updateLastUpdateDate('user_test_attempted', api_response['last_update_date'])
 
@@ -210,6 +214,11 @@ function drawExamAnalyticsLineGraph(card_id, show_trend_graph = false) {
             tooltips: {
                 // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
                 intersect: false,
+                callbacks: {
+                    label: function(tooltipItem, chart) {
+                        return `Total Test Attempted : ${tooltipItem.yLabel} │ Total Users : ${MULTI_LINE_CHART_DS['user_count_data'][tooltipItem.index]}`
+                    }
+                }
             },
             legend: {
                 display: false,
