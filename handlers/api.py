@@ -5668,12 +5668,14 @@ class GramHaatUseCase(BaseHandler):
             user_name = await self.sanitize_input(self.get_body_argument('user_name'))
             user_email = await self.sanitize_input(self.get_body_argument('user_email'))
             user_phone = await sanitizePhoneNo(self.get_body_argument('user_phone'))
+            user_pasword = self.get_body_argument('user_password')
 
             if user_name and user_email and user_phone:
                 user_details = {
                     'user_name': user_name,
                     'user_email': user_email,
                     'user_phone': user_phone,
+                    'user_password': user_pasword,
                     # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
                     'picture': ''
                 }

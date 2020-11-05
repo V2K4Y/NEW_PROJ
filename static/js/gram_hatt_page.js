@@ -192,6 +192,7 @@ function createNewUser() {
     let user_name = $('#user_name').val();
     let user_email = $('#user_email').val();
     let user_phone = $('#user_phone').val();
+    let user_password = $('#user_password').val();
     if (!isFinite(user_phone) && user_phone.length != 10) {
         alert('Invalid Phone No!');
         return false;
@@ -199,7 +200,8 @@ function createNewUser() {
     let user_data = {
         user_name: user_name,
         user_email: user_email,
-        user_phone: user_phone
+        user_phone: user_phone,
+        user_password: user_password
     };
     let url = '/api/v1/gram_haat/user_login?action=create_new_user';
     $.post(url, user_data).done(function(response, status, request) {
@@ -243,4 +245,14 @@ function createNewUser() {
         $("#create_new_user_btn").prop('disabled', false);
     });
     return false;
+}
+
+function toggle_password() {
+    let password_node = $('#user_password');
+    if (password_node.attr('type') == 'password') {
+        password_node.attr('type', 'text');
+    }
+    else {
+        password_node.attr('type', 'password');
+    }
 }
