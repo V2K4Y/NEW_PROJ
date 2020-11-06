@@ -475,6 +475,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [938, 940, 942, 944, 946, 948, 950, 952, 954, 956, 958, 960, 962, 966, 968, 970, 974, 979, 982, 1489, 1499, 1500, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1510, 1511, 1512, 1513, 1514, 1515, 1516, 2159, 2322, 2323, 2324, 2325, 3807],
             'package_owned_ranges': None
+        },
+        # apexlibrary.in
+        311: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 
