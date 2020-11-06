@@ -1867,3 +1867,38 @@ background-position: 0px -157px;
     padding: 20px 15px 30px 15px;
   }
  }
+
+
+ .phone_change{
+  position: absolute;
+  right: 22px;
+  top: 35px;
+  font-size: 11px;
+  cursor: pointer;
+  background: #ecf4ff;
+  color: #066ef3;
+  border-radius: 50px;
+  border: 1px solid #066ef3;
+  padding: 1px 8px;
+  display: none;
+ }
+ .email_change{
+  position: absolute;
+  right: 22px;
+  top: 35px;
+  font-size: 11px;
+  cursor: pointer;
+  background: #ecf4ff;
+  color: #066ef3;
+  border-radius: 50px;
+  border: 1px solid #066ef3;
+  padding: 1px 8px;
+  display: none;
+ }
+ .resend_opt_btn{
+  font-size: 15px !important; padding: 5px !important; color: black !important; margin-top: 10px !important; border: none !important; background-color: white !important;
+ }
+ 
+ #change_email_form , #change_number_form , #change_password_form, #verify_otp{
+   display: none;
+ }

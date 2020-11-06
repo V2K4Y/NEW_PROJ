@@ -94,7 +94,8 @@
         $scope.disallowReattempt = false;
         $scope.vernacularStaticTextContent = null;
         // $scope.upcomingTestsStruct = [[]];
-
+        $scope.msg_for_chnage = "";
+        $scope.add_phone_no_error = "";
         $scope.load = function(){
             getVernacularTextContent(getLanguageCode())
             document.addEventListener('readystatechange', event => {
@@ -103,6 +104,14 @@
                     $scope.getLiveData();
                 }
             });
+        }
+        $scope.loader = function(){
+            $scope.rot_v = $scope.rot_s= 0;
+            $scope.msg_for_chnage = $scope.add_phone_no_error = $scope.otp_input =  "";
+            $scope.timer_2 = '(60)';
+            if ($scope.interval_count) {
+                $interval.cancel($scope.interval_count);
+            }
         }
        
         $rootScope.$on("getUserTransactions", function(){
@@ -780,6 +789,124 @@
             });
         }
 
+        $scope.hideShowChange = function () {
+        	let phone = $scope.userData.phone;
+            
+            if (phone == null || !phone) {
+                $("#phone_change_id").show();
+            }
+            if (phone) {
+                if (phone.substring(0, 3) == "000") {
+                    $("#phone_change_id").show();
+                }
+            }
+        }
+        
+        $scope.showPopUp = function (val){
+            $("#Usr_changePswd").css("display", "block"); 
+            
+            if (val == 1) {
+                $scope.msg_for_chnage = "Change Password";
+                $("#change_password_form").show();
+                $("#change_number_form, #verify_otp").hide();
+            }
+            else if (val == 2) {
+                $scope.msg_for_chnage = "Change Mobile Number";
+                $("#change_number_form").show();
+                $("#change_password_form, #verify_otp").hide();
+            }
+        }
+
+        $scope.addPhoneNo = function(step, new_phone_no, otp=null) {
+            
+            function checkPhoneNoValid(phone_no) {
+				if (phone_no) {
+					if(phone_no.length == 10) {
+						return true;
+					}
+                }
+                return false;
+            }
+            $scope.rot_v = 1;
+            
+            if (step == 0 ) {
+                let isnum = /^\d+$/
+                
+                if (!isnum.test(new_phone_no)){
+                    $scope.add_phone_no_error = "Invalid Mobile Number";
+                    return;
+                }
+                if (checkPhoneNoValid(new_phone_no)) {
+					$http({
+						method: 'POST',
+						url: '/api/v1/add_phone_no?action=send_otp',
+						data: {
+							'phone_no': new_phone_no
+						},
+						headers: {
+							'Content-Type': 'application/json'
+						}
+                    })
+                    .then(function(response) {
+                        if (response.data.status) {
+                            set_timer(60);
+                            $scope.msg_for_chnage = "Verify OTP";
+                            $("#change_number_form").hide();
+                            $("#verify_otp").show();
+                        }
+                        else {
+							$scope.add_phone_no_error = response.data.msg;
+                        }
+                        $scope.rot_v = 0;
+                        
+					},
+					function(error) {
+						console.log("Something went wrong! Please try again later!");
+					});
+				}
+            }
+            if (step == 1){
+                $scope.rot_s = 1;
+                if (checkPhoneNoValid(new_phone_no) && otp) {
+					$http({
+						method: 'POST',
+						url: '/api/v1/add_phone_no?action=verify_otp',
+						data: {
+							'phone_no': new_phone_no,
+							'otp': otp
+						},
+						headers: {
+							'Content-Type': 'application/json'
+						}
+                    })
+                    .then(function(response) {
+						if (response.data.status) {
+							$scope.add_phone_no_error = "Success";
+                            location.reload();
+                        }
+						else {
+							$scope.add_phone_no_error = response.data.msg;
+                        }
+                        $scope.rot_s = 0;
+						
+					},
+					function(error) {
+						console.log("Something went wrong! Please try again later!");
+					});
+				}
+            }
+        };
+        
+        let set_timer = function(net_time) {
+            $scope.interval_count = $interval(function() {
+                if (net_time < 1) {
+                    $interval.cancel($scope.interval_count);
+                }
+                $scope.timer_2 = "("+net_time+")";
+                net_time --;
+            }, 1000);
+        }
+        
         // Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/user_profile_'+lang_code+'.json'

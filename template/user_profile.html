@@ -26,7 +26,7 @@
 							<button class="usrTS_Tab_links tabLink_MAttempted" onclick="openActivity(event, 'TS_AttemptTests')" ng-click="showFilter = false;"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][1]"></span></button>
 							<button class="usrTS_Tab_links tabLink_upExam"  onclick="openActivity(event, 'Upcoming_exam')" ng-click="getSchedule();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][2]"></span</button>
 							<button class="usrTS_Tab_links tabLink_Mpackages" onclick="openActivity(event, 'package_info')" ng-click="getUserTransactions();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][3]"></span></button>
-							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></button>
+							<button class="usrTS_Tab_links tabLink_Maccount" onclick="openActivity(event, 'my_account')" ng-click="getCitiesStates();showFilter = false; hideShowChange();"><span class="tabLink_icon"> </span><span ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></button>
 						</div>
 						{% if r_data.get('whitelabel_priviledge_client') %}
 							<div class="usrTS_tab MTSt_downloadApp">
@@ -412,13 +412,13 @@
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs usrS_pwd">
 													<div class="form-group">
 														<label ng-bind="vernacularStaticTextContent['my_account'][6]"></label>
-														<input type="password" placeholder="***********" class="form-control" readonly><span class="pswChange_text" onclick="document.getElementById('Usr_changePswd').style.display='block'" style="width:auto;" ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
+														<input type="password" placeholder="***********" class="form-control" readonly><span class="pswChange_text" ng-click="showPopUp(1);" style="width:auto;" ng-bind="vernacularStaticTextContent['my_account'][7]"></span>
 													</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
 												    <label ng-bind="vernacularStaticTextContent['my_account'][8]"></label>
-												    <input type="text" ng-model="userData.phone" class="form-control" readonly>
+												    <input type="text" ng-model="userData.phone" class="form-control" readonly><span id="phone_change_id" class="phone_change" ng-click="showPopUp(2);" style="width:auto;" >Change</span>
 												</div>
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
@@ -636,15 +636,15 @@
 			<!-- password popup start -->
 			<div id="Usr_changePswd" class="usrMT_modal"> 
 				<div class="usrMT_modal-content animate">
-					<span onclick="document.getElementById('Usr_changePswd').style.display='none'" class="usrMT_close" title="Close Modal">×</span>
+					<span onclick="document.getElementById('Usr_changePswd').style.display='none'" ng-click="loader()" class="usrMT_close" title="Close Modal">×</span>
 					<div class="usrMT_modal-header">
 						<div class="usrMT_MheaderLeft">
-							<h3 ng-bind="vernacularStaticTextContent['Usr_changePswd'][0]">Change Password</h3>
+							<h3 ng-bind="msg_for_chnage"></h3>
 						</div>
 					</div>
 					<div class="mtSt_bottom_line"></div>
 					<div class="changePswd_Form">
-						<form>
+						<form id="change_password_form">
 
 							<div class="form-group chngPswd_input">
 								<input type="password" ng-model="old_pass" class="form-control" placeholder="Current Password*">
@@ -658,6 +658,34 @@
 							<button class="btn center-block" ng-disabled="!old_pass || !new_pass || !new_conf_pass || new_pass != new_conf_pass" type="button" class="btn Edit_save center-block" ng-click="update_pass()" ng-bind="vernacularStaticTextContent['Usr_changePswd'][1]">SAVE</button>
 							<p ng-bind="passUpdateStr" style="text-align: center; margin-top: 3%;"></p>
 						</form>
+						
+						<form id="change_number_form" ng-submit="addPhoneNo(0, new_number)">
+							<div class="form-group chngPswd_input">
+								<input type="text" ng-model="new_number" class="form-control" maxlength="10" onkeypress="return event.charCode >= 48 && event.charCode <= 57"  placeholder="New Mobile Number">
+							</div>
+							<button class="btn center-block"  ng-disabled="!new_number || new_number.length != 10 || rot_v==1" type="submit" class="btn Edit_save center-block">ADD NUMBER <span ng-show="rot_v==1"><span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
+							<div ng-if="add_phone_no_error" style="text-align: center; margin-top: 35px;">
+								<p class="text-danger" ng-bind="add_phone_no_error"></p>
+								
+							</div>
+						</form>
+						
+						<form id="verify_otp" ng-submit="addPhoneNo(1, new_number, otp_input)">
+							<div class="form-group chngPswd_input">
+								<input type="text" ng-model="otp_input" class="form-control" placeholder="Enter OTP" maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+							</div>
+							
+							<button class="btn center-block" ng-disabled = "!otp_input || otp_input.length != 6 ||  rot_s==1"  class="btn Edit_save center-block">VERIFY OTP <span ng-show="rot_s==1"><span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
+
+							<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn" ng-click="addPhoneNo(0, new_number)"><span>RESEND OTP </span><span ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
+							<!-- btn center-block  -->
+							
+							
+							<div ng-if="add_phone_no_error" style="text-align: center; margin-top: 35px;">
+								<p class="text-danger" ng-bind="add_phone_no_error"></p>
+							</div>
+						</form>
+						
 					</div> 
 				</div>
 			</div>
@@ -753,13 +781,5 @@
 	    $('#target').toggle('slow');
 	    $("i", this).toggleClass("fa-angle-down fa-angle-up");
 	});
-	//Password change
-	var modal = document.getElementById('Usr_changePswd'); 
-  
-        window.onclick = function(event) { 
-            if (event.target == modal) { 
-                modal.style.display = "none"; 
-            } 
-        } 
 </script>
 {% end %}
