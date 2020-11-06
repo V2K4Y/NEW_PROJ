@@ -88,6 +88,11 @@
                         <input type="text" name="user_phone" id="user_phone" minlength="10" maxlength="10" autocomplete="off" required />
                     </div>
                     <div style="margin:10px 0px;">
+                        <label>Password: </label>
+                        <input type="password" name="user_password" id="user_password" minlength="6" autocomplete="off" required />
+                        <span title="Click here to show password" style="cursor: pointer;" onclick="toggle_password()">&#128065;</span>
+                    </div>
+                    <div style="margin:10px 0px;">
                         <button type="submit" name="create_new_user_btn" id="create_new_user_btn">Create</button>
                     </div>
                 </form>

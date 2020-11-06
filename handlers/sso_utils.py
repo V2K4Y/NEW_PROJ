@@ -115,7 +115,10 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
             oidc_fmt_user_info['user_email'] = "%s@random.com" % oidc_fmt_user_info['user_phone']
         if not oidc_fmt_user_info['user_phone']:
             oidc_fmt_user_info['user_phone'] = "000%s" % self.hash_password(oidc_fmt_user_info['user_email'])[:7]
-        hpassword = self.hash_password(oidc_fmt_user_info['user_email'] + str(random.randint(0,100000)))
+        if not oidc_fmt_user_info.get('user_password'):
+            oidc_fmt_user_info['user_password'] = oidc_fmt_user_info['user_email'] + str(random.randint(0,100000))
+        hpassword = self.hash_password(oidc_fmt_user_info['user_password'])
+        
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 xda_device = "sso"
