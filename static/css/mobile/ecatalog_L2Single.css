@@ -772,7 +772,7 @@ vertical-align: middle;
 }
 .tsUn_pkgDays {
 font-size: 30px;
-color: #070c1f;
+color: #939393;
 }
 .tsP_disc_getButton .btn {
 background: #57bd69;
@@ -999,7 +999,7 @@ padding: 0 0 0 27px;
     margin: 0 0px 30px 0;
   }
 .tsUn_pkgHeading,.tsUn_pkgDays {
-  font-size: 24px;
+  font-size: 18px;
 }
 .tsUn_pkgText {
   font-size: 14px;

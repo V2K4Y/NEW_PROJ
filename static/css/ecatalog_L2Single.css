@@ -821,8 +821,8 @@ font-family: montserrat;
 font-weight: 700;
 }
 .tsP_paper_price .tsP_priceless {
-font-size: 27px;
-color: #090e21;
+font-size: 30px;
+color: black;
 }
 .tsP_paper_price .tsP_realprice_line {
 text-decoration: line-through;
@@ -854,8 +854,8 @@ display: table-cell;
 vertical-align: middle;
 }
 .tsUn_pkgDays {
-font-size: 30px;
-color: #070c1f;
+font-size: 22px;
+color: #939393;
 }
 .tsP_disc_getButton .btn {
 background: #57bd69;
