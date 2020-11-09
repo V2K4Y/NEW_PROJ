@@ -54,7 +54,7 @@ TestSeries.service('anchorSmoothScroll', function(){
 // Filter to show the package price per month
 TestSeries.filter('packagePrice', function() {
 	return function(pack_price, duration) {
-		let pack_price_per_month = parseFloat(pack_price) / (parseInt(duration)/30);
+		let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
 		let pack_price_string = `₹${Math.round(pack_price_per_month)}/Month`;
 		return pack_price_string;
 	};
