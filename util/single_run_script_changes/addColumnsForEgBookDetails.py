@@ -20,13 +20,14 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
-        q = '''
-            ALTER TABLE eg_book_details 
-            ADD COLUMN total_pages_in_book INTEGER, 
-            ADD COLUMN all_merged_pdf_files TEXT;
-            '''
-        await connection.execute(q)
-
+        async with connection.transaction():
+            q = '''
+                ALTER TABLE eg_book_details 
+                ADD COLUMN book_volume INTEGER,
+                ADD COLUMN info_last_updated TIMESTAMP WITH TIME ZONE,
+                ADD COLUMN content_last_updated TIMESTAMP WITH TIME ZONE;
+                '''
+            await connection.execute(q)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
