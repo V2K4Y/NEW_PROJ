@@ -2611,6 +2611,7 @@ Stores records of Books
     • price                 : Store the price
     • book_title            : Store the book title
     • book_subtitle         : Store book subtitle
+    • book_volume           : Store book volume
     • cover_page_data       : Store the data which are used in book cover page
     • about_the_exam        : Store the Content of About the exam page
     • l1_name               : Store the Exam name
@@ -2631,6 +2632,8 @@ Stores records of Books
     • created_by            : Store user's id who created a book 
     • total_pages_in_book   : Store the total number of pages in a book.
     • all_merged_pdf_files  : Store the file path of final pdf files.
+    • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
+    • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -2641,6 +2644,7 @@ CREATE TABLE eg_book_details(
     price NUMERIC(7,2) NOT NULL,
     book_title VARCHAR(50) NOT NULL,
     book_subtitle VARCHAR(50) NOT NULL,
+    book_volume INTEGER,
     cover_page_data TEXT NOT NULL,
     about_the_exam TEXT NOT NULL,
     l1_name VARCHAR(50) NOT NULL,
@@ -2654,6 +2658,8 @@ CREATE TABLE eg_book_details(
     created_by TEXT,
     total_pages_in_book INTEGER,
     all_merged_pdf_files TEXT,
+    info_last_updated TIMESTAMP WITH TIME ZONE,
+    content_last_updated TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID)
 );
 '''

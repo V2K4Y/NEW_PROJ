@@ -87,7 +87,11 @@
 									{% end %}
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
+								{% if r_data.get('whitelabel_priviledge_client') %}
+								<span class="TS_pkgPrice" ng-bind="product[2] | packagePrice: product[4]"></span>
+								{% else %}
 								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
+								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_mobile">

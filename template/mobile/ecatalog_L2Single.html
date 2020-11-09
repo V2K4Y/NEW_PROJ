@@ -293,9 +293,13 @@
 																{% if r_data['id'] != 72 %}
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
 																{% end %}
+																{% if r_data.get('whitelabel_priviledge_client') %}
+																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="data[0] | packagePrice: data[2]"></span></p>
+																{% else %}
 																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
 																	<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
 																</p>
+																{% end %}
 															</label>
 														</div>
 														<img ng-show="data[2]==365" data-src="{{ static_url('images/badge.png') }}" class="img-responsive lozad" alt="badge">
