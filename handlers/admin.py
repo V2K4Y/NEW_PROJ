@@ -3458,13 +3458,13 @@ This handler modify the solution of the question by adding suffix sentence and u
 '''
 class UpdateTestAnswer(BaseHandler):
     @privdomainauthenticated
-    @userLevel5
+    @userLevel6
     async def get(self):
         return self.render('admin/add_correct_option_str.html')
 
 
     @privdomainauthenticated
-    @userLevel5
+    @userLevel6
     async def post(self):
         test_id = int(self.get_argument('test_id'))
         # Update test solution details
