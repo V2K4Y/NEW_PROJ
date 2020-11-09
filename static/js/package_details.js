@@ -1,7 +1,16 @@
 (function(){
 	TestSeries.config(['$locationProvider',function($locationProvider) {
         $locationProvider.html5Mode(true);
-    }]);	
+	}]);
+	// Filter to show the package price per month
+	TestSeries.filter('packagePrice', function() {
+		return function(pack_price, duration) {
+			if (!pack_price) return '';
+			let pack_price_per_month = parseFloat(pack_price) / (parseInt(duration)/30);
+			let pack_price_string = `₹${Math.round(pack_price_per_month)}/Month`;
+			return pack_price_string;
+		};
+	});	
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		$scope.product = [];
 		$scope.totalPrice = 0;
