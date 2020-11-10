@@ -24,10 +24,38 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+async def getL3sInL1(connection, l1_id):
+    q = '''
+        SELECT L3.ID AS l3_id
+        FROM eg_exams AS L0
+        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+        INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+        WHERE L2.level=2 AND L3.level=3 AND L1.ID=$1;
+        '''
+    db_result = await connection.fetch(q, l1_id)
+    return [_['l3_id'] for _ in db_result]
+
+
 async def main(db_commit=False):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
     async with pool.acquire() as connection:
+        # An experiment is being conducted to remove L2s inside specific L1 and make them act as independant of the packages created at their parent L0.
+        # Hence we are making sure that those L1's L3s don't enter in the mapping for "PACKAGE_THEORITICAL_L3s" for known L0 packages like "Mega" or its immediate L0.
+        all_l3s_in_csir_net_and_ugc_net = await getL3sInL1(connection, 614) + await getL3sInL1(connection, 125)
+        package_exception_cases = {
+            # From all variants of Mega Package, remove the L3 for L1s mentioned in "CSIR NET" and "UGC NET"
+            981: all_l3s_in_csir_net_and_ugc_net,         # 1 month
+            1018: all_l3s_in_csir_net_and_ugc_net,        # 3 month
+            3807: all_l3s_in_csir_net_and_ugc_net,        # 6 month
+            982: all_l3s_in_csir_net_and_ugc_net,         # 12 month
+            # From all variants of Teaching Package, remove the L3 for L1s mentioned in "CSIR NET" and "UGC NET"
+            969: all_l3s_in_csir_net_and_ugc_net,         # 1 month
+            1004: all_l3s_in_csir_net_and_ugc_net,        # 3 month
+            1504: all_l3s_in_csir_net_and_ugc_net,        # 6 month
+            970: all_l3s_in_csir_net_and_ugc_net,         # 12 month
+        }
         async with connection.transaction():
             '''
             Aggregate following 3 data initially:
@@ -102,6 +130,13 @@ async def main(db_commit=False):
                     print('@@ INVALID LEVEL FOUND. UTILITY UPDATE NEEDED')
                     raise Exception
 
+            # Remove the exceptional cases from "PACKAGE_THEORITICAL_L3s"
+            for pid, exception_l3_array in package_exception_cases.items():
+                for idx_pid, l3_id_to_remove in enumerate(exception_l3_array):
+                    if idx_pid == 0:
+                        print('>> Deleting exception cases for package id:', pid)
+                    PACKAGE_THEORITICAL_L3s[pid].discard(l3_id_to_remove)
+
             ################################################################################################
             for pack in packages:
                 if pack['level_applicable'] not in [0, 2, 3]:
@@ -134,7 +169,7 @@ async def main(db_commit=False):
                             q = "DELETE FROM eg_l3_id_package_map WHERE ID=$1;"
                             await connection.execute(q, curr_l3['map_id'])
                             print('   | Deleted above L3 from eg_l3_id_package_map')
-                
+
                 # TASK 3 (Update missing L3s)
                 currently_alloted_L3s = {_['l3_id'] for _ in currently_alloted_L3s}
                 for theoritical_l3_id in PACKAGE_THEORITICAL_L3s[pid]:
