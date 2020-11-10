@@ -84,7 +84,11 @@
 								<span class="TS_pkgDes">
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!product[0]}}" ng-bind="product[0]"></p>
 									{% if r_data['id'] != 72 %}
-									<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+										{% if r_data.get('whitelabel_priviledge_client') %}
+										<p class="TS_pkgDesText" ng-bind="product[4] | calMonths: false"></p>
+										{% else %}
+										<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+										{% end %}
 									{% end %}
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
@@ -128,6 +132,22 @@
 								<p ng-if="!couponResponse.status" class="text-danger"><i class="fa fa-times-circle"></i> <span ng-bind="couponError"></span></p>
 							</span>
 						</div>
+						{% if r_data.get('whitelabel_priviledge_client') %}
+						<div class="pay_borderBottom"></div>
+						<div class="TS_pay_priceTable">
+							<table class="table TS_payTable">
+								<tbody>
+									<tr>
+										<td class="TS_Table_Data">Amount</td>
+										<td class="TS_Table_Data TS_Table_rgtData">
+											<span ng-bind="product[2] | packagePrice: product[4]: false"></span>
+											<span ng-bind="product[4] | calMonths: true"></span>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						{% end %}
 						<div class="pay_borderBottom"></div>
 						<div class="TS_pay_priceTable">
 							<table class="table TS_payTable">
