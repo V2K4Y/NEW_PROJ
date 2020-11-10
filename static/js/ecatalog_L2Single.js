@@ -278,9 +278,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.freshPackageData.push(freshSinglePackage);
 					}
 				});
+				$scope.freshPackageData.forEach(function(rawPackage, _) {
+					rawPackage.varieties.sort((a, b) => parseInt(b[0]) - parseInt(a[0]) || parseInt(b[1]) - parseInt(a[1]));
+				});
 				$scope.freshPackageData.sort((a, b) => a.total_tests - b.total_tests);
 				$scope.freshSinglePackageData = $scope.freshPackageData[0];
-				$scope.packPrice = $scope.freshSinglePackageData.varieties[$scope.freshSinglePackageData.varieties.length-1][3];
+				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 				$scope.setTestNo($scope.packPrice);
 
@@ -352,7 +355,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.fetchSinglePackage = function(index) {
 		$scope.currentPackageIndex = index;
 		$scope.freshSinglePackageData = $scope.freshPackageData[index];
-		$scope.packPrice = $scope.freshSinglePackageData.varieties[$scope.freshSinglePackageData.varieties.length-1][3];
+		$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 		$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 		$scope.setTestNo($scope.packPrice);
 	};

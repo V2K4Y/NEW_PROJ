@@ -4,13 +4,20 @@
 	}]);
 	// Filter to show the package price per month
 	TestSeries.filter('packagePrice', function() {
-		return function(pack_price, duration) {
+		return function(pack_price, duration, month_string=true) {
 			if (!pack_price) return '';
-			let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
-			let pack_price_string = `₹${Math.round(pack_price_per_month)}/Month`;
-			return pack_price_string;
+			let pack_price_per_month = Math.round(parseFloat(pack_price) / Math.round((parseInt(duration)/30)));
+			let pack_price_with_currency = `₹${pack_price_per_month}`;
+			return month_string ? `${pack_price_with_currency}/month` : pack_price_with_currency;
 		};
-	});	
+	});
+	TestSeries.filter('calMonths', function() {
+		return function(days, month_string=true) {
+			if (!days) return '';
+			let months = parseInt(parseInt(days)/30);
+			return month_string ? `x ${months}` : `Validity ${months} months`;
+		};
+	});
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		$scope.product = [];
 		$scope.totalPrice = 0;
