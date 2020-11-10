@@ -207,7 +207,7 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, price::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files 
+                        SELECT ID, test_url, isbn, edition, price::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
@@ -235,7 +235,9 @@ class ManageBookOperations(BaseHandler):
                         'about_the_exam': '',
                         'all_img_links': '',
                         'total_pages_in_book': res['total_pages_in_book'],
-                        'all_merged_pdf_files': ''
+                        'all_merged_pdf_files': '',
+                        'info_last_updated': res['info_last_updated'],
+                        'content_last_updated': res['content_last_updated']
                     }
                     if res['cover_page_data'] != "":
                         response_ds['cover_page_data'] = escape.json_decode(res['cover_page_data'])
@@ -267,7 +269,7 @@ class ManageBookOperations(BaseHandler):
                 response_ds = []
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, price::TEXT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files 
+                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, price::TEXT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
                         FROM eg_book_details 
                         '''
                     if book_status is not None:
@@ -304,7 +306,9 @@ class ManageBookOperations(BaseHandler):
                         'status': book_row['status'],
                         'created_by': book_row['created_by'],
                         'total_pages_in_book': book_row['total_pages_in_book'],
-                        'all_merged_pdf_files': all_merged_pdf_files
+                        'all_merged_pdf_files': all_merged_pdf_files,
+                        'info_last_updated': book_row['info_last_updated'],
+                        'content_last_updated': book_row['content_last_updated']
                     }
                     response_ds.append(book_details)
                 return self.write_api_response(response_ds)
