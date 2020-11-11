@@ -13,7 +13,7 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
     q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE ID=$1;" % eg_hosttable_prefix
     res = await connection.fetchrow(q, user_id)
     # Get company basic details
-    meta_keys = ['name_brand', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
+    meta_keys = ['name_brand', 'contact_email', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
     q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key=ANY($2::text[]);"
     # Get comapny's fqdn to get absolute path of image logo url
     fqdn = await connection.fetchval("SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1", eg_hosttable_prefix)
@@ -23,6 +23,7 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
         'user_phone': res['user_phone'],
         'user_email': res['user_email'],
         'company_name': meta_values['name_brand'],
+        'company_email': meta_values['contact_email'],
         'company_logo_header_url': fqdn+meta_values['logo_header'],
         'company_website_url': fqdn,
         'company_facebook_url': meta_values['url_facebook'],

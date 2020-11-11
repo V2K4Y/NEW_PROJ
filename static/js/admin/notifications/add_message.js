@@ -15,6 +15,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "user_phone": "User Phone",
     "user_email": "User Email",
     "company_name": "Company Name",
+    "company_email": "Company Email",
     "company_logo_header_url": "Company Header URL",
     "company_website_url": "Company Website URL",
     "company_facebook_url": "Company Facebook URL",
