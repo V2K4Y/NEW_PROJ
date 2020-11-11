@@ -22,7 +22,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 # And because they are unique, there shouldn't be any conflict.
 
 AUDIENCE_SHORT_CODES = OrderedDict()
-AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_logo_header_url', 'company_website_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
+AUDIENCE_SHORT_CODES['USER'] = ['user_name', 'user_phone', 'user_email', 'company_name', 'company_email', 'company_logo_header_url', 'company_website_url', 'company_facebook_url', 'company_twitter_url', 'company_youtube_url', 'company_linkedin_url']
 AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] = AUDIENCE_SHORT_CODES['USER'] + ['company_admin_name', 'company_admin_email']
 AUDIENCE_SHORT_CODES['AFFILIATE'] = AUDIENCE_SHORT_CODES['COMPANY_ADMIN'] + ['affiliate_name', 'affiliate_phone', 'affiliate_email']
 AUDIENCE_SHORT_CODES['EDUGORILLA'] = AUDIENCE_SHORT_CODES['AFFILIATE']
