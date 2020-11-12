@@ -490,6 +490,10 @@ class Clients(GlobalUser_BaseHandler):
                 # AFFILIATE - Get only registered clients
                 q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
                 optional_q.append(q); optional_q_args.append(self.access_level)
+            elif self.access_level == 7:
+                # Get those clients list who are allotted to the current user.
+                q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+                optional_q.append(q); optional_q_args.append(self.current_user)
             elif self.access_level not in [0, 6]:
                 # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
@@ -504,7 +508,8 @@ class Clients(GlobalUser_BaseHandler):
                 q_data = '''
                     SELECT EWC.ID, EWC.date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_whitelabel_clients AS EWC
-                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWC.ID = EWCA.client_id
+                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWCA.client_id = EWC.ID
+                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID
                     WHERE EWCA.meta_key='name_brand' 
                     %s
                     ORDER BY EWC.date_created DESC LIMIT %s OFFSET %s;
