@@ -49,8 +49,11 @@ USER_ROLES = {
         'allowed_modules': {
             'handlers.global_user_common': {
                 'Logout': {'get'},
+                'Clients': {'get'},
             },
-            'handlers.global_user_api': {}
+            'handlers.global_user_api': {
+                'Clients': {'get'},
+            }
         },
     },
     # Internal sales team managers who can update whitelabel client details and have most of the views associated with it visible to them

@@ -15,7 +15,7 @@
 		return function(days, month_string=true) {
 			if (!days) return '';
 			let months = parseInt(parseInt(days)/30);
-			return month_string ? `x ${months}` : `Validity ${months} months`;
+			return month_string ? `x ${months}` : `Validity ${months} month${months > 1 ? 's' : ''}`;
 		};
 	});
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
@@ -289,7 +289,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', gateway_type);
-			triggerMoenageTracking('payment_inititation', gateway_type);
+			triggerMoenageTracking('payment_initiation', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -371,7 +371,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', 'razor');
-			triggerMoenageTracking('payment_inititation', 'razor');
+			triggerMoenageTracking('payment_initiation', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -570,9 +570,9 @@
 			$scope.productDescription = html;
 			$scope.productDescriptionMobile = htmlM;
 			$timeout(function() {
-				$(".ts_Mob_plus").click(function () {
-					$(this).parent().siblings().slideToggle();
-					$(this).toggleClass('fa-plus fa-minus');
+				$(".tsPay_profSetClose").click(function () {
+					$(this).children().last().slideToggle();
+					$(this).children().first().children().last().toggleClass('fa-plus fa-minus');
 				});
 			}, 500);
 		};

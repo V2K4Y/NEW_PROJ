@@ -78,7 +78,7 @@ function getClientsDetails(page_id = 1) {
     var request_ds = generateRequestDS();
     request_ds['page'] = page_id;
 
-    $.post(url, request_ds, function(resp) {
+    $.get(url, request_ds, function(resp) {
         var json_data = resp.result.data;
         var html_table = "", html_footer = "";
         if(json_data['count']) {

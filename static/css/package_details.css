@@ -419,7 +419,7 @@ body{
 }
 .TS_payPkg_Info {
     position: relative;
-    padding: 7px 0px 32px;
+    padding: 7px 0px 0px;
     font-size: 14px;
     transform: translateY(6px);
 }
@@ -431,6 +431,8 @@ body{
     background: #fff;
     top: -26px;
     font-size: 13px;
+    cursor: pointer;
+    background: #fee9e8;
 }
 .TS_pay_Promotext {
     font-size: 12px;
