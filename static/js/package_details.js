@@ -15,7 +15,7 @@
 		return function(days, month_string=true) {
 			if (!days) return '';
 			let months = parseInt(parseInt(days)/30);
-			return month_string ? `x ${months}` : `Validity ${months} months`;
+			return month_string ? `x ${months}` : `Validity ${months} month${months > 1 ? 's' : ''}`;
 		};
 	});
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
