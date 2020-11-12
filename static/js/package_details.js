@@ -289,7 +289,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', gateway_type);
-			triggerMoenageTracking('payment_inititation', gateway_type);
+			triggerMoenageTracking('payment_initiation', gateway_type);
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
@@ -371,7 +371,7 @@
 				fbq('track', 'InitiateCheckout');
 			}
 			triggerECommerceTracking('checkout', 'razor');
-			triggerMoenageTracking('payment_inititation', 'razor');
+			triggerMoenageTracking('payment_initiation', 'razor');
 			$("#signupLoadingPayment").show();
 			var pack_id = $("#pack_id").val();
 			var coupon_code = $("#coupon_code").val();
