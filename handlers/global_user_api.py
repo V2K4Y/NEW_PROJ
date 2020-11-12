@@ -464,6 +464,78 @@ class Clients(GlobalUser_BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == 'all_clients_list':
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            brand_name = self.get_argument('brand_name')
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+            # CASE: Date
+            if from_date:
+                q = 'EWC.date_created >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EWC.date_created <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: Brand Name
+            if brand_name:
+                q = '(EWCA.meta_value ILIKE $%s or EWC.domain ILIKE $%s)' % (str(len(optional_q)+1), str(len(optional_q)+1))
+                brand_name = '%'+brand_name+'%'
+                optional_q.append(q); optional_q_args.append(brand_name)
+            # CASE: Access Level
+            if self.access_level == 9:
+                # AFFILIATE - Get only registered clients
+                q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
+                optional_q.append(q); optional_q_args.append(self.access_level)
+            elif self.access_level not in [0, 6]:
+                # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+                return self.write_api_response("", False, "Invalid access level")
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+            page_no = int(self.get_argument('page', 1))
+            offset = (page_no - 1) * 50
+            async with self.settings['pool'].acquire() as connection:
+                q_data = '''
+                    SELECT EWC.ID, EWC.date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_whitelabel_clients AS EWC
+                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWC.ID = EWCA.client_id
+                    WHERE EWCA.meta_key='name_brand' 
+                    %s
+                    ORDER BY EWC.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, 50, offset)
+                res = await connection.fetch(q_data, *optional_q_args)
+                count = res[0]['total_row_count'] if res else 0
+
+                # Get clients meta
+                q = '''
+                    SELECT client_id, meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = ANY($1::int[])
+                    AND meta_key = ANY($2::text[]);
+                    '''
+                clients_meta = await connection.fetch(q, [cl['id'] for cl in res], ['logo_header', 'name_brand'])
+                self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
+
+                # Get features data saved for client
+                q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
+                features_meta = await connection.fetch(q, [cl['id'] for cl in res], ['ft_allow_runtime_revenue_sharing'])
+
+            clients = [(cl['id'], str(cl['date_created'])) for cl in res]
+            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
+            if features_meta:
+                # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
+                # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
+                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
+
+            data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
+            return self.write_api_response(data)
+
 
     @userAccessRoleManager
     async def post(self):
@@ -559,78 +631,6 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
-
-        elif action == 'all_clients_list':
-            from_date = self.get_body_argument('from_date')
-            to_date = self.get_body_argument('to_date')
-            brand_name = self.get_body_argument('brand_name')
-            ###################################################
-            optional_q = []
-            optional_q_args = []
-            # CASE: Date
-            if from_date:
-                q = 'EWC.date_created >= $%s' % str(len(optional_q)+1)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-            if to_date:
-                q = 'EWC.date_created <= $%s' % str(len(optional_q)+1)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
-            # CASE: Brand Name
-            if brand_name:
-                q = '(EWCA.meta_value ILIKE $%s or EWC.domain ILIKE $%s)' % (str(len(optional_q)+1), str(len(optional_q)+1))
-                brand_name = '%'+brand_name+'%'
-                optional_q.append(q); optional_q_args.append(brand_name)
-            # CASE: Access Level
-            if self.access_level == 9:
-                # AFFILIATE - Get only registered clients
-                q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
-                optional_q.append(q); optional_q_args.append(self.access_level)
-            elif self.access_level not in [0, 6]:
-                # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
-                return self.write_api_response("", False, "Invalid access level")
-
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
-            page_no = int(self.get_body_argument('page', 1))
-            offset = (page_no - 1) * 50
-            async with self.settings['pool'].acquire() as connection:
-                q_data = '''
-                    SELECT EWC.ID, EWC.date_created, COUNT(1) OVER() AS total_row_count
-                    FROM eg_whitelabel_clients AS EWC
-                    INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWC.ID = EWCA.client_id
-                    WHERE EWCA.meta_key='name_brand' 
-                    %s
-                    ORDER BY EWC.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, 50, offset)
-                res = await connection.fetch(q_data, *optional_q_args)
-                count = res[0]['total_row_count'] if res else 0
-
-                # Get clients meta
-                q = '''
-                    SELECT client_id, meta_key, meta_value
-                    FROM eg_whitelabel_client_meta
-                    WHERE client_id = ANY($1::int[])
-                    AND meta_key = ANY($2::text[]);
-                    '''
-                clients_meta = await connection.fetch(q, [cl['id'] for cl in res], ['logo_header', 'name_brand'])
-                self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
-
-                # Get features data saved for client
-                q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
-                features_meta = await connection.fetch(q, [cl['id'] for cl in res], ['ft_allow_runtime_revenue_sharing'])
-
-            clients = [(cl['id'], str(cl['date_created'])) for cl in res]
-            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
-            if features_meta:
-                # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
-                # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
-                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
-
-            data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
-            return self.write_api_response(data)
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
