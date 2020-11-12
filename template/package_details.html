@@ -100,9 +100,11 @@
 							</div>
 							<div class="pay_borderBottom"></div>
 							<div class="TS_payPkg_Info payPkg_Info_desktop">
-								<span class="TS_desc_Tag" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][3]"></span>
-								<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
-								<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
+								<span class="TS_desc_Tag"><span ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][3]"></span><span style="margin-left: 3px;"><i style="vertical-align: middle;" class="fa-angle-down fa DBArrow" aria-hidden="true"></i></span></span>
+								<div class="tsPay_profSetOpenNext">
+									<p class="TS_pkgDesText" ng-bind="productDescriptionText"></p>
+									<ul class="TS_payExamsName" ng-bind-html="toTrustedHTML(productDescription)"></ul>
+								</div>
 							</div>
 						</div>
 						<div class="pay_borderBottom"></div>
@@ -434,6 +436,7 @@
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
 			$(".tsPay_profSetClose").show();
+			$(".tsPay_profSetOpenNext").hide();
 			
 			$('.tsPay_profSetClose').click(function(){
 				$( this ).find(".tsPay_profSetOpen").slideToggle();
@@ -460,6 +463,10 @@
 					$("#show_more_less").html('Show More');
 					$(".desc-more").animate({'max-height':'200px'});
 				}
+			});
+			$('.TS_desc_Tag').click(function(){
+				$(".tsPay_profSetOpenNext").slideToggle();
+				$(this).find('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
 			});
 		});
 		function onSignIn (googleUser) {

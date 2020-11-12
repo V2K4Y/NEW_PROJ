@@ -570,9 +570,9 @@
 			$scope.productDescription = html;
 			$scope.productDescriptionMobile = htmlM;
 			$timeout(function() {
-				$(".ts_Mob_plus").click(function () {
-					$(this).parent().siblings().slideToggle();
-					$(this).toggleClass('fa-plus fa-minus');
+				$(".tsPay_profSetClose").click(function () {
+					$(this).children().last().slideToggle();
+					$(this).children().first().children().last().toggleClass('fa-plus fa-minus');
 				});
 			}, 500);
 		};
