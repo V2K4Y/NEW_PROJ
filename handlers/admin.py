@@ -847,14 +847,14 @@ class NotificationHome(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled
+                        SELECT ENM.id AS msg_id, EN.event_name, EN.audience_name, ENM.subject, ENM.date_created, ENM.enabled, ENM.notification_id
                         FROM eg_notification_messages AS ENM
                         INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
                         WHERE ENM.origin_wl_id=$1
                         ORDER BY ENM.ID;
                         '''
                     resp = await connection.fetch(q, self.eg_hosttable_prefix)
-            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled']) for _ in resp]
+            data = [(_['msg_id'], _['event_name'], _['audience_name'], _['subject'], str(_['date_created']), _['enabled'], _['notification_id']) for _ in resp]
             self.write_api_response(data)
 
         elif action == 'api_get_notifications':
@@ -927,10 +927,13 @@ class NotificationHome(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'api_enable_msg_by_id':
+            notification_id = int(self.get_argument('notification_id'))
             msg_id = int(self.get_argument('msg_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_notification_messages SET enabled = NOT enabled WHERE ID=$1;"
+                    q = "UPDATE eg_notification_messages SET enabled=FALSE WHERE notification_id=$1;"
+                    await connection.execute(q, notification_id)
+                    q = "UPDATE eg_notification_messages SET enabled=TRUE WHERE ID=$1;"
                     await connection.execute(q, msg_id)
             return self.write_api_response(1)
 

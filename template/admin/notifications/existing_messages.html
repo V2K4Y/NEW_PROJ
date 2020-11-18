@@ -114,9 +114,9 @@
         }
     }
 
-    function enableMsg(msg_id) {
+    function enableMsg(msg_id, notification_id) {
         if (confirm("Are you sure ?")) {
-            var url = `/admin/notification?action=api_enable_msg_by_id&msg_id=${msg_id}`;
+            var url = `/admin/notification?action=api_enable_msg_by_id&notification_id=${notification_id}&msg_id=${msg_id}`;
             $.post(url);
         }
     }
@@ -133,10 +133,10 @@
     /**************************************** UTILITIES **********************************************/
 
     function getInputForSingle(node) {
-        return `<input type="checkbox" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
+        return `<input type="checkbox" onclick="enableMsg(${node[0]}, ${node[6]})" ${node[5] ? "checked": ""}>`;
     }
     function getInputForMultiple(node) {
-        return `<input type="radio" name="${node[1]+node[2]}" onclick="enableMsg(${node[0]})" ${node[5] ? "checked": ""}>`;
+        return `<input type="radio" name="${node[1]+node[2]}" onclick="enableMsg(${node[0]}, ${node[6]})" ${node[5] ? "checked": ""}>`;
     }
 
     function showFormattedDate(date) {
