@@ -50,9 +50,11 @@ USER_ROLES = {
             'handlers.global_user_common': {
                 'Logout': {'get'},
                 'Clients': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
             },
             'handlers.global_user_api': {
                 'Clients': {'get'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
             }
         },
     },
