@@ -469,8 +469,7 @@ class Clients(GlobalUser_BaseHandler):
             to_date = self.get_argument('to_date')
             brand_name = self.get_argument('brand_name')
             ###################################################
-            optional_q = []
-            optional_q_args = []
+            optional_q, optional_q_args = [], []
             # CASE: Date
             if from_date:
                 q = 'EWC.date_created >= $%s' % str(len(optional_q)+1)
@@ -691,15 +690,26 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     async def get(self):
         action = self.get_argument('action')
 
+        optional_q, optional_q_args = [], []
+        if self.access_level == 7:
+            # Get those clients list who are allotted to the current user.
+            q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(self.current_user)
+
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
         if action == 'get_all_client_names':
             async with self.settings['pool'].acquire() as connection:
                 # Get clients meta
                 q = '''
                     SELECT client_id, meta_value
-                    FROM eg_whitelabel_client_meta
-                    WHERE meta_key = 'name_brand';
-                    '''
-                clients_meta = await connection.fetch(q)
+                    FROM eg_whitelabel_client_meta AS WCM
+                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCM.client_id
+                    WHERE WCM.meta_key = 'name_brand' %s;
+                    ''' %(mod_optional_q)
+                clients_meta = await connection.fetch(q, *optional_q_args)
             response_ds = [[cm['client_id'], cm['meta_value']] for cm in clients_meta]
             return self.write_api_response(response_ds)
 
@@ -740,6 +750,11 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'PT.sale_amount != $%s' % str(len(optional_q) + 1)
             optional_q.append(q); optional_q_args.append(0)
 
+        # Get those clients list who are allotted to the current user.
+        if self.access_level == 7:
+            q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+            optional_q.append(q); optional_q_args.append(self.current_user)
+
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
@@ -753,6 +768,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 q = '''
                     SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM all_wl_client_payment_transactions AS PT
+                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                     %s
                     ''' %  mod_optional_q
                 calibrated_date_range = await connection.fetchrow(q, *optional_q_args)
@@ -763,6 +779,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     q = '''
                         SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
+                        LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit,  mod_optional_q)
@@ -785,6 +802,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 q_data = '''
                     SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.client_earning::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
+                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, 50, offset)
