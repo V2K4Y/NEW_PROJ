@@ -16,14 +16,14 @@ th, td {
 }
 
 /* Make background of save icon button transparent and change cursor to pointer */
-.triangle_shape {
+.triangle_shape_qc {
     position: absolute;
-    right: 0px;
+    left: 0px;
     top: 0px;
     width: 0px;
     height: 0px;
-    border-top: 30px solid #9ACD32;
-    border-left: 30px solid transparent;
+    border-top: 35px solid #9ACD32;
+    border-right: 35px solid transparent;
 }
 
 .l5_triangle_shape {
@@ -97,6 +97,16 @@ adding this class because the table-responsive class in bootstrap doesn't have e
 and it make use of overflow-y: hidden, which clips off any content that goes beyond the bottom or top
  edges of the table
 */
-.table-vh{
+.table-vh {
     min-height: 50vh;
+}
+
+.triangle_shape_qcr {
+    position: absolute;
+    width: 0px;
+    height: 0px;
+    right: 0px;
+    top: 0px;
+    border-top: 35px solid #9ACD32;
+    border-left: 35px solid transparent;
 }
