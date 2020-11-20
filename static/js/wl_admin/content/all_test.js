@@ -1,5 +1,11 @@
 "use strict";
 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;   // Separators used for separating level names to show L0 to L2 exams
 var SEARCH_CONFIGURATION_CHANGED = false;                                        // This flag will make sure pagination should not occur if any search field gets changed
 var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
@@ -8,6 +14,7 @@ var LANG_MAP = {}                                                               
 var TEST_DATA = null;                                                            // Store Test data fron the ajax call.
 var CURRENT_L5_QC = null;
 let DOWNLOAD_DUPLICATE_QUE_DATA = null;                                          // Store duplicate Question csv data to download
+let CLIENT_ID = $('#client_id').text();
 
 window.onload = init();
 
@@ -99,6 +106,8 @@ function updateTestsTable(page_id=1) {
                         </ul>
                     </nav>`;
             }
+            let last_updated_date = getTimeDifferenceFromCurrentTime(TEST_DATA['qc_last_update']);
+            $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`)
             $('#table_data').html(html_table);                                                                 // Update table
             $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
             // Initialize each select dropdown of "selectpicker" class to SelectPicker
@@ -155,27 +164,18 @@ function generateTableHTML(filter_data) {
             lang_html += `<span class="lang_style">${lang_symbol}</span>`;
         });
 
-        let tick_html = ""
-        let whiteliat_clients = ["1", "2"];
-        if (whiteliat_clients.includes($('#client_id').text())) {
-            if (da[18] == 100) {
-                tick_html = `
-                    <span class="triangle_shape" title="100% QC Completed"></span>
-                    <span title="100% QC Completed" style="cursor: default; color: white; font-size:16px; position: absolute; top: -3px; right: 3px">&#10003;</span>
-                    `
-            }
-            else if (da[18] > 0) {
-                tick_html = `
-                    <span class="triangle_shape" title="${da[18] + "%"} QC Completed" style="border-top: 30px solid #ffc107;"></span>
-                    <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; right: 1px">${da[18]}%</span>
-                    `
-            }
-            else if (da[18] == 0) {
-                tick_html = `
-                    <span class="triangle_shape" title="${da[18] + "%"} QC Completed" style="border-top: 30px solid #ed5249;"></span>
-                    <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; right: 1px">${da[18]}%</span>
-                    `
-            }
+        let qc_tick_html = "", qcr_tick_html = "";
+        let whitelist_clients_for_qc = ["1", "2"];
+        if (whitelist_clients_for_qc.includes(CLIENT_ID)) {
+            qc_tick_html = `
+                <span class="triangle_shape_qc" title="${da[18] + "%"} QC Completed" ${da[18] < 20 ? 'style="border-top: 30px solid #ed5249; border-right: 30px solid transparent;"' : ''}></span>
+                <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; left: 3px">${da[18]}%</span>
+            `;
+
+            qcr_tick_html = `
+                <span class="triangle_shape_qcr" title="${da[20] + "%"} QCR Completed" ${da[20] < 20 ? 'style="border-top: 30px solid #ed5249; border-left: 30px solid transparent;"' : '' }></span>
+                <span title="${da[20] + "%"} QCR Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; right: 1px">${da[20]}%</span>
+            `;
         }
         
         let check_que_duplication_html = ''
@@ -193,7 +193,8 @@ function generateTableHTML(filter_data) {
                 <td style="min-width:10em;">${serachKeyHighlighter(da[9])}</td>
                 <td style="min-width:10em;">${serachKeyHighlighter(da[10])}</td>
                 <td style="min-width:11em; position: relative;">
-                    ${tick_html}
+                    ${qc_tick_html}
+                    ${qcr_tick_html}
                     <div>${serachKeyHighlighter(da[11])}</div>
                     <div class="small text-muted">${localDatetimeString(da[13])}</div>
                     ${(da[19]) ? l5_tick_html : ''}
@@ -209,7 +210,7 @@ function generateTableHTML(filter_data) {
                     <!-- Attribute data-container="body" will perfectly show dropdown even on the small height -->
                     <select class="selectpicker" multiple data-done-button="true" data-width="11em" data-container="body">
                         <optgroup label="Status" data-max-options="1">
-                            <option value="published" ${(da[12] == 9)? 'selected': ''}>Published</option>
+                            <option value="published" ${(da[12] == 9)? 'selected': ''} ${((parseInt(TEST_DATA['minimun_qc_review_pass_percentage']) >= da[20]) && whitelist_clients_for_qc.includes(CLIENT_ID)) ? 'disabled' : ''}>Published</option>
                             <option value="in_review" ${(da[12] == 7)? 'selected': ''}>In Review</option>
                             <option value="archived" ${(da[12] == 5)? 'selected': ''}>Archived</option>
                         </optgroup>
@@ -313,11 +314,13 @@ function openTestQCModal(el, l5_id, id_index, l3_id) {
         $('#test_qc_modal_submit_btn').prop('disabled', true);
         $("#test_qc_modal").modal('show');
         if (question_dupicacy_status[0]) {
-            $("#que_duplicate_status").val(1);
-        } else {
+            $("#que_duplicate_status").val(0);
             $('#que_duplicate_text').show();
             $('#download_csv_btn').show();
-            $("#que_duplicate_status").val(0);
+        } else {
+            $("#que_duplicate_status").val(1);
+            $('#que_duplicate_text').hide();
+            $('#download_csv_btn').hide();
         }
     });
 }
@@ -327,7 +330,7 @@ function closeTestQCModal() {
     $('#test_qc_modal_submit_btn').prop('disabled', true);
     $('#qc_checkbox_area :checkbox').prop('checked', false);
     $('#que_duplicate_text').hide();
-    $('#download_csv_btn').show();
+    $('#download_csv_btn').hide();
 }
 
 $('.test_qc_points').change(function() {
@@ -357,7 +360,7 @@ function passL5Qc() {
                     <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
                     <span>Test QC passed</span>
                 </div>`;
-            $("#l5_td_" + id_index).append(tick_html);
+            $("#l5_td_" + id_index).prev().append(tick_html);
             CURRENT_L5_QC.remove();
         } else {
             generateAlert(false, resp.msg);
@@ -372,7 +375,7 @@ function passL5Qc() {
 // ###################################### CHECK QUESTION DUPLICACY FOR L5 ##########################################
 function checkQuestionDuplicacy(l3_id, l5_id, level) {
     getQuestionDuplicacyStatusByTest(l3_id, l5_id, level).then(function(question_dupicacy_status) {
-        generateAlert(question_dupicacy_status[0], question_dupicacy_status[1]);
+        generateAlert(question_dupicacy_status[2] ? true : question_dupicacy_status[0], question_dupicacy_status[1]);
         if (question_dupicacy_status[0]) downloadCsvData();
     });
 }
@@ -392,7 +395,7 @@ function getQuestionDuplicacyStatusByTest(l3_id, l5_id, level) {
                     return_msg = [true, "Question Duplicacy Found By This Test"];
                 }
                 else {
-                    return_msg = [false, "No Question Duplicacy By This Test"];
+                    return_msg = [false, "No Question Duplicacy By This Test", true];
                 }
             } else {
                 return_msg = [false, response.msg];
@@ -747,6 +750,41 @@ function localDatetimeString(date) {
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    date = new Date(date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    var difference_ms = (new Date()).getTime() - date.getTime();
+    var combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+
+    function genMessage(unit) {
+        var handle = combination_pairs[unit]; var unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            var remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
 }
 
 function generateAlert(status, msg) {

@@ -121,6 +121,8 @@ To store meta data of tests
         if the qdata holds passage in any section then it should be true
     • qc_completed
         Store percentage of completed qc of questions in a test
+    • qc_review_completed
+        Store percentage of completed qc review pass of questions in a test
     • test_qc_pass
         if the qc passed in L5 level then it will be true.
 '''
@@ -135,9 +137,11 @@ CREATE TABLE eg_test_meta (
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    last_updated TIMESTAMP WITH TIME ZONE,
     custom_features JSON,
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
-    qc_completed NUMERIC(3) NOT NULL DEFAULT 0,
+    qc_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
+    qc_review_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
