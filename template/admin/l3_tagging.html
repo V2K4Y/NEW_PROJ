@@ -1,5 +1,11 @@
 {% extends admin_base.html %}
 
+{% block head %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    .select2-selection__choice__remove{display:none !important;}
+</style>
+{% end %}
 {% block body %}
 <!-- Playground for the intreface choosen by user in previous step -->
 <div class="header" style='text-align-last: center;'>
@@ -34,6 +40,7 @@
 
 {% block footer %}
 <script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script>
     window.onload = init();
 
@@ -61,27 +68,46 @@
             if (response.status) {
                 let html = '';
                 let data = response.result.data;
-                let default_options_html = '';
+                let l3_tag_ids_html = '';
                 $.each(data.l3_tags, function(_, value) {
-                    default_options_html += `<option value="${value[0]}">${value[1]}</option>`;
+                    l3_tag_ids_html += `<option value="${value[0]}">${value[1]}</option>`;
                 })
                 // Add table rows with l3 data
                 l3_data = data.l3_data
-                $.each(l3_data, function(_, value) {
+                $.each(l3_data, function(_, l3_value) {
+                    let question_tags_html = '';
+                    if (l3_value[3] != null) {
+                        $.each(JSON.parse(l3_value[3]), function(_, saved_quetion_tags) {
+                            question_tags_html += `<option selected value="${saved_quetion_tags}">${saved_quetion_tags}</option>`;
+                        })
+                    }
                     html += `
-                    <tr>
-                        <td>${value[1]}</td>
-                        <td><select class='tag_name' id='${value[0]}'>${default_options_html}</select></td>
+                    <tr class="l3_row" id="${l3_value[0]}">
+                        <td>${l3_value[1]}</td>
+                        <td><select class='tag_name' id='l3_tag_id_${l3_value[0]}'>${l3_tag_ids_html}</select></td>
+                        <td><select class='tag_name question_tags' multiple id='question_tag_${l3_value[0]}'>${question_tags_html}</select></td>
                     </tr>`;
                 });
                 let table_html = `
                     <tr>
                         <th>L3 Section Name</th>
-                        <th>Tag Section</th>
+                        <th>Section Tag</th>
+                        <th>Question Tags</th>
                     </tr>
                     ${html}
                     `;
                 $('#l3_table').html(table_html);
+                $('#l3_table .question_tags').select2({
+                    tags: true,
+                    width: '100%',
+                    tokenSeparators: [','],
+                    multiple:true,
+                    language: {
+                        noResults: function(){
+                            return "Create question Tags";
+                        }
+                    },
+                });
                 $('#l3_table').show();
                 $.each(l3_data, function(idx, value) {
                     if (value[2]) {
@@ -99,8 +125,14 @@
         if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
         // Prepare form data to submit
         let tag_data = [];
-        $.each($('.tag_name'), function(_, obj) {
-            if (obj.value.trim() !== '') tag_data.push([Number(obj.value), Number(obj.id)])
+        $.each($('.l3_row'), function(_, obj) {
+            let l3_id = obj.id;
+            let l3_tag_id_value = $(`#l3_tag_id_${l3_id}`).val();
+            let question_tag_value = $(`#question_tag_${l3_id}`).val();
+            if (l3_tag_id_value != null) {
+                question_tag_value = question_tag_value.length == 0 ? null : JSON.stringify(question_tag_value);
+                tag_data.push([Number(l3_id), Number(l3_tag_id_value), question_tag_value]);
+            }
         });
         // Validation for all empty tags
         if (tag_data.length == 0) return generateAlert(false, 'No One Tag is Selected! Please Select a Tag');
