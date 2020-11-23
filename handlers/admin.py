@@ -475,17 +475,17 @@ class L3Tagging(BaseHandler):
                 q = 'SELECT tag_name, ID FROM eg_l3_tags;'
                 l3_tags = await connection.fetch(q)
                 q = '''
-                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.tag_id AS tag_id
+                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.l3_tag_id AS l3_tag_id, ELTNM.question_tags AS question_tags
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = ES.ID
                     WHERE ES.exam_id = $1 AND ES.level = 3
                     ''' % self.eg_hosttable_prefix
-                l3_section_tag_data = await connection.fetch(q, l2_id)
+                l3_tag_id_data = await connection.fetch(q, l2_id)
 
             response_ds = dict()
             response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
-            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['tag_id'] if _['tag_id'] else None] for _ in l3_section_tag_data]
+            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['l3_tag_id'] if _['l3_tag_id'] else None, _['question_tags'] if _['question_tags'] else None] for _ in l3_tag_id_data]
 
             return self.write_api_response(response_ds)
 
@@ -497,9 +497,9 @@ class L3Tagging(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    INSERT INTO eg_l3_tag_name_mapping(tag_id, l3_id)
-                    VALUES($1, $2)
-                    ON CONFLICT(l3_id) DO UPDATE SET tag_id = $2;
+                    INSERT INTO eg_l3_tag_name_mapping(l3_id, l3_tag_id, question_tags)
+                    VALUES($1, $2, $3)
+                    ON CONFLICT(l3_id) DO UPDATE SET l3_tag_id = $2, question_tags = $3;
                     '''
                 await connection.executemany(q, tag_data)
 
