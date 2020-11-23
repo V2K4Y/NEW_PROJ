@@ -1605,7 +1605,7 @@
                                 }
                                 if (!value[0] && value[3]) {
                                     restructured_data.push({
-                                        status: 'QC Failed',
+                                        status: 'QA Failed',
                                         date: localDatetimeString(value[3]),
                                         user: value[4],
                                         color_class: 'text-warning'
@@ -1613,7 +1613,7 @@
                                 }
                                 if (value[0] && value[3]) {
                                     restructured_data.push({
-                                        status: 'Review Passed',
+                                        status: 'QA Passed',
                                         date: localDatetimeString(value[3]),
                                         user: value[4],
                                         color_class: 'text-info'
