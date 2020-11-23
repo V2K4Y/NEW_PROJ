@@ -9,6 +9,32 @@ function init() {
 function updatePostButtonAction(level4=false) {
     $('#step_1').hide();
     $('#step_2').html(getTaxonomyLevels(level4));
+    if (!level4) {
+        $('#step_2 .question_tags').select2({
+            tags: true,
+            width: '100%',
+            tokenSeparators: [','],
+            multiple:true,
+            language: {
+                noResults: function(){
+                    return "Create question Tags";
+                }
+            },
+        });
+        $.get( "/wl_admin/content/add_categories?action=get_l3_tag_ids").done(function(resp) {
+            if(resp.status) {
+                var html = '';
+                $.each(resp.result.data.l3_tags, function(index, l3_tag) {
+                    html += `<option value="${l3_tag[0]}">${l3_tag[1]}</option>`;
+                });
+                $('select[name=l3_tag_id').html(html);
+            } else {
+                alertUpdate(0, resp.msg);
+            }
+        }).fail(function(resp) {
+            alertUpdate(0, "Something went wrong");
+        });
+    }
     updateL0("L2");
     $('#step_2').fadeIn(1200);
 }
@@ -58,6 +84,7 @@ function getTaxonomyLevels(level4=false) {
             </div>
         </div>
         `;
+    var form_html = '';
     if (level4) {
         html += `
         <div class="btn-group mb-1 animated_long fadeIn">
@@ -73,6 +100,47 @@ function getTaxonomyLevels(level4=false) {
             </div>
         </div>
             `;
+
+        form_html += `
+        <form>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name</label>
+                <div class="col-md-6">
+                    <input class="form-control" type="text" name="level_name" required>
+                    <input class="form-control" type="number" name="level_val" value=${level4 ? 4 : 3} style="display: none;" required>
+                    <input type="submit" style="display: none;">
+                </div>
+            </div>
+        </form>
+        `;
+    }
+    else{
+        form_html += `
+        <form>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name</label>
+                <div class="col-md-6">
+                    <input class="form-control" type="text" name="level_name" required>
+                    <input class="form-control" type="number" name="level_val" value=${level4 ? 4 : 3} style="display: none;" required>
+                </div>
+            </div>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">Section Tag</label>
+                <div class="col-md-6">
+                    <select class="form-control l3_tag_id" name="l3_tag_id">
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-4 col-md-push-2 col-form-label" for="text-input">Question Tags</label>
+                <div class="col-md-6">
+                    <select class="form-control question_tags" multiple="true" name="question_tags">
+                    </select>
+                    <input type="submit" style="display: none;">
+                </div>
+            </div>
+        </form>
+        `;
     }
     html = `
         <!-- Taxonomy -->
@@ -83,16 +151,7 @@ function getTaxonomyLevels(level4=false) {
         </div>
         <!-- Input new level -->
         <hr class="my-4">
-        <div class="form-group row justify-content-center">
-            <label class="col-md-2 col-form-label" for="text-input">New <b><u>Level ${level4 ? 4 : 3}</u></b> name</label>
-            <div class="col-md-6">
-                <form>
-                    <input class="form-control" type="text" name="level_name" required>
-                    <input class="form-control" type="number" name="level_val" value=${level4 ? 4 : 3} style="display: none;" required>
-                    <input type="submit" style="display: none;">
-                </form>
-            </div>
-        </div>
+            ${form_html}
         <!-- Button Actions -->
         <div class="row justify-content-center">
             <div>
@@ -124,6 +183,8 @@ function submit() {
         data['level_val'] = parseInt($('input[name=level_val').val());
         data['level_name'] = $('input[name=level_name').val();
         data['l2_id'] = parseInt($('#L2').val());
+        data['question_tags'] = $('select[name=question_tags').val();
+        data['l3_tag_id'] = $('select[name=l3_tag_id').val();
         if(data['level_val'] === 4) {
             data['l3_id'] = parseInt($('#L3').val());
         }

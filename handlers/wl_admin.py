@@ -288,8 +288,18 @@ class RevenueAnalytics(BaseHandler):
 
 class TaxonomyCreateL3L4(BaseHandler):
     @userLevel7
-    def get(self):
-        self.render("wl_admin/content/taxonomy_create_L3_L4.html", rdata=self.eg_hosttable_meta)
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/taxonomy_create_L3_L4.html", rdata=self.eg_hosttable_meta)
+
+        elif action == "get_l3_tag_ids":
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT tag_name, ID FROM eg_l3_tags;'
+                l3_tags = await connection.fetch(q)
+            response_ds = dict()
+            response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
+            return self.write_api_response(response_ds)
 
     @userLevel7
     async def post(self):
@@ -324,12 +334,20 @@ class TaxonomyCreateL3L4(BaseHandler):
                             • auto-subscribe all the clients with it
                     '''
                     if data['level_val'] == 3:
+                        question_tags = escape.json_encode(data['question_tags']) if 'question_tags' in data else ''
+                        l3_tag_id = int(data['l3_tag_id'])
                         # Create new section for the client
                         q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
                         l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
                         # Auto subscribe current client with that ID
                         q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
                         await connection.execute(q, l3_id)
+                        q = '''
+                            INSERT INTO eg_l3_tag_name_mapping(l3_id, question_tags, l3_tag_id)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(l3_id) DO UPDATE SET question_tags = $2, l3_tag_id = $3;
+                            '''
+                        await connection.execute(q, l3_id, question_tags, l3_tag_id)
                         # Update eg_l3_id_package_map
                         await updateNewL3packageMap(connection, self.eg_hosttable_prefix, l3_id)
                         # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
@@ -1067,8 +1085,18 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 class TaxonomyCreateL5(BaseHandler):
     @userLevel7
-    def get(self):
-        self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
+
+        elif action == "get_l3_question_tags":
+            l3_id = int(self.get_argument('l3_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT question_tags FROM eg_l3_tag_name_mapping WHERE l3_id = $1;'
+                question_tags = await connection.fetchval(q, l3_id)
+
+            return self.write_api_response(escape.json_decode(question_tags))
 
     @userLevel7
     async def post(self):
@@ -4781,6 +4809,8 @@ class ContentAllTest(BaseHandler):
             L1_id = self.get_argument('L1', None)
             L2_id = self.get_argument('L2', None)
             test_visibility = self.get_argument('test_visibility', None)
+            extra_filter_option = self.get_argument('extra_filter_option', None)
+            extra_filter_user_email = self.get_argument('extra_filter_user_email', None)
             exam_name = self.get_argument('exam_name', None)
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
@@ -4832,6 +4862,45 @@ class ContentAllTest(BaseHandler):
                 q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
+            # CASE: extra_filter_option
+            if extra_filter_option:
+                # Insert or Edit Question
+                if extra_filter_option == 'insert_edit':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_input_analytics AS QIA
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                
+                # Quality Check
+                elif extra_filter_option == 'qc_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                # Question Analytic
+                elif extra_filter_option == 'qa_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                            WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                # Question Pass
+                elif extra_filter_option == 'qp_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                optional_q.append(q); optional_q_args.append(extra_filter_user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)

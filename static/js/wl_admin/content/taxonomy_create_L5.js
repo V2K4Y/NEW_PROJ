@@ -111,12 +111,31 @@ function addSection() {
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
 
+        var l3_question_tags_html = '';
+        $.ajax({
+            url: '/wl_admin/content/add_test',
+            dataType: 'json',
+            async: false,
+            data: {
+                action: 'get_l3_question_tags',
+                l3_id: $('#L3').val(),
+            },
+        })
+        .done(function(resp) {
+            if(resp.status) {
+                $.each(resp.result.data, function(index, tags) {
+                    l3_question_tags_html += `<option selected value="${tags}">${tags}</option>`;
+                });
+            }
+        })
+        
         html += `
             <div class="form-group row">
                 <label class="col-md-4 col-form-label">Question Tags</label>
                 <div class="col-md-8">
                     <div class="input-group">
-                        <select class="form-control question_tags" multiple="true" name="sect_topic_${SEC_COUNT}">
+                        <select class="form-control question_tags" multiple="true" name="sect_topic_${SEC_COUNT}" disabled>
+                        ${l3_question_tags_html}
                         </select>
                     </div>
                     <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>

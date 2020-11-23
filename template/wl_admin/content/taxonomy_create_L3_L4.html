@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     .egAlertTop {
         position: fixed;
@@ -17,7 +18,6 @@
     select {
         border: none;
     }
-
 </style>
 {% end %}
 
@@ -64,4 +64,5 @@
 <script src='http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.5/jquery-ui.min.js'></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/taxonomy_create_L3_L4.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 {% end %}
