@@ -660,10 +660,10 @@
                                                             <i class="fas fa-check"></i>QC Passed &nbsp;
                                                         </span>
                                                         <span class="text-warning" ng-if="!current_question_qc_checked && quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_user_name">
-                                                            <i class="fas fa-times-circle"></i> QC Failed &nbsp;
+                                                            <i class="fas fa-times-circle"></i> QA Failed &nbsp;
                                                         </span>
                                                         <span class="text-info" ng-if="current_question_qc_checked && quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_user_name">
-                                                            <i class="fas fa-check"></i>Review Passed
+                                                            <i class="fas fa-check"></i>QA Passed
                                                         </span>
                                                     </b><div class="text-center" ng-if="qc_username" style="margin-top: -3px;margin-bottom: 2px;">
                                                         <span class="small text-secondary" ng-bind="'Marked by: ' + qc_username"></span>
@@ -677,8 +677,8 @@
                                                     <button class="btn btn-success btn-xs" type="button" name="qc_pass_btn" id="qc_pass_btn" ng-disabled="qc_btn_disabled" ng-click="submitQualityChecked(true)" ng-disabled="current_question_qc_checked">QC Pass</button>
                                                 </div>
                                                 <div ng-if="root_user_data.level < 9 && current_question_qc_checked && !quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_user_name" style="text-align: center;">
-                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">QC Fail</button>
-                                                    <button class="btn btn-info btn-xs" type="button" name="proof_reading_qc_btn" id="proof_reading_qc_btn" ng-click="proofReadingQC()" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].proof_reading" ng-disabled="qc_btn_disabled">QC Review Pass</button>
+                                                    <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">QA Fail</button>
+                                                    <button class="btn btn-info btn-xs" type="button" name="proof_reading_qc_btn" id="proof_reading_qc_btn" ng-click="proofReadingQC()" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].proof_reading" ng-disabled="qc_btn_disabled">QA Pass</button>
                                                 </div>
                                             </div>
                                             <div style="" class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
@@ -978,7 +978,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true" ng-click="closeModal('review')">&times;</button>
-                <h3 class="modal-title TsRt_heading">QC Review</h4>
+                <h3 class="modal-title TsRt_heading">QA Fail</h4>
             </div>
             <div class="modal-body">
                 <p class="center-block" ng-if="qc_username">QC done by: <b ng-bind="qc_username"></b></p>
@@ -1006,7 +1006,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true" ng-click="closeModal('fail')">&times;</button>
-                <h3 class="modal-title TsRt_heading">QC Fail</h4>
+                <h3 class="modal-title TsRt_heading">QA Fail</h4>
             </div>
             <div class="modal-body">
                 <div class="exm_reporttabcontent text-center">
