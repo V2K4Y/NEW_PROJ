@@ -8,7 +8,7 @@ const CONST_MONTH = CONST_DAY*30;
 
 var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;   // Separators used for separating level names to show L0 to L2 exams
 var SEARCH_CONFIGURATION_CHANGED = false;                                        // This flag will make sure pagination should not occur if any search field gets changed
-var SEARCH_FIELDS = ['test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
+var SEARCH_FIELDS = ['extra_filter_option', 'extra_filter_user_email', 'test_visibility', 'exam_name', 'L0', 'L1', 'L2'];
 
 var LANG_MAP = {}                                                                // Store language name mapped by language id
 var TEST_DATA = null;                                                            // Store Test data fron the ajax call.

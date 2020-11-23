@@ -4809,6 +4809,8 @@ class ContentAllTest(BaseHandler):
             L1_id = self.get_argument('L1', None)
             L2_id = self.get_argument('L2', None)
             test_visibility = self.get_argument('test_visibility', None)
+            extra_filter_option = self.get_argument('extra_filter_option', None)
+            extra_filter_user_email = self.get_argument('extra_filter_user_email', None)
             exam_name = self.get_argument('exam_name', None)
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
@@ -4860,6 +4862,45 @@ class ContentAllTest(BaseHandler):
                 q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
+            # CASE: extra_filter_option
+            if extra_filter_option:
+                # Insert or Edit Question
+                if extra_filter_option == 'insert_edit':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_input_analytics AS QIA
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                
+                # Quality Check
+                elif extra_filter_option == 'qc_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                # Question Analytic
+                elif extra_filter_option == 'qa_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                            WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                # Question Pass
+                elif extra_filter_option == 'qp_perform':
+                    q = '''
+                        L5.ID = ANY(
+                            SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
+                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                            WHERE EU.user_email = $%s GROUP BY test_id
+                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+
+                optional_q.append(q); optional_q_args.append(extra_filter_user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
