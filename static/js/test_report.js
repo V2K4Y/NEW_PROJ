@@ -1660,17 +1660,6 @@
                 return data ? JSON.parse(data) : []
             }
 
-            $scope.addDeleteQCscreenshot = function(screenshot_url=null) {
-                let formData = new FormData();
-                formData.append('qc_id', )
-                if (screenshot_url) {
-                    
-                }
-                else {
-
-                }
-            }
-
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
                 $scope.current_sec = index_id;
