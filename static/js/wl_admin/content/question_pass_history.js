@@ -1,0 +1,194 @@
+"use strict";
+
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
+window.onload = init();
+
+function init() {
+    updateQuePassTableData();
+    initializeDateRangePicker();
+}
+
+function updateQuePassTableData(from_date=null, to_date=null, email=null) {
+    let url = `/wl_admin/content/question_pass_history?action=question_pass_history&test_id=${atob(getUrlArgument('test_id'))}`;
+    let sec_id = getUrlArgument('sec_id');
+    let q_id = getUrlArgument('q_id');
+    if (sec_id) url += `&sec_id=${atob(sec_id)}`;
+    if (q_id) url += `&q_id=${atob(q_id)}`;
+    let request_ds = {
+        'from_date': from_date,
+        'to_date': to_date,
+        'user_email': email
+    }
+    $.get(url, request_ds, function(resp) {
+        if(resp.status) {
+            renderQuePassTables(resp.result.data);
+        }
+    });
+}
+
+function renderQuePassTables(data) {
+    function getTableHTML() {
+        let rows_html = "";
+        $.each(data.que_pass_history, function(_, row) {
+            rows_html += `
+                <tr>
+                    <td>${row[0]}</td>
+                    <td>${data.sec_id_name_mapping[row[1]] || '-'}</td>
+                    <td>${data.qid_number_mapping[row[1] + '_' + row[2]] || '-'}</td>
+                    <td>
+                        <div>${localDatetimeString(row[3])}</div>
+                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[3])}</small>
+                    </td>
+                </tr>`;
+        });
+        let table_html = `
+            <table border="1" align="center" style="min-width: 700px;">
+                <tbody>
+                    <tr>
+                        <th>Passed By</th>
+                        <th>Section Name</th>
+                        <th>Question Number</th>
+                        <th>QP Date</th>
+                    </tr>
+                    ${rows_html}
+                    </tbody>
+            </table>`;
+        return table_html;
+    }
+    let que_pass_history_html = "";
+
+    if (data.que_pass_history.length == 0) {
+        que_pass_history_html = `
+            <div class="text-center">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No History Available</div>
+            </div>`;
+    } else {
+        que_pass_history_html = getTableHTML();
+    }
+    $('#test_name').html(atob(getUrlArgument('test_name')));
+    $('#que_pass_history_table').html(que_pass_history_html);   // Update table HTMl
+    $('#card_existing_upcoming_exams').fadeIn();        // fadeIn the card
+}
+
+// ##################################### EVENT LISTENERS ##############################################
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        applyFilters();             // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
+
+// ################################# UTILITY FUNCTIONS #################################
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        }
+    });
+}
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    applyFilters();
+}
+
+function applyFilters() {
+    let req_ds = generateRequestDS();
+    let user_email = $('#search_by_email').val() || null;
+    updateQuePassTableData(req_ds['from_date'], req_ds['to_date'], user_email)
+}
+
+function generateRequestDS() {
+    // Generate the datastructure that will be sent to the server as part of POST request
+    var request_ds = {};
+    // Date Filter
+    var from_date = null, to_date = null;       // empty should always be null
+    if($("#date_filter").val() != '') {
+        var date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    }
+    request_ds['from_date'] = from_date;
+    request_ds['to_date'] = to_date;
+
+    return request_ds;
+}
+
+function getUrlArgument(arg) {
+    // Get arguments from URL
+    var vars = {};
+    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+        vars[key] = value;
+    });
+    if (arg in vars) {
+        return decodeURIComponent(vars[arg]);
+    }
+    return "";
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
