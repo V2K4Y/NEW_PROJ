@@ -2208,6 +2208,95 @@ class TestEditHistory(BaseHandler):
             # Send repsonse
             self.write_api_response(response_ds)
 
+# Handler for question pass history page
+class QuestionPassHistory(BaseHandler):
+    @userLevel8
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/content/question_pass_history.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'question_pass_history':
+            test_id = int(self.get_argument('test_id'))
+            sec_id = self.get_argument('sec_id', None)
+            q_id = self.get_argument('q_id', None)
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            user_email = self.get_argument('user_email', None)
+            
+            optional_q = []; optional_q_args = []
+            # CASE: date
+            if from_date:
+                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q) + 3)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q)+ 3)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # CASE: user email
+            if user_email:
+                q = 'EU.user_email = $%s' % str(len(optional_q)+ 3)
+                optional_q.append(q); optional_q_args.append(user_email)
+
+            # CASE: section id
+            if sec_id:
+                q = 'EQQPT.sec_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(sec_id)
+            
+            # CASE: question id
+            if q_id:
+                q = 'EQQPT.q_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(q_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_user_id
+                    FROM eg_%s_question_question_pass_tracking AS EQQPT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQPT.test_id
+                    WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2 AND EQQPT.status = TRUE
+                    %s
+                    ORDER BY EQQPT.qp_date DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                question_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                if question_pass_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
+                    qdata = await connection.fetchval(q, test_id)
+                else:
+                    qdata = None
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare edit history DS
+            que_pass_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qp_date']], question_pass_history))
+
+            # Prepare response
+            response_ds = {
+                'que_pass_history': que_pass_history,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            self.write_api_response(response_ds)
+
+
 class CurrentAffairs(BaseHandler):
     '''
     This handler is to fetch the existing current affairs & add, edit and delete current affairs
