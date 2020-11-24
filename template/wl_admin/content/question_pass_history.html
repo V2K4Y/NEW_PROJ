@@ -1,0 +1,80 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.12/dist/css/bootstrap-select.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+<style>
+    td {
+        padding: 2px 6px;
+    }
+    .cross {
+        /* setting z-index to 3 will make cross icon to show even on date_range_picker input field. Index value upto 2 is 
+        reserved by input field and div field of date_range_picker. That's why it becomes necessary to set z-index to 3 */
+        z-index: 3;
+        margin-left: -25px; 
+        cursor: pointer;
+        background-color: white;
+    }
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">        
+    <!-- CARD 1: Question Pass History Details -->
+    <div class="col-12">
+        <div class="card" id="card_existing_upcoming_exams" style="display: none">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Question Pass History</strong>
+            </div>
+            <form>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <div class="row justify-content-center">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="callout callout-info margin-tb">
+                                    <small class="text-muted">Search By Date</small>
+                                    <div class="input-group">
+                                        <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                        <input class="form-control hide-cursor" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                                        <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="col-sm-12 ">
+                                    <div class="callout callout-info margin-tb">
+                                        <small class="text-muted">Search By Email</small>
+                                        <div class="input-group">
+                                            <input type="search" id="search_by_email" class="form-control" placeholder="Enter Email">
+                                            <div class="input-group-append" onclick="applyFilters();">
+                                                <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="card-body justify-content-center text-center">
+                <u><strong id="test_name"></strong></u>
+                <div class="col-12 table-responsive mt-2" id="que_pass_history_table">
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/content/bootstrap-select.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/wl_admin/content/question_pass_history.js') }}"></script>
+{% end %}

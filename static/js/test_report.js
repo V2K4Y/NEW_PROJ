@@ -1119,8 +1119,7 @@
                                     }
                                 }
                                 $scope.current_question_qc_checked = quality_checked_value;
-                                $scope.failSCindex = 0;
-                                $scope.reviewSCindex = 0;
+                                clearScreenshot();
                             }
 
                             setMathJaxWithTimeout();
@@ -1179,6 +1178,17 @@
                 }
             }
 
+            function clearScreenshot() {
+                for (let i=0; i<$scope.reviewSCindex; i++) {
+                    $scope.review_screenshots.delete(`review_screenshots_${i}`);
+                }
+                $scope.reviewSCindex = 0;
+                for (let i=0; i<$scope.failSCindex; i++) {
+                    $scope.review_screenshots.delete(`qc_screenshots_${i}`);
+                }
+                $scope.failSCindex = 0;
+            }
+
             $scope.pasteImage = function(e) {
                 var items = (e.clipboardData || e.originalEvent.clipboardData).items;
                 let isFocusFQC = $('#failed_image_input').is(":focus");
@@ -1199,7 +1209,6 @@
                         }, 1000);
                         return;
                     }
-                    console.log(sc_count)
                 }
                 if (isFocusRQC) {
                     let sc_count = 0;
@@ -1440,8 +1449,7 @@
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
                         $scope.current_question_qc_checked = false;
-                        $scope.failSCindex = 0;
-                        $scope.reviewSCindex = 0;
+                        clearScreenshot();
                         $scope.closeModal('review');
                     }
                     else {
@@ -1542,8 +1550,7 @@
                         $scope.qc_username = returned_data.qc_user_name;
                         $scope.postReview.status = true;
                         $scope.postReview.msg = "Success";
-                        $scope.failSCindex = 0;
-                        $scope.reviewSCindex = 0;
+                        clearScreenshot();
                     }
                     else {
                         $scope.current_question_qc_checked = false;
@@ -1653,17 +1660,6 @@
                 return data ? JSON.parse(data) : []
             }
 
-            $scope.addDeleteQCscreenshot = function(screenshot_url=null) {
-                let formData = new FormData();
-                formData.append('qc_id', )
-                if (screenshot_url) {
-                    
-                }
-                else {
-
-                }
-            }
-
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
                 $scope.current_sec = index_id;
@@ -1703,8 +1699,7 @@
                             }
                         }
                         $scope.current_question_qc_checked = quality_checked_value;
-                        $scope.failSCindex = 0;
-                        $scope.reviewSCindex = 0;
+                        clearScreenshot();
                     }
                     setMathJaxWithTimeout();
                 } else {
@@ -1740,8 +1735,7 @@
                     }
                 }
                 $scope.current_question_qc_checked = quality_checked_value;
-                $scope.failSCindex = 0;
-                $scope.reviewSCindex = 0;
+                clearScreenshot();
                 
                 setMathJaxWithTimeout();
             };
