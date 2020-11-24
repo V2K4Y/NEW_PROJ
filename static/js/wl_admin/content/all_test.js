@@ -490,9 +490,23 @@ function resetTestStatusDropdown(el) {
 
 function checkAndUpdateTestStatusDropdown(el) {
     // Function to update the visibility and pricing status of a test in database
-    var select_element = $(el);
-    var test_visibility_value = select_element.val()[0];
-    var test_pricing = select_element.val()[1];
+    let select_element = $(el);
+    let selected_values = select_element.val();
+    let test_visibility_value = null;
+    let test_pricing = null;
+
+    // Handle published selected & disabled
+    if (selected_values.length < 2) {
+        if (select_element[0].options[0].disabled && select_element[0].options[0].selected) {
+            test_visibility_value = "published";
+            test_pricing = select_element.val()[0];
+        }
+    }
+    else {
+        test_visibility_value = select_element.val()[0];
+        test_pricing = select_element.val()[1];
+    }
+    
     if(test_visibility && test_pricing) {
         // Prepare for API call
         var l5_id = $(select_element).parent().parent().find('input').val();
