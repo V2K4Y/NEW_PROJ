@@ -2223,21 +2223,45 @@ class QuestionPassHistory(BaseHandler):
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
+            show_qp_review_fail = self.get_argument('show_qp_review_fail', None)
+
+            if show_qp_review_fail:
+                show_qp_review_fail = int(show_qp_review_fail)
             
-            optional_q = []; optional_q_args = []
+            optional_q = []; optional_q_args = []; show_qp_review_fail_optional_q = []; date_optional_q = []
             # CASE: date
             if from_date:
-                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q) + 3)
+                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q_args) + 3)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
+                # Check for show_qp_review_fail and add optional query for fail date
+                if show_qp_review_fail:
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date >= $%s ' % str(len(optional_q_args) + 3)
+                    show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q)+ 3)
+                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q_args)+ 3)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
+                # Check for show_qp_review_fail and add optional query for fail date
+                if show_qp_review_fail:
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date <= $%s ' % str(len(optional_q_args) + 3)
+                    show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(to_date)
+            
+            # Prepair query for final date
+            show_qp_review_fail_mod_q = ' AND '.join(show_qp_review_fail_optional_q)
+            date_q = ' AND '.join(date_optional_q)
+            if show_qp_review_fail_mod_q:
+                final_date_q = '((%s) OR (%s))' % (date_q, show_qp_review_fail_mod_q)
+            else:
+                qp_status_q = '%sEQQPT.status = TRUE' % (' AND ' if date_q else '')
+                final_date_q = ' %s%s ' % (date_q if date_q else '', qp_status_q if not show_qp_review_fail else '')
+            # append final date query into optional_q
+            if final_date_q.strip():
+                optional_q.append(final_date_q)
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # CASE: section id
@@ -2259,18 +2283,21 @@ class QuestionPassHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_user_id
+                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_review_fail_date::TEXT, EQQPT.lang_code, COUNT(1) OVER() AS total_count
                     FROM eg_%s_question_question_pass_tracking AS EQQPT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQPT.test_id
-                    WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2 AND EQQPT.status = TRUE
+                    WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
                     ORDER BY EQQPT.qp_date DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 question_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+
+                total_count = 0
                 if question_pass_history:
                     q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
                     qdata = await connection.fetchval(q, test_id)
+                    total_count = question_pass_history[0]['total_count']
                 else:
                     qdata = None
 
@@ -2285,10 +2312,11 @@ class QuestionPassHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare edit history DS
-            que_pass_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qp_date']], question_pass_history))
+            que_pass_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qp_date'], row['lang_code'], row['qp_review_fail_date']], question_pass_history))
 
             # Prepare response
             response_ds = {
+                'total_count': total_count,
                 'que_pass_history': que_pass_history,
                 'sec_id_name_mapping': sec_id_name_mapping,
                 'qid_number_mapping': qid_number_mapping
