@@ -18,7 +18,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     """
-    Add attempted_questions column in all user_report tables and update it's value.
+    Add visited_questions column in all user_report tables and update it's value.
     """
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -31,10 +31,10 @@ async def main():
             for wlc in wl_clients:
                 q = '''
                     ALTER TABLE eg_%s_user_report
-                    ADD COLUMN attempted_questions INTEGER DEFAULT 0;
+                    ADD COLUMN visited_questions INTEGER DEFAULT 0;
                     ''' % wlc['id']
                 await connection.execute(q)
-                print(">> Added column for attempted questions for:", wlc['domain'])
+                print(">> Added column for visited questions for:", wlc['domain'])
 
     for wlc in wl_clients:
 
@@ -52,25 +52,23 @@ async def main():
 
                 if len(user_reports) != 0:
                     for report in user_reports:
-                        attempted_questions = 0
+                        visited_questions = 0
                         report_id = report['id']
                         report_insight = json.loads(report['report_insight'])
 
-                        for key, value in report_insight.items():
-                            user_data = report_insight[key]
+                        for section_id, section_details in report_insight.items():
+                            user_data = report_insight[section_id]
 
                             if len(user_data) != 0:
-                                section_questions_attempted = len(user_data['user_input'])
-                                attempted_questions += section_questions_attempted
+                                section_questions_visited = len(user_data['user_input'])
+                                visited_questions += section_questions_visited
 
-                        update_data.append([attempted_questions, report_id])
+                        update_data.append([visited_questions, report_id])
 
 
                     async with connection.transaction():
                     #Update the collected data
-                        q = '''
-                            UPDATE eg_%s_user_report SET attempted_questions=$1::INT WHERE ID=$2::INT;
-                            '''% wlc['id']
+                        q = 'UPDATE eg_%s_user_report SET visited_questions=$1::INT WHERE ID=$2::INT;'% wlc['id']
                         await connection.executemany(q, update_data)
 
                 print(">> Data Updated for:", wlc['domain'])
