@@ -41,7 +41,7 @@ async def main():
         async with pool.acquire() as connection:
             q = 'SELECT ID FROM eg_%s_user_report;' % wlc['id']
             report_ids = await connection.fetch(q)
-            batch_size = 20
+            batch_size = 100
             for rt_idx in range(0, len(report_ids), batch_size):
                 update_data = list()
                 print("Progress %:", round(rt_idx*100/len(report_ids), 2), end='\r')
@@ -53,7 +53,6 @@ async def main():
                 if len(user_reports) != 0:
                     for report in user_reports:
                         visited_questions = 0
-                        report_id = report['id']
                         report_insight = json.loads(report['report_insight'])
 
                         for section_id, section_details in report_insight.items():
@@ -63,12 +62,11 @@ async def main():
                                 section_questions_visited = len(user_data['user_input'])
                                 visited_questions += section_questions_visited
 
-                        update_data.append([visited_questions, report_id])
-
+                        update_data.append([visited_questions, report['id']])
 
                     async with connection.transaction():
-                    #Update the collected data
-                        q = 'UPDATE eg_%s_user_report SET visited_questions=$1::INT WHERE ID=$2::INT;'% wlc['id']
+                        #Update the collected data
+                        q = 'UPDATE eg_%s_user_report SET visited_questions=$1 WHERE ID=$2;'% wlc['id']
                         await connection.executemany(q, update_data)
 
                 print(">> Data Updated for:", wlc['domain'])
