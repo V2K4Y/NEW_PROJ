@@ -388,6 +388,7 @@ CREATE TABLE eg_%s_user_report (
     test_comment TEXT,
     default_language VARCHAR(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
+    questions_visited INTEGER,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
@@ -1792,12 +1793,11 @@ eg_l3_tag_name_mapping = '''
 CREATE TABLE eg_l3_tag_name_mapping (
     ID SERIAL NOT NULL,
     l3_id INTEGER NOT NULL,
-    section_tag INTEGER NOT NULL,
-    question_tags TEXT,
+    tag_id INTEGER NOT NULL,
     PRIMARY KEY(ID),
-    FOREIGN KEY(l3_id) REFERENCES eg_sections(ID),
-    FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
-    UNIQUE (l3_id)
+    FOREIGN KEY(l3_id) REFERENCES eg_sections(ID)
+    FOREIGN KEY(tag_id) REFERENCES eg_l3_tags(ID)
+    UNIQUE (l3_id, tag_id)
 );
 '''
 
