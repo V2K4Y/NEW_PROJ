@@ -63,20 +63,18 @@ async def main():
                                 section_questions_attempted = len(user_data['user_input'])
                                 attempted_questions += section_questions_attempted
 
-                        update_data.append([report_id, attempted_questions])
+                        update_data.append([attempted_questions, report_id])
 
 
                     async with connection.transaction():
                     #Update the collected data
                         q = '''
-                            UPDATE eg_%s_user_report AS A
-                            SET attempted_questions=B.attempted_questions
-                            FROM (VALUES ($1::INTEGER, $2::INTEGER)) AS B (ID, attempted_questions)
-                            WHERE B.ID=A.ID;
+                            UPDATE eg_%s_user_report SET attempted_questions=$1::INT WHERE ID=$2::INT;
                             '''% wlc['id']
                         await connection.executemany(q, update_data)
 
-                    print(">> Data Updated for:", wlc['domain'])
+                print(">> Data Updated for:", wlc['domain'])
+                print(update_data)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
