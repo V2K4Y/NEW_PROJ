@@ -388,7 +388,7 @@ CREATE TABLE eg_%s_user_report (
     test_comment TEXT,
     default_language VARCHAR(5) NOT NULL,
     date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
-    questions_visited INTEGER DEFAULT 0,
+    visited_questions INTEGER DEFAULT 0,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID)
