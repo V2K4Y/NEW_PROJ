@@ -34,12 +34,12 @@ async def main():
                     ADD COLUMN attempted_questions INTEGER DEFAULT 0;
                     ''' % wlc['id']
                 await connection.execute(q)
-                print(">> Added column for attemted question for: %s") %wlc['domain']
+                print(">> Added column for attempted questions for:", wlc['domain'])
 
     for wlc in wl_clients:
 
         async with pool.acquire() as connection:
-            q = 'SELECT ID, domain from eg_%s_user_report WHERE ID=ANY($1::INT[]);' % wlc['id']
+            q = 'SELECT ID FROM eg_%s_user_report;' % wlc['id']
             report_ids = await connection.fetch(q)
             batch_size = 20
             for rt_idx in range(0, len(report_ids), batch_size):
@@ -60,7 +60,7 @@ async def main():
                             user_data = report_insight[key]
 
                             if len(user_data) != 0:
-                                section_questions_attempted = user_data['correct'] + user_data['wrong']
+                                section_questions_attempted = len(user_data['user_input'])
                                 attempted_questions += section_questions_attempted
 
                         update_data.append([report_id, attempted_questions])
@@ -68,10 +68,15 @@ async def main():
 
                     async with connection.transaction():
                     #Update the collected data
-                        q = 'UPDATE eg_%s_user_report SET attempted_questions=$1 WHERE ID=$2;' % wlc['id']
+                        q = '''
+                            UPDATE eg_%s_user_report AS A
+                            SET attempted_questions=B.attempted_questions
+                            FROM (VALUES ($1::INTEGER, $2::INTEGER)) AS B (ID, attempted_questions)
+                            WHERE B.ID=A.ID;
+                            '''% wlc['id']
                         await connection.executemany(q, update_data)
 
-                    print(">> Data Updated for: %s") % wlc['domain']
+                    print(">> Data Updated for:", wlc['domain'])
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
