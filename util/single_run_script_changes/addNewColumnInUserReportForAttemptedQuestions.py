@@ -68,7 +68,7 @@ async def main():
 
                     async with connection.transaction():
                     #Update the collected data
-                        q = '''UPDATE eg_%s_user_report SET attempted_questions=$1 WHERE ID=$2;''' % wlc['id']
+                        q = 'UPDATE eg_%s_user_report SET attempted_questions=$1 WHERE ID=$2;' % wlc['id']
                         await connection.executemany(q, update_data)
 
                     print(">> Data Updated for: %s") % wlc['domain']
