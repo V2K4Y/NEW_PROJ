@@ -2209,12 +2209,12 @@ class TestEditHistory(BaseHandler):
             self.write_api_response(response_ds)
 
 # Handler for question pass history page
-class QuestionPassHistory(BaseHandler):
+class QpQcHistory(BaseHandler):
     @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            return self.render("wl_admin/content/question_pass_history.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/content/show_history.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'question_pass_history':
             test_id = int(self.get_argument('test_id'))
@@ -2223,7 +2223,7 @@ class QuestionPassHistory(BaseHandler):
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
-            show_qp_review_fail = self.get_argument('show_qp_review_fail', None)
+            show_qp_review_fail = self.get_argument('show_fail', None)
 
             if show_qp_review_fail:
                 show_qp_review_fail = int(show_qp_review_fail)
@@ -2317,12 +2317,120 @@ class QuestionPassHistory(BaseHandler):
             # Prepare response
             response_ds = {
                 'total_count': total_count,
-                'que_pass_history': que_pass_history,
+                'history_data': que_pass_history,
                 'sec_id_name_mapping': sec_id_name_mapping,
                 'qid_number_mapping': qid_number_mapping
             }
             # Send repsonse
-            self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
+
+        elif action == 'qc_pass_history':
+            test_id = int(self.get_argument('test_id'))
+            sec_id = self.get_argument('sec_id', None)
+            q_id = self.get_argument('q_id', None)
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            user_email = self.get_argument('user_email', None)
+            show_qc_review_fail = self.get_argument('show_fail', None)
+
+            if show_qc_review_fail:
+                show_qc_review_fail = int(show_qc_review_fail)
+            
+            optional_q = []; optional_q_args = []; show_qc_review_fail_optional_q = []; date_optional_q = []
+            # CASE: date
+            if from_date:
+                q = 'EQQCT.qc_date >= $%s' % str(len(optional_q_args) + 3)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qc_review_fail and add optional query for fail date
+                if show_qc_review_fail:
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date >= $%s ' % str(len(optional_q_args) + 3)
+                    show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EQQCT.qc_date <= $%s' % str(len(optional_q_args)+ 3)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qc_review_fail and add optional query for fail date
+                if show_qc_review_fail:
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date <= $%s ' % str(len(optional_q_args) + 3)
+                    show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(to_date)
+            
+            # Prepair query for final date
+            show_qc_review_fail_mod_q = ' AND '.join(show_qc_review_fail_optional_q)
+            date_q = ' AND '.join(date_optional_q)
+            if show_qc_review_fail_mod_q:
+                final_date_q = '((%s) OR (%s))' % (date_q, show_qc_review_fail_mod_q)
+            else:
+                qc_status_q = '%sEQQCT.status = TRUE' % (' AND ' if date_q else '')
+                final_date_q = ' %s%s ' % (date_q if date_q else '', qc_status_q if not show_qc_review_fail else '')
+            # append final date query into optional_q
+            if final_date_q.strip():
+                optional_q.append(final_date_q)
+
+            # CASE: user email
+            if user_email:
+                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
+                optional_q.append(q); optional_q_args.append(user_email)
+
+            # CASE: section id
+            if sec_id:
+                q = 'EQQCT.sec_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(sec_id)
+            
+            # CASE: question id
+            if q_id:
+                q = 'EQQCT.q_id=$%s' % (len(optional_q_args) + 3)
+                optional_q.append(q)
+                optional_q_args.append(q_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count
+                    FROM eg_%s_question_quality_check_tracking AS EQQCT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQCT.test_id
+                    WHERE EQQCT.test_id = $1 AND ETM.origin_wl_id = $2
+                    %s
+                    ORDER BY EQQCT.qc_date DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                question_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+
+                total_count = 0
+                if question_pass_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
+                    qdata = await connection.fetchval(q, test_id)
+                    total_count = question_pass_history[0]['total_count']
+                else:
+                    qdata = None
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare edit history DS
+            que_pass_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date']], question_pass_history))
+
+            # Prepare response
+            response_ds = {
+                'total_count': total_count,
+                'history_data': que_pass_history,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            return self.write_api_response(response_ds)
 
 
 class CurrentAffairs(BaseHandler):
