@@ -72,7 +72,6 @@ async def main():
                         await connection.executemany(q, update_data)
 
                 print(">> Data Updated for:", wlc['domain'])
-                print(update_data)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
