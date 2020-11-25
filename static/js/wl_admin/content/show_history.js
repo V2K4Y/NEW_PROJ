@@ -6,44 +6,72 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
+let LANG_MAP = {};                                                                // Store language name mapped by language id
+let PAGE_NAME = null;                                                            // store page name to render
+
 window.onload = init();
 
 function init() {
-    updateQuePassTableData();
+    let page_name = getUrlArgument('page_name')
+    PAGE_NAME = page_name;
     initializeDateRangePicker();
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        for(var key in json_data) {
+            LANG_MAP[key] = json_data[key]['fullname'];
+        }
+        applyFilters();
+    });
 }
 
-function updateQuePassTableData(from_date=null, to_date=null, email=null) {
-    let url = `/wl_admin/content/question_pass_history?action=question_pass_history&test_id=${atob(getUrlArgument('test_id'))}`;
+function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null) {
+    let url = `/wl_admin/content/qp_qc_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
     let sec_id = getUrlArgument('sec_id');
     let q_id = getUrlArgument('q_id');
     if (sec_id) url += `&sec_id=${atob(sec_id)}`;
     if (q_id) url += `&q_id=${atob(q_id)}`;
+
     let request_ds = {
         'from_date': from_date,
         'to_date': to_date,
-        'user_email': email
+        'user_email': email,
+        'show_fail': show_fail
     }
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
-            renderQuePassTables(resp.result.data);
+            renderTable(resp.result.data, show_fail);
         }
     });
 }
 
-function renderQuePassTables(data) {
+function renderTable(data, show_fail) {
     function getTableHTML() {
         let rows_html = "";
-        $.each(data.que_pass_history, function(_, row) {
+        $.each(data.history_data, function(_, row) {
+            let review_fail_date_html = '';
+            if (show_fail == 1) {
+                if (row[5] != null) {
+                    review_fail_date_html = `
+                    <td>
+                        <div>${localDatetimeString(row[5])}</div>
+                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[5])}</small>
+                    </td>
+                        `;
+                } else {
+                    review_fail_date_html = '<td></td>';
+                }
+            }
+    
             rows_html += `
                 <tr>
                     <td>${row[0]}</td>
                     <td>${data.sec_id_name_mapping[row[1]] || '-'}</td>
                     <td>${data.qid_number_mapping[row[1] + '_' + row[2]] || '-'}</td>
+                    <td>${LANG_MAP[row[4]]}</td>
                     <td>
                         <div>${localDatetimeString(row[3])}</div>
                         <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[3])}</small>
                     </td>
+                    ${review_fail_date_html}
                 </tr>`;
         });
         let table_html = `
@@ -53,27 +81,40 @@ function renderQuePassTables(data) {
                         <th>Passed By</th>
                         <th>Section Name</th>
                         <th>Question Number</th>
-                        <th>QP Date</th>
+                        <th>Language</th>
+                        <th>${tag_for_page} Date</th>
+                        ${show_fail == 1 ? `<th>${tag_for_page} Review Fail Date</th>` : ''}
                     </tr>
                     ${rows_html}
                     </tbody>
             </table>`;
         return table_html;
     }
-    let que_pass_history_html = "";
+    let history_data_html = "";
 
-    if (data.que_pass_history.length == 0) {
-        que_pass_history_html = `
+    $('#total_count').html(`<strong>Total Count : </strong>${data.total_count}`)
+    // Prepare table headings and labels
+    let tag_for_page = '';
+    if (PAGE_NAME == 'question_pass_history') {
+        tag_for_page = 'QP';
+    } else if (PAGE_NAME == 'qc_pass_history') {
+        tag_for_page = 'QC';
+    }
+    $('#review_fail_label').html(`Show ${tag_for_page} Review Fail Data`);
+    $('#page_for').html(`${tag_for_page} History`);
+
+    if (data.history_data.length == 0) {
+        history_data_html = `
             <div class="text-center">
                 <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                 <div class="text-muted">No History Available</div>
             </div>`;
     } else {
-        que_pass_history_html = getTableHTML();
+        history_data_html = getTableHTML();
     }
     $('#test_name').html(atob(getUrlArgument('test_name')));
-    $('#que_pass_history_table').html(que_pass_history_html);   // Update table HTMl
-    $('#card_existing_upcoming_exams').fadeIn();        // fadeIn the card
+    $('#history_data_table').html(history_data_html);   // Update table HTMl
+    $('#card_question_pass').fadeIn();        // fadeIn the card
 }
 
 // ##################################### EVENT LISTENERS ##############################################
@@ -123,8 +164,9 @@ function clearDateFilter() {
 
 function applyFilters() {
     let req_ds = generateRequestDS();
+    let show_fail = +$('#review_fail').prop('checked');
     let user_email = $('#search_by_email').val() || null;
-    updateQuePassTableData(req_ds['from_date'], req_ds['to_date'], user_email)
+    updateQuePassTableData(req_ds['from_date'], req_ds['to_date'], user_email, show_fail);
 }
 
 function generateRequestDS() {
