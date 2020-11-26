@@ -484,6 +484,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # testseries.thesmartskill.com
+        321: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [939, 941, 945, 947, 949, 953, 955, 957, 961, 963, 967, 971],
+            'package_owned_ranges': None
         }
     }
 
