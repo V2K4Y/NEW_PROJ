@@ -151,6 +151,11 @@
             $scope.review_screenshots = new FormData();
             $scope.failSCindex = 0;
             $scope.reviewSCindex = 0;
+            $scope.question_difficulty_list = {
+                "0": ["Easy", "success"],
+                "1": ["Medium", "primary"],
+                "2": ["Hard", "danger"],
+            };
 
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {

@@ -717,7 +717,7 @@ class TestEvaluation(BaseHandler):
         submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
-        insight, marks_scored_total = dict(), 0
+        insight, marks_scored_total, visited_questions_count = dict(), 0, 0
         for sec_id in org_answers.keys():
             if sec_id not in submitted_data_reformed:
                 continue
@@ -836,6 +836,7 @@ class TestEvaluation(BaseHandler):
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
 
             marks_scored_total += insight[sec_id]['marks_scored']
+            visited_questions_count += len(insight[sec_id]['user_input'])
         ##########################
 
         ##########################
@@ -858,11 +859,11 @@ class TestEvaluation(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Updates test submit count in eg_test_meta.")
                 q = '''
                     INSERT INTO eg_%s_user_report
-                        (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted)
-                    VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC')
+                        (user_id, test_id, report_insight, marks_scored, time_taken, default_language, date_submitted, visited_questions_count)
+                    VALUES ($1, $2, $3, $4, $5, $6, now() AT TIME ZONE 'UTC', $7)
                     RETURNING ID, date_submitted;
                     ''' % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language)
+                res = await connection.fetchrow(q, user_id, test_id, insight, marks_scored_total, submitted_data['test_time'], default_language, visited_questions_count)
                 # The significance of variable "date_submitted" is to keep it value same in "eg_user_report" and "eg_ranker" when it finds entry in both
                 report_id, date_submitted = res['id'], res['date_submitted']
                 self.settings['log'].info(" ## DB_CALL: Added test report in database.")
@@ -1137,6 +1138,11 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
                 single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                # Show question difficulty & topics to the priviledge users
+                if priviledge_user:
+                    question_difficulty = que['qd_id'] if que.get('qd_id') else None
+                    question_topic = sec['sec_topic'][que['qt_id']] if que.get('qt_id') else None
+                    single_question.extend([question_difficulty, question_topic])
                 # Update response_ds
                 response_ds['sec_questions'].append(single_question)
         # QC feature is available for only priviledge_user

@@ -14,6 +14,32 @@
                 <i class="fa fa-align-justify"></i>
                 <strong>Exams</strong>
                 <small id="qc_qcr_last_updated"></small>
+                <!-- We set the `margin-left: 10px` to give the space between buttons-->
+                <div id="qa_fail_div" class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
+                    <!-- We set the `margin-bottom: 0` to remove the extra margin from bottom of the button-->
+                    <label for="qa_fail" style="margin-bottom: 0">
+                        <input type="checkbox" class="checkbox_filter" id="qa_fail" name="qa_fail" value="1" style="vertical-align: middle;" onchange="applyFilters();">
+                        <span style="vertical-align: middle;">Show QA Failed Test(s)</span>
+                    </label>
+                </div>
+                <div class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
+                    <label for="qa_pass_percent" style="margin-bottom: 0">
+                        <input type="checkbox" class="checkbox_filter" id="qa_pass_percent" name="qa_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                        <span id="qa_pass_percent_html" style="vertical-align: middle;"></span>
+                    </label>
+                </div>
+                <div class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
+                    <label for="qc_pass_percent" style="margin-bottom: 0">
+                        <input type="checkbox" class="checkbox_filter" id="qc_pass_percent" name="qc_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                        <span style="vertical-align: middle;">Show 100% QC Passed Test(s)</span>
+                    </label>
+                </div>
+                <div class="btn btn-secondary btn-sm pull-right">
+                    <label for="que_pass_percent" style="margin-bottom: 0">
+                        <input type="checkbox" class="checkbox_filter" id="que_pass_percent" name="que_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                        <span style="vertical-align: middle;">Show 100% Que. Passed Test(s)</span>
+                    </label>
+                </div>
             </div>
             <div class="card-body">
                 <!-- Filters -->
@@ -70,23 +96,28 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
+                    <div class="row justify-content-center">
                         <div class="col-sm-12 col-md-4 extra_filter_option_container">
                             <div class="callout callout-info">
-                                <small class="text-muted">Choose Extra Filter</small>
+                                <small class="text-muted">Choose Activity Filter</small>
                                 <div>
-                                    <input class="form-control col-sm-8 col-md-8" type="text" id="extra_filter_user_email" name="extra_filter_user_email" onchange="updateSearchConfigState(true);" style="float: left;">
+                                    <input class="form-control col-sm-8 col-md-8" type="text" id="extra_filter_user_email" name="extra_filter_user_email" placeholder="Enter User Email" onchange="updateSearchConfigState(true);" style="float: left;">
                                     <select class="form-control col-sm-4 col-md-4" id="extra_filter_option" name="extra_filter_option">
                                         <option value="">Choose Filter</option>
-                                        <option value="insert_edit">Insert/Edit Question</option>
-                                        <option value="qp_perform">Question Pass</option>
-                                        <option value="qc_perform">Quality Check</option>
-                                        <option value="qa_perform">Quality Analytics</option>
+                                        <option value="insert_edit">Insert/Edit Que.</option>
+                                        <option value="qp_perform">Ques. Pass</option>
+                                        <option value="qc_perform">QC</option>
+                                        <option value="qa_perform">QA</option>
                                     </select>
                                 </div>
+                                <p id="total_affected_questions" style="text-align: center;"></p>
                             </div>
                         </div>
                     </div>
                     <div class="row">
+                        <div class="col-12 text-row justify-content-center">
+                        </div>
                         <div class="col-12 text-center">
                             <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
                             <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>

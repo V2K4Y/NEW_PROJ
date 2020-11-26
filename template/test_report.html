@@ -621,7 +621,15 @@
                                     <h4 class="text-primary font-weight-bold" ng-bind="vernacularStaticTextContent['no_show'][1]"></h4>
                                 </div>
                                 <div class="ts_repo_right_part">
-                                    <!-- <a ng-click="toogle_div('open')" class="ts_perf_link"><img src="{{ static_url('images/right-arrow.png') }}" style="transform: rotateY(180deg)"> Performance Analysis</a> -->
+                                    <span style="vertical-align: text-bottom;" ng-if="root_user_data.level < 9">
+                                        <span ng-if="show_single_data[16]">
+                                            <span ng-bind="show_single_data[16]"></span>
+                                        </span>
+                                        <span ng-if="show_single_data[15] && show_single_data[16]"> | </span>
+                                        <span ng-if="show_single_data[15]">
+                                            <span class="badge badge-{{!question_difficulty_list[show_single_data[15]][1]}}" ng-bind="question_difficulty_list[show_single_data[15]][0]"></span>
+                                        </span>
+                                    </span>
                                 </div>
                             </div>
                             <div class="exm_reporttabcontent" ng-if="show_data.length==0">
