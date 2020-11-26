@@ -24,7 +24,7 @@ function init() {
 }
 
 function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null) {
-    let url = `/wl_admin/content/qp_qc_qa_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
+    let url = `/wl_admin/content/activity_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
     let sec_id = getUrlArgument('sec_id');
     let q_id = getUrlArgument('q_id');
     if (sec_id) url += `&sec_id=${atob(sec_id)}`;
@@ -78,12 +78,12 @@ function renderTable(data, show_fail) {
             <table border="1" align="center" style="min-width: 700px;">
                 <tbody>
                     <tr>
-                        <th>Passed By</th>
+                        <th>${user_action_text}</th>
                         <th>Section Name</th>
                         <th>Question Number</th>
                         <th>Language</th>
                         <th>${card_label_name} Date</th>
-                        ${show_fail == 1 ? `<th>${card_label_name} Fail Date</th>` : ''}
+                        ${show_fail == 1 ? `<th>${PAGE_NAME == 'qc_history' ? button_label_for_fail_data : card_label_name} Fail Date</th>` : ''}
                     </tr>
                     ${rows_html}
                     </tbody>
@@ -96,17 +96,26 @@ function renderTable(data, show_fail) {
     // Prepare table headings and labels
     let card_label_name = '';
     let button_label_for_fail_data = '';
+    let user_action_text = 'Passed By';
     if (PAGE_NAME == 'question_pass_history') {
         card_label_name = 'QP';
         button_label_for_fail_data =  card_label_name;
-    } else if (PAGE_NAME == 'qc_history') {
+    }
+    else if (PAGE_NAME == 'qc_history') {
         card_label_name = 'QC';
         button_label_for_fail_data = 'QA';
-    } else if(PAGE_NAME == 'qa_history') {
+    }
+    else if(PAGE_NAME == 'qa_history') {
         card_label_name = 'QA';
         button_label_for_fail_data = card_label_name;
     }
-    $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
+    else if(PAGE_NAME == 'test_edit_history') {
+        card_label_name = 'Edit';
+        button_label_for_fail_data = card_label_name;
+        user_action_text = 'Edited By';
+        $('#show_fail_data').hide();
+    }
+    if (PAGE_NAME != 'test_edit_history') $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
     $('#page_for').html(`${card_label_name} History`);
 
     if (data.history_data.length == 0) {

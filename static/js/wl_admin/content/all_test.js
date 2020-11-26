@@ -202,11 +202,11 @@ function generateTableHTML(filter_data) {
                 <span>Test QC passed</span>
             </div>`;
         // Add test ediy history button for whitelabel client
-        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
+        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'test_edit_history');">Test Edit History</button>`;
         // Add question pass history button for whitelabel client
-        let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="quePassHistory('${da[5]}', '${da[11]}');">Question Pass History</button>`;
-        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qcHistory('${da[5]}', '${da[11]}');">QC History</button>`;
-        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qaHistory('${da[5]}', '${da[11]}');">QA History</button>`;
+        let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
+        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
+        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
 
         html += `
             <tr>
@@ -461,25 +461,11 @@ function addEditQuestion(level_ids) {
 
 // ###################################### TEST EDIT HISTORY #####################################################
 
-function testEditHistory(l5_id, l5_name) {
+function showHistory(l5_id, l5_name, page_name) {
     //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/test_edit_history?test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}    
-
-function quePassHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=question_pass_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}    
-
-function qcHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qc_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+    window.open(`/wl_admin/content/activity_history?page_name=${page_name}&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
 }
 
-function qaHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qa_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
 
 function initializeSelectPicker() {
