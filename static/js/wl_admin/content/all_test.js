@@ -107,7 +107,12 @@ function updateTestsTable(page_id=1) {
                     </nav>`;
             }
             let last_updated_date = getTimeDifferenceFromCurrentTime(TEST_DATA['qc_last_update']);
-            $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`)
+            let minimun_qc_review_pass_percentage = TEST_DATA['minimun_qc_review_pass_percentage'];
+            let minimun_qa_failed_question_count = TEST_DATA['minimun_qa_failed_question_count'];
+            $('#qa_fail_div').attr('title', `Minimun QA failed question count is ${minimun_qa_failed_question_count}`);
+            $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`);
+            $('#qa_pass_percent_html').html(`Show >= ${minimun_qc_review_pass_percentage}% QA Passed Test(s)`);
+            $('#qa_pass_percent').val(minimun_qc_review_pass_percentage);
             $('#table_data').html(html_table);                                                                 // Update table
             $("#card_test_details .card-footer").html(html_footer);                                            // Update footer
             // Initialize each select dropdown of "selectpicker" class to SelectPicker
@@ -122,6 +127,7 @@ function updateTestsTable(page_id=1) {
 function generateTableHTML(filter_data) {
     var html = "";
     var prev_exam_names = null;
+    var total_affected_questions = 0;
 
     var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
     function serachKeyHighlighter(full_name) {
@@ -141,6 +147,16 @@ function generateTableHTML(filter_data) {
     $.each(filter_data, function (l5_index, da) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
+        let extra_filter_option_value = $('#extra_filter_option').val();
+        if(extra_filter_option_value == 'insert_edit')
+            total_affected_questions += da[22];
+        else if(extra_filter_option_value == 'qp_perform')
+            total_affected_questions += da[23];
+        else if(extra_filter_option_value == 'qc_perform')
+            total_affected_questions += da[24];
+        else if(extra_filter_option_value == 'qa_perform')
+            total_affected_questions += da[25];
+
         if(prev_exam_names != curr_exam_names) {
             html += `
                 <tr>
@@ -205,8 +221,9 @@ function generateTableHTML(filter_data) {
                 <td id="l5_td_${l5_index}" style="min-width: 13em;">
                     <div class="text-muted">${lang_html}</div>
                     <div class="text-muted">
-                        <span><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])} </span>
-                        <span><i class="fa fa-trophy"></i> ${da[15]} marks</span>
+                        <span style="white-space:nowrap;"><i class="fa fa-clock-o"></i> ${getReadableTestDuration(da[14])} </span>
+                        <span style="white-space:nowrap;"><i class="fa fa-trophy"></i> ${da[15]} mark(s)</span>
+                        <span style="white-space:nowrap;"><i class="fa fa-question-circle"></i> ${da[21]} questions</span>
                     </div>
                 </td>
                 <td>
@@ -247,6 +264,8 @@ function generateTableHTML(filter_data) {
             </tr>`;
         prev_exam_names = curr_exam_names;
     });
+    if($('#extra_filter_option').val() != '')
+        $('#total_affected_questions').html(`<b>Total Affected Questions: </b>${total_affected_questions}`);
     html = `
         <div class="col-12 table-responsive text-center table-vh">
             <table class="table table-bordered">
@@ -690,6 +709,18 @@ function generateRequestDS() {
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
 
+    // QC Pass, QA Fail Filter (CheckBox)
+    let qc_pass_percent = $('#qc_pass_percent').prop('checked') == true ? $('#qc_pass_percent').val() : null;
+    let qa_pass_percent = $('#qa_pass_percent').prop('checked') == true ? $('#qa_pass_percent').val() : null;
+    let que_pass_percent = $('#que_pass_percent').prop('checked') == true ? $('#que_pass_percent').val() : null;
+    let qa_fail = $('#qa_fail').prop('checked') == true ? $('#qa_fail').val() : null;
+    
+
+    request_ds['qc_pass_percent'] = qc_pass_percent;
+    request_ds['qa_pass_percent'] = qa_pass_percent;
+    request_ds['que_pass_percent'] = que_pass_percent;
+    request_ds['qa_fail'] = qa_fail;
+    
     return request_ds;
 }
 

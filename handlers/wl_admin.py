@@ -5036,9 +5036,19 @@ class ContentAllTest(BaseHandler):
             test_visibility = self.get_argument('test_visibility', None)
             extra_filter_option = self.get_argument('extra_filter_option', None)
             extra_filter_user_email = self.get_argument('extra_filter_user_email', None)
+            qc_pass_percent = self.get_argument('qc_pass_percent', None)
+            qa_pass_percent = self.get_argument('qa_pass_percent', None)
+            que_pass_percent = self.get_argument('que_pass_percent', None)
+            qa_fail = self.get_argument('qa_fail', None)
             exam_name = self.get_argument('exam_name', None)
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
+            '''
+            option_q_selection_column variable will be used
+            when we want insert/edit total_affected question count under extra_filter_option,
+            This variable store the columns name for sql query
+            '''
+            option_q_selection_column = ''  
 
             # Validate and convert "test_visibility" for internal use, when its not "None"
             if test_visibility is not None:
@@ -5087,45 +5097,61 @@ class ContentAllTest(BaseHandler):
                 q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
+            # CASE: qc_pass_percent
+            if qc_pass_percent:
+                q = "ETM.qc_completed=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(qc_pass_percent)
+            # CASE: qa_pass_percent
+            if qa_pass_percent:
+                q = "ETM.qc_review_completed>=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(qa_pass_percent)
+            # CASE: que_pass_percent
+            if que_pass_percent:
+                q = "ETM.qp_percent=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(que_pass_percent)
+            # CASE: qa_fail
+            if qa_fail:
+                q = "ETM.qa_failed_count>=$%s" % str(len(optional_q)+2)
+                optional_q.append(q); optional_q_args.append(os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'))
+
             # CASE: extra_filter_option
-            if extra_filter_option:
+            extra_filter_inner_join = ''
+            if extra_filter_option and extra_filter_user_email:
                 # Insert or Edit Question
                 if extra_filter_option == 'insert_edit':
                     q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_input_analytics AS QIA
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_input_analytics AS QIA
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                        WHERE EU.user_email = $%s GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                    option_q_selection_column = ", QIAA.total_affected_question"
                 
                 # Quality Check
                 elif extra_filter_option == 'qc_perform':
                     q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EU.user_email = $%s GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
 
                 # Question Analytic
                 elif extra_filter_option == 'qa_perform':
                     q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                            WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
 
                 # Question Pass
                 elif extra_filter_option == 'qp_perform':
                     q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                        WHERE EU.user_email = $%s GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
 
-                optional_q.append(q); optional_q_args.append(extra_filter_user_email)
+                extra_filter_inner_join = "INNER JOIN (%s) AS QIAA ON QIAA.test_id = L5.ID" %(q)
+                optional_q_args.append(extra_filter_user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -5135,6 +5161,7 @@ class ContentAllTest(BaseHandler):
             response_ds = {
                 'count': 0,
                 'minimun_qc_review_pass_percentage': os.getenv('MINIMUN_QC_REVIEW_PASS_PERCENTAGE'),
+                'minimun_qa_failed_question_count': os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'),
                 'qc_last_update': None,
                 'paged_results': [],
             }
@@ -5149,8 +5176,9 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_section_subscription LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_%s_section_subscription LL4 ON LL4.ID = L4.ID
+                    %s
                     WHERE ETM.origin_wl_id=$1 %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_filter_inner_join, mod_optional_q)
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
@@ -5160,11 +5188,12 @@ class ContentAllTest(BaseHandler):
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
                            L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
-                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT
+                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, ETM.qp_count, ETM.qc_pass_count,
+                           ETM.qa_pass_count %s
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
-                    ''' % (q_condition, 50, offset)
+                    ''' % (option_q_selection_column, q_condition, 50, offset)
                 res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
                 count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
                 qc_last_update = await connection.fetchval(q_qc_last_update, 1)
@@ -5174,14 +5203,18 @@ class ContentAllTest(BaseHandler):
             for _ in res:
                 sect_data = escape.json_decode(_['sect_data'])
                 marks = 0
+                total_questions = 0
+                total_affected_question = _['total_affected_question'] if 'total_affected_question' in _ else 0
                 for val in sect_data.values():
                     marks += val['max_marks']
+                    total_questions += val['q_count']
                     
                 response_ds['paged_results'].append([
                     _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
                     _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
                     _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free'],
-                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed'])
+                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed']), total_questions, total_affected_question,
+                    int(_['qp_count']), int(_['qc_pass_count']), int(_['qa_pass_count'])
                 ])
 
             self.write_api_response(response_ds)
