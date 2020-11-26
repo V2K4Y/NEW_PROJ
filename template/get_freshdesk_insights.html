@@ -1,0 +1,43 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+{% end %}
+
+{% block body %}
+<div>
+    <div style="text-align: center; font-weight: bold;">
+        <div id="test_location"></div>
+    </div>
+    <br />
+
+    <!-- DateRange Picker -->
+    <div style="text-align: center">
+        <b>Date Range:</b>
+        <input id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false", size="30">
+        </select>
+    </div>
+    <br />
+    <!-- Visited Questions-->
+    <div>
+        <span>Visited Questions:</span>
+        <span id="visited_questions"></span>
+    </div>
+    <br />
+    <!--Reported Questions-->
+    <div>
+        <span>Reported Questions:</span>
+        <span id="reported_questions"></span>
+    </div>
+    <br />
+</div>
+{% end %}
+
+
+{% block footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script src="{{ static_url('node_modules/coreui/dist/vendors/chart.js/js/Chart.min.js') }}"></script>
+<script src="{{ static_url('js/common/chartjs_utils.js') }}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{ static_url('js/admin/get_freshdesk_insights.js') }}"></script>
+{% end %}
