@@ -836,7 +836,7 @@ class TestEvaluation(BaseHandler):
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
 
             marks_scored_total += insight[sec_id]['marks_scored']
-            visited_questions_count += len(insight[sec_id]['user_input']
+            visited_questions_count += len(insight[sec_id]['user_input'])
         ##########################
 
         ##########################
