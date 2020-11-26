@@ -31,7 +31,7 @@ async def main():
             for wlc in wl_clients:
                 q = '''
                     ALTER TABLE eg_%s_user_report
-                    ADD COLUMN visited_questions_count INTEGER DEFAULT 0;
+                    ADD COLUMN visited_questions_count INTEGER DEFAULT NULL;
                     ''' % wlc['id']
                 await connection.execute(q)
                 print(">> Added column for visited questions for:", wlc['domain'])
