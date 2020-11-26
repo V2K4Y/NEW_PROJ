@@ -18,7 +18,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     """
-    Add visited_questions column in all user_report tables and update it's value.
+    Add visited_questions_count column in all user_report tables and update it's value.
     """
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -31,7 +31,7 @@ async def main():
             for wlc in wl_clients:
                 q = '''
                     ALTER TABLE eg_%s_user_report
-                    ADD COLUMN visited_questions INTEGER DEFAULT 0;
+                    ADD COLUMN visited_questions_count INTEGER DEFAULT 0;
                     ''' % wlc['id']
                 await connection.execute(q)
                 print(">> Added column for visited questions for:", wlc['domain'])
@@ -51,20 +51,20 @@ async def main():
 
                 if len(user_reports) != 0:
                     for report in user_reports:
-                        visited_questions = 0
+                        visited_questions_count = 0
                         report_insight = json.loads(report['report_insight'])
 
                         for section_details in report_insight.values():
 
                             if len(section_details) != 0:
                                 section_questions_visited = len(section_details['user_input'])
-                                visited_questions += section_questions_visited
+                                visited_questions_count += section_questions_visited
 
-                        update_data.append([visited_questions, report['id']])
+                        update_data.append([visited_questions_count, report['id']])
 
                     async with connection.transaction():
                         # Update the collected data
-                        q = 'UPDATE eg_%s_user_report SET visited_questions=$1 WHERE ID=$2;' % wlc['id']
+                        q = 'UPDATE eg_%s_user_report SET visited_questions_count=$1 WHERE ID=$2;' % wlc['id']
                         await connection.executemany(q, update_data)
 
                 print(">> Data Updated for:", wlc['domain'])
