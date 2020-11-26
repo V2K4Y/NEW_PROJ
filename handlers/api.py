@@ -717,7 +717,7 @@ class TestEvaluation(BaseHandler):
         submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
-        insight, marks_scored_total = dict(), 0
+        insight, marks_scored_total, visited_questions_count = dict(), 0, 0
         for sec_id in org_answers.keys():
             if sec_id not in submitted_data_reformed:
                 continue
