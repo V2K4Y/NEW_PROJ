@@ -1137,6 +1137,11 @@ class TestReportSubmissionData(BaseHandler):
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
                 single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                # Show question difficulty & topics to the priviledge users
+                if priviledge_user:
+                    question_difficulty = que['qd_id'] if que.get('qd_id') else None
+                    question_topic = sec['sec_topic'][que['qt_id']] if que.get('qt_id') else None
+                    single_question.extend([question_difficulty, question_topic])
                 # Update response_ds
                 response_ds['sec_questions'].append(single_question)
         # QC feature is available for only priviledge_user
