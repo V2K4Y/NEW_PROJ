@@ -24,7 +24,7 @@ function init() {
 }
 
 function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null) {
-    let url = `/wl_admin/content/qp_qc_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
+    let url = `/wl_admin/content/qp_qc_qa_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
     let sec_id = getUrlArgument('sec_id');
     let q_id = getUrlArgument('q_id');
     if (sec_id) url += `&sec_id=${atob(sec_id)}`;
@@ -82,8 +82,8 @@ function renderTable(data, show_fail) {
                         <th>Section Name</th>
                         <th>Question Number</th>
                         <th>Language</th>
-                        <th>${tag_for_page} Date</th>
-                        ${show_fail == 1 ? `<th>${tag_for_page} Review Fail Date</th>` : ''}
+                        <th>${card_label_name} Date</th>
+                        ${show_fail == 1 ? `<th>${card_label_name} Fail Date</th>` : ''}
                     </tr>
                     ${rows_html}
                     </tbody>
@@ -92,16 +92,22 @@ function renderTable(data, show_fail) {
     }
     let history_data_html = "";
 
-    $('#total_count').html(`<strong>Total Count : </strong>${data.total_count}`)
+    $('#total_count').html(`<strong>Total Count : </strong>${data.total_count}`);
     // Prepare table headings and labels
-    let tag_for_page = '';
+    let card_label_name = '';
+    let button_label_for_fail_data = '';
     if (PAGE_NAME == 'question_pass_history') {
-        tag_for_page = 'QP';
-    } else if (PAGE_NAME == 'qc_pass_history') {
-        tag_for_page = 'QC';
+        card_label_name = 'QP';
+        button_label_for_fail_data =  card_label_name;
+    } else if (PAGE_NAME == 'qc_history') {
+        card_label_name = 'QC';
+        button_label_for_fail_data = 'QA';
+    } else if(PAGE_NAME == 'qa_history') {
+        card_label_name = 'QA';
+        button_label_for_fail_data = card_label_name;
     }
-    $('#review_fail_label').html(`Show ${tag_for_page} Review Fail Data`);
-    $('#page_for').html(`${tag_for_page} History`);
+    $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
+    $('#page_for').html(`${card_label_name} History`);
 
     if (data.history_data.length == 0) {
         history_data_html = `
