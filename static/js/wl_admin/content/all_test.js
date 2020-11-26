@@ -205,7 +205,8 @@ function generateTableHTML(filter_data) {
         let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
         // Add question pass history button for whitelabel client
         let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="quePassHistory('${da[5]}', '${da[11]}');">Question Pass History</button>`;
-        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qcPassHistory('${da[5]}', '${da[11]}');">QC Pass History</button>`;
+        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qcHistory('${da[5]}', '${da[11]}');">QC History</button>`;
+        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qaHistory('${da[5]}', '${da[11]}');">QA History</button>`;
 
         html += `
             <tr>
@@ -255,7 +256,8 @@ function generateTableHTML(filter_data) {
                             ${test_history_button}
                             ${question_pass_history_button}
                             ${qc_pass_history_button}
-                            ${!da[19] ? `<button style="display:none;" class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>` : ''}
+                            ${qa_pass_history_button}
+                            ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>` : ''}
                             ${check_que_duplication_html}
                             <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
                         </div>
@@ -466,12 +468,17 @@ function testEditHistory(l5_id, l5_name) {
 
 function quePassHistory(l5_id, l5_name) {
     //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_history?page_name=question_pass_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=question_pass_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
 }    
 
-function qcPassHistory(l5_id, l5_name) {
+function qcHistory(l5_id, l5_name) {
     //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_history?page_name=qc_pass_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qc_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+}
+
+function qaHistory(l5_id, l5_name) {
+    //This function is used to check Edit History Details of the Question
+    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qa_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
 }
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
 
