@@ -404,9 +404,10 @@
 						'notes': data.notes,
 						'handler': razorpay_response
 					};
-					// Disabling UPI payment for testseries.marvelprofs.com
+					// Disabling UPI payment for testseries.marvelprofs.com, onlinetest123.com
+					let upi_payment_disable_ids = ["279", "335"];
 					let wl_client_id = $('#wl_client_id').val();
-					if (wl_client_id == "279") {
+					if (upi_payment_disable_ids.includes(wl_client_id)) {
 						options.method = {
 							'upi': false
 						};
