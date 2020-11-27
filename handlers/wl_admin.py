@@ -55,18 +55,6 @@ SETTINGS_META_KEYS = {
 
 ##################################################################################################################
 
-class HomePage(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
-
-
-class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
-
-
 class ImportFromDoc(BaseHandler):
     '''
     Below code is responsible to:
