@@ -121,10 +121,29 @@ To store meta data of tests
         if the qdata holds passage in any section then it should be true
     • qc_completed
         Store percentage of completed qc of questions in a test
+    • qc_pass_count
+        Store count of completed qc pass in a test
     • qc_review_completed
         Store percentage of completed qc review pass of questions in a test
+    • qa_pass_count
+        Store count of completed qa pass in a test
+    • qp_percent
+        Store percentage of completed question pass in a test
+    • qp_count
+        Store count of completed question pass in a test
+    • qa_failed_count
+        Store count of completed qc review failed of questions in a test
     • test_qc_pass
         if the qc passed in L5 level then it will be true.
+
+Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateAllQcCompletedInEgTestMetaTable.py).
+      1. qp_percent
+      2. qp_count
+      3. qc_completed
+      4. qc_pass_count
+      4. qc_review_completed
+      6. qa_pass_count
+      7. qa_failed_count
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -140,14 +159,20 @@ CREATE TABLE eg_test_meta (
     last_updated TIMESTAMP WITH TIME ZONE,
     custom_features JSON,
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
+    qp_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+    qp_count NUMERIC(4) NOT NULL DEFAULT 0,
     qc_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
+    qc_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
     qc_review_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
+    qa_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
+    qa_failed_count NUMERIC(4) NOT NULL DEFAULT 0,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
+
 ################################################################################################################
 
 ################################################################################################################

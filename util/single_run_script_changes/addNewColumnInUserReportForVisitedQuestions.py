@@ -20,7 +20,7 @@ async def main():
     """
     Add visited_questions_count column in all user_report tables and update it's value.
     """
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
         q = "SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;"
@@ -40,7 +40,7 @@ async def main():
         async with pool.acquire() as connection:
             q = 'SELECT ID FROM eg_%s_user_report;' % wlc['id']
             report_ids = await connection.fetch(q)
-            batch_size = 100
+            batch_size = 500
             for rt_idx in range(0, len(report_ids), batch_size):
                 update_data = list()
                 print("Progress %:", round(rt_idx*100/len(report_ids), 2), end='\r')
