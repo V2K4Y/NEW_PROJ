@@ -3570,9 +3570,9 @@ class FixPassageOrderSign(BaseHandler):
         return self.write_api_response(1)
 
 
-class GetFreshDeskInsights(BaseHandler):
+class ReportedQuestionsAnalytics(BaseHandler):
     async def get(self):
-        return self.render("admin/get_freshdesk_insights.html", rdata=self.eg_hosttable_meta)
+        return self.render("admin/reported_questions_analytics.html", rdata=self.eg_hosttable_meta)
 
     async def post(self):
         action = self.get_argument('action')
@@ -3582,17 +3582,17 @@ class GetFreshDeskInsights(BaseHandler):
         from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
         to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
 
-        if action == 'get_freshdesk_insights':
+        if action == 'get_reported_questions_analytics':
             response_ds = dict()
 
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT COUNT(ID) as reported_questions_count FROM eg_freshdesk_ticket_insight WHERE date_created BETWEEN $1 AND $2'
-                reported_questions = await connection.fetch(q, from_date, to_date)
+                reported_questions = await connection.fetchval(q, from_date, to_date)
 
                 q = 'SELECT SUM(visited_questions_count) as visited_questions_total FROM eg_160_user_report WHERE date_submitted BETWEEN $1 AND $2'
-                visited_questions = await connection.fetch(q, from_date, to_date)
+                visited_questions = await connection.fetchval(q, from_date, to_date)
 
-                response_ds['reported_questions'] = [_['reported_questions_count'] for _ in reported_questions]
-                response_ds['visited_questions'] = [_['visited_questions_total'] for _ in visited_questions]
+            response_ds['reported_questions'] = reported_questions
+            response_ds['visited_questions'] = visited_questions
 
             return self.write_api_response(response_ds)

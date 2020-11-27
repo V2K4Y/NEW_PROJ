@@ -217,6 +217,7 @@ class Application(tornado.web.Application):
             (r"/admin/que_and_qc_analytics", handlers.admin.QUEnQCAnalytics),
             (r"/admin/fix_passage_order_sign", handlers.admin.FixPassageOrderSign),
             (r"/admin/update_test_answer", handlers.admin.UpdateTestAnswer),
+            (r"/admin/reported_questions_analytics", handlers.admin.ReportedQuestionsAnalytics),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
