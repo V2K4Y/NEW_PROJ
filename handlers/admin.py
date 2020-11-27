@@ -3586,17 +3586,13 @@ class GetFreshDeskInsights(BaseHandler):
             response_ds = dict()
 
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT ID FROM eg_freshdesk_ticket_insight WHERE date_created BETWEEN $1 AND $2'
+                q = 'SELECT COUNT(ID) as reported_questions_count FROM eg_freshdesk_ticket_insight WHERE date_created BETWEEN $1 AND $2'
                 reported_questions = await connection.fetch(q, from_date, to_date)
 
-                q = 'SELECT ID, visited_questions_count FROM eg_160_user_report WHERE date_submitted BETWEEN $1 AND $2'
+                q = 'SELECT SUM(visited_questions_count) as visited_questions_total FROM eg_160_user_report WHERE date_submitted BETWEEN $1 AND $2'
                 visited_questions = await connection.fetch(q, from_date, to_date)
 
-                reported_questions_list = [_['id'] for _ in reported_questions]
-                visited_questions_list = [_['visited_questions_count'] for _ in visited_questions]
-                reported_questions_total = len(reported_questions_list)
-                visited_questions_total = sum(visited_questions_list)
-                response_ds['visited_questions'] = visited_questions_total
-                response_ds['reported_questions'] = reported_questions_total
+                response_ds['reported_questions'] = [_['reported_questions_count'] for _ in reported_questions]
+                response_ds['visited_questions'] = [_['visited_questions_total'] for _ in visited_questions]
 
             return self.write_api_response(response_ds)

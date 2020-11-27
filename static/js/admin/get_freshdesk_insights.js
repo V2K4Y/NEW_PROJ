@@ -1,11 +1,5 @@
 "use strict";
 
-const CONST_SEC = 1000;
-const CONST_MIN = CONST_SEC * 60;
-const CONST_HOUR = CONST_MIN * 60;
-const CONST_DAY = CONST_HOUR * 24;
-const CONST_MONTH = CONST_DAY * 30;
-
 window.onload = init;
 
 function init() {
@@ -15,14 +9,15 @@ function init() {
 
 
 function getFreshdeskInsight() {
-    var url = "/admin/get_freshdesk_insights?action=get_freshdesk_insights";
+    let url = "/admin/get_freshdesk_insights?action=get_freshdesk_insights";
     // Aggregate DS
-    var request_ds = generateRequestDS();
+    let request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
-        var json_data = resp.result.data;
-        var perc_reported_questions = (json_data['reported_questions']/json_data['visited_questions'])
-        $('#visited_questions').html(json_data['visited_questions']);
-        $('#reported_questions').html(json_data['reported_questions']);
+        if(resp.status != 200) {
+            let json_data = resp.result.data;
+            $('#visited_questions').html(json_data['visited_questions']);
+            $('#reported_questions').html(json_data['reported_questions']);
+        }
     })
 }
 
@@ -32,11 +27,11 @@ function applyFilters() {
 
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
-    var request_ds = {};
-    var from_date = null, to_date = null;
+    let request_ds = {};
+    let from_date = null, to_date = null;
     // empty should always be null
     if($("#date_filter").val() != '') {
-        var date_range = $("#date_filter").data('daterangepicker');
+        let date_range = $("#date_filter").data('daterangepicker');
         from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
         to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         // console.log(from_date)
