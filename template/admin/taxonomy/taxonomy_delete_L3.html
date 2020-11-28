@@ -1,0 +1,66 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<form action="" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+                <th style="text-align: center;">Level 3</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                <td><select id='L3' name='L3' required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band">
+        <button type="button" onclick="formSubmit()">Delete L3</button>
+    </div>
+</form>
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script>
+    window.onload = updateL0();
+
+    function formSubmit() {
+        if (!$('form')[0].checkValidity() || !confirm('Confirm Submisison ?')) {
+            return;
+        }
+        var url = "/admin/taxonomy_delete/L3L4?action=delete_l3";
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: {'l3_id': $('#L3').val()},
+            success: function(result) {
+                if(result.status) {
+                    alert('Successfully deleted');
+                    window.location.reload();
+                } else {
+                    alert(result.msg);
+                }
+            },
+            error: function() {
+                alert('Something went wrong');
+            },
+            dataType: 'json'
+        });
+    }
+
+</script>
+{% end %}

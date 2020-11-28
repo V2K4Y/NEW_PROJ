@@ -1270,6 +1270,136 @@ class TaxonomyReorder(BaseHandler):
 #################################################
 # Delete / Duplicate Taxonomy
 
+class TaxonomyDeleteL3L4(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action')
+        template_name = None
+
+        if action == 'delete_l3':
+            template_name = 'taxonomy_delete_L3.html'
+        elif action == 'delete_l4':
+            template_name = 'taxonomy_delete_L4.html'
+
+        return self.render('admin/taxonomy/%s' % template_name)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        # Fetch all the clients data
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;'
+            wl_clients = await connection.fetch(q)
+
+        if action == 'delete_l3':
+            l3_id = int(self.get_body_argument('l3_id'))
+            test_count = 0
+
+            async with self.settings['pool'].acquire() as connection:
+                for wlc in wl_clients:
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_tests AS L5
+                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                        INNER JOIN eg_%s_section_subscription AS L3 ON L3.ID=L4.parent_id
+                        WHERE L3.ID=$1;
+                        ''' % (wlc['id'], wlc['id'])
+                    test_count = await connection.fetchval(q, l3_id)
+                    if test_count > 0:
+                        break
+
+            if test_count > 0:
+                return self.write_api_response("", False, "%s tests exist in this L3 for wl_clients." %(test_count))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # STEP 1: Delete from package mapping
+                    q = "DELETE FROM eg_l3_id_package_map WHERE l3_id = $1;"
+                    await connection.execute(q, l3_id)
+
+                    # STEP 2: Delete if L3 package existed
+                    q = '''
+                        SELECT EP.ID
+                        FROM eg_exam_packages AS EP
+                        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = EP.ID
+                        WHERE EP.level_applicable=3 AND EPMT.section_id = $1;
+                        '''
+                    packages = [_['id'] for _ in await connection.fetch(q, l3_id)]
+                    if packages:
+                        q = "DELETE FROM eg_examid_package_map_theoretical WHERE package_id = ANY($1::int[]);"
+                        await connection.execute(q, packages)
+                        q = "DELETE FROM eg_coupongroup_package_map WHERE package_id = ANY($1::int[]);"
+                        await connection.execute(q, packages)
+                        for wl_id in wl_clients:
+                            q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID = ANY($1::int[]);" % wlc['id']
+                            await connection.execute(q, packages)
+                        q = "DELETE FROM eg_exam_packages WHERE ID = ANY($1::int[]);"
+                        await connection.execute(q, packages)
+
+                    # STEP 3: Get all L4s of the L3
+                    q = "SELECT ID FROM eg_sections WHERE level = 4 AND parent_id = $1;"
+                    L4_ids = [_['id'] for _ in await connection.fetch(q, l3_id)]
+
+                    # STEP 4: Delete L4s and L3 from section_subscription table
+                    for wlc in wl_clients:
+                        q = 'DELETE FROM eg_%s_section_subscription WHERE ID=ANY($1::int[]);' % wlc['id']
+                        await connection.execute(q, L4_ids)
+
+                        q = "DELETE FROM eg_%s_section_subscription WHERE ID = $1 AND level=3;" % wlc['id']
+                        await connection.execute(q, l3_id)
+
+                    # STEP 5: Delete if it existed reordering tracking in table
+                    q = "DELETE FROM eg_tracking_exams_reordering WHERE section_id = $1;"
+                    await connection.execute(q, l3_id)
+
+                    # STEP 6: Delete L3 Tags from table
+                    q = 'DELETE FROM eg_l3_tag_name_mapping WHERE l3_id=$1;'
+                    await connection.execute(q, l3_id)
+
+                    # STEP 7: Delete L4 from global table
+                    q = 'DELETE FROM eg_sections WHERE ID=ANY($1::int[]);'
+                    await connection.execute(q, L4_ids)
+
+                    # STEP 8: Delete L3 from global table
+                    q = "DELETE FROM eg_sections WHERE ID = $1 AND level=3;"
+                    await connection.execute(q, l3_id)
+
+            return self.write_api_response(1)
+
+        elif action == 'delete_l4':
+            l4_id = int(self.get_body_argument('l4_id'))
+            test_count = 0
+
+            async with self.settings['pool'].acquire() as connection:
+                for wlc in wl_clients:
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_tests AS L5
+                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
+                        WHERE L4.ID=$1;
+                        ''' % wlc['id']
+                    test_count = await connection.fetchval(q, l4_id)
+                    if test_count > 0:
+                        break
+
+            if test_count > 0:
+                return self.write_api_response("", False, "%s test exist in this L4 for wl_clients." %(test_count))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    for wlc in wl_clients:
+                        q = 'DELETE FROM eg_%s_section_subscription WHERE ID=$1;' % wlc['id']
+                        await connection.execute(q, l4_id)
+                    q = 'DELETE FROM eg_sections WHERE ID=$1;'
+                    await connection.execute(q, l4_id)
+
+            return self.write_api_response(1)
+
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
     @userLevel6
@@ -1310,6 +1440,38 @@ class TaxonomyDeleteL5(BaseHandler):
                 q = "DELETE FROM eg_tests WHERE ID = $1;"
                 await connection.execute(q, L5_id)
         return self.redirect('/admin/taxonomy_delete/L5')
+
+
+class TaxonomyRelocate(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    def get(self):
+        return self.render('admin/taxonomy/taxonomy_relocate_L5.html')
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        source_l5_id = int(data['source_l5_id'])
+        destination_l4_id = int(data['destination_l4_id'])
+
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Ensure that no test with same name exists in destination
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                    WHERE ET.test_name IN (SELECT test_name FROM eg_tests WHERE ID=$1)
+                    AND ET.section_id=$2 AND ETM.origin_wl_id=$3;
+                    '''
+                if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
+                    return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
+
+                q = "UPDATE eg_tests SET section_id = $1 WHERE ID=$2"
+                await connection.execute(q, destination_l4_id, source_l5_id)
+
+        return self.write_api_response(1)
 
 
 class TaxonomyDuplicate(BaseHandler):
