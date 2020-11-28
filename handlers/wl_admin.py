@@ -2156,26 +2156,32 @@ class ActivityHistory(BaseHandler):
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
             show_qp_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
 
             if show_qp_review_fail:
                 show_qp_review_fail = int(show_qp_review_fail)
             
             optional_q = []; optional_q_args = []; show_qp_review_fail_optional_q = []; date_optional_q = []
+            # Start index of optional arguments
+            optional_argument_start_idx = 5
             # CASE: date
             if from_date:
-                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q_args) + 3)
+                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 # Check for show_qp_review_fail and add optional query for fail date
                 if show_qp_review_fail:
-                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date >= $%s ' % str(len(optional_q_args) + 3)
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date >= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
                     show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
                 date_optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q_args)+ 3)
+                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 # Check for show_qp_review_fail and add optional query for fail date
                 if show_qp_review_fail:
-                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date <= $%s ' % str(len(optional_q_args) + 3)
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date <= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
                     show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
                 date_optional_q.append(q); optional_q_args.append(to_date)
             
@@ -2193,7 +2199,7 @@ class ActivityHistory(BaseHandler):
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # Merge the cases
@@ -2203,15 +2209,15 @@ class ActivityHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_review_fail_date::TEXT, EQQPT.lang_code, COUNT(1) OVER() AS total_count
+                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_review_fail_date::TEXT, EQQPT.lang_code, COUNT(1) OVER() AS total_count, EU.user_email
                     FROM eg_%s_question_question_pass_tracking AS EQQPT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQPT.test_id
                     WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY EQQPT.qp_date DESC;
+                    ORDER BY EQQPT.qp_date DESC OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                qp_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                qp_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
 
                 total_count = 0
                 qdata = None
@@ -2231,7 +2237,7 @@ class ActivityHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare history DS
-            qp_history_data = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qp_date'], row['lang_code'], row['qp_review_fail_date']], qp_history))
+            qp_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qp_date'], row['lang_code'], row['qp_review_fail_date']], qp_history))
 
             # Prepare response
             response_ds = {
@@ -2249,26 +2255,31 @@ class ActivityHistory(BaseHandler):
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
             show_qc_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
 
             if show_qc_review_fail:
                 show_qc_review_fail = int(show_qc_review_fail)
             
             optional_q = []; optional_q_args = []; show_qc_review_fail_optional_q = []; date_optional_q = []
+            optional_argument_start_idx = 5
             # CASE: date
             if from_date:
-                q = 'EQQCT.qc_date >= $%s' % str(len(optional_q_args) + 3)
+                q = 'EQQCT.qc_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 # Check for show_qc_review_fail and add optional query for fail date
                 if show_qc_review_fail:
-                    show_qc_review_fail_q = 'EQQCT.qc_review_date >= $%s ' % str(len(optional_q_args) + 3)
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date >= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
                     show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
                 date_optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EQQCT.qc_date <= $%s' % str(len(optional_q_args)+ 3)
+                q = 'EQQCT.qc_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 # Check for show_qc_review_fail and add optional query for fail date
                 if show_qc_review_fail:
-                    show_qc_review_fail_q = 'EQQCT.qc_review_date <= $%s ' % str(len(optional_q_args) + 3)
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date <= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
                     show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
                 date_optional_q.append(q); optional_q_args.append(to_date)
             
@@ -2286,7 +2297,7 @@ class ActivityHistory(BaseHandler):
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # Merge the cases
@@ -2296,15 +2307,15 @@ class ActivityHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count
+                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count, EU.user_email
                     FROM eg_%s_question_quality_check_tracking AS EQQCT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQCT.test_id
                     WHERE EQQCT.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY EQQCT.qc_date DESC;
+                    ORDER BY EQQCT.qc_review_date OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                qc_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                qc_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
 
                 total_count = 0
                 qdata = None
@@ -2324,7 +2335,7 @@ class ActivityHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare history DS
-            qc_pass_history_data = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date']], qc_pass_history))
+            qc_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date']], qc_pass_history))
 
             # Prepare response
             response_ds = {
@@ -2344,35 +2355,40 @@ class ActivityHistory(BaseHandler):
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
             show_qa_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
 
             if show_qa_review_fail:
                 show_qa_review_fail = int(show_qa_review_fail)
             
             optional_q = []; optional_q_args = []
+            optional_argument_start_idx = 5
             # CASE: date
             if from_date:
-                q = 'EQQCT.qc_review_date >= $%s' % str(len(optional_q_args) + 3)
+                q = 'EQQCT.qc_review_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EQQCT.qc_review_date <= $%s' % str(len(optional_q_args)+ 3)
+                q = 'EQQCT.qc_review_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # CASE: section id
             if sec_id:
-                q = 'EQQCT.sec_id=$%s' % (len(optional_q_args) + 3)
+                q = 'EQQCT.sec_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(sec_id)
             
             # CASE: question id
             if q_id:
-                q = 'EQQCT.q_id=$%s' % (len(optional_q_args) + 3)
+                q = 'EQQCT.q_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(q_id)
 
@@ -2386,15 +2402,15 @@ class ActivityHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count, EQQCT.status
+                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count, EQQCT.status, EU.user_email
                     FROM eg_%s_question_quality_check_tracking AS EQQCT
                     INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_review_user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQCT.test_id
                     WHERE EQQCT.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY EQQCT.qc_date DESC;
+                    ORDER BY EQQCT.qc_date DESC OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                qa_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                qa_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
                 
                 total_count = 0
                 qdata = None
@@ -2414,7 +2430,7 @@ class ActivityHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare history DS
-            qa_pass_history_data = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date'] if not row['status'] else None], qa_pass_history))
+            qa_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date'] if not row['status'] else None], qa_pass_history))
 
             # Prepare response
             response_ds = {
@@ -2433,33 +2449,37 @@ class ActivityHistory(BaseHandler):
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
-            
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
             optional_q = []; optional_q_args = []
+            optional_argument_start_idx = 5
 
             # CASE: date
             if from_date:
-                q = 'QIA.date_created >= $%s' % str(len(optional_q_args) + 3)
+                q = 'QIA.date_created >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'QIA.date_created <= $%s' % str(len(optional_q_args)+ 3)
+                q = 'QIA.date_created <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
             # CASE: section id
             if sec_id:
-                q = 'QIA.sec_id = $%s' % (len(optional_q_args) + 3)
+                q = 'QIA.sec_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(sec_id)
             # CASE: question id
             if q_id:
-                q = 'QIA.q_id = $%s' % (len(optional_q_args) + 3)
+                q = 'QIA.q_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(q_id)
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q_args)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # Merge the cases
@@ -2469,15 +2489,15 @@ class ActivityHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id, COUNT(1) OVER() AS total_count, QIA.lang_code
+                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id, COUNT(1) OVER() AS total_count, QIA.lang_code, EU.user_email
                     FROM eg_%s_question_input_analytics AS QIA
                     INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
                     WHERE QIA.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY QIA.date_created DESC;
+                    ORDER BY QIA.date_created DESC OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
+                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
 
                 total_count = 0
                 qdata = None
@@ -2497,7 +2517,7 @@ class ActivityHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare edit history DS
-            edit_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['date_created'], row['lang_code']], test_edit_history))
+            edit_history = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['date_created'], row['lang_code']], test_edit_history))
 
             # Prepare response
             response_ds = {
