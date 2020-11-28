@@ -197,7 +197,7 @@ function generateTableHTML(filter_data) {
         let check_que_duplication_html = ''
         if ($('#priviledge_client').text() == 'True') check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`
         let l5_tick_html = `
-            <div class="small text-muted" title="Test QC Passed">
+            <div style="display:none;" class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
                 <span>Test QC passed</span>
             </div>`;
