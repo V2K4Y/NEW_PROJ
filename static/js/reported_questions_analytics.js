@@ -1,28 +1,69 @@
 "use strict";
 
+let RATIO_GRAPH = null;
+
 window.onload = init;
 
 function init() {
     initializeDateRangePicker();
-    getFreshdeskInsight();
+    getReportedQuestionsInsight();
 }
 
 
-function getFreshdeskInsight() {
+function getReportedQuestionsInsight() {
     let url = "/admin/reported_questions_analytics?action=get_reported_questions_analytics";
     // Aggregate DS
     let request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
         if(resp.status != 200) {
             let json_data = resp.result.data;
-            $('#visited_questions').html(json_data['visited_questions']);
-            $('#reported_questions').html(json_data['reported_questions']);
+            let unit = json_data['date_unit'];
+            let date_format = getDateFormatFromDateUnit(unit);
+            let graph_ds = {
+                'date': [],
+                'reported_ratio': [],
+            };
+
+            $.each(json_data['data'], function(_, data){
+                graph_ds['date'].push(data[0]);
+                graph_ds['reported_ratio'].push(data[1]);
+            });
+
+            createGraph(graph_ds, date_format, unit);
+        }
+    });
+}
+
+function createGraph(graph_ds, date_format, unit) {
+    RATIO_GRAPH = new Chart($('#ratio_graph'), {
+        type: 'line',
+        data: {
+            labels: graph_ds['date'],
+            datasets: [
+                {
+                    label: "Reported Questions Ratio to Visited Questions",
+                    data: graph_ds['reported_ratio']
+                },
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit
+                    }
+                }]
+            }
         }
     })
 }
 
+
 function applyFilters() {
-    getFreshdeskInsight();
+    getReportedQuestionsInsight();
 }
 
 function generateRequestDS() {
@@ -34,12 +75,9 @@ function generateRequestDS() {
         let date_range = $("#date_filter").data('daterangepicker');
         from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
         to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
-        // console.log(from_date)
-        // console.log(to_date)
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
-    // console.log(request_ds)
     return request_ds;
 }
 
@@ -69,3 +107,19 @@ function initializeDateRangePicker() {
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
     applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}

@@ -3583,16 +3583,73 @@ class ReportedQuestionsAnalytics(BaseHandler):
         to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
 
         if action == 'get_reported_questions_analytics':
-            response_ds = dict()
-
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT COUNT(ID) as reported_questions_count FROM eg_freshdesk_ticket_insight WHERE date_created BETWEEN $1 AND $2'
-                reported_questions = await connection.fetchval(q, from_date, to_date)
+                # Get visited questions dates
+                q = '''
+                    SELECT MIN(date_submitted) as from_date, MAX(date_submitted) as to_date
+                    FROM eg_160_user_report
+                    WHERE date_submitted BETWEEN $1 AND $2
+                    '''
+                visited_dates = await connection.fetchrow(q, from_date, to_date)
 
-                q = 'SELECT SUM(visited_questions_count) as visited_questions_total FROM eg_160_user_report WHERE date_submitted BETWEEN $1 AND $2'
-                visited_questions = await connection.fetchval(q, from_date, to_date)
+                # Get reported questions dates
+                q = '''
+                    SELECT MIN(date_created) as from_date, MAX(date_created) as to_date
+                    FROM eg_freshdesk_ticket_insight
+                    WHERE date_created BETWEEN $1 AND $2
+                    '''
+                reported_dates = await connection.fetchrow(q, from_date, to_date)
 
-            response_ds['reported_questions'] = reported_questions
-            response_ds['visited_questions'] = visited_questions
+                date_list = [visited_dates['from_date'], visited_dates['to_date'], reported_dates['from_date'], reported_dates['to_date']]
+                date_list = [_ for _ in date_list if _ != None]
 
-            return self.write_api_response(response_ds)
+                if date_list:
+                    start_date = min(date_list)
+                    end_date = max(date_list)
+
+                    date_unit = getDateUnitUsingDaysgap(None, [start_date, end_date])
+
+                    # Get visited questions data
+                    q = '''
+                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, SUM(visited_questions_count) as visited_questions
+                        FROM eg_160_user_report
+                        WHERE date_submitted BETWEEN $1 AND $2
+                        GROUP BY truncated_date ORDER BY truncated_date
+                        ''' % date_unit
+                    visited_questions = await connection.fetch(q, from_date, to_date)
+
+                    q = '''
+                        SELECT date_trunc('%s', date_created at time zone '-05:30') AS truncated_date, COUNT(ID) as reported_questions
+                        FROM eg_freshdesk_ticket_insight
+                        WHERE date_created BETWEEN $1 AND $2
+                        GROUP BY truncated_date ORDER BY truncated_date
+                        ''' % date_unit
+                    reported_questions = await connection.fetch(q, from_date, to_date)
+
+            if date_list:
+                visited_data = {_['truncated_date']: _['visited_questions'] for _ in visited_questions}
+                reported_data = {_['truncated_date']: _['reported_questions'] for _ in reported_questions}
+
+                response_ds = {
+                    'data': [],
+                    'date_unit': None,
+                }
+
+                ratio_data = {}
+                for date in visited_data.keys():
+                    if date not in reported_data.keys():
+                        reported_data[date] = 0
+                    
+                    ratio_of_reported = round((reported_data[date] / visited_data[date])*100, 2)
+                    ratio_data[date] = ratio_of_reported
+
+                ratio_data = OrderedDict(sorted(ratio_data.items(), key=lambda x: x[0]))
+
+                response_ds['date_unit'] = date_unit
+                response_ds['data'] = [(str(date), ratio) for date, ratio in ratio_data.items()]
+
+                self.write_api_response(response_ds)
+
+            else:
+                response_ds = {}
+                self.write_api_response(response_ds)
