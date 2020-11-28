@@ -3594,10 +3594,11 @@ class ReportedQuestionsAnalytics(BaseHandler):
 
                 # Get reported questions dates
                 q = '''
-                    SELECT MIN(date_created) as from_date, MAX(date_created) as to_date
-                    FROM eg_freshdesk_ticket_insight
-                    WHERE date_created BETWEEN $1 AND $2
-                    '''
+                    SELECT MIN(FD.date_created) as from_date, MAX(FD.date_created) as to_date
+                    FROM eg_freshdesk_ticket_insight as FD
+                    INNER JOIN eg_%s_report_questions as RQ ON FD.freshdesk_ticked_id = RQ.freshdesk_ticket_id
+                    WHERE FD.date_created BETWEEN $1 AND $2
+                    ''' % self.eg_hosttable_prefix
                 reported_dates = await connection.fetchrow(q, from_date, to_date)
 
                 date_list = [visited_dates['from_date'], visited_dates['to_date'], reported_dates['from_date'], reported_dates['to_date']]
@@ -3619,11 +3620,12 @@ class ReportedQuestionsAnalytics(BaseHandler):
                     visited_questions = await connection.fetch(q, from_date, to_date)
 
                     q = '''
-                        SELECT date_trunc('%s', date_created at time zone '-05:30') AS truncated_date, COUNT(ID) as reported_questions
-                        FROM eg_freshdesk_ticket_insight
-                        WHERE date_created BETWEEN $1 AND $2
+                        SELECT date_trunc('%s', FD.date_created at time zone '-05:30') AS truncated_date, COUNT(FD.ID) as reported_questions
+                        FROM eg_freshdesk_ticket_insight AS FD
+                        INNER JOIN eg_%s_report_question as RQ ON FD.freshdesk_ticket_id = RQ.freshdesk_ticket_id
+                        WHERE FD.date_created BETWEEN $1 AND $2
                         GROUP BY truncated_date ORDER BY truncated_date
-                        ''' % date_unit
+                        ''' % (date_unit, self.eg_hosttable_prefix)
                     reported_questions = await connection.fetch(q, from_date, to_date)
 
             response_ds = {
