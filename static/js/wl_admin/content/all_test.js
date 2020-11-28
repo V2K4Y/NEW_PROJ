@@ -148,14 +148,7 @@ function generateTableHTML(filter_data) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
         let extra_filter_option_value = $('#extra_filter_option').val();
-        if(extra_filter_option_value == 'insert_edit')
-            total_affected_questions += da[22];
-        else if(extra_filter_option_value == 'qp_perform')
-            total_affected_questions += da[23];
-        else if(extra_filter_option_value == 'qc_perform')
-            total_affected_questions += da[24];
-        else if(extra_filter_option_value == 'qa_perform')
-            total_affected_questions += da[25];
+        total_affected_questions = da[22];
 
         if(prev_exam_names != curr_exam_names) {
             html += `
@@ -197,7 +190,7 @@ function generateTableHTML(filter_data) {
         let check_que_duplication_html = ''
         if ($('#priviledge_client').text() == 'True') check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`
         let l5_tick_html = `
-            <div class="small text-muted" title="Test QC Passed">
+            <div style="display:none;" class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
                 <span>Test QC passed</span>
             </div>`;
@@ -266,8 +259,7 @@ function generateTableHTML(filter_data) {
             </tr>`;
         prev_exam_names = curr_exam_names;
     });
-    if($('#extra_filter_option').val() != '')
-        $('#total_affected_questions').html(`<b>Total Affected Questions: </b>${total_affected_questions}`);
+    $('#total_affected_questions').html($('#extra_filter_option').val() != '' ? `<b>Total question level activities: </b>${total_affected_questions}` : '');
     html = `
         <div class="col-12 table-responsive text-center table-vh">
             <table class="table table-bordered">
@@ -587,6 +579,37 @@ $('form').on('keypress', function(e) {
     }
 });
 
+$('#get_all_users_details').on('click', function(event) {
+    let is_checked = $(this).prop('checked');
+    $('#extra_filter_user_email').val('').prop('disabled', (is_checked ? true : false));
+    $('#extra_filter_option').prop('required', (is_checked ? true : false));
+    $('.checkbox_filter').prop('disabled', (is_checked || $('#extra_filter_option').val() != '' ? true : false));
+});
+
+$('#extra_filter_option').on('change', function(event) {
+    let extra_filter_val = $(this).val();
+    $('.checkbox_filter').prop('disabled', (extra_filter_val != '' ? true : false));
+    $('#extra_filter_user_email').prop('required', (extra_filter_val != '' ? true : false));
+});
+
+$('#extra_filter_user_email').on('change', function(event) {
+    let user_email = $(this).val();
+    $('.checkbox_filter').prop('disabled', (user_email != '' ? true : false));
+    $('#extra_filter_option').prop('required', (user_email != '' ? true : false));
+});
+
+$('.checkbox_filter').on('click', function(event) {
+    if($(this).prop('checked')){
+        $('#card_test_details .checkbox_filter').prop('checked', false);
+        $(this).prop('checked', true);
+        $('.extra_filter_option_container input, .extra_filter_option_container select').prop('disabled', true);
+    }
+    else{
+        $('.extra_filter_option_container input,.extra_filter_option_container select').prop('disabled', false);
+        // $('.extra_filter_option_container').css('display', 'block');
+    }
+});
+
 // ################################### UTILITY FUNCTIONS ##############################################
 function downloadCsvData() {
     if (DOWNLOAD_DUPLICATE_QUE_DATA) {
@@ -658,10 +681,17 @@ function initializeDateRangePicker() {
 }
 
 function applyFilters() {
+    if(!$('form')[0].checkValidity()) {
+        $('#test_filter_submit').click();
+        return;
+    }
     var request_ds = generateRequestDS();
     // Make sure that at-least 1 filter is filled before initiating API call
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
         generateAlert(false, "Please choose at-least 1 filter !");
+    }
+    else if($('#extra_filter_option').val() != '' && $('#get_all_users_details').prop('checked') != true && $('#extra_filter_user_email').val() == ''){
+        generateAlert(false, "Please enter User Email!");
     } else {
         updateSearchConfigState(false);
         updateTestsTable();
@@ -774,6 +804,7 @@ function noDataAction() {
         </div>`;
     $('#table_data').html(html);                                                                       // Update table
     $("#card_test_details .card-footer").html('');                                                     // Update footer
+    $('#total_affected_questions').html('');
 }
 
 function getPaginationArrayWithDots(current, last) {
