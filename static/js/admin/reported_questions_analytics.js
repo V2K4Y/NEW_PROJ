@@ -116,3 +116,10 @@ function getStandardDate(date) {
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
     return date;
 }
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    date = getStandardDate(date);
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
