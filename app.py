@@ -233,8 +233,10 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L4", handlers.admin.TaxonomyRenameL4),
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
             (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
+            (r"/admin/taxonomy_delete/L3L4", handlers.admin.TaxonomyDeleteL3L4),
             (r"/admin/taxonomy_delete/L5", handlers.admin.TaxonomyDeleteL5),
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
+            (r"/admin/taxonomy_relocate", handlers.admin.TaxonomyRelocate),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
