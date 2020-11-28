@@ -3587,9 +3587,9 @@ class ReportedQuestionsAnalytics(BaseHandler):
                 # Get visited questions dates
                 q = '''
                     SELECT MIN(date_submitted) as from_date, MAX(date_submitted) as to_date
-                    FROM eg_160_user_report
+                    FROM eg_%s_user_report
                     WHERE date_submitted BETWEEN $1 AND $2
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 visited_dates = await connection.fetchrow(q, from_date, to_date)
 
                 # Get reported questions dates
@@ -3612,10 +3612,10 @@ class ReportedQuestionsAnalytics(BaseHandler):
                     # Get visited questions data
                     q = '''
                         SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, SUM(visited_questions_count) as visited_questions
-                        FROM eg_160_user_report
+                        FROM eg_%s_user_report
                         WHERE date_submitted BETWEEN $1 AND $2
                         GROUP BY truncated_date ORDER BY truncated_date
-                        ''' % date_unit
+                        ''' % (date_unit, self.eg_hosttable_prefix)
                     visited_questions = await connection.fetch(q, from_date, to_date)
 
                     q = '''
@@ -3626,30 +3626,20 @@ class ReportedQuestionsAnalytics(BaseHandler):
                         ''' % date_unit
                     reported_questions = await connection.fetch(q, from_date, to_date)
 
+            response_ds = {
+                'data': [],
+                'date_unit': None,
+            }
             if date_list:
-                visited_data = {_['truncated_date']: _['visited_questions'] for _ in visited_questions}
                 reported_data = {_['truncated_date']: _['reported_questions'] for _ in reported_questions}
-
-                response_ds = {
-                    'data': [],
-                    'date_unit': None,
-                }
-
                 ratio_data = {}
-                for date in visited_data.keys():
+                for db_data_ds in visited_questions:
+                    date = db_data_ds['truncated_date']
                     if date not in reported_data.keys():
                         reported_data[date] = 0
-                    
-                    ratio_of_reported = round((reported_data[date] / visited_data[date])*100, 2)
+                    ratio_of_reported = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
                     ratio_data[date] = ratio_of_reported
 
-                ratio_data = OrderedDict(sorted(ratio_data.items(), key=lambda x: x[0]))
-
                 response_ds['date_unit'] = date_unit
-                response_ds['data'] = [(str(date), ratio) for date, ratio in ratio_data.items()]
-
-                self.write_api_response(response_ds)
-
-            else:
-                response_ds = {}
-                self.write_api_response(response_ds)
+                response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]
+            self.write_api_response(response_ds)
