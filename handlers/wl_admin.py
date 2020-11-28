@@ -5201,42 +5201,121 @@ class ContentAllTest(BaseHandler):
 
             # CASE: extra_filter_option
             extra_filter_inner_join = ''
-            if extra_filter_option and extra_filter_user_email:
+            if extra_filter_option:
                 # Insert or Edit Question
                 if extra_filter_option == 'insert_edit':
+                    table_name = 'eg_%s_question_input_analytics' % (self.eg_hosttable_prefix)
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                        WHERE EU.user_email = $%s 
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
                     q = '''
                         SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_input_analytics AS QIA
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
-                        WHERE EU.user_email = $%s GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
-                    option_q_selection_column = ", QIAA.total_affected_question"
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
                 
-                # Quality Check
-                elif extra_filter_option == 'qc_perform':
-                    q = '''
-                        SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                # Quality Check Pass
+                elif extra_filter_option == 'qc_pass_perform':
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
                         INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EU.user_email = $%s GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
+                    else:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EQQCT.status IS TRUE
+                        ''' %(self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
 
-                # Question Analytic
-                elif extra_filter_option == 'qa_perform':
-                    q = '''
-                        SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
+                # Question Analytic Pass
+                elif extra_filter_option == 'qa_pass_perform':
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
                         INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL 
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
+                    else:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL 
+                        ''' %(self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
+
+                # Question Analytic Fail
+                elif extra_filter_option == 'qa_fail_perform':
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EU.user_email = $%s AND EQQCT.status IS NULL AND EQQCT.qc_review_user_id IS NOT NULL 
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
+                    else:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                        WHERE EQQCT.status IS NULL AND EQQCT.qc_review_user_id IS NOT NULL 
+                        ''' %(self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
 
                 # Question Pass
-                elif extra_filter_option == 'qp_perform':
-                    q = '''
-                        SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
+                elif extra_filter_option == 'qp_pass_perform':
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
                         INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                        WHERE EU.user_email = $%s GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                        WHERE EU.user_email = $%s AND EQQPT.status IS TRUE
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
+                    else:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                        WHERE EQQPT.status IS TRUE
+                        ''' %(self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_question_pass_tracking AS EQQPT
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
 
+                # Question Fail
+                elif extra_filter_option == 'qp_fail_perform':
+                    q_condition = ''
+                    if extra_filter_user_email:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                        WHERE EU.user_email = $%s AND EQQPT.status IS NULL AND EQQPT.qp_review_fail_user_id IS NOT NULL
+                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
+                    else:
+                        q_condition = '''
+                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                        WHERE EQQPT.status IS NULL AND EQQPT.qp_review_fail_user_id IS NOT NULL
+                        ''' %(self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_question_pass_tracking AS EQQPT
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, q_condition)
+
+                if extra_filter_user_email:
+                    optional_q_args.append(extra_filter_user_email)
+                option_q_selection_column = ", QIAA.total_affected_question"
                 extra_filter_inner_join = "INNER JOIN (%s) AS QIAA ON QIAA.test_id = L5.ID" %(q)
-                optional_q_args.append(extra_filter_user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -5252,6 +5331,9 @@ class ContentAllTest(BaseHandler):
             }
             async with self.settings['pool'].acquire() as connection:
                 q_qc_last_update = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id=$1;'
+                qc_last_update = await connection.fetchval(q_qc_last_update, 1)
+
+                # q_condition is using with q_count and q_data
                 q_condition = '''
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -5264,28 +5346,29 @@ class ContentAllTest(BaseHandler):
                     %s
                     WHERE ETM.origin_wl_id=$1 %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_filter_inner_join, mod_optional_q)
+
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
                     %s
                     ''' % q_condition
+                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
+
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
                            L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
-                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, ETM.qp_count, ETM.qc_pass_count,
-                           ETM.qa_pass_count %s
+                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT %s
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
                     ''' % (option_q_selection_column, q_condition, 50, offset)
-                res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
-                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
-                qc_last_update = await connection.fetchval(q_qc_last_update, 1)
+                q_data_res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
 
             response_ds['count'] = count
             response_ds['qc_last_update'] = qc_last_update
-            for _ in res:
+
+            for _ in q_data_res:
                 sect_data = escape.json_decode(_['sect_data'])
                 marks = 0
                 total_questions = 0
@@ -5298,8 +5381,7 @@ class ContentAllTest(BaseHandler):
                     _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
                     _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
                     _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free'],
-                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed']), total_questions, total_affected_question,
-                    int(_['qp_count']), int(_['qc_pass_count']), int(_['qa_pass_count'])
+                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed']), total_questions, total_affected_question
                 ])
 
             self.write_api_response(response_ds)
