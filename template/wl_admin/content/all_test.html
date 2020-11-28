@@ -106,10 +106,16 @@
                                     <select class="form-control col-sm-4 col-md-4" id="extra_filter_option" name="extra_filter_option">
                                         <option value="">Choose Filter</option>
                                         <option value="insert_edit">Insert/Edit Que.</option>
-                                        <option value="qp_perform">Ques. Pass</option>
-                                        <option value="qc_perform">QC</option>
-                                        <option value="qa_perform">QA</option>
+                                        <option value="qp_pass_perform">Ques. Pass</option>
+                                        <option value="qp_fail_perform">Ques. Fail</option>
+                                        <option value="qc_pass_perform">QC Pass</option>
+                                        <option value="qa_pass_perform">QA Pass</option>
+                                        <option value="qa_fail_perform">QA Fail</option>
                                     </select>
+                                </div>
+                                <div class="pull-left text-muted">
+                                    <input type="checkbox" name="get_all_users_details" id="get_all_users_details" style="height: 10px;"/>
+                                    <label for="get_all_users_details">Get all users details</label>
                                 </div>
                                 <p id="total_affected_questions" style="text-align: center;"></p>
                             </div>
@@ -119,6 +125,7 @@
                         <div class="col-12 text-row justify-content-center">
                         </div>
                         <div class="col-12 text-center">
+                            <input type="submit" id="test_filter_submit" style="display: none;">
                             <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
                             <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
                         </div>
