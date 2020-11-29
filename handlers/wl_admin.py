@@ -5113,27 +5113,32 @@ class ContentAllTest(BaseHandler):
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
         
         if action == 'get_table_data_l5_tests':
-            from_date = self.get_argument('from_date', None)
-            to_date = self.get_argument('to_date', None)
+            # Exam/Test filters
             L0_id = self.get_argument('L0', None)
             L1_id = self.get_argument('L1', None)
             L2_id = self.get_argument('L2', None)
             test_visibility = self.get_argument('test_visibility', None)
-            extra_filter_option = self.get_argument('extra_filter_option', None)
-            extra_filter_user_email = self.get_argument('extra_filter_user_email', None)
-            qc_pass_percent = self.get_argument('qc_pass_percent', None)
-            qa_pass_percent = self.get_argument('qa_pass_percent', None)
-            que_pass_percent = self.get_argument('que_pass_percent', None)
-            qa_fail = self.get_argument('qa_fail', None)
             exam_name = self.get_argument('exam_name', None)
+            # Date filter
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            # Question activity filters
+            extra_question_activity_filter_type = self.get_argument('extra_filter_option', None)
+            extra_question_activity_filter_user_email = self.get_argument('extra_filter_user_email', None)
+            checkbox_que_pass_percent = self.get_argument('que_pass_percent', None)
+            checkbox_qc_pass_percent = self.get_argument('qc_pass_percent', None)
+            checkbox_qc_review_pass_percent = self.get_argument('qa_pass_percent', None)
+            checkbox_qc_review_fail_count = self.get_argument('qa_fail', None)
+            # Pagination filter
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
+
             '''
-            option_q_selection_column variable will be used
-            when we want insert/edit total_affected question count under extra_filter_option,
-            This variable store the columns name for sql query
+            "extra_question_activity_filter_affected_question_column" variable is used to mention the name of the column name
+            in the query which will have the count of affected questions for the situation mentioned by filter "extra_question_activity_filter_type"
+            However when the filter "extra_question_activity_filter_type" is not passed from frontend, it remains empty and doesn't affects the standard query.
             '''
-            option_q_selection_column = ''  
+            extra_question_activity_filter_affected_question_column = ''  
 
             # Validate and convert "test_visibility" for internal use, when its not "None"
             if test_visibility is not None:
@@ -5149,172 +5154,217 @@ class ContentAllTest(BaseHandler):
                     return self.write_api_response("", False, "Please enter minimum 3 characters for searching")
 
             ###################################################
+
+            # Pre-process date argument if passed
+            if from_date:
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            if to_date:
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+
             optional_q = []
             optional_q_args = []
+            start_idx_optional_arguments = 2
 
-            # CASE: Date
-            if from_date:
-                q = 'ETM.date_created >= $%s' % str(len(optional_q)+2)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-            if to_date:
-                q = 'ETM.date_created <= $%s' % str(len(optional_q)+2)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: Filter on date columns of "eg_test_meta". It should only be used when no question level activity filter is being passed
+            if not extra_question_activity_filter_type:
+                if checkbox_que_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qp_activity"
+                elif checkbox_qc_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_pass_activity"
+                elif checkbox_qc_review_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_review_pass_activity"
+                elif checkbox_qc_review_fail_count:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_review_fail_activity"
+                else:
+                    # This is the default test creation date column. When no question level and checkbox filters are passed, then we fall back to test creation date
+                    test_meta_date_filter_date_col_name = "ETM.date_created"
+                if from_date:
+                    q = '%s >= $%s' % (test_meta_date_filter_date_col_name, str(len(optional_q_args) + start_idx_optional_arguments))
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = '%s <= $%s' % (test_meta_date_filter_date_col_name, str(len(optional_q_args) + start_idx_optional_arguments))
+                    optional_q.append(q); optional_q_args.append(to_date)
             # CASE: L0_Id
             if L0_id:
-                q = "L0.id=$%s" % str(len(optional_q)+2)
+                q = "L0.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L0_id))
             # CASE: L1_ID
             if L1_id:
-                q = "L1.id=$%s" % str(len(optional_q)+2)
+                q = "L1.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L1_id))
             # CASE: L2_ID
             if L2_id:
-                q = "L2.id=$%s" % str(len(optional_q)+2)
+                q = "L2.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L2_id))
             # CASE: test_visibility
             if test_visibility is not None:
-                q = 'ETM.visibility=$%s' % str(len(optional_q)+2)
+                q = 'ETM.visibility=$%s' % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
-            # CASE: qc_pass_percent
-            if qc_pass_percent:
-                q = "ETM.qc_completed=$%s" % str(len(optional_q)+2)
-                optional_q.append(q); optional_q_args.append(qc_pass_percent)
-            # CASE: qa_pass_percent
-            if qa_pass_percent:
-                q = "ETM.qc_review_completed>=$%s" % str(len(optional_q)+2)
-                optional_q.append(q); optional_q_args.append(qa_pass_percent)
-            # CASE: que_pass_percent
-            if que_pass_percent:
-                q = "ETM.qp_percent=$%s" % str(len(optional_q)+2)
-                optional_q.append(q); optional_q_args.append(que_pass_percent)
-            # CASE: qa_fail
-            if qa_fail:
-                q = "ETM.qc_review_fail_count>=$%s" % str(len(optional_q)+2)
+            # CASE: checkbox_que_pass_percent
+            if checkbox_que_pass_percent:
+                q = "ETM.qp_percent = $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_que_pass_percent)
+            # CASE: checkbox_qc_pass_percent
+            if checkbox_qc_pass_percent:
+                q = "ETM.qc_completed = $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_qc_pass_percent)
+            # CASE: checkbox_qc_review_pass_percent
+            if checkbox_qc_review_pass_percent:
+                q = "ETM.qc_review_completed >= $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_qc_review_pass_percent)
+            # CASE: checkbox_qc_review_fail_count
+            if checkbox_qc_review_fail_count:
+                q = "ETM.qc_review_fail_count >= $%s" % str(len(optional_q) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'))
 
-            # CASE: extra_filter_option
-            extra_filter_inner_join = ''
-            if extra_filter_option:
+            # CASE: extra_question_activity_filter_type
+            extra_question_activity_filter_query_inner_join = ""
+
+            if extra_question_activity_filter_type:
+                extra_question_activity_filter_query_optional_conditions = []
+
+                def getFilerStringFromOptionalArguments():
+                    conditional_string = " AND ".join(extra_question_activity_filter_query_optional_conditions)
+                    if conditional_string:
+                        return "WHERE %s" % conditional_string
+                    else:
+                        return ""
+
+                # Below keys are as per the "query" arguments sent from the front-end.
+                # Therefore any change in the query argument should be reflecetd in both the places
+                date_table_mapping_as_per_filter_type = {
+                    'insert_edit': 'AT.date_created',
+                    'qp_pass_perform': 'AT.qp_date',
+                    'qp_fail_perform': 'AT.qp_review_fail_date',
+                    'qc_pass_perform': 'AT.qc_date',
+                    'qa_pass_perform': 'AT.qc_review_date',
+                    'qa_fail_perform': 'AT.qc_review_date',
+                }
+                if extra_question_activity_filter_type not in date_table_mapping_as_per_filter_type:
+                    return self.write_api_response("", False, "Invalid 'extra_question_activity_filter_type'")
+
+                if extra_question_activity_filter_user_email:
+                    q = 'EU.user_email = $%s' % str(len(optional_q_args) + start_idx_optional_arguments)
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(extra_question_activity_filter_user_email)           # Append to parent query arguments array for getting passed in final query
+
+                if from_date:
+                    q = '%s >= $%s' % (date_table_mapping_as_per_filter_type[extra_question_activity_filter_type], str(len(optional_q_args) + start_idx_optional_arguments))
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(from_date)                                           # Append to parent query arguments array for getting passed in final query
+
+                if to_date:
+                    q = '%s <= $%s' % (date_table_mapping_as_per_filter_type[extra_question_activity_filter_type], str(len(optional_q_args) + start_idx_optional_arguments))
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(to_date)                                             # Append to parent query arguments array for getting passed in final query
+
                 # Insert or Edit Question
-                if extra_filter_option == 'insert_edit':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
-                        WHERE EU.user_email = $%s 
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_input_analytics AS QIA
+                if extra_question_activity_filter_type == 'insert_edit':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_input_analytics AS AT
+                        %s
                         %s
                         GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
-                
-                # Quality Check Pass
-                elif extra_filter_option == 'qc_pass_perform':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    else:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EQQCT.status IS TRUE
-                        ''' %(self.eg_hosttable_prefix)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
-                        %s
-                        GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
-
-                # Question Analytic Pass
-                elif extra_filter_option == 'qa_pass_perform':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL 
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    else:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL 
-                        ''' %(self.eg_hosttable_prefix)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
-                        %s
-                        GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
-
-                # Question Analytic Fail
-                elif extra_filter_option == 'qa_fail_perform':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EU.user_email = $%s AND EQQCT.status IS NULL AND EQQCT.qc_review_user_id IS NOT NULL 
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    else:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                        WHERE EQQCT.status IS NULL AND EQQCT.qc_review_user_id IS NOT NULL 
-                        ''' %(self.eg_hosttable_prefix)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_quality_check_tracking AS EQQCT
-                        %s
-                        GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
 
                 # Question Pass
-                elif extra_filter_option == 'qp_pass_perform':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                        WHERE EU.user_email = $%s AND EQQPT.status IS TRUE
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    else:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                        WHERE EQQPT.status IS TRUE
-                        ''' %(self.eg_hosttable_prefix)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_question_pass_tracking AS EQQPT
+                elif extra_question_activity_filter_type == 'qp_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qp_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_question_pass_tracking AS AT
+                        %s
                         %s
                         GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
 
                 # Question Fail
-                elif extra_filter_option == 'qp_fail_perform':
-                    q_condition = ''
-                    if extra_filter_user_email:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                        WHERE EU.user_email = $%s AND EQQPT.status IS NULL AND EQQPT.qp_review_fail_user_id IS NOT NULL
-                        ''' %(self.eg_hosttable_prefix, len(optional_q)+2)
-                    else:
-                        q_condition = '''
-                        INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                        WHERE EQQPT.status IS NULL AND EQQPT.qp_review_fail_user_id IS NOT NULL
-                        ''' %(self.eg_hosttable_prefix)
-                    q = '''
-                        SELECT test_id, COUNT(1) OVER() AS total_affected_question FROM eg_%s_question_question_pass_tracking AS EQQPT
+                elif extra_question_activity_filter_type == 'qp_fail_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qp_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS NULL AND AT.qp_review_fail_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_question_pass_tracking AS AT
+                        %s
                         %s
                         GROUP BY test_id
-                        ''' % (self.eg_hosttable_prefix, q_condition)
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
 
-                if extra_filter_user_email:
-                    optional_q_args.append(extra_filter_user_email)
-                option_q_selection_column = ", QIAA.total_affected_question"
-                extra_filter_inner_join = "INNER JOIN (%s) AS QIAA ON QIAA.test_id = L5.ID" %(q)
+                # QC Pass
+                elif extra_question_activity_filter_type == 'qc_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s 
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                # QA Pass
+                elif extra_question_activity_filter_type == 'qa_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE AND AT.qc_review_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                # QA Fail
+                elif extra_question_activity_filter_type == 'qa_fail_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS NULL AND AT.qc_review_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                extra_question_activity_filter_affected_question_column = ", QIAA.total_affected_question"
+                extra_question_activity_filter_query_inner_join = "INNER JOIN (%s) AS QIAA ON QIAA.test_id = L5.ID" % extra_question_activity_filter_query
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -5344,14 +5394,14 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_%s_section_subscription LL4 ON LL4.ID = L4.ID
                     %s
                     WHERE ETM.origin_wl_id=$1 %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_filter_inner_join, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
 
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
                     %s
                     ''' % q_condition
-                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
+                total_l5_count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
@@ -5361,26 +5411,27 @@ class ContentAllTest(BaseHandler):
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
-                    ''' % (option_q_selection_column, q_condition, 50, offset)
+                    ''' % (extra_question_activity_filter_affected_question_column, q_condition, 50, offset)
                 q_data_res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
 
-            response_ds['count'] = count
+            response_ds['count'] = total_l5_count
+            response_ds['total_affected_question'] = 0
             response_ds['qc_last_update'] = qc_last_update
 
-            for _ in q_data_res:
-                sect_data = escape.json_decode(_['sect_data'])
+            for db_row in q_data_res:
+                sect_data = escape.json_decode(db_row['sect_data'])
                 marks = 0
                 total_questions = 0
-                total_affected_question = _['total_affected_question'] if 'total_affected_question' in _ else 0
+                response_ds['total_affected_question'] += db_row['total_affected_question'] if 'total_affected_question' in db_row else 0
                 for val in sect_data.values():
                     marks += val['max_marks']
                     total_questions += val['q_count']
-                    
+
                 response_ds['paged_results'].append([
-                    _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
-                    _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
-                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free'],
-                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed']), total_questions, total_affected_question
+                    db_row['l0_id'], db_row['l1_id'], db_row['l2_id'], db_row['l3_id'], db_row['l4_id'], db_row['l5_id'],
+                    db_row['l0_name'], db_row['l1_name'], db_row['l2_name'], db_row['l3_name'], db_row['l4_name'], db_row['l5_name'],
+                    db_row['visibility'], db_row['date_created'], db_row['duration'], marks, db_row['lang_supported'], db_row['test_free'],
+                    int(db_row['qc_completed']), db_row['test_qc_pass'], int(db_row['qc_review_completed']), total_questions
                 ])
 
             self.write_api_response(response_ds)

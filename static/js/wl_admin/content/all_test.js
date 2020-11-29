@@ -82,7 +82,7 @@ function updateTestsTable(page_id=1) {
     Promise.all(pending_promises).then(function() {
         if(TEST_DATA['paged_results'].length) {
             // Draw paginated data on table
-            var html_table = generateTableHTML(TEST_DATA['paged_results']);
+            var html_table = generateTableHTML(TEST_DATA['paged_results'], TEST_DATA['total_affected_question']);
             // Update pagination numbers with correct URLs
             var html_footer = "";
             var no_of_pages = Math.ceil(TEST_DATA['count'] / 50);
@@ -124,10 +124,9 @@ function updateTestsTable(page_id=1) {
     })
 }
 
-function generateTableHTML(filter_data) {
+function generateTableHTML(filter_data, total_affected_questions) {
     var html = "";
     var prev_exam_names = null;
-    var total_affected_questions = 0;
 
     var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
     function serachKeyHighlighter(full_name) {
@@ -148,7 +147,6 @@ function generateTableHTML(filter_data) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
         let extra_filter_option_value = $('#extra_filter_option').val();
-        total_affected_questions = da[22];
 
         if(prev_exam_names != curr_exam_names) {
             html += `
@@ -606,7 +604,6 @@ $('.checkbox_filter').on('click', function(event) {
     }
     else{
         $('.extra_filter_option_container input,.extra_filter_option_container select').prop('disabled', false);
-        // $('.extra_filter_option_container').css('display', 'block');
     }
 });
 
@@ -703,6 +700,15 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    // Uncheck the checkbox filters at the top and enable them
+    $('#card_test_details .checkbox_filter').prop('checked', false).prop('disabled', false);
+    // Uncheck the check box filter for "all user details" and enable it
+    $('#get_all_users_details').prop('checked', false).prop('disabled', false);
+    // Enable the user email input
+    $('#extra_filter_user_email').prop('disabled', false);
+    // Enable extra filter dropdown
+    $('#extra_filter_option').prop('disabled', false);
+    // Select the first option for the test visibility filter
     $(`#test_visibility`)[0].selectedIndex = 0;
     cascadeClear('L0');
     updateSearchConfigState(false);
@@ -737,7 +743,6 @@ function generateRequestDS() {
     let qa_pass_percent = $('#qa_pass_percent').prop('checked') == true ? $('#qa_pass_percent').val() : null;
     let que_pass_percent = $('#que_pass_percent').prop('checked') == true ? $('#que_pass_percent').val() : null;
     let qa_fail = $('#qa_fail').prop('checked') == true ? $('#qa_fail').val() : null;
-    
 
     request_ds['qc_pass_percent'] = qc_pass_percent;
     request_ds['qa_pass_percent'] = qa_pass_percent;
