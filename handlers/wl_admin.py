@@ -5196,7 +5196,7 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(que_pass_percent)
             # CASE: qa_fail
             if qa_fail:
-                q = "ETM.qa_failed_count>=$%s" % str(len(optional_q)+2)
+                q = "ETM.qc_review_fail_count>=$%s" % str(len(optional_q)+2)
                 optional_q.append(q); optional_q_args.append(os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'))
 
             # CASE: extra_filter_option
@@ -5204,7 +5204,6 @@ class ContentAllTest(BaseHandler):
             if extra_filter_option:
                 # Insert or Edit Question
                 if extra_filter_option == 'insert_edit':
-                    table_name = 'eg_%s_question_input_analytics' % (self.eg_hosttable_prefix)
                     q_condition = ''
                     if extra_filter_user_email:
                         q_condition = '''

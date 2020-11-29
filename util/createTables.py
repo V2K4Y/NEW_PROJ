@@ -125,13 +125,13 @@ To store meta data of tests
         Store count of completed qc pass in a test
     • qc_review_completed
         Store percentage of completed qc review pass of questions in a test
-    • qa_pass_count
-        Store count of completed qa pass in a test
+    • qc_review_pass_count
+        Store count of completed qc review pass in a test
     • qp_percent
         Store percentage of completed question pass in a test
     • qp_count
         Store count of completed question pass in a test
-    • qa_failed_count
+    • qc_review_fail_count
         Store count of completed qc review failed of questions in a test
     • test_qc_pass
         if the qc passed in L5 level then it will be true.
@@ -142,8 +142,8 @@ Note: The value of below mentioned columns will be updated from the script (util
       3. qc_completed
       4. qc_pass_count
       4. qc_review_completed
-      6. qa_pass_count
-      7. qa_failed_count
+      6. qc_review_pass_count
+      7. qc_review_fail_count
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -161,11 +161,15 @@ CREATE TABLE eg_test_meta (
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
     qp_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
     qp_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qp_activity TIMESTAMP WITH TIME ZONE,
     qc_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
     qc_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_pass_activity TIMESTAMP WITH TIME ZONE,
     qc_review_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
-    qa_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
-    qa_failed_count NUMERIC(4) NOT NULL DEFAULT 0,
+    qc_review_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_review_pass_activity TIMESTAMP WITH TIME ZONE,
+    qc_review_fail_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_review_fail_activity TIMESTAMP WITH TIME ZONE,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
