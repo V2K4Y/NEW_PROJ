@@ -125,6 +125,10 @@ async def main():
                 total_questions = sum([sec_data['q_count']  for sec_id, sec_data in sec_decoded.items()])
                 total_question_all_lang = total_questions * len(lang_decoded)
 
+                if db_row_test['test_id'] not in test_quality_details:
+                    # There can be certain tests in which no question level activity data is tracked. We can skip those cases.
+                    continue
+
                 test_quality_details_handle = test_quality_details[db_row_test['test_id']]
 
                 # Que Pass Calculation
