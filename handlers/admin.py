@@ -3596,7 +3596,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(FD.date_created) as from_date, MAX(FD.date_created) as to_date
                     FROM eg_freshdesk_ticket_insight as FD
-                    INNER JOIN eg_%s_report_questions as RQ ON FD.freshdesk_ticked_id = RQ.freshdesk_ticket_id
+                    INNER JOIN eg_%s_report_question as RQ ON FD.freshdesk_ticket_id = RQ.freshdesk_ticket_id
                     WHERE FD.date_created BETWEEN $1 AND $2
                     ''' % self.eg_hosttable_prefix
                 reported_dates = await connection.fetchrow(q, from_date, to_date)
