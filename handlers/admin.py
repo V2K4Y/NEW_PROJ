@@ -3571,10 +3571,12 @@ class FixPassageOrderSign(BaseHandler):
 
 
 class ReportedQuestionsAnalytics(BaseHandler):
+    @privdomainauthenticated
     @userLevel6
     async def get(self):
         return self.render("admin/reported_questions_analytics.html", rdata=self.eg_hosttable_meta)
 
+    @privdomainauthenticated
     @userLevel6
     async def post(self):
         action = self.get_argument('action')
