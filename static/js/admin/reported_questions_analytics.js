@@ -1,6 +1,6 @@
 "use strict";
 
-window.onload = init;
+window.onload = init();
 
 function init() {
     initializeDateRangePicker();
@@ -56,12 +56,7 @@ function createGraph(graph_ds, date_format, unit) {
                 }]
             }
         }
-    })
-}
-
-
-function applyFilters() {
-    getReportedQuestionsInsight();
+    });
 }
 
 function generateRequestDS() {
@@ -103,7 +98,7 @@ function initializeDateRangePicker() {
 }
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+    getReportedQuestionsInsight();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
 function getStandardDate(date) {

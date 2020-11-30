@@ -3623,17 +3623,17 @@ class ReportedQuestionsAnalytics(BaseHandler):
             }
             if len(reported_questions) != 0:
                 reported_data = {_['truncated_date']: _['reported_questions'] for _ in reported_questions}
-                ratio_data = {}
+                ratio_data = dict()
                 for db_data_ds in visited_questions:
                     date = db_data_ds['truncated_date']
                     if date not in reported_data.keys():
                         ratio_data[date] = 0
                     else:
-                        if db_data_ds['visited_questions'] == None:
+                        if db_data_ds['visited_questions'] is None:
                             ratio_data[date] = 0
                         else:
-                            ratio_of_reported = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
-                            ratio_data[date] = ratio_of_reported
+                            ratio_data[date] = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
+
                 response_ds['date_unit'] = date_unit
                 response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]
             self.write_api_response(response_ds)
