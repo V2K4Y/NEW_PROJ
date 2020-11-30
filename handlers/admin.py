@@ -3608,10 +3608,9 @@ class ReportedQuestionsAnalytics(BaseHandler):
 
                     # Get reported questions data
                     q = '''
-                        SELECT date_trunc('%s', FD.date_created at time zone '-05:30') AS truncated_date, COUNT(FD.ID) as reported_questions
-                        FROM eg_freshdesk_ticket_insight AS FD
-                        INNER JOIN eg_%s_report_question as RQ ON FD.freshdesk_ticket_id = RQ.freshdesk_ticket_id
-                        WHERE FD.date_created BETWEEN $1 AND $2
+                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, COUNT(ID) as reported_questions
+                        FROM eg_%s_report_question
+                        WHERE date_submitted BETWEEN $1 AND $2
                         GROUP BY truncated_date ORDER BY truncated_date
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     reported_questions = await connection.fetch(q, from_date, to_date)
@@ -3626,13 +3625,13 @@ class ReportedQuestionsAnalytics(BaseHandler):
                 for db_data_ds in visited_questions:
                     date = db_data_ds['truncated_date']
                     if date not in reported_data.keys():
-                        reported_data[date] = 0
+                        ratio_data[date] = 0
+                    else:
                         if db_data_ds['visited_questions'] == None:
                             ratio_data[date] = 0
                         else:
                             ratio_of_reported = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
                             ratio_data[date] = ratio_of_reported
-
                 response_ds['date_unit'] = date_unit
                 response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]
             self.write_api_response(response_ds)
