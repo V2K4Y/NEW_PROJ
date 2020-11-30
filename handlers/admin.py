@@ -3571,9 +3571,11 @@ class FixPassageOrderSign(BaseHandler):
 
 
 class ReportedQuestionsAnalytics(BaseHandler):
+    @userLevel6
     async def get(self):
         return self.render("admin/reported_questions_analytics.html", rdata=self.eg_hosttable_meta)
 
+    @userLevel6
     async def post(self):
         action = self.get_argument('action')
 
@@ -3592,23 +3594,8 @@ class ReportedQuestionsAnalytics(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 visited_dates = await connection.fetchrow(q, from_date, to_date)
 
-                # Get reported questions dates
-                q = '''
-                    SELECT MIN(FD.date_created) as from_date, MAX(FD.date_created) as to_date
-                    FROM eg_freshdesk_ticket_insight as FD
-                    INNER JOIN eg_%s_report_question as RQ ON FD.freshdesk_ticket_id = RQ.freshdesk_ticket_id
-                    WHERE FD.date_created BETWEEN $1 AND $2
-                    ''' % self.eg_hosttable_prefix
-                reported_dates = await connection.fetchrow(q, from_date, to_date)
-
-                date_list = [visited_dates['from_date'], visited_dates['to_date'], reported_dates['from_date'], reported_dates['to_date']]
-                date_list = [_ for _ in date_list if _ != None]
-
-                if date_list:
-                    start_date = min(date_list)
-                    end_date = max(date_list)
-
-                    date_unit = getDateUnitUsingDaysgap(None, [start_date, end_date])
+                if visited_dates['from_date'] != None and visited_dates['to_date'] != None:
+                    date_unit = getDateUnitUsingDaysgap(None, [visited_dates['from_date'], visited_dates['to_date']])
 
                     # Get visited questions data
                     q = '''
@@ -3619,6 +3606,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     visited_questions = await connection.fetch(q, from_date, to_date)
 
+                    # Get reported questions data
                     q = '''
                         SELECT date_trunc('%s', FD.date_created at time zone '-05:30') AS truncated_date, COUNT(FD.ID) as reported_questions
                         FROM eg_freshdesk_ticket_insight AS FD
@@ -3630,17 +3618,20 @@ class ReportedQuestionsAnalytics(BaseHandler):
 
             response_ds = {
                 'data': [],
-                'date_unit': None,
+                'date_unit': None
             }
-            if date_list:
+            if len(reported_questions) != 0:
                 reported_data = {_['truncated_date']: _['reported_questions'] for _ in reported_questions}
                 ratio_data = {}
                 for db_data_ds in visited_questions:
                     date = db_data_ds['truncated_date']
                     if date not in reported_data.keys():
                         reported_data[date] = 0
-                    ratio_of_reported = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
-                    ratio_data[date] = ratio_of_reported
+                        if db_data_ds['visited_questions'] == None:
+                            ratio_data[date] = 0
+                        else:
+                            ratio_of_reported = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
+                            ratio_data[date] = ratio_of_reported
 
                 response_ds['date_unit'] = date_unit
                 response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]

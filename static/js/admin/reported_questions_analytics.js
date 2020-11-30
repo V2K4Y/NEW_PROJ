@@ -1,7 +1,5 @@
 "use strict";
 
-let RATIO_GRAPH = null;
-
 window.onload = init;
 
 function init() {
@@ -35,7 +33,7 @@ function getReportedQuestionsInsight() {
 }
 
 function createGraph(graph_ds, date_format, unit) {
-    RATIO_GRAPH = new Chart($('#ratio_graph'), {
+    let RATIO_GRAPH = new Chart($('#ratio_graph'), {
         type: 'line',
         data: {
             labels: graph_ds['date'],
