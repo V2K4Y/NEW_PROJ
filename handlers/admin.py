@@ -3610,7 +3610,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
 
                     # Get reported questions data
                     q = '''
-                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, COUNT(ID) as reported_questions
+                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, COUNT(1) as reported_questions
                         FROM eg_%s_report_question
                         WHERE date_submitted BETWEEN $1 AND $2
                         GROUP BY truncated_date ORDER BY truncated_date

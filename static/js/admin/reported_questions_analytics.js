@@ -1,5 +1,6 @@
 "use strict";
 
+let RATIO_GRAPH = null;
 window.onload = init();
 
 function init() {
@@ -9,6 +10,10 @@ function init() {
 
 
 function getReportedQuestionsInsight() {
+
+    let load_animation_node = $('#ratio_graph .canvasWrapper');
+    toggleLoadAnimation(load_animation_node, 'on');
+
     let url = "/admin/reported_questions_analytics?action=get_reported_questions_analytics";
     // Aggregate DS
     let request_ds = generateRequestDS();
@@ -27,20 +32,35 @@ function getReportedQuestionsInsight() {
                 graph_ds['reported_ratio'].push(data[1]);
             });
 
-            createGraph(graph_ds, date_format, unit);
+            createGraph(graph_ds, date_format, unit, function() {
+                toggleLoadAnimation(load_animation_node, 'off');
+            });
         }
     });
 }
 
-function createGraph(graph_ds, date_format, unit) {
-    let RATIO_GRAPH = new Chart($('#ratio_graph'), {
+function createGraph(graph_ds, date_format, unit, removeLoadingAnimationCallback) {
+
+    if (RATIO_GRAPH != null) {
+        RATIO_GRAPH.destroy();
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#ratio_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#ratio_graph .canvasAreaWrapper canvas').prop('height', 50);             // Explicit height setting
+
+    RATIO_GRAPH = new Chart($('#ratio_graph canvas'), {
+        responsive: true,
         type: 'line',
         data: {
             labels: graph_ds['date'],
             datasets: [
                 {
                     label: "Reported Questions Ratio to Visited Questions",
-                    data: graph_ds['reported_ratio']
+                    data: graph_ds['reported_ratio'],
+                    fill: false,
+                    borderColor: "#36a2eb",
+                    yAxisID: 'y-axis-1'
                 },
             ]
         },
@@ -52,11 +72,36 @@ function createGraph(graph_ds, date_format, unit) {
                     time: {
                         tooltipFormat: date_format,
                         unit: unit
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        minRotation: 30,
+                        maxRotation: 60
                     }
-                }]
-            }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Percent of Reported Questions',
+                        }
+                    }
+                ],
+            },
+            tooltips: {
+                mode: 'index',
+                intersect: false
+            },
+            maintailAspectRatio: false,
         }
     });
+
+    removeLoadingAnimationCallback();
 }
 
 function generateRequestDS() {
@@ -115,4 +160,24 @@ function localDatetimeString(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function toggleLoadAnimation(container_node, state) {
+    /*  Add remove loading animation on the given "container_node" */
+    let cn = $(container_node);
+    if(state == 'off') {
+        // Fade-Out loader and remove from DOM
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => {
+            element.fadeOut(400, function() {
+                element.remove();
+            });
+        });
+    } else if (state == 'on') {
+        // Add loader
+        let html = `<div class="load-amination-modal" style="display: none;"></div><div class="load-animation" style="display: none;"></div>`;
+        cn.append(html);
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => { element.fadeIn() });
+    }
 }
