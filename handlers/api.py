@@ -4918,16 +4918,24 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             async with pool.acquire() as connection:
                 # Purpose of this query is to satisfy the need of package_name and validity for google e-commerce analytics tacking and mo engage tracking.
                 q = '''
-                    SELECT EEPWC.pack_name, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWC
-                    INNER JOIN eg_exam_packages AS EEP ON EEPWC.id = EEP.id
-                    WHERE EEPWC.id = $1;
+                    SELECT EEPWC.pack_name, EP.validity, L0.ID AS l0_id
+                    FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EP ON EEPWC.id = EP.id
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EEPWC.id = $1
+                    GROUP BY (EEPWC.pack_name, EP.validity, L0.ID);
                     ''' % eg_hosttable_prefix
                 bought_package_data = await connection.fetchrow(q, package_id)
 
             bought_package_name = bought_package_data['pack_name']
             bought_package_validity = bought_package_data['validity']
+            bought_package_category_id = bought_package_data['l0_id']
 
-            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name), bought_package_validity, gateway_type)).encode()).decode()
+            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name), bought_package_validity, gateway_type, bought_package_category_id)).encode()).decode()
             # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
@@ -5707,6 +5715,35 @@ class GenericHandler(BaseHandler):
             response_ds = {
                 'exam_menu_url': exam_menu_url
             }
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_package_category_details':
+            package_id = int(self.get_argument('package_id'))
+            exam_id = self.get_argument('exam_id', None)
+
+            optional_q = ''; optional_q_args = []
+            if exam_id:
+                exam_id = int(exam_id)
+                optional_q = 'AND L2.ID=$2'
+                optional_q_args.append(exam_id)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=EP.ID
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EP.ID=$1 %s;
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                res = await connection.fetchrow(q, package_id, *optional_q_args)
+            if not res:
+                return self.write_api_response("", False, "Invalid Package Id")
+            
+            response_ds = dict(res)
             return self.write_api_response(response_ds)
 
         else:

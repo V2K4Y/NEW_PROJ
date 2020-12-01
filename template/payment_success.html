@@ -28,6 +28,16 @@
     </script>
     <!-- Mo Engage Start -->
     <script>
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
         try {
             (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
 
@@ -109,16 +119,6 @@
     </script>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1"/></noscript>
     <script>
-        function getUrlArgument(arg) {
-            var vars = {};
-            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
-                vars[key] = value;
-            });
-            if (arg in vars) {
-                return decodeURIComponent(vars[arg]);
-            }
-            return "";
-        }
         if (getUrlArgument('q')) {
             var raw = atob(getUrlArgument('q'));
             var data = raw.split('+');
@@ -166,6 +166,23 @@
             let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[2]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[2]}" width="1" height="1" border="0" alt=""></iframe>`;
             $('head').append(ts_tradetracker_code);
 
+        }
+    </script>
+    <script>
+        if (getUrlArgument('q')) {
+            var raw = atob(getUrlArgument('q'));
+            var data = raw.split('+');
+
+            vizLayer = {
+                type: 'thank_you',
+                orderid: data[2],
+                orderprice: parseFloat(data[0]),
+                currency: 'INR',
+                pid1: parseInt(data[3]),
+                catid1: parseInt(data[7]),
+                price1: parseFloat(data[0]),
+                quantity1: 1
+            };
         }
     </script>
     {% end %}
