@@ -63,43 +63,45 @@
     {% if request.host == 'testseries.edugorilla.com' %}
     <!-- Facebook Pixel Code -->
     <script>
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '234225377664211');
-        fbq('track', 'PageView');
+        try {
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '234225377664211');
+            fbq('track', 'PageView');
 
-        
-        let url_param = new URLSearchParams(window.location.search);
-        let param_list = url_param['q'].split(" ");
+            
+            let url_param = new URLSearchParams(window.location.search);
+            let param_list = url_param['q'].split(" ");
 
 
-        let sku_id = toString(Math.floor(1000000000 + Math.random() * 9000000000)) + window.location.pathname.slice(1).split("/")+param_list[4]
+            let sku_id = toString(Math.floor(1000000000 + Math.random() * 9000000000)) + window.location.pathname.slice(1).split("/")+param_list[4]
 
-        //Payment Complete
-        fbq('track', 'Purchase',
-        // begin parameter object data
-        {
-            value: param_list[0],
-            currency: 'INR',
-            validity: param_list[5],
-            contents: [
+            //Payment Complete
+            fbq('track', 'Purchase',
+            // begin parameter object data
             {
-                id: param_list[3],
-                quantity: 1
-            }],
-            content_name: param_list[4],
-            content_ids: sku_id,
-            content_type: param_list[4],
-            payment_type: param_list[6]
-        }
-        // end parameter object data
-        );
+                value: param_list[0],
+                currency: 'INR',
+                validity: param_list[5],
+                contents: [
+                {
+                    id: param_list[3],
+                    quantity: 1
+                }],
+                content_name: param_list[4],
+                content_ids: sku_id,
+                content_type: param_list[4],
+                payment_type: param_list[6]
+            }
+            // end parameter object data
+            );
+        } catch (e) {}
     </script>
     <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
     <script src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
