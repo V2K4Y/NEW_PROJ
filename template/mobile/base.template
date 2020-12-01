@@ -218,7 +218,7 @@
                     <li>
                         {% if r_data.get('contact_no') %}
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <a onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
+                        <a onclick="initiatePhone('{{ r_data['contact_no'] }}');ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
                         {% else %}
                         <a href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span> Contact Us</a>
                         {% end %}
@@ -317,6 +317,16 @@
                     </div>
                 </div>
                 <!--activation div close -->
+
+                <div class="modal fade" id="phone_no_available_time">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-body text-center">
+                                <p style="margin: 0;">Available Time: <span id="available_time"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
@@ -779,6 +789,17 @@
             xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
             xhttp.send(data);
             // // Request End
+        }
+
+        function initiatePhone(phone_no) {
+            let current_hour = new Date().getHours();
+            if (current_hour >= 10 && current_hour < 19) {
+                location.href = `tel:+91-${phone_no}`;
+            }
+            else {
+                $('#available_time').html('10am - 7pm');
+                $('#phone_no_available_time').modal('show');
+            }
         }
     </script>
     {% end %}

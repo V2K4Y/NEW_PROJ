@@ -618,6 +618,14 @@
 			}]
 		}
 	</script>
+	<script>
+		var vizLayer = {
+			type: 'category_page',
+			catid: parseInt('{{ data['L0_id'] }}'),
+			subcatid: parseInt('{{ data['L0_id'] }}'),
+			subsubcatid: parseInt('{{ data['L2_id'] }}')
+		};
+	</script>
 	{% end %}
 	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
 {% end %}
