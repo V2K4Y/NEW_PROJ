@@ -551,7 +551,7 @@
 			$http.get(url).then(function(response) {
 				if (response.data.status) {
 					let data = response.data.result.data;
-					let vizLayer = {
+					vizLayer = {
 						type: 'product_page',
 						pid: location.pathname.split('/')[3],
 						pname: $scope.product[0],
@@ -570,7 +570,7 @@
 						brand: $('#wl_name_brand').val()
 					};
 					try {
-						pixel.parse(vizLayer);
+						pixel.parse('product_page');
 					} catch (e) {}
 				}
 			});
@@ -722,6 +722,7 @@
 		}
 	}]);
 })(angular);
+var vizLayer;
 var analyticsProductData = {};
 async function triggerECommerceTracking(tracking_option="view", extra_param="") { // Purpose of making this function async is that it loads ec google analytics plugin and blocks the code below it, So calling it in async with main function
 	// extra_param is used for tracking payment gateway
