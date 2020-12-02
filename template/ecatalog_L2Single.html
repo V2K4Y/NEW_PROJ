@@ -516,5 +516,13 @@ jQuery(document).ready(function($){
         }]
     }
 </script>
+<script>
+	var vizLayer = {
+		type: 'category_page',
+		catid: parseInt('{{ data['L0_id'] }}'),
+		subcatid: parseInt('{{ data['L0_id'] }}'),
+		subsubcatid: parseInt('{{ data['L2_id'] }}')
+	};
+</script>
 {% end %}
 {% end %}

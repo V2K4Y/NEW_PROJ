@@ -96,6 +96,7 @@
 			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
 				if (response.data.status) {
 					$scope.product = response.data.result.data;
+					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.product[2];
 					analyticsProductData = {
@@ -542,6 +543,36 @@
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
+			});
+		};
+		$scope.get_product_category_details = function() {
+			let product_id = location.pathname.split('/')[3];
+			let url = `/api/v1/generic_handler?action=get_package_category_details&package_id=${product_id}`;
+			$http.get(url).then(function(response) {
+				if (response.data.status) {
+					let data = response.data.result.data;
+					let vizLayer = {
+						type: 'product_page',
+						pid: location.pathname.split('/')[3],
+						pname: $scope.product[0],
+						lp : location.href,
+						availability: 'instock',
+						currency: 'INR',
+						newprice: $scope.product[2],
+						oldprice: $scope.product[3],
+						catid: data.l0_id,
+						catname: data.l0_name,
+						subcatid: data.l1_id,
+						subcatname: data.l1_name,
+						subsubcatid: data.l2_id,
+						subsubcatname: data.l2_name,
+						pdesc: JSON.parse($scope.product[1]).description,
+						brand: $('#wl_name_brand').val()
+					};
+					try {
+						pixel.parse(vizLayer);
+					} catch (e) {}
+				}
 			});
 		};
 		$scope.refreshDESC = function (typee, rawDatas) {
