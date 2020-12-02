@@ -2026,20 +2026,24 @@ class ExamsCalendar(BaseHandler):
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
 
+            # Get data with latest update date and with user name
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EEC.ID AS exam_calender_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.reference_url, (ARRAY_AGG((EU.user_name, ETEC.date_updated) ORDER BY ETEC.date_updated DESC))[1] AS user_and_updated_date, EEC.tentative_date,  COUNT(1) OVER() AS total_row_count
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_tracking_exams_calendar AS ETEC ON ETEC.exam_calender_id = EEC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = ETEC.user_id
                     %s
+                    GROUP BY EEC.ID, L2.ID, L1.ID, L0.ID
                     ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
-            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id'], _['event_type']] for _ in res]
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_calender_id'], _['event_type'], _['reference_url'], _['user_and_updated_date'][0], str(_['user_and_updated_date'][1]), _['tentative_date']] for _ in res]
             response_ds['count'] = count
             return self.write_api_response(response_ds)
 
@@ -2092,7 +2096,7 @@ class ExamsCalendar(BaseHandler):
 
                         # Update the user history table associated with the exam calendar table
                         q = '''
-                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_calender_id)
                             VALUES ($1, $2);
                             '''
                         await connection.execute(q, self.current_user, exam_id)
@@ -2123,7 +2127,7 @@ class ExamsCalendar(BaseHandler):
 
                     # Create a record of user who has created upcoming exam
                     q = '''
-                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_calender_id)
                         VALUES ($1, $2);
                         '''
                     await connection.execute(q, self.current_user, exam_id)

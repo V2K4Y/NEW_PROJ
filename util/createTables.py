@@ -2207,18 +2207,18 @@ CREATE TABLE eg_exams_calendar (
 '''
 This table is used to track which user has updated which L2 exams
     • user_id                   : ID of user who has updated upcoming L2 exams
-    • exam_id                   : ID of exams which has been updated by user of ID "user_id"
+    • exam_calender_id          : ID of exams which has been updated by user of ID "user_id"
     • date_updated              : The time at which the user has updated upcoming exams
 '''
 eg_tracking_exams_calendar = '''
 CREATE TABLE eg_tracking_exams_calendar (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
-    exam_id INTEGER NOT NULL,
+    exam_calender_id INTEGER NOT NULL,
     date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams_calendar (ID)
+    FOREIGN KEY (exam_calender_id) REFERENCES eg_exams_calendar (ID)
 );
 '''
 eg_tracking_exams_reordering = '''
