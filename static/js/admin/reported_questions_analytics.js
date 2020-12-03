@@ -157,7 +157,7 @@ function getStandardDate(date) {
 
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
