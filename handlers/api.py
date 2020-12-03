@@ -5746,5 +5746,39 @@ class GenericHandler(BaseHandler):
             response_ds = dict(res)
             return self.write_api_response(response_ds)
 
+        elif action == 'get_support_team_working_hours':
+            def getFormattedTimeString(t_str):
+                return datetime.strptime(t_str, '%H:%M').strftime('%I:%M %p')
+
+            lang_code = self.get_argument('lang_code')
+            time_open = '10:00'
+            time_close = '19:00'
+            default_message = 'Our support team is available from %s to %s. Your call is important to us, and we request you to call us during our working hours.'
+
+            response_ds = {
+                'time_open': time_open,
+                'time_close': time_close,
+                'msg': ''
+            }
+
+            current_language_message = ""
+            if lang_code == '1':
+                # English
+                current_language_message = default_message
+            elif lang_code == '2':
+                # Hindi
+                current_language_message = 'हमारी सहायता टीम %s से %s तक उपलब्ध है। आपका कॉल हमारे लिए महत्वपूर्ण है, और हम आपसे अनुरोध करते हैं कि आप हमारे काम के घंटों के दौरान हमें कॉल करें।'
+            elif lang_code == '8':
+                # Gujrati
+                current_language_message = 'અમારી સપોર્ટ ટીમ %s થી %s સુધી ઉપલબ્ધ છે. તમારો ક callલ અમારા માટે મહત્વપૂર્ણ છે, અને અમે તમને અમારા કામના સમય દરમિયાન ક callલ કરવા વિનંતી કરીએ છીએ.'
+            elif lang_code == '9':
+                # Kannada
+                current_language_message = 'ನಮ್ಮ ಬೆಂಬಲ ತಂಡ %s ರಿಂದ %s ರವರೆಗೆ ಲಭ್ಯವಿದೆ. ನಿಮ್ಮ ಕರೆ ನಮಗೆ ಮುಖ್ಯವಾಗಿದೆ ಮತ್ತು ನಮ್ಮ ಕೆಲಸದ ಸಮಯದಲ್ಲಿ ನಮಗೆ ಕರೆ ಮಾಡಲು ನಾವು ವಿನಂತಿಸುತ್ತೇವೆ.'
+            else:
+                current_language_message = default_message
+
+            response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
+            return self.write_api_response(response_ds) 
+
         else:
-            return self.write_api_response('', False, 'Invalid Request!')
+            return self.write_api_response('', False, 'Invalid Request')
