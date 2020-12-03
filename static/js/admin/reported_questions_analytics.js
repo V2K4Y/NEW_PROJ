@@ -18,7 +18,7 @@ function getReportedQuestionsInsight() {
     // Aggregate DS
     let request_ds = generateRequestDS();
     $.post(url, request_ds, function(resp) {
-        if(resp.status != 200) {
+        if(resp.status) {
             let json_data = resp.result.data;
             let unit = json_data['date_unit'];
             let date_format = getDateFormatFromDateUnit(unit);
