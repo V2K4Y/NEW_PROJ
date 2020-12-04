@@ -1342,7 +1342,7 @@ class TaxonomyDeleteL3L4(BaseHandler):
                         await connection.execute(q, packages)
                         q = "DELETE FROM eg_coupongroup_package_map WHERE package_id = ANY($1::int[]);"
                         await connection.execute(q, packages)
-                        for wl_id in wl_clients:
+                        for wlc in wl_clients:
                             q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID = ANY($1::int[]);" % wlc['id']
                             await connection.execute(q, packages)
                         q = "DELETE FROM eg_exam_packages WHERE ID = ANY($1::int[]);"
