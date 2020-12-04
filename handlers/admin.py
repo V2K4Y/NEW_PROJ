@@ -1297,7 +1297,8 @@ class TaxonomyDeleteL3L4(BaseHandler):
         if action == 'delete_l3':
             l3_id = int(self.get_body_argument('l3_id'))
             transfer_l3_id = int(self.get_body_argument('transfer_l3_id', 0))
-            test_count = 0
+
+            l3_count_in_book_table, test_count = 0, 0
 
             async with self.settings['pool'].acquire() as connection:
                 for wlc in wl_clients:
@@ -1315,8 +1316,9 @@ class TaxonomyDeleteL3L4(BaseHandler):
                 if transfer_l3_id == 0:
                     q = "SELECT COUNT(1) FROM eg_book_data WHERE l3_id = $1"
                     l3_count_in_book_table = await connection.fetchval(q, l3_id)
-                    if l3_count_in_book_table > 0:
-                        return self.write_api_response("", False, "This L3 is used in the book project, please transfer to another L3.")
+
+            if l3_count_in_book_table > 0:
+                return self.write_api_response("", False, "This L3 is used in book project. Please proceed next to update which L3 has to be used in its place.")
 
             if test_count > 0:
                 return self.write_api_response("", False, "%s tests exist in this L3 for wl_clients." %(test_count))
@@ -1371,12 +1373,9 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     await connection.execute(q, L4_ids)
 
                     # STEP 8: Update Old L3 ID and name to Another L3 in eg_book_data table
-                    transfer_l3_name = None
                     if transfer_l3_id != 0:
-                        q = "SELECT section_name FROM eg_sections WHERE ID = $1;"
-                        transfer_l3_name =  await connection.fetchval(q, transfer_l3_id)
-                        q = "UPDATE eg_book_data SET l3_id = $1, l3_name = $2, last_l3_updated_date = NOW() WHERE l3_id = $3;"
-                        await connection.execute(q, transfer_l3_id, transfer_l3_name, l3_id)
+                        q = "UPDATE eg_book_data SET l3_id = $1, last_l3_updated_date = NOW() WHERE l3_id = $2;"
+                        await connection.execute(q, transfer_l3_id, l3_id)
 
                     # STEP 9: Delete L3 from global table
                     q = "DELETE FROM eg_sections WHERE ID = $1 AND level=3;"
