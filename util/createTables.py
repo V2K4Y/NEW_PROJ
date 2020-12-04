@@ -2701,18 +2701,19 @@ CREATE TABLE eg_book_details(
 
 '''
 Stores the qdata, answer, test_insight, test_score_data
-    • ID                : Store the serial no.
-    • book_id           : book id Referenced with book_details(ID) 
-    • test_id           : Store the L5 id
-    • chapter_name      : Store the name of the chapter
-    • test_data         : Store the Chapter Data
-                          1. question data 
-                          2. answer data
-                          3. performance data
-    • generate_status   : Store the status in numeric format
-                          0 = Pending, 1 = Processing, 2 = Completed
-    • l3_id             : Store the L3 id
-    • l3_name           : Store the name of the L3
+    • ID                    : Store the serial no.
+    • book_id               : book id Referenced with book_details(ID) 
+    • test_id               : Store the L5 id
+    • chapter_name          : Store the name of the chapter
+    • test_data             : Store the Chapter Data
+                                1. question data 
+                                2. answer data
+                                3. performance data
+    • generate_status       : Store the status in numeric format
+                                0 = Pending, 1 = Processing, 2 = Completed
+    • l3_id                 : Store the L3 id
+    • l3_name               : Store the name of the L3
+    • last_l3_updated_date  : Store the date when L3 is updated
 '''
 eg_book_data = '''
 CREATE TABLE eg_book_data(
@@ -2724,6 +2725,7 @@ CREATE TABLE eg_book_data(
     chapter_name VARCHAR(150) NOT NULL,
     test_data TEXT,
     generate_status INTEGER NOT NULL DEFAULT 0,
+    last_l3_updated_date TIMESTAMP WITH TIME ZONE,
     UNIQUE (book_id, test_id),
     PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),

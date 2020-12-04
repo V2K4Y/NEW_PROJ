@@ -18,17 +18,20 @@
                 <th style="text-align: center;">Level 1</th>
                 <th style="text-align: center;">Level 2</th>
                 <th style="text-align: center;">Level 3</th>
+                <th class="transfer_l3_container" style="text-align: center; display: none;">Transfer Level 3</th>
             </tr>
             <tr>
                 <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
                 <td><select id='L3' name='L3' required></select></td>
+                <td class="transfer_l3_container" style="display: none;" colspan="4"><select id='transfer_l3' name='transfer_l3'></select></td>
             </tr>
         </table>
     </div>
     <div class="band">
-        <button type="button" onclick="formSubmit()">Delete L3</button>
+        <button id="form_submit_btn" type="button" onclick="formSubmit()">Delete L3</button>
+        <input id="hidden_submit" type="submit" style="display: none;" />
     </div>
 </form>
 {% end %}
@@ -40,18 +43,30 @@
 
     function formSubmit() {
         if (!$('form')[0].checkValidity() || !confirm('Confirm Submisison ?')) {
+            $('#hidden_submit').click();
             return;
         }
-        var url = "/admin/taxonomy_delete/L3L4?action=delete_l3";
+        let transfer_l3_id = $('#transfer_l3').val();
+        let url = "/admin/taxonomy_delete/L3L4?action=delete_l3";
+        let data = {'l3_id': $('#L3').val()};
+        if (transfer_l3_id != null) {
+            data['transfer_l3_id'] = transfer_l3_id;
+        }
+
         $.ajax({
             type: 'POST',
             url: url,
-            data: {'l3_id': $('#L3').val()},
+            data: data,
             success: function(result) {
                 if(result.status) {
                     alert('Successfully deleted');
                     window.location.reload();
                 } else {
+                    $('#transfer_l3').html($('#L3').html()).prop('required', true);
+                    $('.transfer_l3_container').css('display', 'block');
+                    $(`#transfer_l3 option[value='${$('#L3').val()}']`).remove();
+                    $('#L0,#L1,#L2,#L3').prop('disabled', true);
+                    $('#form_submit_btn').html('Submit');
                     alert(result.msg);
                 }
             },
