@@ -85,6 +85,8 @@ if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
     mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
 if not exists(getenv("TEMP_DUMP_FOLDER")):
     mkdir(getenv("TEMP_DUMP_FOLDER"))
+if not exists(getenv("WHITELABEL_CLIENT_MEDIA_PATH")):
+    mkdir(getenv("WHITELABEL_CLIENT_MEDIA_PATH"))
 
 if not exists("static/media/qdump"):
     mkdir("static/media/qdump")

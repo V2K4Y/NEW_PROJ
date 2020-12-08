@@ -34,6 +34,8 @@ class Application(tornado.web.Application):
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             (r"/live_classes", handlers.common.LiveClasses),
+            (r"/about_us", handlers.common.AboutUs),
+            (r"/contact_us", handlers.common.ContactUs),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             # Route for promotional landing page
@@ -159,6 +161,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
             (r"/wl_admin/customize_website/l2_singlepage", handlers.wl_admin.L2SinglePageDescription),
+            (r"/wl_admin/customize_website/customize_extra_pages", handlers.wl_admin.CustomizeExtraPages),
             (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),

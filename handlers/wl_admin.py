@@ -240,6 +240,104 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
+class CustomizeExtraPages(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("wl_admin/customize_website/customize_extra_pages.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_html_data':
+            about_us, contact_us = "", ""
+
+            template_path_about = "%s/AboutUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
+            if os.path.exists(template_path_about):
+                with open (template_path_about, 'r', encoding='utf-8') as f:
+                    about_us = f.read()
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key='url_about_us'
+                        '''
+                    about_us = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            template_path_contact = "%s/ContactUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
+            if os.path.exists(template_path_contact):
+                with open (template_path_contact, 'r', encoding='utf-8') as f:
+                    contact_us = f.read()
+            else:
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key='url_contact_us'
+                        '''
+                    contact_us = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            html = [about_us, contact_us]
+            return self.write_api_response(html)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+        page_type = self.get_body_argument('page_type')
+        page_html = self.get_body_argument('page_html')
+
+        if action == 'update_url':
+            if page_type == 'AboutUs':
+                meta_key = 'url_about_us'
+            else:
+                meta_key = 'url_contact_us'
+            file_abspath = "%s/%s/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type, self.eg_hosttable_prefix)
+            if os.path.exists(file_abspath):
+                os.remove(file_abspath)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(meta_key, client_id) DO UPDATE
+                        SET meta_value = $1;
+                        '''
+                    await connection.execute(q, page_html, meta_key, self.eg_hosttable_prefix)
+            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+        elif action == 'update_html':
+            page_html = page_html.replace('\n', '')
+            folder_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type)
+            if not os.path.exists(folder_path):
+                os.makedirs(folder_path)
+
+            file_abspath = "%s/%s/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type, self.eg_hosttable_prefix)
+
+            with open(file_abspath, 'w', encoding='utf-8') as f:
+                f.write(page_html)
+
+            if page_type == 'AboutUs':
+                meta_key = 'url_about_us'
+                url = '%s/about_us' % self.eg_hosttable_meta['fqdn']
+            else:
+                meta_key = 'url_contact_us'
+                url = '%s/contact_us' % self.eg_hosttable_meta['fqdn']
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(meta_key, client_id) DO UPDATE
+                        SET meta_value=$1;
+                        '''
+                    await connection.execute(q, url, meta_key, self.eg_hosttable_prefix)
+            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.write_api_response(1)
+
+
 class PackagesEditPrice(BaseHandler):
     @userLevel5
     def get(self):

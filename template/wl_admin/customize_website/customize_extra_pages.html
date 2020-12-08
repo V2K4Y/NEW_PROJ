@@ -1,0 +1,81 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<style>
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 1;
+    left: 50%;
+    transform: translateX(-50%);
+}
+</style>
+{% end %}
+
+{% block main %}
+<div class="row">
+    <div class="col-sm col-md col-lg col-xl">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Customize Contact Us Page</b>
+            </div>
+            <div class="card-body">
+                <form class="update-form" id="form-contact">
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label">Contact Us Page Link/HTML:</label>
+                        <div class="col-md-10">
+                            <textarea id="contact_us" name="page_html" style="width: 100%; height: 400px; resize:none;" required></textarea>
+                            <input type="hidden" name="page_type" value="ContactUs">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" form="form-contact">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm col-md col-lg col-xl">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Customize About Us Page</b>
+            </div>
+            <div class="card-body">
+                <form class="update-form" id="form-about">
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label">About Us Page Link/HTML:</label>
+                        <div class="col-md-10">
+                            <textarea id="about_us" name="page_html" style="width: 100%; height: 400px; resize:none;" required></textarea>
+                            <input type="hidden" name="page_type" value="AboutUs">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-sm btn-primary" type="submit" form="form-about">
+                    <i class="fa fa-dot-circle-o"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/customize_website/customize_extra_pages.js') }}"></script>
+{% end %}

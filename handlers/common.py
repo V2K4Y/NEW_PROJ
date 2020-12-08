@@ -522,3 +522,27 @@ async def testAlreadySubmitted(self, l5_id=None, report_id=None):
             if not await connection.fetchval(q, report_id):
                 return False
         return True
+
+
+class AboutUs(BaseHandler):
+    def get(self):
+        template_path = "%s/AboutUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            if html != "":
+                return self.write(html)
+
+        return self.settings['default_handler_class'].get(self)
+
+
+class ContactUs(BaseHandler):
+    def get(self):
+        template_path = "%s/ContactUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            if html != "":
+                return self.write(html)
+
+        return self.settings['default_handler_class'].get(self)
