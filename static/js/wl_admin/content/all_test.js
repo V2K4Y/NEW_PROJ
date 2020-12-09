@@ -82,7 +82,7 @@ function updateTestsTable(page_id=1) {
     Promise.all(pending_promises).then(function() {
         if(TEST_DATA['paged_results'].length) {
             // Draw paginated data on table
-            var html_table = generateTableHTML(TEST_DATA['paged_results']);
+            var html_table = generateTableHTML(TEST_DATA['paged_results'], TEST_DATA['total_affected_question']);
             // Update pagination numbers with correct URLs
             var html_footer = "";
             var no_of_pages = Math.ceil(TEST_DATA['count'] / 50);
@@ -124,10 +124,9 @@ function updateTestsTable(page_id=1) {
     })
 }
 
-function generateTableHTML(filter_data) {
+function generateTableHTML(filter_data, total_affected_questions) {
     var html = "";
     var prev_exam_names = null;
-    var total_affected_questions = 0;
 
     var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
     function serachKeyHighlighter(full_name) {
@@ -148,14 +147,6 @@ function generateTableHTML(filter_data) {
         var curr_exam_names = da.slice(0, 3).join('|');
         var level_ids = da.slice(0, 6).join('|');
         let extra_filter_option_value = $('#extra_filter_option').val();
-        if(extra_filter_option_value == 'insert_edit')
-            total_affected_questions += da[22];
-        else if(extra_filter_option_value == 'qp_perform')
-            total_affected_questions += da[23];
-        else if(extra_filter_option_value == 'qc_perform')
-            total_affected_questions += da[24];
-        else if(extra_filter_option_value == 'qa_perform')
-            total_affected_questions += da[25];
 
         if(prev_exam_names != curr_exam_names) {
             html += `
@@ -197,16 +188,16 @@ function generateTableHTML(filter_data) {
         let check_que_duplication_html = ''
         if ($('#priviledge_client').text() == 'True') check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`
         let l5_tick_html = `
-            <div class="small text-muted" title="Test QC Passed">
+            <div style="display:none;" class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
                 <span>Test QC passed</span>
             </div>`;
         // Add test ediy history button for whitelabel client
-        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="testEditHistory('${da[5]}', '${da[11]}');">Test Edit History</button>`;
+        let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'test_edit_history');">Test Edit History</button>`;
         // Add question pass history button for whitelabel client
-        let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="quePassHistory('${da[5]}', '${da[11]}');">Question Pass History</button>`;
-        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qcHistory('${da[5]}', '${da[11]}');">QC History</button>`;
-        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="qaHistory('${da[5]}', '${da[11]}');">QA History</button>`;
+        let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
+        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
+        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
 
         html += `
             <tr>
@@ -266,8 +257,7 @@ function generateTableHTML(filter_data) {
             </tr>`;
         prev_exam_names = curr_exam_names;
     });
-    if($('#extra_filter_option').val() != '')
-        $('#total_affected_questions').html(`<b>Total Affected Questions: </b>${total_affected_questions}`);
+    $('#total_affected_questions').html($('#extra_filter_option').val() != '' ? `<b>Total question level activities: </b>${total_affected_questions}` : '');
     html = `
         <div class="col-12 table-responsive text-center table-vh">
             <table class="table table-bordered">
@@ -461,25 +451,11 @@ function addEditQuestion(level_ids) {
 
 // ###################################### TEST EDIT HISTORY #####################################################
 
-function testEditHistory(l5_id, l5_name) {
+function showHistory(l5_id, l5_name, page_name) {
     //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/test_edit_history?test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}    
-
-function quePassHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=question_pass_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}    
-
-function qcHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qc_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
+    window.open(`/wl_admin/content/activity_history?page_name=${page_name}&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
 }
 
-function qaHistory(l5_id, l5_name) {
-    //This function is used to check Edit History Details of the Question
-    window.open(`/wl_admin/content/qp_qc_qa_history?page_name=qa_history&test_id=${btoa(l5_id)}&test_name=${btoa(l5_name)}`, '_blank');
-}
 // ###################################### TEST VISIBILITY / TEST STATUS #########################################
 
 function initializeSelectPicker() {
@@ -601,6 +577,36 @@ $('form').on('keypress', function(e) {
     }
 });
 
+$('#get_all_users_details').on('click', function(event) {
+    let is_checked = $(this).prop('checked');
+    $('#extra_filter_user_email').val('').prop('disabled', (is_checked ? true : false));
+    $('#extra_filter_option').prop('required', (is_checked ? true : false));
+    $('.checkbox_filter').prop('disabled', (is_checked || $('#extra_filter_option').val() != '' ? true : false));
+});
+
+$('#extra_filter_option').on('change', function(event) {
+    let extra_filter_val = $(this).val();
+    $('.checkbox_filter').prop('disabled', (extra_filter_val != '' ? true : false));
+    $('#extra_filter_user_email').prop('required', (extra_filter_val != '' ? true : false));
+});
+
+$('#extra_filter_user_email').on('change', function(event) {
+    let user_email = $(this).val();
+    $('.checkbox_filter').prop('disabled', (user_email != '' ? true : false));
+    $('#extra_filter_option').prop('required', (user_email != '' ? true : false));
+});
+
+$('.checkbox_filter').on('click', function(event) {
+    if($(this).prop('checked')){
+        $('#card_test_details .checkbox_filter').prop('checked', false);
+        $(this).prop('checked', true);
+        $('.extra_filter_option_container input, .extra_filter_option_container select').prop('disabled', true);
+    }
+    else{
+        $('.extra_filter_option_container input,.extra_filter_option_container select').prop('disabled', false);
+    }
+});
+
 // ################################### UTILITY FUNCTIONS ##############################################
 function downloadCsvData() {
     if (DOWNLOAD_DUPLICATE_QUE_DATA) {
@@ -672,10 +678,17 @@ function initializeDateRangePicker() {
 }
 
 function applyFilters() {
+    if(!$('form')[0].checkValidity()) {
+        $('#test_filter_submit').click();
+        return;
+    }
     var request_ds = generateRequestDS();
     // Make sure that at-least 1 filter is filled before initiating API call
     if(Object.values(request_ds).every(function(_) { return _ == null; }) ) {
         generateAlert(false, "Please choose at-least 1 filter !");
+    }
+    else if($('#extra_filter_option').val() != '' && $('#get_all_users_details').prop('checked') != true && $('#extra_filter_user_email').val() == ''){
+        generateAlert(false, "Please enter User Email!");
     } else {
         updateSearchConfigState(false);
         updateTestsTable();
@@ -687,6 +700,15 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    // Uncheck the checkbox filters at the top and enable them
+    $('#card_test_details .checkbox_filter').prop('checked', false).prop('disabled', false);
+    // Uncheck the check box filter for "all user details" and enable it
+    $('#get_all_users_details').prop('checked', false).prop('disabled', false);
+    // Enable the user email input
+    $('#extra_filter_user_email').prop('disabled', false);
+    // Enable extra filter dropdown
+    $('#extra_filter_option').prop('disabled', false);
+    // Select the first option for the test visibility filter
     $(`#test_visibility`)[0].selectedIndex = 0;
     cascadeClear('L0');
     updateSearchConfigState(false);
@@ -721,7 +743,6 @@ function generateRequestDS() {
     let qa_pass_percent = $('#qa_pass_percent').prop('checked') == true ? $('#qa_pass_percent').val() : null;
     let que_pass_percent = $('#que_pass_percent').prop('checked') == true ? $('#que_pass_percent').val() : null;
     let qa_fail = $('#qa_fail').prop('checked') == true ? $('#qa_fail').val() : null;
-    
 
     request_ds['qc_pass_percent'] = qc_pass_percent;
     request_ds['qa_pass_percent'] = qa_pass_percent;
@@ -788,6 +809,7 @@ function noDataAction() {
         </div>`;
     $('#table_data').html(html);                                                                       // Update table
     $("#card_test_details .card-footer").html('');                                                     // Update footer
+    $('#total_affected_questions').html('');
 }
 
 function getPaginationArrayWithDots(current, last) {

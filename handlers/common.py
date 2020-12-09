@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated
 
-from settings import seo_transform, userTestAccessEligibility
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation
 
 from .base import BaseHandler
 from .sso_utils import crossDomainCookie_DELETE
@@ -522,3 +522,29 @@ async def testAlreadySubmitted(self, l5_id=None, report_id=None):
             if not await connection.fetchval(q, report_id):
                 return False
         return True
+
+
+class AboutUs(BaseHandler):
+    def get(self):
+        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
+        # Therefore please make sure that any change in 1 place is reflected in both the locations.
+        template_path = "%s/about_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            return self.write(html)
+        else:
+            return self.settings['default_handler_class'].get(self)
+
+
+class ContactUs(BaseHandler):
+    def get(self):
+        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
+        # Therefore please make sure that any change in 1 place is reflected in both the locations.
+        template_path = "%s/contact_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            return self.write(html)
+        else:
+            return self.settings['default_handler_class'].get(self)

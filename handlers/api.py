@@ -4918,16 +4918,24 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             async with pool.acquire() as connection:
                 # Purpose of this query is to satisfy the need of package_name and validity for google e-commerce analytics tacking and mo engage tracking.
                 q = '''
-                    SELECT EEPWC.pack_name, EEP.validity FROM eg_%s_exam_package_wl_client AS EEPWC
-                    INNER JOIN eg_exam_packages AS EEP ON EEPWC.id = EEP.id
-                    WHERE EEPWC.id = $1;
+                    SELECT EEPWC.pack_name, EP.validity, L0.ID AS l0_id
+                    FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EP ON EEPWC.id = EP.id
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EEPWC.id = $1
+                    GROUP BY (EEPWC.pack_name, EP.validity, L0.ID);
                     ''' % eg_hosttable_prefix
                 bought_package_data = await connection.fetchrow(q, package_id)
 
             bought_package_name = bought_package_data['pack_name']
             bought_package_validity = bought_package_data['validity']
+            bought_package_category_id = bought_package_data['l0_id']
 
-            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name), bought_package_validity, gateway_type)).encode()).decode()
+            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txn_id, package_id, urllib.parse.quote(bought_package_name), bought_package_validity, gateway_type, bought_package_category_id)).encode()).decode()
             # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         else :
             success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
@@ -5709,5 +5717,68 @@ class GenericHandler(BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == 'get_package_category_details':
+            package_id = int(self.get_argument('package_id'))
+            exam_id = self.get_argument('exam_id', None)
+
+            optional_q = ''; optional_q_args = []
+            if exam_id:
+                exam_id = int(exam_id)
+                optional_q = 'AND L2.ID=$2'
+                optional_q_args.append(exam_id)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=EP.ID
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EP.ID=$1 %s;
+                    ''' % (self.eg_hosttable_prefix, optional_q)
+                res = await connection.fetchrow(q, package_id, *optional_q_args)
+            if not res:
+                return self.write_api_response("", False, "Invalid Package Id")
+            
+            response_ds = dict(res)
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_support_team_working_hours':
+            def getFormattedTimeString(t_str):
+                return datetime.strptime(t_str, '%H:%M').strftime('%I:%M %p')
+
+            lang_code = self.get_argument('lang_code')
+            time_open = '10:00'
+            time_close = '19:00'
+            default_message = 'Our support team is available from %s to %s. Your call is important to us, and we request you to call us during our working hours.'
+
+            response_ds = {
+                'time_open': time_open,
+                'time_close': time_close,
+                'msg': ''
+            }
+
+            current_language_message = ""
+            if lang_code == '1':
+                # English
+                current_language_message = default_message
+            elif lang_code == '2':
+                # Hindi
+                current_language_message = 'हमारी सहायता टीम %s से %s तक उपलब्ध है। आपका कॉल हमारे लिए महत्वपूर्ण है, और हम आपसे अनुरोध करते हैं कि आप हमारे काम के घंटों के दौरान हमें कॉल करें।'
+            elif lang_code == '8':
+                # Gujrati
+                current_language_message = 'અમારી સપોર્ટ ટીમ %s થી %s સુધી ઉપલબ્ધ છે. તમારો ક callલ અમારા માટે મહત્વપૂર્ણ છે, અને અમે તમને અમારા કામના સમય દરમિયાન ક callલ કરવા વિનંતી કરીએ છીએ.'
+            elif lang_code == '9':
+                # Kannada
+                current_language_message = 'ನಮ್ಮ ಬೆಂಬಲ ತಂಡ %s ರಿಂದ %s ರವರೆಗೆ ಲಭ್ಯವಿದೆ. ನಿಮ್ಮ ಕರೆ ನಮಗೆ ಮುಖ್ಯವಾಗಿದೆ ಮತ್ತು ನಮ್ಮ ಕೆಲಸದ ಸಮಯದಲ್ಲಿ ನಮಗೆ ಕರೆ ಮಾಡಲು ನಾವು ವಿನಂತಿಸುತ್ತೇವೆ.'
+            else:
+                current_language_message = default_message
+
+            response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
+            return self.write_api_response(response_ds) 
+
         else:
-            return self.write_api_response('', False, 'Invalid Request!')
+            return self.write_api_response('', False, 'Invalid Request')

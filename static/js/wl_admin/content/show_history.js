@@ -23,8 +23,8 @@ function init() {
     });
 }
 
-function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null) {
-    let url = `/wl_admin/content/qp_qc_qa_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
+function updateQuePassTableData(from_date=null, to_date=null, email=null, show_fail=null, page_id) {
+    let url = `/wl_admin/content/activity_history?action=${PAGE_NAME}&test_id=${atob(getUrlArgument('test_id'))}`;
     let sec_id = getUrlArgument('sec_id');
     let q_id = getUrlArgument('q_id');
     if (sec_id) url += `&sec_id=${atob(sec_id)}`;
@@ -34,26 +34,27 @@ function updateQuePassTableData(from_date=null, to_date=null, email=null, show_f
         'from_date': from_date,
         'to_date': to_date,
         'user_email': email,
-        'show_fail': show_fail
+        'show_fail': show_fail,
+        'page': page_id
     }
     $.get(url, request_ds, function(resp) {
         if(resp.status) {
-            renderTable(resp.result.data, show_fail);
+            renderTable(resp.result.data, show_fail, page_id);
         }
     });
 }
 
-function renderTable(data, show_fail) {
+function renderTable(data, show_fail, page_id) {
     function getTableHTML() {
         let rows_html = "";
-        $.each(data.history_data, function(_, row) {
+        $.each(data.history_data, function(idx, row) {
             let review_fail_date_html = '';
             if (show_fail == 1) {
-                if (row[5] != null) {
+                if (row[6] != null) {
                     review_fail_date_html = `
                     <td>
-                        <div>${localDatetimeString(row[5])}</div>
-                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[5])}</small>
+                        <div>${localDatetimeString(row[6])}</div>
+                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[6])}</small>
                     </td>
                         `;
                 } else {
@@ -63,13 +64,15 @@ function renderTable(data, show_fail) {
     
             rows_html += `
                 <tr>
+                    <td>${max_row_in_table*(page_id-1) + idx + 1}</td>
                     <td>${row[0]}</td>
-                    <td>${data.sec_id_name_mapping[row[1]] || '-'}</td>
-                    <td>${data.qid_number_mapping[row[1] + '_' + row[2]] || '-'}</td>
-                    <td>${LANG_MAP[row[4]]}</td>
+                    <td>${row[1]}
+                    <td>${data.sec_id_name_mapping[row[2]] || '-'}</td>
+                    <td>${data.qid_number_mapping[row[2] + '_' + row[3]] || '-'}</td>
+                    <td>${LANG_MAP[row[5]] || '-'}</td>
                     <td>
-                        <div>${localDatetimeString(row[3])}</div>
-                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[3])}</small>
+                        <div>${localDatetimeString(row[4])}</div>
+                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[4])}</small>
                     </td>
                     ${review_fail_date_html}
                 </tr>`;
@@ -78,35 +81,71 @@ function renderTable(data, show_fail) {
             <table border="1" align="center" style="min-width: 700px;">
                 <tbody>
                     <tr>
-                        <th>Passed By</th>
+                        <th>S.No.</th>
+                        <th>${user_action_text}</th>
+                        <th>Email</th>
                         <th>Section Name</th>
                         <th>Question Number</th>
                         <th>Language</th>
                         <th>${card_label_name} Date</th>
-                        ${show_fail == 1 ? `<th>${card_label_name} Fail Date</th>` : ''}
+                        ${show_fail == 1 ? `<th>${PAGE_NAME == 'qc_history' ? button_label_for_fail_data : card_label_name} Fail Date</th>` : ''}
                     </tr>
                     ${rows_html}
                     </tbody>
             </table>`;
         return table_html;
     }
-    let history_data_html = "";
 
+    let max_row_in_table = 20;
+    // Update pagination numbers with correct URLs
+    var html_footer = "";
+    var no_of_pages = Math.ceil(data.total_count / max_row_in_table);
+    if(no_of_pages > 1) {
+        // Show pagination only if no of pages is more than 1
+        var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+        $.each(pages_with_pagination, function(_, data){
+            if(isNaN(data)) {
+                html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+            } else {
+                html_footer += `
+                    <li onclick="applyFilters(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                        <a class="page-link">${data}</a>
+                    </li>`;
+            }
+        });
+        html_footer = `
+            <nav aria-label="..." style="float:right;">
+                <ul class="pagination flex-wrap">
+                    ${html_footer}
+                </ul>
+            </nav>`;
+    }
+
+    let history_data_html = "";
     $('#total_count').html(`<strong>Total Count : </strong>${data.total_count}`);
     // Prepare table headings and labels
     let card_label_name = '';
     let button_label_for_fail_data = '';
+    let user_action_text = 'Passed By';
     if (PAGE_NAME == 'question_pass_history') {
         card_label_name = 'QP';
         button_label_for_fail_data =  card_label_name;
-    } else if (PAGE_NAME == 'qc_history') {
+    }
+    else if (PAGE_NAME == 'qc_history') {
         card_label_name = 'QC';
         button_label_for_fail_data = 'QA';
-    } else if(PAGE_NAME == 'qa_history') {
+    }
+    else if(PAGE_NAME == 'qa_history') {
         card_label_name = 'QA';
         button_label_for_fail_data = card_label_name;
     }
-    $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
+    else if(PAGE_NAME == 'test_edit_history') {
+        card_label_name = 'Edit';
+        button_label_for_fail_data = card_label_name;
+        user_action_text = 'Edited By';
+        $('#show_fail_data').hide();
+    }
+    if (PAGE_NAME != 'test_edit_history') $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
     $('#page_for').html(`${card_label_name} History`);
 
     if (data.history_data.length == 0) {
@@ -119,8 +158,9 @@ function renderTable(data, show_fail) {
         history_data_html = getTableHTML();
     }
     $('#test_name').html(atob(getUrlArgument('test_name')));
-    $('#history_data_table').html(history_data_html);   // Update table HTMl
-    $('#card_question_pass').fadeIn();        // fadeIn the card
+    $('#history_data_table').html(history_data_html);                        // Update table HTMl
+    $("#card_activity_history .card-footer").html(html_footer);              // Update footer
+    $('#card_activity_history').fadeIn();                                    // fadeIn the card
 }
 
 // ##################################### EVENT LISTENERS ##############################################
@@ -168,11 +208,11 @@ function clearDateFilter() {
     applyFilters();
 }
 
-function applyFilters() {
+function applyFilters(page_id=1) {
     let req_ds = generateRequestDS();
     let show_fail = +$('#review_fail').prop('checked');
     let user_email = $('#search_by_email').val() || null;
-    updateQuePassTableData(req_ds['from_date'], req_ds['to_date'], user_email, show_fail);
+    updateQuePassTableData(req_ds['from_date'], req_ds['to_date'], user_email, show_fail, page_id);
 }
 
 function generateRequestDS() {
@@ -239,4 +279,19 @@ function localDatetimeString(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || (i >= left && i < right)) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push('. . .');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }

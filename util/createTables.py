@@ -125,13 +125,13 @@ To store meta data of tests
         Store count of completed qc pass in a test
     • qc_review_completed
         Store percentage of completed qc review pass of questions in a test
-    • qa_pass_count
-        Store count of completed qa pass in a test
+    • qc_review_pass_count
+        Store count of completed qc review pass in a test
     • qp_percent
         Store percentage of completed question pass in a test
     • qp_count
         Store count of completed question pass in a test
-    • qa_failed_count
+    • qc_review_fail_count
         Store count of completed qc review failed of questions in a test
     • test_qc_pass
         if the qc passed in L5 level then it will be true.
@@ -142,8 +142,8 @@ Note: The value of below mentioned columns will be updated from the script (util
       3. qc_completed
       4. qc_pass_count
       4. qc_review_completed
-      6. qa_pass_count
-      7. qa_failed_count
+      6. qc_review_pass_count
+      7. qc_review_fail_count
 '''
 eg_test_meta = '''
 CREATE TABLE eg_test_meta (
@@ -161,11 +161,15 @@ CREATE TABLE eg_test_meta (
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
     qp_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
     qp_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qp_activity TIMESTAMP WITH TIME ZONE,
     qc_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
     qc_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_pass_activity TIMESTAMP WITH TIME ZONE,
     qc_review_completed NUMERIC(3, 2) NOT NULL DEFAULT 0,
-    qa_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
-    qa_failed_count NUMERIC(4) NOT NULL DEFAULT 0,
+    qc_review_pass_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_review_pass_activity TIMESTAMP WITH TIME ZONE,
+    qc_review_fail_count NUMERIC(4) NOT NULL DEFAULT 0,
+    last_date_qc_review_fail_activity TIMESTAMP WITH TIME ZONE,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
@@ -2203,18 +2207,18 @@ CREATE TABLE eg_exams_calendar (
 '''
 This table is used to track which user has updated which L2 exams
     • user_id                   : ID of user who has updated upcoming L2 exams
-    • exam_id                   : ID of exams which has been updated by user of ID "user_id"
+    • exam_calender_id          : ID of exams which has been updated by user of ID "user_id"
     • date_updated              : The time at which the user has updated upcoming exams
 '''
 eg_tracking_exams_calendar = '''
 CREATE TABLE eg_tracking_exams_calendar (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
-    exam_id INTEGER NOT NULL,
+    exam_calender_id INTEGER NOT NULL,
     date_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
-    FOREIGN KEY (exam_id) REFERENCES eg_exams_calendar (ID)
+    FOREIGN KEY (exam_calender_id) REFERENCES eg_exams_calendar (ID)
 );
 '''
 eg_tracking_exams_reordering = '''
@@ -2697,18 +2701,19 @@ CREATE TABLE eg_book_details(
 
 '''
 Stores the qdata, answer, test_insight, test_score_data
-    • ID                : Store the serial no.
-    • book_id           : book id Referenced with book_details(ID) 
-    • test_id           : Store the L5 id
-    • chapter_name      : Store the name of the chapter
-    • test_data         : Store the Chapter Data
-                          1. question data 
-                          2. answer data
-                          3. performance data
-    • generate_status   : Store the status in numeric format
-                          0 = Pending, 1 = Processing, 2 = Completed
-    • l3_id             : Store the L3 id
-    • l3_name           : Store the name of the L3
+    • ID                    : Store the serial no.
+    • book_id               : book id Referenced with book_details(ID) 
+    • test_id               : Store the L5 id
+    • chapter_name          : Store the name of the chapter
+    • test_data             : Store the Chapter Data
+                                1. question data 
+                                2. answer data
+                                3. performance data
+    • generate_status       : Store the status in numeric format
+                                0 = Pending, 1 = Processing, 2 = Completed
+    • l3_id                 : Store the L3 id
+    • l3_name               : Store the name of the L3
+    • last_l3_updated_date  : Store the date when L3 is updated
 '''
 eg_book_data = '''
 CREATE TABLE eg_book_data(
@@ -2720,6 +2725,7 @@ CREATE TABLE eg_book_data(
     chapter_name VARCHAR(150) NOT NULL,
     test_data TEXT,
     generate_status INTEGER NOT NULL DEFAULT 0,
+    last_l3_updated_date TIMESTAMP WITH TIME ZONE,
     UNIQUE (book_id, test_id),
     PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
