@@ -52,7 +52,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'reports': 'pdf_reports',
     'firebase_notification': 'firebase_notification_images',
     'qc_screenshots': 'qc_screenshots',
-    'emam_menu': 'exam_menu'
+    'emam_menu': 'exam_menu',
+    'custom_html_pages': 'custom_html_pages'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -85,6 +86,8 @@ if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
     mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
 if not exists(getenv("TEMP_DUMP_FOLDER")):
     mkdir(getenv("TEMP_DUMP_FOLDER"))
+if not exists(getenv("WHITELABEL_CLIENT_MEDIA_PATH")):
+    mkdir(getenv("WHITELABEL_CLIENT_MEDIA_PATH"))
 
 if not exists("static/media/qdump"):
     mkdir("static/media/qdump")
