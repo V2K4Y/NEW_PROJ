@@ -3425,6 +3425,7 @@ class SwitchPackageRefundPayment(BaseHandler):
             origin_wl_client_id = int(self.get_body_argument('wl_client_id'))
             user_email = await self.sanitize_input(self.get_body_argument('user_email'))
             txn_id = await self.sanitize_input(self.get_body_argument('txn_id'))
+            gateway_txnid = ''
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -3434,7 +3435,7 @@ class SwitchPackageRefundPayment(BaseHandler):
                         return self.write_api_response('', False, 'T+2 is enabled for this client.')
                     
                     q = '''
-                        SELECT PT.ID AS transaction_id, PT.user_id
+                        SELECT PT.ID AS transaction_id, gateway_txnid, PT.user_id
                         FROM eg_%s_payment_transactions AS PT
                         WHERE txnid=$1 AND user_id = (
                             SELECT ID FROM eg_%s_users WHERE user_email=$2
@@ -3443,6 +3444,8 @@ class SwitchPackageRefundPayment(BaseHandler):
                     transaction_details = await connection.fetchrow(q, txn_id, user_email)
                     if not transaction_details:
                         return self.write_api_response('', False, 'Invalid transaction data!')
+                    
+                    gateway_txnid = transaction_details['gateway_txnid']
 
                     q = 'DELETE FROM eg_%s_user_id_package_map WHERE user_id=$1 AND transaction_id=$2;' % origin_wl_client_id
                     await connection.execute(q, transaction_details['user_id'], transaction_details['transaction_id'])
@@ -3451,7 +3454,7 @@ class SwitchPackageRefundPayment(BaseHandler):
                     q = 'DELETE FROM eg_%s_payment_transactions WHERE ID=$1;' % origin_wl_client_id
                     await connection.execute(q, transaction_details['transaction_id'])
             
-            return self.write_api_response(1)
+            return self.write_api_response(gateway_txnid)
 
         else:
             return self.write_api_response('', False, 'Invalid Request!')
