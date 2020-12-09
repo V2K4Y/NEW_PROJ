@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -241,6 +241,22 @@ class UpdateSiteInfo(BaseHandler):
 
 
 class CustomizeExtraPages(BaseHandler):
+    def initialize(self):
+        self.page_type_resource_name_mapping = {
+            # The keys mentioned here ('about_us', 'contact_us') are the same keys that are passed from front-end for page types
+            # The same key-name convention is also used while sending back the API response.
+            'about_us': {
+                'official_rurl': "/about_us",       # Official relative URL
+                'meta_key': 'url_about_us',
+                'html_file': 'about_us.html'
+            },
+            'contact_us': {
+                'official_rurl': "/contact_us",     # Official relative URL
+                'meta_key': 'url_contact_us',
+                'html_file': 'contact_us.html'
+            }
+        }
+
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
@@ -248,94 +264,64 @@ class CustomizeExtraPages(BaseHandler):
         if action is None:
             self.render("wl_admin/customize_website/customize_extra_pages.html", rdata=self.eg_hosttable_meta)
 
-        elif action == 'get_html_data':
-            about_us, contact_us = "", ""
+        elif action == 'get_meta_values':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result = await connection.fetch(q, self.eg_hosttable_prefix, [_['meta_key'] for _ in self.page_type_resource_name_mapping.values()])
 
-            template_path_about = "%s/AboutUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
-            if os.path.exists(template_path_about):
-                with open (template_path_about, 'r', encoding='utf-8') as f:
-                    about_us = f.read()
-            else:
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT meta_value
-                        FROM eg_whitelabel_client_meta
-                        WHERE client_id = $1 AND meta_key='url_about_us'
-                        '''
-                    about_us = await connection.fetchval(q, self.eg_hosttable_prefix)
-
-            template_path_contact = "%s/ContactUs/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), self.eg_hosttable_prefix)
-            if os.path.exists(template_path_contact):
-                with open (template_path_contact, 'r', encoding='utf-8') as f:
-                    contact_us = f.read()
-            else:
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT meta_value
-                        FROM eg_whitelabel_client_meta
-                        WHERE client_id = $1 AND meta_key='url_contact_us'
-                        '''
-                    contact_us = await connection.fetchval(q, self.eg_hosttable_prefix)
-
-            html = [about_us, contact_us]
-            return self.write_api_response(html)
+            db_result, response_ds = dict(db_result), dict()
+            # Please make sure that the same key name convention is used while sending back the API response as definde in "page_type_resource_name_mapping".
+            for page_type, resources in self.page_type_resource_name_mapping.items():
+                if resources['meta_key'] in db_result:
+                    response_ds[page_type] = {
+                        'official_rurl': resources['official_rurl'],
+                        'current_url': db_result[resources['meta_key']]
+                    }
+            return self.write_api_response(response_ds)
 
     @userLevel5
     async def post(self):
-        action = self.get_argument('action')
         page_type = self.get_body_argument('page_type')
-        page_html = self.get_body_argument('page_html')
+        page_data = self.get_body_argument('page_data')
+        radio_button_value = self.get_body_argument('radio_button_value')
 
-        if action == 'update_url':
-            if page_type == 'AboutUs':
-                meta_key = 'url_about_us'
-            else:
-                meta_key = 'url_contact_us'
-            file_abspath = "%s/%s/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type, self.eg_hosttable_prefix)
-            if os.path.exists(file_abspath):
-                os.remove(file_abspath)
+        if page_type not in self.page_type_resource_name_mapping:
+            return self.write_api_response("", False, "Invalid page_type")
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(meta_key, client_id) DO UPDATE
-                        SET meta_value = $1;
-                        '''
-                    await connection.execute(q, page_html, meta_key, self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-            self.write_api_response(1)
+        if radio_button_value == 'html':
+            # Update "page_url" variable with the official link, after saving the HTML file data
+            html_directory = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+            if not os.path.exists(html_directory):
+                os.makedirs(html_directory)
+            html_file_path = "%s/%s" % (html_directory, self.page_type_resource_name_mapping[page_type]['html_file'])
+            page_url = self.page_type_resource_name_mapping[page_type]['official_rurl']
+            with open(html_file_path, "w", encoding="utf-8") as f:
+                f.write(page_data)
+        elif radio_button_value == 'url':
+            # Update "page_url" variable with the custom URL provided by the user
+            page_url = page_data
+        else:
+            # Return invalid response for unknown page type
+            return self.write_api_response("", False, "Invalid radio_button_value")
 
-        elif action == 'update_html':
-            page_html = page_html.replace('\n', '')
-            folder_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type)
-            if not os.path.exists(folder_path):
-                os.makedirs(folder_path)
-
-            file_abspath = "%s/%s/%s.html" % (os.getenv("WHITELABEL_CLIENT_MEDIA_PATH"), page_type, self.eg_hosttable_prefix)
-
-            with open(file_abspath, 'w', encoding='utf-8') as f:
-                f.write(page_html)
-
-            if page_type == 'AboutUs':
-                meta_key = 'url_about_us'
-                url = '%s/about_us' % self.eg_hosttable_meta['fqdn']
-            else:
-                meta_key = 'url_contact_us'
-                url = '%s/contact_us' % self.eg_hosttable_meta['fqdn']
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(meta_key, client_id) DO UPDATE
-                        SET meta_value=$1;
-                        '''
-                    await connection.execute(q, url, meta_key, self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-            self.write_api_response(1)
+        # Update DB
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                    VALUES($1, $2, $3)
+                    ON CONFLICT(meta_key, client_id) DO UPDATE
+                    SET meta_value = $1;
+                    '''
+                await connection.execute(q, page_url, self.page_type_resource_name_mapping[page_type]['meta_key'], self.eg_hosttable_prefix)
+        # Broadcast update to app serverss
+        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+        # Return API response
+        self.write_api_response(1)
 
 
 class PackagesEditPrice(BaseHandler):
