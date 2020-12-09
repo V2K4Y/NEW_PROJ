@@ -56,7 +56,7 @@ function createGraph(graph_ds, date_format, unit, removeLoadingAnimationCallback
             labels: graph_ds['date'],
             datasets: [
                 {
-                    label: "Reported Questions Ratio to Visited Questions",
+                    label: "Percentage of Reported Questions of Total Visited Questions",
                     data: graph_ds['reported_ratio'],
                     fill: false,
                     borderColor: "#36a2eb",
@@ -88,7 +88,7 @@ function createGraph(graph_ds, date_format, unit, removeLoadingAnimationCallback
                         id: 'y-axis-1',
                         scaleLabel: {
                             display: true,
-                            labelString: 'Percent of Reported Questions',
+                            labelString: 'Percentage',
                         }
                     }
                 ],

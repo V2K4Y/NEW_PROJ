@@ -3760,7 +3760,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def get(self):
-        return self.render("admin/reported_questions_analytics.html", rdata=self.eg_hosttable_meta)
+        return self.render("admin/reported_questions_analytics.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -3790,7 +3790,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
                         SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, SUM(visited_questions_count) as visited_questions
                         FROM eg_%s_user_report
                         WHERE date_submitted BETWEEN $1 AND $2
-                        GROUP BY truncated_date ORDER BY truncated_date
+                        GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     visited_questions = await connection.fetch(q, from_date, to_date)
 
@@ -3799,7 +3799,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
                         SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, COUNT(1) as reported_questions
                         FROM eg_%s_report_question
                         WHERE date_submitted BETWEEN $1 AND $2
-                        GROUP BY truncated_date ORDER BY truncated_date
+                        GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix)
                     reported_questions = await connection.fetch(q, from_date, to_date)
 
