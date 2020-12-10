@@ -188,6 +188,7 @@ class ManageBookOperations(BaseHandler):
                 book_title = self.get_argument('book_title', None)
                 book_subtitle = self.get_argument('book_subtitle', None)
                 edition = self.get_argument('edition', None)
+                book_volume = self.get_argument('book_volume', None)
 
                 response_ds = dict()
 
@@ -196,9 +197,10 @@ class ManageBookOperations(BaseHandler):
                     book_id = int(book_id)
                     q = 'ID = $%s' %(len(optional_q)+1)
                     optional_q.append(q); optional_q_args.append(book_id)
-                elif book_title is not None and book_subtitle is not None and edition is not None:
-                    q = "book_title = $%s AND book_subtitle = $%s AND edition = $%s" %(len(optional_q)+1, len(optional_q)+2, len(optional_q)+3)
-                    optional_q.append(q); optional_q_args.extend([book_title, book_subtitle, edition])
+                elif None not in [book_title, book_subtitle, edition, book_volume]:
+                    book_volume = int(book_volume)
+                    q = "book_title = $%s AND book_subtitle = $%s AND edition = $%s AND book_volume = $%s" %(len(optional_q)+1, len(optional_q)+2, len(optional_q)+3, len(optional_q)+4)
+                    optional_q.append(q); optional_q_args.extend([book_title, book_subtitle, edition, book_volume])
                 else:
                     return self.write_api_response(response_ds, False)
 
