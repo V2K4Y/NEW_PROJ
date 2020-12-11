@@ -3778,7 +3778,7 @@ class ReportedQuestionsAnalytics(BaseHandler):
                 q = '''
                     SELECT MIN(date_submitted) as from_date, MAX(date_submitted) as to_date
                     FROM eg_%s_user_report
-                    WHERE date_submitted BETWEEN $1 AND $2
+                    WHERE date_submitted BETWEEN $1 AND $2;
                     ''' % self.eg_hosttable_prefix
                 visited_dates = await connection.fetchrow(q, from_date, to_date)
 
