@@ -109,6 +109,7 @@
                     </tr>
                 </table>
             </form>
+            <div id="gateway_transaction_id"></div>
         </div>
     </div>
     {% end %}
@@ -145,9 +146,12 @@
         let url = `admin/switch_package_refund_transaction?action=${action}`;
         let data = $(`#${action}_form`).serialize();
 
+        $('#gateway_transaction_id').html('');
+
         $.post(url, data).done(function(response) {
             if (response.status) {
                 alert('Success!');
+                $('#gateway_transaction_id').html(`<b>Gateway Transaction ID:</b> ${response.result.data}`);
             }
             else {
                 alert(response.msg);

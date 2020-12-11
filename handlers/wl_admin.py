@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -54,18 +54,6 @@ SETTINGS_META_KEYS = {
 }
 
 ##################################################################################################################
-
-class HomePage(BaseHandler):
-    @userLevel7
-    def get(self):
-        self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
-
-
-class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
-    def get(self):
-        self.render("wl_admin/content/import_from_edugorilla.html", rdata=self.eg_hosttable_meta)
-
 
 class ImportFromDoc(BaseHandler):
     '''
@@ -250,6 +238,90 @@ class UpdateSiteInfo(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
+
+
+class CustomizeExtraPages(BaseHandler):
+    def initialize(self):
+        self.page_type_resource_name_mapping = {
+            # The keys mentioned here ('about_us', 'contact_us') are the same keys that are passed from front-end for page types
+            # The same key-name convention is also used while sending back the API response.
+            'about_us': {
+                'official_rurl': "/about_us",       # Official relative URL
+                'meta_key': 'url_about_us',
+                'html_file': 'about_us.html'
+            },
+            'contact_us': {
+                'official_rurl': "/contact_us",     # Official relative URL
+                'meta_key': 'url_contact_us',
+                'html_file': 'contact_us.html'
+            }
+        }
+
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("wl_admin/customize_website/customize_extra_pages.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_meta_values':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result = await connection.fetch(q, self.eg_hosttable_prefix, [_['meta_key'] for _ in self.page_type_resource_name_mapping.values()])
+
+            db_result, response_ds = dict(db_result), dict()
+            # Please make sure that the same key name convention is used while sending back the API response as definde in "page_type_resource_name_mapping".
+            for page_type, resources in self.page_type_resource_name_mapping.items():
+                if resources['meta_key'] in db_result:
+                    response_ds[page_type] = {
+                        'official_rurl': resources['official_rurl'],
+                        'current_url': db_result[resources['meta_key']]
+                    }
+            return self.write_api_response(response_ds)
+
+    @userLevel5
+    async def post(self):
+        page_type = self.get_body_argument('page_type')
+        page_data = self.get_body_argument('page_data')
+        radio_button_value = self.get_body_argument('radio_button_value')
+
+        if page_type not in self.page_type_resource_name_mapping:
+            return self.write_api_response("", False, "Invalid page_type")
+
+        if radio_button_value == 'html':
+            # Update "page_url" variable with the official link, after saving the HTML file data
+            html_directory = getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+            if not os.path.exists(html_directory):
+                os.makedirs(html_directory)
+            html_file_path = "%s/%s" % (html_directory, self.page_type_resource_name_mapping[page_type]['html_file'])
+            page_url = self.page_type_resource_name_mapping[page_type]['official_rurl']
+            with open(html_file_path, "w", encoding="utf-8") as f:
+                f.write(page_data)
+        elif radio_button_value == 'url':
+            # Update "page_url" variable with the custom URL provided by the user
+            page_url = page_data
+        else:
+            # Return invalid response for unknown page type
+            return self.write_api_response("", False, "Invalid radio_button_value")
+
+        # Update DB
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                    VALUES($1, $2, $3)
+                    ON CONFLICT(meta_key, client_id) DO UPDATE
+                    SET meta_value = $1;
+                    '''
+                await connection.execute(q, page_url, self.page_type_resource_name_mapping[page_type]['meta_key'], self.eg_hosttable_prefix)
+        # Broadcast update to app serverss
+        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+        # Return API response
+        self.write_api_response(1)
 
 
 class PackagesEditPrice(BaseHandler):
@@ -2038,20 +2110,24 @@ class ExamsCalendar(BaseHandler):
             mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
 
+            # Get data with latest update date and with user name
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EEC.ID AS exam_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EEC.ID AS exam_calender_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.reference_url, (ARRAY_AGG((EU.user_name, ETEC.date_updated) ORDER BY ETEC.date_updated DESC))[1] AS user_and_updated_date, EEC.tentative_date,  COUNT(1) OVER() AS total_row_count
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_tracking_exams_calendar AS ETEC ON ETEC.exam_calender_id = EEC.ID
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = ETEC.user_id
                     %s
+                    GROUP BY EEC.ID, L2.ID, L1.ID, L0.ID
                     ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
-            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_id'], _['event_type']] for _ in res]
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_calender_id'], _['event_type'], _['reference_url'], _['user_and_updated_date'][0], str(_['user_and_updated_date'][1]), _['tentative_date']] for _ in res]
             response_ds['count'] = count
             return self.write_api_response(response_ds)
 
@@ -2104,7 +2180,7 @@ class ExamsCalendar(BaseHandler):
 
                         # Update the user history table associated with the exam calendar table
                         q = '''
-                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                            INSERT INTO eg_tracking_exams_calendar(user_id, exam_calender_id)
                             VALUES ($1, $2);
                             '''
                         await connection.execute(q, self.current_user, exam_id)
@@ -2135,56 +2211,96 @@ class ExamsCalendar(BaseHandler):
 
                     # Create a record of user who has created upcoming exam
                     q = '''
-                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_id)
+                        INSERT INTO eg_tracking_exams_calendar(user_id, exam_calender_id)
                         VALUES ($1, $2);
                         '''
                     await connection.execute(q, self.current_user, exam_id)
             return self.write_api_response(1, True, "Successfully Updated")
 
 
-class TestEditHistory(BaseHandler):
-    @userLevel6
+# Handler for question pass history page
+class ActivityHistory(BaseHandler):
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
-            return self.render("wl_admin/content/test_edit_history.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/content/show_history.html", rdata=self.eg_hosttable_meta)
 
-        if action == 'test_edit_history':
+        elif action == 'question_pass_history':
             test_id = int(self.get_argument('test_id'))
-            sec_id = self.get_argument('sec_id', None)
-            q_id = self.get_argument('q_id', None)
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            user_email = self.get_argument('user_email', None)
+            show_qp_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
+
+            if show_qp_review_fail:
+                show_qp_review_fail = int(show_qp_review_fail)
             
-            optional_q = []; optional_q_args = []
-            if sec_id:
-                q = 'QIA.sec_id=$%s' % (len(optional_q_args) + 3)
-                optional_q.append(q)
-                optional_q_args.append(sec_id)
-            if q_id:
-                q = 'QIA.q_id=$%s' % (len(optional_q_args) + 3)
-                optional_q.append(q)
-                optional_q_args.append(q_id)
+            optional_q = []; optional_q_args = []; show_qp_review_fail_optional_q = []; date_optional_q = []
+            # Start index of optional arguments
+            optional_argument_start_idx = 5
+            # CASE: date
+            if from_date:
+                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qp_review_fail and add optional query for fail date
+                if show_qp_review_fail:
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date >= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
+                    show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qp_review_fail and add optional query for fail date
+                if show_qp_review_fail:
+                    show_qp_review_fail_q = 'EQQPT.qp_review_fail_date <= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
+                    show_qp_review_fail_optional_q.append(show_qp_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(to_date)
+            
+            # Prepair query for final date
+            show_qp_review_fail_mod_q = ' AND '.join(show_qp_review_fail_optional_q)
+            date_q = ' AND '.join(date_optional_q)
+            if show_qp_review_fail_mod_q:
+                final_date_q = '((%s) OR (%s))' % (date_q, show_qp_review_fail_mod_q)
+            else:
+                qp_status_q = '%sEQQPT.status = TRUE' % (' AND ' if date_q else '')
+                final_date_q = ' %s%s ' % (date_q if date_q else '', qp_status_q if not show_qp_review_fail else '')
+            # append final date query into optional_q
+            if final_date_q.strip():
+                optional_q.append(final_date_q)
+
+            # CASE: user email
+            if user_email:
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             
             async with self.settings['pool'].acquire() as connection:
-                # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
+                # Get history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id
-                    FROM eg_%s_question_input_analytics AS QIA
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
-                    WHERE QIA.test_id=$1 AND ETM.origin_wl_id=$2
+                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_review_fail_date::TEXT, EQQPT.lang_code, COUNT(1) OVER() AS total_count, EU.user_email
+                    FROM eg_%s_question_question_pass_tracking AS EQQPT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQPT.test_id
+                    WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY QIA.date_created DESC;
+                    ORDER BY EQQPT.qp_date DESC OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
-                if test_edit_history:
-                    q = "SELECT qdata FROM eg_tests WHERE ID=$1;"
+                qp_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
+
+                total_count = 0
+                qdata = None
+                if qp_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
                     qdata = await connection.fetchval(q, test_id)
-                else:
-                    qdata = None
+                    total_count = qp_history[0]['total_count']
 
             # We are computing the mapping in server itself to prevent leaking "qdata"
             sec_id_name_mapping, qid_number_mapping = dict(), dict()
@@ -2196,61 +2312,251 @@ class TestEditHistory(BaseHandler):
                     for idx, que in enumerate(sec_node['sec_questions']):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
-            # Prepare edit history DS
-            edit_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['date_created']], test_edit_history))
+            # Prepare history DS
+            qp_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qp_date'], row['lang_code'], row['qp_review_fail_date']], qp_history))
 
             # Prepare response
             response_ds = {
-                'edit_history': edit_history,
+                'total_count': total_count,
+                'history_data': qp_history_data,
                 'sec_id_name_mapping': sec_id_name_mapping,
                 'qid_number_mapping': qid_number_mapping
             }
             # Send repsonse
-            self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
 
-# Handler for question pass history page
-class QuestionPassHistory(BaseHandler):
-    @userLevel8
-    async def get(self):
-        action = self.get_argument('action', None)
-        if action is None:
-            return self.render("wl_admin/content/question_pass_history.html", rdata=self.eg_hosttable_meta)
+        elif action == 'qc_history':
+            test_id = int(self.get_argument('test_id'))
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            user_email = self.get_argument('user_email', None)
+            show_qc_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
 
-        elif action == 'question_pass_history':
+            limit = 20
+            offset = (page_no - 1) * limit
+
+            if show_qc_review_fail:
+                show_qc_review_fail = int(show_qc_review_fail)
+            
+            optional_q = []; optional_q_args = []; show_qc_review_fail_optional_q = []; date_optional_q = []
+            optional_argument_start_idx = 5
+            # CASE: date
+            if from_date:
+                q = 'EQQCT.qc_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qc_review_fail and add optional query for fail date
+                if show_qc_review_fail:
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date >= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
+                    show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'EQQCT.qc_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                # Check for show_qc_review_fail and add optional query for fail date
+                if show_qc_review_fail:
+                    show_qc_review_fail_q = 'EQQCT.qc_review_date <= $%s ' % str(len(optional_q_args) + optional_argument_start_idx)
+                    show_qc_review_fail_optional_q.append(show_qc_review_fail_q)
+                date_optional_q.append(q); optional_q_args.append(to_date)
+            
+            # Prepair query for final date
+            show_qc_review_fail_mod_q = ' AND '.join(show_qc_review_fail_optional_q)
+            date_q = ' AND '.join(date_optional_q)
+            if show_qc_review_fail_mod_q:
+                final_date_q = '((%s) OR (%s))' % (date_q, show_qc_review_fail_mod_q)
+            else:
+                qc_status_q = '%sEQQCT.status = TRUE' % (' AND ' if date_q else '')
+                final_date_q = ' %s%s ' % (date_q if date_q else '', qc_status_q if not show_qc_review_fail else '')
+            # append final date query into optional_q
+            if final_date_q.strip():
+                optional_q.append(final_date_q)
+
+            # CASE: user email
+            if user_email:
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(user_email)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Get history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count, EU.user_email
+                    FROM eg_%s_question_quality_check_tracking AS EQQCT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQCT.test_id
+                    WHERE EQQCT.test_id = $1 AND ETM.origin_wl_id = $2
+                    %s
+                    ORDER BY EQQCT.qc_review_date OFFSET $3 LIMIT $4;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                qc_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
+
+                total_count = 0
+                qdata = None
+                if qc_pass_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
+                    qdata = await connection.fetchval(q, test_id)
+                    total_count = qc_pass_history[0]['total_count']
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare history DS
+            qc_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date']], qc_pass_history))
+
+            # Prepare response
+            response_ds = {
+                'total_count': total_count,
+                'history_data': qc_pass_history_data,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            return self.write_api_response(response_ds)
+
+        elif action == 'qa_history':
             test_id = int(self.get_argument('test_id'))
             sec_id = self.get_argument('sec_id', None)
             q_id = self.get_argument('q_id', None)
             from_date = self.get_argument('from_date', None)
             to_date = self.get_argument('to_date', None)
             user_email = self.get_argument('user_email', None)
+            show_qa_review_fail = self.get_argument('show_fail', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
+
+            if show_qa_review_fail:
+                show_qa_review_fail = int(show_qa_review_fail)
             
             optional_q = []; optional_q_args = []
+            optional_argument_start_idx = 5
             # CASE: date
             if from_date:
-                q = 'EQQPT.qp_date >= $%s' % str(len(optional_q) + 3)
+                q = 'EQQCT.qc_review_date >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EQQPT.qp_date <= $%s' % str(len(optional_q)+ 3)
+                q = 'EQQCT.qc_review_date <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
 
             # CASE: user email
             if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q)+ 3)
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(user_email)
 
             # CASE: section id
             if sec_id:
-                q = 'EQQPT.sec_id=$%s' % (len(optional_q_args) + 3)
+                q = 'EQQCT.sec_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(sec_id)
             
             # CASE: question id
             if q_id:
-                q = 'EQQPT.q_id=$%s' % (len(optional_q_args) + 3)
+                q = 'EQQCT.q_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q)
                 optional_q_args.append(q_id)
+
+            if not show_qa_review_fail:
+                optional_q.append('EQQCT.status = TRUE')
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Get history. The query is written such that data can be obtained only if the test is owned by the client.
+                q = '''
+                    SELECT EU.user_name, EQQCT.qc_date::TEXT, EQQCT.q_id, EQQCT.sec_id, EQQCT.qc_review_date::TEXT, EQQCT.lang_code, COUNT(1) OVER() AS total_count, EQQCT.status, EU.user_email
+                    FROM eg_%s_question_quality_check_tracking AS EQQCT
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_review_user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQCT.test_id
+                    WHERE EQQCT.test_id = $1 AND ETM.origin_wl_id = $2
+                    %s
+                    ORDER BY EQQCT.qc_date DESC OFFSET $3 LIMIT $4;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                qa_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
+                
+                total_count = 0
+                qdata = None
+                if qa_pass_history:
+                    q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
+                    qdata = await connection.fetchval(q, test_id)
+                    total_count = qa_pass_history[0]['total_count']
+
+            # We are computing the mapping in server itself to prevent leaking "qdata"
+            sec_id_name_mapping, qid_number_mapping = dict(), dict()
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                for sec_node in qdata['sec_details']:
+                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
+                    sec_id_name_mapping[sec_id] = sec_name
+                    for idx, que in enumerate(sec_node['sec_questions']):
+                        qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
+
+            # Prepare history DS
+            qa_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date'] if not row['status'] else None], qa_pass_history))
+
+            # Prepare response
+            response_ds = {
+                'total_count': total_count,
+                'history_data': qa_pass_history_data,
+                'sec_id_name_mapping': sec_id_name_mapping,
+                'qid_number_mapping': qid_number_mapping
+            }
+            # Send repsonse
+            return self.write_api_response(response_ds)
+
+        if action == 'test_edit_history':
+            test_id = int(self.get_argument('test_id'))
+            sec_id = self.get_argument('sec_id', None)
+            q_id = self.get_argument('q_id', None)
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            user_email = self.get_argument('user_email', None)
+            page_no = int(self.get_argument('page', 1))
+
+            limit = 20
+            offset = (page_no - 1) * limit
+            optional_q = []; optional_q_args = []
+            optional_argument_start_idx = 5
+
+            # CASE: date
+            if from_date:
+                q = 'QIA.date_created >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'QIA.date_created <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            # CASE: section id
+            if sec_id:
+                q = 'QIA.sec_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(sec_id)
+            # CASE: question id
+            if q_id:
+                q = 'QIA.q_id=$%s' % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(q_id)
+
+            # CASE: user email
+            if user_email:
+                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(user_email)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -2259,20 +2565,22 @@ class QuestionPassHistory(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get test edit history. The query is written such that data can be obtained only if the test is owned by the client.
                 q = '''
-                    SELECT EU.user_name, EQQPT.qp_date::TEXT, EQQPT.q_id, EQQPT.sec_id, EQQPT.qp_user_id
-                    FROM eg_%s_question_question_pass_tracking AS EQQPT
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EQQPT.test_id
-                    WHERE EQQPT.test_id = $1 AND ETM.origin_wl_id = $2 AND EQQPT.status = TRUE
+                    SELECT EU.user_name, QIA.date_created::TEXT, QIA.q_id, QIA.sec_id, COUNT(1) OVER() AS total_count, QIA.lang_code, EU.user_email
+                    FROM eg_%s_question_input_analytics AS QIA
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = QIA.test_id
+                    WHERE QIA.test_id = $1 AND ETM.origin_wl_id = $2
                     %s
-                    ORDER BY EQQPT.qp_date DESC;
+                    ORDER BY QIA.date_created DESC OFFSET $3 LIMIT $4;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                question_pass_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, *optional_q_args)
-                if question_pass_history:
+                test_edit_history = await connection.fetch(q, test_id, self.eg_hosttable_prefix, offset, limit, *optional_q_args)
+
+                total_count = 0
+                qdata = None
+                if test_edit_history:
                     q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
                     qdata = await connection.fetchval(q, test_id)
-                else:
-                    qdata = None
+                    total_count = test_edit_history[0]['total_count']
 
             # We are computing the mapping in server itself to prevent leaking "qdata"
             sec_id_name_mapping, qid_number_mapping = dict(), dict()
@@ -2285,16 +2593,17 @@ class QuestionPassHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare edit history DS
-            que_pass_history = list(map(lambda row: [row['user_name'], row['sec_id'], row['q_id'], row['qp_date']], question_pass_history))
+            edit_history = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['date_created'], row['lang_code']], test_edit_history))
 
             # Prepare response
             response_ds = {
-                'que_pass_history': que_pass_history,
+                'total_count': total_count,
+                'history_data': edit_history,
                 'sec_id_name_mapping': sec_id_name_mapping,
                 'qid_number_mapping': qid_number_mapping
             }
             # Send repsonse
-            self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
 
 
 class CurrentAffairs(BaseHandler):
@@ -4892,17 +5201,32 @@ class ContentAllTest(BaseHandler):
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
         
         if action == 'get_table_data_l5_tests':
-            from_date = self.get_argument('from_date', None)
-            to_date = self.get_argument('to_date', None)
+            # Exam/Test filters
             L0_id = self.get_argument('L0', None)
             L1_id = self.get_argument('L1', None)
             L2_id = self.get_argument('L2', None)
             test_visibility = self.get_argument('test_visibility', None)
-            extra_filter_option = self.get_argument('extra_filter_option', None)
-            extra_filter_user_email = self.get_argument('extra_filter_user_email', None)
             exam_name = self.get_argument('exam_name', None)
+            # Date filter
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            # Question activity filters
+            extra_question_activity_filter_type = self.get_argument('extra_filter_option', None)
+            extra_question_activity_filter_user_email = self.get_argument('extra_filter_user_email', None)
+            checkbox_que_pass_percent = self.get_argument('que_pass_percent', None)
+            checkbox_qc_pass_percent = self.get_argument('qc_pass_percent', None)
+            checkbox_qc_review_pass_percent = self.get_argument('qa_pass_percent', None)
+            checkbox_qc_review_fail_count = self.get_argument('qa_fail', None)
+            # Pagination filter
             page_no = int(self.get_argument('page', 1))
             offset = (page_no - 1) * 50
+
+            '''
+            "extra_question_activity_filter_affected_question_column" variable is used to mention the name of the column name
+            in the query which will have the count of affected questions for the situation mentioned by filter "extra_question_activity_filter_type"
+            However when the filter "extra_question_activity_filter_type" is not passed from frontend, it remains empty and doesn't affects the standard query.
+            '''
+            extra_question_activity_filter_affected_question_column = ''  
 
             # Validate and convert "test_visibility" for internal use, when its not "None"
             if test_visibility is not None:
@@ -4918,78 +5242,217 @@ class ContentAllTest(BaseHandler):
                     return self.write_api_response("", False, "Please enter minimum 3 characters for searching")
 
             ###################################################
+
+            # Pre-process date argument if passed
+            if from_date:
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            if to_date:
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+
             optional_q = []
             optional_q_args = []
+            start_idx_optional_arguments = 2
 
-            # CASE: Date
-            if from_date:
-                q = 'ETM.date_created >= $%s' % str(len(optional_q)+2)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-            if to_date:
-                q = 'ETM.date_created <= $%s' % str(len(optional_q)+2)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: Filter on date columns of "eg_test_meta". It should only be used when no question level activity filter is being passed
+            if not extra_question_activity_filter_type:
+                if checkbox_que_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qp_activity"
+                elif checkbox_qc_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_pass_activity"
+                elif checkbox_qc_review_pass_percent:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_review_pass_activity"
+                elif checkbox_qc_review_fail_count:
+                    test_meta_date_filter_date_col_name = "ETM.last_date_qc_review_fail_activity"
+                else:
+                    # This is the default test creation date column. When no question level and checkbox filters are passed, then we fall back to test creation date
+                    test_meta_date_filter_date_col_name = "ETM.date_created"
+                if from_date:
+                    q = '%s >= $%s' % (test_meta_date_filter_date_col_name, str(len(optional_q_args) + start_idx_optional_arguments))
+                    optional_q.append(q); optional_q_args.append(from_date)
+                if to_date:
+                    q = '%s <= $%s' % (test_meta_date_filter_date_col_name, str(len(optional_q_args) + start_idx_optional_arguments))
+                    optional_q.append(q); optional_q_args.append(to_date)
             # CASE: L0_Id
             if L0_id:
-                q = "L0.id=$%s" % str(len(optional_q)+2)
+                q = "L0.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L0_id))
             # CASE: L1_ID
             if L1_id:
-                q = "L1.id=$%s" % str(len(optional_q)+2)
+                q = "L1.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L1_id))
             # CASE: L2_ID
             if L2_id:
-                q = "L2.id=$%s" % str(len(optional_q)+2)
+                q = "L2.id=$%s" % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(int(L2_id))
             # CASE: test_visibility
             if test_visibility is not None:
-                q = 'ETM.visibility=$%s' % str(len(optional_q)+2)
+                q = 'ETM.visibility=$%s' % str(len(optional_q_args) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q)+2)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
-            # CASE: extra_filter_option
-            if extra_filter_option:
-                # Insert or Edit Question
-                if extra_filter_option == 'insert_edit':
-                    q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_input_analytics AS QIA
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = QIA.user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
-                
-                # Quality Check
-                elif extra_filter_option == 'qc_perform':
-                    q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+            # CASE: checkbox_que_pass_percent
+            if checkbox_que_pass_percent:
+                q = "ETM.qp_percent = $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_que_pass_percent)
+            # CASE: checkbox_qc_pass_percent
+            if checkbox_qc_pass_percent:
+                q = "ETM.qc_completed = $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_qc_pass_percent)
+            # CASE: checkbox_qc_review_pass_percent
+            if checkbox_qc_review_pass_percent:
+                q = "ETM.qc_review_completed >= $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(checkbox_qc_review_pass_percent)
+            # CASE: checkbox_qc_review_fail_count
+            if checkbox_qc_review_fail_count:
+                q = "ETM.qc_review_fail_count >= $%s" % str(len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'))
 
-                # Question Analytic
-                elif extra_filter_option == 'qa_perform':
-                    q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_quality_check_tracking AS EQQCT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQCT.qc_user_id
-                            WHERE EU.user_email = $%s AND EQQCT.status IS TRUE AND EQQCT.qc_review_user_id IS NOT NULL GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+            # CASE: extra_question_activity_filter_type
+            extra_question_activity_filter_query_inner_join = ""
+
+            if extra_question_activity_filter_type:
+                extra_question_activity_filter_query_optional_conditions = []
+
+                def getFilerStringFromOptionalArguments():
+                    conditional_string = " AND ".join(extra_question_activity_filter_query_optional_conditions)
+                    if conditional_string:
+                        return "WHERE %s" % conditional_string
+                    else:
+                        return ""
+
+                # Below keys are as per the "query" arguments sent from the front-end.
+                # Therefore any change in the query argument should be reflecetd in both the places
+                date_table_mapping_as_per_filter_type = {
+                    'insert_edit': 'AT.date_created',
+                    'qp_pass_perform': 'AT.qp_date',
+                    'qp_fail_perform': 'AT.qp_review_fail_date',
+                    'qc_pass_perform': 'AT.qc_date',
+                    'qa_pass_perform': 'AT.qc_review_date',
+                    'qa_fail_perform': 'AT.qc_review_date',
+                }
+                if extra_question_activity_filter_type not in date_table_mapping_as_per_filter_type:
+                    return self.write_api_response("", False, "Invalid 'extra_question_activity_filter_type'")
+
+                if extra_question_activity_filter_user_email:
+                    q = 'EU.user_email = $%s' % str(len(optional_q_args) + start_idx_optional_arguments)
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(extra_question_activity_filter_user_email)           # Append to parent query arguments array for getting passed in final query
+
+                if from_date:
+                    q = '%s >= $%s' % (date_table_mapping_as_per_filter_type[extra_question_activity_filter_type], str(len(optional_q_args) + start_idx_optional_arguments))
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(from_date)                                           # Append to parent query arguments array for getting passed in final query
+
+                if to_date:
+                    q = '%s <= $%s' % (date_table_mapping_as_per_filter_type[extra_question_activity_filter_type], str(len(optional_q_args) + start_idx_optional_arguments))
+                    extra_question_activity_filter_query_optional_conditions.append(q)          # Append to local query conditional array for immediate string preparation in filter sub-query
+                    optional_q_args.append(to_date)                                             # Append to parent query arguments array for getting passed in final query
+
+                # Insert or Edit Question
+                if extra_question_activity_filter_type == 'insert_edit':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_input_analytics AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
 
                 # Question Pass
-                elif extra_filter_option == 'qp_perform':
-                    q = '''
-                        L5.ID = ANY(
-                            SELECT test_id FROM eg_%s_question_question_pass_tracking AS EQQPT
-                            INNER JOIN eg_%s_users AS EU ON EU.ID = EQQPT.qp_user_id
-                            WHERE EU.user_email = $%s GROUP BY test_id
-                        )''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q)+2)
+                elif extra_question_activity_filter_type == 'qp_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qp_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_question_pass_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
 
-                optional_q.append(q); optional_q_args.append(extra_filter_user_email)
+                # Question Fail
+                elif extra_question_activity_filter_type == 'qp_fail_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qp_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS NULL AND AT.qp_review_fail_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_question_pass_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                # QC Pass
+                elif extra_question_activity_filter_type == 'qc_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s 
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                # QA Pass
+                elif extra_question_activity_filter_type == 'qa_pass_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS TRUE AND AT.qc_review_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                # QA Fail
+                elif extra_question_activity_filter_type == 'qa_fail_perform':
+                    # Update for user-table inner-join
+                    optional_user_table_inner_join = ""
+                    if extra_question_activity_filter_user_email:
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                    # Prepare overall filter-type query
+                    q = "AT.status IS NULL AND AT.qc_review_user_id IS NOT NULL"
+                    extra_question_activity_filter_query_optional_conditions.append(q)
+                    extra_question_activity_filter_query = '''
+                        SELECT test_id, COUNT(1) AS total_affected_question
+                        FROM eg_%s_question_quality_check_tracking AS AT
+                        %s
+                        %s
+                        GROUP BY test_id
+                        ''' % (self.eg_hosttable_prefix, optional_user_table_inner_join, getFilerStringFromOptionalArguments())
+
+                extra_question_activity_filter_affected_question_column = ", QIAA.total_affected_question"
+                extra_question_activity_filter_query_inner_join = "INNER JOIN (%s) AS QIAA ON QIAA.test_id = L5.ID" % extra_question_activity_filter_query
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -4999,11 +5462,15 @@ class ContentAllTest(BaseHandler):
             response_ds = {
                 'count': 0,
                 'minimun_qc_review_pass_percentage': os.getenv('MINIMUN_QC_REVIEW_PASS_PERCENTAGE'),
+                'minimun_qa_failed_question_count': os.getenv('MINIMUN_QA_FAILED_QUESTION_COUNT'),
                 'qc_last_update': None,
                 'paged_results': [],
             }
             async with self.settings['pool'].acquire() as connection:
                 q_qc_last_update = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id=$1;'
+                qc_last_update = await connection.fetchval(q_qc_last_update, 1)
+
+                # q_condition is using with q_count and q_data
                 q_condition = '''
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -5013,39 +5480,46 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_section_subscription LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_%s_section_subscription LL4 ON LL4.ID = L4.ID
+                    %s
                     WHERE ETM.origin_wl_id=$1 %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
+
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
                     %s
                     ''' % q_condition
+                total_l5_count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
+
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
                            L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
-                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT
+                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT %s
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
-                    ''' % (q_condition, 50, offset)
-                res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
-                count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
-                qc_last_update = await connection.fetchval(q_qc_last_update, 1)
+                    ''' % (extra_question_activity_filter_affected_question_column, q_condition, 50, offset)
+                q_data_res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
 
-            response_ds['count'] = count
+            response_ds['count'] = total_l5_count
+            response_ds['total_affected_question'] = 0
             response_ds['qc_last_update'] = qc_last_update
-            for _ in res:
-                sect_data = escape.json_decode(_['sect_data'])
+
+            for db_row in q_data_res:
+                sect_data = escape.json_decode(db_row['sect_data'])
                 marks = 0
+                total_questions = 0
+                response_ds['total_affected_question'] += db_row['total_affected_question'] if 'total_affected_question' in db_row else 0
                 for val in sect_data.values():
                     marks += val['max_marks']
-                    
+                    total_questions += val['q_count']
+
                 response_ds['paged_results'].append([
-                    _['l0_id'], _['l1_id'], _['l2_id'], _['l3_id'], _['l4_id'], _['l5_id'],
-                    _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'],
-                    _['visibility'], _['date_created'], _['duration'], marks, _['lang_supported'], _['test_free'],
-                    int(_['qc_completed']), _['test_qc_pass'], int(_['qc_review_completed'])
+                    db_row['l0_id'], db_row['l1_id'], db_row['l2_id'], db_row['l3_id'], db_row['l4_id'], db_row['l5_id'],
+                    db_row['l0_name'], db_row['l1_name'], db_row['l2_name'], db_row['l3_name'], db_row['l4_name'], db_row['l5_name'],
+                    db_row['visibility'], db_row['date_created'], db_row['duration'], marks, db_row['lang_supported'], db_row['test_free'],
+                    int(db_row['qc_completed']), db_row['test_qc_pass'], int(db_row['qc_review_completed']), total_questions
                 ])
 
             self.write_api_response(response_ds)

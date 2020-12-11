@@ -151,6 +151,11 @@
             $scope.review_screenshots = new FormData();
             $scope.failSCindex = 0;
             $scope.reviewSCindex = 0;
+            $scope.question_difficulty_list = {
+                "0": ["Easy", "success"],
+                "1": ["Medium", "primary"],
+                "2": ["Hard", "danger"],
+            };
 
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
@@ -496,7 +501,7 @@
                 var test_name = btoa($scope.report_data.test_details.L5);
                 var sec_id = btoa($scope.sec_id);
                 var q_id = btoa($scope.show_single_data[12]);
-                var url = `/wl_admin/content/test_edit_history?test_id=${test_id}&test_name=${test_name}&sec_id=${sec_id}&q_id=${q_id}`;
+                var url = `/wl_admin/content/activity_history?page_name=test_edit_history&test_id=${test_id}&test_name=${test_name}&sec_id=${sec_id}&q_id=${q_id}`;
                 window.open(url, '_blank');
             };
             $scope.get_test_details = function(req_method, req_url) {

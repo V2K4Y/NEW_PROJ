@@ -1,5 +1,11 @@
 "use strict";
 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 const NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 var EVENT_TYPE_DEFINITION = {};                                                     // Holds the dictionary of the various exam events and is obtained from wl_admin
 var LINK = {};                                                                      
@@ -78,16 +84,37 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
             return full_name;
         }
         $.each(filter_data, function (idx, data) {
+            let verification_links_html = '';
+            let tentative_duration_check = '';
+            if (data[10]) {
+                tentative_duration_check = `
+                    <div class="small text-muted" title="Tentative Duration">
+                        <i class="fa fa-exclamation-circle text-danger" aria-hidden="true"></i>
+                        <span>Tentative Duration</span>
+                    </div>`;
+            }
+            let links = JSON.parse(data[7]);
+            $.each(links, function(_, data) {
+                verification_links_html += `<a href='${data}' target='_blank'>Link-${_ + 1}</a>${_ < links.length-1 ? ', ' : ''}`;
+            });
             html += `
                 <tr>
                     <td>${idx+1 + (current_page - 1) * max_row_per_page}</td>
                     <td style="min-width:20em">${data.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                     <td>${EVENT_TYPE_DEFINITION[data[6]]}</td>
                     <td style="min-width: 11em">
-                        <div>${localDatetimeString(data[3])}</div>
+                        <div>${localDateString(data[3])}</div>
+                        ${tentative_duration_check}
                     </td>
                     <td style="min-width: 11em">
-                        <div>${localDatetimeString(data[4])}</div>
+                        <div>${localDateString(data[4])}</div>
+                        ${tentative_duration_check}
+                    </td>
+                    <td style="max-width: 11em">${verification_links_html}</td>
+                    <td>
+                        <div>${data[8]}</div>
+                        <div class='small text-muted'>${localDatetimeString(data[9])}</div>
+                        <div class='small text-muted'>(${getTimeDifferenceFromCurrentTime(data[9])} ago)</div>
                     </td>
                     <td>
                         <button class="btn btn-sm btn-warning" type="button" onclick="editExistingExam(${data[5]});">Edit</button>
@@ -103,6 +130,8 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                         <th>Event Type</th>
                         <th>Start Date</th>
                         <th>End Date</th>
+                        <th>Official Verfication Link</th>
+                        <th>Updated By</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -271,7 +300,7 @@ function editExistingExam(exam_id) {
                         <label class="col-md-4 col-form-label">Official Verfication Link</label>
                         <div class="col-md-6">
                             <div class="input-group">
-                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url" onchange="openLink(this)">
+                                <select class="form-control reference_url_dropdown" multiple="true" name="reference_url">
                                 </select>
                             </div>
                         </div>
@@ -370,10 +399,6 @@ function editSubmitAction(el) {
 function clearDateFilter() {
     $('#date_filter').val('');
     applyFilter();
-}
-
-function openLink(){
-    window.open(LINK);
 }
 
 // ##################################################################################################################
@@ -475,9 +500,56 @@ function getStandardDate(date) {
 
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'};
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+function localDateString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'};
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    date = new Date(date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    let difference_ms = (new Date()).getTime() - date.getTime();
+    let combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+
+    function genMessage(unit) {
+        let handle = combination_pairs[unit];
+        let unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            let remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
 }
 
 function generateAlert(status, msg) {

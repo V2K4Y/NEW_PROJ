@@ -34,6 +34,8 @@ class Application(tornado.web.Application):
             (r"/exams/recruitment_test_status", handlers.common.RecruitmentTestStatus),
             (r"/instant_offers/mega-pack", handlers.common.AllOffers),
             (r"/live_classes", handlers.common.LiveClasses),
+            (r"/about_us", handlers.common.AboutUs),
+            (r"/contact_us", handlers.common.ContactUs),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             # Route for promotional landing page
@@ -146,8 +148,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
             (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
             (r"/wl_admin/content/exams_calendar", handlers.wl_admin.ExamsCalendar),
-            (r"/wl_admin/content/test_edit_history", handlers.wl_admin.TestEditHistory),
-            (r"/wl_admin/content/question_pass_history", handlers.wl_admin.QuestionPassHistory),
+            (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
@@ -160,6 +161,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/seo/l2_page_title_examname", handlers.wl_admin.SEO_L2PageTitleExamname),
             (r"/wl_admin/customize_website/add_exam_images", handlers.wl_admin.AddExamImages),
             (r"/wl_admin/customize_website/l2_singlepage", handlers.wl_admin.L2SinglePageDescription),
+            (r"/wl_admin/customize_website/customize_extra_pages", handlers.wl_admin.CustomizeExtraPages),
             (r"/wl_admin/customize_website/exam_reordering", handlers.wl_admin.ExamReordering),
             (r"/wl_admin/settings/update_site_info", handlers.wl_admin.UpdateSiteInfo),
             (r"/wl_admin/settings/social_login_sso", handlers.wl_admin.SocialLogin_SSO),
@@ -234,8 +236,10 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_rename/L4", handlers.admin.TaxonomyRenameL4),
             (r"/admin/taxonomy_rename/L5", handlers.admin.TaxonomyRenameL5),
             (r"/admin/taxonomy_reorder", handlers.admin.TaxonomyReorder),
+            (r"/admin/taxonomy_delete/L3L4", handlers.admin.TaxonomyDeleteL3L4),
             (r"/admin/taxonomy_delete/L5", handlers.admin.TaxonomyDeleteL5),
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
+            (r"/admin/taxonomy_relocate", handlers.admin.TaxonomyRelocate),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),

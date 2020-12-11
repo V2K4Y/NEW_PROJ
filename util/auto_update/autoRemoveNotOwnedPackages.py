@@ -126,7 +126,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
                     *np_6_month_package_range,
-                    [3807, 3807]                    # Mega Pack 6 month
+                    [3807, 3807],                   # Mega Pack 6 month
+                    # Exclusive L2 packages for exams in L1: "CSIR NET" & "UGC NET" (idea of keeping them in priviledged client is that all the client should also get it automatically)
+                    # These exams are meant to work outside their parent packages and hence they have ben cut-off from "Teaching" and "Mega Package". Therefore the client who don't have "Premium Package"
+                    # are unable to buy this exam
+                    [1019, 1020], [1080, 1111], [1113, 1129], [1147, 1163], [1169, 1188], [2338, 2349], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9452, 9466],
             ]
         },
         # testseries.careerbreeder.com
@@ -479,6 +483,20 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # apexlibrary.in
         311: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # testseries.thesmartskill.com
+        321: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [939, 941, 945, 947, 949, 953, 955, 957, 961, 963, 967, 971],
+            'package_owned_ranges': None
+        },
+        # onlinetest.mybrainworld.com
+        329: {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
