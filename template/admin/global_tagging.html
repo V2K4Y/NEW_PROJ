@@ -1,0 +1,31 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+    .tname {
+        font: 15px;
+        font-weight: bold;
+    }
+    span {
+        padding-right: 8px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div>
+    <ol>
+        <li>
+            <span class="tname"><a href="/admin/add_global_tags">Add Global Tags</a></span>
+        </li>
+        <li>
+            <span class="tname"><a href="/admin/l2_tagging">Assign Tags with L2</a></span>
+        </li>
+    </ol>
+</div>
+
+{% end %}

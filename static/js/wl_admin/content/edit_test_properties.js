@@ -80,27 +80,6 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
             html +=  getInputTextBox(input_name, text_visible, text_placeholder, sec_name);
         });
 
-        // Section Topic
-        let option_html = "";
-        if('sec_topic' in node) {
-            $.each(node['sec_topic'], function(topic_id, topic) {
-                // Append "tid" at the end of "topic_id" so that new topic can be distinguished from the existing topics
-                option_html += `<option value="${topic_id}_tid" selected>${topic}</option>`;
-            });
-        }
-        html += `
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label">Question Tags</label>
-                <div class="col-md-9">
-                    <div class="input-group">
-                        <select class="form-control question_topic_input" multiple="true" name="sec_topic_${node.sec_id}">
-                            ${option_html}
-                        </select>
-                    </div>
-                    <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>
-                </div>
-            </div>`;
-
         // Shuffling
         var checked = node.shuffling ? '': 'checked';
         html += `
@@ -127,12 +106,6 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                 <input style="display: none" name="sec_id" value="${node.sec_id}">
             </div>`;
         $(`#section_details .sec_details`).append(html);
-    });
-
-    $('.question_topic_input').select2({
-        tags: true,
-        tokenSeparators: [','],
-        multiple:true,
     });
     
     if(qdata.disable_partial_marking) {

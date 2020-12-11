@@ -1140,6 +1140,21 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     else:
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
+                    # If topic id is used update the last_date_used column in l2_tag_mapping table.
+                    if qa_topic_id is not None:
+                        q = '''
+                            SELECT ES.exam_id
+                            FROM eg_sections AS ES
+                            INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
+                            WHERE ET.ID = $1;
+                            '''
+                        L2_id = await connection.fetchval(q, int(L5_id))
+                        q = '''
+                            UPDATE eg_l2_tags_mapping
+                            SET last_used_date = NOW()
+                            WHERE l2_id = $1 AND tag_id = $2;
+                            '''
+                        await connection.execute(q, int(L2_id), int(qa_topic_id))
 
                     q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
@@ -1468,19 +1483,8 @@ class ContentEditTestProperties(BaseHandler):
                 sec_name = {ls: self.get_body_argument('sec_name_%s_%s' % (ls, sec_id)) for ls in lang_supported}
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
-                sec_topic = self.get_body_arguments('sec_topic_%s' % sec_id)
 
-                # Get existing topic ids and newly created topic in separate list so that it can be clear which topic is created or deleted
-                existing_topic_id, new_topic = [], []
-                for topic in sec_topic:
-                    tid = topic.split('_')
-                    if tid[0].isdigit() and tid[1] == "tid":                                            # Strict check to figure out existing topics
-                        # If the topic already exist in the section then its id will follow the pattern `id_tid` so that it can be distinguished from the topic which is newly created
-                        existing_topic_id.append(tid[0])
-                    else:
-                        new_topic.append(topic)
-
-                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, [existing_topic_id, new_topic]]
+                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time]
 
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -1503,40 +1507,6 @@ class ContentEditTestProperties(BaseHandler):
                         if 'sec_time' in sec_data:
                             # Delete sec_time varaible if present before
                             del sec_data['sec_time']
-
-                    # Section Topic
-                    if 'sec_topic' in sec_data:
-                        deleted_topic_id = []                               # List of all deleted topic ids
-                        for topic_id in list(sec_data['sec_topic'].keys()):
-                            if topic_id not in user_aggregated_sec_dataset[sec_data['sec_id']][3][0]:
-                                # Since keys of dict is always string in json hence we have to explicitly convert it to integer
-                                del sec_data['sec_topic'][topic_id]
-                                deleted_topic_id.append(topic_id)
-
-                        if len(sec_data['sec_topic']) == 0:
-                            # If all topics are deleted, delete "sec_topic" attribute from the section
-                            del sec_data['sec_topic']
-
-                        for que_data in sec_data['sec_questions']:
-                            if 'qt_id' in que_data:
-                                if que_data['qt_id'] in deleted_topic_id:
-                                    # If the question tag points to any topic_id which has been deleted then delete the tag for this question.
-                                    del que_data['qt_id']
-
-                    if len(user_aggregated_sec_dataset[sec_data['sec_id']][3][1]) > 0:
-                        # Insert newly created topic in "sec_topic"
-                        if 'sec_topic' not in sec_data:
-                            # If no section is created till now or all of the created topics are deleted then the "topic_id" of new topics will start from 0
-                            sec_data['sec_topic'] = dict()
-                            max_topic_id = 0
-                        else:
-                            # If some topics exist in the section then the "topic_id" of new topics will start from max value of existing topic_id + 1
-                            #  i.e., new_topic_id = max(existing_topic_ids) + 1
-                            max_topic_id = max(list(map(lambda x: int(x), sec_data['sec_topic'].keys()))) + 1
-
-                        # Insert new topic in the section_topic
-                        for idx, new_topic in enumerate(user_aggregated_sec_dataset[sec_data['sec_id']][3][1]):
-                            sec_data['sec_topic'][max_topic_id + idx] = new_topic
 
             # Encode data so as to store in the database
             qdata = escape.json_encode(qdata)

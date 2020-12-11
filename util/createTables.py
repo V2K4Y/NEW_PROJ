@@ -1844,6 +1844,39 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 );
 '''
 
+'''
+Holds mapping for l2_id and topic tags.
+    • l2_id : ID of L2
+    • tag_name : Tag ID which is mapped to this L2
+    • last_used_date : Date this tag_id was last assigned to any question in this L2
+'''
+eg_l2_tags_mapping = '''
+CREATE TABLE eg_l2_tags_mapping (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    last_used_date TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY(ID),
+    UNIQUE (l2_id, tag_id),
+    FOREIGN KEY (tag_id) REFERENCES eg_global_tags(ID)
+);
+'''
+
+'''
+Holds all topic tags.
+    • tag_name : Topic/Tag name
+    • date_created : Date the tag was created
+'''
+eg_global_tags = '''
+CREATE TABLE eg_global_tags (
+    ID SERIAL NOT NULL,
+    tag_name VARCHAR(255) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (tag_name)
+);
+'''
+
 ########################################## QUIZ TABLES #######################################################
 
 '''
@@ -2946,6 +2979,8 @@ async def addMainTables(pool):
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)
             await connection.execute(eg_generated_quiz_ids_data)
+            await connection.execute(eg_l2_tags_mapping)
+            await connection.execute(eg_global_tags)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

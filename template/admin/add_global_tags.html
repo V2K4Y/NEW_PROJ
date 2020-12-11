@@ -1,0 +1,41 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 25px;
+    }
+    .pagination {
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div>
+    <form onsubmit="submitTag(); return false;">
+        <div class="band">
+            <label>Please enter tags name:
+            <input type="text" class="tag_name" size="60" required>
+            </label>
+            <button type="button" style="margin-top: 20px; text-align: center;">Submit</button>
+        </div>
+    </form>
+    <hr>
+    <div id="tags_table" style="text-align: center"></div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
+    <strong style="color: white;"></strong>
+    </button>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/add_global_tags.js') }}"></script>
+{% end %}

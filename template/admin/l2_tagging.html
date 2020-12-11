@@ -1,0 +1,54 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+.select2-container {
+    width: 40% !important;
+}
+.band {
+    text-align: center;
+    padding-bottom: 25px;
+}
+</style>
+{% end %}
+
+{% block body %}
+
+<div class="header" style='text-align-last: center;'>
+    <h3>L2 Tagging</h3>
+</div>
+<div class="body" style="text-align: center;">
+    <div class="taxonomy_band band">
+        <table border="1" width="1000" align="center" style="text-align: center;">
+            <tr>
+                <th style="text-align: center;">Level 0</th>
+                <th style="text-align: center;">Level 1</th>
+                <th style="text-align: center;">Level 2</th>
+            </tr>
+            <tr>
+                <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0'); reset();" required></select></td>
+                <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1'); reset();" required></select></td>
+                <td><select id='L2' name='L2' onchange="reset(); populateAllL2Tags(this.value); getL2SelectBox();" required></select></td>
+            </tr>
+        </table>
+    </div>
+    <div class="band" id="l2_tags_select"></div>
+    <button type="button" style="display: none; margin-top: 20px; text-align: center;" onclick="submitTag(this);">Submit</button>
+    <hr>
+    <div id="tags_table_div" style="text-align: center"></div>
+</div>
+
+<!-- Alert -->
+<div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
+    <strong style="color: white;"></strong>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script src="{{ static_url('js/admin/l2_tagging.js') }}"></script>
+{% end %}
