@@ -1469,11 +1469,14 @@ class ContentEditTestProperties(BaseHandler):
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
                 sec_topic = self.get_body_arguments('sec_topic_%s' % sec_id)
-                sec_max_marks = float(self.get_body_argument('max_marks_%s' % sec_id))
-                sec_neg_marks = float(self.get_body_argument('neg_marks_%s' % sec_id))
+                try:
+                    sec_max_marks = float(self.get_body_argument('max_marks_%s' % sec_id))
+                    sec_neg_marks = float(self.get_body_argument('neg_marks_%s' % sec_id))
+                except:
+                    return self.write_api_response("", False, "Invalid marking provided in section %s" % sec_name[lang_supported[0]])
 
                 if sec_max_marks <= 0:
-                    return self.write_api_response("", False, "+ve marks cannot be negative or zero")
+                    return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
                 else:
                     if sec_max_marks.is_integer():
                         sec_max_marks = int(sec_max_marks)
@@ -1481,7 +1484,7 @@ class ContentEditTestProperties(BaseHandler):
                         sec_max_marks = round(sec_max_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
                 
                 if sec_neg_marks < 0:
-                    return self.write_api_response("", False, "-ve marks cannot be negative")
+                    return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
                 else:
                     if sec_neg_marks.is_integer():
                         sec_neg_marks = int(sec_neg_marks)
