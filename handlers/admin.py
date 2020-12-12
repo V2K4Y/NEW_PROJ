@@ -1900,6 +1900,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                     '''
                 res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
+        sec_topic = dict()
         if tag_res:
             sec_topic = {_['id']: _['tag_name'] for _ in tag_res}
         if res:
