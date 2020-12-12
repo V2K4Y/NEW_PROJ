@@ -19,7 +19,7 @@ function getTagsData(page_id=1) {
         $.each(resp.result.data.tag_data, function(idx, dt) {
             optional_html += `
                         <tr>
-                            <td>${idx +1}</td>
+                            <td>${idx + 1 + (page_id - 1) * 5}</td>
                             <td style="text-align:left;">${dt[0]}</td>
                             <td style="text-align:left;">${localDatetimeString(dt[1])}</td>
                         </tr>`;
@@ -34,7 +34,7 @@ function getTagsData(page_id=1) {
                 ${optional_html}
         </table>`;
     let html_footer = ``;
-    let no_of_pages = Math.ceil(resp.result.data.total_rows / 50);
+    let no_of_pages = Math.ceil(resp.result.data.total_rows / 5);
     let pages_with_pagination = pagination(page_id, no_of_pages);
 
     $.each(pages_with_pagination, function(_, data) {
@@ -58,11 +58,16 @@ function getTagsData(page_id=1) {
     html = html + html_footer;
     $('#tags_table').html(html);
     });
+    $('#tag_name').select2({
+        tags: true,
+        multiple: true,
+        tokenSeperators: [',']
+    });
 }
 
 function submitTag() {
     let url = `/admin/add_global_tags?action=save_tags`;
-    let tags = $('.tag_name').val().split(',');
+    let tags = $('#tag_name').val();
     let data = {
         'tags': JSON.stringify(tags)
     };
@@ -78,7 +83,7 @@ function submitTag() {
                 generateAlert(false, resp.msg);
             }
             getTagsData();
-            $('.tag_name').val('');
+            $('#tag_name').val(null).trigger('change');
         }).fail(function() {
             generateAlert(false, 'Something went wrong');
         });

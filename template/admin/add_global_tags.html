@@ -1,6 +1,7 @@
 {% extends admin_base.html %}
 
 {% block head %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     .band {
         text-align: center;
@@ -10,18 +11,24 @@
         padding-top: 20px;
         padding-bottom: 20px;
     }
+    .page-item.active {
+        pointer-events: none;
+    }
+    .select2-container {
+        width: 40% !important;
+    }
 </style>
 {% end %}
 
 {% block body %}
 
 <div>
-    <form onsubmit="submitTag(); return false;">
+    <form>
         <div class="band">
             <label>Please enter tags name:
-            <input type="text" class="tag_name" size="60" required>
+            <select id="tag_name" multiple="true" required></select>
             </label>
-            <button type="button" style="margin-top: 20px; text-align: center;">Submit</button>
+            <button type="button" onclick="submitTag();" style="margin-top: 20px; text-align: center;">Submit</button>
         </div>
     </form>
     <hr>
@@ -31,11 +38,11 @@
 <!-- Alert -->
 <div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
     <strong style="color: white;"></strong>
-    </button>
 </div>
 
 {% end %}
 
 {% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script src="{{ static_url('js/admin/add_global_tags.js') }}"></script>
 {% end %}

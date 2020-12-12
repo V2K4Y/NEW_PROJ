@@ -31,16 +31,14 @@ function populateAllL2Tags(l2_id) {
                     optional_html +=`
                                     <tr>
                                         <td>${idx +1}</td>
-                                        <td style="text-align:center;">${dt[0]}</td>
                                         <td style="text-align:center;">${dt[1]}</td>
-                                        <td><button type="button" onclick="deleteTag(this);">Delete</button></td>
+                                        <td><button type="button" onclick="deleteTag(${dt[0]});">Delete</button></td>
                                     </tr>`;
                 });
                 html = `
                 <table id="tags_table" border="1" style="width:800px;" align="center">
                     <tr>
                         <th>#</th>
-                        <th>Tag ID</th>
                         <th>Tag Name</th>
                         <th>Delete</th>
                     </tr>
@@ -56,7 +54,7 @@ function getL2SelectBox() {
     let html_select = `
         <div id="l2_tags_div">
             <label>Search Tag to Assign to L2:
-                <select class="l2_tags" style="width: 50%;" multiple="true">
+                <select class="l2_tags" multiple="true">
                 </select>
             </label>
         </div>`;
@@ -116,10 +114,9 @@ function submitTag(el) {
     });
 }
 
-function deleteTag(el) {
+function deleteTag(tag_id) {
     let l2_id = $('#L2').val();
     if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
-    let tag_id = $(el).parents('tr')[0].cells[1].innerText;
     let data = {
         'tag_id': Number(tag_id),
         'l2_id': Number(l2_id)

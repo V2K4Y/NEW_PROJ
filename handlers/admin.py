@@ -3881,7 +3881,7 @@ class AddGlobalTags(BaseHandler):
 
         elif action == 'get_tags_data':
             page = int(self.get_argument('page', 1))
-            max_items_per_page = 50
+            max_items_per_page = 5
             offset = (page - 1) * max_items_per_page
             opt_args = [max_items_per_page, offset]
             mod_q = "LIMIT $1 OFFSET $2;"
@@ -3889,7 +3889,7 @@ class AddGlobalTags(BaseHandler):
                 q = '''
                     SELECT tag_name as tag, date_created as date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_tags
-                    ORDER BY tag
+                    ORDER BY date_created DESC
                     %s
                     ''' % mod_q
                 res = await connection.fetch(q, *opt_args)
