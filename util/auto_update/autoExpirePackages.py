@@ -23,7 +23,7 @@ def getFormatted(date_bought_utc_aware, validity, date_expires_utc_aware):
     return "%s --> %s days --> %s" % (date_bought_utc_aware.strftime("%d %b %Y, %I:%M:%S %p"), validity, date_expires_utc_aware.strftime("%d %b %Y, %I:%M:%S %p"))
 
 async def main(verbose=True, db_commit=False):
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
         async with connection.transaction():

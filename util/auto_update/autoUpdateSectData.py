@@ -98,7 +98,7 @@ async def main(db_commit, verbose=False):
     CRON_ID = 2
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
             '''
