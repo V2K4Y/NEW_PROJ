@@ -10,6 +10,8 @@ from os import getenv
 from os.path import dirname, join, exists
 import requests
 from collections import OrderedDict
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = join(dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -93,6 +95,9 @@ async def main(db_commit, verbose=False):
         return json.dumps(ordered_data)
     #######################################
 
+    CRON_ID = 2
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     async with pool.acquire() as connection:
         async with connection.transaction():
@@ -100,8 +105,16 @@ async def main(db_commit, verbose=False):
             Until some errors are fixed, we cannot do it for all test papers, as key errors will arise
                 > Key errors arise because when converting from sec_name to sec_id, same name lead to key error
             '''
-            q = "SELECT ET.ID FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID;"
-            L5_ids = [i['id'] for i in await connection.fetch(q)]
+            q = "SELECT MAX(date_created) FROM eg_cron_services_log WHERE cron_id = $1;"
+            last_updated_date = await connection.fetchval(q, CRON_ID)
+
+            q = '''
+                SELECT ET.ID
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
+                WHERE ETM.last_date_marks_updated >= $1;
+                '''
+            L5_ids = [i['id'] for i in await connection.fetch(q, last_updated_date)]
 
     def get_cat_marking_data_format(marks):
         # This conversion should be the same as followed in handlers/admin.py in POST request for function "QuestionSubmit()"
@@ -202,8 +215,14 @@ async def main(db_commit, verbose=False):
                         # or_1 & or_2 serves to see the visual difference between the original & new sectional data.
                         print(or_1, '\n-------------------\n', or_2, '\n===========================\n')
                     if db_commit:
-                        q = "UPDATE eg_tests SET sect_data=$1 WHERE ID=$2;"
+                        q = "UPDATE eg_tests SET sect_data = $1 WHERE ID = $2;"
                         await connection.execute(q, new_section_data, L5['id'])
+
+    # Update eg_cron_services_log Table
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
 
     print("Progress: 100", " "*20)
 
