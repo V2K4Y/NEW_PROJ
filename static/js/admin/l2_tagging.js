@@ -80,7 +80,7 @@ function getL2SelectBox() {
             cache: true
         },
         multiple: true,
-        tokenSeperators: [','],
+        tokenSeparators: [','],
         minimumInputLength: 3,
         templateResult: formatTagsInput,
         templateSelection: formatTagsInputSelection

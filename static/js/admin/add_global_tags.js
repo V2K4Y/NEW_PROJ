@@ -61,7 +61,7 @@ function getTagsData(page_id=1) {
     $('#tag_name').select2({
         tags: true,
         multiple: true,
-        tokenSeperators: [',']
+        tokenSeparators: [',']
     });
 }
 
