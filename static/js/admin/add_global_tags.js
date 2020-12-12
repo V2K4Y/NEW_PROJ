@@ -78,6 +78,7 @@ function submitTag() {
                 generateAlert(false, resp.msg);
             }
             getTagsData();
+            $('.tag_name').val('');
         }).fail(function() {
             generateAlert(false, 'Something went wrong');
         });
