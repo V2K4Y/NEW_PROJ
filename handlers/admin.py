@@ -3881,7 +3881,7 @@ class AddGlobalTags(BaseHandler):
 
         elif action == 'get_tags_data':
             page = int(self.get_argument('page', 1))
-            max_items_per_page = 5
+            max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
             opt_args = [max_items_per_page, offset]
             mod_q = "LIMIT $1 OFFSET $2;"

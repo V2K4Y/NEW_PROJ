@@ -19,7 +19,7 @@ function getTagsData(page_id=1) {
         $.each(resp.result.data.tag_data, function(idx, dt) {
             optional_html += `
                         <tr>
-                            <td>${idx + 1 + (page_id - 1) * 5}</td>
+                            <td>${idx + 1 + (page_id - 1) * 50}</td>
                             <td style="text-align:left;">${dt[0]}</td>
                             <td style="text-align:left;">${localDatetimeString(dt[1])}</td>
                         </tr>`;
@@ -34,7 +34,7 @@ function getTagsData(page_id=1) {
                 ${optional_html}
         </table>`;
     let html_footer = ``;
-    let no_of_pages = Math.ceil(resp.result.data.total_rows / 5);
+    let no_of_pages = Math.ceil(resp.result.data.total_rows / 50);
     let pages_with_pagination = pagination(page_id, no_of_pages);
 
     $.each(pages_with_pagination, function(_, data) {
