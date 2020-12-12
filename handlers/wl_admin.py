@@ -1483,8 +1483,29 @@ class ContentEditTestProperties(BaseHandler):
                 sec_name = {ls: self.get_body_argument('sec_name_%s_%s' % (ls, sec_id)) for ls in lang_supported}
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
+                try:
+                    sec_max_marks = float(self.get_body_argument('max_marks_%s' % sec_id))
+                    sec_neg_marks = float(self.get_body_argument('neg_marks_%s' % sec_id))
+                except:
+                    return self.write_api_response("", False, "Invalid marking provided in section %s" % sec_name[lang_supported[0]])
 
-                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time]
+                if sec_max_marks <= 0:
+                    return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
+                else:
+                    if sec_max_marks.is_integer():
+                        sec_max_marks = int(sec_max_marks)
+                    else:
+                        sec_max_marks = round(sec_max_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                
+                if sec_neg_marks < 0:
+                    return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
+                else:
+                    if sec_neg_marks.is_integer():
+                        sec_neg_marks = int(sec_neg_marks)
+                    else:
+                        sec_neg_marks = round(sec_neg_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+
+                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, sec_max_marks, sec_neg_marks]
 
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -1508,6 +1529,17 @@ class ContentEditTestProperties(BaseHandler):
                             # Delete sec_time varaible if present before
                             del sec_data['sec_time']
 
+                    marks_updated = True
+                    if sec_data['sec_questions'][0]['max_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][3] and sec_data['sec_questions'][0]['neg_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][4]:
+                        marks_updated = False
+                    else:
+                        for que_node in sec_data['sec_questions']:
+                            que_node['max_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][3]
+                            que_node['neg_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][4]
+                if marks_updated:
+                    sect_data[sec_data['sec_id']]['slug_pos'] = None
+                    sect_data[sec_data['sec_id']]['slug_neg'] = None
+
             # Encode data so as to store in the database
             qdata = escape.json_encode(qdata)
             sect_data = escape.json_encode(sect_data)
@@ -1516,8 +1548,12 @@ class ContentEditTestProperties(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET test_name=$1, qdata=$2, sect_data=$3, duration=$4 WHERE ID=$5;"
                     await connection.execute(q, test_name, qdata, sect_data, duration, l5_id)
-                    q = "UPDATE eg_test_meta SET custom_features=$1 WHERE ID=$2;"
-                    await connection.execute(q, custom_features, l5_id)
+                    if marks_updated:
+                        q = "UPDATE eg_test_meta SET custom_features=$1 WHERE ID=$2;"
+                        await connection.execute(q, custom_features, l5_id)
+                    else:
+                        q = "UPDATE eg_test_meta SET custom_features=$1, last_date_marks_updated=NOW() WHERE ID=$2;"
+                        await connection.execute(q, custom_features, l5_id)
             self.write_api_response(1)
 
 

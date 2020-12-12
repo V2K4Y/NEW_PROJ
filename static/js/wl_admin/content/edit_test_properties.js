@@ -99,6 +99,25 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                 </div>
             </div>`;
 
+        if('sec_questions' in node) {
+            let max_marks = node.sec_questions[0].max_marks;
+            let neg_marks = node.sec_questions[0].neg_marks;
+            html += `
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Positive Marks Per Question</label>
+                    <div class="col-md-9">
+                        <input class="form-control" type="text" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" value="${max_marks}" required>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Negative Marks Per Question</label>
+                    <div class="col-md-9">
+                        <input class="form-control" type="text" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" value="${neg_marks}" required>
+                    </div>
+                </div>`;
+        }
+
         html = `
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
                 <br />
@@ -182,7 +201,7 @@ function submitCheck() {
             if(resp.status) {
                 generateAlert(true, "Succesfully Updated");
             } else {
-                generateAlert(false, 'Something went wrong');
+                generateAlert(false, resp.msg);
             }
         },
         error: function (xhr, status, err) {

@@ -3390,13 +3390,17 @@ class UpdateUserAccessLevel(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = 'SELECT ID FROM eg_%s_users WHERE user_email=$1;' % origin_wl_id
-                user_exists = await connection.fetchval(q, user_email)
-                if not user_exists:
+                q = 'SELECT ID FROM eg_%s_users WHERE user_email = $1;' % origin_wl_id
+                user_id = await connection.fetchval(q, user_email)
+                if not user_id:
                     return self.write_api_response('', False, 'User does not exists!')
 
-                q = 'UPDATE eg_%s_users SET access_level=$1 WHERE user_email=$2;' % origin_wl_id
+                q = 'UPDATE eg_%s_users SET access_level = $1 WHERE user_email = $2;' % origin_wl_id
                 await connection.execute(q, access_level, user_email)
+
+                # Delete any pre-existing token for that user
+                q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                await connection.execute(q, user_id)
         
         return self.write_api_response(1)
 

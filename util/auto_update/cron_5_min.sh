@@ -6,3 +6,4 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoRemoveNotOwnedPackages.py
 ~/Python/Python35/bin/python removeUnwantedLevels.py l0_only
 ~/Python/Python35/bin/python removeUnwantedLevels.py l3_only
+~/Python/Python35/bin/python autoUpdateSectData.py
