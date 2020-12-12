@@ -25,13 +25,13 @@ function getTagsData(page_id=1) {
                         </tr>`;
         });
     html = `
-        <table border="1" style="width:1000px" align="center">
+        <table border="1" style="width:1000px;" align="center">
             <tr>
                 <th>#</th>
                 <th>Tag Name</th>
                 <th>Date Created</th>
             </tr>
-            ${optional_html}
+                ${optional_html}
         </table>`;
     let html_footer = ``;
     let no_of_pages = Math.ceil(resp.result.data.total_rows / 50);
@@ -91,7 +91,7 @@ function generateAlert(status, msg) {
     } else {
         $(".egAlertTop strong").css('color', '#FC100D');
     }
-    $('.egAlertTop strong').html(msg);
+    $(".egAlertTop strong").html(msg);
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
