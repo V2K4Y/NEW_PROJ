@@ -76,6 +76,10 @@ CREATE TABLE eg_sections (
 );
 '''
 
+'''
+Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateSectData.py).
+  1. sect_data
+'''
 eg_tests = '''
 CREATE TABLE eg_tests (
     ID SERIAL NOT NULL,
@@ -135,6 +139,8 @@ To store meta data of tests
         Store count of completed qc review failed of questions in a test
     • test_qc_pass
         if the qc passed in L5 level then it will be true.
+    • last_date_marks_updated
+        Store the last date when marks for all questions of a test were updated
 
 Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateAllQcCompletedInEgTestMetaTable.py).
       1. qp_percent
@@ -171,6 +177,7 @@ CREATE TABLE eg_test_meta (
     qc_review_fail_count NUMERIC(4) NOT NULL DEFAULT 0,
     last_date_qc_review_fail_activity TIMESTAMP WITH TIME ZONE,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
+    last_date_marks_updated TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -1266,6 +1273,9 @@ Currently below are the defined feature keys:
             Presence of this key in table would enable the runtime settlement of revenue with the client.
             Revenue share of the client, is calculated from their relationship model present in table "eg_affiliate_client_revenue_relationship"
 
+    • ft_allow_customize_extra_pages
+        Idea:
+            Presence of this key in table would enable the client to customize about us and contact us pages for their website.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2609,6 +2619,10 @@ CREATE TABLE eg_firebase_notification_log (
 Used to store cron script data
     • ID                : cron service id.
     • script_name       : name of script file to execute.
+
+    Following cron_services are currently present in database:
+      1. autoUpdateAllQcCompletedInEgTestMetaTable.py
+      2. autoUpdateSectData.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

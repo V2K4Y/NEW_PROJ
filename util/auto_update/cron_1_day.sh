@@ -2,7 +2,6 @@ PATH=~/Python/Python35/bin
 PROJECT_LOCATION='/home/ubuntu/public_html/wl_shaman/util/auto_update'
 
 cd "$PROJECT_LOCATION"
-python autoUpdateSectData.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python ../test_qdata_fixes/test_qdata_fixes_font_issues.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdatePortalCachedData.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateL0L3PackageMap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
