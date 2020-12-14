@@ -13,7 +13,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification, createMenuJson)
+                      replaceSupSub, sendMailNotification, createMenuJson, getWhitelabelClientMediaLocation)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -2171,7 +2171,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2250,7 +2250,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_value = self.get_body_argument("feature_value")
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_sitemap', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -2264,13 +2264,25 @@ class ajaxToggleFeature(BaseHandler):
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
 
+                        if feature_name == 'ft_allow_customize_extra_pages':
+                            # Delete html files and url from client meta table
+                            page_types = ['about_us', 'contact_us']
+                            html_directory = getWhitelabelClientMediaLocation('custom_html_pages', wc_id)
+                            for page in page_types:
+                                html_file_path = "%s/%s.html" % (html_directory, page)
+                                if os.path.exists(html_file_path):
+                                    os.remove(html_file_path)
+                                meta_key = "url_%s" % page
+                                q = "UPDATE eg_whitelabel_client_meta SET meta_value = '' WHERE meta_key = $1 AND client_id = $2;"
+                                await connection.execute(q, meta_key, wc_id)
+
             # Some specific task mast be done during the feature settings change for some special setting
-            if feature_name == 'ft_allow_coupon_menu':
+            if feature_name == 'ft_allow_coupon_menu' or feature_name == 'ft_allow_customize_extra_pages':
                 # Broadcase app-servers to update their memory
                 await broadcastUpdate(self.settings['log'], wc_id)
             elif feature_name == 'show_exam_menu':
                 await createMenuJson(self.settings['pool'], wc_id)
-                
+
             # Return response
             self.write_api_response(1)
 
