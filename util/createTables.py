@@ -1273,6 +1273,9 @@ Currently below are the defined feature keys:
             Presence of this key in table would enable the runtime settlement of revenue with the client.
             Revenue share of the client, is calculated from their relationship model present in table "eg_affiliate_client_revenue_relationship"
 
+    • ft_allow_customize_extra_pages
+        Idea:
+            Presence of this key in table would enable the client to customize about us and contact us pages for their website.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
