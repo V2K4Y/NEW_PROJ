@@ -117,8 +117,10 @@ async def daytodayGkScrapper(pool):
                     target_date = CA_DATE_GROUP[1].strip()
                     # Extract single date from two dates
                     if "&" in target_date:
-                        date_splited = target_date.split(" ")
-                        target_date = '%s %s %s' % (date_splited[0], date_splited[-2] if (date_splited[-2]) else date_splited[-3], date_splited[-1])
+                        # We are using filter in order to remove the empty elements that might come when splitting string having 1+ space in the heading
+                        # Sameple Date format: December 13 & 14 2020
+                        date_splited = list(filter(None, target_date.split(" ")))
+                        target_date = '%s %s %s' % (date_splited[0], date_splited[-2], date_splited[-1])
                     ca_data_for_insert = (CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
                     CA_DATA_FOR_INSERT.append(ca_data_for_insert)
                     print("  | "+CA_TITLE +" : Aggregated")
