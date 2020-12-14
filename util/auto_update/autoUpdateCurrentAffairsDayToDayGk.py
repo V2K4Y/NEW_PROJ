@@ -1,4 +1,4 @@
-import os, json, asyncpg, asyncio, aiohttp, random
+import os, json, asyncpg, asyncio, aiohttp, random, re
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
@@ -23,9 +23,10 @@ def restructureCAcontent(content, heading):
     Restructure current affairs data into a constant format.
     We are storing the data dividing into heading and content
     '''
-    restructure_heading = unidecode(str(heading)).replace('<span style="color: #0000ff;"><strong>','').replace('</strong></span>','')
-    restructure_heading = '<strong>%s</strong>' % restructure_heading[3:].strip()
-    restructure_content = '<p>' + unidecode(str(content)).replace('<p style="text-align: justify;">', '').replace('</p>', '').replace('<span style="color: #0000ff;"><strong>','').replace('</strong></span>','') + '</p>'
+    heading_soup = BeautifulSoup(unidecode(str(heading)), 'html.parser')
+    content_soup = BeautifulSoup(unidecode(str(content)), 'html.parser')
+    restructure_heading = '<strong>%s</strong>' % (heading_soup.text)[3:].strip()   # take texts after 3 index to remove heading numbering
+    restructure_content = '<p>%s</p>' % content_soup.text
     return restructure_heading + restructure_content
 
 async def daytodayGkScrapper(pool):
@@ -102,8 +103,8 @@ async def daytodayGkScrapper(pool):
                     
                     # Use BS to find content
                     _soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
-                    # Find Heading in the content to extract current Affairs
-                    _content = _soup.find_all("span", {"style": "color: #0000ff;"})
+                    # Find Heading in the content by using style attribute "color" to extract current Affairs
+                    _content = _soup.find_all("span", {"style": re.compile("color")})
                     if _content is None:
                         print('  | Did not get data.')
                         continue
@@ -117,7 +118,7 @@ async def daytodayGkScrapper(pool):
                     # Extract single date from two dates
                     if "&" in target_date:
                         date_splited = target_date.split(" ")
-                        target_date = '%s %s %s' % (date_splited[0], date_splited[-2], date_splited[-1])
+                        target_date = '%s %s %s' % (date_splited[0], date_splited[-2] if (date_splited[-2]) else date_splited[-3], date_splited[-1])
                     ca_data_for_insert = (CA_TITLE, CA_CONTENT, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
                     CA_DATA_FOR_INSERT.append(ca_data_for_insert)
                     print("  | "+CA_TITLE +" : Aggregated")
