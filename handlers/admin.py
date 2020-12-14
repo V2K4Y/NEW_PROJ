@@ -2265,16 +2265,25 @@ class ajaxToggleFeature(BaseHandler):
                         await connection.execute(q, feature_name, wc_id)
 
                         if feature_name == 'ft_allow_customize_extra_pages':
-                            # Delete html files and url from client meta table
-                            page_types = ['about_us', 'contact_us']
+                            # Delete html files and url from client meta table. The convention for "meta_key" and "html_file" is the as preferred in "wl_admin.py".
+                            # Therefore in case of any changes, please keep it in sync in both the places.
+                            page_types = [
+                                {
+                                    'meta_key': 'url_about_us',
+                                    'html_file': 'about_us.html'
+                                },
+                                {
+                                    'meta_key': 'url_contact_us',
+                                    'html_file': 'contact_us.html'
+                                }
+                            ]
                             html_directory = getWhitelabelClientMediaLocation('custom_html_pages', wc_id)
                             for page in page_types:
-                                html_file_path = "%s/%s.html" % (html_directory, page)
+                                html_file_path = "%s/%s" % (html_directory, page['html_file'])
                                 if os.path.exists(html_file_path):
                                     os.remove(html_file_path)
-                                meta_key = "url_%s" % page
                                 q = "UPDATE eg_whitelabel_client_meta SET meta_value = '' WHERE meta_key = $1 AND client_id = $2;"
-                                await connection.execute(q, meta_key, wc_id)
+                                await connection.execute(q, page['meta_key'], wc_id)
 
             # Some specific task mast be done during the feature settings change for some special setting
             if feature_name == 'ft_allow_coupon_menu' or feature_name == 'ft_allow_customize_extra_pages':
