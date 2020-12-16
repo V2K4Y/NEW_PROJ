@@ -3403,11 +3403,11 @@ class UpdateUserAccessLevel(BaseHandler):
                 if not user_id:
                     return self.write_api_response('', False, 'User does not exists!')
 
-                q = 'UPDATE eg_%s_users SET access_level = $1 WHERE user_email = $2;' % origin_wl_id
-                await connection.execute(q, access_level, user_email)
+                q = 'UPDATE eg_%s_users SET access_level = $1 WHERE ID = $2;' % origin_wl_id
+                await connection.execute(q, access_level, user_id)
 
                 # Delete any pre-existing token for that user
-                q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % origin_wl_id
                 await connection.execute(q, user_id)
         
         return self.write_api_response(1)
