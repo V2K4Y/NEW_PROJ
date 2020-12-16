@@ -2199,77 +2199,81 @@ class ExamsCalendar(BaseHandler):
                     l2_json_data = f.read()
                 l2_json_data = escape.json_decode(l2_json_data)
 
-                for idx, page_data in enumerate(l2_json_data['page_data']):
-                    if 'important date' in page_data['card_title'].lower():
-                        # Update L2 page Json with events date table html
-                        async with self.settings['pool'].acquire() as connection:
-                            get_events_data_q = "SELECT date_start, date_end, event_type, tentative_date FROM eg_exams_calendar WHERE l2_id = $1;"
-                            events_data = await connection.fetch(get_events_data_q, l2_id)
+                for page_data in l2_json_data['page_data']:
+                    # Update the HTML in JSON for the heading 'important date'
+                    if 'important date' not in page_data['card_title'].lower():
+                        continue
 
-                        events_html =  ''
-                        # Restructure data by events keys to perfect mapping
-                        event_data_with_key = {str(_['event_type']): _ for _ in events_data}
-                        events_by_popularity = [event_data_with_key[event_key] for event_key in self.events_key_ordered_by_popularity if (event_key in event_data_with_key)]
-                        for event in events_by_popularity:
-                            # Digest DS to make event html
-                            event_name_date_text = []
-                            start_date = event['date_start']
-                            end_date = event['date_end']
-                            # Take only single date if start and end date are same and event type
-                            if start_date == end_date:
-                                if not event['event_type'] == 7:
-                                    event_name_date_text.append([self.event_type_definition[str(event['event_type'])], start_date.strftime("%a, %b %d,%Y")])
-                            else:
-                                # Range format date will go here
-                                if event['event_type'] in [4, 5]:
-                                    event_name_date_text.append([self.event_type_definition[str(event['event_type'])], '%s - %s' % (start_date.strftime("%a, %b %d,%Y"), end_date.strftime("%a, %b %d,%Y"))])
-                                elif event['event_type'] in [2, 7]:
-                                    if ('7' in event_data_with_key) and ('2' in event_data_with_key) and (event_data_with_key['2']['date_start'] == event_data_with_key['7']['date_start']):
-                                        if event['event_type'] == 7:
-                                            event_name_date_text.append(['Last Date of %s' % self.event_type_definition[str(event['event_type'])], end_date.strftime("%a, %b %d,%Y")])
-                                        else:
-                                            event_name_date_text.append(['Start Date of Payment', start_date.strftime("%a, %b %d,%Y")])
-                                            event_name_date_text.append(['Last Date of Online Payment', end_date.strftime("%a, %b %d,%Y")])
+                    # Get all the events associated with the current exam
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT date_start, date_end, event_type::TEXT, tentative_date
+                            FROM eg_exams_calendar
+                            WHERE l2_id = $1;
+                            '''
+                        db_events_data = await connection.fetch(q, l2_id)
+                    db_events_data = {_['event_type']: _ for _ in db_events_data}
 
-                                # Finally update the list with default date formats if there is no date data
-                                if not event_name_date_text:
-                                    event_name_date_text.append(['Start Date of %s' % self.event_type_definition[str(event['event_type'])], start_date.strftime("%a, %b %d,%Y")])
-                                    event_name_date_text.append(['Last Date of %s' % self.event_type_definition[str(event['event_type'])], end_date.strftime("%a, %b %d,%Y")])
-                            # Prepare HTML for each events
-                            for event_text in event_name_date_text:
-                                events_html += '''
-                                    <tr>
-                                        <td>
-                                            <p dir="ltr">&nbsp;%s</p>
-                                        </td>
-                                        <td>
-                                            <p dir="ltr" role="presentation">&nbsp;%s</p>
-                                        </td>
-                                    </tr>
-                                    ''' % (event_text[0], '%s%s' % (event_text[1], ' (Tentative)' if event['tentative_date'] else ''))
-                        
-                        events_html_final = '''
-                            <table style="border-collapse: collapse; border-color: #CED4D9; border-style: solid;" border="2"><colgroup><col width="293"><col width="283"></colgroup>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <p dir="ltr"><strong>&nbsp;Event</strong></p>
-                                        </td>
-                                        <td>
-                                            <p dir="ltr"><strong>&nbsp;Event Date</strong></p>
-                                        </td>
-                                    </tr>
-                                    %s
-                                </tbody>
-                            </table>
-                            ''' % events_html
-                        # Save json file of L2 page
-                        l2_json_data['page_data'][idx]['card_desc'] = events_html_final
-                        l2_json_data = escape.json_encode(l2_json_data)
-                        with open(file_abspath, 'w', encoding='utf-8') as f:
-                            f.write(l2_json_data)
-                        # Break after update the page data
-                        break
+                    events_html =  ''
+                    for event_type in self.events_key_ordered_by_popularity:
+                        if event_type not in db_events_data:
+                            continue
+
+                        start_date, end_date = db_events_data[event_type]['date_start'].strftime("%a, %b %d,%Y"), db_events_data[event_type]['date_end'].strftime("%a, %b %d,%Y")
+                        event_name_date_text = []
+                        # Take only single date if start and end date are same and event type
+                        if start_date == end_date:
+                            if not event_type == '7':
+                                event_name_date_text.append([self.event_type_definition[event_type], start_date])
+                        else:
+                            if event_type in ['4', '5']:
+                                # Range format events will be handled here. It means that the events for which the "Start Date" and "Last Date" are supposed to be shown in the same line.
+                                event_name_date_text.append([self.event_type_definition[event_type], '%s - %s' % (start_date, end_date)])
+                            elif event_type in ['2', '7']:
+                                # Special case handling when 'Online Payment' and 'Challan Payment' are both present, and their start dates are same.
+                                # In such cases we only show the last date for 'Challan Payment' and both the dates for 'Online Payment' with some text modifications. This is as per the disucssion with DM team.
+                                if '7' in db_events_data and '2' in db_events_data and db_events_data['2']['date_start'] == db_events_data['7']['date_start']:
+                                    if event_type == '7':
+                                        event_name_date_text.append(['Last Date of %s' % self.event_type_definition[event_type], end_date])
+                                    else:
+                                        event_name_date_text.append(['Start Date of Payment', start_date])
+                                        event_name_date_text.append(['Last Date of Online Payment', end_date])
+
+                            if not event_name_date_text:
+                                # Control comes here when the "Start Date" and "Last Date" is different, and it was not exclusively handled in the above special cases.
+                                event_name_date_text.append(['Start Date of %s' % self.event_type_definition[event_type], start_date])
+                                event_name_date_text.append(['Last Date of %s' % self.event_type_definition[event_type], end_date])
+
+                        # Prepare HTML for each events
+                        for event_text in event_name_date_text:
+                            events_html += '''
+                                <tr>
+                                    <td><p dir="ltr">&nbsp;%s</p></td>
+                                    <td><p dir="ltr" role="presentation">&nbsp;%s</p></td>
+                                </tr>
+                                ''' % (event_text[0], '%s%s' % (event_text[1], ' (Tentative)' if db_events_data[event_type] else ''))
+
+                    events_html_final = '''
+                        <table style="border-collapse: collapse; border-color: #CED4D9; border-style: solid;" border="2"><colgroup><col width="293"><col width="283"></colgroup>
+                            <tbody>
+                                <tr>
+                                    <td><p dir="ltr"><strong>&nbsp;Event</strong></p></td>
+                                    <td><p dir="ltr"><strong>&nbsp;Event Date</strong></p></td>
+                                </tr>
+                                %s
+                            </tbody>
+                        </table>
+                        ''' % events_html
+                    # Update JSON data
+                    page_data['card_desc'] = events_html_final
+                    # Break after update the page data
+                    break
+
+                # Update the JSON file
+                l2_json_data = escape.json_encode(l2_json_data)
+                with open(file_abspath, 'w', encoding='utf-8') as f:
+                    f.write(l2_json_data)
+
         action = self.get_argument('action')
 
         if action == 'create_upcoming_exam':
@@ -2335,7 +2339,6 @@ class ExamsCalendar(BaseHandler):
                     # Create Upcoming Exam
                     q = "UPDATE eg_exams_calendar SET date_start=$1, date_end=$2, tentative_date=$3, reference_url=$4, event_type=$5 WHERE ID=$6;"
                     await connection.fetchval(q, date_start, date_end, tentaive_exam_date, reference_url, event_type, exam_id)
-
                     # Create a record of user who has created upcoming exam
                     q = '''
                         INSERT INTO eg_tracking_exams_calendar(user_id, exam_calender_id)
