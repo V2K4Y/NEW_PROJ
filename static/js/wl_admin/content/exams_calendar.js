@@ -28,9 +28,9 @@ function updateEventDropdownAndExistingUpcomgExams() {
     $.get(url, function (resp) {
         if(resp.status) {
             let html = "", json_data = resp.result.data;
-            EVENT_TYPE_DEFINITION = json_data;
-            $.each(json_data, function(key, val) {
-                html += `<option value="${key}">${val}</option>`;
+            EVENT_TYPE_DEFINITION = json_data['events'];
+            json_data['ordered_events_keys'].forEach((key) => {
+                html += `<option value="${key}">${EVENT_TYPE_DEFINITION[key]}</option>`;
             });
             $(`#card_upcoming_exams select[name='event_id']`).html(html);               // Update select dropdown
             $(`#card_upcoming_exams select[name='event_id']`)[0].selectedIndex = -1;    // Remove default selecion
@@ -117,7 +117,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
                         <div class='small text-muted'>(${getTimeDifferenceFromCurrentTime(data[9])} ago)</div>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-warning" type="button" onclick="editExistingExam(${data[5]});">Edit</button>
+                        <button class="btn btn-sm btn-warning" type="button" onclick="editExistingExam(${data[5]}, ${data[11]});">Edit</button>
                     </td>
                 </tr>`;
         });
@@ -230,8 +230,7 @@ function createSubmitAction(el) {
         request_ds['to_date'] = to_date;
 
         // Tentative Exam Date
-        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val() ? 1: 0;
-
+        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val();
         // Reference URL
         request_ds['reference_url'] = JSON.stringify($(`#${card_id} select[name="reference_url"]`).val());
 
@@ -247,6 +246,10 @@ function createSubmitAction(el) {
     }
 
     let card_id = $(el).closest('.card')[0].id;
+    // Check valid URL
+    if (!validateAllUrls($(`#${card_id} select[name="reference_url"]`).val())) {
+        return generateAlert(false, 'Please Enter Valid Official Verfication Link');
+    }
     var form_handle = $(`#${card_id} form`);
     if (!form_handle[0].checkValidity() ) {
         form_handle.find(':submit').click();
@@ -271,7 +274,7 @@ function createSubmitAction(el) {
 
 // ########################################## EDIT UPCOMING EXAM ####################################################
 
-function editExistingExam(exam_id) {
+function editExistingExam(exam_id, l2_id) {
     function generateEventCard(data) {
         let card_id = `card_event_id_${data[7]}`;
         let card_html = `
@@ -291,8 +294,8 @@ function editExistingExam(exam_id) {
                         <label class="col-md-4 col-form-label">Tentative Exam Duration</label>
                         <div class="col-md-6">
                             <div class="pull-left-md">
-                                <input type="radio" name="tentative_exam_date" value="1" style="vertical-align:middle;" required> <label>Yes</label>
-                                <input type="radio" name="tentative_exam_date" value="0" style="vertical-align:middle; margin-left: 3em;" required><label>No</label>
+                                <input type="radio" name="tentative_exam_date" value="1" id="${card_id}_tentative_date_yes" style="vertical-align:middle;" required> <label for="${card_id}_tentative_date_yes">Yes</label>
+                                <input type="radio" name="tentative_exam_date" value="0" id="${card_id}_tentative_date_no" style="vertical-align:middle; margin-left: 3em; " required><label for="${card_id}_tentative_date_no" class="ml-1"> No</label>
                             </div>
                         </div>
                     </div>
@@ -313,10 +316,10 @@ function editExistingExam(exam_id) {
             </div>
             <div class="card-footer">
                 <div class="text-center">
-                    <button class="btn btn-sm btn-warning" type="button" name="submit_actoin_btn" onclick="backButtonClick()">
+                    <button class="btn btn-sm btn-warning" type="button" name="submit_action_btn" onclick="backButtonClick()">
                         <i class="fa fa-arrow-left"></i> Back
                     </button>
-                    <button class="btn btn-sm btn-primary" type="button" name="submit_actoin_btn" onclick="editSubmitAction(this)">
+                    <button class="btn btn-sm btn-primary" type="button" name="submit_action_btn" onclick="editSubmitAction(this, ${l2_id})">
                         <i class="fa fa-dot-circle-o"></i> Save
                     </button>
                 </div>
@@ -356,19 +359,19 @@ function editExistingExam(exam_id) {
     });
 }
 
-function editSubmitAction(el) {
+function editSubmitAction(el, l2_id) {
     function generateRequestDS(card_id) {
         let request_ds = {};
 
         // Exam Date Range
         let date_range = $(`#${card_id} input[name='exam_date_range']`).data('daterangepicker');
-        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
 
         // Tentative Exam Date
-        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val() ? 1: 0;
+        request_ds['tentative_exam_date'] = $(`#${card_id} input[name="tentative_exam_date"]:checked`).val();
 
         // Reference URL
         request_ds['reference_url'] = JSON.stringify($(`#${card_id} select[name="reference_url"]`).val());
@@ -376,10 +379,15 @@ function editSubmitAction(el) {
         // Upcoming exam id will be present only if update / edit operation is done
         request_ds['exam_id'] = $(`#${card_id} input[name="exam_id"]`).val();
         request_ds['event_type'] = $(`#${card_id} input[name="event_id"]`).val();
+        request_ds['l2_id'] = l2_id;
         return request_ds;
     }
 
     let card_id = $(el).closest('.card')[0].id;
+    // Check valid URL
+    if (!validateAllUrls($(`#${card_id} select[name="reference_url"]`).val())) {
+        return generateAlert(false, 'Please Enter Valid Official Verfication Link');
+    }
     var form_handle = $(`#${card_id} form`);
     if (!form_handle[0].checkValidity() ) {
         form_handle.find(':submit').click();
@@ -550,6 +558,22 @@ function getTimeDifferenceFromCurrentTime(date) {
         }
         return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
     }
+}
+
+function validateAllUrls(url_str_list) {
+    // Source code: https://stackoverflow.com/questions/5717093/check-if-a-javascript-string-is-a-url
+    for(let idx in url_str_list) {
+        var pattern = new RegExp('^((https?:)?\\/\\/)?'+ // protocol
+        '(?:\\S+(?::\\S*)?@)?' + // authentication
+        '((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|'+ // domain name
+        '((\\d{1,3}\\.){3}\\d{1,3}))'+ // OR ip (v4) address
+        '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*'+ // port and path
+        '(\\?[;&a-z\\d%_.~+=-]*)?'+ // query string
+        '(\\#[-a-z\\d_]*)?$','i'); // fragment locater
+
+        if (!pattern.test(url_str_list[idx])) return false;
+    };
+    return true;
 }
 
 function generateAlert(status, msg) {

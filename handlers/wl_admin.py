@@ -2091,12 +2091,15 @@ class ExamsCalendar(BaseHandler):
     def initialize(self):
         # Below are the various events related to the exam
         self.event_type_definition = {
-            '1': 'Application date',
-            '2': 'Payment date',
-            '3': 'Admit card date',
-            '4': 'Exam date',
-            '5': 'Result date',
+            '1': 'Application',
+            '2': 'Online Payment',
+            '3': 'Admit Card',
+            '4': 'Exam Date',
+            '5': 'Final Result',
+            '6': 'Notification Release',
+            '7': 'Challan Payment'
         }
+        self.events_key_ordered_by_popularity = ['6', '1', '2', '7', '3', '4', '5']
 
     @userLevel6
     async def get(self):
@@ -2106,7 +2109,7 @@ class ExamsCalendar(BaseHandler):
             return self.render("wl_admin/content/exams_calendar.html", rdata=self.eg_hosttable_meta)
 
         if action == 'get_event_details':
-            return self.write_api_response(self.event_type_definition)
+            return self.write_api_response({"events": self.event_type_definition, "ordered_events_keys": self.events_key_ordered_by_popularity})
 
         if action == 'existing_upcoming_exams':
             max_row_per_page = 25
@@ -2149,7 +2152,9 @@ class ExamsCalendar(BaseHandler):
             # Get data with latest update date and with user name
             async with self.settings['pool'].acquire() as connection:
                 q_data = '''
-                    SELECT EEC.ID AS exam_calender_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.reference_url, (ARRAY_AGG((EU.user_name, ETEC.date_updated) ORDER BY ETEC.date_updated DESC))[1] AS user_and_updated_date, EEC.tentative_date,  COUNT(1) OVER() AS total_row_count
+                    SELECT EEC.ID AS exam_calender_id, L2.ID AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, EEC.event_type::TEXT, 
+                    EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.reference_url, (ARRAY_AGG((EU.user_name, ETEC.date_updated) ORDER BY ETEC.date_updated DESC))[1] AS user_and_updated_date, 
+                    EEC.tentative_date,  COUNT(1) OVER() AS total_row_count
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -2163,7 +2168,7 @@ class ExamsCalendar(BaseHandler):
                 res = await connection.fetch(q_data, *optional_q_args)
                 count = res[0]['total_row_count'] if res else 0
 
-            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_calender_id'], _['event_type'], _['reference_url'], _['user_and_updated_date'][0], str(_['user_and_updated_date'][1]), _['tentative_date']] for _ in res]
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['date_start'], _['date_end'], _['exam_calender_id'], _['event_type'], _['reference_url'], _['user_and_updated_date'][0], str(_['user_and_updated_date'][1]), _['tentative_date'], _['l2_id']] for _ in res]
             response_ds['count'] = count
             return self.write_api_response(response_ds)
 
@@ -2184,6 +2189,87 @@ class ExamsCalendar(BaseHandler):
 
     @userLevel6
     async def post(self):
+        async def updateL2SinglePageJson(l2_id):
+            '''
+            Update l2 single page json file with new generated table of Important dates and events
+            '''
+            file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+            if os.path.exists(file_abspath):
+                with open(file_abspath, 'r', encoding='utf-8') as f:
+                    l2_json_data = f.read()
+                l2_json_data = escape.json_decode(l2_json_data)
+
+                for idx, page_data in enumerate(l2_json_data['page_data']):
+                    if 'important date' in page_data['card_title'].lower():
+                        # Update L2 page Json with events date table html
+                        async with self.settings['pool'].acquire() as connection:
+                            get_events_data_q = "SELECT date_start, date_end, event_type, tentative_date FROM eg_exams_calendar WHERE l2_id = $1;"
+                            events_data = await connection.fetch(get_events_data_q, l2_id)
+
+                        events_html =  ''
+                        # Restructure data by events keys to perfect mapping
+                        event_data_with_key = {str(_['event_type']): _ for _ in events_data}
+                        events_by_popularity = [event_data_with_key[event_key] for event_key in self.events_key_ordered_by_popularity if (event_key in event_data_with_key)]
+                        for event in events_by_popularity:
+                            # Digest DS to make event html
+                            event_name_date_text = []
+                            start_date = event['date_start']
+                            end_date = event['date_end']
+                            # Take only single date if start and end date are same and event type
+                            if start_date == end_date:
+                                if not event['event_type'] == 7:
+                                    event_name_date_text.append([self.event_type_definition[str(event['event_type'])], start_date.strftime("%a, %b %d,%Y")])
+                            else:
+                                # Range format date will go here
+                                if event['event_type'] in [4, 5]:
+                                    event_name_date_text.append([self.event_type_definition[str(event['event_type'])], '%s - %s' % (start_date.strftime("%a, %b %d,%Y"), end_date.strftime("%a, %b %d,%Y"))])
+                                elif event['event_type'] in [2, 7]:
+                                    if ('7' in event_data_with_key) and ('2' in event_data_with_key) and (event_data_with_key['2']['date_start'] == event_data_with_key['7']['date_start']):
+                                        if event['event_type'] == 7:
+                                            event_name_date_text.append(['Last Date of %s' % self.event_type_definition[str(event['event_type'])], end_date.strftime("%a, %b %d,%Y")])
+                                        else:
+                                            event_name_date_text.append(['Start Date of Payment', start_date.strftime("%a, %b %d,%Y")])
+                                            event_name_date_text.append(['Last Date of Online Payment', end_date.strftime("%a, %b %d,%Y")])
+
+                                # Finally update the list with default date formats if there is no date data
+                                if not event_name_date_text:
+                                    event_name_date_text.append(['Start Date of %s' % self.event_type_definition[str(event['event_type'])], start_date.strftime("%a, %b %d,%Y")])
+                                    event_name_date_text.append(['Last Date of %s' % self.event_type_definition[str(event['event_type'])], end_date.strftime("%a, %b %d,%Y")])
+                            # Prepare HTML for each events
+                            for event_text in event_name_date_text:
+                                events_html += '''
+                                    <tr>
+                                        <td>
+                                            <p dir="ltr">&nbsp;%s</p>
+                                        </td>
+                                        <td>
+                                            <p dir="ltr" role="presentation">&nbsp;%s</p>
+                                        </td>
+                                    </tr>
+                                    ''' % (event_text[0], '%s%s' % (event_text[1], ' (Tentative)' if event['tentative_date'] else ''))
+                        
+                        events_html_final = '''
+                            <table style="border-collapse: collapse; border-color: #CED4D9; border-style: solid;" border="2"><colgroup><col width="293"><col width="283"></colgroup>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <p dir="ltr"><strong>&nbsp;Event</strong></p>
+                                        </td>
+                                        <td>
+                                            <p dir="ltr"><strong>&nbsp;Event Date</strong></p>
+                                        </td>
+                                    </tr>
+                                    %s
+                                </tbody>
+                            </table>
+                            ''' % events_html
+                        # Save json file of L2 page
+                        l2_json_data['page_data'][idx]['card_desc'] = events_html_final
+                        l2_json_data = escape.json_encode(l2_json_data)
+                        with open(file_abspath, 'w', encoding='utf-8') as f:
+                            f.write(l2_json_data)
+                        # Break after update the page data
+                        break
         action = self.get_argument('action')
 
         if action == 'create_upcoming_exam':
@@ -2224,11 +2310,16 @@ class ExamsCalendar(BaseHandler):
                         response_ds['msg']="SuccessFully Updated"
                     else:
                         response_ds['status'] = False
-                        response_ds['msg']="Cannot add! This event already exists."
+                        response_ds['msg'] = "Cannot add! This event already exists."
+
+            # Update Exam events in L2 json file
+            await updateL2SinglePageJson(l2_id)
+
             return self.write_api_response(1, response_ds['status'], response_ds['msg'])
 
         if action == 'edit_upcoming_exam':
             exam_id = int(self.get_body_argument('exam_id'))
+            l2_id = int(self.get_body_argument('l2_id'))
             reference_url = self.get_body_argument('reference_url')
             event_type = int(self.get_body_argument('event_type'))
             tentaive_exam_date = bool(int(self.get_body_argument('tentative_exam_date')))
@@ -2251,6 +2342,10 @@ class ExamsCalendar(BaseHandler):
                         VALUES ($1, $2);
                         '''
                     await connection.execute(q, self.current_user, exam_id)
+
+            # Update Exam events in L2 json file
+            await updateL2SinglePageJson(l2_id)
+
             return self.write_api_response(1, True, "Successfully Updated")
 
 
