@@ -513,9 +513,8 @@ def techTeam(method):
         else:
             # Check access level for the logged in user
             # 1   - Shashwat
-            # 47  - Dayamoy
             # 901 - Kshitij
-            if self.current_user in [1, 47, 901]:
+            if self.current_user in [1, 901]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
