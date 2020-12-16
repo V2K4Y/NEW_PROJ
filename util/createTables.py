@@ -1276,6 +1276,9 @@ Currently below are the defined feature keys:
     • ft_allow_customize_extra_pages
         Idea:
             Presence of this key in table would enable the client to customize about us and contact us pages for their website.
+    • ft_allow_test_report_pdf
+        Idea:
+            Presence of this key in table would enable the client to download pdf of test reports.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

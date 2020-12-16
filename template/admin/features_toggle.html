@@ -63,6 +63,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Show Exam Menu</th>
                 <th>Online Pay</th>
                 <th>Allow Customize Extra Pages</th>
+                <th>Allow Test Report PDF Download</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -90,6 +91,7 @@ function getWCtable(page_id=1, text=null) {
                         <label for="pg_no_paytm">PayTM</label>
                     </td>
                     <td><input type="checkbox" name="ft_allow_customize_extra_pages" onclick="submitForm(this, true, true)" ${'ft_allow_customize_extra_pages' in dt[10] ? 'checked':''}></td>
+                    <td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>
                 </tr>`;
             });
             html = `

@@ -427,7 +427,7 @@
                     <div class="full_screen_btn">
                         <div>
                             <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
-                            <button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>
+                            ${($('#allow_test_report_pdf').text() == "1") ? '<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>' : ''}
                         </div>
                     </div>
                     <div class="full_screen_title">
