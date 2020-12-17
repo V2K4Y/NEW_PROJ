@@ -219,7 +219,6 @@ class Application(tornado.web.Application):
             (r"/admin/que_and_qc_analytics", handlers.admin.QUEnQCAnalytics),
             (r"/admin/fix_passage_order_sign", handlers.admin.FixPassageOrderSign),
             (r"/admin/update_test_answer", handlers.admin.UpdateTestAnswer),
-            (r"/admin/add_global_tags", handlers.admin.AddGlobalTags),
 
             # Admin handlers : Coupons
             (r"/admin/coupons_home", handlers.admin.CouponsHome),
@@ -228,7 +227,6 @@ class Application(tornado.web.Application):
             (r"/admin/coupons_home/change_coupon_group", handlers.admin.ChangeCouponGroup),
             # Admin handlers : Add / Rename taxonomy
             (r"/admin/l3_tagging", handlers.admin.L3Tagging),
-            (r"/admin/l2_tagging", handlers.admin.L2Tagging),
             (r"/admin/global_tagging", handlers.admin.GlobalTagging),
             (r"/admin/taxonomy_home", handlers.admin.TaxonomyCreateHome),
             (r"/admin/taxonomy_create/L1", handlers.admin.TaxonomyCreateL1),
