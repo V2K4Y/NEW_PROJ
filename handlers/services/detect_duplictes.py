@@ -73,6 +73,9 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
     else:
         return None
 
+    # Currently we check duplicats among the tests visibility between 7 (In-Review) and 9 (Published).
+    # We don't consider the 5 (Archieved), because they are only kept for historical refernce.
+    # We consider the "In-Review" ones because they will eventually go live, and hence play a vital role in duplicate correction.
     q = '''
         SELECT L5.ID AS l5_id
         FROM eg_sections AS L4
@@ -80,7 +83,7 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
         WHERE %s = ANY($1::INT[])
-        AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2 AND ETM.visibility IN (9)
+        AND L4.origin_wl_id = $2 AND ETM.origin_wl_id = $2 AND ETM.visibility IN (7, 9)
         ORDER BY L4.parent_id, L4.ID, L5.ID;
         ''' % (origin_wl_id, q_args)
     resp = await connection.fetch(q, row_ids_array, origin_wl_id)

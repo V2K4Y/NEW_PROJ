@@ -201,6 +201,7 @@
                         });
                     });
                 }
+                $scope.getTeacherDetails();
             };
 
             var ckeckRightButton = function () {
@@ -427,7 +428,7 @@
                     <div class="full_screen_btn">
                         <div>
                             <button type="button" class="btn btn-xs" onclick="exitFullSecrren()">Exit Reading Mode</button>
-                            <button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>
+                            ${($('#allow_test_report_pdf').text() == "1") ? '<button type="button" class="btn btn-info btn-xs" onclick="printTOpdf()">Download PDF</button>' : ''}
                         </div>
                     </div>
                     <div class="full_screen_title">
@@ -1926,7 +1927,24 @@
                     $scope.ongoingDownloadPDF = false;
                 });
             }
+            $scope.getTeacherDetails = function () {
+                let report_id = location.pathname.split("/")[3];
+                let url = `/api/v1/generic_handler?action=get_teacher_details&report_id=${report_id}`;
+                $("#teachers_list").css('display','none');
+                $http({
+                    url: url,
+                    method: 'GET',
+                    headers: {'Content-Type': 'application/json'},
+                }).then(function(response) {
+                    $scope.teacher_list_array = response.data.result.data;
+                    if(response.data.result.data.length > 0){
+                        $("#teachers_list").css('display','block');
+                    }
+                });
+            };
+            $scope.openLinkTeacherBooking = function (user_extension) {
+                window.open("https://onboarding.edugorilla.com/" + user_extension);
+            }
         }
-
     ]);
 })(angular);

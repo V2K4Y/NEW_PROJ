@@ -280,11 +280,13 @@
                                 </a>
                             </li>
                             {% end %}
+                            {% if rdata['ft_allow_customize_extra_pages'] %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/customize_website/customize_extra_pages">
                                     <i class="nav-icon icon-layers"></i>Customize Extra Pages
                                 </a>
                             </li>
+                            {% end %}
                         </ul>
                     </li>
                     {% if rdata.get('whitelabel_priviledge_client') %}

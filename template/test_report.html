@@ -429,7 +429,6 @@
                                                 <div class="indicator__progress indicator indicator--accuracy" style="width: {{!nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'}}">
                                                 </div>
                                                 <div ng-bind="nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'">
-
                                                 </div>
                                             </td>
                                             <!-- Time -->
@@ -560,12 +559,73 @@
                                         <span class="mr-3 mb-3">
                                           <i class="fas fa-circle text-pale-green"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][10]"></span> 
                                         </span>
-                                      </div>
+                                    </div>
                                 </div>
                             <!-- </div> -->
                         </div>
                     </div>
                 </div>
+                {% if r_data.get('whitelabel_priviledge_client') %}
+                <div id="teachers_list" class="row">
+                    <div class="col">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h5 class="ml-4 m-3 nunito">
+                                    <span class="et-heading">
+                                        <span ng-bind="vernacularStaticTextContent['expert_teacher_list'][0]"></span> <span style="color: red;" ng-bind="vernacularStaticTextContent['expert_teacher_list'][1]" ></span>
+                                    </span>
+                                </h5>
+                            </div>
+                            <div class="py-2 bg-light">
+                                <p class="nunito ml-5 et-font-14 my-auto et-navigation-text">
+                                    {{!teacher_list_array[0].academics.examCategory}} <i class="fa fa-chevron-right" aria-hidden="true"></i> <strong>{{!teacher_list_array[0].academics.exam}}</strong>
+                                </p>
+                            </div>
+                            <div class="card-body ml-2">
+                                <div class="m-4 mb-5 et-font-18">
+                                    <strong><span ng-bind="vernacularStaticTextContent['expert_teacher_list'][2]"></span> {{!teacher_list_array[0].academics.exam}} <span ng-bind="vernacularStaticTextContent['expert_teacher_list'][3]"></span></strong>
+                                </div>
+                                <div class="row">
+                                    <div class="et-scroll">
+                                        <div class="col-xs-12" ng-repeat="x in teacher_list_array">
+                                            <div class="lead nunito">
+                                                <div class="row">
+                                                    <div class="col-md-1 col-sm-1 col-xs-12">
+                                                        <img src= {{!x.photo}} width="100px" height="100px" class="img-rounded" alt="Teacher Photo">
+                                                    </div>
+                                                    <div class="col-md-7 col-sm-7 col-xs-12 ml-5">
+                                                        <div class="row">
+                                                            <div class="col-xs-12 et-font-18">
+                                                                <strong>{{!x.firstName}} {{!x.lastName}}</strong>
+                                                            </div>
+                                                            <div class="col-xs-6 et-font-15">
+                                                                <strong>{{!x.academics.degree}}</strong>
+                                                            </div>
+                                                            <div class="col-xs-6 et-font-15">
+                                                                <div class="et-exp float-right">
+                                                                    <i><img src="{{ static_url('images/experience.png') }}"> {{!x.academics.exp}} &#8201;<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][4]"></span></i>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-xs-12 et-font-13 et-stretched-width">
+                                                                <p>{{!x.bio}}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 col-sm-3 col-xs-12 mx-auto my-auto et-button" ng-init="user=x.userExt">
+                                                        <button style="transform: translateX(40%);" type="button" ng-click="openLinkTeacherBooking(user)" class="btn btn-primary btn-lg et-font-16" ng-bind="vernacularStaticTextContent['expert_teacher_list'][5]"></button>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% end %}
+                
 
                 {% if r_data.get('whitelabel_priviledge_client') %}
                 <div class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
@@ -1047,6 +1107,9 @@
 <!-- Client Name -->
 <div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>
 <div id="wl_client_id" hidden>{{r_data['id']}}</div>
+<!-- Allow test report -->
+<div id="allow_test_report_pdf" hidden>{{r_data['ft_allow_test_report_pdf']}}</div>
+
 	
 
 <script type="text/javascript">

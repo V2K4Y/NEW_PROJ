@@ -11666,4 +11666,47 @@ details summary::-webkit-details-marker {
  .my-table td.text-right {
 	 text-align: right;
 }
+.et-heading {
+    color: black;
+    font-weight: bold;
+    font-size: 16px;
+}
+.et-exp .float-right {
+    float: right !important;
+}
+.et-font-10 {
+    font-size: 10px;
+}
+.et-font-13 {
+    font-size: 13px;
+}
+.et-font-14 {
+    font-size: 14px;
+}
+.et-font-18 {
+    font-size: 15px;
+    font-weight: 500;
+}
+.et-button .btn-primary {
+    background-color: #32B6FF !important;
+    width: 100px;
+    height: min-content;
+    padding: 1%;
+    outline: none;
+    border: none;
+    border-radius: 5%;
+}
+.button-align {
+    vertical-align: middle;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+.et-button .btn-primary:hover, .btn-primary:active {
+    background-color: #2DB4FF !important;
+}
+.et-navigation-text {
+    font-weight: 700;
+}
+
+
  
