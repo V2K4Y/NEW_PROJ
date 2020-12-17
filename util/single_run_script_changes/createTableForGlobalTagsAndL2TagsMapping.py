@@ -18,12 +18,23 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     '''
-    Create tables eg_global_tags and eg_l2_tags_mapping.
+    Create tables eg_global_question_tags and eg_l2_tags_mapping.
     '''
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = '''
+                CREATE TABLE eg_global_question_tags (
+                    ID SERIAL NOT NULL,
+                    tag_name VARCHAR(255) NOT NULL,
+                    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+                    UNIQUE (tag_name)
+                );
+                '''
+            await connection.execute(q)
+            print(">> Created table for global question tags.")
+
             q = '''
                 CREATE TABLE eg_l2_tags_mapping (
                     ID SERIAL NOT NULL,
@@ -32,21 +43,11 @@ async def main():
                     last_used_date TIMESTAMP WITH TIME ZONE,
                     PRIMARY KEY(ID),
                     UNIQUE (l2_id, tag_id),
-                    FOREIGN KEY (tag_id) REFERENCES eg_global_tags(ID)
+                    FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID)
                 );
                 '''
             await connection.execute(q)
             print(">> Created table for l2 mapping.")
-            q = '''
-                CREATE TABLE eg_global_tags (
-                    ID SERIAL NOT NULL,
-                    tag_name VARCHAR(255) NOT NULL,
-                    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-                    UNIQUE (tag_name)
-                );
-                '''
-            await connection.execute(q)
-            print(">> Created table for global tags.")
 
 
 if __name__ == '__main__':

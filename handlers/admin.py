@@ -1883,7 +1883,7 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
             async with connection.transaction():
                 q = '''
                     SELECT TG.ID, TG.tag_name
-                    FROM eg_global_tags AS TG
+                    FROM eg_global_question_tags AS TG
                     INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = TG.ID
                     INNER JOIN eg_sections AS ES ON ES.exam_id = ELM.l2_id
                     INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
@@ -1950,7 +1950,7 @@ class updateAjaxQuePreload(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT TG.ID, TG.tag_name
-                FROM eg_global_tags AS TG
+                FROM eg_global_question_tags AS TG
                 INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = TG.ID
                 WHERE ELM.l2_id = $1;
                 '''
@@ -3797,22 +3797,48 @@ class FixPassageOrderSign(BaseHandler):
         return self.write_api_response(1)
 
 
-class L2Tagging(BaseHandler):
+class GlobalTagging(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
 
         if action is None:
+            return self.render("admin/global_tagging.html")
+
+        elif action == 'add_global_question_tags':
+            return self.render("admin/add_global_question_tags.html")
+
+        elif action == 'assign_tags_with_l2':
             return self.render("admin/l2_tagging.html")
 
-        elif action == "get_l2_data_with_tags":
+        elif action == 'get_global_tags_data':
+            page = int(self.get_argument('page', 1))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+            opt_args = [max_items_per_page, offset]
+            mod_q = "LIMIT $1 OFFSET $2;"
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT tag_name as tag, date_created as date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_global_question_tags
+                    ORDER BY date_created DESC
+                    %s
+                    ''' % mod_q
+                res = await connection.fetch(q, *opt_args)
+            response_ds = {
+                'tag_data': [[_['tag'], str(_['date_created'])] for _ in res],
+                'total_rows': res[0]['total_row_count'] if res else 0,
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_l2_data_with_tags':
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EGT.ID, EGT.tag_name
-                    FROM eg_global_tags as EGT
+                    FROM eg_global_question_tags as EGT
                     INNER JOIN eg_l2_tags_mapping AS ELTM ON ELTM.tag_id = EGT.id
                     WHERE ELTM.l2_id = $1;
                     '''
@@ -3829,8 +3855,29 @@ class L2Tagging(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
 
-        if action == 'search_tag':
-            # This action is used to search the tags from table "eg_global_tags"
+        if action == 'save_global_tags':
+            tags_list = escape.json_decode(self.get_body_argument('tags'))
+            update_data = [tag.strip() for tag in tags_list]
+            added_data = 0
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    for tag in update_data:
+                        q = '''
+                            INSERT INTO eg_global_question_tags(tag_name, date_created)
+                            VALUES($1, NOW())
+                            ON CONFLICT (tag_name) DO NOTHING;
+                            '''
+                        res = await connection.execute(q, tag)
+                        added_data += (int(res[-1]))
+            if added_data < len(update_data):
+                if len(update_data) == 1:
+                    return self.write_api_response("", False, "Tag already available in the database")
+                else:
+                    return self.write_api_response("", False, "Some of the tags were already available in database, others were added")
+            self.write_api_response(1)
+
+        elif action == 'search_l2_tag':
+            # This action is used to search the tags from table "eg_global_question_tags"
             keyword = self.get_body_argument('keyword')
             # Empty keyword check
             if not keyword:
@@ -3843,7 +3890,7 @@ class L2Tagging(BaseHandler):
 
             primary_search_keyword = '%'+primary_search_keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT ID, tag_name FROM eg_global_tags WHERE tag_name ILIKE $1;'
+                q = 'SELECT ID, tag_name FROM eg_global_question_tags WHERE tag_name ILIKE $1;'
                 match_tags = await connection.fetch(q, primary_search_keyword)
 
             # Create and return API response
@@ -3855,7 +3902,7 @@ class L2Tagging(BaseHandler):
                 })
             self.write_api_response(response_ds)
 
-        elif action == 'save_tags':
+        elif action == 'save_l2_tags':
             l2_id = int(self.get_body_argument('l2_id'))
             tag_ids = escape.json_decode(self.get_body_argument('tag_ids'))
 
@@ -3877,7 +3924,7 @@ class L2Tagging(BaseHandler):
                     return self.write_api_response("", False, "Some of the tags were already assigned to this L2, others were assigned")
             self.write_api_response(1)
 
-        elif action == 'delete_tag':
+        elif action == 'delete_l2_tag':
             l2_id = int(self.get_body_argument('l2_id'))
             tag_id = int(self.get_body_argument('tag_id'))
 
@@ -3891,66 +3938,3 @@ class L2Tagging(BaseHandler):
                     if int(res[-1]) == 0:
                         return self.write_api_response("", False, "Tag was not deleted because it is used in this L2.")
                     self.write_api_response(1)
-
-
-class AddGlobalTags(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    async def get(self):
-        action = self.get_argument('action', None)
-
-        if action is None:
-            return self.render("admin/add_global_tags.html")
-
-        elif action == 'get_tags_data':
-            page = int(self.get_argument('page', 1))
-            max_items_per_page = 50
-            offset = (page - 1) * max_items_per_page
-            opt_args = [max_items_per_page, offset]
-            mod_q = "LIMIT $1 OFFSET $2;"
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT tag_name as tag, date_created as date_created, COUNT(1) OVER() AS total_row_count
-                    FROM eg_global_tags
-                    ORDER BY date_created DESC
-                    %s
-                    ''' % mod_q
-                res = await connection.fetch(q, *opt_args)
-            response_ds = {
-                'tag_data': [[_['tag'], str(_['date_created'])] for _ in res],
-                'total_rows': res[0]['total_row_count'] if res else 0,
-            }
-            return self.write_api_response(response_ds)
-
-    @privdomainauthenticated
-    @userLevel6
-    async def post(self):
-        action = self.get_argument('action')
-
-        if action == 'save_tags':
-            tags_list = escape.json_decode(self.get_body_argument('tags'))
-            update_data = [tag.strip() for tag in tags_list]
-            added_data = 0
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    for tag in update_data:
-                        q = '''
-                            INSERT INTO eg_global_tags(tag_name, date_created)
-                            VALUES($1, NOW())
-                            ON CONFLICT (tag_name) DO NOTHING;
-                            '''
-                        res = await connection.execute(q, tag)
-                        added_data += (int(res[-1]))
-            if added_data < len(update_data):
-                if len(update_data) == 1:
-                    return self.write_api_response("", False, "Tag already available in the database")
-                else:
-                    return self.write_api_response("", False, "Some of the tags were already available in database, others were added")
-            self.write_api_response(1)
-
-
-class GlobalTagging(BaseHandler):
-    @privdomainauthenticated
-    @userLevel6
-    def get(self):
-        self.render("admin/global_tagging.html")

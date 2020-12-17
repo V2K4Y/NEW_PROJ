@@ -14,7 +14,7 @@ function reset() {
 
 function populateAllL2Tags(l2_id) {
     $('.body button').show();
-    let url =  `/admin/l2_tagging?action=get_l2_data_with_tags&l2_id=${l2_id}`;
+    let url =  `/admin/global_tagging?action=get_l2_data_with_tags&l2_id=${l2_id}`;
     let html ='';
     let optional_html = '';
     $.get(url, function(resp) {
@@ -63,7 +63,7 @@ function getL2SelectBox() {
 
     $("#l2_tags_select .l2_tags").select2({
         ajax: {
-            url: "/admin/l2_tagging?action=search_tag",
+            url: "/admin/global_tagging?action=search_l2_tag",
             dataType: 'json',
             type: "POST",
             delay: 400,    //This is used to stop ajax caaling on every key press.
@@ -98,7 +98,7 @@ function submitTag(el) {
     };
 
     $('.body button').prop('disabled', true);
-    let url = `/admin/l2_tagging?action=save_tags`;
+    let url = `/admin/global_tagging?action=save_l2_tags`;
     $.post(url, data, function(resp) {
         if(resp.status) {
             generateAlert(true, "Tag Added successfully!");
@@ -121,7 +121,7 @@ function deleteTag(tag_id) {
         'tag_id': Number(tag_id),
         'l2_id': Number(l2_id)
     };
-    let url = `/admin/l2_tagging?action=delete_tag`;
+    let url = `/admin/global_tagging?action=delete_l2_tag`;
     $.post(url, data, function(resp) {
         if(resp.status) {
             generateAlert(true, "Tag Deleted successfully!");

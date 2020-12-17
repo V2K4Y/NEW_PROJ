@@ -1,12 +1,12 @@
 "use strict";
-let LANG_MAP = {}
-let PREVIOUS_PASSAGE_DATA = null;
+var LANG_MAP = {}
+var PREVIOUS_PASSAGE_DATA = null;
 window.onload = init_onload();
 
 function init_onload() {
     function updateGlobalLangMap() {
         $.getJSON('/static/json/languages_map.json', function(json_data) {
-            for(let key in json_data)
+            for(var key in json_data)
                 LANG_MAP[key] = json_data[key]['fullname'];
         });
     }
@@ -38,13 +38,13 @@ function init_ontrigger(data) {
             3. Update language choosen
             4. Updating Add Explanation Button for new questions.
         */
-        let option_html = "";
+        var option_html = "";
         $.each(arr, function(_, value) {
-            let option_txt = (id == 'lang_code') ? LANG_MAP[value]: value;
+            var option_txt = (id == 'lang_code') ? LANG_MAP[value]: value;
             option_html += `<option value="${value}">${option_txt}</option>`;
         });
         $(`#${id}`).html(option_html);
-        let c_val = getCookies()["qs_" + id];
+        var c_val = getCookies()["qs_" + id];
         $(`#${id}`).val(c_val);
     }
 
@@ -70,7 +70,7 @@ function init_ontrigger(data) {
     $('#btn_add_exp span').html(`Add Explanation`)  // Updating Add Explanation Button for new questions.
     $('#btn_add_exp').show();
     // Updating options for question (default parse add_template_1)
-    let c_val = getCookies()["qs_qa_template"];
+    var c_val = getCookies()["qs_qa_template"];
     if(c_val) {
         $('#qa_template').val(c_val);
         set_template(c_val);
@@ -99,8 +99,8 @@ function checkAllHidden(obj) {
     */
 
     /********************************* TASK 1 *********************************/
-    let btns = $(obj).find('button');
-    let hidden_count = 0;
+    var btns = $(obj).find('button');
+    var hidden_count = 0;
     $.each(btns, function(_, btn) {
         if($(btn).is(":hidden")) {
             hidden_count += 1;
@@ -123,8 +123,8 @@ function checkAllHidden(obj) {
 }
 
 function showAddedFiles() {
-    let html = "";
-    for (let i = 0; i < $('#file')[0].files.length; ++i) {
+    var html = "";
+    for (var i = 0; i < $('#file')[0].files.length; ++i) {
         html += `<tr><td style="padding:0 20px;">${$('#file')[0].files.item(i).name}</td></tr>`;
     }
     html = `
@@ -168,14 +168,14 @@ function addAnotherOption() {
         return Date.now()+getRandomInt();
     }
 
-    let existingOptionsLength = $('#answer option').length;
+    var existingOptionsLength = $('#answer option').length;
     if (existingOptionsLength > 7) {
         generateAlert(false, 'Max 8 options supported!');
         return;
     }
-    let newOptionID = getNewOptionID();
+    var newOptionID = getNewOptionID();
     // Update option with new textarea
-    let html = `
+    var html = `
         <div class="single_option">
             <div class="textbox_heading">
                 <button class="btn btn-sm btn-danger" type="button" disabled>OPTION ${existingOptionsLength+1}
@@ -231,12 +231,12 @@ function modalSubmitAction() {
 }
 
 function getCookies() {
-    let pairs = document.cookie.split(";");
-    let cookies = {};
-    for (let i = 0; i < pairs.length; i++) {
-        let pair = pairs[i].split("=");
-        let cname = (pair[0] + '').trim();
-        let cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+    var pairs = document.cookie.split(";");
+    var cookies = {};
+    for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split("=");
+        var cname = (pair[0] + '').trim();
+        var cvalue = unescape(pair[1]).replace(/['"]+/g, '');
         cvalue = cvalue.replace('\\054', ',');
         cookies[cname] = cvalue;
     }
@@ -245,7 +245,7 @@ function getCookies() {
 
 function add_template_1(options_length=null) {
     function addAnswer(options_length) {
-        let html = '';
+        var html = '';
         for(let i=0; i<options_length; i++) {
             html += `<option value="${i}">OPTION ${i+1}</option>`;
         }
@@ -259,8 +259,8 @@ function add_template_1(options_length=null) {
     }
 
     options_length = options_length ? options_length : 4;
-    let html = "";
-    for(let opt=0; opt < options_length; opt ++) {
+    var html = "";
+    for(var opt=0; opt < options_length; opt ++) {
         html += `
             <div class="single_option">
                 <div class="textbox_heading">
@@ -277,7 +277,7 @@ function add_template_1(options_length=null) {
     }
 
     $('#add_options').html(html);
-    let t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation'];
+    var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation'];
     init_trumbowyg(t_ele);
     $(".answer").html(addAnswer(options_length));
     $('#answer').parent().show();
@@ -297,7 +297,7 @@ function add_template_2(option_length=null) {
 }
 
 function add_template_3() {
-    let html = `
+    var html = `
     <div class="form-group row">
         <div class="col-md-12 col-form-label">
             <div class="form-check">
@@ -320,7 +320,7 @@ function add_template_3() {
 }
 
 function add_template_4() {
-    let html = `
+    var html = `
     <div class="allow_range">
         <label class="col-md-3">Allow Range
             <input type="checkbox" id="allow_range" onclick="allowRange()">
@@ -356,7 +356,7 @@ function add_template_4() {
 }
 
 function add_template_5() {
-    let html = `
+    var html = `
     <div class="form-group row">
         <label class="col-md-3 col-form-label" for="ans">
             <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
@@ -389,7 +389,7 @@ function set_template(template_type) {
 }
 
 function allowRange() {
-    let temp = $('#max_ans').val();
+    var temp = $('#max_ans').val();
     if($('#allow_range').is(":checked")) {
         $('#min_ans').parent().parent().find('label button').html("MIN ANSWER");
         $('.max_ans').fadeIn(500);
@@ -403,7 +403,7 @@ function allowRange() {
 }
 
 function updatePassageEditorFromPreviousQuestion(value) {
-    let edit_delete_passage = $('#edit_delete_passage').val();
+    var edit_delete_passage = $('#edit_delete_passage').val();
     if(edit_delete_passage == '1' || edit_delete_passage == '2') {
         // If passage is neither edited nor deleted then only change the passage data to its initial value
         return;
@@ -414,20 +414,20 @@ function updatePassageEditorFromPreviousQuestion(value) {
             $('#editable-passage').trumbowyg('html', PREVIOUS_PASSAGE_DATA);
             return;
         }
-        let cookies = getCookies();
-        let q_no = $('#edit_q select').val();
+        var cookies = getCookies();
+        var q_no = $('#edit_q select').val();
         if(!$.isNumeric(q_no)) {
             q_no = $('#dangerModal select option:last-child').val();
         } else {
             q_no = parseInt(q_no) - 1;
         }
-        let lang_code = cookies['qs_lang_code'];
+        var lang_code = cookies['qs_lang_code'];
         if(!lang_code) {
             lang_code = $("#lang_code").val();
         }
-        let url = `/admin/updateAjaxQuePreload?qs_L2=${cookies['qs_L2']}&q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
+        var url = `/admin/updateAjaxQuePreload?qs_L2=${cookies['qs_L2']}&q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
         $.getJSON(url, function (resp) {
-            let resp_data = resp.result.data;
+            var resp_data = resp.result.data;
             PREVIOUS_PASSAGE_DATA = resp_data.q_passage;
             $('#editable-passage').trumbowyg('html', resp_data.q_passage);
         });
@@ -457,7 +457,7 @@ function checkQuesEditorValidity() {
     // If the question editor is hidden by the passage editor then it will raise
     // 'form element is not focusable' error. That's why this extra check is required
     // to explicitly check question editor value.
-    let question_val = $('#editable-question').trumbowyg('html').trim();
+    var question_val = $('#editable-question').trumbowyg('html').trim();
     if (!question_val) {
         showQuestionEditor();
         $('form').find('input:submit').click();    // Trigger form submit

@@ -3,7 +3,7 @@
 window.onload = getTagsData();
 
 function getTagsData(page_id=1) {
-    let url = `/admin/add_global_tags?action=get_tags_data&page=${page_id}`;
+    let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
     let html = ``;
     let optional_html = ``;
 
@@ -66,7 +66,7 @@ function getTagsData(page_id=1) {
 }
 
 function submitTag() {
-    let url = `/admin/add_global_tags?action=save_tags`;
+    let url = `/admin/global_tagging?action=save_global_tags`;
     let tags = $('#tag_name').val();
     let data = {
         'tags': JSON.stringify(tags)
