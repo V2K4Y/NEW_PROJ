@@ -9,7 +9,7 @@ $(document).on('card_visible', function() {
 });
 
 function edit_q(q_no) {
-    let url = window.location.href.split('?');
+    var url = window.location.href.split('?');
     window.location = url[0] + '?q_no=' + (parseInt(q_no) + 1);
 }
 
@@ -41,14 +41,14 @@ function load_body() {
         init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
     }
 
-    let hidden_q_obj = $('#hidden_q_no').length;
+    var hidden_q_obj = $('#hidden_q_no').length;
     if (hidden_q_obj) {
         console.log('>> Edit case');
-        let q_no = parseInt($('#hidden_q_no').val());
+        var q_no = parseInt($('#hidden_q_no').val());
         $('#displayed_q_no').html( q_no + 1 );                          // Updating Displayed Que No.
 
-        let cookies = getCookies();
-        let request_ds = {
+        var cookies = getCookies();
+        var request_ds = {
             'q_no': q_no,
             'qs_L2':cookies['qs_L2'],
             'qs_L5': cookies['qs_L5'],
@@ -58,12 +58,12 @@ function load_body() {
             request_ds['qs_lang_code'] = cookies['qs_lang_code'];
         }
 
-        let url = `/admin/updateAjaxQuePreload`;
+        var url = `/admin/updateAjaxQuePreload`;
         $.getJSON(url, request_ds, function (resp) {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
-                let resp_data = resp.result.data;
+                var resp_data = resp.result.data;
                 
                 let qc_details = resp_data.qc_details;
                 if (qc_details) {
@@ -118,7 +118,7 @@ function load_body() {
                 $('#btn_add_exp').show();
 
                 /* Wiris mathml editor */
-                let currentNode = null;
+                var currentNode = null;
                 $('.mathMlContainer').on('click', function(e){
                     currentNode = $(this);
                     $('#mathEditorCointainerDiv').toggle();
@@ -134,7 +134,7 @@ function load_body() {
                 });
 
                 // total_question is 1 less than the total no. of options we have. This is because we have one more option 'Edit Question' in the dropdown option list.
-                let total_question = $('#edit_q select option').length - 1;
+                var total_question = $('#edit_q select option').length - 1;
                 if(q_no+1 < total_question) {
                     // Show `Submit & Edit Next` button only if we have next question to edit
                     $('#submit_n_edit_next').show();
@@ -171,7 +171,7 @@ function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
 }
 
 function update_slug(slug_arr, marks) {
-    let options = "";
+    var options = "";
     $.each(slug_arr, function(_, value) {
         options += `<option value="${value}" ${marks == value? 'selected': ''}>${value}</option>`
     });
@@ -180,7 +180,7 @@ function update_slug(slug_arr, marks) {
 
 function update_lang_supp(lg_arr, lang_code) {
     $.getJSON('/static/json/languages_map.json', function(json_data) {
-        let options = "";
+        var options = "";
         $.each(lg_arr, function(_, lang) {
             options += `<option value="${lang}" ${lang_code == lang? 'selected': ''}>${json_data[lang]['fullname']}</option>`;
         });
@@ -200,7 +200,7 @@ function edit_update_template_1(options, q_ans_arr) {
 
 function edit_update_template_2(options, q_ans_arr) {
     add_template_2(options.length);
-    let id = [];
+    var id = [];
     $.each(options, function(idx, opt) {
         if( idx < ( q_ans_arr[0].length ) && q_ans_arr[0][idx] ) {
             id.push(idx);
@@ -230,7 +230,7 @@ function edit_update_template_5(q_ans_arr) {
 }
 
 function updateQtemplateDropdown() {
-    let html = `
+    var html = `
         <option id="single_choice" value="1">Single Choice</option>
         <option id="multiple_choice" value="2">Multiple Choice</option>
         <option id="TF" value="3">True/False</option>
@@ -245,7 +245,7 @@ function updateSecTopic(sec_topic_data) {
         return;
     }
 
-    let html = `<option disabled value="" selected>Select Question Tag</option>`;
+    var html = `<option disabled value="" selected>Select Question Tag</option>`;
     $.each(sec_topic_data, function(topic_id, topic) {
         html += `<option value="${topic_id}">${topic}</option>`;
     });
@@ -260,9 +260,9 @@ function alreadyTrumbowyg() {
 
 function add_edit_q(last_q_no) {
     // Update the dropdown which lists the question numbers. User can use this dropdown to move to any other question for editing.
-    let html_modal_select = "";
-    let html = `<option disabled selected>Edit Question</option>`;
-    for(let q_no=1; q_no < last_q_no; q_no++) {
+    var html_modal_select = "";
+    var html = `<option disabled selected>Edit Question</option>`;
+    for(var q_no=1; q_no < last_q_no; q_no++) {
         html += `<option value="${q_no-1}">Edit Ques: ${q_no}</option>`;
         html_modal_select += `<option value="${q_no-1}">${q_no}</option>`;
     }
