@@ -327,6 +327,7 @@ function failPreviousQC(step=0) {
         $.post(`/api/v1/testapp/testreport/question_quality_check?${url_ext}`, data).done(function(response) {
             if (response.status) {
                 $('#qc_warning_modal').modal('hide');
+                $('#qc_id').val('');
             }
         }).fail(function(error) {
             console.log(error);
@@ -427,4 +428,13 @@ function expandImage() {
 
 function simplyEdit() {
     $('#qc_warning_modal').modal('hide');
+}
+
+function validateQC() {
+    if($('#qc_id').val() == "") {
+        return true;
+    } else {
+        $('#qc_warning_modal').modal();
+        return false;
+    }
 }
