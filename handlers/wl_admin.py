@@ -1576,13 +1576,13 @@ class ContentEditTestProperties(BaseHandler):
             custom_features = escape.json_encode(custom_features)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET test_name=$1, qdata=$2, sect_data=$3, duration=$4 WHERE ID=$5;"
+                    q = "UPDATE eg_tests SET test_name = $1, qdata = $2, sect_data = $3, duration = $4 WHERE ID = $5;"
                     await connection.execute(q, test_name, qdata, sect_data, duration, l5_id)
                     if marks_updated:
-                        q = "UPDATE eg_test_meta SET custom_features=$1 WHERE ID=$2;"
+                        q = "UPDATE eg_test_meta SET custom_features = $1, last_date_marks_updated = NOW() WHERE ID = $2;"
                         await connection.execute(q, custom_features, l5_id)
                     else:
-                        q = "UPDATE eg_test_meta SET custom_features=$1, last_date_marks_updated=NOW() WHERE ID=$2;"
+                        q = "UPDATE eg_test_meta SET custom_features = $1 WHERE ID = $2;"
                         await connection.execute(q, custom_features, l5_id)
             self.write_api_response(1)
 
