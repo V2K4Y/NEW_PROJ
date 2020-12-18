@@ -13,7 +13,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification, createMenuJson, getWhitelabelClientMediaLocation)
+                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -3780,3 +3780,72 @@ class FixPassageOrderSign(BaseHandler):
                 await connection.execute(q, qdata, l5_id)
         
         return self.write_api_response(1)
+
+
+class ReportedQuestionsAnalytics(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        return self.render("admin/reported_questions_analytics.html")
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        from_date = self.get_body_argument('from_date')
+        to_date = self.get_body_argument('to_date')
+        from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+        to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+
+        if action == 'get_reported_questions_analytics':
+            async with self.settings['pool'].acquire() as connection:
+                # Get visited questions dates
+                q = '''
+                    SELECT MIN(date_submitted) as from_date, MAX(date_submitted) as to_date
+                    FROM eg_%s_user_report
+                    WHERE date_submitted BETWEEN $1 AND $2;
+                    ''' % self.eg_hosttable_prefix
+                visited_dates = await connection.fetchrow(q, from_date, to_date)
+
+                if visited_dates['from_date'] != None and visited_dates['to_date'] != None:
+                    date_unit = getDateUnitUsingDaysgap(None, [visited_dates['from_date'], visited_dates['to_date']])
+
+                    # Get visited questions data
+                    q = '''
+                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, SUM(visited_questions_count) as visited_questions
+                        FROM eg_%s_user_report
+                        WHERE date_submitted BETWEEN $1 AND $2
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    visited_questions = await connection.fetch(q, from_date, to_date)
+
+                    # Get reported questions data
+                    q = '''
+                        SELECT date_trunc('%s', date_submitted at time zone '-05:30') AS truncated_date, COUNT(1) as reported_questions
+                        FROM eg_%s_report_question
+                        WHERE date_submitted BETWEEN $1 AND $2
+                        GROUP BY truncated_date ORDER BY truncated_date;
+                        ''' % (date_unit, self.eg_hosttable_prefix)
+                    reported_questions = await connection.fetch(q, from_date, to_date)
+
+            response_ds = {
+                'data': [],
+                'date_unit': None
+            }
+            if len(reported_questions) != 0:
+                reported_data = {_['truncated_date']: _['reported_questions'] for _ in reported_questions}
+                ratio_data = dict()
+                for db_data_ds in visited_questions:
+                    date = db_data_ds['truncated_date']
+                    if date not in reported_data.keys():
+                        ratio_data[date] = 0
+                    else:
+                        if db_data_ds['visited_questions'] is None:
+                            ratio_data[date] = 0
+                        else:
+                            ratio_data[date] = round((reported_data[date] / db_data_ds['visited_questions'])*100, 2)
+
+                response_ds['date_unit'] = date_unit
+                response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]
+            self.write_api_response(response_ds)
