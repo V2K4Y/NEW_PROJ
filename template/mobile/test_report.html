@@ -200,6 +200,7 @@
                         </div>
                     </div>
 
+
                     <!-- comparision you vs topper -->
                     <div class="col-xl-4">
                         <div class="card shadow mb-4">
@@ -420,8 +421,10 @@
                 <div class="row">
                     <div class="col">
                         <div class="card shadow mb-4">
+
                             <h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['attempt_efficiency'][0]">
                             </h6>
+
                             <div class="collapse show" id="collapsableCardsRow1">
                                 <div class="card-body">
                                     <div class="lead nunito">
@@ -440,18 +443,18 @@
                                         <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100" style="">
                                             <h5 class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]"></h5>
                                             <h5 class="text-seag"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></h5>
-                                        </div>
+                                                </div>
                                     </div>
                                     <hr>
                                     <div class="chart-bar">
-                                        <canvas id="marksChart"></canvas>
+                                        <canvas id="marksChart" style=""></canvas>
                                     </div>
                                     <div class="text-center small">
                                         <span class="mr-2">
-                                            <i class="fas fa-circle text-pale-red"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][9]"></span>
+                                          <i class="fas fa-circle text-pale-red"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][9]"></span>
                                         </span>
                                         <span class="mr-2">
-                                            <i class="fas fa-circle text-pale-green"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][10]"></span>
+                                          <i class="fas fa-circle text-pale-green"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][10]"></span>
                                         </span>
                                       </div>
                                 </div>
@@ -459,66 +462,7 @@
                         </div>
                     </div>
                 </div>
-                {% if r_data.get('whitelabel_priviledge_client') %}
-                <div id="teachers_list" class="row">
-                    <div class="col">
-                        <div class="card shadow mb-4">
-                            <div class="card-header py-auto">
-                                <h6 class="ml-2 nunito">
-                                <span class="et-heading">
-                                    <span ng-bind="vernacularStaticTextContent['expert_teacher_list'][0]"></span> <span style="color: red;" ng-bind="vernacularStaticTextContent['expert_teacher_list'][1]" ></span>
-                                </span>
-                                </h6>
-                            </div>
-                            <div class="py-auto bg-light">
-                                <p class="nunito ml-4 mt-1 mb-0 et-navigation-text et-font-14">
-                                    {{!teacher_list_array[0].academics.examCategory}} <i class="fa fa-chevron-right" aria-hidden="true"></i> <strong>{{!teacher_list_array[0].academics.exam}}</strong>
-                                </p>
-                            </div>
-                            <div class="card-body ml-2">
-                                <div class="mb-3 mt-1 et-font-18">
-                                    <strong><span ng-bind="vernacularStaticTextContent['expert_teacher_list'][2]"></span> {{!teacher_list_array[0].academics.exam}} <span ng-bind="vernacularStaticTextContent['expert_teacher_list'][3]"></span></strong>
-                                </div>
-                                <div class="row">
-                                    <div class="container">
-                                        <div ng-repeat="x in teacher_list_array">
-                                            <div class="row nunito">
-                                                <div class="col-2">
-                                                    <img src= {{!x.photo}} width="50px" height="50px" class="img-rounded" alt="Teacher Photo">
-                                                </div>
-                                                <div class="col-10">
-                                                    <div class="row">
-                                                        <div class="col-xs-12 et-font-13">
-                                                            <strong>{{!x.firstName}} {{!x.lastName}}</strong>
-                                                        </div>
-                                                        <div class="col-xs-6 et-font-10">
-                                                            <strong>{{!x.academics.degree}}</strong>
-                                                        </div>
-                                                        <div class="col-xs-6">
-                                                            <div class="et-exp float-right et-font-10">
-                                                                <strong>
-                                                                    <i><img width="10px" height="10px" src="{{ static_url('images/experience.png') }}"> {{!x.academics.exp}}<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][4]"></span></i><p></p>
-                                                                </strong>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-xs-12 et-font-13">
-                                                            <p>{{!x.bio}}</p>
-                                                        </div>
-                                                        <div class="col-md-12 col-sm-12 col-xs-12 my-auto et-button ml-3 et-font-10" ng-init="user=x.userExt">
-                                                            <button type="button" ng-click="openLinkTeacherBooking(user)" class="btn btn-primary btn-lg" ng-bind="vernacularStaticTextContent['expert_teacher_list'][5]"></button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <hr>
-                                        </div>
-                                    </div>
-                                </div> 
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% end %}
+
                 {% if r_data.get('whitelabel_priviledge_client') %}
                 <div class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
                 background: -moz-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
