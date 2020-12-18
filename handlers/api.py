@@ -5717,6 +5717,15 @@ class GenericHandler(BaseHandler):
             }
             return self.write_api_response(response_ds)
 
+        elif action == 'exam_image_url':
+            exam_id = self.get_argument('exam_id', None)
+            if not exam_id:
+                return self.write_api_response('', False, 'Invalid Exam ID!')
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT image_url FROM eg_exams WHERE ID = $1;'
+                exam_image_url = await connection.fetchval(q, int(exam_id))
+            return self.write_api_response(exam_image_url)
+
         elif action == 'get_package_category_details':
             package_id = int(self.get_argument('package_id'))
             exam_id = self.get_argument('exam_id', None)
