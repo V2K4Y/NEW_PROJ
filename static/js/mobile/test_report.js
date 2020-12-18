@@ -164,7 +164,6 @@
                     "GET",
                     "/api/v1/testapp/testreport/" + location.pathname.split("/")[3]
                 );
-                $scope.getTeacherDetails();
             };
 
             function generate_single_question_html(single_question, index, q_class, passage) {
@@ -1245,26 +1244,6 @@
                 }).then(function(res) {
                     $scope.ongoingDownloadPDF = false;
                 });
-            }
-            $scope.getTeacherDetails = function () {
-                let report_id = location.pathname.split("/")[3];
-                let url = `/api/v1/generic_handler?action=get_teacher_details&report_id=${report_id}`;
-                $("#teachers_list").css('display','none');
-                $http({
-                    url: url,
-                    method: 'GET',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                    },
-                }).then(function(response) {
-                    $scope.teacher_list_array = response.data.result.data; 
-                    if(response.data.result.data.length > 0){
-                        $("#teachers_list").css('display','block');
-                    }
-                });
-            };
-            $scope.openLinkTeacherBooking = function (user_extension) {
-                window.open("https://onboarding.edugorilla.com/" + user_extension);
             }
         }
     ]);
