@@ -3782,6 +3782,52 @@ class FixPassageOrderSign(BaseHandler):
         return self.write_api_response(1)
 
 
+class ActivateAllTests(BaseHandler):
+    @privdomainauthenticated
+    @techTeam
+    def get(self):
+        return self.render("admin/activate_all_tests.html")
+
+    @privdomainauthenticated
+    @techTeam
+    async def post(self):
+        wl_client_id = int(self.get_body_argument('wl_client_id'))
+        user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+        # This package id is used to activate all test package for a user.
+        package_id = 2256
+        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+        gateway_type = '-'
+        amount = 0
+        xda_device_id = 2
+
+        async with self.settings['pool'].acquire() as connection:
+            # Get user ID from user_email and whitelabel client id provided from front-end.
+            q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % wl_client_id
+            user_id = await connection.fetchval(q, user_email)
+            if not user_id:
+                return self.write_api_response("", False, "User Not Found")
+
+            # Check if user has already been alloted all test package.
+            q = "SELECT COUNT(1) FROM eg_%s_user_id_package_map WHERE user_id = $1 AND package_id = $2;" % wl_client_id
+            alloted_package = await connection.fetchval(q, user_id, package_id)
+            if alloted_package:
+                return self.write_api_response("", False, "User has already been allotted all test package!")
+            
+            # Allot the package.
+            async with connection.transaction():
+                q = '''
+                    INSERT INTO eg_%s_payment_transactions
+                        (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                    RETURNING ID;
+                    ''' % wl_client_id
+                transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)
+                q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wl_client_id
+                await connection.execute(q, user_id, package_id, transaction_id)
+
+        return self.write_api_response(1)
+
+
 class ReportedQuestionsAnalytics(BaseHandler):
     @privdomainauthenticated
     @userLevel6

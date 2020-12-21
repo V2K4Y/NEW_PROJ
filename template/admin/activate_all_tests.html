@@ -1,0 +1,89 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Activate all tests</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    table td {
+        text-align: left;
+        padding: 5px 0px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div style="text-align:center;">
+    <div>
+        <h2>Activate All Tests for User</h2>
+    </div>
+    <div style="border:1px solid; padding:10px; max-width:70%; margin:0 auto;">
+        <form id="activate_all_test_form" onsubmit="activateAllTests(); return false;">
+            <table align="center">
+                <tr>
+                    <td>WL Client Name:</td>
+                    <td>
+                        <select name="wl_client_id" id="wl_client_id" required></select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>User Email:</td>
+                    <td>
+                        <input type="email" name="user_email" id="user_email" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align:center;">
+                        <button type="submit" id="activate_all_test_btn">Submit</button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+<script>
+    window.init = init();
+    
+    function init() {
+        getWLClientData();
+    };
+
+    function getWLClientData() {
+        let url = '/admin/get_openfreshdesk_tickets?action=get_client_data';
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let html = '';
+                let clients_data = response.result.data;
+                $.each(clients_data, function(index, node) {
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                });
+                $('#wl_client_id').html(html);
+                $("#wl_client_id").select2();
+            }
+        });
+    }
+
+    function activateAllTests() {
+        $(`#activate_all_test_btn`).prop('disabled', true);
+        let url = `admin/activate_all_tests`;
+        let data = $(`#activate_all_test_form`).serialize();
+
+        $.post(url, data).done(function(response) {
+            if (response.status) {
+                alert('Success!');
+            } else {
+                alert(response.msg);
+            }
+        }).fail(function(error) {
+            alert('Something went wrong! Please try again later.');
+        }).always(function() {
+            $(`#activate_all_test_btn`).prop('disabled', false);
+        });
+    }
+</script>
+{% end %}
