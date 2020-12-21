@@ -699,7 +699,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	// Get text data for different languages from json file to use on page
 	function getVernacularTextContent(lang_code) {
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
-		$http.get(json_file_path).then(function Success(response) {
+		$http({
+			method: 'GET',
+			url: json_file_path,
+			headers: {
+				'Cache-Control': 'no-cache',
+				'Pragma': 'no-cache'
+			},
+		}).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
 		},
 		function Error(response) {
