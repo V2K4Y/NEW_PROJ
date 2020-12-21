@@ -130,6 +130,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
+		$scope.getTeacherDetails();
 	}
 
 	$scope.langLoad = function() {
@@ -739,6 +740,25 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				'test_id' : paper[5].split('/')[2]
 			});
 		}
+	}
+	//Fetch expert teacher list
+	$scope.getTeacherDetails = function () {
+		let exam_id = location.pathname.split("/")[2];
+		let url = `/api/v1/generic_handler?action=get_teacher_details&l2_id=${exam_id}`;
+		$("#teachers_list").css('display','none');
+		$http({
+			url: url,
+			method: 'GET',
+			headers: {'Content-Type': 'application/json'},
+		}).then(function(response) {
+			$scope.teacher_list_array = response.data.result.data;
+			if(response.data.result.data.length > 0){
+				$("#teachers_list").css('display','block');
+			}
+		});
+	};
+	$scope.openLinkTeacherBooking = function (user_extension) {
+		window.open("https://onboarding.edugorilla.com/" + user_extension);
 	}
 }]);
 })(angular);
