@@ -1445,3 +1445,55 @@ cursor: pointer;
     color: #0f1225;
     cursor: auto;
 }
+.et-heading {
+  color: black;
+  font-weight: bold;
+  font-size: 21px;
+  margin-left: 25px;
+}
+.et-exp .float-right {
+  float: right !important;
+}
+.et-font-13 {
+  font-size: 13px;
+}
+.et-font-14 {
+  font-size: 14px;
+}
+.et-font-15 {
+  font-size: 15px;
+}
+.et-font-16 {
+  font-size: 16px;
+}
+.et-font-18 {
+  font-size: 18px;
+  font-weight: 500;
+}
+.et-scroll {
+  max-height: 50vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+.et-button .btn-primary {
+  background-color: #32B6FF !important;
+  width: 120px;
+  margin-top: 30px;
+  margin-left: 20px;
+  outline: none;
+  border: none;
+}
+.button-align {
+  vertical-align: middle;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.et-button .btn-primary:hover, .btn-primary:active {
+  background-color: #2DB4FF !important;
+}
+div::-webkit-scrollbar {
+ width: 5px;
+}
+.et-navigation-text {
+  font-weight: 700;
+}
