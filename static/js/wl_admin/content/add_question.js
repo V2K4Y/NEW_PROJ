@@ -456,7 +456,14 @@ function checkQuesEditorValidity() {
     // If the question editor is hidden by the passage editor then it will raise
     // 'form element is not focusable' error. That's why this extra check is required
     // to explicitly check question editor value.
-    var question_val = $('#editable-question').trumbowyg('html').trim();
+    let question_val = $('#editable-question').trumbowyg('html').trim();
+    // This code is added to update all trumbowyg editors on page with changes made in them
+    // by external extensions like grammarly. If any keyboard key is not pressed after insert
+    // editor does not sync those changes automatically.
+    // So we run this code before form submit to ensure correct data submission.
+    $('textarea.trumbowyg-textarea').each(function() {
+        $(this).trumbowyg('execCmd', {cmd: 'syncTextarea'});
+    });
     if (!question_val) {
         showQuestionEditor();
         $('form').find('input:submit').click();    // Trigger form submit
