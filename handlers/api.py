@@ -5793,22 +5793,19 @@ class GenericHandler(BaseHandler):
             '''
             This action is used to get teachers data from external API by getting exam_name(L2 name) and exam_category(L0 name) based on the report_id passed to this action.
             '''
-            report_id = int(self.get_argument('report_id'))
+            l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L2.exam_name as exam_name, L0.exam_name as category
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS EUR ON EUR.test_id = ET.ID
-                    INNER JOIN eg_sections AS ES ON ES.ID = ET.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
-                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams AS L0 On L0.ID = L1.parent_id
-                    WHERE EUR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
-                exam_details = await connection.fetchrow(q, report_id)
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams as L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams as L0 ON L0.ID = L1.parent_id
+                    WHERE L2.ID = $1;
+                    '''
+                exam_details = await connection.fetchrow(q, l2_id)
             if not exam_details:
-                return self.write_api_response("", False, "No report found with provided Report ID!")
+                return self.write_api_response("", False, "No exam found with provided ID!")
 
             api_url = "https://busoapi-dot-businesses-spr-297205.el.r.appspot.com/filterTeacher"
             req_headers = {

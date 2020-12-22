@@ -235,7 +235,54 @@
 									</div>
 								</div>
 							</div>
-							
+							{% if r_data.get('whitelabel_priviledge_client') %}
+							<div id="teachers_list" class="exam_course_test_section">
+								<div class="card shadow mb-4" style="margin-left: 15px;">
+									<div class="card-header py-auto">
+										<h6 class="ml-2">
+										<span class="et-heading">
+											<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][0]"></span> <span style="color: red;" ng-bind="vernacularStaticTextContent['expert_teacher_list'][1]" ></span>
+										</span>
+										</h6>
+									</div>
+									<hr style="margin: 5px 0 15px 0;">
+									<div class="card-body ml-2">
+										<div class="container" ng-repeat="x in teacher_list_array">
+											<div class="row">
+												<div class="col-md-2 col-sm-2 col-xs-2" style="transform: translateX(-15px);">
+													<img src="{{!x.photo}}" width="60px" height="60px" class="img-rounded" alt="Teacher Photo">
+												</div>
+												<div class="col-md-10 col-sm-10 col-xs-10">
+													<div class="row">
+														<div class="col-xs-12 et-font-14">
+															<strong>{{!x.firstName + " " + x.lastName}}</strong>
+														</div>
+														<div class="col-xs-6 et-font-10">
+															<strong>{{!x.academics.degree}}</strong>
+														</div>
+														<div class="col-xs-6">
+															<div class="et-exp float-right et-font-10">
+																<strong>
+																	<i><img width="10px" height="10px" src="{{ static_url('images/experience.png') }}"> {{!x.academics.exp + " "}}<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][2]"></span></i><p></p>
+																</strong>
+															</div>
+														</div>
+														<div class="col-xs-12 et-font-13">
+																<p style="margin-bottom: 4px;" id="read-teacher-bio">{{!x.bio}}</p>
+																<span ng-if="(x.bio).length > 120" id="read_more"><a href="javascript:void(0);" ng-click="readMoreBio()"> read more</a></span>
+														</div>
+														<div class="col-md-12 col-sm-12 col-xs-12 my-auto et-button ml-3 et-font-10" ng-init="user=x.userExt">
+															<button style="margin: 20px 0 20px 0" type="button" ng-click="openLinkTeacherBooking(user)" class="btn btn-primary btn-md" ng-bind="vernacularStaticTextContent['expert_teacher_list'][3]"></button>
+														</div>
+													</div>
+												</div>
+											</div>
+											<hr style="margin-top: 10px;" ng-if="teacher_list_array.length()>0">
+										</div>
+									</div>
+								</div>
+							</div>
+							{% end %}
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
 								<div class="getTs_About_div">
 									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">

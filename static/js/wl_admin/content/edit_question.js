@@ -361,7 +361,7 @@ function passedQuestionFail(step=0) {
         </div>`;
     let step_1_footer = `
         <button type="button" class="btn btn-warning" onclick="passedQuestionFail(0)">Back</button>
-        <button type="submit" class="btn btn-success">Next</button>`;
+        <button type="button" class="btn btn-success" onclick="passedQuestionFail(2)">Next</button>`;
     if (step == 0) {
         $('#qc_warning_modal .modal-body').html(step_0_body);
         $('#qc_warning_modal .modal-footer').html(step_0_footer);
@@ -371,8 +371,12 @@ function passedQuestionFail(step=0) {
         $('#qc_warning_modal .modal-footer').html(step_1_footer);
     }
     else {
+        let form = $('#qc_report_form');
+        if(!form[0].checkValidity()) {
+            form[0].reportValidity();
+            return;
+        }
         let comment = $('#qc_failed_comment').val();
-        if (!comment) return;
         $('#qc_warning_modal button').prop('disabled', true);
         
         let data = {
@@ -382,6 +386,7 @@ function passedQuestionFail(step=0) {
         $.post(`/api/v1/testapp/testreport/question_quality_check?action=set_question_status&status_type=fail`, data).done(function(response) {
             if (response.status) {
                 $('#qc_warning_modal').modal('hide');
+                $('#qc_id').val('');
             }
         }).fail(function(error) {
             console.log(error);
