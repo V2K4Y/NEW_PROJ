@@ -2,21 +2,44 @@
 
 {% block head %}
 <title>Edit User Details</title>
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<style>
+    #search_table td {
+        text-align: left;
+        padding: 5px 0px;
+    }
+</style>
 {% end %}
 
 {% block body %}
 <div style="text-align: center;">
     <h2>Update User Details</h2>
-    <div id="search">
-        <p>Search User: <input type="text" name="search_txt" id="search_txt" onkeyup="studentSearch(this.value)" placeholder="Enter name or email or phone"></p>
+    <div id="search_table" style="border: 1px solid; padding: 10px; max-width: 70%; margin: 0 auto;">
+        <table align="center">
+            <tr>
+                <td>WL Client Name:</td>
+                <td>
+                    <select name="wl_client_id" id="wl_client_id" onchange="reset();" required></select>
+                </td>
+            </tr>
+            <tr>
+                <td>User Email/Phone:</td>
+                <td>
+                    <input type="text" name="search_txt" id="search_txt" onkeyup="studentSearch(this.value);">
+                </td>
+            </tr>
+        </table>
     </div>
-    <div id="student_suggestions"></div>
+    <div id="student_suggestions" style="padding-top: 20px;"></div>
     <div id="details" style="display:none"></div>
 </div>
 {% end %} 
 
 {% block footer %}
+<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script>
+    window.onload = init;
+
     var XHR = null;
     var SEARCH_TEXT = null;
     function studentSearch(text) {
@@ -25,14 +48,35 @@
         }
     }
 
+    function init() {
+        getWLClientData();
+        $('#access_level').prop('selectedIndex', -1);
+    };
+
+    function getWLClientData() {
+        let url = '/admin/get_openfreshdesk_tickets?action=get_client_data';
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let html = '';
+                let clients_data = response.result.data;
+                $.each(clients_data, function(index, node) {
+                    html += `<option value="${node[0]}">${node[1]}</option>`;
+                });
+                $('#wl_client_id').html(html);
+                $("#wl_client_id").select2();
+            }
+        });
+    }
+
     function fillSearchTable(text) {
         SEARCH_TEXT = text;
+        let wlc_id = $('#wl_client_id').val();
         if (XHR) {
             //kill the previous request
             XHR.abort();
         }
         $('#student_suggestions').html("<b>Loading......</b>").fadeIn();
-        var url = `/admin/edit_user_details?action=student_ajax_search&search_text=${text}`;
+        let url = `/admin/edit_user_details?action=student_ajax_search&search_text=${text}&wlc_id=${wlc_id}`;
         XHR = $.getJSON(url, function(resp) {
             var html = "";
             if(resp.result.data.length > 0) {
@@ -89,13 +133,14 @@
             <button type="button" id="updateEmailPhone" onclick="submitAction('${user_id}')">Submit</button>
             <button type="button" onclick="backAction()">Back</button>
         `;
-        $('#search').fadeOut();
+        $('#search_table').fadeOut();
         $('#student_suggestions').fadeOut();
         $('#details').html(html).fadeIn();
     }
 
     function submitAction(user_id) {
         let url = '/admin/edit_user_details?action=update_email_phone';
+        let wlc_id = $('#wl_client_id').val();
         let user_email = $("#user_email").val();
         let user_phone = $("#user_phone").val();
         if (!user_email || !user_phone) {
@@ -104,6 +149,7 @@
         }
         $("#updateEmailPhone").prop('disabled', true);
         let data = {
+            'wlc_id': wlc_id,
             'user_id': user_id,
             'user_email': user_email,
             'user_phone': user_phone
@@ -125,8 +171,10 @@
         }
         $("#resetPwdBtn").prop('disabled', true);
         let url = '/admin/edit_user_details?action=reset_password';
+        let wlc_id = $('#wl_client_id').val();
         let data = {
-            'user_id': user_id
+            'user_id': user_id,
+            'wlc_id': wlc_id
         }
         $.post(url, data, function(response) {
             if (response.status) {
@@ -142,8 +190,13 @@
     function backAction() {
         $('#details').fadeOut();
         $('#details').html('');
-        $('#search').fadeIn();
+        $('#search_table').fadeIn();
         fillSearchTable(SEARCH_TEXT);
+    }
+
+    function reset() {
+        $('#student_suggestions').fadeOut();
+        $('#search_txt').val('');
     }
 </script>
 {% end %}
