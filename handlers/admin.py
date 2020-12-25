@@ -186,17 +186,16 @@ class EditUserDetails(BaseHandler):
     async def get(self):
         action = self.get_argument("action",None)
         if action == "student_ajax_search":
-            search_text = self.get_argument('search_text')
-            keyword = await self.sanitize_input(search_text)
-            keyword = '%'+keyword.lower()+'%'
+            keyword = self.get_argument('search_text')
+            wlc_id = int(self.get_argument('wlc_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
                         SELECT id, user_name, user_email, user_phone
-                        FROM eg_1_users
-                        WHERE user_name ILIKE $1 OR user_email ILIKE $1 OR user_phone ILIKE $1
+                        FROM eg_%s_users
+                        WHERE user_email = $1 OR user_phone = $1
                         ORDER BY id;
-                        ''' 
+                        ''' % wlc_id
                     res = await connection.fetch(q, keyword)
             data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
             self.write_api_response(data)
@@ -209,6 +208,7 @@ class EditUserDetails(BaseHandler):
         action = self.get_argument("action")
 
         if action == 'update_email_phone':
+            wlc_id = int(self.get_body_argument('wlc_id'))
             user_id = int(self.get_body_argument('user_id'))
             user_email = self.get_body_argument('user_email')
             user_phone = self.get_body_argument('user_phone')
@@ -216,7 +216,11 @@ class EditUserDetails(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     update_type = 4  # Default both email_id and phone_no is updated
-                    q = 'SELECT ID, user_email, user_phone FROM eg_1_users WHERE user_email=$1 OR user_phone=$2;'
+                    q = '''
+                        SELECT ID, user_email, user_phone
+                        FROM eg_%s_users
+                        WHERE user_email = $1 OR user_phone = $2;
+                        ''' % wlc_id
                     result = await connection.fetch(q, user_email, user_phone)
                     for res in result:
                         if res['id'] != user_id:
@@ -232,7 +236,7 @@ class EditUserDetails(BaseHandler):
                             else:
                                 update_type = 1
                             
-                    q = 'UPDATE eg_1_users SET user_email=$1, user_phone=$2 WHERE ID=$3;'
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2 WHERE ID = $3;' % wlc_id
                     await connection.execute(q, user_email, user_phone, user_id)
 
                     q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
@@ -242,6 +246,7 @@ class EditUserDetails(BaseHandler):
         #If we want to reset password 
         if action == "reset_password":
             user_id = int(self.get_body_argument('user_id'))
+            wlc_id = int(self.get_body_argument('wlc_id'))
             
             # Generate random password
             pwd_length = 8
@@ -252,12 +257,12 @@ class EditUserDetails(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'SELECT user_phone FROM eg_1_users WHERE ID=$1;'
+                    q = 'SELECT user_phone FROM eg_%s_users WHERE ID = $1;' % wlc_id
                     user_phone = await connection.fetchval(q, user_id)
                     if user_phone is None:
                         return self.write_api_response("", False, "User Phone number doesn't exist.")
                     
-                    q = "UPDATE eg_1_users SET user_pass=$1 WHERE ID=$2;"
+                    q = "UPDATE eg_%s_users SET user_pass = $1 WHERE ID = $2;" % wlc_id
                     await connection.fetchval(q, hpassword, user_id)  
 
                     q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
