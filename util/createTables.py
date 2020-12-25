@@ -648,6 +648,24 @@ CREATE TABLE eg_%s_coupons (
 
 
 '''
+This table stores the packages that are designed for personal interviews.
+As this feature is experimental we are keeping it global for exclusive use by priviledge client.
+'''
+eg_personal_interview_packages = '''
+CREATE TABLE eg_personal_interview_packages (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    pi_sessions_count INTEGER NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    description TEXT NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY(ID),
+    UNIQUE(l2_id, pi_sessions_count)
+);
+'''
+
+
+'''
 For testpackages that will be offered
     • validity is in days
 
@@ -2691,6 +2709,7 @@ eg_book_details = '''
 CREATE TABLE eg_book_details(
     ID SERIAL NOT NULL,
     test_url VARCHAR(255) NOT NULL,
+    l2_id INTEGER NOT NULL,
     isbn VARCHAR(25) NOT NULL,
     edition VARCHAR(10) NOT NULL,
     price NUMERIC(7,2) NOT NULL,
@@ -2712,6 +2731,7 @@ CREATE TABLE eg_book_details(
     all_merged_pdf_files TEXT,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
+    l2_id REFERENCES eg_exams(ID),
     PRIMARY KEY (ID)
 );
 '''

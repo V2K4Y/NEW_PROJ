@@ -3484,7 +3484,11 @@ class LoginSignupGoogleFacebook_ST3(BaseHandler):
 # Test Packages
 
 class EC_UnlockAjax(BaseHandler):
-    async def get(self, L3_id):
+    async def get(self, version, L3_id):
+        '''
+        Version 1: This version of the API only sends testserie package
+        Version 2: In addition to testserie package, this version of the API also sends packages for Personal Interview and Books
+        '''
         if not L3_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         L3_id = int(L3_id)
@@ -3496,20 +3500,41 @@ class EC_UnlockAjax(BaseHandler):
             L2 also having the same validity.
             '''
             q = '''
-                SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                SELECT EP.ID, EP.pack_type, EPWL.pack_name, EP.bundle_id, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
                 FROM eg_exam_packages AS EP
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                 WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
                 AND EP.visibility=9
                 ORDER BY EPWL.pack_name, EP.validity;
                 ''' % self.eg_hosttable_prefix
-            res = await connection.fetch(q, L3_id)
+            db_result_ts_packages = await connection.fetch(q, L3_id)
             self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
+
+            if version == '2':
+                # Get data for PI packages. PI packages are unique to an exam.
+                # Hence its guaranteed that if multiple come, it will be covering only the current L2.
+                q = '''
+                    SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price
+                    FROM eg_personal_interview_packages AS PIP
+                    INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1 AND active;
+                    '''
+                db_result_pi_packages = await connection.fetch(q, L3_id)
+
+                q = '''
+                    SELECT BD.ID, BD.book_title, BD.price
+                    FROM eg_book_details AS BD
+                    INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1;
+                    '''
+                db_result_books = await connection.fetch(q, L3_id)
 
         # Below is a quick fix to make sure that for a given client no packages are shown.
         # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
         # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
-        if res and self.eg_hosttable_prefix != 123:
+        if db_result_ts_packages and self.eg_hosttable_prefix != 123:
             # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
             # Otherwise it should be picked from the "meta" key
             DS = {
@@ -3517,17 +3542,55 @@ class EC_UnlockAjax(BaseHandler):
                 'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
                 'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
             }
-            max_element = [0, res[0]['pack_curr_price']]
-            for idx, pack in enumerate(res):
+            pack_type_bundle_ids_map = dict()
+            max_element = [0, db_result_ts_packages[0]['pack_curr_price']]
+            for idx_pack, pack in enumerate(db_result_ts_packages):
                 info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
                 # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
                 if pack['bundle_id'] not in DS['meta']:
-                    DS['meta'][pack['bundle_id']] = { 'name': pack['pack_name'], 'desc': pack['pack_descr'], 'test_total': pack['l5_test_count'] }
+                    DS['meta'][pack['bundle_id']] = {
+                        'name': pack['pack_name'],
+                        'desc': pack['pack_descr'],
+                        'test_total': pack['l5_test_count'],
+                    }
+                    if pack['pack_type'] not in pack_type_bundle_ids_map:
+                        pack_type_bundle_ids_map[pack['pack_type']] = [pack['bundle_id']]
+                    else:
+                        pack_type_bundle_ids_map[pack['pack_type']].append(pack['bundle_id'])
+
                 DS['data'].append(info)
                 if info[0] > max_element[1]:
-                    max_element = [idx, pack['pack_curr_price']]
+                    max_element = [idx_pack, pack['pack_curr_price']]
             # Set the max price package as the most popular
             DS['data'][max_element[0]][4] = True
+
+            if version == '2':
+                '''
+                Create a new bundle having "Personal Interview Package + Book + TS Package"
+                As we can have multiple bundles of TS Package in 1 L2, use the below algorithm to choose which bundle needs to go with combined package:
+                    1. Give priority to a 'PT_4' (pack_type) package first.
+                       A 'PT_4' package covers just 1 L2, and hence will correspond to the L2 under considertaion.
+                       We give 'PT_4' the top priority as it gives maximum flexibility to sell customized package for an exam.
+
+                    2. If there is no 'PT_4' package, give priority in decreasing order to following types: 'PT_1' > 'PT_2' > 'PT_3' > 'PT_6'
+                       This is because 'PT_6' and 'PT_3' will cover many exam and will be more expensive than 'PT_1' and 'PT_2', hence might not be suitable for many people.
+
+                    Note: The definition of the pack types can be found in createTables.py
+                '''
+
+                if 'PT_4' in pack_type_bundle_ids_map:
+                    ts_package_bundle_id = pack_type_bundle_ids_map['PT_4'][0]
+                else:
+                    # As per the algorithm mentioned if 'PT_4' is not there, then other pack type can simply work by sorting the pack type string in ascending order.
+                    pack_type_of_interest = sorted(pack_type_bundle_ids_map.keys())[0]
+                    ts_package_bundle_id = pack_type_bundle_ids_map[pack_type_of_interest][0]
+
+                DS['new_multi_type_bundle'] = {
+                    'ts_package_bundle_id': ts_package_bundle_id,
+                    'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
+                    'books': [[_['id'], _['book_title'], float(_['price'])] for _ in db_result_books]
+                }
+
             return self.write_api_response(DS)
         else:
             # This should never happen, that a package is non-existent.

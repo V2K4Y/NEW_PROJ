@@ -48,7 +48,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/ecatalog/L2_L5/(\d+)", handlers.api.EC_L2_L5),
-            (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
+            (r"/api/v(\d)/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
             (r"/api/v(\d)/offers", handlers.api.Offers),
@@ -345,7 +345,7 @@ class Application(tornado.web.Application):
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
-        http_server = self.listen(port, address='127.0.0.1')
+        http_server = self.listen(port, address='0.0.0.0')
         # Set "xheaders" as true. Currently we are using this so that the over-write behaviour on "remote_ip" can be done
         # using the request headers present "X-Real-Ip" / "X-Forwarded-For". This is important as in our architecture Tornado sits behind a proxy server
         http_server.xheaders = True
@@ -360,8 +360,8 @@ async def init():
         > Generate in-memory whitelabel clientlist
     '''
     config = await settings.get_config()                                # Get config
-    await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
-    await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
+    # await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
+    # await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
     await settings.initializeWhiteLabelClientConfig(config)
     return config
 
