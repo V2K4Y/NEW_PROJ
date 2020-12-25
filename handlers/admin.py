@@ -3687,11 +3687,19 @@ class UpdateTestAnswer(BaseHandler):
     @userLevel6
     async def post(self):
         test_id = int(self.get_argument('test_id'))
+        # Language codes to update test solution
+        languages = ["1", "2"]
         # Update test solution details
-        sentences_to_check = ['the correct answer', 'the correct option', "correct option is"]
-        sentence_to_add = 'Hence, the correct option is'
+        sentences_to_check = {
+            "1": ['the correct answer', 'the correct option', "correct option is"],
+            "2": ['अतः विकल्प (', ') सही है।']
+        }
+        sentence_to_add = {
+            "1": 'Hence, the correct option is (%s).',
+            "2": "अतः विकल्प (%s) सही है।"
+        }
         # Tags to check at the end of solution string
-        end_tags = ['</div>', '</p>', '<br/>', '<\/div>', '<\/p>', '<br\/>', '<div>', '<p>', '<br>']
+        end_tags = ['</div>', '</p>', '<br/>', '<br>']
 
         async with self.settings['pool'].acquire() as connection:
             q = 'SELECT ET.ID, ET.answer, ET.qdata FROM eg_tests AS ET WHERE ET.ID = $1;'
@@ -3711,26 +3719,32 @@ class UpdateTestAnswer(BaseHandler):
         for sec_id in answer_data:
             for q_id in sec_qtml_wit_que_id[sec_id].keys():
                 # check question answer template
-                update = True
-                for sentence in sentences_to_check:
-                    if sentence in answer_data[sec_id][q_id]['1'][1]:
-                        update = False
-                        break
-
-                if update:
-                    # Update answer with neaxt line after check break line if there is already break line at end of the string then not to add '<br>' tag
-                    sol_str_without_end_tag = answer_data[sec_id][q_id]['1'][1]
-                    end_tag_str = ''
-                    check_tag_str = answer_data[sec_id][q_id]['1'][1][-7:]
-                    for tag in end_tags:
-                        if tag in check_tag_str:
-                            end_tag_str = tag
-                            sol_str_without_end_tag = answer_data[sec_id][q_id]['1'][1].replace(tag, '')
+                test_all_langs = answer_data[sec_id][q_id].keys()
+                for lang_code in languages:
+                    if not lang_code in test_all_langs:
+                        continue
+                    update = True
+                    solution_str_data = answer_data[sec_id][q_id][lang_code][1]
+                    for sentence in sentences_to_check[lang_code]:
+                        if sentence in solution_str_data:
+                            update = False
                             break
+                    if update:
+                        # Update answer with neaxt line after check break line if there is already break line at end of the string then not to add '<br>' tag
+                        sol_str_without_end_tag = solution_str_data
+                        end_tag_str = ''
+                        # Slice end string of the solution to check tag for check end tag
+                        check_tag_str = solution_str_data[-7:]
+                        for tag in end_tags:
+                            if tag in check_tag_str:
+                                # store sliced tag to append again after modify the solution
+                                end_tag_str = tag
+                                sol_str_without_end_tag = solution_str_data.replace(tag, '')
+                                break
 
-                    correct_option_str = '<br>%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1))) if answer_data[sec_id][q_id]['1'][1] else '%s (%s)' % (sentence_to_add, chr(65 + answer_data[sec_id][q_id]['1'][0].index(1)))
-                    # Update final solution
-                    answer_data[sec_id][q_id]['1'][1] = sol_str_without_end_tag + correct_option_str + end_tag_str
+                        correct_option_str = '%s%s' % ('<br>' if solution_str_data else '', sentence_to_add[lang_code] % chr(65 + answer_data[sec_id][q_id][lang_code][0].index(1)))
+                        # Update final solution
+                        answer_data[sec_id][q_id][lang_code][1] = sol_str_without_end_tag + correct_option_str + end_tag_str
 
         # Update data
         answer_data = escape.json_encode(answer_data)
