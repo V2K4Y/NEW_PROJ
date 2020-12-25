@@ -69,7 +69,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             html += `
                 <tr>
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
-                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-2).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-1).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                     <td class="align-middle">
                         <button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>
                         <button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>
