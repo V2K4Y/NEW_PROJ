@@ -852,6 +852,7 @@ The idea of the following fields are expressed below:
     • client_earning    : Earnings made by client on the sales amount
     • client_earning_relationship_id
                         : The revenue realtionship id that client has with the affiliate
+    • extra_order_data  : The idea of this column is extensively documents in table "eg_payment_transactions"
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -862,7 +863,10 @@ CREATE TABLE eg_%s_payment_temp_session (
     gateway_type VARCHAR(10) NOT NULL,
     user_id INTEGER NOT NULL,
     coupon_id INTEGER,
-    package_id INTEGER NOT NULL,
+    package_id INTEGER,
+    pi_package_id INTEGER,
+    book_id INTEGER,
+    extra_order_data TEXT,
     amount NUMERIC(7, 2),
     client_earning NUMERIC(7, 2),
     client_earning_relationship_id INTEGER,
@@ -874,6 +878,8 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
     FOREIGN KEY (client_earning_relationship_id) REFERENCES eg_affiliate_client_revenue_relationship(ID),
@@ -900,18 +906,46 @@ CREATE TABLE eg_payment_webhook_temp_session (
 '''
 If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
-    • package_id        : Package purchased in the transaction
-    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package
+    • package_id        : Package purchased in the transaction (Currently it only signifies testseries package)
+    • pi_package_id     : Personal interview package bought by user in the transaction
+    • book_id           : Book purchased in the transaction    
+    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
     • txnid             : Local transaction id for edugorilla shared to users
     • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type      : Name of payment gateway used
+    • extra_order_data  : Extra order is NULL when the user purchases only Testseries package as the existing columns are enough to tell everything about the transaction.
+                          When user buys any package except Testseries (E.g. PI or Book) it will be a JSON string storing extra information that will come handy when dealing with them.
+
+                          When 'extra_order_data' not NULL, then it can grow to have a maximum of below keys:
+                          {
+                              shipping_info: {                          # 'shipping_info' key will only be there if a book was purchased
+                                  'name': <text>,
+                                  'email': <text>,
+                                  'phone': <text>,
+                                  'address': <text>,
+                                  'city': <text>,
+                                  'state': <text>,
+                                  'pincode': <text>,
+                                  'landmark': <text>,
+                                  'alternate_phone: <text>
+                              },
+                              packages_price: {
+                                  'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
+                                  'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
+                                  'book': <float>                       # 'book' key will only be there if book was purchased
+                              }
+                          }
+
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_transactions = '''
 CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
-    package_id INTEGER NOT NULL,
+    package_id INTEGER,
+    pi_package_id INTEGER,
+    book_id INTEGER,
+    extra_order_data TEXT,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
@@ -926,6 +960,8 @@ CREATE TABLE eg_%s_payment_transactions (
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
+    FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
+    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
