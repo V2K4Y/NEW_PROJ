@@ -3515,7 +3515,7 @@ class EC_UnlockAjax(BaseHandler):
             current_l2_id = await connection.fetchval(q, L3_id)
 
             q = '''
-                SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.level_applicable, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
+                SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr, EPWL.l5_nonfree_tests_allowed
                 FROM eg_exam_packages AS EP
                 INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                 WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
@@ -3527,7 +3527,8 @@ class EC_UnlockAjax(BaseHandler):
 
         # If its the priviledged client, and the considered L2 id is being expeimented with, then don't send all packages
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and current_l2_id in self.settings['l2_ids_that_must_show_only_l2_package']:
-            filtered_l2_packages = list(filter(lambda db_row: db_row['level_applicable'] == 2, res))
+            # 'PT_4' meaning as defined in createTables.py is to select package that "Unlocks 1 L2"
+            filtered_l2_packages = list(filter(lambda db_row: db_row['pack_type'] == 'PT_4', res))
             if len(filtered_l2_packages) > 0:
                 # There can be a situation that the L2 was marked for consideration to only show L2 packages, but the L2 packages didn't exist.
                 # Therefore to prevent such cases, we only update "res" when the package count is non-zero.
