@@ -1503,7 +1503,7 @@
                     }
                     else {
                         $scope.postReview.status = false;
-                        $scope.postReview.msg = "Failed";
+                        $scope.postReview.msg = response.data.msg ? response.data.msg : "Failed";
                     }
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);
@@ -1560,7 +1560,7 @@
                     else {
                         $scope.current_question_qc_checked = false;
                         $scope.postReview.status = false;
-                        $scope.postReview.msg = "Failed";
+                        $scope.postReview.msg = response.data.msg ? response.data.msg : "Failed";
                     }
                     $timeout(function() {
                         $(".reportPageAlert").fadeOut(200);

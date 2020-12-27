@@ -1318,6 +1318,14 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 q_id = await self.sanitize_input(self.get_body_argument('q_id'))
                 lang_code = await self.sanitize_input(self.get_body_argument('lang_code'))
                 async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT COUNT(1) FROM eg_%s_question_question_pass_tracking
+                        WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $4 AND status;
+                        ''' % self.eg_hosttable_prefix
+                    que_pass = await connection.fetchval(q, test_id, sec_id, q_id, lang_code)
+                    if not que_pass:
+                        return self.write_api_response("", False, "This question is marked as Question Failed, you should first pass the question.")
+
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id) 
@@ -1368,6 +1376,14 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             if review_status == 'pass':
                 qc_id = int(self.get_body_argument('qc_id'))
                 async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT COUNT(1) FROM eg_%s_question_quality_check_tracking
+                        WHERE ID = $1 AND status AND qc_review_user_id IS NOT NULL;
+                        ''' % self.eg_hosttable_prefix
+                    qc_pass = await connection.fetchval(q, qc_id)
+                    if not qc_pass:
+                        return self.write_api_response("", False, "This question is marked as QC Failed, you should first pass the QC.")
+
                     async with connection.transaction():
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
