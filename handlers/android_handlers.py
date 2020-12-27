@@ -170,9 +170,10 @@ class SingleAppOffers(BaseHandler):
             if level == 2:
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity, EP.level_applicable
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
+                    LEFT JOIN eg_exam_packages AS EP ON EP.ID = LIPM.package_id
                     WHERE EO.offer_type != 3 AND (
                         EO.package_id IS NULL OR LIPM.l3_id IN (
                         SELECT L3.ID
@@ -192,6 +193,14 @@ class SingleAppOffers(BaseHandler):
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, exam_id)
+
+        # If its the priviledged client, and the considered L2 id is being expeimented with for packages, then don't show any package based offer which are not current L2 based.
+        # We are doing this to only sell L2 package for current exam.
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and level == 2 and exam_id in self.settings['l2_ids_that_must_show_only_l2_package']:
+            # There can be situations when after filtering the offers count will become 0. That is ok because the offer slider in Android can handle 0 offer cases.
+            # This is different than the filtering we did in "api.py" because in that place if after filtering the packages count becomes 0, then the user will not be able to buy anything.
+            # Therefore when an offer is Package based, then we check if its L2 or not.
+            results = list(filter(lambda db_row: db_row['level_applicable'] == 2 or db_row['offer_type'] != 2, results))
 
         results = sorted(results, key=lambda x: x['popularity'])
         response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]

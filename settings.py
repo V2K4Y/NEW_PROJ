@@ -128,6 +128,7 @@ async def get_config():
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
+        'l2_ids_that_must_show_only_l2_package': {8, 255},          # These are exams that should show only L2 package. Eventually it will be moved to DB.
         'login_url': "/signup",
         'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),

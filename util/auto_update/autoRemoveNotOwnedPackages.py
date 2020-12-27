@@ -94,7 +94,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2257, 2277],                   # Combo L2 packages
         [2278, 2301],                   # Combo Tri Packages
         [2306, 2320],                   # Combo L2 Packages
-        [3792, 3806]
+        [3792, 3806],
+        # Below are the L2 packages for SNAP (l2_id: 8) and TISS-NET (l2_id: 255)
+        # Currently its added because we are experimenting with custom L2 packages for them.
+        [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118],
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
