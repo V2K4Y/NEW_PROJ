@@ -44,6 +44,7 @@ async def main():
                     PRIMARY KEY(ID),
                     UNIQUE (l2_id, tag_id),
                     FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID)
+                    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
                 );
                 '''
             await connection.execute(q)

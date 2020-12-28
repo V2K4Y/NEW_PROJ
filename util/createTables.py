@@ -1887,6 +1887,7 @@ CREATE TABLE eg_l2_tags_mapping (
     PRIMARY KEY(ID),
     UNIQUE (l2_id, tag_id),
     FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID)
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
 );
 '''
 ########################################## QUIZ TABLES #######################################################
@@ -2972,6 +2973,8 @@ async def addMainTables(pool):
             await connection.execute(eg_firebase_notification_data)
             await connection.execute(eg_firebase_notification_log)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
+            await connection.execute(eg_global_question_tags)
+            await connection.execute(eg_l2_tags_mapping)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)
@@ -2995,8 +2998,6 @@ async def addMainTables(pool):
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)
             await connection.execute(eg_generated_quiz_ids_data)
-            await connection.execute(eg_l2_tags_mapping)
-            await connection.execute(eg_global_question_tags)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

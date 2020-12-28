@@ -18,7 +18,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     '''
-    Import tag data from eg_tests table.
+    Get tag data from eg_tests table, and save it in a csv file.
     '''
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 

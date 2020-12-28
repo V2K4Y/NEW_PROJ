@@ -1882,9 +1882,9 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT TG.ID, TG.tag_name
-                    FROM eg_global_question_tags AS TG
-                    INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = TG.ID
+                    SELECT EGQT.ID, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
                     INNER JOIN eg_sections AS ES ON ES.exam_id = ELM.l2_id
                     INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1949,9 +1949,9 @@ class updateAjaxQuePreload(BaseHandler):
         lang_code = self.get_argument('qs_lang_code', 'default')
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT TG.ID, TG.tag_name
-                FROM eg_global_question_tags AS TG
-                INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = TG.ID
+                SELECT EGQT.ID, EGQT.tag_name
+                FROM eg_global_question_tags AS EGQT
+                INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
                 WHERE ELM.l2_id = $1;
                 '''
             tag_res = await connection.fetch(q, L2_id)
@@ -3815,17 +3815,15 @@ class GlobalTagging(BaseHandler):
         elif action == 'get_global_tags_data':
             page = int(self.get_argument('page', 1))
             max_items_per_page = 50
-            offset = (page - 1) * max_items_per_page
-            opt_args = [max_items_per_page, offset]
-            mod_q = "LIMIT $1 OFFSET $2;"
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT tag_name as tag, date_created as date_created, COUNT(1) OVER() AS total_row_count
+                    SELECT tag_name as tag, date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
                     ORDER BY date_created DESC
-                    %s
-                    ''' % mod_q
-                res = await connection.fetch(q, *opt_args)
+                    LIMIT $1 OFFSET $2;
+                    '''
+                res = await connection.fetch(q, max_items_per_page, offset)
             response_ds = {
                 'tag_data': [[_['tag'], str(_['date_created'])] for _ in res],
                 'total_rows': res[0]['total_row_count'] if res else 0,
@@ -3858,8 +3856,8 @@ class GlobalTagging(BaseHandler):
                 async with connection.transaction():
                     for tag in update_data:
                         q = '''
-                            INSERT INTO eg_global_question_tags(tag_name, date_created)
-                            VALUES($1, NOW())
+                            INSERT INTO eg_global_question_tags(tag_name)
+                            VALUES($1)
                             ON CONFLICT (tag_name) DO NOTHING;
                             '''
                         res = await connection.execute(q, tag)
@@ -3881,7 +3879,7 @@ class GlobalTagging(BaseHandler):
             primary_search_keyword = await self.sanitize_input(keyword)
             primary_search_keyword = primary_search_keyword.strip()
             if len(primary_search_keyword) < 3:
-                return self.write_api_response("", False, "Keyword should be atleast 3 characters in lenght")
+                return self.write_api_response("", False, "Keyword should be atleast 3 characters in length")
 
             primary_search_keyword = '%'+primary_search_keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
