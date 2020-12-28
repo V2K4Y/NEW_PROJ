@@ -1376,10 +1376,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             if review_status == 'pass':
                 qc_id = int(self.get_body_argument('qc_id'))
                 async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT COUNT(1) FROM eg_%s_question_quality_check_tracking
-                        WHERE ID = $1 AND status AND qc_review_user_id IS NOT NULL;
-                        ''' % self.eg_hosttable_prefix
+                    q = "SELECT COUNT(1) FROM eg_%s_question_quality_check_tracking WHERE ID = $1 AND status;" % self.eg_hosttable_prefix
                     qc_pass = await connection.fetchval(q, qc_id)
                     if not qc_pass:
                         return self.write_api_response("", False, "This question is marked as QC Failed, you should first pass the QC.")
