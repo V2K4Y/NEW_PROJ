@@ -3815,6 +3815,7 @@ class GlobalTagging(BaseHandler):
         elif action == 'get_global_tags_data':
             page = int(self.get_argument('page', 1))
             max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -3847,6 +3848,11 @@ class GlobalTagging(BaseHandler):
                 response_ds = [(_['id'], _['tag_name']) for _ in tag_data]
 
             return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
 
         if action == 'save_global_tags':
             tags_list = escape.json_decode(self.get_body_argument('tags'))
