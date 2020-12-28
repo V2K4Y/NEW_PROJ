@@ -339,7 +339,7 @@ class EC_L3(BaseHandler):
                         FROM eg_quizes AS EQ
                         INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
                         WHERE EQM.visibility=9 AND EQ.l2_id=$1
-                        ORDER BY EQM.popularity;
+                        ORDER BY EQM.popularity, EQM.date_created DESC;
                         '''
                     quizes = await connection.fetch(q, L2_id)
                 else:
@@ -353,7 +353,7 @@ class EC_L3(BaseHandler):
                             WHERE user_id=$1
                         ) AS UQR ON UQR.quiz_id=EQ.ID
                         WHERE EQM.visibility=9 AND EQ.l2_id=$2
-                        ORDER BY EQM.popularity;
+                        ORDER BY EQM.popularity, EQM.date_created DESC;
                         ''' % self.eg_hosttable_prefix
                     quizes = await connection.fetch(q, self.current_user, L2_id)
 
