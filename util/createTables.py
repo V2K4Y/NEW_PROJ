@@ -2794,6 +2794,29 @@ CREATE TABLE eg_book_chapter_quality_check_tracking (
 );
 '''
 
+'''
+Holds record of those users who add/edit the meta_data, page_data and seo_data of the L2 Single Page.
+    • l2_id             : level 2 exam id 
+    • user_id           : User ID who add/edit the data
+    • update_type       : Update Type would be based on the data which has been updated .Following are the update type with their Integer Keys:
+                            1. page data   : 1
+                            2. metadata    : 2
+                            3. keywords    : 3
+    • last_updated_date : UTC time at which the user has add/edit the data
+'''
+eg_tracking_l2_single_page_details = '''
+CREATE TABLE eg_tracking_l2_single_page_details (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    update_type INTEGER NOT NULL,
+    last_updated_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+);
+'''
+
 ################################################################################################################
 
 
@@ -2950,6 +2973,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_exams_calendar)
             await connection.execute(eg_tracking_exams_reordering)
             await connection.execute(eg_tracking_testseries_book_project_activities)
+            await connection.execute(eg_tracking_l2_single_page_details)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
