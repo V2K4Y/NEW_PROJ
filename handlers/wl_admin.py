@@ -4309,6 +4309,15 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
         DS['meta_data'] = self.get_body_argument('meta_data')
         saveFile(l2_id, DS)
+        
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            update_type = int(self.get_body_argument('update_type'))
+            # Create a record of user who add/edit the meta_data, page_data and seo_data of the L2 Single Page .
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_tracking_l2_single_page_details (l2_id, user_id, update_type) VALUES ($1, $2, $3);"
+                    await connection.execute(q, l2_id, self.current_user, update_type)
+
         self.write_api_response(1)
 
 

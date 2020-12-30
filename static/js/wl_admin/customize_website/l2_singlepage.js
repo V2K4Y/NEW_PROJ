@@ -411,11 +411,15 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     formData.append('l2_id', l2_id);
     // #########################################################################
     // Submit data
-    if ((page_edit == meta_edit) && (page_edit == keys_edit) && (meta_edit == keys_edit_)) {
+    if(!page_edit ^ meta_edit ^ keys_edit) {
         generateAlert(false, "Invalid selection of variables: page_edit, meta_edit and keys_edit. All cannot be same !");
         return;
     }
-    var url = `/api/v1/wl_admin/ajax_L2_single_page_description`;
+
+    let update_type = page_edit ? 1 : (meta_edit ? 2 : (keys_edit ? 3 : 0));
+    formData.append('update_type', update_type);
+
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description`;
     $.ajax({
         type: 'POST',
         url: url,
