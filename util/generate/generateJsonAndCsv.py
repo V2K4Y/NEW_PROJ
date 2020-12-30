@@ -13,8 +13,8 @@ def convertJsonToCsv():
     Convert json file into customized csv file format
     """
 
-    for file in glob.glob("%s*.json" % JSON_FOLDER_PATH):
-        with open(file) as json_file: 
+    for file_path in glob.glob("%s*.json" % JSON_FOLDER_PATH):
+        with open(file_path, 'r', encoding="utf-8") as json_file: 
             data = json.load(json_file) 
         available_langs_name = list(map(lambda lang_code: LANGUAGES_MAP[lang_code]["fullname"], data["available_langs"]))
         content = data["content"]
@@ -22,23 +22,33 @@ def convertJsonToCsv():
         # now we will open a file for writing 
         if not os.path.exists(CSV_FOLDER_PATH):
             os.makedirs(CSV_FOLDER_PATH)
-        csv_file = file.replace("\\", "/").replace(JSON_FOLDER_PATH, CSV_FOLDER_PATH).replace(".json", ".csv")
-        data_file = open(csv_file, 'w', newline='', encoding="UTF-16") 
-        
-        # create the csv writer object 
-        csv_writer = csv.writer(data_file, delimiter="\t")         
-        # Writing headers of CSV file 
-        header_text = ["key"]
-        header_text.extend(available_langs_name)
-        csv_writer.writerow(header_text) 
-        for key in content:
-            text_content = [key]
-            for lang_key in content[key].values():
-                text_content.append(lang_key)
-            # Writing data of CSV file 
-            csv_writer.writerow(text_content) 
-        print("CSV file has been generated at==============:", csv_file)
-        data_file.close()
+        csv_file = file_path.replace("\\", "/").replace(JSON_FOLDER_PATH, CSV_FOLDER_PATH).replace(".json", ".csv")
+        with open(csv_file, 'w', newline='', encoding="UTF-8") as data_file:
+            # create the csv writer object 
+            csv_writer = csv.writer(data_file, delimiter="\t")
+            # Writing headers of CSV file 
+            header_text = ["key"]
+            header_text.extend(available_langs_name)
+            csv_writer.writerow(header_text)
+            for key in content:
+                csv_writer.writerow("")
+                # If text content is not in list form then simply add this
+                if not isinstance(content[key]["1"], list):
+                    text_content = [key]
+                    for lang_key in data["available_langs"]:
+                        text_content.append(content[key][lang_key])
+                    csv_writer.writerow(text_content)
+                    continue
+                # Interate the list text by the length of the list
+                for idx in range(len(content[key][data["available_langs"][0]])):
+                    lang_text = [""]
+                    if idx == 0:
+                        lang_text = [key]
+                    for lang_key in data["available_langs"]:
+                        lang_text.append(content[key][lang_key][idx])
+                    # Writing data of CSV file 
+                    csv_writer.writerow(lang_text)
+            print("CSV file has been generated at==============:", csv_file)
 
 
 def convertCsvToRawJson():
@@ -47,28 +57,32 @@ def convertCsvToRawJson():
     """
     # Create a dict to map language full name with language code
     lang_code_with_name = dict(map(lambda lang_code: (LANGUAGES_MAP[lang_code]["fullname"], lang_code), LANGUAGES_MAP.keys()))
-    for file in glob.glob("%s*.csv" % CSV_FOLDER_PATH):
-        with open(file, "r", encoding="utf-16", newline='') as csv_file:
+    text_key = ""
+    for file_path in glob.glob("%s*.csv" % CSV_FOLDER_PATH):
+        with open(file_path, "r", encoding="utf-8", newline='') as csv_file:
             csv_data = list(csv.reader(csv_file, delimiter="\t"))
-            # Map language names with language code frome csv file
-            available_langs = list(map(lambda lang_name: lang_code_with_name[lang_name], csv_data[0][1:]))
-            content = {}
-            for row in csv_data[1:]:
-                dict_ds = {}
-                if not row:
-                    continue
+        # Map language names with language code frome csv file
+        available_langs = list(map(lambda lang_name: lang_code_with_name[lang_name], csv_data[0][1:]))
+        content = {}
+        for row in csv_data[1:]:
+            if not row:
+                continue
+            # If key element(row[0]) is found then update the text key value to make list off all texts and add that key to content
+            if row[0]:
                 text_key = row[0]
-                for idx, lang_data in enumerate(row[1:]):
-                    # Filter csv string data into list data
-                    if lang_data[0] == "[" and lang_data[len(lang_data)-1] == "]":
-                        lang_data = lang_data.replace("['", "").replace("']", "")
-                        lang_data = lang_data.split("', '")
-                    dict_ds.update({available_langs[idx]: lang_data})
-                content.update({text_key: dict_ds})
-            json_file = file.replace(".csv", "_.json")
-            json_file = file.replace("\\", "/").replace(CSV_FOLDER_PATH, JSON_FOLDER_PATH).replace(".csv", ".json")
-            with open(json_file, "w", encoding="utf-8") as file:
-                json.dump({"available_langs": available_langs, "content": content}, file)
+                content[text_key] = {}
+            for idx, lang_data in enumerate(row[1:]):
+                # Check the content by key if key not found then simply update otherwise make list of text to append
+                if available_langs[idx] in content[text_key]:
+                    if not isinstance(content[text_key][available_langs[idx]], list):
+                        content[text_key][available_langs[idx]] = [content[text_key][available_langs[idx]]]
+                    content[text_key][available_langs[idx]].append(lang_data)
+                else:
+                    content[text_key][available_langs[idx]] = lang_data
+        json_file = file_path.replace(".csv", "_.json")
+        json_file = file_path.replace("\\", "/").replace(CSV_FOLDER_PATH, JSON_FOLDER_PATH).replace(".csv", ".json")
+        with open(json_file, "w", encoding="utf-8") as f:
+            json.dump({"available_langs": available_langs, "content": content}, f)
 
 
 def restructureJsonData():
