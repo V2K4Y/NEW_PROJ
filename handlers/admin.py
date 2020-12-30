@@ -1323,7 +1323,7 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     l3_count_in_book_table = await connection.fetchval(q, l3_id)
 
             if l3_count_in_book_table > 0:
-                return self.write_api_response("", False, "This L3 is used in book project. Please proceed next to update which L3 has to be used in its place.")
+                return self.write_api_response(data="l3_exist_in_book", msg="This L3 is used in book project. Please proceed next to update which L3 has to be used in its place.")
 
             if test_count > 0:
                 return self.write_api_response("", False, "%s tests exist in this L3 for wl_clients." %(test_count))
