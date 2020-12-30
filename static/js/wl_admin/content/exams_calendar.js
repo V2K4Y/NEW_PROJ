@@ -159,7 +159,7 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
         if($("#date_filter").val()) {
             let date_range = $("#date_filter").data('daterangepicker');
             from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
-            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+            to_date = date_range.endDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
         }
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
@@ -225,7 +225,7 @@ function createSubmitAction(el) {
         // Exam Date Range
         let date_range = $(`#${card_id} input[name='exam_date_range']`).data('daterangepicker');
         let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
-        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
 
@@ -365,8 +365,8 @@ function editSubmitAction(el, l2_id) {
 
         // Exam Date Range
         let date_range = $(`#${card_id} input[name='exam_date_range']`).data('daterangepicker');
-        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
-        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
         request_ds['from_date'] = from_date;
         request_ds['to_date'] = to_date;
 

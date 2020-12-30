@@ -2251,7 +2251,7 @@ class ExamsCalendar(BaseHandler):
                                     <td><p dir="ltr">&nbsp;%s</p></td>
                                     <td><p dir="ltr" role="presentation">&nbsp;%s</p></td>
                                 </tr>
-                                ''' % (event_text[0], '%s%s' % (event_text[1], ' (Tentative)' if db_events_data[event_type] else ''))
+                                ''' % (event_text[0], '%s%s' % (event_text[1], ' (Tentative)' if db_events_data[event_type]['tentative_date'] else ''))
 
                     events_html_final = '''
                         <table style="border-collapse: collapse; border-color: #CED4D9; border-style: solid;" border="2"><colgroup><col width="293"><col width="283"></colgroup>
