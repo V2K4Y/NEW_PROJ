@@ -2207,7 +2207,7 @@ class ExamsCalendar(BaseHandler):
                     # Get all the events associated with the current exam
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT date_start, date_end, event_type::TEXT, tentative_date
+                            SELECT date_start at time zone '-05:30' AS date_start, date_end at time zone '-05:30' AS date_end, event_type::TEXT, tentative_date
                             FROM eg_exams_calendar
                             WHERE l2_id = $1;
                             '''
