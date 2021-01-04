@@ -10,6 +10,8 @@ function init() {
         if (resp.status) {
             updateCardData(resp, 'card_contact_us', 'contact_us');
             updateCardData(resp, 'card_about_us', 'about_us');
+            updateCardData(resp, 'card_privacy_policy', 'privacy_policy');
+            updateCardData(resp, 'card_terms_and_conditions', 'terms_and_conditions');
         } else {
             generateAlert(false, resp.msg);
         }

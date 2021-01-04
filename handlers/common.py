@@ -548,3 +548,29 @@ class ContactUs(BaseHandler):
             return self.write(html)
         else:
             return self.settings['default_handler_class'].get(self)
+
+
+class PrivacyPolicyPage(BaseHandler):
+    def get(self):
+        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
+        # Therefore please make sure that any change in 1 place is reflected in both the locations.
+        template_path = "%s/privacy_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            return self.write(html)
+        else:
+            return self.settings['default_handler_class'].get(self)
+
+
+class TermsAndConditionsPage(BaseHandler):
+    def get(self):
+        # The filename convention to access its location, is same as used in wl_admin.py while saving it.
+        # Therefore please make sure that any change in 1 place is reflected in both the locations.
+        template_path = "%s/terms_and_conditions.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
+        if os.path.exists(template_path):
+            with open (template_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+            return self.write(html)
+        else:
+            return self.settings['default_handler_class'].get(self)
