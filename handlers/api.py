@@ -3523,11 +3523,11 @@ class EC_UnlockAjax(BaseHandler):
                 db_result_pi_packages = await connection.fetch(q, L3_id)
 
                 q = '''
-                    SELECT BD.ID, BD.book_title, BD.price
+                    SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.price, BD.all_img_links
                     FROM eg_book_details AS BD
                     INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                    WHERE L3.ID = $1;
+                    WHERE L3.ID = $1 AND BD.flipkart_pod_status;
                     '''
                 db_result_books = await connection.fetch(q, L3_id)
 
@@ -3588,7 +3588,7 @@ class EC_UnlockAjax(BaseHandler):
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
-                    'books': [[_['id'], _['book_title'], float(_['price'])] for _ in db_result_books]
+                    'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['price']), _['all_img_links']] for _ in db_result_books]
                 }
 
             return self.write_api_response(DS)
