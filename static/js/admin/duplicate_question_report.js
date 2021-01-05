@@ -84,7 +84,7 @@ function downloadReport() {
             let json_data = resp.result.data;
             // If it was level 5 then make sure that the count of L5 match before and after, to make sure that only the visible links were pasted
             if(request_ds['level'] == 5) {
-                if(json_data['total_l5s_count'] != JSON.parse(request_ds['row_ids_array']).length) {
+                if(json_data['total_l5_counts'] != JSON.parse(request_ds['row_ids_array']).length) {
                     alert("Some of the pasted links are not visible on the website. Please remove those links and try again.");
                     return;
                 }
@@ -92,6 +92,10 @@ function downloadReport() {
             // Update duplicates data message
             let duplicates_message = `Report downloaded. Total duplicates: ${json_data['duplicates_count']}`;
             $('.duplicates_count_message').html(duplicates_message);
+            // Return from here if there is no duplicate questions found.
+            if(json_data['duplicates_count'] == 0){
+                return
+            }
             // Prepare csv data
             let csv_data = "";
             json_data['csv_rows'].forEach(function(row) {
