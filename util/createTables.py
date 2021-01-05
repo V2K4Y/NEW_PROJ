@@ -2738,6 +2738,7 @@ Stores records of Books
     • created_by            : Store user's id who created a book 
     • total_pages_in_book   : Store the total number of pages in a book.
     • all_merged_pdf_files  : Store the file path of final pdf files.
+    • flipkart_pod_status   : Store the status of flipkart POD, that a particular book is available or not at flipkart.
     • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
     • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
 '''
@@ -2765,6 +2766,7 @@ CREATE TABLE eg_book_details(
     created_by TEXT,
     total_pages_in_book INTEGER,
     all_merged_pdf_files TEXT,
+    flipkart_pod_status BOOLEAN,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
     l2_id REFERENCES eg_exams(ID),

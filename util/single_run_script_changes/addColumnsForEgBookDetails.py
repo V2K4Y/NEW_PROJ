@@ -23,9 +23,7 @@ async def main():
         async with connection.transaction():
             q = '''
                 ALTER TABLE eg_book_details 
-                ADD COLUMN book_volume INTEGER,
-                ADD COLUMN info_last_updated TIMESTAMP WITH TIME ZONE,
-                ADD COLUMN content_last_updated TIMESTAMP WITH TIME ZONE;
+                ADD COLUMN flipkart_pod_status BOOLEAN;
                 '''
             await connection.execute(q)
 
