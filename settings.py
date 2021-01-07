@@ -122,13 +122,14 @@ async def get_config():
     # Load the GRAM HATT decrypt key
     with open('grm_haat_secret_key', 'rb') as f:
         grm_haat_secret_key = f.read()
-   
+
     return {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': {8, 255},          # These are exams that should show only L2 package. Eventually it will be moved to DB.
+        'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Non-Prestigious category and were eventually moved into Prestigiou. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
         'login_url': "/signup",
         'login_url_global_user': "/global_user/login",
         'whitelabel_clientlist': dict(),
