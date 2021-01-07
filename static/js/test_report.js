@@ -837,9 +837,7 @@
                         });
 
                         $scope.refresh_charts = function() {
-                            radarChart.update();
                             myPieChart.update();
-                            radarChart.render();
                             myPieChart.render();
                         };
 
