@@ -158,16 +158,19 @@ class SingleAppOffers(BaseHandler):
         level = self.get_body_argument('level', None)
         exam_id = self.get_body_argument('exam_id', None)
 
+        # Checks for sanity
         if level is None or exam_id is None:
             return self.write_api_response("", False, "Incomplete POST body")
-
         if level not in ["2", "3"] or not exam_id.isdigit():
             return self.write_api_response("", False, "Invalid POST body values")
+
+        # Typecast for consistency
         level, exam_id = int(level), int(exam_id)
 
         async with self.settings['pool'].acquire() as connection:
             # Get filtered offers based on app requirements
             if level == 2:
+                # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
                            EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity, EP.pack_type
@@ -176,15 +179,25 @@ class SingleAppOffers(BaseHandler):
                     LEFT JOIN eg_exam_packages AS EP ON EP.ID = LIPM.package_id
                     WHERE EO.offer_type != 3 AND (
                         EO.package_id IS NULL OR LIPM.l3_id IN (
-                        SELECT L3.ID
-                        FROM eg_%s_section_subscription AS LL3
-                        INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
-                        WHERE L3.exam_id = $1 AND L3.level=3
-                    ));
+                            SELECT L3.ID
+                            FROM eg_%s_section_subscription AS LL3
+                            INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
+                            WHERE L3.exam_id = $1 AND L3.level=3
+                        )
+                    );
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                results = await connection.fetch(q, exam_id)
+                db_result_offers = await connection.fetch(q, exam_id)
+                # Get L0 if applicable
+                q = '''
+                    SELECT L1.parent_id AS l0_id
+                    FROM eg_exams AS L1
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    WHERE L2.ID = $1;
+                    '''
+                current_l0_id = await connection.fetchval(q, exam_id)
 
             elif level == 3:
+                # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
                            EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
@@ -192,19 +205,42 @@ class SingleAppOffers(BaseHandler):
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
                     ''' % self.eg_hosttable_prefix
-                results = await connection.fetch(q, exam_id)
+                db_result_offers = await connection.fetch(q, exam_id)
+                # Get L0 if applicable
+                q = '''
+                    SELECT L1.parent_id AS l0_id
+                    FROM eg_exams AS L1
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1;
+                    '''
+                current_l0_id = await connection.fetchval(q, exam_id)
 
-        # If its the priviledged client, and the considered L2 id is being expeimented with for packages, then don't show any package based offer which are not current L2 based.
-        # We are doing this to only sell L2 package for current exam.
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and level == 2 and exam_id in self.settings['l2_ids_that_must_show_only_l2_package']:
-            # There can be situations when after filtering the offers count will become 0. That is ok because the offer slider in Android can handle 0 offer cases.
-            # This is different than the filtering we did in "api.py" because in that place if after filtering the packages count becomes 0, then the user will not be able to buy anything.
-            # Therefore when an offer is Package based, then we check if its L2 or not. 'PT_4' meaning as defined in createTables.py is to select package that "Unlocks 1 L2"
-            results = list(filter(lambda db_row: db_row['pack_type'] == 'PT_4' or db_row['offer_type'] != 2, results))
+            else:
+                db_result_offers, current_l0_id = [], None
 
-        results = sorted(results, key=lambda x: x['popularity'])
-        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in results]
+        '''
+        For priviledge client we are experimenting with sending selective offers. This filtering occurs in below ways:
+            1. In some L2s we want to only promote L2 package offers as we want them to operate outside Prestigious/Non-Prestgious
+            2. Some L0s we want them to not come in NonPrestigious (hence MegaPackage shouldn't cover it), but due to business problems
+               we couldn't directly move them in Prestigious, hence handling it in this way
+        '''
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            if level == 2 and exam_id in self.settings['l2_ids_that_must_show_only_l2_package']:
+                # There can be situations when after filtering the offers count will become 0. That is ok because the offer slider in Android can handle 0 offer cases.
+                # This is different than the filtering we did in "api.py" because in that place if after filtering the packages count becomes 0, then the user will not be able to buy anything.
+                # Therefore when an offer is Package based, then we check if its L2 or not. 'PT_4' meaning as defined in createTables.py is to select package that "Unlocks 1 L2"
+                db_result_offers = list(filter(lambda db_row: db_row['pack_type'] == 'PT_4' or db_row['offer_type'] != 2, db_result_offers))
+
+            if current_l0_id in self.settings['l0_ids_that_must_not_show_mega_pack']:
+                # If the considered exams falls in an L0 which is marked as to not show "Mega Package", then we remove the offer if it might come
+                # "Mega Package" has type "PT_3"
+                db_result_offers = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3' or db_row['offer_type'] != 2, db_result_offers))
+
+        db_result_offers = sorted(db_result_offers, key=lambda x: x['popularity'])
+        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in db_result_offers]
         self.write_api_response(response_ds)
+
 
 class GoogleInAppBillingStatus(BaseHandler):
     '''
