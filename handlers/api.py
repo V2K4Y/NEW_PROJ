@@ -3599,7 +3599,29 @@ class EC_UnlockAjax(BaseHandler):
 
 
 class PackageDetailsAjax(BaseHandler):
-    async def get(self, pack_id):
+    async def get(self, version, ts_pack_id):
+        '''
+        Version 1: This version of the API only sends testserie package details
+        Version 2: In addition to testserie package, this version of the API also sends package details for Personal Interview and Books.
+                   In version 2 ts_pack_id value in URL will be zero and ts_pack_id will be recieved by query string.
+        '''
+        if version == '1':
+            ts_pack_id = int(ts_pack_id)
+
+        elif version == '2':
+            ts_pack_id = self.get_argument('ts_pack_id', None) 
+            book_id = self.get_argument('book_id', None)
+            pi_pack_id = self.get_argument('pi_pack_id', None)
+            if ts_pack_id:
+                ts_pack_id = int(ts_pack_id)
+            if book_id:
+                book_id = int(book_id)
+            if pi_pack_id:
+                pi_pack_id = int(pi_pack_id)
+
+        else:
+            return self.write_api_response("", False, "Invalid version")
+
         # Payment gateways meta keys maped with view keys
         payment_gateway_metas = {
             'pg_no_razorpay': 'razorpay',
@@ -3609,22 +3631,61 @@ class PackageDetailsAjax(BaseHandler):
             # Get active payment gateway info
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
             payment_gateway_data = await connection.fetch(q, payment_gateway_metas.keys(), self.eg_hosttable_prefix)
-            # Get package details with confirmation of the package is alreay active for the user or not
-            q = '''
-                SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER, EUPM.package_id IS NOT NULL AS package_active
-                FROM eg_exam_packages AS EP
-                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                LEFT JOIN (
-                    SELECT package_id FROM eg_%s_user_id_package_map WHERE package_id=$1 AND user_id=$2
-                ) AS EUPM ON EUPM.package_id = EP.ID
-                WHERE EP.ID=$1;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            res = await connection.fetchrow(q, int(pack_id), self.current_user)
-            self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % pack_id)
+
+            # In version 2 ts_pack_id value in URL will be 0 and recieved by query string where this query string is optional.
+            if ts_pack_id not in [None, 0]:
+                # Get package details with confirmation of the package is already active for the user or not
+                q = '''
+                    SELECT EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INTEGER, EUPM.package_id IS NOT NULL AS package_active
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    LEFT JOIN (
+                        SELECT package_id FROM eg_%s_user_id_package_map WHERE package_id=$1 AND user_id=$2
+                    ) AS EUPM ON EUPM.package_id = EP.ID
+                    WHERE EP.ID=$1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_package_ts = await connection.fetchrow(q, ts_pack_id, self.current_user)
+                self.settings['log'].info(" ## DB_CALL: Getting Package information for %s." % ts_pack_id)
+
+            if version == '2':
+                if pi_pack_id:
+                    # Get PI package details.
+                    q = '''
+                        SELECT ID, pi_sessions_count, curr_price
+                        FROM eg_personal_interview_packages
+                        WHERE ID = $1;
+                        '''
+                    db_result_package_pi = await connection.fetchrow(q, pi_pack_id)
+                if book_id:
+                    # Get Book details.
+                    q = '''
+                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, price, all_img_links
+                        FROM eg_book_details
+                        WHERE ID = $1;
+                        '''
+                    db_result_book_details = await connection.fetchrow(q, book_id)
+ 
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
-        DS = [res['pack_name'], res['description'], res['pack_curr_price'], res['pack_orig_price'], res['validity'], pack_id, payment_gateway_status, res['package_active']]
-        self.write_api_response(DS)
+
+        if version == '1':
+            response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
+
+        elif version == '2':
+            response_ds = dict()
+            if ts_pack_id:
+                package_ts = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, db_result_package_ts['package_active']]
+                response_ds['package_ts'] = package_ts
+            if pi_pack_id:
+                package_pi = [db_result_package_pi['id'], db_result_package_pi['pi_sessions_count'], float(db_result_package_pi['curr_price'])]
+                response_ds['package_pi'] = package_pi
+            if book_id:
+                book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['price']), db_result_book_details['all_img_links']]
+                response_ds['book_details'] = book_details
+
+            response_ds['payment_gateway_data'] = payment_gateway_status
+
+        self.write_api_response(response_ds)
 
 
 ###########################################################################################
