@@ -17,7 +17,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -2133,7 +2133,7 @@ class updateAjaxUserInfo(BaseHandler):
 
 class ajaxToggleFeature(BaseHandler): 
     @privdomainauthenticated
-    @techTeam
+    @salesTeam
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -2212,7 +2212,7 @@ class ajaxToggleFeature(BaseHandler):
             return self.write_api_response("", False, "Invalid request!")
 
     @privdomainauthenticated
-    @techTeam
+    @salesTeam
     async def post(self):
         '''
         This handler does update two tables eg_whitelabel_clients & eg_whitelabel_client_features as per requirement.
@@ -2240,8 +2240,13 @@ class ajaxToggleFeature(BaseHandler):
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1;" % (feature_name, feature_name)
-                    await connection.execute(q, wc_id)
+                    q = "UPDATE eg_whitelabel_clients SET %s = NOT %s WHERE id = $1 RETURNING %s;" % (feature_name, feature_name, feature_name)
+                    feature_status = await connection.fetchval(q, wc_id)
+                    activity_type = 1 if feature_status else 0
+
+                    # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, wc_id, feature_name, activity_type)
 
             # Broadcase app-servers to update their memory
             await broadcastUpdate(self.settings['log'], wc_id)
@@ -2289,6 +2294,11 @@ class ajaxToggleFeature(BaseHandler):
                                     os.remove(html_file_path)
                                 q = "UPDATE eg_whitelabel_client_meta SET meta_value = '' WHERE meta_key = $1 AND client_id = $2;"
                                 await connection.execute(q, page['meta_key'], wc_id)
+
+                    # Create record of user who has changed feature for the client. Store UserID, feature name, activity type and client ID.
+                    activity_type = 1 if feature_value == '0' else 0
+                    q = "INSERT INTO eg_tracking_whitelabel_allowed_features_toggle (user_id, origin_wl_id, feature_key, activity_type) VALUES($1, $2, $3, $4);"
+                    await connection.execute(q, self.current_user, wc_id, feature_name, activity_type)
 
             # Some specific task must be done during the feature settings change for some special setting
             feature_broadcast = ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf']

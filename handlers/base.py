@@ -518,3 +518,32 @@ def techTeam(method):
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
+
+
+def salesTeam(method):
+    '''
+    This decorator is for sales team to allow access to specific tasks.
+    '''
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # If login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.url is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next_url))
+            self.redirect(url)
+        else:
+            # Check access level for logged in user
+            # 1      - Shashwat
+            # 901    - Kshitij
+            # 428252 - Supriya Srivastava
+            if self.current_user in [1, 901, 428252]:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
