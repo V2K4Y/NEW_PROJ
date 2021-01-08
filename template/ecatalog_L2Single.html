@@ -223,32 +223,32 @@
 							<div class="card-body">
 								<div class="et-scroll">
 									<div class="row">
-										<div class="col-xs-12 col-sm-12 col-md-12" ng-repeat="x in teacher_list_array">
+										<div class="col-xs-12 col-sm-12 col-md-12" ng-repeat="teacher in teacher_list_array">
 											<div class="row" style="margin-bottom: 15px;">
 												<div class="col-md-2 col-sm-4 col-xs-2">
-													<img style="margin-left: 25px;" src= "{{!x.photo}}" width="100px" height="100px" class="img-rounded" alt="Teacher Photo">
+													<img style="margin-left: 25px;" ng-src="{{!teacher.photo}}" width="100px" height="100px" class="img-rounded" alt="Teacher Photo">
 												</div>
 												<div class="col-md-7 col-sm-6 col-xs-12 ml-5">
 													<div class="row">
 														<div class="col-xs-12 et-font-18">
-															<strong>{{!x.firstName + " " + x.lastName}}</strong>
+															<strong>{{!teacher.firstName + " " + teacher.lastName}}</strong>
 														</div>
 														<div class="col-xs-6 et-font-15">
-															<strong>{{!x.academics.degree}}</strong>
+															<strong>{{!teacher.academics.degree}}</strong>
 														</div>
 														<div class="col-xs-6 et-font-15" style="margin-bottom: 5px;">
 															<div class="et-exp float-right">
 																<strong style="float: right;">
-																	<i><img src="{{ static_url('images/experience.png') }}"> {{!x.academics.exp + " "}}<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][2]"></span></i>
+																	<i><img src="{{ static_url('images/experience.png') }}"> {{!teacher.academics.exp + " "}}<span ng-bind="vernacularStaticTextContent['expert_teacher_list'][2]"></span></i>
 																</strong>
 															</div>
 														</div>
 														<div class="col-xs-12 et-font-13">
-															<p>{{!x.bio}}</p>
+															<p>{{!teacher.bio}}</p>
 														</div>
 													</div>
 												</div>
-												<div class="col-md-3 col-sm-12 col-xs-12 mx-auto my-auto et-button" ng-init="user=x.userExt">
+												<div class="col-md-3 col-sm-12 col-xs-12 mx-auto my-auto et-button" ng-init="user=teacher.userExt">
 													<button type="button" ng-click="openLinkTeacherBooking(user)" class="btn btn-primary btn-lg my-auto mx-auto et-font-16" ng-bind="vernacularStaticTextContent['expert_teacher_list'][3]"></button>
 												</div>
 											</div>
