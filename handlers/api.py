@@ -4047,9 +4047,16 @@ class PaymentHandler(BaseHandler):
         else:
             allot_package_user_id = self.current_user
 
+        # Type conversion for sanity
         if ts_package_id is not None:
             # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
             ts_package_id = int(ts_package_id)
+        if pi_package_id is not None:
+            # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
+            pi_package_id = int(pi_package_id)
+        if book_id is not None:
+            # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
+            book_id = int(book_id)
 
         # Below variables are defined here so that they have a default value, and optionally they can get updated based on intermediate logic
         coupon_id, coupon_discount = None, 0
