@@ -251,20 +251,156 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.load_packages();
 		}
 	}
-	$scope.close_pk = function(){$scope.pk = false;}
 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
-		$http({method:'GET',url:"/api/v1/ecatalog/unlock/" + current_subdata_id}).then(function(response){
-			var data = response.data;
+		let url = "/api/v1/ecatalog/unlock/" + current_subdata_id;
+		if (location.host === 'testseries.edugorilla.com') {
+			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
+		}
+
+		$http({ method:'GET', url: url }).then(function(response) {
+			let data = response.data;
 			if (data.status) {
-				var rawPackages = data.result.data.data;
-				var rawPackagesMeta = data.result.data.meta;
+				let rawPackages = data.result.data.data;
+				let rawPackagesMeta = data.result.data.meta;
+				$scope.bundlePackName = "";
+				if(data.result.data.new_multi_type_bundle != null) {
+				
+					let rawMultiTypeBundlePackage = data.result.data.new_multi_type_bundle;
+
+					// Filters test series packages available for multi-type bundle package
+					let filteredTestSeriesMultiTypeBundlePackage = rawPackages.filter(package => package[5] === rawMultiTypeBundlePackage.ts_package_bundle_id);
+					
+					// Extracts test series id from  3rd index String of filteredTestSeriesMultiTypeBundlePackage
+					filteredTestSeriesMultiTypeBundlePackage.forEach((data)=> data[3] = parseInt(data[3].split('/')[3]));
+
+					$scope.tsBundlePackageArray = filteredTestSeriesMultiTypeBundlePackage;
+					$scope.bundlePackage = rawMultiTypeBundlePackage;
+					
+					// Selected value of test series pack in bundle package is saved here
+					$scope.selectedTsPack = {
+						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length-1][3],
+						pack:  $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length-1]
+					}
+
+					// Selected value of test series pack in bundle package is saved here
+					if(rawMultiTypeBundlePackage.books.length === 0) {
+						$scope.selectedBookPack = {
+							id: "",
+							pack: null,
+							imageUrlsJson : {}
+						} 
+					} else {
+						$scope.selectedBookPack = {
+							id: rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1][0],
+							pack: rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1],
+							imageUrlsJson : JSON.parse(rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1][3])
+						} 
+					}
+					
+
+					// Selected value of test series pack in bundle package is saved here
+					if(rawMultiTypeBundlePackage.pi_packages.length === 0) {
+						$scope.selectedPiPack = {
+							id : "",
+							pack: null
+						}
+					} else {
+						$scope.selectedPiPack = {
+							id : rawMultiTypeBundlePackage.pi_packages[rawMultiTypeBundlePackage.pi_packages.length-1][0],
+							pack: rawMultiTypeBundlePackage.pi_packages[rawMultiTypeBundlePackage.pi_packages.length-1]
+						}
+					}
+
+					// Targeted when user clicks on the radio button or thumbnail of test series bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
+					$scope.onClickSelectTsPack = function(test_series_pack_id, fromThumbnail) {
+						if(fromThumbnail && $scope.selectedTsPack.id !== '') {
+							$scope.selectedTsPack = {
+								id: '',
+								pack: []
+							}
+						} else {
+							if($scope.selectedTsPack.pack[3] === test_series_pack_id){
+								$scope.selectedTsPack = {
+									id: '',
+									pack: []
+								}
+							} else {
+								$scope.selectedTsPack.pack = $scope.tsBundlePackageArray.filter(package => package[3] === test_series_pack_id)[0];
+								$scope.selectedTsPack.id = test_series_pack_id;
+
+							}
+						}
+					}
+					
+					// Targeted when user clicks on the radio button or thumbnail of book section bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
+					$scope.onClickSelectBookPack = function(book_pack_id, fromThumbnail) {
+						if(fromThumbnail && $scope.selectedBookPack.id !== '') {
+							$scope.selectedBookPack = {
+								id: '',
+								pack: [],
+								imageUrlsJson: {}
+							}
+						} else {
+							if($scope.selectedBookPack.pack[0] === book_pack_id) {
+								$scope.selectedBookPack = {
+									id: '',
+									pack: [],
+									imageUrlsJson: {}
+								}
+							} else {
+								$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === book_pack_id)[0];
+								$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);
+								$scope.selectedBookPack.id = book_pack_id;
+							}
+						}
+					}
+
+					const { cover_page_image, back_page_image_path, copyright_image_path, second_front_page_image_path} = $scope.selectedBookPack.imageUrlsJson
+
+					// An object that stores book images urls used in modal carousel 
+					if($scope.selectedBookPack.pack === null) {
+						$scope.bookImagesOrder = [];
+					} else {
+						$scope.bookImagesOrder = [
+							cover_page_image,
+							second_front_page_image_path,
+							back_page_image_path,
+							copyright_image_path,	
+						];
+					}
+
+					// Targeted when user clicks on the radio button or thumbnail of pi section bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
+					$scope.onClickSelectPiPack = function(pi_pack_id, fromThumbnail) {
+						if(fromThumbnail && $scope.selectedPiPack.id !== '') {
+							$scope.selectedPiPack = {
+								id: '',
+								pack: []
+							}
+						} else {
+							if($scope.selectedPiPack.pack[0] === pi_pack_id) {
+								$scope.selectedPiPack = {
+									id: '',
+									pack: []
+								}
+							} else {
+								$scope.selectedPiPack.pack = rawMultiTypeBundlePackage.pi_packages.filter(package => package[0] === pi_pack_id)[0];
+								$scope.selectedPiPack.id = pi_pack_id;
+							}
+						}
+					}
+
+					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
+					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
+					$scope.bundlePackCount = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
+					$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshDataTsBundleDescription(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
+			    }
 				rawPackages.forEach(function(rawPackage, _) {
 					if ($scope.minimumPackPrice > rawPackage[0]) {
 						$scope.minimumPackPrice = rawPackage[0];
 					}
-					var packIndexId = $scope.freshPackageData.findIndex(arr => arr.bundle_id == rawPackage[5]);
+					let packIndexId = $scope.freshPackageData.findIndex(arr => arr.bundle_id === rawPackage[5]);
 					if (packIndexId > -1) {
 						$scope.freshPackageData[packIndexId].varieties.push(rawPackage);
 					}
@@ -276,18 +412,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							'bundle_id': rawPackage[5],
 							'varieties': [rawPackage]
 						};
-						$scope.freshPackageData.push(freshSinglePackage);
+						// if freshSinglePackage is not equal to  bundle package name then push the object
+						if(freshSinglePackage.name !== $scope.bundlePackName) {
+							$scope.freshPackageData.push(freshSinglePackage);
+						}
+						// else if freshSinglePackage is equal to  bundle package name then bring the object to the 0th location of array and shift the other objects by one place to the right
+						else {
+							$scope.freshPackageData.unshift(freshSinglePackage);
+						}
 					}
 				});
-				$scope.freshPackageData.forEach(function(rawPackage, _) {
-					rawPackage.varieties.sort((a, b) => parseInt(b[0]) - parseInt(a[0]) || parseInt(b[1]) - parseInt(a[1]));
-				});
-				$scope.freshPackageData.sort((a, b) => a.total_tests - b.total_tests);
+
 				$scope.freshSinglePackageData = $scope.freshPackageData[0];
 				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 				$scope.setTestNo($scope.packPrice);
-
+			
 				if (location.host == 'testseries.edugorilla.com') {
 					generateStructureData();
 				}
@@ -407,9 +547,49 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			location.href = val;
 		}
 	}
-	var refreshData = function(html) {
+	$scope.redirectBundlePack = function () {
+		let testSeriesPackId = $scope.selectedTsPack.id;
+		let bookPackId = $scope.selectedBookPack.id;
+		let piPackId = $scope.selectedPiPack.id;
+		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
+		let ts_pack_id_url_param = testSeriesPackId === '' ? '' : "&ts_pack_id=" + testSeriesPackId;
+		let book_pack_id_url_paramUrl = bookPackId === '' ? '' : "&book_pack_id=" + bookPackId;
+		let pi_pack_id_url_param = piPackId === '' ? '' :  "&pi_pack_id=" + piPackId;
+
+		let url = "/cart/exam_package/0" + "?source=exam&id=" + l2_id + ts_pack_id_url_param + book_pack_id_url_paramUrl + pi_pack_id_url_param;
+		location.href = url;
+		Moengage.track_event('buy_now', {
+			'type': 'success',
+			'exam_id' : l2_id
+		});
+	}
+	let refreshDataTsBundleDescription = function(html) {
 		if (!html) return;
-		var result_html = "",
+		let result_html = "",
+			column_count = 3,
+			data = JSON.parse(html),
+			rawData = data.descendents;
+		if (Object.entries(rawData).length < 3) {
+			column_count = Object.entries(rawData).length;
+		}
+		result_html += `<ul style="background: #fff;padding-left: 30px;border-radius: 0 0 2% 2%;" class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
+		for (let [key, value] of Object.entries(rawData)) {
+			result_html += `<li class="tsUn_ExamHover"><span title="${key}"><i class="fa fa-check-circle"></i>${key}</span>`;
+				result_html += `<div class="Exam_Hoverblock">
+				<ul class="Hover_allExam">`;
+				for (let [key1, value1] of Object.entries(value)) {
+					result_html += `<li title="${key1}">${key1}</li>`;
+				}
+				result_html += `</ul>
+				</div>`;
+			result_html += `</li>`;
+		}
+		result_html += `</ul>`;
+		return result_html;
+	}
+	let refreshData = function(html) {
+		if (!html) return;
+		let result_html = "",
 			column_count = 3,
 			data = JSON.parse(html),
 			rawData = data.descendents;
@@ -417,11 +597,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			column_count = Object.entries(rawData).length;
 		}
 		result_html += `<ul class="tsUn_ExamLevel_first tsUn_ExamList sub_package allBundle_examsTest">`;
-		for (var [key, value] of Object.entries(rawData)) {
+		for (let [key, value] of Object.entries(rawData)) {
 			result_html += `<li class="tsUn_ExamHover"><span title="${key}"><i class="fa fa-check-circle"></i>${key}</span>`;
 				result_html += `<div class="Exam_Hoverblock">
 				<ul class="Hover_allExam">`;
-				for (var [key1, value1] of Object.entries(value)) {
+				for (let [key1, value1] of Object.entries(value)) {
 					result_html += `<li title="${key1}">${key1}</li>`;
 				}
 				result_html += `</ul>
