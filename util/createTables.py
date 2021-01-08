@@ -2156,6 +2156,30 @@ CREATE TABLE eg_tracking_student_leads (
 '''
 
 '''
+This table is used to monitor which user has updated features for whitelabel clients from toggle features page.
+    • user_id       : Store id of users who have updated the features.
+    • origin_wl_id  : Store id of client for which the feature was updated.
+    • feature_key   : Key of the feature that was updated.
+    • activity_type : Activity Type would be based on action by user for feature. E.g: Enable or Disable the feature. Following are the activity types with their keys. 
+            1. Enabled      : 1
+            2. Disabled     : 0
+    • date_created  : Date the feature was updated.
+'''
+eg_tracking_whitelabel_allowed_features_toggle = '''
+CREATE TABLE eg_tracking_whitelabel_allowed_features_toggle (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    feature_key VARCHAR(32) NOT NULL,
+    activity_type NUMERIC(1) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
 This table stores L1 exam id with user id here one l1 exam can have only one user
 l1_id   - L1 exam id
 user_id - User id
@@ -2967,6 +2991,7 @@ async def addMainTables(pool):
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)
             await connection.execute(eg_tracking_student_leads)
+            await connection.execute(eg_tracking_whitelabel_allowed_features_toggle)
             await connection.execute(eg_l1_user_mapping)
             await connection.execute(eg_l2_user_mapping)
             await connection.execute(eg_exams_calendar)
