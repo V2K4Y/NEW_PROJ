@@ -162,7 +162,11 @@
                         <div class="TsH_searchBar">
                             <div class="TsH_searchList">
                                 <div class="input-group TsH_searchView">
-                                    <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
+                                    {% if not r_data.get('whitelabel_priviledge_client') %}
+                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="Search Exams" ng-value="currentSearchTitle" />
+                                    {% else %}
+                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
+                                    {% end %}
                                     <div class="input-group-btn">
                                         <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
                                             <i class="glyphicon glyphicon-search"></i>
