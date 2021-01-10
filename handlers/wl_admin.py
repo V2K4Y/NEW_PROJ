@@ -1406,7 +1406,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class ContentEditTestProperties(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -1446,7 +1446,7 @@ class ContentEditTestProperties(BaseHandler):
                 data = [res['test_name'], res['qdata'], res['duration'], res['sect_data'], res['custom_features']]
             self.write_api_response(data)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
         if action == 'edit_test_properties':
@@ -1492,7 +1492,7 @@ class ContentEditTestProperties(BaseHandler):
                         sec_max_marks = int(sec_max_marks)
                     else:
                         sec_max_marks = round(sec_max_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-                
+
                 if sec_neg_marks < 0:
                     return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
                 else:
