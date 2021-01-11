@@ -13,8 +13,8 @@ add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
 function initializeTinyMCE(id, plugins="") {
     tinymce.init({
         selector: `#${id}`,
-        plugins: 'table advlist lists paste charmap' + plugins,
-        toolbar: 'bold italic underline strikethrough | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table',
+        plugins: 'table advlist lists paste charmap link' + plugins,
+        toolbar: 'bold italic underline strikethrough | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | link',
         menubar: false,
         statusbar: false,
         branding: false,
