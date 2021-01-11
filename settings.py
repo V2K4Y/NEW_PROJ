@@ -128,7 +128,12 @@ async def get_config():
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
-        'l2_ids_that_must_show_only_l2_package': {8, 255},          # These are exams that should show only L2 package. Eventually it will be moved to DB.
+        'l2_ids_that_must_show_only_l2_package': {
+            # These are exams that should show only L2 package for whitelabel_priviledge_client_id. In non whitelabel_priviledge_client_id, general defined package relationship will be followed.
+            8, 255,
+            # Below L2 IDs belong to the L1s: CSIR NET and UGC NET
+            596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839
+        },
         'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Non-Prestigious category and were eventually moved into Prestigiou. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
         'login_url': "/signup",
         'login_url_global_user': "/global_user/login",

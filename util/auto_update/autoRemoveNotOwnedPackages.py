@@ -98,6 +98,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # Below are the L2 packages for SNAP (l2_id: 8) and TISS-NET (l2_id: 255)
         # Currently its added because we are experimenting with custom L2 packages for them.
         [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118],
+        # Exclusive L2 packages for exams in L1: "CSIR NET" & "UGC NET"
+        [1019, 1020], [1080, 1111], [1113, 1129], [1147, 1163], [1169, 1188], [2338, 2349], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9452, 9466],
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
