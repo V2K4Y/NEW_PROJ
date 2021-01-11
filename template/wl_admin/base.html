@@ -217,6 +217,13 @@
                                     <i class="nav-icon cui-graph"></i>Edit
                                 </a>
                             </li>
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/packages/pi_packages">
+                                    <i class="nav-icon icon-people"></i>PI Packages
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
                     <li class="nav-item nav-dropdown">
