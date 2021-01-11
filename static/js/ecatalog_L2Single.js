@@ -266,11 +266,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				let rawPackagesMeta = data.result.data.meta;
 				$scope.bundlePackName = "";
 				if(data.result.data.new_multi_type_bundle != null) {
-				
 					let rawMultiTypeBundlePackage = data.result.data.new_multi_type_bundle;
 
+					// Deep cloning of rawPackages array
+					let clone_raw_package = JSON.parse(JSON.stringify(rawPackages));
+
 					// Filters test series packages available for multi-type bundle package
-					let filteredTestSeriesMultiTypeBundlePackage = rawPackages.filter(package => package[5] === rawMultiTypeBundlePackage.ts_package_bundle_id);
+					let filteredTestSeriesMultiTypeBundlePackage = clone_raw_package.filter(package => package[5] === rawMultiTypeBundlePackage.ts_package_bundle_id);
 					
 					// Extracts test series id from  3rd index String of filteredTestSeriesMultiTypeBundlePackage
 					filteredTestSeriesMultiTypeBundlePackage.forEach((data)=> data[3] = parseInt(data[3].split('/')[3]));
@@ -357,7 +359,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 					}
 
-					const { cover_page_image, back_page_image_path, copyright_image_path, second_front_page_image_path} = $scope.selectedBookPack.imageUrlsJson
+					const { cover_page_image, back_page_image_path, copyright_image_path, second_front_page_image_path } = $scope.selectedBookPack.imageUrlsJson;
 
 					// An object that stores book images urls used in modal carousel 
 					if($scope.selectedBookPack.pack === null) {
@@ -393,7 +395,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
 					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
-					$scope.bundlePackCount = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
+					$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
 					$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshDataTsBundleDescription(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
 			    }
 				rawPackages.forEach(function(rawPackage, _) {
@@ -552,11 +554,23 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		let bookPackId = $scope.selectedBookPack.id;
 		let piPackId = $scope.selectedPiPack.id;
 		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-		let ts_pack_id_url_param = testSeriesPackId === '' ? '' : "&ts_pack_id=" + testSeriesPackId;
-		let book_pack_id_url_paramUrl = bookPackId === '' ? '' : "&book_pack_id=" + bookPackId;
-		let pi_pack_id_url_param = piPackId === '' ? '' :  "&pi_pack_id=" + piPackId;
-
-		let url = "/cart/exam_package/0" + "?source=exam&id=" + l2_id + ts_pack_id_url_param + book_pack_id_url_paramUrl + pi_pack_id_url_param;
+		function encodeQueryData(query) {
+			let url_param = [];
+			for (let i in query)
+			  url_param.push(`${encodeURIComponent(i)}=${encodeURIComponent(query[i])}`);
+			return url_param.join('&');
+		 }
+		let query_parameters = {};
+		if(testSeriesPackId !== '') {
+			query_parameters['ts_pack_id'] = testSeriesPackId;
+		}
+		if(bookPackId !== '') {
+			query_parameters['book_pack_id'] = bookPackId;
+		}
+		if(piPackId !== '') {
+			query_parameters['pi_pack_id'] = piPackId;
+		}
+		let url = `/cart/exam_package/0?source=exam&id=${l2_id}&${encodeQueryData(query_parameters)}`;
 		location.href = url;
 		Moengage.track_event('buy_now', {
 			'type': 'success',
