@@ -151,6 +151,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/packages/pi_packages", handlers.wl_admin.PiPackages),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
             (r"/wl_admin/coupons/discount_coupons", handlers.wl_admin.DiscountCoupons),
@@ -345,7 +346,7 @@ class Application(tornado.web.Application):
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
-        http_server = self.listen(port, address='0.0.0.0')
+        http_server = self.listen(port, address='127.0.0.1')
         # Set "xheaders" as true. Currently we are using this so that the over-write behaviour on "remote_ip" can be done
         # using the request headers present "X-Real-Ip" / "X-Forwarded-For". This is important as in our architecture Tornado sits behind a proxy server
         http_server.xheaders = True
@@ -360,8 +361,8 @@ async def init():
         > Generate in-memory whitelabel clientlist
     '''
     config = await settings.get_config()                                # Get config
-    # await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
-    # await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
+    await settings.generate_external_common_menu_json(config['pool'])   # Generate taxonomy data for external common homepage
+    await settings.generatePackageBundleLocationJSON(config['pool'])    # Generate JSON for package bundles location
     await settings.initializeWhiteLabelClientConfig(config)
     return config
 

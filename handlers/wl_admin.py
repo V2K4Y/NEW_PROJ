@@ -1,5 +1,5 @@
 import os, re, sys, subprocess
-import random, copy
+import random, copy, math
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
@@ -356,6 +356,61 @@ class RevenueAnalytics(BaseHandler):
     @userLevel5
     def get(self):
         self.render("wl_admin/analytics/revenue.html", rdata=self.eg_hosttable_meta)
+
+
+class PiPackages(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("wl_admin/packages/pi_packages.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'view_pi_packages':
+            page = int(self.get_argument('page', 1))
+            search_l2_name = self.get_argument('search_l2_name', None)
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+            optional_q, optional_q_args = list(), list()
+
+            if search_l2_name:
+                q = "EE.exam_name ILIKE $%s" % str(len(optional_q) + 1)
+                keyword = await self.sanitize_input(search_l2_name)
+                keyword = '%' + keyword + '%'
+                optional_q.append(q); optional_q_args.append(keyword)
+            optional_q = "".join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT PIP.ID AS id, PIP.l2_id, PIP.pi_sessions_count, PIP.description, PIP.curr_price::FLOAT, PIP.active, EE.exam_name, COUNT(1) OVER() AS pack_count
+                    FROM eg_personal_interview_packages AS PIP
+                    INNER JOIN eg_exams AS EE ON EE.ID = PIP.l2_id
+                    %s
+                    LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, max_items_per_page, offset)
+                pi_packages_data = await connection.fetch(q, *optional_q_args)
+
+            response_ds = dict()
+            response_ds['paged_results'] = [[_['id'], _['exam_name'], _['l2_id'], _['pi_sessions_count'], _['description'], _['curr_price'], _['active']] for _ in pi_packages_data]
+            response_ds['page_count'] = math.ceil(pi_packages_data[0]['pack_count']/max_items_per_page) if pi_packages_data else 0
+            self.write_api_response(response_ds)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'update_pi_price':
+            # For updatin PI packages price and active status
+            pack_id = int(self.get_body_argument('pack_id'))
+            price = float(self.get_body_argument('price'))
+            active = int(self.get_body_argument('active'))
+            active = True if active else False
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_personal_interview_packages SET curr_price = $1, active = $2 WHERE ID = $3;"
+                    await connection.execute(q, price, active, pack_id)
+            self.write_api_response(1)
 
 
 class TaxonomyCreateL3L4(BaseHandler):
