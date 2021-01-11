@@ -19,7 +19,12 @@
 		};
 	});
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
-		$scope.product = [];
+		// We are using a convention of taking package values as null when they are not available. After fetching the packages, those which are not available will be equated to null.
+		$scope.package = {
+			ts_package: null,
+			book_package: null,
+			pi_package: null
+		};
 		$scope.totalPrice = 0;
 		$scope.couponApplied = false;
 		$scope.couponResponse = {};
@@ -50,7 +55,19 @@
 		$scope.add_phone_no_error = null;
 		$scope.resend_otp_time = 60;
 		$scope.vernacularStaticTextContent = null;
-
+		$scope.shippingDetails = {
+			name: "",
+			email: "",
+			phone: "",
+			address: "",
+			city: "",
+			state: "",
+			pincode: "",
+			landmark: "",
+			alternate_phone: ""
+		};
+		
+		$scope.is_shipping_details_form_required = false;
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		};
@@ -67,7 +84,6 @@
 			// 	createOrder: paypalCreateOrder,
 			// 	onApprove: paypalDoPayment
 			// }).render('#paypal-button-container');
-			
 			if(getCookie('eg_user')) {
 				$scope.loggedin = true;
 			}
@@ -90,57 +106,137 @@
 			if ($scope.loggedin) {
 				$scope.get_user_data();
 			}
-			getAllStates();
+			getAllStates();	
 		};
-		var get_product_details = function () {
-			$http({method:'GET', url:'/api/v1' + location.pathname, headers:{'Content-Type':'application/json'}}).then(function(response){
+		const urlParams = new URLSearchParams(window.location.search);
+		const ts_pack_id = urlParams.get('ts_pack_id');
+		const book_pack_id = urlParams.get('book_pack_id');
+		const pi_pack_id = urlParams.get('pi_pack_id');
+		let ts_pack_price = 0;
+		let book_pack_price = 0;
+		let pi_pack_price = 0;
+		if(book_pack_id === null) {
+			$scope.is_shipping_details_form_required = true;
+		}
+		let payment_details = {};
+		$scope.is_v2_url = location.pathname.split('/')[3] === '0';
+		$scope.toggleTsDetails = function () {
+			$(".tsPay_profSetOpenNext").slideToggle();
+			$('.DBArrow').toggleClass('fa fa-angle-down fa fa-angle-up');
+		}
+		let get_product_details = function () {
+			let query_parameters = {};
+			$scope.package.book_package = null;
+			$scope.package.pi_package = null;
+			if($scope.is_v2_url) {
+				if(ts_pack_id !== null) {
+					query_parameters['ts_pack_id'] = ts_pack_id;
+				}
+				if(book_pack_id !== null) {
+					query_parameters['book_id'] = book_pack_id;
+				}
+				if(pi_pack_id !== null) {
+					query_parameters['pi_pack_id'] = pi_pack_id;
+				}
+				url = "/api/v2" + location.pathname;
+			} else {
+				url = '/api/v1' + location.pathname;
+				$scope.package.book_package = null;
+				$scope.package.pi_package = null;
+			}
+			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
-					$scope.product = response.data.result.data;
+					if($scope.is_v2_url) {
+						const { package_ts, book_details, package_pi, payment_gateway_data } = response.data.result.data;
+						$scope.package.ts_package = package_ts;
+						$scope.package.book_package = book_details;
+						$scope.package.pi_package = package_pi;
+						$scope.payment_gateway_data = payment_gateway_data;
+						let isPackAvailable = function(pack) {
+							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
+								return false;
+							}
+							return true;
+						}
+						if(isPackAvailable(package_ts)) {
+							ts_pack_price = $scope.package.ts_package[2];
+						} else {
+							$scope.package.ts_package = null;
+						}
+
+						if(isPackAvailable(book_details)) {
+							book_pack_price = $scope.package.book_package[2];
+						} else {
+							$scope.package.book_package = null;
+						}
+
+						if(isPackAvailable(package_pi)) {
+							pi_pack_price = $scope.package.pi_package[2];
+						} else {
+							$scope.package.pi_package = null;
+						}	
+					} else {
+						$scope.package.ts_package = response.data.result.data;
+						ts_pack_price =  response.data.result.data[2];
+					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
-					$scope.totalPrice = $scope.product[2];
-					analyticsProductData = {
-						'id': $scope.product[5],
-						'name': $scope.product[0],
-						'original_price' : $scope.product[2],
-						'price' : $scope.product[2], // This price can change if coupon code is applied
-						'brand': 'EG_Test series',
-						'variant': $scope.product[4],
-						'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
-						'quantity': 1
-					}; // Added product detail in a global variable for E-Commerce Analytics Tracking
-					triggerECommerceTracking('view');
-					triggerMoenageTracking('click_offer_package');
-					$scope.refreshDESC($scope.product[0], $scope.product[1]);
-					//if this package is purchased earlier by user and it is currently active
-					if($scope.product[7]){
-						$("#error_modal").modal();
+					$scope.totalPrice = $scope.getTotalPackPrice();
+					if($scope.package.ts_package !== null) {
+						analyticsProductData = {
+							'id': $scope.package.ts_package[5],
+							'name': $scope.package.ts_package[0],
+							'original_price' : $scope.package.ts_package[2],
+							'price' : $scope.package.ts_package[2], // This price can change if coupon code is applied
+							'brand': 'EG_Test series',
+							'variant': $scope.package.ts_package[4],
+							'position': 1, // It defines on which position does the product comes in when searched, and as the position is not measurable for this page setting the default position as 1
+							'quantity': 1
+						};
+					    // Added product detail in a global variable for E-Commerce Analytics Tracking
+						triggerECommerceTracking('view');
+						triggerMoenageTracking('click_offer_package');
+						$scope.refreshDESC($scope.package.ts_package[0], $scope.package.ts_package[1]);
+						//if this package is purchased earlier by user and it is currently active
+						if($scope.package.ts_package[7]){
+							$("#error_modal").modal();
+						}
+				    
+						// if coupon code presents in query string then call 'applyCoupon()'
+						var couponQuery = $location.search();
+						if (couponQuery.q) {
+							$scope.applyCoupon(atob(couponQuery.q));
+						}
+						Moengage.add_user_attribute("last_exam_package_viewed_id", analyticsProductData['id']);
+						Moengage.add_user_attribute("last_exam_package_viewed_name", analyticsProductData['name']);
+						Moengage.add_user_attribute("last_exam_package_viewed_url", window.location.href);
 					}
-					// if coupon code presents in query string then call 'applyCoupon()'
-					var couponQuery = $location.search();
-					if (couponQuery.q) {
-						$scope.applyCoupon(atob(couponQuery.q));
-					}
-					Moengage.add_user_attribute("last_exam_package_viewed_id", analyticsProductData['id']);
-					Moengage.add_user_attribute("last_exam_package_viewed_name", analyticsProductData['name']);
-					Moengage.add_user_attribute("last_exam_package_viewed_url", window.location.href);
+				} else {
+					console.log(response.data.msg);
 				}
 			},
 	        function(error) {
 	            console.log("Something went wrong! Please try again later!");
 	        });
 		};
+		$scope.getTotalPackPrice = function () {
+			return ts_pack_price + book_pack_price + pi_pack_price;
+		}
 		$scope.pack_discount = function (price, orig_price) {
 			return Math.round(((orig_price-price)/orig_price)*100);
 		};
 		$scope.applyCoupon = function (couponCode) {
+			if($scope.package.ts_package === null) {
+				alert('Coupon Unavailable');
+				return;
+			}
 			$scope.couponLoading = true;
 			$scope.couponError = "";
 			var req = {
 				method: 'POST',
 				url: '/api/v1/couponApplyAjax',
 				data: {
-					'pack_id': location.pathname.split('/')[3],
+					'pack_id': $scope.package.ts_package[5],
 					'coupon': couponCode
 				},
 				headers: {
@@ -152,7 +248,7 @@
 					var data = response.data.result.data;
 					$scope.couponResponse.status = true;
 					$scope.couponResponse.discount = data.discount;
-					$scope.totalPrice = parseFloat(($scope.product[2] - $scope.couponResponse.discount).toFixed(2));
+					$scope.totalPrice = $scope.getTotalPackPrice() - parseFloat(($scope.couponResponse.discount).toFixed(2));
 					$scope.couponID = $scope.couponResponse.id;
 					analyticsProductData['coupon'] = couponCode; // Adding coupon code on E-Commerce analytics data
 					analyticsProductData['price'] = $scope.totalPrice;
@@ -171,14 +267,17 @@
 	        });
 		};
 		$scope.removeCoupon = function () {
+			if($scope.package.ts_package === null) {
+				return;
+			}
 			$scope.couponResponse = {};
-			$scope.totalPrice = $scope.product[2];
+			$scope.totalPrice = $scope.getTotalPackPrice();
 			$scope.couponApplied = false;
 			$scope.coupon_code = null;
 			$scope.couponID = null;
 			$scope.couponError = "";
 			analyticsProductData['coupon'] = ""; // removed coupon code
-			analyticsProductData['price'] = $scope.product[2];
+			analyticsProductData['price'] = ts_pack_price;
 		};
 		$scope.login = function(username, password) {
 			$scope.loginMSG = "Please Wait...";
@@ -284,29 +383,46 @@
 				}
 			},1000);
 		}
+		const get_payment_details_argument = function() {
+			let payment_details_arg = {};
+			if($scope.is_v2_url) {
+				if($scope.package.ts_package !== null) {
+					payment_details_arg['pack_id'] = $scope.package.ts_package[5];
+				}
+				if($scope.package.book_package !== null) {
+					payment_details_arg['book_id'] = $scope.package.book_package[0];
+					payment_details_arg['shipping_details'] = $scope.shippingDetails;
+				}
+				if($scope.package.pi_package !== null) {
+					payment_details_arg['pi_package_id'] = $scope.package.pi_package[0];
+				}
+			} else {
+				payment_details_arg['pack_id'] = $("#pack_id").val();
+				payment_details_arg['coupon_code'] = $("#coupon_code").val();
+			}
+			return payment_details_arg;
+		}
 		$scope.send_payment = function (arg) {
 			gateway_type = arg;
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
-			triggerECommerceTracking('checkout', gateway_type);
-			triggerMoenageTracking('payment_initiation', gateway_type);
+			if($scope.package.ts_package !== null) {
+				triggerECommerceTracking('checkout', gateway_type);
+				triggerMoenageTracking('payment_initiation', gateway_type);
+			}
 			$("#signupLoadingPayment").show();
-			var pack_id = $("#pack_id").val();
-			var coupon_code = $("#coupon_code").val();
+			payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = gateway_type;
 			var req = {
 				method: 'POST',
 				url: '/payment?version=2',
-				data: {
-					'coupon_code': coupon_code,
-					'pack_id': pack_id,
-					'gateway_type': gateway_type
-				},
+				data: payment_details,
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded'
 				}
 			};
-			$http(req).then(function(response){
+			$http(req).then(function(response) {
 				if (response.data.status) {
 					var payment_data = response.data.result.data;
 					var payment_form_html = "";
@@ -371,19 +487,17 @@
 			if(location.host == 'testseries.edugorilla.com') {
 				fbq('track', 'InitiateCheckout');
 			}
-			triggerECommerceTracking('checkout', 'razor');
-			triggerMoenageTracking('payment_initiation', 'razor');
+			if($scope.package.ts_package !== null) {
+				triggerECommerceTracking('checkout', 'razor');
+				triggerMoenageTracking('payment_initiation', 'razor');
+			}
 			$("#signupLoadingPayment").show();
-			var pack_id = $("#pack_id").val();
-			var coupon_code = $("#coupon_code").val();
+			payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = 'razor';
 			var req = {
 				method: 'POST',
 				url: '/payment',
-				data: {
-					'coupon_code': coupon_code,
-					'pack_id': pack_id,
-					'gateway_type': 'razor'
-				},
+				data: payment_details,
 				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
 			}
 			$http(req).then(function(response){
@@ -437,11 +551,13 @@
 					'Content-Type': 'application/json'
 				}
 			};
-			$http(req).then(function(response){
+			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
 						location.href = '/payment/success?q=' + response.data.result.data.uri;
 					}
+				} else {
+					console.log('Something went wrong! Please try again later!');
 				}
 			},
 			function (error) {
@@ -463,7 +579,7 @@
                     'Content-Type': 'application/json'
                 }
             }
-            $http(req).then(function(response){
+            $http(req).then(function(response) {
                 if(response.data.status) {
                     var paymentResponseData = response.data.result.data;
                     var payment_html_code = `
@@ -476,15 +592,18 @@
                     $("#activation_code_payment_form_div").html(payment_html_code);
                     document.activation_code_payment_form.submit();
                 }
-                console.log(response.data);
             },
             function(){
                 console.log("Something went wrong! Please try again later!");
             });
 		}
 		var getAllStates = function() {
-			$http({method:"GET",url:'/static/json/states.json'}).then(function(response){
-				$scope.allSTATES = response.data;
+			$http({method:"GET",url:'/static/json/states.json'}).then(function(response) {
+				if(response.data.status) {
+					$scope.allSTATES = response.data;
+				} else {
+					console.log("Something went wrong! Please try again later!!");
+				}
 			},
 			function(){
 				console.log("Something went wrong! Please try again later!!");
@@ -530,15 +649,41 @@
 				console.log("Something went wrong! Please try again later!");
 			})
 		};
+		$scope.add_shipping_address = function() {
+			let { name, email, phone, address, city, state, pincode, landmark, alternate_phone } = $scope.shippingDetails;
+			$scope.shippingDetails = {
+				name: name,
+				email: email,
+				phone: phone,
+				address: address,
+				city: city,
+				state: state,
+				pincode: pincode,
+				landmark: landmark,
+				alternate_phone: alternate_phone
+			};
+			$scope.is_shipping_details_form_required = true;
+		}
 		$scope.get_user_data = function() {
 			$http({
 				method: 'GET',
 				url: '/api/v2/mytests/profilecard'
 			}).then(function(response) {
-				var phone_no = response.data.result.data.phone_no;
-				if (!phone_no) {
-					$scope.invalidPhoneNo = true;
-					angular.element('#add_phone_no_modal').show();
+				if(response.data.status) {
+					const { name, phone_no, address, email } = response.data.result.data
+					$scope.shippingDetails = {
+						name: name,
+						email: email,
+						phone: phone_no,
+						city: address.split(', ')[0],
+						state: address.split(', ')[1],
+					};
+					if (!phone_no) {
+						$scope.invalidPhoneNo = true;
+						angular.element('#add_phone_no_modal').show();
+					}
+				} else {
+					console.log(response.data.msg);
 				}
 			},
 			function(error) {
@@ -546,32 +691,37 @@
 			});
 		};
 		$scope.get_product_category_details = function() {
-			let product_id = location.pathname.split('/')[3];
+			if($scope.package.ts_package === null) {
+				return;
+			}
+			let product_id = $scope.package.ts_package[5];
 			let url = `/api/v1/generic_handler?action=get_package_category_details&package_id=${product_id}`;
 			$http.get(url).then(function(response) {
 				if (response.data.status) {
 					let data = response.data.result.data;
 					vizLayer = {
 						type: 'product_page',
-						pid: location.pathname.split('/')[3],
-						pname: $scope.product[0],
+						pid: product_id,
+						pname: $scope.package.ts_package[0],
 						lp : location.href,
 						availability: 'instock',
 						currency: 'INR',
-						newprice: $scope.product[2],
-						oldprice: $scope.product[3],
+						newprice: $scope.package.ts_package[2],
+						oldprice: $scope.package.ts_package[3],
 						catid: data.l0_id,
 						catname: data.l0_name,
 						subcatid: data.l1_id,
 						subcatname: data.l1_name,
 						subsubcatid: data.l2_id,
 						subsubcatname: data.l2_name,
-						pdesc: JSON.parse($scope.product[1]).description,
+						pdesc: JSON.parse($scope.package.ts_package[1]).description,
 						brand: $('#wl_name_brand').val()
 					};
 					try {
 						pixel.parse('product_page');
 					} catch (e) {}
+				} else {
+					console.log(response.data.msg);
 				}
 			});
 		};
