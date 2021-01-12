@@ -5575,7 +5575,7 @@ class ContentAllTest(BaseHandler):
                     # Update for user-table inner-join
                     optional_user_table_inner_join = ""
                     if extra_question_activity_filter_user_email:
-                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_review_user_id" % self.eg_hosttable_prefix
                     # Prepare overall filter-type query
                     q = "AT.status IS TRUE AND AT.qc_review_user_id IS NOT NULL"
                     extra_question_activity_filter_query_optional_conditions.append(q)
@@ -5592,7 +5592,7 @@ class ContentAllTest(BaseHandler):
                     # Update for user-table inner-join
                     optional_user_table_inner_join = ""
                     if extra_question_activity_filter_user_email:
-                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_user_id" % self.eg_hosttable_prefix
+                        optional_user_table_inner_join = "INNER JOIN eg_%s_users AS EU ON EU.ID = AT.qc_review_user_id" % self.eg_hosttable_prefix
                     # Prepare overall filter-type query
                     q = "AT.status IS NULL AND AT.qc_review_user_id IS NOT NULL"
                     extra_question_activity_filter_query_optional_conditions.append(q)
