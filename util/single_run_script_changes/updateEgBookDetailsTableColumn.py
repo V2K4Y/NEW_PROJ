@@ -26,7 +26,7 @@ async def main():
     book_id_isbn_map_list = list()
     for _ in book_id_isbn_list:
         isbn_no = re.sub('[^0-9]', '', _['isbn'])
-        isbn_no = None if isbn_no == '97881944615020' or len(isbn_no) != 13 else isbn_no
+        isbn_no = None if isbn_no in ['97881944615020', '978929292923'] or len(isbn_no) != 13 else isbn_no
         book_id_isbn_map_list.append([isbn_no, _['id']])
 
     async with pool.acquire() as connection:
