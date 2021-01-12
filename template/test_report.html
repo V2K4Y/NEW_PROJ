@@ -835,7 +835,7 @@
                         <div class="ts_ques_detail">
                             <div class="ts_repo_heading">
                                 <div class="text-center">
-                                    <h4 class="text-primary font-weight-bold">QC History</h4>
+                                    <h4 class="text-primary font-weight-bold">QP/QC/QA History</h4>
                                 </div>
                             </div>
                             <div class="exm_reporttabcontent text-center" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]]">
@@ -854,12 +854,32 @@
                                         </thead>
                                         <tbody>
                                             <tr ng-repeat="x in quality_checked_data[show_single_data[12]][show_single_data[13]].qc_history track by $index">
-                                                <td ng-class="x.color_class" ng-bind="x.status"></td>
+                                                <td ng-class="x.color_class" ng-bind="x.status" ng-click="failedDetialsShow(x)" style="{{!x.styleInclude}}">
+                                                </td>
                                                 <td ng-bind="x.user"></td>
                                                 <td ng-bind="x.date"></td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                    <!-- The Modal for failed status -->
+                                    <div id="failedModal" class="modal">
+                                        <!-- Modal content -->
+                                        <div class="modal-content modal-lg">
+                                            <div>
+                                                <span onclick="document.getElementById('failedModal').style.display='none'" class="closeButton">&times;</span>
+                                            </div>
+                                            <p><strong>Commemt: </strong>{{!failedData["comment"]}}</p>
+                                            <br>
+                                            <p><strong>Screenshot </strong></p>
+                                            <div ng-if="failedData['imageUrl'] ===null">
+                                                <p>No Screenshot</p>
+                                            </div>
+                                            <div ng-repeat="imgLocation in failedData['imageUrl']">
+                                                <img style="max-width: 50%;" ng-src="{{!imgLocation}}" alt="" class="center">
+                                                <br>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -869,7 +889,7 @@
                         <div class="ts_ques_detail">
                             <div class="ts_repo_heading">
                                 <div class="text-center">
-                                    <h4 class="text-primary font-weight-bold">QC Feedback</h4>
+                                    <h4 class="text-primary font-weight-bold">QA Feedback</h4>
                                 </div>
                             </div>
                             <div class="exm_reporttabcontent text-center" ng-if="!question_passed_data[show_single_data[12]][show_single_data[13]].status || !quality_checked_data[show_single_data[12]][show_single_data[13]].status">

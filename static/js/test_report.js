@@ -1592,15 +1592,19 @@
                                         status: 'QUE Failed',
                                         date: localDatetimeString(value[3]),
                                         user: value[4],
-                                        color_class: 'text-danger'
+                                        color_class: 'text-danger',
+                                        imageUrl: JSON.parse(value[10]),
+                                        comment: value[11],
+                                        styleInclude : 'cursor:pointer; text-decoration: underline;'
                                     });
                                 }
-                                if (value[0]) {
+                                if (value[0] || value[3]) {
                                     restructured_data.push({
                                         status: 'QUE Passed',
                                         date: localDatetimeString(value[1]),
                                         user: value[2],
-                                        color_class: 'text-primary'
+                                        color_class: 'text-primary',
+                                        styleInclude : ''
                                     });
                                 }
                             }
@@ -1610,7 +1614,8 @@
                                         status: 'QC Review Failed',
                                         date: localDatetimeString(value[6]),
                                         user: value[7],
-                                        color_class: 'text-secondary'
+                                        color_class: 'text-secondary',
+                                        styleInclude : ''
                                     });
                                 }
                                 if (!value[0] && value[3]) {
@@ -1618,7 +1623,10 @@
                                         status: 'QA Failed',
                                         date: localDatetimeString(value[3]),
                                         user: value[4],
-                                        color_class: 'text-warning'
+                                        color_class: 'text-warning',
+                                        imageUrl: JSON.parse(value[8]),
+                                        comment: value[9],
+                                        styleInclude : 'cursor:pointer; text-decoration: underline;'
                                     });
                                 }
                                 if (value[0] && value[3]) {
@@ -1626,15 +1634,17 @@
                                         status: 'QA Passed',
                                         date: localDatetimeString(value[3]),
                                         user: value[4],
-                                        color_class: 'text-info'
+                                        color_class: 'text-info',
+                                        styleInclude : ''
                                     });
                                 }
-                                if (value[0]) {
+                                if (value[0] || value[3]) {
                                     restructured_data.push({
                                         status: 'QC Passed',
                                         date: localDatetimeString(value[1]),
                                         user: value[2],
-                                        color_class: 'text-success'
+                                        color_class: 'text-success',
+                                        styleInclude : ''
                                     });
                                 }
                             }
@@ -1858,6 +1868,21 @@
                     }
                 );
             };
+            $scope.failedDetialsShow = function(data){
+                if(data.status === "QUE Failed" || data.status === "QA Failed"){
+                    var modal = document.getElementById("failedModal");
+                    modal.style.display = "block";
+
+                    // When the user clicks anywhere outside of the modal, close it
+                    window.onclick = function(event) {
+                        if (event.target == modal) {
+                            modal.style.display = "none";
+                        }
+                    }
+                    $scope.failedData = data;
+                }
+            }
+
             $scope.initializeSelect2 = function() {
                 jQuery(document).ready(function($) {
                     $(".Select_report").select2({
