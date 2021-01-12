@@ -2715,7 +2715,7 @@ eg_book_details = '''
 CREATE TABLE eg_book_details(
     ID SERIAL NOT NULL,
     test_url VARCHAR(255) NOT NULL,
-    isbn VARCHAR(25) NOT NULL,
+    isbn VARCHAR(13) UNIQUE,
     edition VARCHAR(10) NOT NULL,
     price NUMERIC(7,2) NOT NULL,
     book_title VARCHAR(50) NOT NULL,
@@ -2736,7 +2736,8 @@ CREATE TABLE eg_book_details(
     all_merged_pdf_files TEXT,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
-    PRIMARY KEY (ID)
+    PRIMARY KEY (ID),
+    CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
 );
 '''
 
