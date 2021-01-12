@@ -217,8 +217,27 @@
                                     <i class="nav-icon cui-graph"></i>Edit
                                 </a>
                             </li>
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/packages/pi_packages">
+                                    <i class="nav-icon icon-people"></i>PI Packages
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
+                    {% if rdata.get('whitelabel_priviledge_client') %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Orders</a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/orders">
+                                    <i class="nav-icon icon-basket-loaded"></i>Orders Status
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% end %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Coupons</a>
                         <ul class="nav-dropdown-items">

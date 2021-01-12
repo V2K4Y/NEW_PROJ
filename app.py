@@ -50,7 +50,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/ecatalog/L3/(\d+)", handlers.api.EC_L3),
             (r"/api/v1/ecatalog/L4/(\d+)/(\d+)", handlers.api.EC_L4),
             (r"/api/v1/ecatalog/L2_L5/(\d+)", handlers.api.EC_L2_L5),
-            (r"/api/v1/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
+            (r"/api/v(\d)/ecatalog/unlock/(\d+)", handlers.api.EC_UnlockAjax),
             (r"/api/v1/ecatalog/examajaxsearch", handlers.api.ExamNameAjaxSearch),
             # API : Offers
             (r"/api/v(\d)/offers", handlers.api.Offers),
@@ -97,7 +97,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
             (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),
             # API: Cart
-            (r"/api/v1/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
+            (r"/api/v(\d)/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment
             (r"/payment", handlers.api.PaymentHandler),
             (r"/payment/gateways/offline_mode", handlers.api.OfflineModePrePayment),
@@ -153,6 +153,8 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/orders", handlers.wl_admin.OrderStatus),
+            (r"/wl_admin/packages/pi_packages", handlers.wl_admin.PiPackages),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
             (r"/wl_admin/coupons/discount_coupons", handlers.wl_admin.DiscountCoupons),
