@@ -3566,18 +3566,18 @@ class EC_UnlockAjax(BaseHandler):
             # If considered L2 id is being expeimented with, then we send only the L2 package
             if current_l2_id in self.settings['l2_ids_that_must_show_only_l2_package']:
                 # 'PT_4' meaning as defined in createTables.py, is a package type that "Unlocks 1 L2"
-                filtered_l2_packages = list(filter(lambda db_row: db_row['pack_type'] == 'PT_4', res))
+                filtered_l2_packages = list(filter(lambda db_row: db_row['pack_type'] == 'PT_4', db_result_ts_packages))
                 if len(filtered_l2_packages) > 0:
                     # There can be a situation that the L2 was marked for consideration to only show L2 packages, but the L2 packages didn't exist.
-                    # Therefore to prevent such cases, we only update "res" when the package count is non-zero.
+                    # Therefore to prevent such cases, we only update "db_result_ts_packages" when the package count is non-zero.
                     # Else students wouldn't be able to buy package to attempt exams.
-                    res = filtered_l2_packages
+                    db_result_ts_packages = filtered_l2_packages
 
             # If the considered exams falls in an L0 which is marked as to not show "Mega Package", then we remove it.
             if current_l0_id in self.settings['l0_ids_that_must_not_show_mega_pack']:
                 # 'PT_3' meaning as defined in createTables.py, is a package type that "Unlocks all Non-Prestigious L0". We also call it "Mega Package"
                 # Also in this case we don't do a length check because L0 packages exist for all and created whenever a new L0 is created
-                res = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3', res))
+                db_result_ts_packages = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3', db_result_ts_packages))
 
         # Below is a quick fix to make sure that for a given client no packages are shown.
         # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
