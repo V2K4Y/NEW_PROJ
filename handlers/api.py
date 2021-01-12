@@ -1221,26 +1221,27 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT QQPT.status AS status, QQPT.qp_date::TEXT AS qc_date, QQPT.qp_review_fail_date::TEXT AS qc_review_fail_date, EU.user_name AS qc_user_name,
-                    EUR.user_name AS qc_review_user_name, 'qp' AS verification_type, NULL AS passed_qc_review_fail_date, NULL AS passed_qc_review_fail_user_name
+                    EUR.user_name AS qc_review_user_name, 'qp' AS verification_type, NULL AS passed_qc_review_fail_date, NULL AS passed_qc_review_fail_user_name,
+                    NULL AS qc_failed_screenshot, NULL AS qc_failed_comment, qp_review_fail_comment AS qp_failed_comment, qp_review_fail_screenshots AS qp_failed_screenshot
                     FROM eg_%s_question_question_pass_tracking AS QQPT
-                    INNER JOIN eg_%s_users AS EU ON EU.ID=QQPT.qp_user_id
-                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID=QQPT.qp_review_fail_user_id
-                    WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQPT.qp_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQPT.qp_review_fail_user_id
+                    WHERE test_id=$1 AND q_id=$2 AND lang_code = $3
                     UNION
                     SELECT QQCT.status AS status, QQCT.qc_date::TEXT AS qc_date, QQCT.qc_review_date::TEXT AS qc_review_fail_date, EU.user_name AS qc_user_name,
-                    EUR.user_name AS qc_review_user_name, 'qc' AS verification_type, QQCT.passed_qc_review_fail_date::TEXT AS passed_qc_review_fail_date, EURF.user_name AS passed_qc_review_fail_user_name
+                    EUR.user_name AS qc_review_user_name, 'qc' AS verification_type, QQCT.passed_qc_review_fail_date::TEXT AS passed_qc_review_fail_date, EURF.user_name AS passed_qc_review_fail_user_name,
+                    QQCT.qc_review_fail_screenshots AS qc_failed_screenshot, QQCT.qc_review_fail_comment AS qc_failed_comment, NULL AS qp_failed_comment, NULL AS qp_failed_screenshot
                     FROM eg_%s_question_quality_check_tracking AS QQCT
-                    INNER JOIN eg_%s_users AS EU ON EU.ID=QQCT.qc_user_id
-                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID=QQCT.qc_review_user_id
-                    LEFT JOIN eg_%s_users AS EURF ON EURF.ID=QQCT.passed_qc_review_fail_user_id
-                    WHERE test_id=$1 AND q_id=$2 AND lang_code=$3
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = QQCT.qc_user_id
+                    LEFT JOIN eg_%s_users AS EUR ON EUR.ID = QQCT.qc_review_user_id
+                    LEFT JOIN eg_%s_users AS EURF ON EURF.ID = QQCT.passed_qc_review_fail_user_id
+                    WHERE test_id=$1 AND q_id=$2 AND lang_code = $3
                     ORDER BY qc_date DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, test_id, q_id, lang_code)
             # DS: [status, qc_date, qc_user_name, qc_review_fail_date, qc_review_user_name, verification_type, passed_qc_review_fail_date, passed_qc_review_fail_user_name]
             response_ds = [
-                [_['status'], _['qc_date'], _['qc_user_name'], _['qc_review_fail_date'], _['qc_review_user_name'], _['verification_type'], _['passed_qc_review_fail_date'], _['passed_qc_review_fail_user_name']] for _ in res
-            ]
+                [_['status'], _['qc_date'], _['qc_user_name'], _['qc_review_fail_date'], _['qc_review_user_name'], _['verification_type'], _['passed_qc_review_fail_date'], _['passed_qc_review_fail_user_name'], _['qc_failed_screenshot'], _['qc_failed_comment'], _['qp_failed_screenshot'], _['qp_failed_comment']] for _ in res]
             return self.write_api_response(response_ds)
         
         else:
@@ -1305,6 +1306,7 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_id)
                 return_ds = {
                     'qp_review_user_name': self.current_user_name,
+                    'qp_review_fail_comment': qp_review_fail_comment,
                     'qp_review_fail_screenshots': qp_review_fail_screenshots
                 }
                 return self.write_api_response(return_ds)
