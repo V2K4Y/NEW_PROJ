@@ -1,6 +1,9 @@
 "use strict";
 window.onload = init()
 
+let GA3_GOOGLE_ANALYTICS_ID_REGEX = /(UA)-\d+-\d+/i;
+let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;
+
 function init() {
     resetCompanyDetails();
     resetUrlDetails();
@@ -10,15 +13,29 @@ function init() {
 }
 
 $('#seo_google_analytics_id').on('change', function(){
-    var regexp = /(UA)-\d+-\d+/i;
-    var res = regexp.test($('#seo_google_analytics_id').val());
-    if(res) {
+    let google_analytic_id = $('#seo_google_analytics_id').val();
+    let check_google_analytics_id = GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    if(check_google_analytics_id) {
         $('#seo_google_analytics_id').css('border-color', 'green');
-        $('#seo_google_analytics_id').val( ($('#seo_google_analytics_id').val()).toUpperCase() );
+        $('#seo_google_analytics_id').val(($('#seo_google_analytics_id').val()).toUpperCase());
         $('#SEOMetabutton').attr("type", "submit");
     }
     else {
         $('#seo_google_analytics_id').css('border-color', 'red');
+        generateAlert(false, "Enter Valid ID");
+    }
+});
+
+$('#seo_facebook_pixel_id').on('change', function(){
+    let facebook_pixel_id = $('#seo_facebook_pixel_id').val();
+    let check_facebook_pixel_id = (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
+    if(check_facebook_pixel_id) {
+        $('#seo_facebook_pixel_id').css('border-color', 'green');
+        $('#seo_facebook_pixel_id').val(($('#seo_facebook_pixel_id').val()));
+        $('#SEOMetabutton').attr("type", "submit");
+    }
+    else {
+        $('#seo_facebook_pixel_id').css('border-color', 'red');
         generateAlert(false, "Enter Valid ID");
     }
 });
@@ -161,22 +178,34 @@ function resetPaymentInfo() {
 }
 
 function sendSEOMetaInfo() {
-    var formData = new FormData( $('#form_4')[0] );
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
-    $.ajax({
-        type: 'POST',
-        url: url,
-        data: formData,
-        processData:false,
-        contentType: false,
-        cache: false,
-        success: function() {
-            generateAlert(true, "Succesfully Updated");
-        },
-        error: function() {
-            generateAlert(false, "Something went wrong");
-        }
-    });
+    let formData = new FormData( $('#form_4')[0] );
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    let google_analytic_id = formData.get('seo_google_analytics_id');
+    let facebook_pixel_id = formData.get('seo_facebook_pixel_id');
+    let check_google_analytics_id = GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    let check_facebook_pixel_id = (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
+    $('#SEOMetabutton').attr("disabled", true);
+    if (check_google_analytics_id && check_facebook_pixel_id){
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData:false,
+            contentType: false,
+            cache: false,
+            success: function() {
+                generateAlert(true, "Succesfully Updated");
+                $('#SEOMetabutton').attr("disabled", false);
+            },
+            error: function() {
+                generateAlert(false, "Something went wrong");
+                $('#SEOMetabutton').attr("disabled", false);
+            }
+        });
+    } else{
+        generateAlert(false, "Enter Valid ID");
+        $('#SEOMetabutton').attr("disabled", false);
+    }
 }
 
 function resetSEOMetaInfo() {
