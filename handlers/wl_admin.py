@@ -1929,23 +1929,22 @@ class DynamicTestCreation(BaseHandler):
             l4_id = int(self.get_body_argument('L4'))
             test_name = self.get_body_argument('test_name')
 
-
-            def getNewPassageId(section, old_passage_data):
-                # Function to cretae a new passage id in "section" node and return its id
-                # Convention is to create a passage id that is 1 more than the max value of keys existing in "passages"
-                # Also it important to make sure that the "new_passage_id" key is always string
-                passages, new_passage_id = section.get('passages'), None
-                if passages:
-                    # Below convention assumes that all "pid" (keys) are integer strings. Whenever this constraint is changed
+            def getNewTopicAndPassageId(section, old_data, data_type):
+                # Function to cretae a new id for data in "section" node and return its id
+                # This function follows convention used already in database for different data i.e passages and sec_topic.
+                # Also it important to make sure that the new_data_id key is always string
+                data, new_data_id = section.get(data_type), None
+                if data:
+                    # Below convention assumes that all id (keys) are integer strings. Whenever this constraint is changed
                     # please update the assumption below.
-                    existing_max_pid = max(map(lambda x: int(x), passages.keys()))
-                    new_passage_id = str(existing_max_pid+1)
+                    existing_max_data_id = max(map(lambda x: int(x), data.keys()))
+                    new_data_id = str(existing_max_data_id + 1)
                 else:
-                    # We choose to return from 1 (as the passage id of the first) and not 0 to keep the idea like we have for primary keys in database
-                    new_passage_id = '1'
-                    section['passages'] = dict()
-                section['passages'][new_passage_id] = old_passage_data
-                return new_passage_id
+                    # We set new_data_id according to old convention followed for passages or sec_topic.
+                    new_data_id = '1' if data_type == 'passages' else '0'
+                    section[data_type] = dict()
+                section[data_type][new_data_id] = old_data
+                return new_data_id
 
             test_has_passages = True                                                # We will use this key to later update the eg_test_meta
             async with self.settings['pool'].acquire() as connection:
@@ -1978,6 +1977,7 @@ class DynamicTestCreation(BaseHandler):
                         qdata_reformed = {
                             sec['sec_id']: {
                                 'passages': sec.get('passages', dict()),
+                                'sec_topic': sec.get('sec_topic'),
                                 'sec_questions': {que['qid']: que for que in sec['sec_questions']}
                             }
                             for sec in escape.json_decode(l5_node['qdata'])['sec_details']
@@ -1998,6 +1998,7 @@ class DynamicTestCreation(BaseHandler):
                             dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
                             dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
                             src_sec_old_pid_new_pid_mapping = dict()
+                            src_sec_old_qt_id_new_qt_id_mapping = dict()
                             for qid in dist_data['qid']:
                                 # Extract que & ans from origin
                                 raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
@@ -2010,10 +2011,22 @@ class DynamicTestCreation(BaseHandler):
                                         # Extract old passage data
                                         old_passage_data = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
                                         # Add this passage into destination section handle, and get the new passage id
-                                        new_pid = getNewPassageId(dest_sec_handle, old_passage_data)
+                                        new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
                                         # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
                                         src_sec_old_pid_new_pid_mapping[pid] = new_pid
                                     raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
+                                #qt_id is key used in question nodes in qdata. So we are defining variable by same name.
+                                qt_id = raw_que.get('qt_id')
+                                if qt_id:
+                                    # Check that question topic id is not already addde in new sec_topics
+                                    if qt_id not in src_sec_old_qt_id_new_qt_id_mapping:
+                                        # Extract sec topic
+                                        old_topic_name = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_topic'][qt_id]
+                                        # Add this section topic into destination section handle, and get the new topic id
+                                        new_qt_id = getNewTopicAndPassageId(dest_sec_handle, old_topic_name, 'sec_topic')
+                                        # Add the new topic id into mapping which we will use to convert into its new id and put a reference in the question node.
+                                        src_sec_old_qt_id_new_qt_id_mapping[qt_id] = new_qt_id
+                                    raw_que['qt_id'] = src_sec_old_qt_id_new_qt_id_mapping
 
                                 # Update max marks, negative marks, and order sign in destination
                                 raw_que['max_marks'] = dest_pos_marks_per_que
