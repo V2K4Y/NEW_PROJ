@@ -906,14 +906,18 @@ CREATE TABLE eg_payment_webhook_temp_session (
 '''
 If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
-    • package_id        : Package purchased in the transaction (Currently it only signifies testseries package)
-    • pi_package_id     : Personal interview package bought by user in the transaction
-    • book_id           : Book purchased in the transaction    
-    • coupon_id         : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
-    • txnid             : Local transaction id for edugorilla shared to users
-    • gateway_txnid     : Payment gateway transaction id that may be required for any verification purpose
-    • gateway_type      : Name of payment gateway used
-    • extra_order_data  : Extra order is NULL when the user purchases only Testseries package as the existing columns are enough to tell everything about the transaction.
+    • package_id                   : Package purchased in the transaction (Currently it only signifies testseries package)
+    • pi_package_id                : Personal interview package bought by user in the transaction
+    • book_id                      : Book purchased in the transaction    
+    • coupon_id                    : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
+    • txnid                        : Local transaction id for edugorilla shared to users
+    • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
+    • gateway_type                 : Name of payment gateway used
+    • order_status_book            : Status of the book order in transaction. True stands for completed order. False stands for pending order
+    • order_status_pi              : Status of the PI order in transaction. True stands for completed order. False stands for pending order
+    • order_processed_date_book    : Date the book was shipped to user
+    • order_processed_date_pi      : Date P.I was scheduled with user
+    • extra_order_data             : Extra order is NULL when the user purchases only Testseries package as the existing columns are enough to tell everything about the transaction.
                           When user buys any package except Testseries (E.g. PI or Book) it will be a JSON string storing extra information that will come handy when dealing with them.
 
                           When 'extra_order_data' not NULL, then it can grow to have a maximum of below keys:
@@ -957,6 +961,10 @@ CREATE TABLE eg_%s_payment_transactions (
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     ref_user_id INTEGER,
+    order_status_book BOOLEAN NOT NULL DEFAULT FALSE,
+    order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
+    order_processed_date_book TIMESTAMP WITH TIME ZONE,
+    order_processed_date_pi TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),

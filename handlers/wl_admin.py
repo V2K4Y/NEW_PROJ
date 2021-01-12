@@ -240,6 +240,228 @@ class UpdateSiteInfo(BaseHandler):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
+class OrderStatus(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            self.render("wl_admin/orders.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'get_orders_data':
+            # Collect purchasable items order data from eg_transacions_table.
+            page_no = int(self.get_argument('page'))
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            status_filter = self.get_argument('status_filter', None)
+            max_items_per_page = 50
+            offset = (page_no - 1) * max_items_per_page
+            optional_q, optional_q_args = list(), list()
+
+            if from_date:
+                q = "PT.date_created >= $%s" % str(len(optional_q_args)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = "PT.date_created <= $%s" % str(len(optional_q_args)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+
+            if status_filter == 'complete':
+                # Only get orders which are marked as completed.
+                q = '''
+                    (((PT.book_id IS NOT NULL AND PT.order_status_book) AND (PT.pi_package_id IS NOT NULL AND PT.order_status_pi)) OR
+                    ((PT.book_id IS NULL AND NOT PT.order_status_book) AND (PT.pi_package_id IS NOT NULL AND PT.order_status_pi)) OR
+                    ((PT.book_id IS NOT NULL AND PT.order_status_book) AND (PT.pi_package_id IS NULL AND NOT PT.order_status_pi)))
+                    '''
+            elif status_filter == 'pending':
+                # Only get orders which are marked as pending.
+                q = "((PT.book_id IS NOT NULL AND NOT PT.order_status_book) OR (PT.pi_package_id IS NOT NULL AND NOT PT.order_status_pi))"
+            else:
+                # Additional query so that only PI and book orders are retrieved and only test series purchases are excluded.
+                q = "(PT.book_id IS NOT NULL OR PT.pi_package_id IS NOT NULL)"
+            optional_q.append(q)
+
+            optional_q = " AND ".join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT PT.ID, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, PT.order_processed_date_pi::TEXT, COUNT(1) OVER()
+                    FROM eg_1_payment_transactions AS PT
+                    INNER JOIN eg_1_users AS EU ON EU.ID = PT.user_id
+                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    %s
+                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+                    ''' % (mod_optional_q, max_items_per_page, offset)
+                order_data = await connection.fetch(q, *optional_q_args)
+            response_ds = dict()
+            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['order_processed_date_pi']] for _ in order_data]
+            response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
+            self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'save_orders_data':
+            # Update the order status in eg_transactions_table.
+            txn_id = self.get_argument('txn_id')
+            order_status_book = self.get_argument('order_status_book', None)
+            order_status_pi = self.get_argument('order_status_pi', None)
+            optional_update_columns = list()
+
+            if order_status_book:
+                if not await createBookOrder(self, txn_id):
+                    return self.write_api_response("", False, "Error occured while creating order, Please try again after some time.")
+                q = "order_status_book = TRUE, order_processed_date_book = now() AT TIME ZONE 'UTC'"
+                optional_update_columns.append(q)
+            if order_status_pi:
+                q = "order_status_pi = TRUE, order_processed_date_pi = now() AT TIME ZONE 'UTC'"
+                optional_update_columns.append(q)
+            optional_update_columns = ' , '.join(optional_update_columns)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_1_payment_transactions
+                        SET %s
+                        WHERE ID = $1;
+                        ''' % optional_update_columns
+                    await connection.execute(q, int(txn_id))
+            self.write_api_response(1)
+
+
+async def createBookOrder(self, txn_table_id):
+    # This function is used to create an order at REPRO end through their API.
+    # Get required details to create an order through Repro API.
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.price
+            FROM eg_1_payment_transactions AS PT
+            INNER JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+            WHERE PT.ID = $1;
+            '''
+        order_data = await connection.fetchrow(q, int(txn_table_id))
+        extra_order_data = escape.json_decode(order_data['extra_order_data'])
+        shipment_data = extra_order_data['shipping_info']
+        # Convert order date into required format.
+        order_date = order_data['date_created'].strftime("%d/%m/%Y %H:%M:%S")
+        # Convert ISBN into required format
+        isbn = re.sub('[^0-9]', '', order_data['isbn'])
+
+    order_url = os.getenv('REPRO_ORDER_CREATE_URL')
+    req_headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer %s' % os.getenv('REPRO_API_TOKEN')
+    }
+    # Create request body data.
+    req_data = {
+        "orderList": [{
+                "shippingMode":"0",                      # shippingMode 0, stands for surface delivery and shippingMode 1, stands for air delivery
+                "businessUnit":"SRDP",                   # SRDP stands for Short Run Digital Print
+                "order_location": "RIL",
+                "awbNo": "",
+                "uniqueKey": order_data['txnid'],
+                "order_no": order_data['txnid'],
+                "order_type": "Prepaid",
+                "payment_type": order_data['gateway_type'],
+                "status": "Confirmed",
+                "hold_status": "no",
+                "address_verified": "yes",
+                "payment_verified": "yes",
+                "order_date": order_date,
+                "shipby_date": "",
+                "order_amount": str(extra_order_data['packages_price']['book']),
+                "order_currency": "INR",
+                "conversion_rate": "0.00",
+                "is_replacement": "no",
+                "original_orderno": "",
+                "customer_name": shipment_data['name'],
+                "ship_address1": shipment_data['address'],
+                "ship_address2": shipment_data['landmark'],
+                "ship_city": shipment_data['city'],
+                "ship_state": shipment_data['state'],
+                "ship_country": "India",
+                "ship_pincode": shipment_data['pincode'],
+                "ship_phone1": shipment_data['phone'],
+                "ship_phone2": shipment_data['alternate_phone'],
+                "ship_email1": shipment_data['email'],
+                "ship_email2": "",
+                "bill_name": shipment_data['name'],
+                "bill_address1": shipment_data['address'],
+                "bill_address2": shipment_data['landmark'],
+                "bill_city": shipment_data['city'],
+                "bill_state": shipment_data['state'],
+                "bill_country": "India",
+                "bill_pincode": shipment_data['pincode'],
+                "bill_phone1": shipment_data['phone'],
+                "bill_phone2": shipment_data['alternate_phone'],
+                "bill_email1": shipment_data['email'],
+                "bill_email2": "",
+                "order_remarks": "",
+                "shipping_charges": "",
+                "other_charge1": "",
+                "other_charge2": "",
+                "store_credit": "",
+                "other_discount": "",
+                "discount_code": "",
+                "cancel_remark": "",
+                "is_giftwrap": "",
+                "giftwrap_msg": "",
+                "delivery_slot": "",
+                "udf1": "",
+                "udf2": "",
+                "udf3": "",
+                "udf4": "",
+                "udf5": "",
+                "custTinNo": "",
+                "pickAfterDate": "",
+                "items": [{
+                        "lineno": "1",
+                        "isbn": isbn,
+                        "order_qty": "1",
+                        "cancelled_qty": "",
+                        "unit_price": str(extra_order_data['packages_price']['book']),
+                        "bundle_sku": "",
+                        "bundle_price": "",
+                        "bundle_qty": "",
+                        "mrp": str(order_data['price']),
+                        "discount_amt": "",
+                        "gift_voucher_amt": "",
+                        "shipping_charges": "",
+                        "other_charge1": "",
+                        "transporter": "",
+                        "store_credit": "",
+                        "is_giftcard": "No",
+                        "vendor": os.getenv('VENDOR_ID_REPRO'),
+                        "mode": "",
+                        "tax_inclusive": "",
+                        "tax_percentage": "",
+                        "udf1": "",
+                        "udf2": "",
+                        "udf3": "",
+                        "udf4": "",
+                        "udf5": ""
+                    }]
+            }]
+        }
+
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(order_url, headers = req_headers, data = escape.json_encode(req_data))
+        if res.status == 200:
+            res = await res.text()
+
+    if res:
+        res_data = escape.json_decode(res)
+        if res_data['data']['orders'][0]['status']:
+            return True
+    return False
+
+
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):
         self.page_type_resource_name_mapping = {
