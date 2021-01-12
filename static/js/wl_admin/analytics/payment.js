@@ -32,9 +32,9 @@ function updatePaymentTable(page_id=1) {
         var html_table = "", html_footer = "";
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id);
+            html_table = generateTableHTML(json_data['paged_results'], page_id, json_data['priviledge_client']);
             // Update pagination numbers with correct URLs
-            var no_of_pages = Math.ceil(json_data['count'] / 50);
+            var no_of_pages = json_data['page_count'];
             if(no_of_pages > 1) {
                 // Show Pagination only if "no_of_pages" is more than 1
                 var pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -98,21 +98,29 @@ function getPaymentReport() {
     });
 }
 
-function generateTableHTML(filter_data, page_id = null) {
-    var html = "";
-    var current_page = page_id || 1;
+function generateTableHTML(filter_data, page_id = null, priviledge_client) {
+    let html = ``;
+    let current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
-       var device_name = deviceNameInterpret(da[9], da[10]);
+        let device_name = deviceNameInterpret(da[9], da[10]);
+        let items_html = ``;
+        let prices = da[13] != null ? JSON.parse(da[13]).packages_price : {};
+        let item_count = [da[7], da[11], da[12]].filter(Boolean).length;
+        if(priviledge_client) {
+            items_html += da[11] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[11]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
+            items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
+            items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
+            items_html = `<ul>${items_html}</ul>`;
+        } else {
+            items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
+        }
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
                 <td>${da[0]}</td>
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
-                <td style="min-width: 8em">
-                    <div>${da[7]}</div>
-                    <div class="small text-muted">Validity: ${da[8]} days</div>
-                </td>
+                <td style="min-width: 8em">${items_html}</td>
                 <td>${da[3]}</td>
                 <td>
                     <div>${da[4]}</div>
@@ -125,6 +133,7 @@ function generateTableHTML(filter_data, page_id = null) {
                 <td>${device_name}</td>
             </tr>`;
     });
+    let items_column_name_html = priviledge_client ? `<th>Test Series / Book / P.I Name</th>` : `<th>Package Name</th>`;
     html = `
         <div class="col-12 table-responsive">
             <table class="table table-bordered animated fadeIn text-center">
@@ -134,7 +143,7 @@ function generateTableHTML(filter_data, page_id = null) {
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Email</th>
-                        <th>Package Name</th>
+                        ${items_column_name_html}
                         <th>Amount</th>
                         <th>TXNID</th>
                         <th>Date</th>
