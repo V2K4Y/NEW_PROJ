@@ -65,7 +65,6 @@ function updatePaymentTable(page_id=1) {
         $('#table_data').html(html_table);                                              // Update table
         $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         $('#card_transactions_table').fadeTo(400, 1);                                   // Fade-in card
-        $('[data-toggle="tooltip"]').tooltip();
     });
 }
 
@@ -100,13 +99,10 @@ function getPaymentReport() {
 }
 
 function generateTableHTML(filter_data, page_id = null) {
-    let html = "";
-    let current_page = page_id || 1;
+    var html = "";
+    var current_page = page_id || 1;
     $.each(filter_data, function (index, da) {
-        let device_name = deviceNameInterpret(da[9], da[10]);
-        let coupon_html = da[11] !== null ? `<button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-placement="right" data-original-title="Coupon Used: ${da[11]}" style="background-color:transparent;">
-                                                <i class="icon-credit-card"></i>
-                                            </button>` : ``;
+       var device_name = deviceNameInterpret(da[9], da[10]);
         html += `
             <tr>
                 <td>${index + 1 + (current_page - 1) * 50}</td>
@@ -117,12 +113,7 @@ function generateTableHTML(filter_data, page_id = null) {
                     <div>${da[7]}</div>
                     <div class="small text-muted">Validity: ${da[8]} days</div>
                 </td>
-                <td>
-                    <div>&#8377; ${da[3]}</div>
-                    <div>
-                        ${coupon_html}
-                    </div>
-                </td>
+                <td>${da[3]}</td>
                 <td>
                     <div>${da[4]}</div>
                     <div class="small text-muted">${getGateWayNameFromType(da[5])}</div>
