@@ -363,7 +363,7 @@
 															<a class="thumbnail active image-green-select" ng-class="{unselect: selectedBookPack.id === ''}" ng-click="onClickSelectBookPack(bundlePackage.books[bundlePackage.books.length-1][0],true)">
 																<i ng-if="selectedBookPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																<!-- <img src="{{ static_url('images/L2BundlePackage/books_pack.png') }}" alt="books_pack"> -->
-																<div style="width:161.63px; height: 161.63px;"><img style="background-image: cover; padding: 0 10%" width="161.63px" height="161.63px" ng-src="https://testseriesbooksproject.edugorilla.com/{{!bookImagesOrder[0]}}" alt="Book Image"></div>
+																<div style="width:161.63px; height: 161.63px;"><img style="background-image: cover; padding: 0 10%" width="161.63px" height="161.63px" ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="Book Image"></div>
 															</a>
 															<h5 class="bundle-package-heading">BOOK</h5>
 															<strong>Want to Prepare</strong>
@@ -474,12 +474,9 @@
 												</div>
 												<div class="modal-body">
 												    <div id="booksBundlePackageModalCarousel" class="carousel slide" data-ride="carousel">
-														<ol class="carousel-indicators">
-															<li ng-repeat="bookImgUrl in bookImagesOrder" data-target="#booksBundlePackageModalCarousel" data-slide-to="$index" class="active"></li>
-														</ol>
 														<div class="carousel-inner">
-															<div ng-repeat="bookImgUrl in bookImagesOrder" class="item" ng-class="{active:!$index}" >
-																<img ng-src="https://testseriesbooksproject.edugorilla.com/{{!bookImgUrl}}" alt="Book Image">
+															<div ng-repeat="bookImageKey in bookImagesOrder" class="item" ng-class="{active:!$index}" >
+																<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
 															</div>
 														</div>
 														<a class="left carousel-control" href="#booksBundlePackageModalCarousel" data-slide="prev">

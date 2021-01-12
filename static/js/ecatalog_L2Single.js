@@ -111,7 +111,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_more_quizes=1;
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
-	
+	$scope.bookImagesOrder = ['cover_page_image', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
+	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	}
@@ -292,15 +293,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							id: "",
 							pack: null,
 							imageUrlsJson : {}
-						} 
+						}
 					} else {
 						$scope.selectedBookPack = {
 							id: rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1][0],
 							pack: rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1],
 							imageUrlsJson : JSON.parse(rawMultiTypeBundlePackage.books[rawMultiTypeBundlePackage.books.length-1][3])
-						} 
+						}
 					}
-					
 
 					// Selected value of test series pack in bundle package is saved here
 					if(rawMultiTypeBundlePackage.pi_packages.length === 0) {
@@ -355,24 +355,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 								$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === book_pack_id)[0];
 								$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);
 								$scope.selectedBookPack.id = book_pack_id;
+
 							}
 						}
 					}
-
-					const { cover_page_image, back_page_image_path, copyright_image_path, second_front_page_image_path } = $scope.selectedBookPack.imageUrlsJson;
-
-					// An object that stores book images urls used in modal carousel 
-					if($scope.selectedBookPack.pack === null) {
-						$scope.bookImagesOrder = [];
-					} else {
-						$scope.bookImagesOrder = [
-							cover_page_image,
-							second_front_page_image_path,
-							back_page_image_path,
-							copyright_image_path,	
-						];
-					}
-
 					// Targeted when user clicks on the radio button or thumbnail of pi section bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
 					$scope.onClickSelectPiPack = function(pi_pack_id, fromThumbnail) {
 						if(fromThumbnail && $scope.selectedPiPack.id !== '') {
@@ -397,7 +383,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
 					$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
 					$scope.testSeriesDescriptionBindHtml = $sce.trustAsHtml(refreshDataTsBundleDescription(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc));
-			    }
+				}
 				rawPackages.forEach(function(rawPackage, _) {
 					if ($scope.minimumPackPrice > rawPackage[0]) {
 						$scope.minimumPackPrice = rawPackage[0];
