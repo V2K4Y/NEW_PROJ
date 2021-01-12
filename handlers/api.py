@@ -4282,13 +4282,22 @@ class PaymentHandler(BaseHandler):
                     client_earning = razor_pay_route_ds['client_revenue']
                     client_earning_relationship_id = affiliate_client_revenue_relationship['id']
 
-                # Update details in "eg_payment_temp_session"
-                q = '''
-                    INSERT INTO eg_%s_payment_temp_session
-                        (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
-                    ''' % self.eg_hosttable_prefix
-                await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                # Update details in "eg_payment_temp_session" (The columns of multi-type bundle is only defined for client 1 (whitelabel_priviledge_client_id at the time of generation).
+                # Hence the query incorporating it is separate than the standard one. We are directly referecning "1" instead of "whitelabel_priviledge_client_id" because the table schema is will not automatically generalize with it.
+                if self.eg_hosttable_prefix == 1:
+                    q = '''
+                        INSERT INTO eg_%s_payment_temp_session
+                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                else:
+                    q = '''
+                        INSERT INTO eg_%s_payment_temp_session
+                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
 
                 if gateway_type != '-':
                     # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -5069,18 +5078,29 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             # Complete transaction and update value of variables "gateway_type", "transaction_id", "payment_already_completed"
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
-            ts_package_id, txnid = temp_session['package_id'], temp_session['txnid']
             if temp_session:
+                ts_package_id, txnid = temp_session['package_id'], temp_session['txnid']
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                q = '''
-                    INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, pi_package_id, book_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-                    RETURNING ID;
-                    ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                if eg_hosttable_prefix == 1:
+                    # Multi type bundle is currently only supported for client ID 1. Hence the specific query is written for it.
+                    q = '''
+                        INSERT INTO eg_%s_payment_transactions
+                            (user_id, package_id, pi_package_id, book_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+                        RETURNING ID;
+                        ''' % eg_hosttable_prefix
+                    transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                else:
+                    q = '''
+                        INSERT INTO eg_%s_payment_transactions
+                            (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                        RETURNING ID;
+                        ''' % eg_hosttable_prefix
+                    transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
                     # Also there is a reason we are calling "client_earning_initiated_by_edugorilla" instead of "client_earning" because there is a
