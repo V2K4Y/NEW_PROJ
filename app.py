@@ -151,6 +151,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),
             (r"/wl_admin/packages/view", handlers.wl_admin.PackagesView),
             (r"/wl_admin/packages/edit_price", handlers.wl_admin.PackagesEditPrice),
+            (r"/wl_admin/orders", handlers.wl_admin.OrderStatus),
             (r"/wl_admin/packages/pi_packages", handlers.wl_admin.PiPackages),
             (r"/wl_admin/coupons/status", handlers.wl_admin.CouponsStatus),
             (r"/wl_admin/coupons/allot_activation_key", handlers.wl_admin.AllotActivationKey),
