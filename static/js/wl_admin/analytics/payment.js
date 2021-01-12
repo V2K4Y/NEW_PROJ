@@ -106,11 +106,13 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         let items_html = ``;
         let prices = da[13] != null ? JSON.parse(da[13]).packages_price : {};
         let item_count = [da[7], da[11], da[12]].filter(Boolean).length;
-        if(priviledge_client) {
+        if(priviledge_client && da[13] != null) {
+            // Idea is that even when it's priviledge_client we will not show new style for normal orders (orders having only Testseries) because initially we won't have much orders for PI & Book to justify the overall change of UI.
+            // Later when multi-type order will pile-up and the UI doesn't looks good we can do something about it.
             items_html += da[11] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[11]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
             items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
             items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
-            items_html = `<ul>${items_html}</ul>`;
+            items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
         }
