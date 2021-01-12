@@ -324,7 +324,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     FROM eg_l3_id_package_map AS LIPM
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
-                    WHERE LIPM.package_id = $1
+                    INNER JOIN eg_tests AS _L5 ON _L5.section_id = _L4.ID
+                    INNER JOIN eg_test_meta AS L5_meta ON L5_meta.ID = L5.ID
+                    WHERE LIPM.package_id = $1 AND L5_meta.visibility = 9
                 )
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % eg_hosttable_prefix
@@ -381,6 +383,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         # Generate HTML
         breakdown_candidates = OrderedDict()
         for JA_name, JB_groups in JA_groups.items():
+            total_tests = 0
             temp = OrderedDict()
             for JB_name, JCs in JB_groups.items():
                 if len(JCs) == 1:
@@ -388,6 +391,10 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     temp[JB_name] = []
                 else:
                     temp[JB_name] = JCs
+                if level_applicable == 3:
+                    total_tests += len(JCs)
+            # We change JA_name in case of level_applicabe = 3, to include total number of tests available.
+            JA_name = "%s %s" % (total_tests, JA_name) if total_tests else JA_name
             breakdown_candidates[JA_name] = temp
 
         DS = dict()
