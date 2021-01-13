@@ -38,6 +38,7 @@ class Application(tornado.web.Application):
             (r"/contact_us", handlers.common.ContactUs),
             (r"/privacy_policy", handlers.common.PrivacyPolicyPage),
             (r"/terms_and_conditions", handlers.common.TermsAndConditionsPage),
+            (r"/disclaimer", handlers.common.DisclaimerPage),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             # Route for promotional landing page

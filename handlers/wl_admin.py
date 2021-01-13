@@ -465,7 +465,7 @@ async def createBookOrder(self, txn_table_id):
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):
         self.page_type_resource_name_mapping = {
-            # The keys mentioned here ('about_us', 'contact_us', 'privacy_policy', 'terms_and_conditions') are the same keys that are passed from front-end for page types
+            # The keys mentioned here ('about_us', 'contact_us', 'privacy_policy', 'terms_and_conditions', 'disclaimer') are the same keys that are passed from front-end for page types
             # The same key-name convention is also used while sending back the API response.
             'about_us': {
                 'official_rurl': "/about_us",       # Official relative URL
@@ -486,6 +486,11 @@ class CustomizeExtraPages(BaseHandler):
                 'official_rurl': "/terms_and_conditions",     # Official relative URL
                 'meta_key': 'url_terms_and_conditions',
                 'html_file': 'terms_and_conditions.html'
+            },
+            'disclaimer': {
+                'official_rurl': "/disclaimer",     # Official relative URL
+                'meta_key': 'url_disclaimer',
+                'html_file': 'disclaimer.html'
             }
         }
 
