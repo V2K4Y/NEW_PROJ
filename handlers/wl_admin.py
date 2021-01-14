@@ -6761,7 +6761,7 @@ class PaymentAnalytics(BaseHandler):
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional_joins, mod_optional_q)
                 q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name %s
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code %s
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -6776,9 +6776,9 @@ class PaymentAnalytics(BaseHandler):
                 count = await connection.fetchval(q_count, *optional_q_args)
 
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['book_title'], _['l2_name'], _['extra_order_data']] for _ in paged_results]
+                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data']] for _ in paged_results]
             else:
-                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name']] for _ in paged_results]
+                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code']] for _ in paged_results]
             response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
         self.write_api_response(response_ds)
 

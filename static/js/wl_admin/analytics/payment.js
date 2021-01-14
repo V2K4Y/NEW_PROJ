@@ -65,6 +65,7 @@ function updatePaymentTable(page_id=1) {
         $('#table_data').html(html_table);                                              // Update table
         $("#card_transactions_table .card-footer").html(html_footer);                   // Update footer
         $('#card_transactions_table').fadeTo(400, 1);                                   // Fade-in card
+        $('[data-toggle="tooltip"]').tooltip();                                         // Enable toggle tips for coupon code display
     });
 }
 
@@ -104,17 +105,24 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
     $.each(filter_data, function (index, da) {
         let device_name = deviceNameInterpret(da[9], da[10]);
         let items_html = ``;
-        let prices = da[13] != null ? JSON.parse(da[13]).packages_price : {};
-        let item_count = [da[7], da[11], da[12]].filter(Boolean).length;
-        if(priviledge_client && da[13] != null) {
+        let coupon_html = ``;
+        let prices = da[14] != null ? JSON.parse(da[14]).packages_price : {};
+        let item_count = [da[7], da[12], da[13]].filter(Boolean).length;
+        if(priviledge_client && da[14] != null) {
             // Idea is that even when it's priviledge_client we will not show new style for normal orders (orders having only Testseries) because initially we won't have much orders for PI & Book to justify the overall change of UI.
             // Later when multi-type order will pile-up and the UI doesn't looks good we can do something about it.
-            items_html += da[11] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[11]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
-            items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
+            items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
+            items_html += da[13] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[13]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
             items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
             items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
+        }
+        if(da[11]) {
+            coupon_html = `
+                <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-placement="right" data-original-title="Coupon Used: ${da[11]}" style="background-color:transparent;">
+                    <i class="icon-credit-card"></i>
+                </button>`;
         }
         html += `
             <tr>
@@ -123,7 +131,10 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 <td>${da[1]}</td>
                 <td>${da[2]}</td>
                 <td style="min-width: 8em">${items_html}</td>
-                <td>${da[3]}</td>
+                <td>
+                    <div>&#8377; ${da[3]}</div>
+                    <div>${coupon_html}</div>
+                </td>
                 <td>
                     <div>${da[4]}</div>
                     <div class="small text-muted">${getGateWayNameFromType(da[5])}</div>
