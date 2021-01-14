@@ -909,3 +909,9 @@ body{
         left: 24%;
     }
  }
+ .input-text span{
+     position: absolute;
+     padding-top: 7px;
+     padding-left: 10px;
+     color:#727272;
+ }
