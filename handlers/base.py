@@ -235,7 +235,7 @@ class BaseHandler(RequestHandler):
             expireCookie(self.add_header, auth_mech_value, "", "/")
 
     async def sanitize_input(self, x):
-        if x is None:
+        if x is None or isinstance(x, int):
             return x
         return await IOLoop.current().run_in_executor(None, bleach.clean, x)
 
