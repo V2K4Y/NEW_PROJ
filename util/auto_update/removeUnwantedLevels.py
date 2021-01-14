@@ -45,13 +45,14 @@ async def main():
         print('>> Missing  "primary_argument"')
         return
     primary_argument = sys.argv[1]
-    if primary_argument not in ['l0_only', 'l3_only']:
+    if primary_argument not in ['l0_only', 'l2_only', 'l3_only']:
         print('>> Invalid "primary_argument"')
         return
 
+    l0_ids, l2_ids, l3_ids = list(), list(), list()
+
     if primary_argument == 'l0_only':
         l0_ids = [574]
-        l3_ids = []
         '''
         Skip below domains as of now:
             1. careerbreeder
@@ -64,11 +65,19 @@ async def main():
         '''
         skip_origin_wl_ids = [2, 9, 28, 139, 192, 233, 361]
 
+    elif primary_argument == 'l2_only':
+        # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
+        l2_ids = [1911, 1912, 1913, 1914, 1915, 1916, 1917, 1919, 1920, 1921, 1922, 1923, 1924, 1925, 1926, 1927]
+        '''
+        Skip below domains as of now:
+            1. chowdhuryacademy.in  : 370
+        '''
+        skip_origin_wl_ids = [370]
+
     elif primary_argument == 'l3_only':
         # Below 2 l3 ids corresponds to Sectional tests data that were no organized properly.
         # At the moment we cannot delete it because some students have bought it at client portals.
         # Hence we are continuously making sure that no-one can buy it any more by removing it.
-        l0_ids = []
         l3_ids = [33803, 14680]
         # Below l3_id needs to be deleted but has tests that got used in book's project. Hence it needs to be notified to them and then can be deleted
         l3_ids.extend([14556, 3311, 3299, 3316, 19332, 19332, 44295, 44251, 44203, 44183, 44329])
@@ -92,15 +101,11 @@ async def main():
             INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
             INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
             WHERE L2.level=2 AND L3.level=3 AND
-                  (L0.ID = ANY($1::INT[]) OR L3.ID = ANY($2::INT[]));
+                  (L0.ID = ANY($1::INT[]) OR L2.ID = ANY($2::INT[]) OR L3.ID = ANY($3::INT[]));
             '''
-        db_result = await connection.fetch(q, l0_ids, l3_ids)
+        db_result = await connection.fetch(q, l0_ids, l2_ids, l3_ids)
 
-        if primary_argument == 'l3_only':
-            # When we are only looking for l3 ids, then we empty the L1s and L2s
-            l1_ids = []
-            l2_ids = []
-        else:
+        if primary_argument == 'l0_only':
             l1_ids = list(set(map(lambda node: node['l1_id'], db_result)))
             l2_ids = list(set(map(lambda node: node['l2_id'], db_result)))
 
