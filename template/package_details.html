@@ -327,9 +327,9 @@
 																<label>Email*</label>
 																<input type="email" class="form-control" ng-model="shippingDetails.email" required>
 															</div>
-															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
+															<div class="col-xs-4 col-sm-4 col-md-4 form-group input-text">
 																<label>Phone*</label>
-																<input class="form-control" ng-model="shippingDetails.phone" required>
+																<span>+91</span><input style="padding-left: 35px;" pattern="[0-9]{10}" maxlength="10" class="form-control" ng-model="shippingDetails.phone" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
 																<label>Address*</label>
@@ -345,15 +345,15 @@
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
 																<label>Pin Code*</label>
-																<input class="form-control" id="pin" ng-model="shippingDetails.pincode" required>
+																<input pattern="[0-9]{6}" maxlength="6" class="form-control" id="pin" ng-model="shippingDetails.pincode" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
 																<label>Land Mark*</label>
 																<input class="form-control" id="landmark" ng-model="shippingDetails.landmark" required>
 															</div>
-															<div class="col-xs-4 col-sm-4 col-md-4 form-group">
+															<div class="col-xs-4 col-sm-4 col-md-4 form-group input-text">
 																<label>Alternate Number*</label>
-																<input class="form-control" id="alternateNumber" ng-model="shippingDetails.alternate_phone" required>
+																<span>+91</span><input style="padding-left: 35px;" pattern="[0-9]{10}" maxlength="10" class="form-control" id="alternateNumber" ng-model="shippingDetails.alternate_phone" required>
 															</div>
 															<div class="col-xs-4 col-sm-4 col-md-4 Ts_payButton">
 																<button class="btn center-block Ts_paylogin_btn Ts_paySign_btn">ADD</button>
