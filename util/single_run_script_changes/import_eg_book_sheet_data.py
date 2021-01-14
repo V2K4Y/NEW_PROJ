@@ -1,6 +1,7 @@
 import os, csv
 from dotenv import load_dotenv
-import asyncpg, asyncio
+import asyncpg, asyncio, aiohttp
+from tornado.web import escape
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -17,27 +18,50 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 async def main():
-    file_path = "./Updated EG Books.csv"
-    with open(file_path, "r", encoding="utf-8") as f:
-        reader = csv.reader(f)
-        csv_rows = [_ for _ in reader][3:]
+    # Repro URL to fetch listed products list.
+    get_data_url = os.getenv('REPRO_CATALOGUE_URL')
+    req_headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer %s' % os.getenv('REPRO_API_TOKEN')
+    }
+    # Prepare request body data to be sent in the request.
+    req_data = {
+        "searchText": "",
+        "publisherList": ["EduGorilla Community Pvt.Ltd"],
+        "partnerList": [],
+        "channelList": [],
+        "lobList": [],
+        "contentAvailList": [],
+        "listedUnListedlist": [],
+        "sellableNonSellablelist": [],
+        "genreList": [],
+        "reviewNeededlist": [],
+        "partnerCACodeList": [],
+        "reviewFieldList": [],
+        "b2bNonb2blist": [],
+        "primarySecondarylist": [],
+        "size": 1000,
+        "offset": 1
+    }
 
-    db_insert_data = []
-    idx_book_id, idx_flipkart_pod_status = 3, 42
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(get_data_url, headers = req_headers, data=escape.json_encode(req_data))
+        res_data = await res.json()
 
-    for row in csv_rows:
-        book_id, flipkart_pod_status = row[idx_book_id], row[idx_flipkart_pod_status]
-        if not book_id or not flipkart_pod_status:
-            continue
+    db_update_data = list()
+    if res_data['status']:
+        print(">> Total %s books data recieved" % res_data['data']['total'])
+        # Restructure data to update in database table.
+        for book in res_data['data']['catalogMetadataDTOList']:
+            db_update_data.append([book['price'], book['allowSale'], book['isbn13']])
 
-        book_id, flipkart_pod_status = int(book_id), flipkart_pod_status == 'Live'
-        db_insert_data.append([flipkart_pod_status, book_id])
-  
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "UPDATE eg_book_details SET flipkart_pod_status = $1 WHERE ID = $2;"
-            await connection.executemany(q, db_insert_data)
+            q = "UPDATE eg_book_details SET price = $1, flipkart_pod_status = $2 WHERE isbn = $3;"
+            await connection.executemany(q, db_update_data)
+            print('>> Data Updated!')
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
