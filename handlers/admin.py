@@ -1999,6 +1999,8 @@ class updateAjaxQuePreload(BaseHandler):
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
                             if 'qt_id' in que_node:
                                 q_data['qa_topic_id'] = que_node['qt_id']
+                                if (not q_data['sec_topic']) or (q_data['qa_topic_id'] not in q_data['sec_topic']):
+                                    return self.write_api_response("", False, "<h1>This test has issue with question topic tags, Please report the test ID: %s to tech team.</h1>" % L5_id)
                             if 'qd_id' in que_node:
                                 q_data['qa_difficulty_id'] = que_node['qd_id']
 
