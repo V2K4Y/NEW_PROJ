@@ -1880,6 +1880,7 @@ Table have following columns:
                     . Topic-Wise Test
                     . Previous Year Paper
                     . Current Affairs
+                    . Practice Test
 '''
 eg_l3_tags = '''
 CREATE TABLE eg_l3_tags (

@@ -18,7 +18,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
-    l3_tags = [['Mock Test'], ['Sectional Test'], ['Topic-Wise Test'], ['Previous Year Paper'], ['Current Affairs']]
+    l3_tags = [['Mock Test'], ['Sectional Test'], ['Topic-Wise Test'], ['Previous Year Paper'], ['Current Affairs'], ['Practice Test']]
 
     async with pool.acquire() as connection:
         async with connection.transaction():
