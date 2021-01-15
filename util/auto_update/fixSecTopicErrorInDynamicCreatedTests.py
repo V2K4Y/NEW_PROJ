@@ -22,7 +22,10 @@ def fixQdata(qdata):
         section_topics = section.get('sec_topic')
         for que_node in section['sec_questions']:
             if 'qt_id' in que_node:
-                if not section_topics or que_node['qt_id'] not in section_topics:
+                # 1. Check if que_node['qt_id'] is a dict(possible for DTC recently, due to error in code)
+                # 2. Check if section topics not availabe(possible for DTC)
+                # 3. Check if que_node['qt_id'] not in section_topics (posibble if section topics added after DTC.)
+                if (isinstance(que_node['qt_id'], dict)) or (not section_topics) or (que_node['qt_id'] not in section_topics):
                     had_issue = True
                     del que_node['qt_id']
 
