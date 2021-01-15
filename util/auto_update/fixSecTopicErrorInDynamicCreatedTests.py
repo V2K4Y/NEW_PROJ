@@ -1,4 +1,4 @@
-import os, sys
+import os
 from dotenv import load_dotenv
 import asyncpg, asyncio
 from tornado.web import escape
@@ -29,29 +29,36 @@ def fixQdata(qdata):
     return had_issue, escape.json_encode(qdata)
 
 
-async def main(test_id):
+async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
-        q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
-        qdata = await connection.fetchval(q, test_id)
-        if not qdata:
-            print('>> Please provide valid test ID')
-            return
+        # Get all L5 id
+        L5_ids = await connection.fetch("SELECT ID FROM eg_tests ORDER BY ID;")
+    
+    batch_size, N = 100, len(L5_ids)
+    for st_idx in range(0, len(L5_ids), batch_size):
+        print("Progress:", round(st_idx/N*100, 2), end='\r')
 
-    had_issue, qdata = fixQdata(qdata)
-    if had_issue:
+        curr_batch_L5_ids = L5_ids[st_idx : st_idx + batch_size]
         async with pool.acquire() as connection:
-            async with connection.transaction():
-                q = "UPDATE eg_tests SET qdata = $1 WHERE ID = $2;"
-                await connection.execute(q, qdata, test_id)
-                print('>> Fixed Qdata for Test ID: %s' % test_id)
+            q = "SELECT ID, qdata FROM eg_tests WHERE ID = ANY($1::int[]) ORDER BY ID;"
+            qdata_res = await connection.fetch(q, curr_batch_L5_ids)
 
+        if qdata_res:
+            for row in qdata_res:
+                test_id = row['id']
+                qdata = row['qdata']
+                print('>> Checking Qdata for Test ID: %s' % test_id)
+                had_issue, qdata = fixQdata(qdata)
+
+                if had_issue:
+                    print('>> Had issue and fixing Qdata for Test ID: %s' % test_id)
+                    async with pool.acquire() as connection:
+                        async with connection.transaction():
+                            q = "UPDATE eg_tests SET qdata = $1 WHERE ID = $2;"
+                            await connection.execute(q, qdata, test_id)
 
 if __name__ == '__main__':
-    if len(sys.argv) == 2:
-        test_id = int(sys.argv[1])
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(main(test_id))
-    else:
-        print(">> Please provide 1 test ID.")
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
