@@ -209,12 +209,20 @@
                         <ul class="nav-dropdown-items">
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/packages/view">
+                                    {% if rdata.get('whitelabel_priviledge_client') %}
+                                    <i class="nav-icon icon-grid"></i>View TS Packages
+                                    {% else %}
                                     <i class="nav-icon icon-grid"></i>View
+                                    {% end %}
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/packages/edit_price">
-                                    <i class="nav-icon cui-graph"></i>Edit
+                                    {% if rdata.get('whitelabel_priviledge_client') %}
+                                    <i class="nav-icon cui-graph"></i>Edit TS Packages
+                                    {% else %}
+                                    <i class="nav-icon icon-grid"></i>Edit
+                                    {% end %}
                                 </a>
                             </li>
                             {% if rdata.get('whitelabel_priviledge_client') %}
