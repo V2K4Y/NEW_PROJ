@@ -2300,7 +2300,7 @@ class DynamicTestCreation(BaseHandler):
                                 #qt_id is key used in question nodes in qdata. So we are defining variable by same name.
                                 qt_id = raw_que.get('qt_id')
                                 if qt_id:
-                                    # Check that question topic id is not already addde in new sec_topics
+                                    # Check that question topic id is not already addded in new sec_topics
                                     if qt_id not in src_sec_old_qt_id_new_qt_id_mapping:
                                         # Extract sec topic
                                         old_topic_name = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_topic'][qt_id]
@@ -2308,7 +2308,7 @@ class DynamicTestCreation(BaseHandler):
                                         new_qt_id = getNewTopicAndPassageId(dest_sec_handle, old_topic_name, 'sec_topic')
                                         # Add the new topic id into mapping which we will use to convert into its new id and put a reference in the question node.
                                         src_sec_old_qt_id_new_qt_id_mapping[qt_id] = new_qt_id
-                                    raw_que['qt_id'] = src_sec_old_qt_id_new_qt_id_mapping
+                                    raw_que['qt_id'] = src_sec_old_qt_id_new_qt_id_mapping[qt_id]
 
                                 # Update max marks, negative marks, and order sign in destination
                                 raw_que['max_marks'] = dest_pos_marks_per_que
