@@ -81,20 +81,20 @@
 							<div class="TS_payPkg_Name">
 								<span class="TS_payPkgImage"></span>
 								<span class="TS_pkgDes">
-									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="product[0]"></p>
+									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="package.ts_package[0]"></p>
 									{% if r_data['id'] != 72 %}
 										{% if r_data.get('whitelabel_priviledge_client') %}
-										<p class="TS_pkgDesText" ng-bind="product[4] | calMonths: false"></p>
+										<p class="TS_pkgDesText" ng-bind="package.ts_package[4] | calMonths: false"></p>
 										{% else %}
-										<p class="TS_pkgDesText" ng-bind="'Validity ' + product[4] + ' days'"></p>
+										<p class="TS_pkgDesText" ng-bind="'Validity ' + package.ts_package[4] + ' days'"></p>
 										{% end %}
 									{% end %}
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								{% if r_data.get('whitelabel_priviledge_client') %}
-								<span class="TS_pkgPrice" ng-bind="product[2] | packagePrice: product[4]"></span>
+								<span class="TS_pkgPrice" ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]"></span>
 								{% else %}
-								<span class="TS_pkgPrice" ng-bind="'₹' + product[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="'₹' + package.ts_package[2]"></span>
 								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
@@ -142,8 +142,8 @@
 									<tr>
 										<td class="TS_Table_Data">Amount</td>
 										<td class="TS_Table_Data TS_Table_rgtData">
-											<span ng-bind="product[2] | packagePrice: product[4]: false"></span>
-											<span ng-bind="product[4] | calMonths: true"></span>
+											<span ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]: false"></span>
+											<span ng-bind="package.ts_package[4] | calMonths: true"></span>
 										</td>
 									</tr>
 								</tbody>
@@ -156,7 +156,7 @@
 								<tbody>
 									<tr ng-if="couponResponse.status">
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][8]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'₹' + product[2]"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'₹' + package.ts_package[2]"></td>
 									</tr>
 									<tr class="text-success" ng-if="couponResponse.status">
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][9]"></td>
@@ -292,13 +292,13 @@
 										</ul>
 										<div id="payment_form_id"></div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice>0">
-											<li class="payOnline" ng-if="product[6].razorpay">
+											<li class="payOnline" ng-if="package.ts_package[6].razorpay">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()">
 													<span class="payMethodTabs"></span>
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
 												</a>
 											</li>
-											<li class="Pay_paytm" ng-if="product[6].paytm">
+											<li class="Pay_paytm" ng-if="package.ts_package[6].paytm">
 												<a data-toggle="tab" href="#paytm" aria-expanded="false" ng-click="send_payment('paytm')">
 													<span class="payMethodTabs"></span>
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][5]"></span>
@@ -354,7 +354,7 @@
 			</div>
 		</div>
 		<div hidden>
-			<input type="hidden" id="pack_id" ng-value="product[5]">
+			<input type="hidden" id="pack_id" ng-value="package.ts_package[5]">
 			<input type="hidden" id="coupon_code" ng-value="coupon_code">
 			<input type="hidden" id="wl_client_id" value="{{ r_data['id'] }}">
 			<input type="hidden" id="wl_name_brand" value="{{ r_data['name_brand'] }}">
@@ -504,25 +504,25 @@
 					<div class="Mob_tS_product_name">
 						<h3 class="Mob_tS_payHeading" ng-bind="vernacularStaticTextContent['TS_payment_Page'][2]"></h3>
 						<div class="mob_Ts_payunlock_paper_head">
-							<h4 ng-bind="product[0]"></h4>
-							<p class="mob_TS_pay_paper_price"><span class="mob_TS_pay_priceless"><sup>₹</sup><span ng-bind="product[2]"></span></span>
-							<span class="mob_TS_pay_realprice" ng-if="product[2] != product[3]"><sup>₹</sup><span class="mob_TS_pay_realprice_line"><span ng-bind="product[3]"></span></span></span> </p>
-							<p class="mob_TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(product[2], product[3]) + '%'" ng-if="product[2] != product[3]"></p>
-							<p class="mob_TS_item_valid"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][5]"></span>  <ins ng-bind="' '+product[4]+' days '"></ins></p>
+							<h4 ng-bind="package.ts_package[0]"></h4>
+							<p class="mob_TS_pay_paper_price"><span class="mob_TS_pay_priceless"><sup>₹</sup><span ng-bind="package.ts_package[2]"></span></span>
+							<span class="mob_TS_pay_realprice" ng-if="package.ts_package[2] != package.ts_package[3]"><sup>₹</sup><span class="mob_TS_pay_realprice_line"><span ng-bind="package.ts_package[3]"></span></span></span> </p>
+							<p class="mob_TS_pay_disc_perc" ng-bind="'SAVE ' + pack_discount(package.ts_package[2], package.ts_package[3]) + '%'" ng-if="package.ts_package[2] != package.ts_package[3]"></p>
+							<p class="mob_TS_item_valid"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][5]"></span>  <ins ng-bind="' '+package.ts_package[4]+' days '"></ins></p>
 						</div>
 						<div class="mob_payment_item_detail">
-							<h3 ng-bind="product[0]"></h3>
+							<h3 ng-bind="package.ts_package[0]"></h3>
 							<ul class="pay_ExamLevel_first ts_Bundle payPkg_Info_mobile" ng-bind-html="toTrustedHTML(productDescriptionMobile)">
 						</div>
 					</div>
 					<div class="Mob_tS_product_name">
 						<h3 class="Mob_tS_payHeading" ng-bind="vernacularStaticTextContent['TS_payment_Page'][3]"></h3>
-						<span class="Mob_ts_price" ng-bind="'₹ '+product[2]"></span>
+						<span class="Mob_ts_price" ng-bind="'₹ '+package.ts_package[2]"></span>
 					</div>
 					{% if r_data['id'] != 72 %}
 					<div class="Mob_tS_product_name">
 						<h3 class="Mob_tS_payHeading" ng-bind="vernacularStaticTextContent['TS_payment_Page'][4]"></h3>
-						<span class="Mob_ts_price" ng-bind="product[4]"></span>
+						<span class="Mob_ts_price" ng-bind="package.ts_package[4]"></span>
 					</div>
 					{% end %}
 					<div class="Mob_tS_product_name">
@@ -562,7 +562,7 @@
 							<tbody>
 								<tr>
 									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][10]"></th>
-									<td ng-bind="'₹ '+product[2]" class="ng-binding"></td>
+									<td ng-bind="'₹ '+package.ts_package[2]" class="ng-binding"></td>
 								</tr>
 								<tr>
 									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][11]"></th>
@@ -578,12 +578,12 @@
 				</div>
 				<div class="col-xs-12 col-sm-12 col-md-12">
 					<form method="post" ng-submit="send_payment('payu')" ng-if="totalPrice != 0">
-						<input type="hidden" id="pack_id" name="pack_id" ng-value="product[5]">
+						<input type="hidden" id="pack_id" name="pack_id" ng-value="package.ts_package[5]">
 						<input type="hidden" id="coupon_code" name="coupon_code" ng-value="coupon_code">
 						<button type="submit" class="mob_Ts_pay_Proceed center-block" ng-bind="vernacularStaticTextContent['TS_payment_Page'][13]"></button>
 					</form>
 					<form method="post" ng-submit="unlock_full_coupon()" ng-if="totalPrice == 0">
-						<input type="hidden" id="pack_id" name="pack_id" ng-value="product[5]">
+						<input type="hidden" id="pack_id" name="pack_id" ng-value="package.ts_package[5]">
 						<input type="hidden" id="coupon_code" name="coupon_code" ng-value="coupon_code">
 						<button type="submit" class="mob_Ts_pay_Proceed center-block" ng-bind="vernacularStaticTextContent['TS_payment_Page'][13]"></button>
 					</form>
