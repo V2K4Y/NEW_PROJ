@@ -473,7 +473,7 @@
 													<h4 class="modal-title"><span style="font-weight: 700;">Book Description</span></h4>
 												</div>
 												<div class="modal-body">
-												    <div id="booksBundlePackageModalCarousel" class="carousel slide" data-ride="carousel">
+												    <div id="booksBundlePackageModalCarousel" class="carousel slide" data-interval="false">
 														<div class="carousel-inner">
 															<div ng-repeat="bookImageKey in bookImagesOrder" class="item" ng-class="{active:!$index}" >
 																<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
