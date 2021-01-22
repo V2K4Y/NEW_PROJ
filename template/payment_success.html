@@ -74,7 +74,6 @@
             'https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', '234225377664211');
             fbq('track', 'PageView');
-
             
             let url_param = new URLSearchParams(window.location.search);
             let param_list = url_param['q'].split(" ");
@@ -158,9 +157,11 @@
             ga('send', 'event', 'E-Commerce', 'Click', 'Purchase');
             /* ******* Google E-Commerce Tracking Ends ******* */
 
-            /* ******* Google Ads Conversion Tracking ******* */
-             gtag('event', 'conversion', {
+            /* ******* Google Ads Conversion Tracking For Payment Complete ******* */
+            gtag('event', 'conversion', {
                 'send_to': 'AW-765902704/riPXCJCWhc8BEPD-mu0C',
+                'value': parseFloat((data[0]*100)/118),     // Here we are calculating this because we want to send the total price after excluding the GST.
+                'currency': 'INR',
                 'transaction_id': data[2]
             });
             /* ******* Google Ads Conversion Tracking Ends ******* */
