@@ -77,9 +77,6 @@
         }
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
-			if(location.host == 'testseries.edugorilla.com') {
-				fbq('track', 'AddToCart');
-			}
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
 			// 	onApprove: paypalDoPayment
@@ -115,6 +112,7 @@
 		let ts_pack_price = 0;
 		let book_pack_price = 0;
 		let pi_pack_price = 0;
+		let final_package_name = '';
 		if(book_pack_id === null) {
 			$scope.is_shipping_details_form_required = true;
 		}
@@ -182,7 +180,9 @@
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
 					$scope.totalPrice = $scope.getTotalPackPrice();
+					let final_package_name_parts = [];	// In this variable, we store the all those package names which were selected by the user.
 					if($scope.package.ts_package !== null) {
+						final_package_name_parts.push($scope.package.ts_package[0]);
 						analyticsProductData = {
 							'id': $scope.package.ts_package[5],
 							'name': $scope.package.ts_package[0],
@@ -210,6 +210,20 @@
 						Moengage.add_user_attribute("last_exam_package_viewed_id", analyticsProductData['id']);
 						Moengage.add_user_attribute("last_exam_package_viewed_name", analyticsProductData['name']);
 						Moengage.add_user_attribute("last_exam_package_viewed_url", window.location.href);
+					}
+					if($scope.package.book_package !== null) {
+						final_package_name_parts.push(`${$scope.package.book_package[1]} Book`);
+					}
+					if($scope.package.package_pi !== null) {
+						final_package_name_parts.push('Personal Interview Pack');
+					}
+					final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
+					if(location.host == 'testseries.edugorilla.com') {
+						fbq('track', 'AddToCart', {
+							content_name: final_package_name,
+							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+							currency: 'INR'
+						});
 					}
 				} else {
 					console.log(response.data.msg);
@@ -428,8 +442,8 @@
 			};
 			$http(req).then(function(response) {
 				if (response.data.status) {
-					var payment_data = response.data.result.data;
-					var payment_form_html = "";
+					let payment_data = response.data.result.data;
+					let payment_form_html = "";
 					if(gateway_type == 'payu') {
 						payment_form_html = `
 						<form action=${payment_data.PAYU_GATEWAY_URL} method="post" name="payment_form" style="display: none;">
@@ -479,6 +493,15 @@
 						`;
 					}
 					$("#payment_form_id").html(payment_form_html);
+					if(location.host == 'testseries.edugorilla.com') {
+						/* ******* FB Pixel Tracking For Initiate Checkout ******* */
+						fbq('track', 'InitiateCheckout', {
+							order_id: $scope.eg_order_id,
+							content_name: final_package_name,
+							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+							currency: 'INR'
+						});
+					}
 					document.payment_form.submit();
 				}
 				$("#signupLoadingPayment").hide();
@@ -488,9 +511,6 @@
 			});
 		};
 		$scope.razorpay_st1 = function () {
-			if(location.host == 'testseries.edugorilla.com') {
-				fbq('track', 'InitiateCheckout');
-			}
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');
 				triggerMoenageTracking('payment_initiation', 'razor');
@@ -533,6 +553,15 @@
 					}
 					let rzp1 = new Razorpay(options);
 					rzp1.open();
+					if(location.host == 'testseries.edugorilla.com') {
+			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
+						fbq('track', 'InitiateCheckout', {
+							order_id: $scope.eg_order_id,
+							content_name: final_package_name,
+							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
+							currency: 'INR'
+						});
+					}
 				}
 			},
 			function () {
