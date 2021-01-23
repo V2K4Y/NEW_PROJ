@@ -599,6 +599,10 @@ Coupon Types:
         • It cannot be applied without login because "total_issueable" != "per_user_count" as "per_user_count" == 1
           Hence login is a must here unlike Type 3, because per user activation check has to be done.
 
+    ## Type 5 (NO-LOGIN)
+        • This is a percent discount type coupon meant for general audience
+        • It is applied on combined bundle of ts, pi, and book.
+
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
     • coupon_price: The price paid by user to purchase coupon
