@@ -3803,16 +3803,17 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
             if coupon['coupon_type'] == 5:
                 cart_value = 0
                 if ts_package_id:
+                    ts_package_id = int(ts_package_id)
                     ts_price_q = "SELECT pack_curr_price FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
                     cart_value += float(ts_price)
                 if book_id:
                     book_price_q = "SELECT price FROM eg_book_details WHERE ID = $1;"
-                    book_price = await connection.fetchval(book_price_q, book_id)
+                    book_price = await connection.fetchval(book_price_q, int(book_id))
                     cart_value += float(book_price)
                 if pi_package_id:
                     pi_price_q = "SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1;"
-                    pi_price = await connection.fetchval(pi_price_q, pi_package_id)
+                    pi_price = await connection.fetchval(pi_price_q, int(pi_package_id))
                     cart_value += float(pi_price)
 
             else:
@@ -3940,7 +3941,7 @@ class CouponApplyAjax(BaseHandler):
             data = escape.json_decode(self.request.body)
             pack_id = await self.sanitize_input(data["pack_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = pack_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
             if DS['status']:
                 resp = {'id': DS['id'], 'discount': DS['discount']}
                 return self.write_api_response(resp)
