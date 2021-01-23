@@ -240,19 +240,41 @@
 			return Math.round(((orig_price-price)/orig_price)*100);
 		};
 		$scope.applyCoupon = function (couponCode) {
-			if($scope.package.ts_package === null) {
-				alert('Coupon Unavailable');
-				return;
+			let data = {};
+			let url = "";
+			if($scope.is_v2_url) {
+				let ts_package_id = null;
+				let book_id = null;
+				let pi_package_id = null;
+				if($scope.package.book_package !== null) {
+					book_id = $scope.package.book_package[0];
+				}
+				if($scope.package.pi_package !== null) {
+					pi_package_id = $scope.package.pi_package[0];
+				}
+				if($scope.package.ts_package !== null) {
+					ts_package_id = $scope.package.ts_package[5];
+				}
+				data = {
+					'ts_package_id': ts_package_id,
+					'book_id': book_id,
+					'pi_package_id': pi_package_id,
+					'coupon': couponCode
+				};
+				url = '/api/v2/couponApplyAjax';
+			} else {
+				data = {
+					'pack_id': $scope.package.ts_package[5],
+					'coupon': couponCode
+				};
+				url = '/api/v1/couponApplyAjax';
 			}
 			$scope.couponLoading = true;
 			$scope.couponError = "";
-			var req = {
+			let req = {
 				method: 'POST',
-				url: '/api/v1/couponApplyAjax',
-				data: {
-					'pack_id': $scope.package.ts_package[5],
-					'coupon': couponCode
-				},
+				url: url,
+				data: data,
 				headers: {
 					'Content-Type': 'application/json'
 				}
