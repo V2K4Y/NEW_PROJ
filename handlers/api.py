@@ -3829,7 +3829,8 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     ''' % eg_hosttable_prefix
                 package = await connection.fetchrow(q, coupon['coupongroup_id'], ts_package_id)
                 log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
-                cart_value = package['pack_curr_price']
+                # We need to convert cart_value into float because database return the value in "decimal.Decimal" form which is not possiple to multiply with float value.
+                cart_value = float(package['pack_curr_price'])
                 if not package:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
