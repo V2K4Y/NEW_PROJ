@@ -6110,6 +6110,57 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response("", True, "QC Passed Successfully")
 
 
+class RenameL3AndL4(BaseHandler):
+    @userLevel7
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("wl_admin/content/rename_l3_l4.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'populate_l3_l4':
+            level = self.get_argument('level')
+            level_id = int(self.get_argument('level_id'))
+            conditional_where_q, conditional_q_args = "", list()
+            conditional_arguments_start_idx = 2
+
+            if level == 'L3':
+                # While getting data for level 3, mentioning level = 3 is important
+                conditional_where_q = "AND ES.exam_id = $%s AND ES.level = 3" % (len(conditional_q_args) + conditional_arguments_start_idx)
+            elif level == 'L4':
+                conditional_where_q = "AND ES.parent_id = $%s" % (len(conditional_q_args) + conditional_arguments_start_idx)
+            conditional_q_args.append(level_id)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ES.ID, ES.section_name
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    WHERE ES.origin_wl_id = $1 %s
+                    ORDER BY ESS.popularity;
+                    ''' % (self.eg_hosttable_prefix, conditional_where_q)
+                db_data = await connection.fetch(q, self.eg_hosttable_prefix, *conditional_q_args)
+            response_ds = [(_['id'], _['section_name']) for _ in db_data]
+            return self.write_api_response(response_ds)
+
+    @userLevel7
+    async def post(self):
+        rename_level_id = self.get_argument('rename_level_id', None)
+        new_name = self.get_argument('new_name')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name = $1 AND id = $2;"
+                count = await connection.fetchval(q, new_name, int(rename_level_id))
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
+                if count > 0:
+                    return self.write_api_response("", False, msg="Name Already Exists")
+                # If unique then update
+                q = "UPDATE eg_sections SET section_name = $1 WHERE ID = $2;"
+                await connection.execute(q, new_name, int(rename_level_id))
+        return self.write_api_response("", True, msg="Renamed Successfully")
+
+
 class DeleteQuestion(BaseHandler):
     @userLevel8
     async def get(self):
