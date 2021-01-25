@@ -6121,41 +6121,5 @@ class GenericHandler(BaseHandler):
             response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
             return self.write_api_response(response_ds) 
 
-        elif action == 'get_teacher_details':
-            '''
-            This action is used to get teachers data from external API by getting exam_name(L2 name) and exam_category(L0 name) based on the report_id passed to this action.
-            '''
-            l2_id = int(self.get_argument('l2_id'))
-
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT L2.exam_name as exam_name, L0.exam_name as category
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_exams as L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams as L0 ON L0.ID = L1.parent_id
-                    WHERE L2.ID = $1;
-                    '''
-                exam_details = await connection.fetchrow(q, l2_id)
-            if not exam_details:
-                return self.write_api_response("", False, "No exam found with provided ID!")
-
-            api_url = "https://busoapi-dot-businesses-spr-297205.el.r.appspot.com/filterTeacher"
-            req_headers = {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJlZHVnb3JpbGxhIiwiYnVzaW5lc3NJZCI6Imp1dGd2VVRVRkIydDFDWnQ5MFJsIiwibW9kZSI6InByb2QiLCJpYXQiOjE2MDcxNDM0Mzd9.chY4GRkw7yQ-fTPC59cSSAV6ytuGYtSMl3AI3jguvmbn7PMn7wzik_1GklFsLx6h0C6UbQrRWTpSov7k-pIFyrBER3Hy52EqsbqP00M5YxLEw23zQy5OHu0U1q5IDwEAmAoNi0BAuFhWFSyO8rbisrGbHyrLLxuqZ7rfdb4S_iM'
-            }
-            req_ds = {
-                'exam': exam_details['exam_name'],
-                'examCategory': exam_details['category']
-            }
-
-            async with aiohttp.ClientSession() as session:
-                res = await session.get(api_url, headers = req_headers, params = req_ds)
-                res_data = await res.json()
-            if res.status == 200:
-                return self.write_api_response(res_data)
-            else:
-                return self.write_api_response("", False, res_data['message'])
-
         else:
             return self.write_api_response('', False, 'Invalid Request')
