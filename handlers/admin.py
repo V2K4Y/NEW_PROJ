@@ -3654,10 +3654,11 @@ class UpdateTestAnswer(BaseHandler):
         # Arrange all qtmpl by sec_id and question id
         sec_qtml_wit_que_id = {}
         for sec_details in qdata['sec_details']:
-            sec_qtml_wit_que_id[sec_details['sec_id']] = {_['qid']: _['qtmpl'] for _ in sec_details['sec_questions'] if _['qtmpl'] in [1, 3]}
+            # Store qid and section name for section id
+            sec_qtml_wit_que_id[sec_details['sec_id']] = [{_['qid']: _['qtmpl'] for _ in sec_details['sec_questions'] if _['qtmpl'] in [1, 3]}, sec_details['sec_name']]
 
         for sec_id in answer_data:
-            for q_id in sec_qtml_wit_que_id[sec_id].keys():
+            for q_id in sec_qtml_wit_que_id[sec_id][0].keys():
                 # check question answer template
                 test_all_langs = answer_data[sec_id][q_id].keys()
                 for lang_code in languages:
@@ -3681,8 +3682,13 @@ class UpdateTestAnswer(BaseHandler):
                                 end_tag_str = tag
                                 sol_str_without_end_tag = solution_str_data.replace(tag, '')
                                 break
+                        
+                        final_secntence_to_add = sentence_to_add[lang_code]
+                        # Check if section is for hindi then content will be also in hindi so solution sententence should be also in hindi
+                        if "hindi" in sec_qtml_wit_que_id[sec_id][1][lang_code].lower():
+                            final_secntence_to_add = sentence_to_add["2"]
 
-                        correct_option_str = '%s%s' % ('<br>' if solution_str_data else '', sentence_to_add[lang_code] % chr(65 + answer_data[sec_id][q_id][lang_code][0].index(1)))
+                        correct_option_str = '%s%s' % ('<br>' if solution_str_data else '', final_secntence_to_add % chr(65 + answer_data[sec_id][q_id][lang_code][0].index(1)))
                         # Update final solution
                         answer_data[sec_id][q_id][lang_code][1] = sol_str_without_end_tag + correct_option_str + end_tag_str
 
