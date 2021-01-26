@@ -976,7 +976,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if 0 <= curr_q_no < len(section['sec_questions']):
                     curr_que_node = section['sec_questions'][curr_q_no]
 
-                    # Check QP/QC status of question.
+                    # Check QC status of question.
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
                             SELECT COUNT(1)
@@ -986,15 +986,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         qc_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
                         if qc_status:
                             return (0, "<h1>This question is already marked as QC Passed.<br/>You should first fail the QC mentioning the issue with it then proceed to edit.</h1>")
-                        else:
-                            q = '''
-                                SELECT COUNT(1)
-                                FROM eg_%s_question_question_pass_tracking
-                                WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $4 AND status;
-                                ''' % self.eg_hosttable_prefix
-                            qp_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
-                            if qp_status:
-                                return (0, "<h1>This question is already marked as Question Passed.<br/>You should first fail the question mentioning the issue with it then proceed to edit.</h1>")
 
                     curr_que_node['max_marks'] = max_marks
                     curr_que_node['neg_marks'] = neg_marks

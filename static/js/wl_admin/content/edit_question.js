@@ -74,9 +74,11 @@ function load_body() {
                         }
                         $('#verification_type').val(verified_type);
                         if (verified_type == 'qp') {
+                            $('#qp_qc_warning_modal_title').html('QP Warning!')
                             passedQuestionFail(0);
                         }
                         else if (verified_type == 'qc' || verified_type == 'qcr') {
+                            $('#qp_qc_warning_modal_title').html('QC Warning!')
                             failPreviousQC(0);
                         }
                         $('#qc_id').val(qc_details.id);
@@ -286,7 +288,7 @@ function failPreviousQC(step=0) {
                 Comment
             </div>
             <div class="col-xl-10 col-lg-10 col-md-10 col-sm-10 col-xs-12">
-                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editting this question" required></textarea>
+                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editing this question" required></textarea>
             </div>
         </div>`;
     let step_1_footer = `
@@ -345,7 +347,7 @@ function passedQuestionFail(step=0) {
     let step_0_body = `
         <p>This question is already marked as <span class="text-success"><u>Question Passed</u></span>.</p>
         <p>If the issue is at level "Question  Pass", you should first fail the question mentioning the issue with it and then proceed to edit.</p>
-        <p>Else if the issue is at level "QC Pass", you can directly stat editing.</p>`;
+        <p>Else if the issue is at level "QC Pass", you can directly start editing.</p>`;
     let step_0_footer = `
         <button type="button" class="btn btn-success" onclick="passedQuestionFail(1)">Mention issue and proceed editing</button>
         <button type="button" class="btn btn-info" onclick="simplyEdit()">Simply edit</button>`;
@@ -355,7 +357,7 @@ function passedQuestionFail(step=0) {
                 Comment
             </div>
             <div class="col-xl-10 col-lg-10 col-md-10 col-sm-10 col-xs-12">
-                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editting this question" required></textarea>
+                <textarea class="form-control" id="qc_failed_comment" rows="3" placeholder="Mention the reason for editing this question" required></textarea>
             </div>
         </div>`;
     let step_1_footer = `
@@ -433,6 +435,8 @@ function expandImage() {
 
 function simplyEdit() {
     $('#qc_warning_modal').modal('hide');
+    // We remove qc_id in case of simply edit so that edited question can be submitted.
+    $('#qc_id').val('');
 }
 
 function validateQC() {
