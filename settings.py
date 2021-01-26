@@ -118,6 +118,13 @@ Below L0 exams are currently listed in prestigious
 You will find a reference to these IDs in the setting key "prestigious_exam_l0_ids" below.
 '''
 
+L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE = {
+    # These are exams that should show only L2 package for whitelabel_priviledge_client_id. In non whitelabel_priviledge_client_id, general defined package relationship will be followed.
+    8, 255,
+    # Below L2 IDs belong to the L1s: CSIR NET and UGC NET
+    596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839
+}
+
 async def get_config():
     # Load the GRAM HATT decrypt key
     with open('grm_haat_secret_key', 'rb') as f:
@@ -128,12 +135,7 @@ async def get_config():
         'static_path': join(dirname(__file__), 'static'),
         'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
-        'l2_ids_that_must_show_only_l2_package': {
-            # These are exams that should show only L2 package for whitelabel_priviledge_client_id. In non whitelabel_priviledge_client_id, general defined package relationship will be followed.
-            8, 255,
-            # Below L2 IDs belong to the L1s: CSIR NET and UGC NET
-            596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839
-        },
+        'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
         'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Non-Prestigious category and were eventually moved into Prestigiou. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
         'login_url': "/signup",
         'login_url_global_user': "/global_user/login",
@@ -262,6 +264,12 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             # and inner details will come only on hover. So better to take the immediate inner levels to the outside.
             level_applicable += 1
 
+        # The idea of below is that, we want to add an extra condition in normal queries to not consider the L2 ids for packages that are not L2 based (not of type 'PT_4'. You can find the package type conventions in createTables.py)
+        # Adding the extra condition will prevent those L2s ending up in the package description. Selective exclusion of the L2 ids are done for the ones defined in variable "L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE"
+        priviledge_client_l2_id_exclusion_query_condition = ""
+        if eg_hosttable_prefix == int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')) and pack['pack_type'] != 'PT_4':
+            priviledge_client_l2_id_exclusion_query_condition = "AND L2.ID NOT IN (%s)" % ', '.join(map(lambda x: str(x), L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE))
+
         if level_applicable == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
@@ -275,9 +283,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     FROM eg_l3_id_package_map AS LIPM
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     WHERE LIPM.package_id = $1
-                )
+                ) %s
                 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 1:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
@@ -293,9 +301,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     SELECT l3_id
                     FROM eg_l3_id_package_map AS LIPM
                     WHERE LIPM.package_id = $1
-                )
+                ) %s
                 ORDER BY L1.popularity, L2.popularity, L3.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
@@ -311,9 +319,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
                     WHERE LIPM.package_id = $1
-                )
+                ) %s
                 ORDER BY L3.popularity, L4.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 3:
             # Get the subscribed L5s with their parnet relationship whose name will come in description
@@ -332,9 +340,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_tests AS _L5 ON _L5.section_id = _L4.ID
                     INNER JOIN eg_test_meta AS L5_meta ON L5_meta.ID = L5.ID
                     WHERE LIPM.package_id = $1 AND L5_meta.visibility = 9
-                )
+                ) %s
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 4:
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
@@ -351,9 +359,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
                     WHERE LIPM.package_id = $1
-                )
+                ) %s
                 ORDER BY L4.popularity, ETM.popularity;
-                ''' % eg_hosttable_prefix
+                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         else:
             continue
