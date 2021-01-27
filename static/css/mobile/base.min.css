@@ -274,7 +274,9 @@
 	padding-inline-start: 0
 }
 .TstSeries_link li {
-	display: inline-block
+	display: inline-block;
+	width: 29%;
+	margin: 1%;
 }
 #eg_nav_menu_wrapper {
 	width: auto;
@@ -1167,7 +1169,7 @@ h3.coming-soon-anchor {
 	display: none
 }
 .school_footer {
-	background-color: #111;
+	background-color: #202020;
 	display: block
 }
 .menu_row {
@@ -1191,7 +1193,6 @@ h3.coming-soon-anchor {
 }
 .info b {
 	color: #fff;
-	font-family: Roboto
 }
 .info>a {
 	color: #999;
@@ -1236,17 +1237,24 @@ h3.coming-soon-anchor {
 }
 .sub_menu>li>a {
 	color: #8f8f8f;
-	line-height: 30px;
+	line-height: 15px;
 	list-style: none;
 	margin: 0;
 	margin-bottom: 0;
 	padding: 0;
-	font-family: Roboto;
 	text-decoration: none
 }
 .sub_menu a:hover {
 	color: #d33!important;
 	background-color: transparent!important
+}
+.footer_app_download{
+    display: inline-flex;
+    align-items: center;
+}
+.footer_app_download span{
+	flex: none;
+	font-weight: 600;
 }
 .copyright_menu {
 	padding-left: 0;
@@ -2043,18 +2051,19 @@ body.eg_mobile_menu_expanded {
 }
 .eg_footer_meu_wrap>.sub_menu {
 	display: none;
-	margin: 10px auto;
+	margin: 5px auto;
 	padding: 0 30px
 }
 .eg_footer_meu_wrap>ul>li {
 	list-style: none
 }
 .eg_footer_meu_wrap>ul>li>a {
-	color: #98999b;
+	color: #999999;
 	text-decoration: none;
 	padding: 5px;
 	display: block;
-	outline: 0
+	outline: 0;
+	font-weight: 600;
 }
 .eg_footer_meu_wrap>ul>li>a:hover {
 	color: #fff
@@ -2066,36 +2075,44 @@ body.eg_mobile_menu_expanded {
 	cursor: pointer;
 	margin: 0
 }
+.eg_footer_menu_heading:last-child {
+	border-bottom: none;
+}
 .eg_footer_menu_heading>i.fa {
 	position: absolute;
 	right: 20px
 }
 .eg_address_wrap {
 	text-align: center;
-	margin-top: 30px
+	margin-top: 15px
 }
 .eg_footer_logo {
 	display: inline-block;
-	outline: 0
+	outline: 0;
+	margin-bottom: 5px;
 }
 .eg_address_wrap img.logo1 {
 	max-width: 200px;
 	max-height: 63px;
-	outline: 0
+	outline: 0;
+	width: 100%;
 }
 .eg_address_wrap>.info {
 	color: #fff;
-	margin: 10px auto
+	margin: 10px auto;
 }
 .eg_address_wrap>.info>a {
-	color: #99949b;
+	color: #999999;
 	text-decoration: none
+}
+.eg_address_wrap>.info>a>img {
+	width: 90%;
 }
 .eg-footer-social {
 	margin: 0;
 	display: inline-block;
 	transform: translateY(12px);
-	padding: 0 0 0 25px
+	padding: 0px;
 }
 .eg-footer-social>li {
 	display: inline-block;
@@ -2135,12 +2152,16 @@ body.eg_mobile_menu_expanded {
 	background-color: #007bb5;
 	border-color: #007bb5
 }
+.eg-footer-social>li>a.instagram_hover{
+	background: #d6249f;
+	background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%);
+}
 .eg-footer-social>li>a>i {
 	line-height: 30px;
 	background-color: transparent!important
 }
-.eg_copyright_section {
-	margin-top: 10px
+.eg_copyright_menu{
+	display: inline-block;
 }
 .eg_copyright_section>.eg_copyright_menu {
 	display: block;
@@ -2151,19 +2172,33 @@ body.eg_mobile_menu_expanded {
 .eg_copyright_section>.eg_copyright_menu>li {
 	display: inline-block
 }
+.eg_copyright_section>.eg_copyright_menu>li>span{
+	color: #ffffff;
+	margin: 0px 5px;
+}
 .eg_copyright_section>.eg_copyright_menu a {
-	color: #98999b;
+	color: #ffffff;
 	text-decoration: none;
-	margin: 0 5px
+	font-size: 13px;
+}
+#langSwitcher{
+	padding: 4px 45px 4px 10px;
+	border-radius: 5px;
+	display:none;
+	background:#ffffff;
+	font-size: 12px;
 }
 .eg_copyright_text {
-	color: #98999b;
+	color: #ffffff;
 	text-align: center;
-	padding: 10px 0
+	padding: 0px 0 2px;
+}
+.eg_copyright_text p{
+	font-size: 13px;
 }
 .eg_copyright_section>hr {
 	display: block;
-	width: 40px;
+	width: 60px;
 	text-align: center;
 	margin: 10px auto;
 	color: #98999b;
@@ -2488,12 +2523,12 @@ font-weight:700
 .tst_powered a:hover {
 	color: #fff
 }
-.TstSeries_link li {
-	margin: 5px 4px 0 4px
+.TstSeries_link{
+	display: inline-block;
+	width: 89%;
 }
-.TstSeries_link .ts_flipkart img {
-	height: 17px;
-	width: 63px
+.TstSeries_link li {
+	margin: 5px 3px 0 3px
 }
 @font-face{font-family:Raleway-semibold;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-SemiBold.ttf) format('woff2');
 unicode-range:U+0000-00FF,
@@ -3658,16 +3693,19 @@ a.MobTs_Promo_code {
 	display:block;
 	color:#fff;
 	padding:20px 0 0 0;
-	margin:0
+	margin:0;
+	font-weight: 700;
+	font-size: 16px;
 }
 .EgPayment_method {
 	list-style:none;
 	padding:0;
-	margin:15px 0 30px 0
+	margin:10px 0 0;
 }
 .EgPayment_method>li {
 	display:inline-block;
-	margin:0 10px 0 0
+	padding: 0 5px;
+	/* margin:0 10px 0 0 */
 }
 .Fixed_app_div {
 	position:fixed;
