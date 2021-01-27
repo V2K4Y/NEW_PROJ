@@ -291,8 +291,6 @@
 																<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
 															</a>
 															<h5 class="bundle-package-heading">TEST SERIES</h5>
-															<strong>All Set</strong>
-															<p>Take a Test</p>
 															<div ng-repeat="bundlePkg in tsBundlePackageArray">
 																<div class="radio" style="margin: auto 25% 6% 25%;">
 																	<label class="container-radio">
@@ -315,8 +313,6 @@
 																<div style="width:161.63px; height: 161.63px;"><img style="background-image: cover; padding: 0 10%" width="161.63px" height="161.63px" ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="Book Image"></div>
 															</a>
 															<h5 class="bundle-package-heading">BOOK</h5>
-															<strong>Want to Prepare</strong>
-															<p>Get EduGorilla Books</p>
 															<div ng-repeat="bookPackage in bundlePackage.books">
 																<div class="radio" style="margin: auto 15% 6% 15%;">
 																	<label class="container-radio">
@@ -337,9 +333,7 @@
 																<i ng-if="selectedPiPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
 															</a>
-															<h5 class="bundle-package-heading">PERSONAL INTERVIEW</h5>
-															<strong>Need a Guide</strong>
-															<p>Attend an Interview</p>
+															<h5 class="bundle-package-heading">MOCK INTERVIEWS</h5>
 															<div ng-repeat="piPackage in bundlePackage.pi_packages">
 																<div class="radio">
 																	<label class="container-radio">
