@@ -14,7 +14,7 @@ function init() {
 
 $('#seo_google_analytics_id').on('change', function(){
     let google_analytic_id = $('#seo_google_analytics_id').val();
-    let check_google_analytics_id = GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    let check_google_analytics_id = google_analytic_id == "" ? true : GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
     if(check_google_analytics_id) {
         $('#seo_google_analytics_id').css('border-color', 'green');
         $('#seo_google_analytics_id').val(($('#seo_google_analytics_id').val()).toUpperCase());
@@ -28,7 +28,7 @@ $('#seo_google_analytics_id').on('change', function(){
 
 $('#seo_facebook_pixel_id').on('change', function(){
     let facebook_pixel_id = $('#seo_facebook_pixel_id').val();
-    let check_facebook_pixel_id = (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
+    let check_facebook_pixel_id = facebook_pixel_id == "" ? true : (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
     if(check_facebook_pixel_id) {
         $('#seo_facebook_pixel_id').css('border-color', 'green');
         $('#seo_facebook_pixel_id').val(($('#seo_facebook_pixel_id').val()));
@@ -182,8 +182,8 @@ function sendSEOMetaInfo() {
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
     let google_analytic_id = formData.get('seo_google_analytics_id');
     let facebook_pixel_id = formData.get('seo_facebook_pixel_id');
-    let check_google_analytics_id = GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
-    let check_facebook_pixel_id = (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
+    let check_google_analytics_id = google_analytic_id == "" ? true :  GA3_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id) || GA4_GOOGLE_ANALYTICS_ID_REGEX.test(google_analytic_id);
+    let check_facebook_pixel_id = facebook_pixel_id == "" ? true : (isNaN(facebook_pixel_id) === false) && (facebook_pixel_id !== "");
     $('#SEOMetabutton').attr("disabled", true);
     if (check_google_analytics_id && check_facebook_pixel_id){
         $.ajax({
