@@ -445,17 +445,41 @@ class UsedCouponAnalytics(BaseHandler):
     '''
     @authenticated
     async def get(self):
-        # This handler only for onlinetest.examfitsolution.co.in
-        if self.eg_hosttable_prefix != 216:
-            return self.settings['default_handler_class'].get(self)
+        '''
+        DS for clients and their users who have allowed to access Coupon Analytics
+        The first keys of DS is Client ID and second key which is value for first key is User_ID
+        The value of User_ID is the Array of Coupons realted to a particular user
+        COUPON_DS_WITH_CLIENT_AND_USER = {
+                client_id: {
+                    user_1_id : ["coupon_1", "coupon_2"],
+                    user_2_id: ["coupon_1", "coupon_2"]
+                }
+            }
+        '''
+        COUPON_DS_WITH_CLIENT_AND_USER = {
+            1 : {
+                2029766: ['AkhilEdu'],
+                2107144: ['UOTEduG']
+            }
+        }
 
+        # Check client and user in ds if not present then return default 404 page
+        if (self.eg_hosttable_prefix not in COUPON_DS_WITH_CLIENT_AND_USER) or (self.current_user not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix]):
+            return self.settings['default_handler_class'].get(self)
         action = self.get_argument('action', None)
 
         if action is None:
             return self.render('analytics/used_coupon_analytics.html', rdata=self.eg_hosttable_meta)
-        
+
+        elif action == 'get_coupon':
+            return self.write_api_response(COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user])
+
         elif action == 'get_data':
             coupon_code = await self.sanitize_input(self.get_argument('coupon_code'))
+            # If coupon code is not found in ds then return zero data
+            if coupon_code not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user]:
+                return self.write_api_response({'total_count': 0})
+
             page = int(self.get_argument('page', 1))
             max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
