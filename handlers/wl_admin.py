@@ -1906,6 +1906,12 @@ class AddExamImages(BaseHandler):
         if action is None:
             return self.render("wl_admin/customize_website/update_exam_images.html", rdata=self.eg_hosttable_meta)
 
+        # Table query to get image url. If priviledge client then use global exam table(L2 otherwise LL2). For more details go for eg_exam_subscription table
+        get_exam_image_q = "LL2.image_url"
+        # If previledge user then get image url for global table(eg_exams)
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            get_exam_image_q = "L2.image_url"
+
         if action == "get_existing_images":
             max_row_per_page = 20
             response_ds = {
@@ -1939,8 +1945,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                    WHERE %s IS NOT NULL %s
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
@@ -1948,9 +1954,9 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL %s
+                    WHERE %s IS NOT NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
@@ -1993,8 +1999,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NULL %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                    WHERE %s IS NULL %s
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id
@@ -2002,9 +2008,9 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NULL %s
+                    WHERE %s IS NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
@@ -2017,9 +2023,9 @@ class AddExamImages(BaseHandler):
     @userLevel6
     async def post(self):
         def saveFileUsingFileHandle(filehandle):
-            base_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_EXAM_IMAGES"), self.eg_hosttable_prefix)
+            base_path = getWhitelabelClientMediaLocation('l2_exam_images', self.eg_hosttable_prefix)
             if not os.path.exists(base_path):
-                os.mkdir(base_path)
+                os.makedirs(base_path)
             filename = filehandle['filename']
             extension = os.path.splitext(filename)[1]
             token = uuid4().hex
@@ -2033,18 +2039,24 @@ class AddExamImages(BaseHandler):
 
         action = self.get_argument('action', None)
 
+        # # Table query to get image url. If priviledge client then use global exam table(L2 otherwise LL2). For more details go for eg_exam_subscription table
+        exam_table_name = "eg_%s_exam_subscription" % self.eg_hosttable_prefix
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            # If previledge client then perform operation on global exam table(eg_exams) 
+            exam_table_name = "eg_exams"
+
         if action == "add_image":
             file_abspath = saveFileUsingFileHandle(self.request.files["l2_file"][0])
             l2_id = int(self.get_body_argument("l2_id"))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_exams
-                        SET image_url=$1
-                        WHERE ID=$2 RETURNING (
-                            SELECT image_url FROM eg_exams WHERE ID=$2
+                        UPDATE %s
+                        SET image_url = $1
+                        WHERE ID = $2 RETURNING (
+                            SELECT image_url FROM %s WHERE ID = $2
                         );
-                        '''
+                        ''' % (exam_table_name, exam_table_name)
                     old_image_url = await connection.fetchval(q, file_abspath, l2_id)
             if old_image_url is not None:
                 # This may happen when the user adds image to an existing image
@@ -2057,12 +2069,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_exams
-                        SET image_url=NULL
-                        WHERE ID=$1 RETURNING (
-                            SELECT image_url FROM eg_exams WHERE ID=$1
+                        UPDATE %s
+                        SET image_url = NULL
+                        WHERE ID = $1 RETURNING (
+                            SELECT image_url FROM %s WHERE ID = $1
                         );
-                        '''
+                        ''' % (exam_table_name, exam_table_name)
                     old_image_url = await connection.fetchval(q, l2_id)
             old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
             os.remove(old_image_url)
