@@ -165,10 +165,10 @@
                             <div class="TsH_searchList">
                                 <div class="input-group TsH_searchView">
                                     {% if not r_data.get('whitelabel_priviledge_client') %}
--                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="Search Exams" ng-value="currentSearchTitle" />
--                                    {% else %}
--                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
--                                    {% end %}
+                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="Search Exams" ng-value="currentSearchTitle" />
+                                    {% else %}
+                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="e.g. BITSAT, Bank, MBA" ng-value="currentSearchTitle" />
+                                    {% end %}
                                     <div class="input-group-btn">
                                         <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
                                             <i class="glyphicon glyphicon-search"></i>
@@ -387,10 +387,10 @@
         <div class="school_footer">
             <div class="container">
                 <div class="row menu_row">
-                    <div class="col-xs-12 col-sm-12 col-md-3">
+                    <div class="col-xs-12 col-sm-12 col-md-4">
                         <div class="addrss">
                             <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
-                            <p class="info">Mail: &nbsp; 
+                            <p class="info"><b>Mail:</b> &nbsp; 
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                 {% else %}
@@ -422,9 +422,14 @@
                             </span>
                             <div class="eg-footer-TstSeries">
                                 <ul class="TstSeries_link">
-                                    <li class="ts_flipkart">
-                                        <a target="_blank" href="https://www.amazon.in/stores/page/36F36603-5F0A-454B-B497-66842E1E8812&tag=tvshowreminders-20" rel="nofollow">
-                                            <img data-src="{{ static_url('images/shopping_partner_logo/Amazon.png') }}" alt="Amazon" class="logo1 lozad" data-was-processed="true">
+                                    <li>
+                                        <a target="_blank" href="https://www.snapdeal.com/seller/Sec961" rel="nofollow">
+                                            <img data-src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/snapdeal.png" alt="snapdeal" class="logo1 lozad" data-was-processed="true">
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a target="_blank" href="https://www.amazon.in/s?me=A11SY3KZCNPUXJ" rel="nofollow">
+                                            <img data-src="https://edugorilla.com/wp-content/plugins/website-fixes/common/assets/images/Amazon.png" alt="Amazon" class="logo1 lozad" data-was-processed="true">
                                         </a>
                                     </li>
                                     <li class="ts_flipkart">
@@ -434,6 +439,11 @@
                                     </li>
                                 </ul>
                             </div>
+                            <!-- Desktop payment start -->
+                            <span class="EgPayment_text">Payment Method</span>
+                            <ul class="EgPayment_method">
+                                <li><a itemprop="url" href="#"><img data-src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image lozad"></a></li>
+                            </ul>
                             {% end %}
                             <div id="google_translate_element"></div>      
                         </div>                
@@ -466,31 +476,16 @@
                             <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
                         </ul> 
                     </div>
-                    <div class="col-xs-12 col-sm-3 col-md-3">
+                    <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">BUSINESS</p>
                         <ul class="sub_menu">
-                            <li><a class="footer_rightP" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Your Own Online Test Series</a>
-                            <li>
-                                <div class="footer_app_download">
-                                    <span style="color:#fff;"><b>Download Our App</b>&nbsp;&nbsp;</span>
-                                    <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en">
-                                        <img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true">
-                                    </a>
-                                </div>
-                            </li>
+                            <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
                         </ul>
-                        <div class="footer_right">
-                            <p id="langSwitcherHeading">Change Language &nbsp;&nbsp;&nbsp;&nbsp;</p>
-                            <select name="langSwitcher" id="langSwitcher" onchange="changeLang()"  class="form-control" style="display:none;">
-                                <option value="1">English</option>
-                                <option value="2">हिन्दी</option>
-                            </select>
-                        </div>
-                        <!-- Desktop payment start -->
-                        <span class="EgPayment_text">Payment Method</span>
-                        <ul class="EgPayment_method">
-                            <li><a itemprop="url" href="#" class = "payment_method"><img data-src="{{ static_url('images/Payment_method_Slice.png') }}" alt="Payment_method" class="EgPayment_Image lozad"></a></li>
-                        </ul>
+                        <p id="langSwitcherHeading" style="display:none; color: white;margin-top: 15px;">Change Language</p>
+                        <select name="langSwitcher" id="langSwitcher" onchange="changeLang()"  class="form-control" style="display:none;">
+                            <option value="1">English</option>
+                            <option value="2">हिन्दी</option>
+                        </select>
                     </div>
                     {% else %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
@@ -524,37 +519,24 @@
                     </div>
                     {% end %}
                 </div>
-            </div>
-            <div class="row copyright_row">
-                <div class="container">
+                <div class="row copyright_row">
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
                         <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
                         <ul class="copyright_menu">
                             {% if r_data.get('whitelabel_priviledge_client') %}
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a><span>|</span></li>
-                            {% else %}
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a><span>|</span></li>
-                            {% if r_data.get('url_sitemap')%}
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
-                            {% end %}
-                            {% end %}
-                        </ul>
-                        <ul class="copyright_menu">
-                            {% if r_data.get('whitelabel_priviledge_client') %}
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a><span>|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/">Terms and Conditions</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/">Our Code of ethics</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/">Privacy Policy</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/">Copyright</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/">Return Policy</a></li>
                             <li><a target="_blank" itemprop="url" href="/sitemap.xml">Sitemap</a></li>
                             {% else %}
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a><span>|</span></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a><span>|</span></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
                             {% if r_data.get('url_sitemap')%}
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
                             {% end %}
