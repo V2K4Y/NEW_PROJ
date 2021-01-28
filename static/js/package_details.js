@@ -106,6 +106,7 @@
 			getAllStates();	
 		};
 		const urlParams = new URLSearchParams(window.location.search);
+		const exam_id = urlParams.get('id');
 		const ts_pack_id = urlParams.get('ts_pack_id');
 		const book_pack_id = urlParams.get('book_pack_id');
 		const pi_pack_id = urlParams.get('pi_pack_id');
@@ -113,6 +114,7 @@
 		let book_pack_price = 0;
 		let pi_pack_price = 0;
 		let final_package_name = '';
+		let no_of_items = 0;
 		if(book_pack_id === null) {
 			$scope.is_shipping_details_form_required = true;
 		}
@@ -214,13 +216,16 @@
 					if($scope.package.book_package !== null) {
 						final_package_name_parts.push(`${$scope.package.book_package[1]} Book`);
 					}
-					if($scope.package.package_pi !== null) {
+					if($scope.package.pi_package !== null) {
 						final_package_name_parts.push('Personal Interview Pack');
 					}
-					final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
 					if(location.host == 'testseries.edugorilla.com') {
+						no_of_items = final_package_name_parts.length;
+						final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
 						fbq('track', 'AddToCart', {
 							content_name: final_package_name,
+							num_items: no_of_items,
+							content_ids: [exam_id],
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
 							currency: 'INR'
 						});
@@ -354,9 +359,6 @@
 					$scope.otp_data = response.data.result;
 					if ($scope.otp_data.data == 1) {
 						$scope.login(UNI_phone_no, $scope.globalPassword);
-						if(location.host == 'testseries.edugorilla.com') {
-							fbq('track', 'CompleteRegistration');
-						}
 					}
 				}
 				else {
@@ -376,9 +378,6 @@
 			$http(req).then(function (response){
 				if (response.data.status) {
 					$scope.login(UNI_phone_no, $scope.globalPassword);
-					if(location.host == 'testseries.edugorilla.com') {
-						fbq('track', 'CompleteRegistration');
-					}
 				}
 				else {
 					$scope.verifyMSG = "<p class='text-danger'>Invalid OTP!</p>";
@@ -518,6 +517,8 @@
 					if(location.host == 'testseries.edugorilla.com') {
 						/* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
+							num_items: no_of_items,
+							content_ids: [exam_id],
 							order_id: $scope.eg_order_id,
 							content_name: final_package_name,
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
@@ -578,6 +579,8 @@
 					if(location.host == 'testseries.edugorilla.com') {
 			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
+							num_items: no_of_items,
+							content_ids: [exam_id],
 							order_id: $scope.eg_order_id,
 							content_name: final_package_name,
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
