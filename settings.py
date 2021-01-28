@@ -53,7 +53,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'firebase_notification': 'firebase_notification_images',
     'qc_screenshots': 'qc_screenshots',
     'emam_menu': 'exam_menu',
-    'custom_html_pages': 'custom_html_pages'
+    'custom_html_pages': 'custom_html_pages',
+    'l2_exam_images': 'l2_exam_images'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -82,8 +83,6 @@ if not exists(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH")):
     mkdir(getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"))
 if not exists(getenv("HOMEPAGE_BLACK_STRIP_PATH")):
     mkdir(getenv("HOMEPAGE_BLACK_STRIP_PATH"))
-if not exists(getenv("WHITELABEL_CLIENT_EXAM_IMAGES")):
-    mkdir(getenv("WHITELABEL_CLIENT_EXAM_IMAGES"))
 if not exists(getenv("TEMP_DUMP_FOLDER")):
     mkdir(getenv("TEMP_DUMP_FOLDER"))
 if not exists(getenv("WHITELABEL_CLIENT_MEDIA_PATH")):

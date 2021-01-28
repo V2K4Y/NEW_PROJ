@@ -194,6 +194,9 @@ For local client subscriptions
     This is local popularity column whose initial value will be inherited from "eg_exams".
     Its used to sort the order of exams and the idea is similar to that of a rank.
     Lower the value higher will be the position of exam
+• image_url
+    This stores the image URL for the exams.
+    this image url will be used by the clients if image url is not present then image url will be taken from the global table means eg_exams
 '''
 
 eg_exam_subscription = '''
@@ -201,6 +204,7 @@ CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    image_url VARCHAR(255) DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
@@ -2806,13 +2810,9 @@ CREATE TABLE eg_book_details(
     flipkart_pod_status BOOLEAN,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
-<<<<<<< HEAD
+    l2_id REFERENCES eg_exams(ID),
     PRIMARY KEY (ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
-=======
-    l2_id REFERENCES eg_exams(ID),
-    PRIMARY KEY (ID)
->>>>>>> combined_bundle_ts_pi_books
 );
 '''
 

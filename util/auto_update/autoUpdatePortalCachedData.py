@@ -85,8 +85,9 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
     mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
     async with pool.acquire() as connection:
+        # Exam images will be taken from client table means exam subscription table if there is no image url then image url will be taken from global table eg_exams
         q = '''
-            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url, COUNT(1) AS attempted_count
+            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, (CASE WHEN LL2.image_url IS NOT NULL THEN LL2.image_url ELSE L2.image_url END) AS image_url, COUNT(1) AS attempted_count
             FROM eg_%s_user_report AS UR
             INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
             INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
