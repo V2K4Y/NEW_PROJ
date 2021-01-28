@@ -209,6 +209,11 @@
     catid: parseInt('{{ data['L0_id'] }}'),
     subcatid: parseInt('{{ data['L1_id'] }}'),
   };
+  /* ******* FB Pixel Tracking For ViewContent ******* */
+  fbq('track', 'ViewContent', {
+    content_ids: ["{{ data['L0_id'] }}", "{{ data['L1_id'] }}"],
+    content_name: "{{ data['L1_name'] }}"
+  });
 </script>
 {% end %}
 {% end %}

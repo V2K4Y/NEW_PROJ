@@ -679,6 +679,11 @@ jQuery(document).ready(function($){
 		subcatid: parseInt('{{ data['L0_id'] }}'),
 		subsubcatid: parseInt('{{ data['L2_id'] }}')
 	};
+	/* ******* FB Pixel Tracking For ViewContent ******* */
+	fbq('track', 'ViewContent', {
+		content_ids: ["{{ data['L0_id'] }}", "{{ data['L2_id'] }}"],
+		content_name: "{{ data['L2_name'] }}"
+	});
 </script>
 {% end %}
 {% end %}
