@@ -3803,18 +3803,17 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
             if coupon['coupon_type'] == 5:
                 cart_value = 0
                 if ts_package_id:
-                    ts_package_id = int(ts_package_id)
-                    ts_price_q = "SELECT pack_curr_price FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
+                    ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
-                    cart_value += float(ts_price)
+                    cart_value += ts_price
                 if book_id:
-                    book_price_q = "SELECT price FROM eg_book_details WHERE ID = $1;"
-                    book_price = await connection.fetchval(book_price_q, int(book_id))
-                    cart_value += float(book_price)
+                    book_price_q = "SELECT price::FLOAT FROM eg_book_details WHERE ID = $1;"
+                    book_price = await connection.fetchval(book_price_q, book_id)
+                    cart_value += book_price
                 if pi_package_id:
-                    pi_price_q = "SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1;"
-                    pi_price = await connection.fetchval(pi_price_q, int(pi_package_id))
-                    cart_value += float(pi_price)
+                    pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
+                    pi_price = await connection.fetchval(pi_price_q, pi_package_id)
+                    cart_value += pi_price
 
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
@@ -3942,12 +3941,12 @@ class CouponApplyAjax(BaseHandler):
             data = escape.json_decode(self.request.body)
             pack_id = await self.sanitize_input(data["pack_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
-            if DS['status']:
-                resp = {'id': DS['id'], 'discount': DS['discount']}
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
+            if response_ds['status']:
+                resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
             else:
-                return self.write_api_response("", False, DS['error'])
+                return self.write_api_response("", False, response_ds['error'])
 
         elif version == "2":
             data = escape.json_decode(self.request.body)
@@ -3955,12 +3954,18 @@ class CouponApplyAjax(BaseHandler):
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
-            if DS['status']:
-                resp = {'id': DS['id'], 'discount': DS['discount']}
+            if ts_package_id:
+                ts_package_id = int(ts_package_id)
+            if book_id:
+                book_id = int(book_id)
+            if pi_package_id:
+                pi_package_id = int(pi_package_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            if response_ds['status']:
+                resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
             else:
-                return self.write_api_response("", False, DS['error'])
+                return self.write_api_response("", False, response_ds['error'])
 
 
 class PaymentTransitionNologin(BaseHandler):
