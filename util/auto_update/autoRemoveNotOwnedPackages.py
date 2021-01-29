@@ -95,9 +95,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2278, 2301],                   # Combo Tri Packages
         [2306, 2320],                   # Combo L2 Packages
         [3792, 3806],
-        # Below are the L2 packages for SNAP (l2_id: 8) and TISS-NET (l2_id: 255)
+        # Below are the L2 packages for SNAP (l2_id: 8), TISS-NET (l2_id: 255), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693)
         # Currently its added because we are experimenting with custom L2 packages for them.
-        [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118],
+        [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118], [2398, 2398], [2619, 2619], [2689, 2689], [3124, 3124], [3342, 3342], [3409, 3409], [8690, 8690], [8737, 8737], [8907, 8907],
         # Exclusive L2 packages for exams in L1: "CSIR NET" & "UGC NET"
         [1019, 1020], [1080, 1111], [1113, 1129], [1147, 1163], [1169, 1188], [2338, 2349], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9452, 9466],
     ]
