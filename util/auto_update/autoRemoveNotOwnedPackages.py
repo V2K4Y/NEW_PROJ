@@ -89,12 +89,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
         *premium_packages,
-        [2121, 2153],                   # Combo L2 packages
-        [2163, 2183],                   # Combo L2 packages
-        [2257, 2277],                   # Combo L2 packages
-        [2278, 2301],                   # Combo Tri Packages
-        [2306, 2320],                   # Combo L2 Packages
-        [3792, 3806],
+        [2121, 2135],               # Combo/Tri L2 packages
+        [2145, 2153],               # Combo/Tri L2 packages
+        [2163, 2168],               # Combo/Tri L2 packages
+        [2172, 2183],               # Combo/Tri L2 packages
+        [2257, 2262],               # Combo/Tri L2 packages
+        [2266, 2292],               # Combo/Tri L2 packages
+        [2299, 2301],               # Combo/Tri L2 packages
+        [2306, 2320],               # Combo/Tri L2 packages
+        [3792, 3806],               # Combo/Tri L2 packages
         # Below are the L2 packages for SNAP (l2_id: 8), TISS-NET (l2_id: 255), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693)
         # Currently its added because we are experimenting with custom L2 packages for them.
         [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118], [2398, 2398], [2619, 2619], [2689, 2689], [3124, 3124], [3342, 3342], [3409, 3409], [8690, 8690], [8737, 8737], [8907, 8907],
