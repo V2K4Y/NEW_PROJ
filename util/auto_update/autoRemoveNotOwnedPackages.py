@@ -525,6 +525,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # app.onlinepcmb.com
+        395: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
                 [9471, 9471],           # Premium package 9 month validity. We haven't yet kept it in "premium_packages" as we are not promoting it for anyone and this client got created it for himself.
                 *premium_packages
             ]
