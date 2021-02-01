@@ -1316,33 +1316,62 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
         elif action == 'delete_l4':
             l4_id = int(self.get_body_argument('l4_id'))
-            test_count = 0
+            origin_l4_id = int(self.get_body_argument('origin_l4_id', 0))
+            priviledge_client_test_count, wl_client_test_count = 0, 0
 
-            async with self.settings['pool'].acquire() as connection:
-                for wlc in wl_clients:
+            if origin_l4_id:
+                # If we get origin_l4_id variable from frontend, that indicates that this request is to transfer origin_l4_id's L5s to l4_id(L4).
+                # origin_l4_id can only be availabe if user requested to delete a l4 and it had L5s owned by other clients.
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_tests SET section_id = $1 WHERE section_id = $2;"
+                        await connection.execute(q, l4_id, origin_l4_id)
+                        for wlc in wl_clients:
+                            q = 'DELETE FROM eg_%s_section_subscription WHERE ID = $1;' % wlc['id']
+                            await connection.execute(q, origin_l4_id)
+                        q = 'DELETE FROM eg_sections WHERE ID = $1;'
+                        await connection.execute(q, origin_l4_id)
+                return self.write_api_response(1)
+
+            else:
+                # This code block will run on every fresh call for delete_l4 this block will delete the L4 if it had no L5s in it.
+                # Otherwise it will send messsage/error and data accordingly to frontend.
+                async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT COUNT(1)
+                        SELECT COUNT(1) AS test_count, L5_meta.origin_wl_id as wlc_id
                         FROM eg_tests AS L5
-                        INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
-                        WHERE L4.ID=$1;
-                        ''' % wlc['id']
-                    test_count = await connection.fetchval(q, l4_id)
-                    if test_count > 0:
-                        break
+                        INNER JOIN eg_test_meta AS L5_meta ON L5.ID = L5_meta.ID
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        WHERE L4.ID = $1
+                        GROUP BY wlc_id;
+                        '''
+                    tests_data = await connection.fetch(q, l4_id)
 
-            if test_count > 0:
-                return self.write_api_response("", False, "%s test exist in this L4 for wl_clients." %(test_count))
+                for row in tests_data:
+                    if str(row['wlc_id']) == os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'):
+                        priviledge_client_test_count += row['test_count']
+                    else:
+                        wl_client_test_count += row['test_count']
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    for wlc in wl_clients:
-                        q = 'DELETE FROM eg_%s_section_subscription WHERE ID=$1;' % wlc['id']
+                if priviledge_client_test_count > 0 and wl_client_test_count > 0:
+                    return self.write_api_response("", False, "%s test exist in this L4 for Edugorilla and %s test exist in this L4 for other clients. To delete this L4 you need to first delete all tests in this L4 from WL Admin panel" % (priviledge_client_test_count, wl_client_test_count))
+                elif priviledge_client_test_count > 0:
+                    return self.write_api_response("", False, "%s test exist in this L4 for Edugorilla. To delete this L4 you need to first delete all tests in this L4 from WL Admin panel" % (priviledge_client_test_count))
+                elif wl_client_test_count > 0:
+                    # Here we are sending response status as True so that we can differentiate this from other return blocks. "relocate_l5" data will be checked in frontend.
+                    # "relocate_l5" in data will initiate the process to allow user to relocate the L4's L5 to other L4.
+                    return self.write_api_response(data="relocate_l5", msg="%s test exist in this L4 for other clients. Please choose a L4 in next step to transfer all L5s from this L4!" % (wl_client_test_count))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        for wlc in wl_clients:
+                            q = 'DELETE FROM eg_%s_section_subscription WHERE ID = $1;' % wlc['id']
+                            await connection.execute(q, l4_id)
+                        q = 'DELETE FROM eg_sections WHERE ID = $1;'
                         await connection.execute(q, l4_id)
-                    q = 'DELETE FROM eg_sections WHERE ID=$1;'
-                    await connection.execute(q, l4_id)
+                return self.write_api_response(1)
 
-            return self.write_api_response(1)
+
 
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
