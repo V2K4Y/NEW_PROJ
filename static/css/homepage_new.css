@@ -1094,8 +1094,11 @@ h3.tst_banner_text {
 }
 
 .tst_explore_text {
-  width: 37%;
-  margin: 0 auto
+  width: 60%;
+  margin: 0 auto;
+  display: flex; 
+  justify-content: space-around; 
+  color: #fff;
 }
 
 .tst_banner_text_seprator p,
@@ -1199,15 +1202,24 @@ h3.tst_banner_text {
 
 @media(min-width:768px) and (max-width:1024px) {
   .tst_explore_text {
-    width: 49%!important
+    width: 85%!important
   }
 }
 @media(min-width:600px) and (max-width:960px) {
   .tst_explore_text {
-    width: 56%!important
+    width: 85%!important
   }
 }
-
+@media(max-width:600px) {
+  .tst_explore_text {
+    width: 100%!important
+  }
+}
+.vertical_line {
+    border-right: 2px solid #fff;
+    height: 30px;
+    margin-top: 5px;
+}
 .Explore_subExam {
 	border: 1px solid #D2D2D4;
 	border-radius: 0px 0px 4px 4px;

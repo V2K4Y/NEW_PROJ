@@ -121,14 +121,16 @@
 				{% else %}
 				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
 				{% end %}
-				<div class="row tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+				<div class="tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator">
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][1]'></p>
 					</div>
-					<div class="col-xs-4 col-sm-4 col-md-4 tst_banner_text_seprator1">
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator1">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][2]'></p>
 					</div>
 				</div>

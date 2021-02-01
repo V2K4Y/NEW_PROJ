@@ -648,7 +648,16 @@ h3.mbH_tst_banner_text {
 
 .mbH_tst_explore_text {
   width: 98%;
-  margin: 0 auto
+  margin: 0 auto;
+  display: flex; 
+  justify-content: space-around; 
+  color: #fff;
+}
+
+.vertical_line {
+    border-right: 2px solid #fff;
+    height: 20px;
+    margin-top: 2px;
 }
 
 .mbH_tst_banner_text_seprator p,
