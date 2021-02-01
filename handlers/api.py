@@ -2843,7 +2843,7 @@ class LoginHandler(BaseHandler):
 ###########################################################################################
 # SIGNUP HANDLERS
 
-async def sendOTP(code, mobile_no, m_type, eg_hosttable_meta=None, msg_string=None, template_id=None):
+async def sendOTP(code, mobile_no, m_type, msg_string=None):
     '''
     As of now we have introduced a new concept of "m_type" 3.
     When sending message of this type, a user can pass the string of hs choice that will be sent to "mobile_no".
@@ -2851,18 +2851,10 @@ async def sendOTP(code, mobile_no, m_type, eg_hosttable_meta=None, msg_string=No
     provider beforehand.
     '''
     if m_type == 1:
-        if eg_hosttable_meta is None:
-            return
-        msg = "Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone." % (eg_hosttable_meta['name_brand'], code)
-        template_id = 1707161199963363905
+        msg = "Your OTP for verification is: %s" % code
     elif m_type == 2:
-        if eg_hosttable_meta is None:
-            return
-        msg = '''Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login''' %(eg_hosttable_meta['name_brand'], code, eg_hosttable_meta['fqdn'])
-        template_id = 1707161200136619897
+        msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
     elif m_type == 3:
-        if template_id is None:
-            return
         msg = msg_string
     else:
         return
@@ -2875,8 +2867,7 @@ async def sendOTP(code, mobile_no, m_type, eg_hosttable_meta=None, msg_string=No
     request_payload = {
         'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
         'number'  : [mobile_no],
-        'message' : msg,
-        'template_id' : template_id
+        'message' : msg
     }
 
     async with aiohttp.ClientSession() as session:
@@ -2894,7 +2885,7 @@ class Signup_ResendOTP(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
-                        await sendOTP(res['otp'], res['user_phone'], m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+                        await sendOTP(res['otp'], res['user_phone'], m_type=1)
                         return self.write_api_response(1)
                     else:
                         msg = "The cookie data didn't match. Please signup again."
@@ -2949,7 +2940,7 @@ class ForgotPassword_ST1(BaseHandler):
             return self.write_api_response("", False, msg)
 
         # Sending OTP to phone
-        await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+        await sendOTP(otp, mobile_no, m_type=1)
 
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
@@ -3003,7 +2994,7 @@ class ForgotPassword_ST2(BaseHandler):
                         # giving compatibility to old flow
                         if version == '1':
                             # Send the raw password to user via message
-                            await sendOTP(password, res['user_phone'], m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
+                            await sendOTP(password, res['user_phone'], m_type=2)
                             self.settings['log'].info(" >> New password sent to registered mobile.")
                         # Clear the temp auth
                         self.auth_data_delete(mode=2)
@@ -3107,14 +3098,14 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
                     # Sending OTP / verification link to phone & email
-                    await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+                    await sendOTP(otp, mobile_no, m_type=1)
 
                     # Send email confirmation
                     pass
 
                     # Send password to phone
                     if password_empty:
-                        await sendOTP(password, mobile_no, m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
+                        await sendOTP(password, mobile_no, m_type=2)
 
                     # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
                     self.auth_data_set(0, token, mode=2)
@@ -3477,7 +3468,7 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
                     else:
                         DS['error'] = "Phone number already registered with user. Kindly login using your phone."
             if DS['status']:
-                await sendOTP(otp, phone_no, 1, eg_hosttable_meta=self.eg_hosttable_meta)
+                await sendOTP(otp, phone_no, 1)
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, DS['error'])
@@ -5092,7 +5083,7 @@ class PaymentWebhook(BaseHandler):
         await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
 
 
-async def awaitPaymentSuccess(self, pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
     '''
     Argument details:
         • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
@@ -5238,8 +5229,8 @@ async def awaitPaymentSuccess(self, pool, eg_hosttable_prefix, x_device_auth_mec
                 # Also we are using "round" 2 times, to re-create the way razorpay calculates on their end
                 service_charge_gst = round(client_earning_initiated_by_edugorilla*0.00295, 2)
                 client_earning = round(client_earning_initiated_by_edugorilla - service_charge_gst, 2)
-                msg_string = "Dear Client, EduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days" % client_earning
-                await sendOTP(None, owner_contact_no, 3, msg_string, 1707161175636451772)
+                msg_string = "Dear Client,\nEduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days." % client_earning
+                await sendOTP(None, owner_contact_no, 3, msg_string)
 
         if float(amount) > 0:
             # Send notification to affiliate only if amount is greater than 0
@@ -5589,7 +5580,7 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
             # Set token for authentication
             self.auth_data_set(self.current_user, token, mode=2)
             # Send OTP
-            await sendOTP(otp, phone_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+            await sendOTP(otp, phone_no, m_type=1)
             return self.write_api_response(1)
 
         elif action == 'verify_otp':
