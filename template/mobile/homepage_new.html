@@ -119,9 +119,21 @@
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<h3 class="mbH_tst_banner_text" ng-bind='vernacularStaticTextContent["tst_banner_text"]'></h3>
+				<div class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+					<div class="mbH_tst_banner_text_seprator">
+						<p ng-bind='vernacularStaticTextContent["priviledged_tst_explore_text"][0]'></p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="mbH_tst_banner_text_seprator">
+						<p ng-bind='vernacularStaticTextContent["priviledged_tst_explore_text"][1]'></p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="mbH_tst_banner_text_seprator1">
+						<p ng-bind='vernacularStaticTextContent["priviledged_tst_explore_text"][2]'></p>
+					</div>
+				</div>
 				{% else %}
 				<h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
-				{% end %}
 				<div class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="mbH_tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
@@ -135,6 +147,7 @@
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][2]'></p>
 					</div>
 				</div>
+				{% end %}
 			</div>
 		</div>
 		{% end %}
