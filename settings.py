@@ -340,9 +340,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_tests AS _L5 ON _L5.section_id = _L4.ID
                     INNER JOIN eg_test_meta AS L5_meta ON L5_meta.ID = L5.ID
                     WHERE LIPM.package_id = $1 AND L5_meta.visibility = 9
-                ) %s
+                )
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
+                ''' % (eg_hosttable_prefix)
 
         elif level_applicable == 4:
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
@@ -359,9 +359,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
                     WHERE LIPM.package_id = $1
-                ) %s
+                )
                 ORDER BY L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
+                ''' % (eg_hosttable_prefix)
 
         else:
             continue
