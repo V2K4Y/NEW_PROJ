@@ -921,7 +921,16 @@ The idea of the following fields are expressed below:
     • txnid                        : Local transaction id for edugorilla shared to users
     • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type                 : Name of payment gateway used
-    • order_status_book            : Status of the book order in transaction. True stands for completed order. False stands for pending order
+    • order_status_book            : Status of the book order in transaction.
+                                     This column can have following possible values:
+                                     null: For any transaction if book_id is not null and order_status_book is null. It indicates that we have recieved the order for book.
+                                     0:    Order Updated to Repro. This status indicates that we have successfully created order at Repro end.
+                                     1:    Invoice updated to Repro.
+                                     2:    Printed. This value indicates that we have recieved Printed status for book from Repro.
+                                     3:    Pick complete. Transporter has picked the book from REPRO.
+                                     4:    Shipped. This value indicates that the book has been shipped from repro and we'll find the awb no and transporter details in extra_order_data column.
+                                     5:    Delivered. This value indicates that book has been delivered.
+                                     6:    Rejected. Order has been rejected from REPRO.
     • order_status_pi              : Status of the PI order in transaction. True stands for completed order. False stands for pending order
     • order_processed_date_book    : Date the book was shipped to user
     • order_processed_date_pi      : Date P.I was scheduled with user
@@ -945,6 +954,10 @@ The idea of the following fields are expressed below:
                                   'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
                                   'book': <float>                       # 'book' key will only be there if book was purchased
+                              },
+                              book_order_info: {                        # 'book_order_info' key will only be there after order status has been updated from Repro end
+                                  'awb': <text>,
+                                  'transporter_name': <text> 
                               }
                           }
 
@@ -955,8 +968,8 @@ CREATE TABLE eg_%s_payment_transactions (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     package_id INTEGER,
-    pi_package_id INTEGER,
-    book_id INTEGER,
+    -- pi_package_id INTEGER,
+    -- book_id INTEGER,
     extra_order_data TEXT,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
@@ -969,15 +982,15 @@ CREATE TABLE eg_%s_payment_transactions (
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     ref_user_id INTEGER,
-    order_status_book BOOLEAN NOT NULL DEFAULT FALSE,
-    order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
-    order_processed_date_book TIMESTAMP WITH TIME ZONE,
-    order_processed_date_pi TIMESTAMP WITH TIME ZONE,
+    -- order_status_book INTEGER DEFAULT NULL,
+    -- order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
+    -- order_processed_date_book TIMESTAMP WITH TIME ZONE,
+    -- order_processed_date_pi TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
-    FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
-    FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    -- FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
+    -- FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
