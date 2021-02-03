@@ -4,7 +4,7 @@ from dateutil import tz
 from urllib.parse import urlencode
 
 import tornado.ioloop
-from tornado.web import authenticated
+from tornado.web import authenticated, escape
 
 from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation
 
@@ -214,6 +214,104 @@ class ECatalog_L2Single(BaseHandler):
         else:
             self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
+
+class CampaignLandingPage(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            if self.isMobile():
+                self.render('mobile/campaign_landing_page.html', r_data=self.eg_hosttable_meta)
+            else:
+                self.render('campaign_landing_page.html', r_data=self.eg_hosttable_meta)
+
+        elif action == 'get_details':
+            exam_id = int(self.get_argument('exam_id'))
+            book_id = self.get_argument('book_id', None)
+            pi_pack_id = self.get_argument('pi_pack_id', None)
+            ts_pack_id = self.get_argument('ts_pack_id', None)
+
+            response_ds = dict()
+            async with self.settings['pool'].acquire() as connection:
+                if pi_pack_id:
+                    pi_pack_id = int(pi_pack_id)
+                    # Get details for all PI package in given L2 and for pi_pack_id passed from frontend
+                    # It could be possible that passed pi_pack_id not available in given L2
+                    q = '''
+                        SELECT ID, pi_sessions_count, curr_price::FLOAT
+                        FROM eg_personal_interview_packages
+                        WHERE l2_id = $1 OR ID = $2 AND active;
+                        '''
+                    db_result_package_pi = await connection.fetch(q, exam_id, pi_pack_id)
+                    if db_result_package_pi:
+                        response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price']] for _ in db_result_package_pi]
+
+                if book_id:
+                    book_id = int(book_id)
+                    # Get details for all Books in given L2 and for book_id passed from frontend
+                    # It could be possible that passed book_id not available in given L2
+                    q = '''
+                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, price::FLOAT, all_img_links
+                        FROM eg_book_details
+                        WHERE l2_id = $1 OR ID = $2 AND flipkart_pod_status;
+                        '''
+                    db_result_book_details = await connection.fetch(q, exam_id, book_id)
+                    if db_result_book_details:
+                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['price'], _['all_img_links']] for _ in db_result_book_details]
+
+                if ts_pack_id:
+                    ts_pack_id = int(ts_pack_id)
+                    # Get all package details with same bundle_id as of ts_pack_id passed from frontend.
+                    q = '''
+                        SELECT EP.ID, EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INT
+                        FROM eg_exam_packages AS EP
+                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                        WHERE EP.bundle_id = (
+                            SELECT bundle_id FROM eg_exam_packages WHERE ID = $1
+                        ) AND EP.visibility = 9
+                        ORDER BY EPWL.pack_name, EP.validity;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_package_ts = await connection.fetch(q, ts_pack_id)
+                    if db_result_package_ts:
+                        response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
+
+                # Get tests count and total questions count grouped by L3.
+                l3_data_q = '''
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+                    LEFT JOIN eg_l3_tags AS EGLT ON EGLT.ID = ELTNM.l3_tag_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                    WHERE ETM.visibility = 9 AND L2.ID = $1 AND L4.origin_wl_id = $2
+                    GROUP BY L2.ID, L3.ID, l3_tag, ETM.lang_supported;
+                    ''' % self.eg_hosttable_prefix
+                db_result_l3_data = await connection.fetch(l3_data_q, exam_id, self.eg_hosttable_prefix)
+
+            response_ds['l3_data'] = dict()
+            if db_result_l3_data:
+                # As we are grouping be lang_supported in our query, it is possible that we get multiple rows for a single L3 
+                # To deal with that problem we are doing restructing as below. In which each l3_name will be a key in response_ds['l3_data'] dictionary
+                # And it's value will be an array holding data of that particular L3
+                response_ds['l2_name'] = db_result_l3_data[0]['l2_name']
+                for row in db_result_l3_data:
+                    if row['l3_name'] not in response_ds['l3_data']:
+                        response_ds['l3_data'][row['l3_name']] = [row['l3_name'], row['test_count'], row['total_questions'], row['l3_tag'], escape.json_decode(row['lang_supported'])]
+                    else:
+                        response_ds['l3_data'][row['l3_name']][1] += row['test_count']
+                        response_ds['l3_data'][row['l3_name']][2] += row['total_questions']
+                        # We append language code only if it is not already present in the array.
+                        for lang in escape.json_decode(row['lang_supported']):
+                            response_ds['l3_data'][row['l3_name']][4].append(lang) if lang not in response_ds['l3_data'][row['l3_name']][4] else response_ds['l3_data'][row['l3_name']][4]
+
+                response_ds['l3_data'] = list(response_ds['l3_data'].values())
+            self.write_api_response(response_ds)
+
+        else:
+            return self.settings['default_handler_class'].get(self)
 
 ##############################################
 # Test Application

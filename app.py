@@ -22,6 +22,7 @@ class Application(tornado.web.Application):
             (r"/exams/([0-9a-zA-Z-]+)/(\d+)", handlers.common.ECatalog_L0Single),
             (r"/ecatalog/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L1Single),
             (r"/tests/(\d+)/[0-9a-zA-Z-]+", handlers.common.ECatalog_L2Single),
+            (r"/succeed-in/[0-9a-zA-Z-]+", handlers.common.CampaignLandingPage),
             (r"/testapp/(\d+)", handlers.common.TestApp),
             (r"/quizapp/(\d+)", handlers.common.QuizApp),
             (r"/my_tests", handlers.common.MyTests),
