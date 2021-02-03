@@ -36,7 +36,7 @@ REPRO_API_URL = 'https://works.reproindialtd.com/api'
 REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjUzNCwiaXNMb25nRXhwaXJhdGlvblRpbWUiOnRydWUsInN1YiI6ImVkdWdvcmlsbGFAcmVwcm9pbmRpYS5jb20iLCJpYXQiOjE2MTA2ODA4ODh9.69J2DUY_DBYpWsaOA3T_TMQIQ-Ow5AjDGD-SoaoycAHalWvKDFYyiJcOEAkYFOP6vd3D9NT75wn9PtiG4KJ-jQ'
 VENDOR_ID_REPRO = 'V1100819'
 PARTNER_ID_REPRO = '-477-00'
-REPRO_ORDER_LOCATION = 'M57'
+REPRO_ORDER_LOCATION = 'M69'
 
 def generatePdfInvoice(order_id, order_data, pdf_file_path):
     '''
