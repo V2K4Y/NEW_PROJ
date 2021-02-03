@@ -80,7 +80,14 @@ function updateTestsTable(page_id=1) {
     }
 
     Promise.all(pending_promises).then(function() {
+        // Remove previous element of total questions display.
+        $('.card-header .que_total').remove();
         if(TEST_DATA['paged_results'].length) {
+            // Update total questions for checkbox filters
+            let checkbox = $('.card-header input[type=checkbox]:checked');
+            if (checkbox.length) {
+                    checkbox.parent().parent().parent().append(`<div class="que_total" style="position:relative; text-align:center;"><b>Total Questions: </b>${TEST_DATA['total_question_count']}</div>`);
+            }
             // Draw paginated data on table
             var html_table = generateTableHTML(TEST_DATA['paged_results'], TEST_DATA['total_affected_question']);
             // Update pagination numbers with correct URLs
@@ -125,8 +132,8 @@ function updateTestsTable(page_id=1) {
 }
 
 function generateTableHTML(filter_data, total_affected_questions) {
-    var html = "";
-    var prev_exam_names = null;
+    let html = "";
+    let prev_exam_names = null;
 
     var search_keyword = ($("#exam_name").val() || '').trim().toLowerCase();                                    // We turn it to lower case for case-insensitive highlighting
     function serachKeyHighlighter(full_name) {

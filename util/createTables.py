@@ -141,6 +141,8 @@ To store meta data of tests
         if the qc passed in L5 level then it will be true.
     • last_date_marks_updated
         Store the last date when marks for all questions of a test were updated
+    • total_question_count
+        Store the total no. of questions in a test
 
 Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateAllQcCompletedInEgTestMetaTable.py).
       1. qp_percent
@@ -178,6 +180,7 @@ CREATE TABLE eg_test_meta (
     last_date_qc_review_fail_activity TIMESTAMP WITH TIME ZONE,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     last_date_marks_updated TIMESTAMP WITH TIME ZONE,
+    total_question_count INTEGER DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
