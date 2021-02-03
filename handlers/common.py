@@ -8,7 +8,7 @@ from tornado.web import authenticated, escape
 
 from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation
 
-from .base import BaseHandler
+from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE
 
 ##############################################
@@ -216,6 +216,7 @@ class ECatalog_L2Single(BaseHandler):
 
 
 class CampaignLandingPage(BaseHandler):
+    @privdomainauthenticated
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -240,7 +241,7 @@ class CampaignLandingPage(BaseHandler):
                     q = '''
                         SELECT ID, pi_sessions_count, curr_price::FLOAT
                         FROM eg_personal_interview_packages
-                        WHERE l2_id = $1 OR ID = $2 AND active;
+                        WHERE (l2_id = $1 OR ID = $2) AND active;
                         '''
                     db_result_package_pi = await connection.fetch(q, exam_id, pi_pack_id)
                     if db_result_package_pi:
@@ -253,7 +254,7 @@ class CampaignLandingPage(BaseHandler):
                     q = '''
                         SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, price::FLOAT, all_img_links
                         FROM eg_book_details
-                        WHERE l2_id = $1 OR ID = $2 AND flipkart_pod_status;
+                        WHERE (l2_id = $1 OR ID = $2) AND flipkart_pod_status;
                         '''
                     db_result_book_details = await connection.fetch(q, exam_id, book_id)
                     if db_result_book_details:
