@@ -20,20 +20,21 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size = 1, max_size = 1)
-        async with pool.acquire() as connection:
-            async with connection.transaction():
-                # First drop the column so that we don't get conversion error.
-                q = '''
-                    ALTER TABLE eg_1_payment_transactions
-                    ALTER COLUMN order_status_book TYPE INTEGER USING order_status_book::INTEGER,
-                    ALTER COLUMN order_status_book SET DEFAULT NULL;
-                    '''
-                await connection.execute(q)
-                print(">> Deleted old order_status_book column!")
-                # Add column with new int as datatype.
-                q = "ALTER TABLE eg_1_payment_transactions ADD COLUMN order_status_book INTEGER DEFAULT NULL;"
-                await connection.execute(q)
-                print(">> Added column order_status_book with int as datatype!")
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            # Remove "NOT NULL" and "DEFAULT" constraint on column "order_status_book" and typecast to to INTEGER making the "TRUE" cases to 5, and "FALSE" as NULL
+            q = '''
+                ALTER TABLE eg_1_payment_transactions
+                    ALTER COLUMN order_status_book DROP NOT NULL,
+                    ALTER COLUMN order_status_book DROP DEFAULT;
+                '''
+            await connection.execute(q)
+            q = '''
+                ALTER TABLE eg_1_payment_transactions
+                    ALTER COLUMN order_status_book TYPE INTEGER USING CASE WHEN order_status_book = TRUE THEN 5 ELSE NULL END;
+                '''
+            await connection.execute(q)
 
 
 if __name__ == '__main__':
