@@ -918,7 +918,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                    (this is dealt beautifully by the admin option: "edit_question_continuity_data")
     '''
 
-    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
+    q = '''
+        SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage, ETM.total_question_count
+        FROM eg_tests AS ET
+        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+        WHERE ET.ID = $1
+        '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             res = await connection.fetchrow(q, L5_id)
@@ -929,6 +934,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     sect_data = escape.json_decode(res['sect_data'])
     lang_supported = escape.json_decode(res['lang_supported'])
     has_passage = res['has_passage']
+    # We either take total_question_count from db or 0 is it is null in db, which implies that question is being added to newly created test.
+    total_question_count = res['total_question_count'] if res['total_question_count'] else 0
     ##########################
 
     ##########################
@@ -1392,6 +1399,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
+                # We add 1 to total_question_count to account for 1 increased question in case of new question insertion
+                total_question_count += 1
             
             '''
             Change the passage key data according to passage add or delete.
@@ -1426,10 +1435,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
             sect_data = escape.json_encode(sect_data)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
-                    q = 'UPDATE eg_test_meta SET last_updated=NOW() WHERE ID=$1;'
-                    await connection.execute(q, L5_id)
+                    q = 'UPDATE eg_test_meta SET last_updated = NOW(), total_question_count = $1 WHERE ID = $2;'
+                    await connection.execute(q, total_question_count, L5_id)
                     if curr_q_no is None:
                         self.settings['log'].info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
                     else:
@@ -2325,8 +2334,10 @@ class DynamicTestCreation(BaseHandler):
                                 # Update que & ans in destination
                                 dest_sec_handle['sec_questions'].append(raw_que)
                                 new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
-                    # Ones everything is done. Update the sec_data
+                    # Ones everything is done. Update the sec_data and total_question_count for the test
+                    total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
+                        total_question_count += len(sec['sec_questions'])
                         sec_handle = new_l5_ds['sect_data'][sec['sec_id']]
                         sec_handle['q_count'] = len(sec['sec_questions'])
                         sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
@@ -2337,11 +2348,14 @@ class DynamicTestCreation(BaseHandler):
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
                     new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
                     async with connection.transaction():
-                        q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                        q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
+                        # Update total_question_count in eg_test_meta table
+                        q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2;"
+                        await connection.execute(q, total_question_count, new_l5_ds['id'])
                         if test_has_passages:
                             # Update "has_passage" if the test contained passages
-                            q = "UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;"
+                            q = "UPDATE eg_test_meta SET has_passage = $1 WHERE ID = $2;"
                             await connection.execute(q, True, new_l5_ds['id'])
                     return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
                 except Exception:
@@ -5966,7 +5980,7 @@ class ContentAllTest(BaseHandler):
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
                            L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
-                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT %s
+                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, SUM(ETM.total_question_count) OVER() as total_question_count %s
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
@@ -5976,6 +5990,7 @@ class ContentAllTest(BaseHandler):
             response_ds['count'] = total_l5_count
             response_ds['total_affected_question'] = 0
             response_ds['qc_last_update'] = qc_last_update
+            response_ds['total_question_count'] = q_data_res[0]['total_question_count'] if q_data_res else 0
 
             for db_row in q_data_res:
                 sect_data = escape.json_decode(db_row['sect_data'])
@@ -6179,12 +6194,17 @@ class DeleteQuestion(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         if action == 'deleteQuestion':
-            L5_id = self.get_body_argument('l5_id')
+            L5_id = int(self.get_body_argument('l5_id'))
             L5_Section = self.get_body_argument('L5_Section')
             qid = self.get_body_argument('qid')
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.total_question_count
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID = $1;
+                    '''
+                res = await connection.fetchrow(q, L5_id)
             # JSON parse
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])
@@ -6204,6 +6224,8 @@ class DeleteQuestion(BaseHandler):
                         # Update 'q_count' & 'max_marks' in sect_data
                         sect_data[L5_Section]['q_count'] -= 1
                         sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                        # Update total_question_count
+                        total_question_count = res['total_question_count'] - 1
                         break
 
             # Delete in 'answer'
@@ -6214,8 +6236,10 @@ class DeleteQuestion(BaseHandler):
             sect_data = escape.json_encode(sect_data)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
-                    await connection.execute(q, qdata, answer, sect_data, int(L5_id))
+                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
+                    await connection.execute(q, qdata, answer, sect_data, L5_id)
+                    q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2"
+                    await connection.execute(q, total_question_count, L5_id)
             return self.write_api_response("", True, msg="Question Deleted Successfully")
 
 class ajaxPackages(BaseHandler):
