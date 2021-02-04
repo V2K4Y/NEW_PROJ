@@ -156,7 +156,7 @@
 
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
-                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
+                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" {% if r_data.get('custom_header_color_code') %} style="background-color:{{r_data.get('custom_header_color_code')}}; border-radius:0px;" {% end %}>
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
                             <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
@@ -188,9 +188,9 @@
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
                                 {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                                <li><a ng-click="open_redeem_promo()">Activation Key</a></li>
+                                    <li><a ng-click="open_redeem_promo()" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>Activation Key</a></li>
                                 {% end %}
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login">Login </span></a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login {% if r_data.get('custom_header_color_code') %} custom_header {% end %}">Login </span></a>
                                     {% if r_data.get('whitelabel_priviledge_client') %}
                                     <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" > <span class="TsH_signUp">Signup</span></a>
                                         {% if r_data.get('social_login_google_cl_id') %}
@@ -205,23 +205,22 @@
                                     <a target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a>
                                     {% end %}
                                 </li>
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name"></span> <i class="fa fa-angle-down"></i> </a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Profile</a> </li>
                                         <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
-                                        <li><a target="_self" href="/logout" onclick="Moengage.destroy_session();
-"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
+                                        <li><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
                                     </ul>
                                 </li>
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal">
-                                    <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" >
+                                    <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>
                                         <i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }} <small style="display: block; text-align: center;">(10 AM to 7 PM)</small>
                                     </a>
                                 </li>
                                 {% else %}
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
+                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}><i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }}</a></li>
                                 {% end %}
                                 {% elif r_data.get('contact_email') %}
                                 <li class="tS_Phone_modal"><a id="phoneMenu" href="mailto:{{ r_data['contact_email'] }}"><i class="fa fa-envelope" aria-hidden="true"></i> {{ r_data['contact_email'] }}</a></li>

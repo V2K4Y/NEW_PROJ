@@ -35,7 +35,8 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'meta': ('homepage_title'),
         'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
-        'file_meta_keys': ('img')
+        'file_meta_keys': ('img'),
+        'custom_header': ('header_background_color')
     }
 }
 SETTINGS_META_KEYS = {
@@ -4695,6 +4696,12 @@ class ajaxCW_Homepage(BaseHandler):
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
 
+        elif self.get_argument('header_background_color', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
+                color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write_api_response(color_code)
+
         elif self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
             if self.get_argument('get_data', None) is not None:
@@ -4760,7 +4767,7 @@ class ajaxCW_Homepage(BaseHandler):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
-        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, title_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'homepage_title'
+        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, title_handle, custom_header_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'homepage_title', 'header_background_color'
 
         if self.get_argument(banner_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -4834,6 +4841,19 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+
+        elif self.get_argument(custom_header_handle, None) is not None:
+            #getting data from frontend
+            header_color = self.get_body_argument(custom_header_handle)
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                        VALUES($1, 'custom_header_color_code', $2)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, header_color)
 
         elif self.get_argument(homepage_black_strip_handle, None) is not None:
             if self.get_argument('save_final_json', None) is not None:

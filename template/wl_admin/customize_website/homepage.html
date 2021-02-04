@@ -101,6 +101,45 @@
     </div>
 
     <div class="col-md-10 col-sm-10">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Customized Header</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" id="form_4">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="header_background_color">Header Color</label>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <select class="form-control" id="header_background_color" name="header_background_color" onchange="preview_header_color();" required>
+                                        <option value="">Default</option>
+                                        <option value="#000000">Background 1</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview_header" class="preview_home_color"></div>
+                                </div>
+                            </div>
+                            <div class="help-block text-muted">Background color used on header</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" id="submit_header_color" type="button" onclick="sendHeaderDetails();">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <input type="submit" style="display: none;">
+                    <button class="btn btn-sm btn-danger" id="reset_header_color" type="button" onclick="resetHeaderDetails();">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-10 col-sm-10">
         <div id="masthead" class="card" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
