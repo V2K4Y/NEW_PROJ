@@ -236,69 +236,69 @@
             <!-- ################## New Header ##################### -->
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
-                <div class="tsN_head-one">
+                <div class="tsN_head-one" {% if r_data.get('custom_header_color_code') %} style="background:{{ r_data.get('custom_header_color_code') }} !important;" {% end %}>
                     <a class="tsN_headLogo" href="/" target="_self">
                         <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">
-                          <div class="tsN_IconNav" ng-init="showSearch = false;">
-                                <span class="H_container">
-                                    <div class="TS_search" ng-click="showSearch = true"></div>
-                                </span>
-                                <div class="srch_open" id="Slide_Div" ng-show="showSearch">        
-                                    <form class="mbH_exam_search">
-                                        <div class="input-group add-on">
-                                            <div class="input-group-btn">
-                                                <button class="btn btn-default Ts_Back" ng-click="showSearch = false">
-                                                    <svg class="svg-icon" viewBox="0 0 20 20">
-                                                        <path fill="" d="M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0
-                                                        L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109
-                                                        c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483
-                                                        c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788
-                                                        S18.707,9.212,18.271,9.212z"></path>
-                                                    </svg>
-                                                </button>
-                                              </div>
-                                              <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                              <div class="testS_examSearch_list">
-                                                    <div ng-show="examSearchLoadingHead">
-                                                        <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="loader_img">
-                                                    </div>
-                                                    <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
-                                                        <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                            <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
-                                                        </ul>
-                                                        <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
-                                                            <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
-                                                        </ul>
-                                                    </div>
-                                              </div>
-                                              <div class="input-group-btn">
-                                                <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
-                                                    <svg class="svg-icon" viewBox="0 0 20 20">
-                                                        <path fill="" d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
-                                                            c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
-                                                            c0.266,0.268,0.699,0.268,0.965,0C19.396,18.863,19.396,18.431,19.129,18.164z M8.567,15.028c-3.568,0-6.461-2.893-6.461-6.461
-                                                            s2.893-6.461,6.461-6.461c3.568,0,6.46,2.893,6.46,6.461S12.135,15.028,8.567,15.028z"></path>
-                                                    </svg>
-                                                </button>
-                                                <button class="btn btn-default srch-close" style="display: none;">
-                                                     &#10005;
-                                                </button>
-                                              </div>
+                        <div class="tsN_IconNav" ng-init="showSearch = false;">
+                            <span class="H_container {% if r_data.get('custom_header_color_code') %} custom_header {% end %}">
+                                <div class="TS_search" ng-click="showSearch = true"></div>
+                            </span>
+                            <div class="srch_open" id="Slide_Div" ng-show="showSearch">
+                                <form class="mbH_exam_search">
+                                    <div class="input-group add-on">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-default Ts_Back" ng-click="showSearch = false">
+                                                <svg class="svg-icon" viewBox="0 0 20 20">
+                                                    <path fill="" d="M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0
+                                                    L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109
+                                                    c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483
+                                                    c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788
+                                                    S18.707,9.212,18.271,9.212z"></path>
+                                                </svg>
+                                            </button>
                                         </div>
-                                    </form>
-                                  </div>
-                              <span class="tsN_lang" style="display: none;">
-                                  <a href="" class="changeLang tsN_eng"></a>
-                                  <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
-                              </span>
-                              <span class="tsN_openTab" onclick="openNav()">&#9776;</span>
-                          </div>
+                                        <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+                                        <div class="testS_examSearch_list">
+                                            <div ng-show="examSearchLoadingHead">
+                                                <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="loader_img">
+                                            </div>
+                                            <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
+                                                <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
+                                                    <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{!list.name}}"><a target="_self" ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}" alt="icon" class="img-responsive lozad">{{!list.name}}</a></li>
+                                                </ul>
+                                                <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
+                                                    <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="input-group-btn">
+                                        <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
+                                            <svg class="svg-icon" viewBox="0 0 20 20">
+                                                <path fill="" d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
+                                                    c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
+                                                    c0.266,0.268,0.699,0.268,0.965,0C19.396,18.863,19.396,18.431,19.129,18.164z M8.567,15.028c-3.568,0-6.461-2.893-6.461-6.461
+                                                    s2.893-6.461,6.461-6.461c3.568,0,6.46,2.893,6.46,6.461S12.135,15.028,8.567,15.028z"></path>
+                                            </svg>
+                                        </button>
+                                        <button class="btn btn-default srch-close" style="display: none;">
+                                                &#10005;
+                                        </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <span class="tsN_lang" style="display: none;">
+                                <a href="" class="changeLang tsN_eng"></a>
+                                <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
+                            </span>
+                            <span class="tsN_openTab {% if r_data.get('custom_header_color_code') %} custom_header {% end %}" onclick="openNav()">&#9776;</span>
+                        </div>
                     </div>
                 </div>
 
-        
+
                 <!--activation div open -->
                 <div class="modal fade tsN_activtModal" id="ActivationPopup" role="dialog">
                     <div class="modal-dialog">

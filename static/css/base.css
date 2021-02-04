@@ -4443,6 +4443,10 @@ div.our-partners > a > span {
   .EgPayment_method {
      margin: 5px 0 0 0;
   }
+  .custom_header {
+    filter: invert(100%);
+    font-weight: bold;
+  }
   @media (min-width: 768px) and (max-width: 810px) {
       .TsH_Navigation {
           padding: 6px 8px;

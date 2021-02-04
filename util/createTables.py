@@ -3169,6 +3169,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             • client_onboard_amount
               The amount of rupees paid by client at the time of onboarding
               (this value is exclusive of GST)
+            • custom_header_color_code
+              Custom header color code to change the portal header color
     '''
 
     async with pool.acquire() as connection:
