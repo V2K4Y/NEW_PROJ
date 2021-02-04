@@ -1,14 +1,16 @@
 .sub_header {
     background-image: url('../images/campaign_landing_page/Banner.png');
+    background-color: #78163B;
     background-repeat: no-repeat; 
     background-size: cover;
     color: #ffffff;
-    height: 400px;
+    min-height: 400px;
     width: 100%;
 }
 @media (max-width: 500px) {
     .sub_header {
         background-image: url('../images/campaign_landing_page/banner_mob.png');
+        background-color: #78163B;
         text-align: center;
         line-height: 1;
         height: 600px;
@@ -63,7 +65,6 @@ footer {
     display: none;
 }
 .sub_header_content_box {
-    height: 400px;
     display: flex;
     flex-direction: column;
     align-content: center;
@@ -485,7 +486,7 @@ footer {
     background-image: url('../images/campaign_landing_page/trusted-by-desktop.png');
     background-size: 100%;
     background-repeat: no-repeat;
-    height: 160px;
+    height: 200px;
     
 }
 .banner_block {
@@ -594,7 +595,7 @@ footer {
         padding: auto;
         flex-direction: row;
         height: 120px;
-        padding-left: 25px;
+        padding-left: 0;
         text-align: center;
         padding-top: 20px;
     }

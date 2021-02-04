@@ -137,7 +137,7 @@
 		if(exam_id !== null) {
 			query_parameters['exam_id'] = exam_id;
 		} else {
-			alert('You do not have l2 id!');
+			console.log('You do not have l2 id!');
 		}
 		if(ts_pack_id !== null) {
 			query_parameters['ts_pack_id'] = ts_pack_id;
@@ -152,6 +152,7 @@
 			$http({ method:'GET', url: '/succeed-in/api', params: query_parameters}).then(function(response) {
 				let data = response.data;
 				if(data.status) {
+					$(document).prop('title', `Complete Success Package for : ${data.result.data.l2_name}: Test Series + Books + Mock Interviews`);
 					$scope.bundle_package = data.result.data;
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
@@ -176,6 +177,7 @@
 						$scope.selected_package.book.id = $scope.book_details[0];
 						$scope.selected_package.book.pack = $scope.book_details;
 					}
+					$scope.moengage_user_visit();
 					$scope.l2_name = data.result.data.l2_name;
 					if($(window).width() < 500 ) {
 						setTimeout(function() {
@@ -268,6 +270,8 @@
 			}
 		}
 		$scope.openShippingDetailsForm = function() {
+			$scope.moengage_add_to_cart();
+			$scope.moengage_checkout();
 			if(!$scope.book_details) {
 				$scope.razorpay_st1();
 			} else {
@@ -325,7 +329,7 @@
 				}
 			},
 			function (err) {
-				console.log(err)
+				$scope.moengage_payment_failure();
 				console.log('Something went wrong! Please try again later!');
 				$scope.payment_loading = false;
 			});
@@ -349,15 +353,18 @@
 			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
+						$scope.moengage_payment_complete();
 						location.href = '/payment/success?q=' + response.data.result.data.uri;
 					}
 				} else {
 					console.log('Something went wrong! Please try again later!');
+					$scope.moengage_payment_failure();
 					$scope.payment_loading = false;
 				}
 			},
 			function (error) {
 				console.log('Something went wrong! Please try again later!');
+				$scope.moengage_payment_failure();
 				$scope.payment_loading = false;
 			});
 		};
@@ -447,6 +454,7 @@
 			password: null
 		}
 		$scope.login = function() {
+			$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
 			$scope.login_loading = true;
 			var req = {method:'POST', url:"/api/v1/auth/login", data:$scope.signin_details, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response) {
@@ -457,18 +465,20 @@
 						$scope.login_loading = false;
 					}
 					else {
-						console.log(response)
-						alert('err');
 						$scope.login_loading = false;
+						$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= response.data.msg);
+						//alert(response.data.msg);
 					}
 				}
 			},
 			function(error) {
 				console.log("Something went wrong! Please try again later!");
 				$scope.login_loading = false;
+				$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= error);
 			});
 		};
 		$scope.signup = function() {
+			$scope.moengage_user_authorization(auth_type='signup', source='edugorilla', error= null);
 			$scope.login_loading = true;
 			var req = {method: 'POST',url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response) {
@@ -484,13 +494,15 @@
 					}
 				}
 				else {
-					alert(response.data.msg);
 					$scope.login_loading = false;
+					$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= response.data.msg);
+					//alert(response.data.msg);
 				}
 			},
-			function(){
+			function(error){
 				console.log("Something went wrong! Please try again later!!!");
 				$scope.login_loading = false;
+				$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= error);
 			});
 		};
 		$scope.applyCoupon = function (coupon_code) {
@@ -514,10 +526,12 @@
 					$scope.coupon_discount = response.data.result.data.discount;
 					$scope.coupon_loading = false;
 					$scope.coupon_applied = true;
+					$("#coupon_input").prop('disabled', true);
+					$("#coupon_button").prop('disabled', true);
 				}
 				else {
 					$scope.coupon_loading = false;
-					alert('coupon failed!')
+					//alert('coupon failed!')
 				}	
 			},
 	        function(error) {
@@ -565,5 +579,118 @@
 				console.log("Something went wrong! Please try again later!");
 			});
 		};
+
+		// MoEngage Event Triggering
+		const get_moengage_ts_validity = () => {
+			let ts_validity = null;
+			if($scope.selected_package.ts_package.id !== null) {
+				ts_validity = $scope.selected_package.ts_package.pack[4];
+			}
+			return ts_validity;
+		}
+		const get_moengage_pi_session = () => {
+			let pi_session = null;
+			if($scope.selected_package.pi_package.id !== null) {
+				pi_session = $scope.selected_package.pi_package.pack[1];
+			}
+			return pi_session;
+		}
+		const get_user_device_source = () => {
+			let source = 'desktop';
+			if($(window).width() < 500) {
+				source = 'mobile';
+			}
+			return source;
+		}
+		// User has visited marketing page (event should fire when page is loaded)
+		$scope.moengage_user_visit = function () {
+			Moengage.track_event('on_dynamic_page', {
+				'exam_id': exam_id,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'source': get_user_device_source()
+			});
+		}
+		$scope.moengage_user_authorization = function(auth_type, source, error) {
+			let event_type = null;
+			if(auth_type === 'signin') event_type = 'dynamic_login';
+			if(auth_type === 'signup') event_type = 'dynamic_signup';
+			Moengage.track_event(event_type, {
+				'exam_id': exam_id,
+				'type': error === null ? 'success' : 'failed',
+				'source': source,
+				'error': error
+			});
+		}
+		// User clicked on the ‘BUY_NOW’ button. 
+		$scope.moengage_buy_now = function() {
+			Moengage.track_event('dynamic_buy_now', {
+				'exam_id': exam_id,
+				'exam_name': $scope.l2_name,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'amount':$scope.getTotalAmount()
+			});
+		}
+		// Visited ‘Add_To_Cart’ screen & can edit his/her cart content. Track the last edits done by the users.
+		$scope.moengage_add_to_cart = function() {
+			Moengage.track_event('dynamic_addtocart', {
+				'exam_id': exam_id,
+				'exam_name': $scope.l2_name,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'amount':$scope.getTotalAmount()
+			});
+		}
+		// Click on the ‘Checkout’ button. This will be marked as ‘payment_initate’. Note- This method is called in openShippingDetailsForm() method.
+		$scope.moengage_checkout = function() {
+			Moengage.track_event('dynamic_checkout', {
+				'exam_id': exam_id,
+				'exam_name': $scope.l2_name,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'amount':$scope.getTotalAmount()
+			});
+		}
+		// User has completed the payment. This will be marked as ‘payement_complete’.
+		$scope.moengage_payment_complete = function() {
+			Moengage.track_event('dynamic_paymentcomplete', {
+				'exam_id': exam_id,
+				'exam_name': $scope.l2_name,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'coupon_codeamount': $scope.coupon_discount,
+				'payment_gateway': 'razorpay'
+			});
+		}
+		// User payment is cancelled or failed. This will be marked as ‘payement_failure’.
+		$scope.moengage_payment_failure = function() {
+			Moengage.track_event('dynamic_paymentfailure', {
+				'exam_id': exam_id,
+				'exam_name': $scope.l2_name,
+				'ts_pack_id': ts_pack_id,
+				'ts_validity': get_moengage_ts_validity(),
+				'book_pack_id': book_id,
+				'pi_pack_id': pi_pack_id,
+				'pi_session':get_moengage_pi_session(),
+				'coupon_codeamount': $scope.coupon_discount,
+				'payment_gateway': 'razorpay'
+			});
+		}
 	}]);
 })(angular);

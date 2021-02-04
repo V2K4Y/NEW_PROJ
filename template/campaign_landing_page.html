@@ -1,7 +1,7 @@
 {% extends base.template %}
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<title>Campaign Landing Page</title>
+	<title>Complete Success Package of Test Series + Books + Mock Interviews</title>
 	<meta name="description" content="Campaign Landing Page"/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
 	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
@@ -14,7 +14,6 @@
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
-	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
 	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="author" content="{{ r_data['name_brand'] }}"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -41,7 +40,10 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
-	
+	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+	<script src="https://apis.google.com/js/platform.js" async defer></script>
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
 
 {% end %}
 
@@ -65,7 +67,7 @@
 					<br>
 					<div style="line-height: 1.5;">
 						<s style="font-size: 20px;">₹{{!book_details[2]+package.pi_package[2]+package.ts_package[3]}}</s><span> </span><span style="font-size: 60px; font-weight: bolder;">₹{{!book_details[2]+package.pi_package[2]+package.ts_package[2]}}</span><br><br>
-						<button class="btn btn-lg" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
+						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 				</div>
 			</div>
@@ -234,7 +236,7 @@
 				<br> -->
 				<div>
 					<div class="col-xs-12 col-sm-12 col-md-4">
-						<div class="testimonial_sub_heading">Revered among the students</div>
+						<div class="testimonial_sub_heading" ng-bind='vernacularStaticTextContent["testimonial"][0]'></div>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-8">
 						<div id="testimonial_autoscroll_x">
@@ -305,19 +307,19 @@
 					<div class="android_text">
 						<p style="font-size: 35px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][0]'></span> {{!l2_name}} <br><span ng-bind='vernacularStaticTextContent["mobile_app"][1]'></span></p>
 						<p style="font-size: 15px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][2]'></span><br><span ng-bind='vernacularStaticTextContent["mobile_app"][3]'></span></p>
-						<div class="android_button" style="margin-top:20px;"><button class="btn btn-lg"  data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["mobile_app"][4]'></button></div>
+						<div class="android_button" ng-click="moengage_buy_now()" style="margin-top:20px;"><button class="btn btn-lg"  data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["mobile_app"][4]'></button></div>
 					</div>
 					<img class="android_phone" src="{{ static_url('images/campaign_landing_page/6.png')}}">
 				</div>
 			</div>
 		</div>
-		<div style="margin-bottom: 50px; transform: translateY(-30px); opacity: 0.5;">
+		<div style="margin-bottom: 50px; transform: translateY(-30px);">
 			<div class="container">
 				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2></h2>
+					<div class="col-xs-12 col-sm-12 col-md-12" style="transform: translateX(-15px); margin-bottom: 15px;">
+						<p style="font-size:34px; font-weight:bolder; margin-left:0; padding-left: 0;" ng-bind='vernacularStaticTextContent["media_highlights"][0]'></p>
 					</div>
-					<div class="row Nhm_Mda">
+					<div class="row Nhm_Mda" style="opacity: 0.5;">
 						<div class="col-xs-3 col-sm-2 col-md-2 NwH_mediaC">
 							<a class="NwH_MediaImg" target="_blank">
 								<img data-src="{{ static_url('images/as_seen_on/money-control.png') }}" class="img-responsive lozad" alt="money control image">
@@ -364,7 +366,7 @@
 					</p>
 				</div>
 				<div class="price_info" style="padding: 10px;">
-					<button class="btn btn-lg" id="animate-shake" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
+					<button class="btn btn-lg" id="animate-shake" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 				</div>
 			</div>
 		</div>
@@ -460,14 +462,15 @@
 								<!-- <span class="md_package_text_bold" style="color: #2ab381;font-size: 10px;">Save extra 10%</span> -->
 								<br>
 								<div class="form-group coupon_input">
-									<input ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
+									<input id="coupon_input" ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
 								</div>
 							</div>
 							<div style="margin-top: 15px;">
-								<button type="submit" class="btn btn-md" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!coupon_loading && !coupon_applied">APPLY</span><span ng-if="coupon_loading">LOADING</span><span ng-if="coupon_applied">APPLIED</span></button>
+								<button id="coupon_button" type="submit" class="btn btn-md" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!coupon_loading && !coupon_applied">APPLY</span><span ng-if="coupon_loading">LOADING</span><span ng-if="coupon_applied">APPLIED</span></button>
 							</div>
 						</form>
 						<div>
+							<!-- MoEngage checkout event is called inside openShippingDetailsForm() method-->
 							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="openShippingDetailsForm()" style="color: #fff; background-color:#2ab381; border-radius:0;padding: 10px;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
 						</div>
 					</div>
@@ -578,6 +581,14 @@
 			</div>
 		</div>
 		<script>
+			function moengage_o_auth_signin (source, error) {
+				Moengage.track_event("dynamic_login ", {
+					"type":  error === null ? 'success' : 'failed',
+					"source": source,
+					"error": error,
+					"exam_id": $('.exam_name_text').text()
+				});
+			}
 			function onSignIn (googleUser) {
 				var profile = googleUser.getBasicProfile();
 				var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
@@ -594,6 +605,7 @@
 							console.log('Fired!!');
 						});
 						if(data.status) {
+							moengage_o_auth_signin(source = 'google', error = null);
 							location.reload();
 						}
 					}
@@ -603,6 +615,7 @@
 				xhttp.send(data);
 			}
 			function onFailure () {
+				moengage_o_auth_signin(source = 'google', error = error);
 				console.log("Failed!!");
 			}
 	
@@ -632,6 +645,7 @@
 					xhttp.onreadystatechange = function() {
 						if (this.readyState == 4 && this.status == 200) {
 							var data = JSON.parse(xhttp.responseText);
+							moengage_o_auth_signin(source = 'facebook', error = null);
 							location.reload();
 						}
 					};
@@ -641,8 +655,5 @@
 				});
 			}
 		</script>
-		<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
-		<script src="https://apis.google.com/js/platform.js" async defer></script>
-		<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 	</div>
 {% end %}
