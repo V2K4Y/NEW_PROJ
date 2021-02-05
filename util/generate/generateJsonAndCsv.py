@@ -94,7 +94,7 @@ def restructureJsonData():
         output_folder = JSON_FOLDER_PATH.replace("raw_static_content_json", "final_static_text_json")
         if not os.path.exists(output_folder):
             os.makedirs(output_folder)
-        with open(file_name, "r") as f:
+        with open(file_name, "r", encoding="utf-8") as f:
             dict_ds = json.load(f)
         content= dict_ds['content']
         for lang_code in dict_ds["available_langs"]:
