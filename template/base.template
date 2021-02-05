@@ -500,13 +500,13 @@
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">STUDENT</p>
+                        <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}">Blog</a></li>
                         </ul> 
                     </div>
                     <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">BUSINESS</p>
+                        <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
                         </ul>
@@ -743,6 +743,13 @@
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
+    <script>
+    if(window.location.host === 'app.onlinepcmb.com') {
+        // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
+        $('#footer_article_heading_student').html("Blogs to Why Online PCMB");
+        $('#footer_article_heading_business').html("Advertise with us to Achivers");
+    }
+    </script>
 </body>
 
 </html>
