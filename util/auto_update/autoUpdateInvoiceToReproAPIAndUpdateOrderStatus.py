@@ -168,13 +168,13 @@ async def updateOrderStatus(pool, get_status_order_ids):
     '''
     # order_status_eg_repro_mapping stores the mapping for order status which represent same things. key is order status for EG and its value is the corresponding order status or REPRO.
     order_status_eg_repro_mapping = {
-        1: "2",                      # Order confirmed to repro and updated invoice. Although repro will give status "2" even without uploading invoice but we are not passing any order to this funciton whose invoice is not yet updated.
-        2: "7",                      # Book is printed
-        3: "10"                      # Pick complete.
+        1: 2,                      # Order confirmed to repro and updated invoice. Although repro will give status "2" even without uploading invoice but we are not passing any order to this funciton whose invoice is not yet updated.
+        2: 7,                      # Book is printed
+        3: 10                      # Pick complete.
     }
     database_repro_order_status_mapping = {
-        "7": 2,                     # Book Printed.
-        "10": 3,                    # Pick complete.
+        7 : 2,                     # Book Printed.
+        10 : 3,                    # Pick complete.
     }
     repro_get_order_status_url = "%s/reproSeller/v1/getOrderStatus" % REPRO_API_URL
     req_headers = {
@@ -202,7 +202,7 @@ async def updateOrderStatus(pool, get_status_order_ids):
                 new_order_status = res_data['data']['orders'][0]['status']
                 if new_order_status == order_status_eg_repro_mapping[order[1]]:         # We are checking if the status is changed or not.
                     continue
-                if new_order_status == "13":
+                if new_order_status == 13:
                     get_order_shipment_details_list.append(order[0])
                 else:
                     update_order_status_list.append([database_repro_order_status_mapping[new_order_status], order[0]])
