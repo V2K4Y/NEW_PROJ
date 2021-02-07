@@ -480,7 +480,7 @@ class L3Tagging(BaseHandler):
                 q = 'SELECT tag_name, ID FROM eg_l3_tags;'
                 l3_tags = await connection.fetch(q)
                 q = '''
-                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.l3_tag_id AS l3_tag_id, ELTNM.question_tags AS question_tags
+                    SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.l3_tag_id AS l3_tag_id
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = ES.ID
@@ -490,7 +490,7 @@ class L3Tagging(BaseHandler):
 
             response_ds = dict()
             response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
-            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['l3_tag_id'] if _['l3_tag_id'] else None, _['question_tags'] if _['question_tags'] else None] for _ in l3_tag_id_data]
+            response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['l3_tag_id'] if _['l3_tag_id'] else None] for _ in l3_tag_id_data]
 
             return self.write_api_response(response_ds)
 
@@ -502,9 +502,9 @@ class L3Tagging(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    INSERT INTO eg_l3_tag_name_mapping(l3_id, l3_tag_id, question_tags)
-                    VALUES($1, $2, $3)
-                    ON CONFLICT(l3_id) DO UPDATE SET l3_tag_id = $2, question_tags = $3;
+                    INSERT INTO eg_l3_tag_name_mapping(l3_id, l3_tag_id)
+                    VALUES($1, $2)
+                    ON CONFLICT(l3_id) DO UPDATE SET l3_tag_id = $2;
                     '''
                 await connection.executemany(q, tag_data)
 
@@ -1844,6 +1844,17 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
+                    SELECT EGQT.ID, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
+                    INNER JOIN eg_sections AS ES ON ES.exam_id = ELM.l2_id
+                    INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID = $1 AND ETM.origin_wl_id = $2;
+                    '''
+                tag_res = await connection.fetch(q, int(L5_id), self.eg_hosttable_prefix)
+
+                q = '''
                     SELECT ET.sect_data, ETM.lang_supported, ET.qdata
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1851,17 +1862,13 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                     '''
                 res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
+        sec_topic = dict()
+        if tag_res:
+            sec_topic = {_['id']: _['tag_name'] for _ in tag_res}
         if res:
             sect = escape.json_decode(res['sect_data'])[L5_Section]
             qdata = escape.json_decode(res['qdata'])
-            sec_topic = None
-            for section in qdata['sec_details']:
-                if section['sec_id'] == L5_Section:
-                    if 'sec_topic' in section:
-                        sec_topic = section['sec_topic']
-                    break
 
-            qdata = escape.json_decode(res['qdata'])
             data = {
                 'slug_pos': sect['slug_pos'],
                 'slug_neg': sect['slug_neg'],
@@ -1898,10 +1905,20 @@ class updateAjaxQuePreload(BaseHandler):
             'qc_details': None
         }
         q_no = int(self.get_argument('q_no'))
+        L2_id = int(self.get_argument('qs_L2'))
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
         async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT EGQT.ID, EGQT.tag_name
+                FROM eg_global_question_tags AS EGQT
+                INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
+                WHERE ELM.l2_id = $1;
+                '''
+            tag_res = await connection.fetch(q, L2_id)
+            q_data['sec_topic'] = {_['id']: _['tag_name'] for _ in tag_res}
+
             q = '''
                 SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
                 FROM eg_tests AS ET
@@ -1922,8 +1939,6 @@ class updateAjaxQuePreload(BaseHandler):
                 answer = escape.json_decode(res['answer'])
                 for sec_node in qdata['sec_details']:
                     if sec_node['sec_id'] == L5_Section:
-                        if 'sec_topic' in sec_node:
-                            q_data['sec_topic'] = sec_node['sec_topic']
 
                         if 0 <= q_no < len(sec_node['sec_questions']):
                             que_node = sec_node['sec_questions'][q_no]
@@ -3776,6 +3791,148 @@ class FixPassageOrderSign(BaseHandler):
         return self.write_api_response(1)
 
 
+class GlobalTagging(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/global_tagging.html")
+
+        elif action == 'add_global_question_tags':
+            return self.render("admin/add_global_question_tags.html")
+
+        elif action == 'assign_tags_with_l2':
+            return self.render("admin/l2_tagging.html")
+
+        elif action == 'get_global_tags_data':
+            page = int(self.get_argument('page', 1))
+            max_items_per_page = 50
+            offset = (page - 1) * max_items_per_page
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT tag_name as tag, date_created, COUNT(1) OVER() AS total_row_count
+                    FROM eg_global_question_tags
+                    ORDER BY date_created DESC
+                    LIMIT $1 OFFSET $2;
+                    '''
+                res = await connection.fetch(q, max_items_per_page, offset)
+            response_ds = {
+                'tag_data': [[_['tag'], str(_['date_created'])] for _ in res],
+                'total_rows': res[0]['total_row_count'] if res else 0,
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_l2_data_with_tags':
+            l2_id = int(self.get_argument('l2_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EGT.ID, EGT.tag_name
+                    FROM eg_global_question_tags as EGT
+                    INNER JOIN eg_l2_tags_mapping AS ELTM ON ELTM.tag_id = EGT.id
+                    WHERE ELTM.l2_id = $1;
+                    '''
+                tag_data = await connection.fetch(q, l2_id)
+
+            response_ds = []
+            if tag_data != None:
+                response_ds = [(_['id'], _['tag_name']) for _ in tag_data]
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'save_global_tags':
+            tags_list = escape.json_decode(self.get_body_argument('tags'))
+            update_data = [tag.strip() for tag in tags_list]
+            added_data = 0
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    for tag in update_data:
+                        q = '''
+                            INSERT INTO eg_global_question_tags(tag_name)
+                            VALUES($1)
+                            ON CONFLICT (tag_name) DO NOTHING;
+                            '''
+                        res = await connection.execute(q, tag)
+                        added_data += (int(res[-1]))
+            if added_data < len(update_data):
+                if len(update_data) == 1:
+                    return self.write_api_response("", False, "Tag already available in the database")
+                else:
+                    return self.write_api_response("", False, "Some of the tags were already available in database, others were added")
+            self.write_api_response(1)
+
+        elif action == 'search_l2_tag':
+            # This action is used to search the tags from table "eg_global_question_tags"
+            keyword = self.get_body_argument('keyword')
+            # Empty keyword check
+            if not keyword:
+                return self.write_api_response("", False, "No keyword provided")
+
+            primary_search_keyword = await self.sanitize_input(keyword)
+            primary_search_keyword = primary_search_keyword.strip()
+            if len(primary_search_keyword) < 3:
+                return self.write_api_response("", False, "Keyword should be atleast 3 characters in length")
+
+            primary_search_keyword = '%'+primary_search_keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, tag_name FROM eg_global_question_tags WHERE tag_name ILIKE $1;'
+                match_tags = await connection.fetch(q, primary_search_keyword)
+
+            # Create and return API response
+            response_ds = []
+            for tag in match_tags:
+                response_ds.append({
+                    "id": tag['id'],
+                    "tag_name": tag['tag_name']
+                })
+            self.write_api_response(response_ds)
+
+        elif action == 'save_l2_tags':
+            l2_id = int(self.get_body_argument('l2_id'))
+            tag_ids = escape.json_decode(self.get_body_argument('tag_ids'))
+
+            added_data = 0
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    for tag_id in tag_ids:
+                        q = '''
+                            INSERT INTO eg_l2_tags_mapping(l2_id, tag_id)
+                            VALUES($1, $2)
+                            ON CONFLICT (l2_id, tag_id) DO NOTHING;
+                            '''
+                        res = await connection.execute(q, l2_id, int(tag_id))
+                        added_data += (int(res[-1]))
+            if added_data < len(tag_ids):
+                if len(tag_ids) == 1:
+                    return self.write_api_response("", False, "Tag already assigned to this L2.")
+                else:
+                    return self.write_api_response("", False, "Some of the tags were already assigned to this L2, others were assigned")
+            self.write_api_response(1)
+
+        elif action == 'delete_l2_tag':
+            l2_id = int(self.get_body_argument('l2_id'))
+            tag_id = int(self.get_body_argument('tag_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        DELETE FROM eg_l2_tags_mapping
+                        WHERE l2_id = $1 AND tag_id = $2 AND last_used_date IS NULL;
+                        '''
+                    res = await connection.execute(q, l2_id, tag_id)
+                    if int(res[-1]) == 0:
+                        return self.write_api_response("", False, "Tag was not deleted because it is used in this L2.")
+            self.write_api_response(1)
+
+
 class ActivateAllTests(BaseHandler):
     @privdomainauthenticated
     @techTeam
@@ -3832,7 +3989,6 @@ class ReportedQuestionsAnalytics(BaseHandler):
     @userLevel6
     async def post(self):
         action = self.get_argument('action')
-
         from_date = self.get_body_argument('from_date')
         to_date = self.get_body_argument('to_date')
         from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
