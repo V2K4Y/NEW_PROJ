@@ -116,7 +116,7 @@ class ImportFromDoc(BaseHandler):
             import_msg = self.get_argument('import_msg', '')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3";
+                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3;"
                     await connection.execute(q, import_status, import_msg, import_id)
             self.write_api_response(1)
         elif action == "update_l5_id":
@@ -129,7 +129,7 @@ class ImportFromDoc(BaseHandler):
             L5_id = int(self.get_argument('L5_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2";
+                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2;"
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
         elif action == "submit_docx_to_import":
@@ -646,11 +646,6 @@ class AddQuestion(BaseHandler):
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
 
         '''
-        "qa_topic_id" and "qa_difficulty_id" will be stored in strong form so that explicit type conversion can be avoided each time while accessing the respected ids. In "JSON", key has to be string
-        and storing the "qa_topic_id" and "qa_difficulty_id" by converting to integer will force to convert these values every time to integer while accessing, which impose extra overhead.
-        '''
-
-        '''
         "edit_delete_passage" can be in following states:
             a. None     - No change to passage state
             b. 1        - Passage is edited
@@ -709,13 +704,27 @@ class AddQuestion(BaseHandler):
         if duplicate_into_other == "1": duplicate_into_other = True
         else:                           duplicate_into_other = False
 
-        # Basic checks
+        ########################################################
+        # Basic checks and type conversions
+        # Check for "L5"
         if not L5.isdigit():
             return self.write("<h1>Incorrect L5</h1>")
-        if q_no is not None and not q_no.isdigit():
-            return self.write("<h1>Incorrect q_no</h1>")
+        L5 = int(L5)
+        # Check for "q_no"
+        if q_no is not None:
+            if not q_no.isdigit():
+                return self.write("<h1>Incorrect q_no</h1>")
+            q_no = int(q_no)
+        # Check for "qa_topic_id"
+        if qa_topic_id is not None:
+            if not qa_topic_id.isdigit():
+                return self.write("<h1>Incorrect qa_topic_id</h1>")
+            qa_topic_id = int(qa_topic_id)
+        # Check for "lang_code"
         if not lang_code.isdigit():
             return self.write("<h1>Incorrect language code</h1>")
+        ########################################################
+
         try:
             # This conversion should be the same as followed in util/autoUpdateSectData.py
             max_marks = round(float(max_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
@@ -762,10 +771,6 @@ class AddQuestion(BaseHandler):
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
-                if q_no is not None:
-                    # Safe for typeconversion, as their identity is already checked above
-                    q_no = int(q_no)
-                L5 = int(L5)
                 resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id)
                 if not resp[0]:
                     return self.write(resp[1])
@@ -1332,13 +1337,13 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
                             WHERE ET.ID = $1;
                             '''
-                        L2_id = await connection.fetchval(q, int(L5_id))
+                        L2_id = await connection.fetchval(q, L5_id)
                         q = '''
-                            UPDATE eg_l2_tags_mapping
+                            UPDATE eg_l2_id_global_question_tags_mapping
                             SET last_used_date = NOW()
-                            WHERE l2_id = $1 AND tag_id = $2;
+                            WHERE l2_id = $1 AND que_tag_id = $2;
                             '''
-                        await connection.execute(q, int(L2_id), int(qa_topic_id))
+                        await connection.execute(q, L2_id, qa_topic_id)
 
                     q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)

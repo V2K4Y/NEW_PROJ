@@ -32,7 +32,7 @@ function populateAllL2Tags(l2_id) {
                                     <tr>
                                         <td>${idx +1}</td>
                                         <td style="text-align:center;">${dt[1]}</td>
-                                        <td><button type="button" onclick="deleteTag(${dt[0]});">Delete</button></td>
+                                        <td><button type="button" onclick="deleteTag(${dt[0]});">Delete Tag Mapping</button></td>
                                     </tr>`;
                 });
                 html = `
@@ -53,7 +53,7 @@ function populateAllL2Tags(l2_id) {
 function getL2SelectBox() {
     let html_select = `
         <div id="l2_tags_div">
-            <label>Search Tag to Assign to L2:
+            <label>Search question tag to assign to L2:&nbsp;
                 <select class="l2_tags" multiple="true">
                 </select>
             </label>

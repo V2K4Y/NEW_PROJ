@@ -1923,7 +1923,6 @@ CREATE TABLE eg_l3_tag_name_mapping (
     ID SERIAL NOT NULL,
     l3_id INTEGER NOT NULL,
     section_tag INTEGER NOT NULL,
-    question_tags TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(l3_id) REFERENCES eg_sections(ID),
     FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
@@ -1953,6 +1952,7 @@ eg_global_question_tags = '''
 CREATE TABLE eg_global_question_tags (
     ID SERIAL NOT NULL,
     tag_name VARCHAR(255) NOT NULL,
+    user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID),
     UNIQUE (tag_name)
@@ -1960,20 +1960,20 @@ CREATE TABLE eg_global_question_tags (
 '''
 
 '''
-Holds mapping for l2_id and topic tags.
+Holds mapping for l2_id and question topic tags.
     • l2_id : ID of L2
-    • tag_id : Tag ID which is mapped to this L2.
+    • que_tag_id : Question tag ID which is mapped to this L2
     • last_used_date : Date this tag_id was last assigned to any question in this L2. This is used when user tries to delete any tag from any L2, if the tag is used, we don't allow to delete the mapping.
 '''
-eg_l2_tags_mapping = '''
-CREATE TABLE eg_l2_tags_mapping (
+eg_l2_id_global_question_tags_mapping = '''
+CREATE TABLE eg_l2_id_global_question_tags_mapping (
     ID SERIAL NOT NULL,
     l2_id INTEGER NOT NULL,
-    tag_id INTEGER NOT NULL,
+    que_tag_id INTEGER NOT NULL,
     last_used_date TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY(ID),
-    UNIQUE (l2_id, tag_id),
-    FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID)
+    UNIQUE (l2_id, que_tag_id),
+    FOREIGN KEY (que_tag_id) REFERENCES eg_global_question_tags(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
 );
 '''
@@ -3113,7 +3113,7 @@ async def addMainTables(pool):
             await connection.execute(eg_firebase_notification_log)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_question_tags)
-            await connection.execute(eg_l2_tags_mapping)
+            await connection.execute(eg_l2_id_global_question_tags_mapping)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)

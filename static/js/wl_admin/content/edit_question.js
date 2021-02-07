@@ -50,7 +50,7 @@ function load_body() {
         var cookies = getCookies();
         var request_ds = {
             'q_no': q_no,
-            'qs_L2':cookies['qs_L2'],
+            'qs_L2': cookies['qs_L2'],
             'qs_L5': cookies['qs_L5'],
             'qs_L5_Section': cookies['qs_L5_Section']
         };
@@ -247,7 +247,7 @@ function updateSecTopic(sec_topic_data) {
         return;
     }
 
-    var html = `<option disabled value="" selected>Select Question Tag</option>`;
+    let html = `<option disabled value="" selected>Select Question Tag</option>`;
     $.each(sec_topic_data, function(topic_id, topic) {
         html += `<option value="${topic_id}">${topic}</option>`;
     });

@@ -28,7 +28,9 @@ async def main():
                 CREATE TABLE eg_global_question_tags (
                     ID SERIAL NOT NULL,
                     tag_name VARCHAR(255) NOT NULL,
+                    user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
                     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+                    PRIMARY KEY(ID),
                     UNIQUE (tag_name)
                 );
                 '''
@@ -36,14 +38,14 @@ async def main():
             print(">> Created table for global question tags.")
 
             q = '''
-                CREATE TABLE eg_l2_tags_mapping (
+                CREATE TABLE eg_l2_id_global_question_tags_mapping (
                     ID SERIAL NOT NULL,
                     l2_id INTEGER NOT NULL,
-                    tag_id INTEGER NOT NULL,
+                    que_tag_id INTEGER NOT NULL,
                     last_used_date TIMESTAMP WITH TIME ZONE,
                     PRIMARY KEY(ID),
-                    UNIQUE (l2_id, tag_id),
-                    FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID)
+                    UNIQUE (l2_id, que_tag_id),
+                    FOREIGN KEY (que_tag_id) REFERENCES eg_global_question_tags(ID),
                     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
                 );
                 '''

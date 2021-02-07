@@ -1839,43 +1839,44 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         '''
         Get the marking data for a section and language supported by the test
         '''
-        L5_id = self.get_argument('L5_id')
+        L5_id = int(self.get_argument('L5_id'))
         L5_Section = self.get_argument('L5_Section')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EGQT.ID, EGQT.tag_name
-                    FROM eg_global_question_tags AS EGQT
-                    INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
-                    INNER JOIN eg_sections AS ES ON ES.exam_id = ELM.l2_id
-                    INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE ET.ID = $1 AND ETM.origin_wl_id = $2;
+                    SELECT GQT.ID, GQT.tag_name
+                    FROM eg_global_question_tags AS GQT
+                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = GQT.ID
+                    INNER JOIN eg_sections AS L4 ON L4.exam_id = QTM.l2_id
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    WHERE L5.ID = $1 AND ETM.origin_wl_id = $2;
                     '''
-                tag_res = await connection.fetch(q, int(L5_id), self.eg_hosttable_prefix)
+                db_result_question_tags = await connection.fetch(q, L5_id, self.eg_hosttable_prefix)
 
                 q = '''
-                    SELECT ET.sect_data, ETM.lang_supported, ET.qdata
+                    SELECT ET.sect_data, ETM.lang_supported
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;
                     '''
-                res = await connection.fetchrow(q, int(L5_id), self.eg_hosttable_prefix)
+                db_result_test_data = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
-        sec_topic = dict()
-        if tag_res:
-            sec_topic = {_['id']: _['tag_name'] for _ in tag_res}
-        if res:
-            sect = escape.json_decode(res['sect_data'])[L5_Section]
-            qdata = escape.json_decode(res['qdata'])
 
+        que_tag_data_ds = dict()
+        if db_result_question_tags:
+            que_tag_data_ds = {_['id']: _['tag_name'] for _ in db_result_question_tags}
+
+        if db_result_test_data:
+            sec_node = escape.json_decode(db_result_test_data['sect_data'])[L5_Section]
             data = {
-                'slug_pos': sect['slug_pos'],
-                'slug_neg': sect['slug_neg'],
-                'curr_que': sect['q_count']+1,
-                'sec_topic': sec_topic,
-                'lang_supported': escape.json_decode(res['lang_supported'])
+                'slug_pos': sec_node['slug_pos'],
+                'slug_neg': sec_node['slug_neg'],
+                'curr_que': sec_node['q_count']+1,
+                'sec_topic': que_tag_data_ds,
+                'lang_supported': escape.json_decode(db_result_test_data['lang_supported'])
             }
+            # TODO: Update the below to use `write_api_response`
             self.write(data)
 
 
@@ -1909,15 +1910,24 @@ class updateAjaxQuePreload(BaseHandler):
         L5_id = int(self.get_argument('qs_L5'))
         L5_Section = self.get_argument('qs_L5_Section')
         lang_code = self.get_argument('qs_lang_code', 'default')
+
         async with self.settings['pool'].acquire() as connection:
-            q = '''
-                SELECT EGQT.ID, EGQT.tag_name
-                FROM eg_global_question_tags AS EGQT
-                INNER JOIN eg_l2_tags_mapping AS ELM ON ELM.tag_id = EGQT.ID
-                WHERE ELM.l2_id = $1;
-                '''
-            tag_res = await connection.fetch(q, L2_id)
-            q_data['sec_topic'] = {_['id']: _['tag_name'] for _ in tag_res}
+            '''
+            When question topics are added at an L2, then adding it to a question is mandatory as per the current front-end logic.
+            This design is good for us because we want every added question to be topic tagged for maximal organization. However enforcing the same
+            for a whitelabel client is not good, when they need flexibility. Until that feature is developed, we are sending the topic data only for us.
+            Therefore for empty cases, the front-end will automatically hide the topic tagging option and its manadtory nature will be supressed.
+            '''
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                q = '''
+                    SELECT EGQT.ID, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
+                    WHERE QTM.l2_id = $1;
+                    '''
+                db_result_que_tag_data = await connection.fetch(q, L2_id)
+            else:
+                db_result_que_tag_data = []
 
             q = '''
                 SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
@@ -1925,18 +1935,24 @@ class updateAjaxQuePreload(BaseHandler):
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                 WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
                 '''
-            res = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
-        if res:
-            lang_supported = escape.json_decode(res['lang_supported'])
+            db_result_test_data = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
+
+        # Prepare the question topic tagging data. Do make sure that it, any chagne doesn't breaks the existing design, that its None when there is no data as there are checks in frontend for `null`.
+        if db_result_que_tag_data:
+            q_data['sec_topic'] = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
+
+        # Update the other deatils related to the question
+        if db_result_test_data:
+            lang_supported = escape.json_decode(db_result_test_data['lang_supported'])
             # Default cases happen when page is reloaded without any language selection being made.
             if lang_code == 'default':
                 lang_code = lang_supported[0]
 
             # In general ensure key choice is in supported language
             if lang_code in lang_supported:
-                qdata = escape.json_decode(res['qdata'])
-                sect_data = escape.json_decode(res['sect_data'])
-                answer = escape.json_decode(res['answer'])
+                qdata = escape.json_decode(db_result_test_data['qdata'])
+                sect_data = escape.json_decode(db_result_test_data['sect_data'])
+                answer = escape.json_decode(db_result_test_data['answer'])
                 for sec_node in qdata['sec_details']:
                     if sec_node['sec_id'] == L5_Section:
 
@@ -1971,7 +1987,7 @@ class updateAjaxQuePreload(BaseHandler):
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
                             if 'qt_id' in que_node:
                                 q_data['qa_topic_id'] = que_node['qt_id']
-                                if (not q_data['sec_topic']) or (q_data['qa_topic_id'] not in q_data['sec_topic']):
+                                if q_data['qa_topic_id'] not in q_data['sec_topic']:
                                     return self.write_api_response("", False, "<h1>This test has issue with question topic tags, Please report the test ID: %s to tech team.</h1>" % L5_id)
                             if 'qd_id' in que_node:
                                 q_data['qa_difficulty_id'] = que_node['qd_id']
@@ -3832,8 +3848,8 @@ class GlobalTagging(BaseHandler):
                 q = '''
                     SELECT EGT.ID, EGT.tag_name
                     FROM eg_global_question_tags as EGT
-                    INNER JOIN eg_l2_tags_mapping AS ELTM ON ELTM.tag_id = EGT.id
-                    WHERE ELTM.l2_id = $1;
+                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGT.id
+                    WHERE QTM.l2_id = $1;
                     '''
                 tag_data = await connection.fetch(q, l2_id)
 
@@ -3897,21 +3913,21 @@ class GlobalTagging(BaseHandler):
 
         elif action == 'save_l2_tags':
             l2_id = int(self.get_body_argument('l2_id'))
-            tag_ids = escape.json_decode(self.get_body_argument('tag_ids'))
+            tag_ids_array = escape.json_decode(self.get_body_argument('tag_ids'))
 
-            added_data = 0
+            added_tags_count = 0
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    for tag_id in tag_ids:
+                    for tag_id in tag_ids_array:
                         q = '''
-                            INSERT INTO eg_l2_tags_mapping(l2_id, tag_id)
+                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
                             VALUES($1, $2)
-                            ON CONFLICT (l2_id, tag_id) DO NOTHING;
+                            ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
                             '''
                         res = await connection.execute(q, l2_id, int(tag_id))
-                        added_data += (int(res[-1]))
-            if added_data < len(tag_ids):
-                if len(tag_ids) == 1:
+                        added_tags_count += (int(res[-1]))
+            if added_tags_count < len(tag_ids_array):
+                if len(tag_ids_array) == 1:
                     return self.write_api_response("", False, "Tag already assigned to this L2.")
                 else:
                     return self.write_api_response("", False, "Some of the tags were already assigned to this L2, others were assigned")
@@ -3919,17 +3935,18 @@ class GlobalTagging(BaseHandler):
 
         elif action == 'delete_l2_tag':
             l2_id = int(self.get_body_argument('l2_id'))
-            tag_id = int(self.get_body_argument('tag_id'))
+            que_tag_id = int(self.get_body_argument('tag_id'))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        DELETE FROM eg_l2_tags_mapping
-                        WHERE l2_id = $1 AND tag_id = $2 AND last_used_date IS NULL;
+                        DELETE FROM eg_l2_id_global_question_tags_mapping
+                        WHERE l2_id = $1 AND que_tag_id = $2 AND last_used_date IS NULL
+                        RETURNING ID;
                         '''
-                    res = await connection.execute(q, l2_id, tag_id)
-                    if int(res[-1]) == 0:
-                        return self.write_api_response("", False, "Tag was not deleted because it is used in this L2.")
+                    tag_mapping_deleted = await connection.fetchval(q, l2_id, que_tag_id)
+            if tag_mapping_deleted is None:
+                return self.write_api_response("", False, "Tag was not deleted because it is used in a question.")
             self.write_api_response(1)
 
 

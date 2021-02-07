@@ -26,26 +26,37 @@ async def main():
         q = 'SELECT ID FROM eg_tests;'
         test_ids = await connection.fetch(q)
 
-        tags_list = list()
+        tags_list = []
         batch_size = 1000
         for rt_idx in range(0, len(test_ids), batch_size):
             print("Progress %:", round(rt_idx*100/len(test_ids), 2), end='\r')
             curr_batch_test_ids = [x['id'] for x in test_ids[rt_idx : rt_idx + batch_size]]
 
             q = 'SELECT ID, qdata FROM eg_tests WHERE ID=ANY($1::INT[]);'
-            tests = await connection.fetch(q, curr_batch_test_ids)
+            db_result_test_data = await connection.fetch(q, curr_batch_test_ids)
 
-            for test in tests:
-                qdata = json.loads(test['qdata'])
+            for l5_node in db_result_test_data:
+                qdata = json.loads(l5_node['qdata'])
                 for sec_node in qdata['sec_details']:
+                    used_topic_ids = {_['qt_id'] for _ in sec_node['sec_questions'] if _.get('qt_id')}
                     if 'sec_topic' in sec_node:
-                        for tag in sec_node['sec_topic'].values():
-                            tags_list.append(tag.lower())
+                        if isinstance(sec_node['sec_topic'], list):
+                            print(sec_node['sec_topic'])
+                            continue
+                        for tag_id, tag_name in sec_node['sec_topic'].items():
+                            tags_list.append(
+                                [
+                                    l5_node['id'],
+                                    sec_node['sec_id'],
+                                    tag_id,
+                                    tag_name,
+                                    tag_id in used_topic_ids
+                                ]
+                            )
 
-    tags_list = sorted(set(tags_list))
-    tags_list = [[tag] for tag in tags_list]
-
-    with open("../../Tags_list.csv", "w", encoding='utf-8') as f:
+    tags_list = sorted(tags_list, key=lambda x: x[3])
+    tags_list.insert(0, ["L5 ID", "Sec ID", "Tag ID", "Tag Name", "Is Used in Current Test"])
+    with open("tags_list.csv", "w", encoding='utf-8') as f:
         wr = csv.writer(f)
         wr.writerows(tags_list)
 

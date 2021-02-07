@@ -213,7 +213,7 @@ function modalSubmitAction() {
     let lang_code = cookies['qs_lang_code'] || $('#lang_code').val();
     let request_ds = {
         'q_no': q_no,
-        'qs_L2':cookies['qs_L2'],
+        'qs_L2': cookies['qs_L2'],
         'qs_L5': cookies['qs_L5'],
         'qs_L5_Section': cookies['qs_L5_Section'],
         'qs_lang_code': lang_code
