@@ -3787,8 +3787,8 @@ class ActivateAllTests(BaseHandler):
     async def post(self):
         wl_client_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
-        # This package id is used to activate all test package for a user.
-        package_id = 2256
+        # This package id is used to activate all test package for a user (Current ID is for a 3 month Premium package).
+        package_id = 2305
         txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
         gateway_type = '-'
         amount = 0
