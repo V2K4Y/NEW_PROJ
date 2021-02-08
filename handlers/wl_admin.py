@@ -2451,26 +2451,39 @@ class ExamsCalendar(BaseHandler):
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             page = int(self.get_argument('page'))
+            event_type_filter = self.get_argument('event_type_filter', None)
+            filter_tentative_date = self.get_argument('filter_tentative_date', None)
             offset = (page - 1) * max_row_per_page
+            optional_argument_start_idx = 1
 
             ###################################################
-            optional_q = []
-            optional_q_args = []
+            optional_q, optional_q_args = list(), list()
 
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q) + optional_argument_start_idx)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: Date
             if from_date:
-                q = 'EEC.date_start >= $%s' % str(len(optional_q)+1)
+                q = 'EEC.date_start >= $%s' % (len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EEC.date_end <= $%s' % str(len(optional_q)+1)
+                q = 'EEC.date_end <= $%s' % (len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: event_type_filter
+            if event_type_filter:
+                # If event_type_filter variable is available it means that we need to filter by the even type recieved from frontend
+                event_type_filter = int(event_type_filter)
+                q = 'EEC.event_type = $%s' % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(event_type_filter)
+            # CASE: filter_tentaive_date
+            if filter_tentative_date:
+                # If filter_tentative_date variable is available we'll only send exams with tentative_date column as true
+                q = 'EEC.tentative_date'
+                optional_q.append(q)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
