@@ -281,7 +281,7 @@ class Clients(GlobalUser_BaseHandler):
                 q = '''
                     SELECT MIN(date_created) as from_date, MAX(date_created) AS to_date
                     FROM eg_%s_payment_transactions
-                    WHERE coupon_id IS NULL
+                    WHERE amount != 0;
                     ''' % (client_id)
                 results = await connection.fetchrow(q)
 
@@ -291,7 +291,7 @@ class Clients(GlobalUser_BaseHandler):
                     q = '''
                         SELECT date_trunc('%s', date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(amount)::FLOAT AS amount
                         FROM eg_%s_payment_transactions
-                        WHERE coupon_id IS NULL
+                        WHERE amount != 0
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, client_id)
                     results = await connection.fetch(q)
