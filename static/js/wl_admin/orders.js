@@ -69,12 +69,17 @@ function getOrdersData(page_id = 1) {
 function generateTableHTML(filter_data, page_id) {
     let html = ``;
     $.each(filter_data, function (index, data) {
-        let optional_html = ``;
+        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count]
+        let orders_html = ``;
         let button_html = ``;
+        let pi_sessions_html = ``;
+        let book_html = ``;
+        let extra_order_data = JSON.parse(data[9])
+        let pi_session_info = 'pi_session_info' in extra_order_data ? extra_order_data['pi_session_info'] : {};
         // Don't show submit button if all orders are marked completed in node.
-        if((data[5] !== null && !data[7]) || (data[6] !== null && !data[8])) {
+        if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
             button_html = `
-                <input type="text" name="txn_id" value="${data[0]}" style="display:none">
+                <input type="text" name="payment_transactions_table_id" value="${data[0]}" style="display:none">
                 <button class="btn btn-sm btn-primary" type="button" name="update_button" onclick="updateStatus(this);">
                     <i class="fa fa-dot-circle-o"></i> Submit
                 </button>`;
@@ -82,24 +87,46 @@ function generateTableHTML(filter_data, page_id) {
             button_html = `
                 <button class="btn btn-sm btn-success" type="button" disabled><i class="icon-check"></i> Completed</button>`;
         }
-        if(data[5]) {
-            optional_html += `
-            <td>
-                <div style="display: inline-table">${data[5]}</div>
-                <div style="display: inline-table">
-                    <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${encodeDataToString(data[9])}');">
-                        <i class="icon-notebook"></i>
-                    </button>
-                </div>
-            </td>
-            <td>
-                <input type="checkbox" name="order_status_book" ${data[7] ? 'value="1" checked disabled' : 'value="0"'}>`;
-        } else {
-            optional_html += '<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--';
+        // If we get pi_session_count we add html to pi scheduled column according to the data.
+        if (data[12]) {
+            for (let i = 1; i <= data[12]; i++) {
+                if (i in pi_session_info) {
+                    pi_sessions_html += `
+                        <div>
+                            <label for="${data[0]}_${i}">Session ${i} &nbsp;&nbsp;&nbsp;</label>
+                            <input type="checkbox" id="${data[0]}_${i}" name="pi_session_${i}" value="1" checked disabled>
+                        </div>
+                        <div class="small text-muted">Date Processed: ${localDatetimeString(pi_session_info[i])}</div>`;
+                } else {
+                    pi_sessions_html += `
+                        <div>
+                            <label for="${data[0]}_${i}">Session ${i} &nbsp;&nbsp;&nbsp;</label>
+                            <input type="checkbox" id="${data[0]}_${i}" name="pi_session_${i}" value="0">
+                        </div>`;
+                }
+            }
         }
-        optional_html += data[10] !== null ? `<div class="small text-muted">Date Processed: ${localDatetimeString(data[10])}</div></td>` : `</td>`;
-        optional_html += data[6] !== null ? `<td><div>${data[6]}</div></td> <td><input type="checkbox" name="order_status_pi" ${data[8] ? 'value="1" checked disabled' : 'value="0"'}>`:'<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--';
-        optional_html += data[11] !== null ? `<div class="small text-muted">Date Processed: ${localDatetimeString(data[11])}</div></td>` : `</td>`;
+        pi_sessions_html = `<td>${pi_sessions_html}</td>`;
+        // We add html to book_html if we get book name from database.
+        if(data[5]) {
+            book_html = `
+                <td>
+                    <div style="display: inline-table">${data[5]}</div>
+                    <div style="display: inline-table">
+                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(data[9])}');">
+                            <i class="icon-notebook"></i>
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    <input type="checkbox" name=order_status_book ${data[7] !== null ? 'value="1" checked disabled' : 'value="0"'}>
+                    ${data[10] ? `<div class="small text-muted">Date Processed: ${localDatetimeString(data[10])}</div></td>` : `
+                </td>`}`;
+        } else {
+            book_html = `<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--</td>`;
+        }
+        orders_html += book_html;
+        orders_html += data[6] !== null ? `<td><div>${data[6]}</div><div class="small text-muted">Session Count: ${data[12]}</div></td> ${pi_sessions_html}` : '<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--</td>';
 
         html += `
             <tr>
@@ -108,7 +135,7 @@ function generateTableHTML(filter_data, page_id) {
                 <td>${data[2]}</td>
                 <td>${data[3]}</td>
                 <td>${localDatetimeString(data[4])}</td>
-                ${optional_html}
+                ${orders_html}
                 <td>${button_html}</td>
             </tr>`;
     });
@@ -123,7 +150,7 @@ function generateTableHTML(filter_data, page_id) {
                         <th>Email</th>
                         <th>Order Date</th>
                         <th>Book</th>
-                        <th>Book Shipped</th>
+                        <th>Book Order Processed</th>
                         <th>PI Package</th>
                         <th>PI Scheduled</th>
                         <th></th>
@@ -137,29 +164,43 @@ function generateTableHTML(filter_data, page_id) {
 
 function updateStatus(btn) {
     let tr_handle = $(btn).parent().parent();
-    let update_data = {};
+    let update_data = {
+        'pi_sessions_processed': []
+    };
+    let pi_unchecked = [];
     let order_complete = true;
     let val_changed = false;
-    $.each(tr_handle.find('input[type=checkbox]'), function(_, ele) {
-        let input_name = ele.name;
-        if(tr_handle.find(`input[name=${input_name}]`).prop('checked') && tr_handle.find(`input[name=${input_name}]`).val() == 0) {
-            update_data[input_name] = true;
-            val_changed = true;
-        } else if (tr_handle.find(`input[name=${input_name}]`).val() == 0) {
-            order_complete = false;
+    $.each(tr_handle.find('input[type=checkbox]'), function(_, order_item) {
+        let input_name = order_item.name;
+        if(order_item.value == 0) {
+            if (order_item.checked) {
+                if(input_name.includes('pi_session')) {
+                    update_data['pi_sessions_processed'].push(input_name.match(/\d+/)[0]);
+                    val_changed = true;
+                }
+            } else {
+                if(input_name.includes('pi_session')) {
+                    pi_unchecked.push(input_name.match(/\d+/)[0]);
+                }
+                order_complete = false;
+            }
         }
     });
+    if((Math.min.apply(Math, pi_unchecked)) < (Math.max.apply(Math, update_data['pi_sessions_processed']))) {
+        generateAlert(false, "Please select PI checkboxes in order!");
+        return;
+    }
     if(!val_changed) {
-        generateAlert(false, "No order status was changed to update. Please check order status box to change status!");
+        generateAlert(false, "No P.I. schedule was marked to update. Please check P.I. schedule checkbox to change status!");
         return;
     }
     if(!confirm("Want to submit ?")) {
         return false;
     }
-    let txn_id = tr_handle.find("input[name=txn_id]").val();
-    update_data['txn_id'] = txn_id;
+    let payment_transactions_table_id = tr_handle.find("input[name=payment_transactions_table_id]").val();
+    update_data['payment_transactions_table_id'] = payment_transactions_table_id;
     let url = `/wl_admin/orders?action=save_orders_data`;
-    $.post(url, update_data).done(function(response) {
+    $.post(url, JSON.stringify(update_data)).done(function(response) {
         if(response.status) {
             generateAlert(true, "Succesfully Updated!");
             updateCheckboxVal(tr_handle);
@@ -178,19 +219,21 @@ function clearDateFilter() {
     $('#date_filter').val('');
 }
 
-function showShippingDetails(data) {
-    data = JSON.parse(decodeStringToObject(data));
+function showShippingDetails(book_name, book_id, shipping_data) {
+    shipping_data = JSON.parse(decodeStringToObject(shipping_data));
     let optional_html = ``;
     let details = {
-        'Name': data.shipping_info.name,
-        'Email': data.shipping_info.email,
-        'Phone': data.shipping_info.phone,
-        'Alternate Phone': data.shipping_info.alternate_phone,
-        'Address': data.shipping_info.address,
-        'City': data.shipping_info.city,
-        'State': data.shipping_info.state,
-        'Pincode': data.shipping_info.pincode,
-        'Landmark': data.shipping_info.landmark
+        'Book Name': book_name,
+        'Book ID': book_id,
+        'Customer Name': shipping_data.shipping_info.name,
+        'Email': shipping_data.shipping_info.email,
+        'Phone': shipping_data.shipping_info.phone,
+        'Alternate Phone': shipping_data.shipping_info.alternate_phone,
+        'Address': shipping_data.shipping_info.address,
+        'City': shipping_data.shipping_info.city,
+        'State': shipping_data.shipping_info.state,
+        'Pincode': shipping_data.shipping_info.pincode,
+        'Landmark': shipping_data.shipping_info.landmark
     };
     $.each(details, function(name, value) {
         optional_html += `<div class="row mb-2">
