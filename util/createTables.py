@@ -919,7 +919,7 @@ If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
     • package_id                   : Package purchased in the transaction (Currently it only signifies testseries package)
     • pi_package_id                : Personal interview package bought by user in the transaction
-    • book_id                      : Book purchased in the transaction    
+    • book_id                      : Book purchased in the transaction
     • coupon_id                    : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
     • txnid                        : Local transaction id for edugorilla shared to users
     • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
@@ -957,6 +957,9 @@ The idea of the following fields are expressed below:
                                   'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
                                   'book': <float>                       # 'book' key will only be there if book was purchased
+                              },
+                              pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
+                                  'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
                               },
                               book_order_info: {                        # 'book_order_info' key will only be there after order status has been updated from Repro end
                                   'awb': <text>,
