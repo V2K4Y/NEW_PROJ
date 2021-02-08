@@ -62,9 +62,9 @@ th, td {
                         <label class="col-md-3 col-form-label" for="search_text">Search Student</label>
                         <div class="col-md-6">
                             <div class="input-group">
-                                <input type="search" class="form-control" placeholder="Type Name, Email or Mobile" onkeyup="studentSearch(this.value)">
+                                <input type="search" id="search_text" class="form-control" placeholder="Type Name, Email or Mobile">
                                 <div class="input-group-append">
-                                    <span class="input-group-text"><i class="fa fa-search"></i></span>
+                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="studentSearch();"><i class="fa fa-search"></i></button>
                                 </div>
                             </div>
                             <small class="text-muted">Please provide atleast 3 characters to search automatically while typing</small>
