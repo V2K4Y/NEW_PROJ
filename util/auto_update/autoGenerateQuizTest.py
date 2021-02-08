@@ -20,13 +20,23 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+day_endings = {
+    1: 'st',
+    2: 'nd',
+    3: 'rd',
+    21: 'st',
+    22: 'nd',
+    23: 'rd',
+    31: 'st'
+}
 
 def calculateLocalDate():
     # Calculate Local Date
     current_utc_time = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     current_local_time = current_utc_time.astimezone(tz=tz.gettz('Asia/Kolkata'))
-    current_local_date = current_local_time.strftime("%d/%b/%Y")
-    return current_local_date
+    current_day = str(current_local_time.day) + day_endings.get(current_local_time.day, 'th')
+    updated_current_local_date = " ".join([current_day, current_local_time.strftime("%b"), current_local_time.strftime("%Y")])
+    return updated_current_local_date
 
 
 async def getL5IdsUningL3IdAccordingToLangSupport(pool, L3_id, lang_supported):
