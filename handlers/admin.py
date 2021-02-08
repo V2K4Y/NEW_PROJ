@@ -540,16 +540,21 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 # Get test data and location
                 q = '''
                     SELECT L5.qdata, L5.answer,
-                           L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id, L3.section_name AS l3_name, L4.ID AS l4_id, L4.section_name AS l4_name, L5.ID AS l5_id, L5.test_name AS l5_name
+                           L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id, 
+                           L3.section_name AS l3_name, L4.ID AS l4_id, L4.section_name AS l4_name, L5.ID AS l5_id, L5.test_name AS l5_name, ESS.ID AS is_test_accessible
                     FROM eg_tests AS L5
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = L3.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE L5.ID = $1;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 result_test_details = await connection.fetchrow(q, test_id)
+
+                if not result_test_details:
+                    return self.write_api_response('', False, "No Data found")
 
                 '''
                 "question_edit_history" and "test_edit_history" may not be same for very old questions. Because in the initial days test level tagging
@@ -596,7 +601,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'idx_que': None,
                 'q_data': None,
                 'q_ans': None,
-                'qc_details': []
+                'qc_details': [],
+                'is_test_accessible': None
             }
 
             if result_test_details:
@@ -619,6 +625,8 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 # Update QC details
                 response_ds['qc_details'] = list(map(lambda row: int(row['lang_code']), qc_details))
 
+                # Check for is_test is accessible
+                response_ds['is_test_accessible'] = True if result_test_details['is_test_accessible'] else False
                 # Update question related data
                 qdata = escape.json_decode(result_test_details['qdata'])
                 answer = escape.json_decode(result_test_details['answer'])
