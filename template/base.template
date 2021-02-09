@@ -487,35 +487,45 @@
                         </select>
                     </div>
                     {% else %}
+                    {% if r_data.get('url_about_us') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">ABOUT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
                         </ul> 
                     </div>
+                    {% end %}
+                    {% if r_data.get('url_contact_us') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading">HELP</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
                         </ul> 
                     </div>
+                    {% end %}
+                    {% if r_data.get('url_blog') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}">Blog</a></li>
                         </ul> 
                     </div>
+                    {% end %}
+                    {% if r_data.get('url_advertise_with_us') or r_data.get('android_main_app_url') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
                         <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
+                        {% if r_data.get('url_advertise_with_us') %}
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}">Advertise with us</a></li>
                         </ul>
+                        {% end %}
                         {% if r_data['android_main_app_url'] %}
                         <ul class="sub_menu">
                             <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
                         </ul>
                         {% end %}
                     </div>
+                    {% end %}
                     {% end %}
                 </div>
                 <div class="row copyright_row">
