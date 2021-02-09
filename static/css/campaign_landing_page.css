@@ -13,7 +13,7 @@
         background-color: #78163B;
         text-align: center;
         line-height: 1;
-        height: 600px;
+        min-height: 600px;
     }
 }
 .purchase_info_cover {

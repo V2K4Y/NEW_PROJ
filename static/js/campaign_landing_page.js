@@ -93,22 +93,38 @@
 			let countDownDate = $scope.closing_date * 1000;
 			let presentDate = new Date().getTime();
 			let dateDiff = countDownDate - presentDate;
-			$scope.remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
-			$scope.remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-			$scope.remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
-			$scope.remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+			let remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+			let remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+			let remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+			let remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
 
 			let offer_time = setInterval(function() {
 				presentDate = new Date().getTime();
 				dateDiff = countDownDate - presentDate;
-				$scope.remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
-				$scope.remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-				$scope.remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
-				$scope.remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
-				$(".remaining_offer_days")[0].innerText = $scope.remaining_offer_days;
-				$(".remaining_offer_hours")[0].innerText = $scope.remaining_offer_hours;
-				$(".remaining_offer_minutes")[0].innerText = $scope.remaining_offer_minutes;
-				$(".remaining_offer_seconds")[0].innerText = $scope.remaining_offer_seconds;
+				if(remaining_offer_days <= 0) {
+					remaining_offer_days = 0;
+				} else {
+					remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+				}
+				if(remaining_offer_hours <= 0) {
+					remaining_offer_hours = 0;
+				} else {
+					remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+				}
+				if(remaining_offer_minutes <= 0) {
+					remaining_offer_minutes = 0;
+				} else {
+					remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+				}
+				if(remaining_offer_seconds <= 0) {
+					remaining_offer_seconds = 0;
+				} else {
+					remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+				}
+				$(".remaining_offer_days")[0].innerText = remaining_offer_days;
+				$(".remaining_offer_hours")[0].innerText = remaining_offer_hours;
+				$(".remaining_offer_minutes")[0].innerText = remaining_offer_minutes;
+				$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
 				if (dateDiff < 0) {
 					clearInterval(offer_time);
 				}
@@ -187,12 +203,15 @@
 					}
 					$scope.onSelectTsPack = function() {
 						$scope.selected_package.ts_package.pack = data.result.data.package_ts.filter((data) => data[5] === parseInt($scope.selected_package.ts_package.id))[0];
+						$scope.moengage_add_to_cart();
 					}
 					$scope.onSelectBook = function() {
 						$scope.selected_package.book.pack = data.result.data.book_details.filter((data) => data[0] === parseInt($scope.selected_package.book.id))[0];
+						$scope.moengage_add_to_cart();
 					}
 					$scope.onSelectPiPack = function() {
 						$scope.selected_package.pi_package.pack = data.result.data.package_pi.filter((data) => data[0] === parseInt($scope.selected_package.pi_package.id))[0];
+						$scope.moengage_add_to_cart();
 					}
 					let mock_test_count = 0;
 					let previous_year_paper = 0;
@@ -270,7 +289,6 @@
 			}
 		}
 		$scope.openShippingDetailsForm = function() {
-			$scope.moengage_add_to_cart();
 			$scope.moengage_checkout();
 			if(!$scope.book_details) {
 				$scope.razorpay_st1();
@@ -454,12 +472,13 @@
 			password: null
 		}
 		$scope.login = function() {
-			$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
 			$scope.login_loading = true;
 			var req = {method:'POST', url:"/api/v1/auth/login", data:$scope.signin_details, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data == 1) {
+						$scope.moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
+						notify_mo_engage_user_login_signup(auth_type='login', "edugorilla", true);
 						$scope.loggedin = true;
 						$scope.orderSummaryForm = true;
 						$scope.login_loading = false;
@@ -478,7 +497,6 @@
 			});
 		};
 		$scope.signup = function() {
-			$scope.moengage_user_authorization(auth_type='signup', source='edugorilla', error= null);
 			$scope.login_loading = true;
 			var req = {method: 'POST',url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response) {
@@ -489,6 +507,8 @@
 							username: $scope.signup_details.email,
 							password: $scope.signup_details.password
 						}
+						notify_mo_engage_user_login_signup(auth_type='signup', "edugorilla", true);
+						$scope.moengage_user_authorization(auth_type='signup', source='edugorilla', error= null);
 						$scope.login();
 						$scope.login_loading = false;
 					}
@@ -616,7 +636,7 @@
 		}
 		$scope.moengage_user_authorization = function(auth_type, source, error) {
 			let event_type = null;
-			if(auth_type === 'signin') event_type = 'dynamic_login';
+			if(auth_type === 'signin') event_type = 'dynamic_sign_in';
 			if(auth_type === 'signup') event_type = 'dynamic_signup';
 			Moengage.track_event(event_type, {
 				'exam_id': exam_id,
@@ -627,60 +647,53 @@
 		}
 		// User clicked on the ‘BUY_NOW’ button. 
 		$scope.moengage_buy_now = function() {
-			Moengage.track_event('dynamic_buy_now', {
-				'exam_id': exam_id,
-				'exam_name': $scope.l2_name,
-				'ts_pack_id': ts_pack_id,
-				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': book_id,
-				'pi_pack_id': pi_pack_id,
-				'pi_session':get_moengage_pi_session(),
-				'amount':$scope.getTotalAmount()
-			});
+			if(getCookie('eg_user')) {
+				Moengage.track_event('dynamic_signed_in', {
+					'exam_id': exam_id,
+					'type': 'success',
+					'source': 'source',
+					'error': 'error'
+				});
+			}
+			let moengage_details = get_moengage_details();
+			moengage_details['amount'] = $scope.getTotalAmount();
+			Moengage.track_event('dynamic_buy_now', moengage_details);
 		}
+
 		// Visited ‘Add_To_Cart’ screen & can edit his/her cart content. Track the last edits done by the users.
 		$scope.moengage_add_to_cart = function() {
-			Moengage.track_event('dynamic_addtocart', {
-				'exam_id': exam_id,
-				'exam_name': $scope.l2_name,
-				'ts_pack_id': ts_pack_id,
-				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': book_id,
-				'pi_pack_id': pi_pack_id,
-				'pi_session':get_moengage_pi_session(),
-				'amount':$scope.getTotalAmount()
-			});
+			let moengage_details = get_moengage_details();
+			moengage_details['amount'] = $scope.getTotalAmount();
+			Moengage.track_event('dynamic_addtocart', moengage_details);
 		}
+
 		// Click on the ‘Checkout’ button. This will be marked as ‘payment_initate’. Note- This method is called in openShippingDetailsForm() method.
 		$scope.moengage_checkout = function() {
-			Moengage.track_event('dynamic_checkout', {
-				'exam_id': exam_id,
-				'exam_name': $scope.l2_name,
-				'ts_pack_id': ts_pack_id,
-				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': book_id,
-				'pi_pack_id': pi_pack_id,
-				'pi_session':get_moengage_pi_session(),
-				'amount':$scope.getTotalAmount()
-			});
+			let moengage_details = get_moengage_details();
+			moengage_details['amount'] = $scope.getTotalAmount();
+			Moengage.track_event('dynamic_checkout', moengage_details);
 		}
+
 		// User has completed the payment. This will be marked as ‘payement_complete’.
 		$scope.moengage_payment_complete = function() {
-			Moengage.track_event('dynamic_paymentcomplete', {
-				'exam_id': exam_id,
-				'exam_name': $scope.l2_name,
-				'ts_pack_id': ts_pack_id,
-				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': book_id,
-				'pi_pack_id': pi_pack_id,
-				'pi_session':get_moengage_pi_session(),
-				'coupon_codeamount': $scope.coupon_discount,
-				'payment_gateway': 'razorpay'
-			});
+			let moengage_details = get_moengage_details();
+			moengage_details['coupon_code'] = $scope.coupon_code;
+			moengage_details['amount'] = $scope.getTotalAmount();
+			moengage_details['payment_gateway'] = 'razorpay';
+			Moengage.track_event('dynamic_paymentcomplete', moengage_details);
 		}
+
 		// User payment is cancelled or failed. This will be marked as ‘payement_failure’.
 		$scope.moengage_payment_failure = function() {
-			Moengage.track_event('dynamic_paymentfailure', {
+			let moengage_details = get_moengage_details();
+			moengage_details['coupon_code'] = $scope.coupon_code;
+			moengage_details['amount'] = $scope.getTotalAmount();
+			moengage_details['payment_gateway'] = 'razorpay';
+			Moengage.track_event('dynamic_paymentfailure', moengage_details);
+		}
+
+		let get_moengage_details = () => {
+			let moengage_details = {
 				'exam_id': exam_id,
 				'exam_name': $scope.l2_name,
 				'ts_pack_id': ts_pack_id,
@@ -688,9 +701,8 @@
 				'book_pack_id': book_id,
 				'pi_pack_id': pi_pack_id,
 				'pi_session':get_moengage_pi_session(),
-				'coupon_codeamount': $scope.coupon_discount,
-				'payment_gateway': 'razorpay'
-			});
+			}
+			return moengage_details;
 		}
 	}]);
 })(angular);

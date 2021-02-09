@@ -43,14 +43,14 @@
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
-	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<script src="https://checkout.razorpay.com/v1/checkout.js" async defer></script>
 
 	
 
 {% end %}
 
 {% block body %}
-	<div ng-controller="CampaignLandingPageController" ng-init="loadData()" style="overflow-x: hidden;">
+	<div ng-controller="CampaignLandingPageController" ng-init="loadData()" ng-cloak style="overflow-x: hidden;">
 		<div class="container" style="margin-left:0; padding: 10px;">
 			<img style="float: left; width: 175px;" ng-src="{{ static_url('images/campaign_landing_page/header-logo.png') }}" style="margin: 15px 0; width: 100%;">
 			<div style="float: right;">
@@ -73,7 +73,7 @@
 					<br>
 					<br>
 					<div style="line-height: 1;">
-						<s>₹{{!book_details[2]+package.pi_package[2]+package.ts_package[3]}}</s><span> </span><span style="font-size: 35px; font-weight: bolder;">₹{{!book_details[2]+package.pi_package[2]+package.ts_package[2]}}</span><br><br>
+						<s>₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[3]"></span></s><span> </span><span style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span><br><br>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 					<div class="offer_time_cover_mob" ng-if="closing_date">
@@ -105,21 +105,21 @@
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-5" style="padding-top: 50px;">
 						<div>
-							<p style="font-size: 25px; font-weight: bold;"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span> <span style="color: #b32726">{{!l2_name}}</span> <span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
+							<p style="font-size: 25px; font-weight: bold;"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
 						</div>
 						<div style="margin-top: 20px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
 								<p class="ts_text" ng-show="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
 									<span ng-bind='vernacularStaticTextContent["package_desc"][0]'></span>
 									<ul style="list-style-type: none; padding-left: 20px;">
-										<li><p class="ts_text"  ng-if="mock_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> {{!mock_test_count}} <span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
-										<li><p class="ts_text" ng-if="previous_year_paper > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> {{!previous_year_paper}} <span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
-										<li><p class="ts_text" ng-if="topic_wise_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> {{!topic_wise_test_count}} <span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
-										<li><p class="ts_text" ng-if="sectional_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> {{!sectional_test_count}} <span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
-										<li><p class="ts_text" ng-if="current_affairs_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> {{!current_affairs_count}} <span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
+										<li><p class="ts_text"  ng-if="mock_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="mock_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
+										<li><p class="ts_text" ng-if="previous_year_paper > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="previous_year_paper"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
+										<li><p class="ts_text" ng-if="topic_wise_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="topic_wise_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
+										<li><p class="ts_text" ng-if="sectional_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="sectional_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
+										<li><p class="ts_text" ng-if="current_affairs_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="current_affairs_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
 									</ul>
 								</p>
-								<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
-								<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
+								<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
+								<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
 								<p class="ts_text" ng-show="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
 						</div>
 					</div>
@@ -133,12 +133,20 @@
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
 											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> {{!l2_name}} <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div>
 										</div> -->
-										<div class="mt_card ts_bg_img" ng-repeat="data in test_series_data" ng-show="package.ts_package">
-											<div class="mt_card_heading">{{!data[0]}}</div>
+										<div class="mt_card ts_bg_img" ng-repeat="test in test_series_data" ng-show="package.ts_package">
+											<div class="mt_card_heading" ng-bind="test[0]"></div>
+											<br>
 											<div class="mt_card_text">
-												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon3.png') }}"> {{!data[1]}} {{!data[3]}}</p>
-												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon2.png') }}"> {{!data[2]}} Questions</p>
-												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}">  <span ng-show="data[4].length === 1">Available in English</span><span ng-show="data[4].length === 2">Available in English and Hindi</span>	</p>
+												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon3.png') }}"><span ng-bind="test[1]"></span>&nbsp;<span ng-bind="test[3]"></span></p>
+												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon2.png') }}"><span ng-bind="test[2]"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["test_series_content"][2]'></span></p>
+												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}">  
+													<span ng-show="test[4].length === 1">
+														<span><span ng-if="test[4][0] == 1" ng-bind='vernacularStaticTextContent["test_series_content"][3]'></span><span ng-if="test[4][0] == 2" ng-bind='vernacularStaticTextContent["test_series_content"][4]'></span></span>
+													</span>
+													<span ng-show="test[4].length === 2">
+														<span ng-bind='vernacularStaticTextContent["test_series_content"][4]'></span>
+													</span>
+												</p>
 											</div>
 										</div>
 									</div>
@@ -152,12 +160,12 @@
 											</div>
 										</div>
 										<div class="mt_card" style="background-color: #f8f8f8;" ng-show="book_details">
-											<div style="margin-top: 10px; font-size:16px;" class="mt_card_text"><span ng-bind='vernacularStaticTextContent["book_content"][1]'></span> {{!l2_name}} <span ng-bind='vernacularStaticTextContent["book_content"][2]'></span> <span ng-bind='vernacularStaticTextContent["book_content"][7]'></span></div>
-											<div class="mt_card_heading" style="color: #b32726">{{!book_details[1]}}</div><br>
+											<div style="margin-top: 10px; font-size:16px;" class="mt_card_text"><span ng-bind='vernacularStaticTextContent["book_content"][1]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][2]'></span> <span ng-bind='vernacularStaticTextContent["book_content"][7]'></span></div>
+											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1]"></div><br>
 											<div style="padding-left: 5px;">
-												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
-												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
-												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][6]'></p>
+												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
+												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
+												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][6]'></p>
 											</div>
 										</div>
 										<div class="mt_card" ng-show="book_details">
@@ -173,19 +181,19 @@
 										<div class="mt_card" ng-show="package.pi_package">
 											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
-											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span> {{!l2_name}} <span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div>
+											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div>
 										</div>
 										<div class="mt_card interview_mob_bg" ng-show="package.pi_package">
 											<div style="font-size: 16px; font-weight: bold; padding: 1%; margin-bottom: 15px;">
-												<span ng-bind='vernacularStaticTextContent["mock_interview_content"][3]'></span> <span style="color: #b32726; font-size: 14px;">{{!l2_name}}</span> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][4]'></span>
+												<span ng-bind='vernacularStaticTextContent["mock_interview_content"][3]'></span>&nbsp;<span style="color: #b32726; font-size: 14px;" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][4]'></span>
 											</div>
 											<div class="mt_card_text" style="text-align:left; padding-left: 5px;">
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][5]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][6]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][7]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][8]'></span></p>
+												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][5]'></span></p>
+												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][6]'></span></p>
+												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][7]'></span></p>
+												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][8]'></span></p>
 												<div style="text-align: center;">
-													<span style="font-size: 14px;" ng-bind='vernacularStaticTextContent["mock_interview_content"][1]'></span> <span style="color: #b32726">{{!l2_name}}</span> <span ng-bind='vernacularStaticTextContent["mock_interview_content"][2]'></span>
+													<span style="font-size: 14px;" ng-bind='vernacularStaticTextContent["mock_interview_content"][1]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][2]'></span>
 												</div>
 											    <!-- <strong style="font-size: 16px; text-align: center;" ng-bind='vernacularStaticTextContent["mock_interview_content"][9]'></strong> -->
 												<!-- <p style="text-align: center;"><span ng-bind='vernacularStaticTextContent["mock_interview_content"][10]'></span> <strong style="color: #b32726;" ng-bind='vernacularStaticTextContent["mock_interview_content"][11]'></strong></p> -->
@@ -231,9 +239,9 @@
 								</div>
 								<br>
 								<div class="testimonial_text">
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][2]'></span> {{!l2_name}} 
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][3]'></span> {{!l2_name}} 
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][4]'></span> {{!l2_name}} 
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][4]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
 									<span ng-bind='vernacularStaticTextContent["testimonial_data"][0][5]'></span>
 								</div>
 							</div> 
@@ -246,8 +254,8 @@
 								</div>
 								<br>
 								<div class="testimonial_text">
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][1][2]'></span> {{!l2_name}} 
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][1][3]'></span> {{!l2_name}} 
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][1][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][1][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
 									<span ng-bind='vernacularStaticTextContent["testimonial_data"][1][4]'></span>
 								</div>
 							</div>
@@ -260,7 +268,7 @@
 								</div>
 								<br>
 								<div class="testimonial_text">
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][2][2]'></span> {{!l2_name}} 
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][2][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
 									<span ng-bind='vernacularStaticTextContent["testimonial_data"][2][3]'></span>
 								</div>
 							</div>
@@ -273,8 +281,8 @@
 								</div>
 								<br>
 								<div class="testimonial_text">
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][3][2]'></span> {{!l2_name}} 
-									<span ng-bind='vernacularStaticTextContent["testimonial_data"][3][3]'></span> {{!l2_name}} 
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][3][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+									<span ng-bind='vernacularStaticTextContent["testimonial_data"][3][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
 									<span ng-bind='vernacularStaticTextContent["testimonial_data"][3][4]'></span>
 								</div>
 							</div>
@@ -328,9 +336,9 @@
 		<div class="purchase_info_cover_mob">
 			<div class="container-fluid purchase_info_mob">
 				<div>
-					<p >{{!l2_name}}</p>
-					<p><s>₹{{!book_details[2]+package.pi_package[2]+package.ts_package[3]}}</s>&nbsp;
-						<span></span>₹{{!book_details[2]+package.pi_package[2]+package.ts_package[2]}}</span>
+					<p ng-bind="l2_name"></p>
+					<p><s>₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[3]"></span></s>&nbsp;
+						<span></span>₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span></span>
 					</p>
 				</div>
 				<div class="price_info_mob">
@@ -548,8 +556,12 @@
 			</div>
 		</div>
 		<script>
-			function moengage_o_auth_signin (source, error) {
-				Moengage.track_event("dynamic_login ", {
+			function moengage_o_auth (source, error, auth_type) {
+				let event_type = 'dynamic_signup'
+				if(auth_type === 'login') {
+					event_type = 'dynamic_sign_in';
+				}
+				Moengage.track_event(event_type, {
 					"type":  error === null ? 'success' : 'failed',
 					"source": source,
 					"error": error,
@@ -557,22 +569,25 @@
 				});
 			}
 			function onSignIn (googleUser) {
-				var profile = googleUser.getBasicProfile();
-				var data = "from=google&id="+profile.getId()+"&name="+profile.getName()+"&imgURL="+profile.getImageUrl()+"&email="+profile.getEmail()+"&idToken="+googleUser.getAuthResponse().id_token;
-				var url = "/api/v2/auth/loginsignup/fb/go/st1";
-				var auth2 = gapi.auth2.getAuthInstance();
+				let profile = googleUser.getBasicProfile();
+				let data = "from=google&id=" +profile.getId() + "&name=" + profile.getName() + "&imgURL=" + profile.getImageUrl() + "&email=" + profile.getEmail() + "&idToken="+googleUser.getAuthResponse().id_token;
+				let url = "/api/v2/auth/loginsignup/fb/go/st1";
+				let auth2 = gapi.auth2.getAuthInstance();
 				auth2.signOut();
 	
-				var xhttp = new XMLHttpRequest();
+				let xhttp = new XMLHttpRequest();
 				xhttp.onreadystatechange = function() {
 					if (this.readyState == 4 && this.status == 200) {
-						var data = JSON.parse(xhttp.responseText);
-						var auth2 = gapi.auth2.getAuthInstance();
+						let data = JSON.parse(xhttp.responseText);
+						let auth2 = gapi.auth2.getAuthInstance();
+						let auth_type = "login";
 						auth2.signOut().then(function () {
 							console.log('Fired!!');
 						});
 						if(data.status) {
-							moengage_o_auth_signin(source = 'google', error = null);
+							auth_type = data.result.data.type;
+							notify_mo_engage_user_login_signup(auth_type, "google", true);
+							moengage_o_auth(source = 'google', error = null, auth_type);
 							location.reload();
 						}
 					}
@@ -581,11 +596,10 @@
 				xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
 				xhttp.send(data);
 			}
-			function onFailure (error) {
+			function onFailure () {
+				moengage_o_auth(source = 'google', error = error);
 				console.log("Failed!!");
-				moengage_o_auth_signin(source = 'google', error = error);
 			}
-	
 			function fbLogin() {
 				FB.getLoginStatus(function(response) {
 					if (response.status !== 'connected') {
@@ -594,7 +608,6 @@
 								getFbUserData(response.authResponse.accessToken);
 							} else {
 								console.log('User cancelled login or did not fully authorize.');
-								moengage_o_auth_signin(source = 'facebook', error = 'User cancelled login or did not fully authorize.');
 							}
 						});
 					}
@@ -604,16 +617,18 @@
 				});
 				return false;
 			}
-	
 			function getFbUserData(authToken){
-				FB.api('/me', {locale: 'en_US', fields: 'id,first_name,last_name,email'}, function (response) {
-					var data = "from=fb&id="+response.id+"&name="+response.first_name+' '+response.last_name+"&email="+response.email+"&idToken="+authToken;
-					var url = "/api/v2/auth/loginsignup/fb/go/st1";
-					var xhttp = new XMLHttpRequest();
+				FB.api('/me', {locale: 'en_US', fields: 'id, first_name, last_name, email'}, function (response) {
+					let data = "from=fb&id="+ response.id + "&name=" + response.first_name+' '+ response.last_name +"&email="+response.email+"&idToken="+authToken;
+					let url = "/api/v2/auth/loginsignup/fb/go/st1";
+					let xhttp = new XMLHttpRequest();
 					xhttp.onreadystatechange = function() {
 						if (this.readyState == 4 && this.status == 200) {
-							var data = JSON.parse(xhttp.responseText);
-							moengage_o_auth_signin(source = 'facebook', error = null);
+							let auth_type = "login";
+							let data = JSON.parse(xhttp.responseText);
+							moengage_o_auth(source = 'facebook', error = null, auth_type);
+							auth_type = data.result.data.type;
+							notify_mo_engage_user_login_signup(auth_type, "facebook", true);
 							location.reload();
 						}
 					};
