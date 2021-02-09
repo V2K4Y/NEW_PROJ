@@ -510,30 +510,38 @@
                     </ul> 
                 </div>
                 {% else %}
+                {% if r_data.get('url_about_us') %}
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">ABOUT <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="{{ r_data['url_about_us'] }}" target="_blank">About Us</a></li>
                     </ul> 
                 </div>
+                {% end %}
+                {% if r_data.get('url_contact_us') %}
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading">HELP <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}" target="_blank">Contact</a></li>
                     </ul> 
                 </div>
+                {% end %}
+                {% if r_data.get('url_blog') %}
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_student">STUDENT</span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="{{ r_data['url_blog'] }}" target="_blank">Blog</a></li>
                     </ul> 
                 </div>
+                {% end %}
+                {% if r_data.get('url_advertise_with_us') %}
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business">BUSINESS</span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" target="_blank">Advertise with us</a></li>
                     </ul>
                 </div>
+                {% end %}
                 {% end %}
                 <div class="eg_address_wrap">
                     <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
