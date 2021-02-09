@@ -528,17 +528,17 @@
                 {% end %}
                 {% if r_data.get('url_blog') %}
                 <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_student">STUDENT</span> <i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading">STUDENT <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_blog'] }}" target="_blank">Blog</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_blog'] }}" target="_blank"><span id="footer_article_heading_blog">Blog</span></a></li>
                     </ul> 
                 </div>
                 {% end %}
                 {% if r_data.get('url_advertise_with_us') %}
                 <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business">BUSINESS</span> <i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading">BUSINESS <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" target="_blank">Advertise with us</a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" target="_blank"><span id="footer_article_heading_advertise">Advertise with us</span></a></li>
                     </ul>
                 </div>
                 {% end %}
@@ -881,8 +881,8 @@
     <script>
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
-        $('#footer_article_heading_student').html("Blogs to Why Online PCMB");
-        $('#footer_article_heading_business').html("Advertise with us to Achivers");
+        $('#footer_article_heading_blog').html("Why Online PCMB");
+        $('#footer_article_heading_advertise').html("Achivers");
     }
     </script>
 </body>
