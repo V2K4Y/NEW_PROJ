@@ -505,7 +505,7 @@
                     {% end %}
                     {% if r_data.get('url_blog') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">STUDENT</p>
+                        <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}" id="footer_article_heading_blog">Blog</a></li>
                         </ul> 
@@ -513,7 +513,7 @@
                     {% end %}
                     {% if r_data.get('url_advertise_with_us') or r_data.get('android_main_app_url') %}
                     <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">BUSINESS</p>
+                        <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
                         {% if r_data.get('url_advertise_with_us') %}
                         <ul class="sub_menu">
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" id="footer_article_heading_advertise">Advertise with us</a></li>
@@ -756,8 +756,8 @@
     <script>
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
-        $('#footer_article_heading_blog').html("Why Online PCMB");
-        $('#footer_article_heading_advertise').html("Achivers");
+        $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
+        $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
     }
     </script>
 </body>
