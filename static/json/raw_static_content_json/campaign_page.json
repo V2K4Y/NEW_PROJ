@@ -6,12 +6,11 @@
             "1":["Offer valid till", "Days", "Hours", "Minutes", "Seconds"]
         },
         "package_heading": {
-            "2": ["हमारे साथ तैयारी कीजिए और", "की मेरिट लिस्ट में अपना नाम दर्ज कराएं।"],
+            "2": ["हमारे साथ तैयारी कीजिए और",
+                 "की मेरिट लिस्ट में अपना नाम दर्ज कराएं।"],
             "1": [
                 "We see a seat in",
-                "with your name on it!",
-                "Prep with us and Let's get you there!"
-            ]
+                "with your name on it!"]
         },
         "package_desc": {
             "2": ["टेस्ट सीरीज", 
@@ -25,14 +24,14 @@
                 "किताबें"
             ],
             "1": ["Test Series",
-                 "Mock Tests",
-                 "Previous Year Paper",
-                  "Topic wise Tests",
-                  "Sectional Tests",
-                   "Current Affairs",
-                   "Mock Interviews",
-                    "Daily News and Quizzes",
-                     "Books"]
+                "Mock Tests",
+                "Previous Year Paper",
+                "Topic wise Tests",
+                "Sectional Tests",
+                "Current Affairs",
+                "Mock Interviews",
+                "Daily News and Quizzes",
+                "Books"]
         },
         "test_series_desc": {
             "2": [
@@ -52,8 +51,8 @@
                 "हमारे सबसे बेहतरीन मॉक टेस्ट अब किताबों में भी उपलब्ध हैं।"
             ],
             "1": [
-                "Prefer Books?",
-                "Our Cut above content now available in Physical Books Format. Your Success is our First and Last Priority."
+                "Books",
+                "Prefer Books? Our Cut above content now available in Physical Books Format. Your Success is our First and Last Priority."
             ]
         },
         "mock_interview_desc": {
@@ -216,7 +215,7 @@
             ]
         },
         "mobile_app": {
-            "2": ["अपने मोबाइल से", "के लिए तैयारी करें।","डाउनलोड करिए EduGorilla का मोबाइल एप्प", "", "अभी डाउनलोड करें"],
+            "2": ["अपने मोबाइल से", "के लिए तैयारी करें।","डाउनलोड करिए EduGorilla का मोबाइल एप्प", "", "अभी ख़रीदे"],
             "1": [
                 "Prepare for",
                 "on Mobile",
