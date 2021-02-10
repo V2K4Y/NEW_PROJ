@@ -223,7 +223,7 @@
 				<div class="container">
 					<div class="banner_block">
 						<div class="banner_text" id="first_banner_text" style="transform: translate(125px, -10px);" ng-bind='vernacularStaticTextContent["trusted_by"][0]'></div>
-						<div class="banner_text" id="second_banner_text" style="transform: translate(0px, -20px);"><p style="margin-left: 50px;"><span id="banner_text_2_crore" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span><br><span style="font-size: 10px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span></p></div>
+						<div class="banner_text" id="second_banner_text" style="transform: translate(38px, -15px);"><p style="margin-left: 50px;"><span id="banner_text_2_crore" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span><br><span style="font-size: 10px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span></p></div>
 					</div>
 				</div>
 			</div>
@@ -369,18 +369,21 @@
 			</div>
 		</div>
 		<!-- Modal -->
-		<div id="checkout_modal" class="modal fade campaign_modal" role="dialog">
+		<div id="checkout_modal" class="modal campaign_modal" role="dialog">
 			<div class="modal-dialog">
 				<div style="padding: 10px 30px;" class="modal-content">
-					<div ng-if="loggedin && orderSummaryForm" class="modal-body">
+					<div ng-show="loggedin && orderSummaryForm" class="modal-body">
 						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div class="checkout_modal_header">ORDER SUMMARY</div>
 						<div style="display: flex; flex-direction: column;">
 							<div class="md_package_box" ng-if="package.ts_package">
+								<!-- <div>
+									<input type="checkbox" checked="checked" ng-click="on_checked_ts(ts_checked)">
+								</div> -->
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Test Series</span>
-										<span style="font-size:13px; font-weight:400;">{{!selected_package.ts_package.pack[0]}}</span>
+										<span style="font-size:13px; font-weight:400;" ng-bind="selected_package.ts_package.pack[0]"></span>
 									</div>
 								</div>
 								<div class="package_select_box">
@@ -392,16 +395,19 @@
 									</select>
 								</div>
 								<div>
-									<span class="md_package_text_bold">₹{{!(selected_package.ts_package.pack[2]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</span><br>
-									<s>₹{{!(selected_package.ts_package.pack[3]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</s><br>
-									<span class="md_package_text_bold" color style="color: #2ab381;">{{!(((selected_package.ts_package.pack[3]-selected_package.ts_package.pack[2])/selected_package.ts_package.pack[3])*100).toFixed(2).split('.')[0]}}% off</span>
+									<span class="md_package_text_bold">₹<span ng-bind="(selected_package.ts_package.pack[2] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</span><br>
+									<s>₹<span ng-bind="(selected_package.ts_package.pack[3] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</s><br>
+									<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="(((selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]) / selected_package.ts_package.pack[3]) * 100).toFixed(2).split('.')[0]"></span>% off</span>
 								</div>
 							</div>
 							<div class="md_package_box" ng-if="book_details">
+								<!-- <div>
+									<input type="checkbox" checked="checked" ng-click="on_checked_book(book_checked)">
+								</div> -->
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Books</span>
-										<span style="font-size:13px; font-weight:400;">{{!selected_package.book.pack[1]}}</span>
+										<span style="font-size:13px; font-weight:400;" ng-bind="selected_package.book.pack[1]"></span>
 									</div>
 								</div>
 								<div class="package_select_box">
@@ -413,16 +419,19 @@
 									</select>
 								</div>
 								<div>
-									<span class="md_package_text_bold" style="padding-right: 75px;">₹{{!selected_package.book.pack[2]}}</span><br>
+									<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.book.pack[2]"></span></span><br>
 									<!-- <s>₹1199</s><br>
 									<span class="md_package_text_bold" color style="color: #2ab381;">35% off</span> -->
 								</div>
 							</div>
 							<div class="md_package_box" ng-if="package.pi_package">
+								<!-- <div>
+									<input type="checkbox" checked="checked" ng-click="on_checked_pi(pi_checked)">
+								</div> -->
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Mock Interview</span>
-										<span style="font-size:13px; font-weight:400;">{{!selected_package.pi_package.pack[1]}} Mock Interviews</span>
+										<span style="font-size:13px; font-weight:400;"><span ng-bind="selected_package.pi_package.pack[1]"></span> Mock Interviews</span>
 									</div>
 								</div>
 								<div class="package_select_box">
@@ -434,12 +443,27 @@
 									</select>
 								</div>
 								<div>
-									<span class="md_package_text_bold" style="padding-right: 75px;">₹{{!selected_package.pi_package.pack[2]}}</span><br>
+									<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
 									<!-- <s>₹599</s><br>
 									<span class="md_package_text_bold" color style="color: #2ab381;">35% off</span> -->
 								</div>
 							</div>
 						</div>
+						<form class="md_coupon_box" ng-submit="applyCoupon(coupon_code)">
+							<div>
+								<span class="md_package_text_bold">Apply Coupon</span> 
+								<!-- <span class="md_package_text_bold" style="color: #2ab381;font-size: 10px;">Save extra 10%</span> -->
+								<br>
+								<div class="form-group coupon_input">
+									<input id="coupon_input" ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
+									
+								</div>
+							</div>
+							<span id="invalid_coupon" style="color:#b32726; font-weight:bold;"></span>
+							<div style="margin-top: 15px;">
+								<button id="coupon_button" type="submit" class="btn btn-md" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!coupon_loading && !coupon_applied">APPLY</span><span ng-if="coupon_loading">LOADING</span><span ng-if="coupon_applied">APPLIED</span></button>
+							</div>
+						</form>
 						<hr class="dashed_line">
 						<div style="display: flex; justify-content: space-between;padding-left: 20px; padding-right: 75px;">
 							<div>
@@ -448,34 +472,20 @@
 								<span class="md_package_text_bold">Total Amount</span>
 							</div>
 							<div>
-								<span style="color: #2ab381;">-₹{{!selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]}}</span><br>
-								<span ng-if="coupon_discount" style="color: #2ab381;">-₹{{!coupon_discount}}</span><br>
-								<span class="md_package_text_bold">₹{{!getTotalAmount()}}</span>
+								<span style="color: #2ab381;">-₹<span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span></span><br>
+								<span ng-if="coupon_discount" style="color: #2ab381;">-₹<span ng-bind="coupon_discount"></span></span><br>
+								<span class="md_package_text_bold">₹<span ng-bind="getTotalAmount()"></span></span>
 							</div>
 						</div>
 						<hr class="dashed_line">
-						<form class="md_coupon_box" ng-submit="applyCoupon(coupon_code)">
-							<div>
-								<span class="md_package_text_bold">Apply Coupon</span> 
-								<!-- <span class="md_package_text_bold" style="color: #2ab381;font-size: 10px;">Save extra 10%</span> -->
-								<br>
-								<div class="form-group coupon_input">
-									<input id="coupon_input" ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
-								</div>
-							</div>
-							<div style="margin-top: 15px;">
-								<button id="coupon_button" type="submit" class="btn btn-md" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!coupon_loading && !coupon_applied">APPLY</span><span ng-if="coupon_loading">LOADING</span><span ng-if="coupon_applied">APPLIED</span></button>
-							</div>
-						</form>
 						<div>
-							<!-- MoEngage checkout event is called inside openShippingDetailsForm() method-->
-							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="openShippingDetailsForm()" style="color: #fff; background-color:#2ab381; border-radius:0;padding: 10px;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
+							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="checkout()" style="color: #fff; background-color:#2ab381; border-radius:0;padding: 10px;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
 						</div>
 					</div>
 					<div ng-if="shipping_details_form" style="padding-bottom: 10px;">
 						<i data-dismiss="modal" style="float: left; outline: none; cursor: pointer; padding-top: 10px;" ng-click="goBackToOrderDetails()" class="fa fa-arrow-left fa-xl" aria-hidden="true"></i>
 						<div class="checkout_modal_header">SHIPPING DETAILS</div>
-						<form ng-submit="razorpay_st1()">
+						<form ng-submit="proceed_payment()">
 							<div class="row">
 								<div class="col-xs-12 col-sm-12 col-md-6">
 									<div class="form-group md_input_text">
@@ -519,7 +529,7 @@
 								</div>
 								<div class="col-xs-12 col-sm-12 col-md-6">
 									<div class="form-group md_input_text">
-										<input required placeholder="Alternate Number *" pattern="[0-9]{10}" maxlength="10" ng-model="shipping_details.alternate_phone" type="text" class="form-control">
+										<input placeholder="Alternate Number" pattern="[0-9]{10}" maxlength="10" ng-model="shipping_details.alternate_phone" type="text" class="form-control">
 									</div>
 								</div>
 								<div class="col-xs-12 col-sm-12 col-md-12 shipping_button">
@@ -528,7 +538,7 @@
 							</div>
 						</form>
 					</div>
-					<div ng-if="!loggedin" class="modal-body login_box">
+					<div ng-show="!loggedin" class="modal-body login_box">
 						<div>
 							<div ng-class="{selected_signin_signup: form_type === 'signin', unselected_signin_signup: form_type !== 'signin'}" class="selected_signin_signup" style="float: left;" ng-click="selectAuthorization('signin')">SIGN IN</div>
 							<div ng-class="{selected_signin_signup: form_type === 'signup', unselected_signin_signup: form_type !== 'signup'}" style="float: right;" ng-click="selectAuthorization('signup')">SIGN UP</div>
@@ -541,34 +551,38 @@
 							<p>Boost your Exam Preparation with us</p>
 						</div>
 						<div ng-if="form_type === 'signin'">
-							<div class="form-group md_input_text">
-								<input placeholder="Enter your email or mobile no." ng-model="signin_details.username" type="text" class="form-control">
-							</div>
-							<div class="form-group md_input_text">
-								<input placeholder="Enter your Password" ng-model="signin_details.password" type="password" class="form-control">
-							</div>
-							<div class="login_button"><button ng-click="login()" class="btn btn-block"><span ng-if="!login_loading">LOG IN</span><span ng-if="login_loading">LOADING...</span></button></div>
+							<form ng-submit="login()">
+								<div class="form-group md_input_text">
+									<input required placeholder="Enter your email or mobile no." ng-model="signin_details.username" type="text" class="form-control">
+								</div>
+								<div class="form-group md_input_text">
+									<input required placeholder="Enter your Password" ng-model="signin_details.password" type="password" class="form-control">
+								</div>
+								<div class="login_button"><button type="submit" class="btn btn-block"><span ng-if="!login_loading">LOG IN</span><span ng-if="login_loading">LOADING...</span></button></div>
+							</form>
 						</div>
 						<div ng-if="form_type === 'signup'">
-							<div class="form-group md_input_text">
-								<input placeholder="Full Name" ng-model="signup_details.full_name" type="text" class="form-control">
-							</div>
-							<div class="form-group md_input_text">
-								<input placeholder="Enter your Email" ng-model="signup_details.email" type="text" class="form-control">
-							</div>
-							<div class="form-group md_input_text">
-								<input placeholder="Enter your Password" ng-model="signup_details.password" type="password" class="form-control">
-							</div>
-							<div class="form-group md_input_text">
-								<input placeholder="Enter your Contact Number" ng-model="signup_details.phone" type="text" class="form-control">
-							</div>
-							<div class="login_button"><button ng-click="signup()" class="btn btn-block"><span ng-if="!login_loading">SIGN UP</span><span ng-if="login_loading">LOADING...</span></button></div>
+							<form ng-submit="signup()">
+								<div class="form-group md_input_text">
+									<input required placeholder="Full Name" ng-model="signup_details.full_name" type="text" class="form-control">
+								</div>
+								<div class="form-group md_input_text">
+									<input required placeholder="Enter your Email" ng-model="signup_details.email" type="email" class="form-control">
+								</div>
+								<div class="form-group md_input_text">
+									<input required placeholder="Enter your Password" ng-model="signup_details.password" type="password" class="form-control">
+								</div>
+								<div class="form-group md_input_text">
+									<input required pattern="[0-9]{10}" maxlength="10" placeholder="Enter your Contact Number" ng-model="signup_details.phone" type="text" class="form-control">
+								</div>
+								<div class="login_button"><button type="submit" class="btn btn-block"><span ng-if="!login_loading">SIGN UP</span><span ng-if="login_loading">LOADING...</span></button></div>
+							</form>
 						</div>
 						<br><br>
 						<div class="or_login_with"><span>or login with</span></div>
 						<div class="o_auth_login">
 							<div style="margin-right: 5px;">
-								<div class="social_signin_btn"><fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button></div>
+								<fb:login-button scope="public_profile, email" onlogin="fbLogin" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
 							</div>
 							<div style="margin-left: 5px;">
 								<div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
@@ -578,88 +592,5 @@
 				</div>
 			</div>
 		</div>
-		<script>
-			function moengage_o_auth (source, error, auth_type) {
-				let event_type = 'dynamic_signup'
-				if(auth_type === 'login') {
-					event_type = 'dynamic_sign_in';
-				}
-				Moengage.track_event(event_type, {
-					"type":  error === null ? 'success' : 'failed',
-					"source": source,
-					"error": error,
-					"exam_id": $('.exam_name_text').text()
-				});
-			}
-			function onSignIn (googleUser) {
-				let profile = googleUser.getBasicProfile();
-				let data = "from=google&id=" +profile.getId() + "&name=" + profile.getName() + "&imgURL=" + profile.getImageUrl() + "&email=" + profile.getEmail() + "&idToken="+googleUser.getAuthResponse().id_token;
-				let url = "/api/v2/auth/loginsignup/fb/go/st1";
-				let auth2 = gapi.auth2.getAuthInstance();
-				auth2.signOut();
-				let xhttp = new XMLHttpRequest();
-				xhttp.onreadystatechange = function() {
-					if (this.readyState == 4 && this.status == 200) {
-						let data = JSON.parse(xhttp.responseText);
-						let auth2 = gapi.auth2.getAuthInstance();
-						let auth_type = "login";
-						auth2.signOut().then(function () {
-							console.log('Fired!!');
-						});
-						if(data.status) {
-							auth_type = data.result.data.type;
-							notify_mo_engage_user_login_signup(auth_type, "google", true);
-							moengage_o_auth(source = 'google', error = null, auth_type);
-							location.reload();
-						}
-					}
-				};
-				xhttp.open("POST", url, true);
-				xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-				xhttp.send(data);
-			}
-			function onFailure () {
-				moengage_o_auth(source = 'google', error = error);
-				console.log("Failed!!");
-			}
-	
-			function fbLogin() {
-				FB.getLoginStatus(function(response) {
-					if (response.status !== 'connected') {
-						FB.login(function (response) {
-							if (response.authResponse) {
-								getFbUserData(response.authResponse.accessToken);
-							} else {
-								console.log('User cancelled login or did not fully authorize.');
-							}
-						});
-					}
-					else {
-						getFbUserData(response.authResponse.accessToken);
-					}
-				});
-				return false;
-			}
-			function getFbUserData(authToken){
-				FB.api('/me', {locale: 'en_US', fields: 'id, first_name, last_name, email'}, function (response) {
-					let data = "from=fb&id="+ response.id + "&name=" + response.first_name+' '+ response.last_name +"&email="+response.email+"&idToken="+authToken;
-					let url = "/api/v2/auth/loginsignup/fb/go/st1";
-					let xhttp = new XMLHttpRequest();
-					xhttp.onreadystatechange = function() {
-						if (this.readyState == 4 && this.status == 200) {
-							let auth_type = "login";
-							let data = JSON.parse(xhttp.responseText);
-							moengage_o_auth(source = 'facebook', error = null, auth_type);
-							auth_type = data.result.data.type;
-							notify_mo_engage_user_login_signup(auth_type, "facebook", true);
-							location.reload();
-						}
-					};
-					xhttp.open("POST", url, true);
-					xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-					xhttp.send(data);	
-				});
-			}
-		</script>
 	</div>
 {% end %}
