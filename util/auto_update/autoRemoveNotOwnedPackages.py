@@ -536,6 +536,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [9471, 9471],           # Premium package 9 month validity. We haven't yet kept it in "premium_packages" as we are not promoting it for anyone and this client got created it for himself.
                 *premium_packages
             ]
+        },
+        # testseries.studypoint360.com
+        405: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [966, 981, 1002, 1499],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 
