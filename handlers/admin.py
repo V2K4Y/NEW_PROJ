@@ -2430,7 +2430,7 @@ class L2AppNotReleased(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                     INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
-		            INNER JOIN eg_test_meta AS LL5 ON LL5.ID=L5.ID
+                    INNER JOIN eg_test_meta AS LL5 ON LL5.ID=L5.ID
                     INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID=L4.ID
                     LEFT JOIN  eg_android_app_packages AS EAAP ON L2.ID = EAAP.l2_id   
                     WHERE EAAP.l2_id IS NULL AND L2.level=2 AND LL5.visibility=9
