@@ -98,12 +98,8 @@
         $scope.add_phone_no_error = "";
         $scope.load = function(){
             getVernacularTextContent(getLanguageCode())
-            document.addEventListener('readystatechange', event => {
-                if (event.target.readyState === "complete") {  
-                    $scope.getAttemptedExams(0);
-                    $scope.getLiveData();
-                }
-            });
+            $scope.getAttemptedExams(0);
+            $scope.getLiveData();
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
