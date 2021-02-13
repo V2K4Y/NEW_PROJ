@@ -13,25 +13,28 @@
 				pack: null
 			}
 		};
+		$scope.selected_package = {
+			ts_package: {
+				id: null,
+				pack: null,
+				checked: true
+			},
+			book: {
+				id: null,
+				pack: null,
+				checked:true
+			},
+			pi_package: {
+				id: null,
+				pack: null,
+				checked:true
+			}
+		}
 		$scope.bundle_package = null;
 		$scope.form_type = 'signin';
 		$scope.loggedin = false;
 		$scope.login_loading = false;
 		$scope.shipping_details_form = false;
-		$scope.selected_package = {
-			ts_package: {
-				id: null,
-				pack: null
-			},
-			book: {
-				id: null,
-				pack: null
-			},
-			pi_package: {
-				id: null,
-				pack: null
-			}
-		}
 		$scope.shipping_details = {
 			name: "",
 			email: "",
@@ -48,6 +51,19 @@
 		$scope.coupon_discount = null;
 		$scope.coupon_loading = false;
 		$scope.coupon_applied = false;
+		$scope.book_details = null;
+		$scope.l2_name = null;
+		$scope.test_series_data = [];
+		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
+		const urlParams = new URLSearchParams(window.location.search);
+		const exam_id = urlParams.get('exam_id');
+		const ts_pack_id = urlParams.get('ts_pack_id');
+		const book_id = urlParams.get('book_id');
+		const pi_pack_id = urlParams.get('pi_pack_id');
+		const utm_source = urlParams.get('utm_source');
+		$scope.closing_date = urlParams.get('closing_date');
+		$scope.vernacularStaticTextContent = null;
+
 		// for desktop sticky buy button
 		$(".Ts_headerFull_W").css("display", "none");
 		$("#desktopBannerWrapped").css("display","none");
@@ -64,7 +80,7 @@
 			if($(window).width() < 500) {
 				let purchase_header_height_mob = $(".sub_header_mob").height();
 				let purchase_header_scroll_diff_mob = $(".sub_header_mob").position().top - window.visualViewport.pageTop - 150;
-				purchase_header_scroll_diff_mob = (-1)*purchase_header_scroll_diff_mob;
+				purchase_header_scroll_diff_mob = (-1) * purchase_header_scroll_diff_mob;
 				if(purchase_header_scroll_diff_mob >= purchase_header_height_mob) {
 					$(".purchase_info_cover_mob").css({
 						"display": "block",
@@ -75,18 +91,6 @@
 				}
 			}
 		});
-		$scope.book_details = null;
-		$scope.l2_name = null;
-		$scope.test_series_data = [];
-		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
-		const urlParams = new URLSearchParams(window.location.search);
-		const exam_id = urlParams.get('exam_id');
-		const ts_pack_id = urlParams.get('ts_pack_id');
-		const book_id = urlParams.get('book_id');
-		const pi_pack_id = urlParams.get('pi_pack_id');
-		const utm_source = urlParams.get('utm_source');
-		$scope.closing_date = urlParams.get('closing_date');
-		$scope.vernacularStaticTextContent = null;
 
 		// This section provides the count-down clock
 		if($scope.closing_date !== null) {
@@ -211,14 +215,71 @@
 					$scope.onSelectTsPack = () => {
 						$scope.selected_package.ts_package.pack = data.result.data.package_ts.filter((data) => data[5] === parseInt($scope.selected_package.ts_package.id))[0];
 						moengage_package_onchange();
+						removeCoupon();
 					}
 					$scope.onSelectBook = () => {
 						$scope.selected_package.book.pack = data.result.data.book_details.filter((data) => data[0] === parseInt($scope.selected_package.book.id))[0];
 						moengage_package_onchange();
+						removeCoupon();
 					}
 					$scope.onSelectPiPack = () => {
 						$scope.selected_package.pi_package.pack = data.result.data.package_pi.filter((data) => data[0] === parseInt($scope.selected_package.pi_package.id))[0];
 						moengage_package_onchange();
+						removeCoupon();
+					}
+					const is_ts_checked = () => {
+						return $('#ts_checked :checkbox').prop("checked");
+					}
+					const is_book_checked = () => {
+						return $('#book_checked :checkbox').prop("checked");
+					}
+					const is_pi_checked = () => {
+						return $('#pi_checked :checkbox').prop("checked");
+					}
+					$scope.on_checked_ts = () => {
+						removeCoupon();
+						if(is_ts_checked()) {
+							$scope.selected_package.ts_package.checked = true;
+							$scope.selected_package.ts_package.id = $scope.selected_package.ts_package.pack[5];
+							$('#ts_checked').css('border','1px solid #2ab381');
+						}else {
+							$scope.selected_package.ts_package.checked = false;
+							$('#ts_checked').css('border','1px solid #d6d5d5');
+						}
+					}
+					$scope.on_checked_book = () => {
+						removeCoupon();
+						if(is_book_checked()) {
+							$scope.selected_package.book.checked = true;
+							$scope.selected_package.book.id = $scope.selected_package.book.pack[0];
+							$('#book_checked').css('border','1px solid #2ab381');
+						}else {
+							$scope.selected_package.book.checked = false;
+							$('#book_checked').css('border','1px solid #d6d5d5');
+						}
+					}
+					$scope.on_checked_pi = () => {
+						removeCoupon();
+						if(is_pi_checked()) {
+							$scope.selected_package.pi_package.checked = true;
+							$scope.selected_package.pi_package.id = $scope.selected_package.pi_package.pack[0];
+							$('#pi_checked').css('border','1px solid #2ab381');
+						}else {
+							$scope.selected_package.pi_package.checked = false;
+							$('#pi_checked').css('border','1px solid #d6d5d5');
+						}
+					}
+					$scope.is_all_pack_checked = () => {
+						if(!is_ts_checked() && !is_book_checked() && !is_pi_checked()) {
+							$('#checkout_button').prop('disabled', true);
+							removeCoupon();
+							disableCouponField();
+							return true;
+						}else {
+							$('#checkout_button').prop('disabled', false);
+							return false;
+						}
+						
 					}
 					let mock_test_count = 0;
 					let previous_year_paper = 0;
@@ -292,30 +353,47 @@
 			$scope.loggedin = true;
 			$scope.orderSummaryForm = true;
 			} else {
-				$scope.razorpay_st1();
+				razorpay_st1();
+			}
+		}
+		const final_package_data = () => {
+			if(!$scope.selected_package.ts_package.checked) {
+				$scope.selected_package.ts_package.id = null;
+			}
+			if(!$scope.selected_package.book.checked) {
+				$scope.selected_package.book.id = null;
+			}
+			if(!$scope.selected_package.pi_package.checked) {
+				$scope.selected_package.pi_package.id = null;
 			}
 		}
 		$scope.checkout = () => {
+			final_package_data();
 			moengage_checkout();
-			if(!$scope.book_details) {
-				$scope.razorpay_st1();
+			if($scope.selected_package.book.id === null) {
+				razorpay_st1();
 			} else {
 				get_user_data();
 				$scope.shipping_details_form = true;
 				$scope.orderSummaryForm = false;
 			}
 		}
+		$scope.get_discount_percent = (original_price, discounted_price) => {
+			let discount = original_price - discounted_price;
+			let discount_percent = (discount / original_price) * 100;
+			return discount_percent.toFixed(2).split('.')[0];
+		}
 		const get_payment_details_argument = () => {
 			let payment_details_arg = {};
 			payment_details_arg['gateway_type'] = "razor";
-			if($scope.selected_package.ts_package !== null) {
+			if($scope.selected_package.ts_package.id !== null) {
 				payment_details_arg['pack_id'] = $scope.selected_package.ts_package.id;
 			}
-			if($scope.selected_package.book !== null) {
+			if($scope.selected_package.book.id !== null) {
 				payment_details_arg['book_id'] = $scope.selected_package.book.id;
 				payment_details_arg['shipping_details'] = $scope.shipping_details;
 			}
-			if($scope.selected_package.pi_package !== null) {
+			if($scope.selected_package.pi_package.id !== null) {
 				payment_details_arg['pi_package_id'] = $scope.selected_package.pi_package.id;
 			}
 			if($scope.coupon_code !== null) {
@@ -453,7 +531,6 @@
 			return languageCode
 		};
 		getVernacularTextContent(getLanguageCode());
-
 		$scope.selectAuthorization = (choice) => {
 			if(choice === 'signin') {
 				$scope.form_type = 'signin';
@@ -473,11 +550,11 @@
 			}
 		}
 		const open_order_summary_form = () => {
+			moengage_addtocart();
 			$scope.loggedin = true;
 			$scope.orderSummaryForm = true;
 			$scope.login_loading = false;
 			$scope.$apply();
-			$scope.moengage_buy_now();
 		}
 		$scope.signin_details = {
 			username: null,
@@ -514,7 +591,7 @@
 		};
 		$scope.signup = function() {
 			$scope.login_loading = true;
-			var req = {method: 'POST',url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+			let req = { method: 'POST', url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response) {
 				if (response.data.status) {
 					let data = response.data.result;
@@ -572,19 +649,21 @@
 				$scope.orderSummaryForm = true;
 			});
 		}
-		// $scope.ts_checked = true;
-		// $scope.book_checked = true;
-		// $scope.pi_checked = true;
-		// $scope.on_checked_ts = (checked) => {
-		// 	$scope.ts_checked = !checked;
-		// }
-		// $scope.on_checked_book = (checked) => {
-		// 	$scope.book_checked = !checked;
-		// }
-		// $scope.on_checked_pi = (checked) => {
-		// 	$scope.pi_checked = !checked;
-		// }
+		const disableCouponField = () => {
+			$("#coupon_input").prop('disabled', true);
+			$("#coupon_button").prop('disabled', true);
+			$('#invalid_coupon').text('');
+		}
+		const enableCouponField = () => {
+			$("#coupon_input").prop('disabled', false);
+			$("#coupon_button").prop('disabled', false);
+			$('#invalid_coupon').text('');
+		}
 		$scope.applyCoupon = (coupon_code) => {
+			final_package_data();
+			$scope.coupon_code = null;
+			$scope.coupon_discount = null;
+			$scope.coupon_applied = false;
 			$scope.coupon_loading = true;
 			let coupon_arguments = {
 				'ts_package_id': $scope.selected_package.ts_package.id,
@@ -605,14 +684,13 @@
 					$scope.coupon_discount = response.data.result.data.discount;
 					$scope.coupon_loading = false;
 					$scope.coupon_applied = true;
-					$("#coupon_input").prop('disabled', true);
-					$("#coupon_button").prop('disabled', true);
-					$('#invalid_coupon').text('');
+					disableCouponField();
+					
 				}
 				else {
 					$scope.coupon_loading = false;
+					enableCouponField();
 					$('#invalid_coupon').text('Invalid Coupon');
-					//alert('coupon failed!')
 				}	
 			},
 	        function(error) {
@@ -621,18 +699,37 @@
 			});
 			$scope.coupon_code = coupon_code;
 		};
-		$scope.getTotalAmount = function () {
+		const removeCoupon = () => {
+			$scope.coupon_discount = null;
+			$scope.coupon_applied = false;
+			$scope.coupon_code = null;
+			enableCouponField();
+		}
+		$scope.getPackDiscount = () => {
+			let discount = 0;
+			if($scope.selected_package.ts_package.pack && $scope.selected_package.ts_package.checked) {
+				discount += $scope.selected_package.ts_package.pack[3] - $scope.selected_package.ts_package.pack[2];
+			}
+			if($scope.selected_package.book.pack && $scope.selected_package.book.checked) {
+				discount += $scope.selected_package.book.pack[4] - $scope.selected_package.book.pack[2];
+			}
+			if($scope.selected_package.pi_package.pack && $scope.selected_package.pi_package.checked) {
+				discount += $scope.selected_package.pi_package.pack[3] - $scope.selected_package.pi_package.pack[2];
+			}
+			return discount;
+		}
+		$scope.getTotalAmount = () => {
 			let ts_pack_price = 0;
 			let book_price = 0;
 			let pi_pack_price = 0;
 			let coupon_discount = 0;
-			if($scope.selected_package.ts_package.pack) {
+			if($scope.selected_package.ts_package.pack && $scope.selected_package.ts_package.checked) {
 				ts_pack_price = $scope.selected_package.ts_package.pack[2];
 			}
-			if($scope.selected_package.book.pack) {
+			if($scope.selected_package.book.pack && $scope.selected_package.book.checked) {
 				book_price = $scope.selected_package.book.pack[2];
 			}
-			if($scope.selected_package.pi_package.pack) {
+			if($scope.selected_package.pi_package.pack && $scope.selected_package.pi_package.checked) {
 				pi_pack_price = $scope.selected_package.pi_package.pack[2];
 			}
 			if($scope.coupon_discount) {
@@ -728,7 +825,6 @@
 		$scope.moengage_buy_now = function() {
 			if(getCookie('eg_user')) {
 				moengage_user_signedin();
-				moengage_addtocart();
 			}
 			let moengage_details = get_moengage_details();
 			Moengage.track_event('dynamic_buy_now', moengage_details);
@@ -743,7 +839,7 @@
 		// If any edits are done on the ‘add_to_cart’ screen by the user.
 		const moengage_package_onchange = () => {
 			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_package', moengage_details);
+			Moengage.track_event('dynamic_package_changed', moengage_details);
 		}
 
 		// Clicked on the ‘Proceed’ button after filling up the shipping details.. This will be marked as ‘payment_initate’.
