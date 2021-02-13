@@ -2,7 +2,7 @@
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
 	<title>Complete Success Package of Test Series + Books + Mock Interviews</title>
-	<meta name="description" content="Campaign Landing Page"/>
+	<meta name="description" content="Complete Success Package of Test Series + Books + Mock Interviews"/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
 	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
@@ -63,8 +63,9 @@
 						<div style= "font-weight: bolder;"><span style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></span><br><span class="exam_name_text" ng-bind="l2_name"></span><br><span style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></span></div>
 					</div>
 					<br>
-					<div style="line-height: 1.5;">
-						<s style="font-size: 20px;">₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[3]"></span></s><span> </span><span style="font-size: 60px; font-weight: bolder;">₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span></span><br><br>
+					<div>
+						<s style="font-size: 20px;">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s><span> </span><span style="font-size: 60px; font-weight: bolder;">₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span></span><br>
+						<span>Limited Time Offer!!</span><br><br>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 				</div>
@@ -305,7 +306,7 @@
 					<div class="android_text">
 						<p style="font-size: 35px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][0]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<br><span ng-bind='vernacularStaticTextContent["mobile_app"][1]'></span></p>
 						<p style="font-size: 15px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][2]'></span><br><span ng-bind='vernacularStaticTextContent["mobile_app"][3]'></span></p>
-						<div class="android_button" ng-click="moengage_buy_now()" style="margin-top:20px;"><button class="btn btn-lg"  data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["mobile_app"][4]'></button></div>
+						<div class="android_button" style="margin-top:20px;"><button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["mobile_app"][4]'></button></div>
 					</div>
 					<img class="android_phone" src="{{ static_url('images/campaign_landing_page/6.png')}}">
 				</div>
@@ -360,7 +361,7 @@
 							{{!l2_name}}
 						<span ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></span>&nbsp;&nbsp;
 						<span style="font-weight: bolder;font-size: 40px;">₹<span style="font-weight: bolder;font-size: 40px;" ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span></span>&nbsp;
-						<s style="font-size: 30px;">₹<span style="font-size: 30px;" ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[3]"></span></s>
+						<s style="font-size: 30px;">₹<span style="font-size: 30px;" ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s>
 					</p>
 				</div>
 				<div class="price_info" style="padding: 10px;">
@@ -376,10 +377,13 @@
 						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div class="checkout_modal_header">ORDER SUMMARY</div>
 						<div style="display: flex; flex-direction: column;">
-							<div class="md_package_box" ng-if="package.ts_package">
-								<!-- <div>
-									<input type="checkbox" checked="checked" ng-click="on_checked_ts(ts_checked)">
-								</div> -->
+							<div id="ts_checked" class="md_package_box" ng-if="package.ts_package">
+								<div class="radio_check_box">
+									<label class="checkbox-label">
+										<input type="checkbox" checked ng-click="on_checked_ts()">
+										<span class="checkbox-custom circular"></span>
+									</label>
+								</div>
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Test Series</span>
@@ -397,13 +401,16 @@
 								<div>
 									<span class="md_package_text_bold">₹<span ng-bind="(selected_package.ts_package.pack[2] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</span><br>
 									<s>₹<span ng-bind="(selected_package.ts_package.pack[3] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</s><br>
-									<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="(((selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]) / selected_package.ts_package.pack[3]) * 100).toFixed(2).split('.')[0]"></span>% off</span>
+									<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.ts_package.pack[3], selected_package.ts_package.pack[2])"></span>% off</span>
 								</div>
 							</div>
-							<div class="md_package_box" ng-if="book_details">
-								<!-- <div>
-									<input type="checkbox" checked="checked" ng-click="on_checked_book(book_checked)">
-								</div> -->
+							<div id="book_checked" class="md_package_box" ng-if="book_details">
+								<div class="radio_check_box">
+									<label class="checkbox-label">
+										<input class="regular-checkbox" type="checkbox" checked="checked" ng-click="on_checked_book()">
+										<span class="checkbox-custom circular"></span>
+									</label>
+								</div>
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Books</span>
@@ -419,15 +426,18 @@
 									</select>
 								</div>
 								<div>
-									<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.book.pack[2]"></span></span><br>
-									<!-- <s>₹1199</s><br>
-									<span class="md_package_text_bold" color style="color: #2ab381;">35% off</span> -->
+									<span class="md_package_text_bold" style="padding-right: 70px;">₹<span ng-bind="selected_package.book.pack[2]"></span></span><br>
+									<s>₹<span ng-bind="selected_package.book.pack[4]"></span></s><br>
+									<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.book.pack[4], selected_package.book.pack[2])"></span>% off</span>
 								</div>
 							</div>
-							<div class="md_package_box" ng-if="package.pi_package">
-								<!-- <div>
-									<input type="checkbox" checked="checked" ng-click="on_checked_pi(pi_checked)">
-								</div> -->
+							<div id="pi_checked" class="md_package_box" ng-if="package.pi_package">
+								<div class="radio_check_box">
+									<label class="checkbox-label">
+										<input type="checkbox" checked="checked" ng-click="on_checked_pi()">
+										<span class="checkbox-custom circular"></span>
+									</label>
+								</div>
 								<div>
 									<div class="md_package_name">
 										<span style="font-size:18px; font-weight:600;">Mock Interview</span>
@@ -443,9 +453,9 @@
 									</select>
 								</div>
 								<div>
-									<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
-									<!-- <s>₹599</s><br>
-									<span class="md_package_text_bold" color style="color: #2ab381;">35% off</span> -->
+									<span class="md_package_text_bold" style="padding-right: 70px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
+									<s>₹<span ng-bind="selected_package.pi_package.pack[3]"></span></s><br>
+									<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.pi_package.pack[3], selected_package.pi_package.pack[2])"></span>% off</span>
 								</div>
 							</div>
 						</div>
@@ -456,7 +466,11 @@
 								<br>
 								<div class="form-group coupon_input">
 									<input id="coupon_input" ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
-									
+								</div>
+								<div style="display: flex;">
+									<div class="coupon_card" ng-click="applyCoupon('unlock')">UNLOCK</div>
+									<div class="coupon_card" ng-click="applyCoupon('omg25')">OMG25</div>
+									<div class="coupon_card" ng-click="applyCoupon('stay safe')">STAY SAFE</div>
 								</div>
 							</div>
 							<span id="invalid_coupon" style="color:#b32726; font-weight:bold;"></span>
@@ -465,21 +479,24 @@
 							</div>
 						</form>
 						<hr class="dashed_line">
-						<div style="display: flex; justify-content: space-between;padding-left: 20px; padding-right: 75px;">
+						<div class="pack_price_details" ng-if="!is_all_pack_checked()">
 							<div>
 								<span>Product discount</span><br>
 								<span ng-if="coupon_discount">Coupon discount</span><br>
 								<span class="md_package_text_bold">Total Amount</span>
 							</div>
 							<div>
-								<span style="color: #2ab381;">-₹<span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span></span><br>
+								<span style="color: #2ab381;">-₹<span ng-bind="getPackDiscount()"></span></span><br>
 								<span ng-if="coupon_discount" style="color: #2ab381;">-₹<span ng-bind="coupon_discount"></span></span><br>
 								<span class="md_package_text_bold">₹<span ng-bind="getTotalAmount()"></span></span>
 							</div>
 						</div>
+						<div style="justify-content:center;" class="pack_price_details" ng-if="is_all_pack_checked()">
+							Select Atleast one Pack
+						</div>
 						<hr class="dashed_line">
 						<div>
-							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="checkout()" style="color: #fff; background-color:#2ab381; border-radius:0;padding: 10px;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
+							<button id="checkout_button" class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="checkout()" style="color: #fff; background-color:#2ab381; border-radius:0;padding: 10px;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
 						</div>
 					</div>
 					<div ng-if="shipping_details_form" style="padding-bottom: 10px;">
