@@ -245,7 +245,22 @@ class CampaignLandingPage(BaseHandler):
                         '''
                     db_result_package_pi = await connection.fetch(q, exam_id, pi_pack_id)
                     if db_result_package_pi:
-                        response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price']] for _ in db_result_package_pi]
+                        '''
+                        In below line we create a mapping dictionary of PI session count and acutal price.
+                        The keys of DS is pi_session_count.
+                        The value of pi_session_count store the difference of actual_price and current_price.
+                        We follow this idea because at this time we have only current_price of PI.
+                        
+                        PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
+                            pi_session_count: difference of actual_price and current_price
+                        }
+                        '''
+                        PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
+                            1: 300,
+                            2: 800,
+                            5: 1300
+                        }
+                        response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
 
                 if book_id:
                     book_id = int(book_id)
@@ -258,7 +273,7 @@ class CampaignLandingPage(BaseHandler):
                         '''
                     db_result_book_details = await connection.fetch(q, exam_id, book_id)
                     if db_result_book_details:
-                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['price'], _['all_img_links']] for _ in db_result_book_details]
+                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['price'], _['all_img_links'], (_['price'] + 100)] for _ in db_result_book_details]  # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
 
                 if ts_pack_id:
                     ts_pack_id = int(ts_pack_id)
