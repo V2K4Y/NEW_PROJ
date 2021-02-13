@@ -109,19 +109,19 @@
 							<p style="font-size: 25px; font-weight: bold;"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
 						</div>
 						<div style="margin-top: 20px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
-								<p class="ts_text" ng-show="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
-									<span ng-bind='vernacularStaticTextContent["package_desc"][0]'></span>
-									<ul style="list-style-type: none; padding-left: 20px;">
-										<li><p class="ts_text"  ng-if="mock_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="mock_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
-										<li><p class="ts_text" ng-if="previous_year_paper > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="previous_year_paper"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
-										<li><p class="ts_text" ng-if="topic_wise_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="topic_wise_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
-										<li><p class="ts_text" ng-if="sectional_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="sectional_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
-										<li><p class="ts_text" ng-if="current_affairs_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="current_affairs_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
-									</ul>
-								</p>
-								<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
-								<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
-								<p class="ts_text" ng-show="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
+							<p class="ts_text" ng-show="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
+								<span ng-bind='vernacularStaticTextContent["package_desc"][0]'></span>
+								<ul style="list-style-type: none; padding-left: 20px;">
+									<li><p class="ts_text"  ng-if="mock_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="mock_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
+									<li><p class="ts_text" ng-if="previous_year_paper > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="previous_year_paper"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
+									<li><p class="ts_text" ng-if="topic_wise_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="topic_wise_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
+									<li><p class="ts_text" ng-if="sectional_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="sectional_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
+									<li><p class="ts_text" ng-if="current_affairs_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="current_affairs_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
+								</ul>
+							</p>
+							<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
+							<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
+							<p class="ts_text" ng-show="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-7">
@@ -179,12 +179,12 @@
 								<hr>
 								<div style="overflow-x: scroll;">
 									<div style="display: flex; width: 520px;justify-content: flex-start;">
-										<div class="mt_card" ng-show="package.pi_package">
+										<div class="mt_card" ng-show="bundle_package.package_ts">
 											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
 											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div>
 										</div>
-										<div class="mt_card interview_mob_bg" ng-show="package.pi_package">
+										<div class="mt_card interview_mob_bg" ng-show="bundle_package.package_ts">
 											<div style="font-size: 16px; font-weight: bold; padding: 1%; margin-bottom: 15px;">
 												<span ng-bind='vernacularStaticTextContent["mock_interview_content"][3]'></span>&nbsp;<span style="color: #b32726; font-size: 14px;" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][4]'></span>
 											</div>
@@ -355,7 +355,7 @@
 						<button style="float: right; outline: none;" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div class="checkout_modal_header">ORDER SUMMARY</div>
 						<div style="display: flex; flex-direction: column;">
-							<div id="ts_checked" class="md_package_box" ng-if="package.ts_package">
+							<div id="ts_checked" class="md_package_box" ng-if="bundle_package.package_ts">
 								<div class="radio_check_box">
 									<label class="checkbox-label">
 										<input type="checkbox" checked ng-click="on_checked_ts()">
@@ -413,7 +413,7 @@
 									</select>
 								</div>
 							</div>
-							<div id="pi_checked" class="md_package_box" ng-if="package.pi_package">
+							<div id="pi_checked" class="md_package_box" ng-if="bundle_package.package_pi">
 								<div class="radio_check_box">
 									<label class="checkbox-label">
 										<input type="checkbox" checked="checked" ng-click="on_checked_pi()">
@@ -451,9 +451,9 @@
 									<span id="invalid_coupon" style="color:#b32726; font-weight:bold;"></span>
 								</div>
 								<div style="display: flex;">
-									<div class="coupon_card" ng-click="applyCoupon('unlock')">UNLOCK</div>
-									<div class="coupon_card" ng-click="applyCoupon('omg25')">OMG25</div>
-									<div class="coupon_card" ng-click="applyCoupon('stay safe')">STAY SAFE</div>
+									<div class="coupon_card" ng-click="applyCoupon('UNLOCK')">UNLOCK</div>
+									<div class="coupon_card" ng-click="applyCoupon('JUSTFORYOU')">JUSTFORYOU</div>
+									<div class="coupon_card" ng-click="applyCoupon('STAYSAFE15')">STAYSAFE15</div>
 								</div>
 							</div>
 							<div style="margin-top: 15px;">
