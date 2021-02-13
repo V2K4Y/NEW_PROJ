@@ -16,8 +16,7 @@
 		$scope.selected_package = {
 			ts_package: {
 				id: null,
-				pack: null,
-				checked: true
+				pack: null
 			},
 			book: {
 				id: null,
@@ -174,7 +173,15 @@
 		if(pi_pack_id !== null) {
 			query_parameters['pi_pack_id'] = pi_pack_id;
 		}
-
+		const is_ts_checked = () => {
+			return $('#ts_checked :checkbox').prop("checked");
+		}
+		const is_book_checked = () => {
+			return $('#book_checked :checkbox').prop("checked");
+		}
+		const is_pi_checked = () => {
+			return $('#pi_checked :checkbox').prop("checked");
+		}
 		$scope.loadData = () => {
 			$http({ method:'GET', url: '/succeed-in/api', params: query_parameters}).then((response) => {
 				let data = response.data;
@@ -197,7 +204,6 @@
 						$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 					}
 					if(data.result.data.book_details) {
-						//$scope.book_details = data.result.data.book_details[0];
 						//filtering the required package that has to be displayed on main page
 						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === parseInt(book_id))[0];
 						//initializing selected package in the order details form
@@ -227,45 +233,30 @@
 						moengage_package_onchange();
 						removeCoupon();
 					}
-					const is_ts_checked = () => {
-						return $('#ts_checked :checkbox').prop("checked");
-					}
-					const is_book_checked = () => {
-						return $('#book_checked :checkbox').prop("checked");
-					}
-					const is_pi_checked = () => {
-						return $('#pi_checked :checkbox').prop("checked");
-					}
 					$scope.on_checked_ts = () => {
 						removeCoupon();
 						if(is_ts_checked()) {
-							$scope.selected_package.ts_package.checked = true;
 							$scope.selected_package.ts_package.id = $scope.selected_package.ts_package.pack[5];
 							$('#ts_checked').css('border','1px solid #2ab381');
 						}else {
-							$scope.selected_package.ts_package.checked = false;
 							$('#ts_checked').css('border','1px solid #d6d5d5');
 						}
 					}
 					$scope.on_checked_book = () => {
 						removeCoupon();
 						if(is_book_checked()) {
-							$scope.selected_package.book.checked = true;
 							$scope.selected_package.book.id = $scope.selected_package.book.pack[0];
 							$('#book_checked').css('border','1px solid #2ab381');
 						}else {
-							$scope.selected_package.book.checked = false;
 							$('#book_checked').css('border','1px solid #d6d5d5');
 						}
 					}
 					$scope.on_checked_pi = () => {
 						removeCoupon();
 						if(is_pi_checked()) {
-							$scope.selected_package.pi_package.checked = true;
 							$scope.selected_package.pi_package.id = $scope.selected_package.pi_package.pack[0];
 							$('#pi_checked').css('border','1px solid #2ab381');
 						}else {
-							$scope.selected_package.pi_package.checked = false;
 							$('#pi_checked').css('border','1px solid #d6d5d5');
 						}
 					}
@@ -279,7 +270,6 @@
 							$('#checkout_button').prop('disabled', false);
 							return false;
 						}
-						
 					}
 					let mock_test_count = 0;
 					let previous_year_paper = 0;
@@ -357,13 +347,13 @@
 			}
 		}
 		const final_package_data = () => {
-			if(!$scope.selected_package.ts_package.checked) {
+			if(!is_ts_checked()) {
 				$scope.selected_package.ts_package.id = null;
 			}
-			if(!$scope.selected_package.book.checked) {
+			if(!is_book_checked()) {
 				$scope.selected_package.book.id = null;
 			}
-			if(!$scope.selected_package.pi_package.checked) {
+			if(!is_pi_checked()) {
 				$scope.selected_package.pi_package.id = null;
 			}
 		}
@@ -441,7 +431,7 @@
 				$scope.payment_loading = false;
 			});
 		};
-		var razorpay_response = (result) => {
+		let razorpay_response = (result) => {
 			var req = {
 				method: 'POST',
 				url: '/payment/gateways/razor',
@@ -476,7 +466,7 @@
 			});
 		};
 		// Get text data for different languages from json file to use on page
-        function getVernacularTextContent(lang_code) {
+        const getVernacularTextContent = (lang_code) => {
             let json_file_path= 'static/json/final_static_text_json/campaign_page_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
 				$scope.vernacularStaticTextContent = response.data;
@@ -707,13 +697,13 @@
 		}
 		$scope.getPackDiscount = () => {
 			let discount = 0;
-			if($scope.selected_package.ts_package.pack && $scope.selected_package.ts_package.checked) {
+			if($scope.selected_package.ts_package.pack && is_ts_checked()) {
 				discount += $scope.selected_package.ts_package.pack[3] - $scope.selected_package.ts_package.pack[2];
 			}
-			if($scope.selected_package.book.pack && $scope.selected_package.book.checked) {
+			if($scope.selected_package.book.pack && is_book_checked()) {
 				discount += $scope.selected_package.book.pack[4] - $scope.selected_package.book.pack[2];
 			}
-			if($scope.selected_package.pi_package.pack && $scope.selected_package.pi_package.checked) {
+			if($scope.selected_package.pi_package.pack && is_pi_checked()) {
 				discount += $scope.selected_package.pi_package.pack[3] - $scope.selected_package.pi_package.pack[2];
 			}
 			return discount;
@@ -723,13 +713,13 @@
 			let book_price = 0;
 			let pi_pack_price = 0;
 			let coupon_discount = 0;
-			if($scope.selected_package.ts_package.pack && $scope.selected_package.ts_package.checked) {
+			if($scope.selected_package.ts_package.pack && is_ts_checked()) {
 				ts_pack_price = $scope.selected_package.ts_package.pack[2];
 			}
-			if($scope.selected_package.book.pack && $scope.selected_package.book.checked) {
+			if($scope.selected_package.book.pack && is_book_checked()) {
 				book_price = $scope.selected_package.book.pack[2];
 			}
-			if($scope.selected_package.pi_package.pack && $scope.selected_package.pi_package.checked) {
+			if($scope.selected_package.pi_package.pack && is_pi_checked()) {
 				pi_pack_price = $scope.selected_package.pi_package.pack[2];
 			}
 			if($scope.coupon_discount) {
