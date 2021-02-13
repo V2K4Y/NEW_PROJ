@@ -1953,3 +1953,264 @@ and (max-device-width : 736px) {
     line-height: 19px;
   }
 }
+/* Customize the label (the container) */
+.container-radio {
+  display: block;
+  position: relative;
+  padding-left: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+/* Hide the browser's default checkbox */
+.container-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 15px;
+  width: 15px;
+  margin-left: 40px;
+  margin-top: 4px;
+  background-color: #eee;
+  border-radius: 50%;
+}
+/* On mouse-over, add a grey background color */
+.container-radio:hover input ~ .checkmark {
+  background-color: #f3fcde;
+}
+/* When the checkbox is checked, add a blue background */
+.container-radio input:checked ~ .checkmark {
+  background-image: url(../images/L2BundlePackage/check_box.png) !important;
+}
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  position: absolute;
+  display: none;
+}
+/* Show the checkmark when checked */
+.container-radio input:checked ~ .checkmark:after {
+  display: block;
+}
+/* Style the checkmark/indicator */
+.container-radio .checkmark:after {
+  left: 9px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+}
+.icon-button:hover {
+  cursor: pointer;
+}
+.image-green-select {
+  cursor: pointer;
+  border: 2px solid #57bd69 !important;
+  text-decoration: none;
+  right: 5px;
+  top: -8px;
+}
+.bundle-package-heading {
+  color:#b32726; 
+  font-weight: 600;
+}
+.green-tick-icon {
+  position: absolute;
+  right: 7px;
+  top: -4px;
+  background-color: #fff;
+  color:#57bd69;
+}
+.unselect {
+  cursor: pointer;
+  border: 2px solid #838783 !important;
+  text-decoration: none;
+}
+.bundle-package-header {
+  background-image: url(../images/L2BundlePackage/Notification.png);  
+  background-repeat: no-repeat; 
+  background-size: 100%;
+  font-size:18px;
+  padding: 3%; 
+  font-weight:700;
+}
+@media (min-width: 430px) and (max-width: 768px) {
+  .bundle-package-header {
+    font-size:15px;
+    padding: 2%;
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .bundle-package-header {
+    font-size:15px;
+    padding: auto; 
+  }
+}
+/* Customize the label (the container) */
+.container-radio {
+  display: block;
+  position: relative;
+  padding-left: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+/* Hide the browser's default checkbox */
+.container-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 15px;
+  width: 15px;
+  margin-left: 40px;
+  margin-top: 4px;
+  background-color: #eee;
+  border-radius: 50%;
+}
+/* On mouse-over, add a grey background color */
+.container-radio:hover input ~ .checkmark {
+  background-color: #f3fcde;
+}
+/* When the checkbox is checked, add a blue background */
+.container-radio input:checked ~ .checkmark {
+  background-image: url(../../images/L2BundlePackage/check_box.png) !important;
+}
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  position: absolute;
+  display: none;
+}
+/* Show the checkmark when checked */
+.container-radio input:checked ~ .checkmark:after {
+  display: block;
+}
+/* Style the checkmark/indicator */
+.container-radio .checkmark:after {
+  left: 9px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+}
+.icon-button:hover {
+  cursor: pointer;
+}
+.image-green-select {
+  cursor: pointer;
+  border: 2px solid #57bd69 !important;
+  text-decoration: none;
+  right: 5px;
+  top: -8px;
+}
+.bundle-package-heading {
+  color:#b32726; 
+  font-weight: 600;
+  font-size: 20px;
+}
+.green-tick-icon {
+  position: absolute;
+  right: 14vw;
+  top: -4px;
+  background-color: #fff;
+  color:#57bd69;
+}
+.unselect {
+  cursor: pointer;
+  border: 2px solid #838783 !important;
+  text-decoration: none;
+}
+.bundle-package-header { 
+  background-image: url(../../images/L2BundlePackage/NotificationMobile.png) !important;
+  background-repeat: no-repeat; 
+  background-size: 100%;
+  font-size:15px;
+  font-weight:700;
+}
+.bundle-package-box{
+  border: 1px solid #dcedff;
+  padding: 19px 8px;
+  width: 100%;
+  margin: 0 0 5px 0;
+  position: relative;
+}
+.bundle-package-box-main-text {
+  font-size: 15px;
+  font-weight: 400; 
+  float: left;
+  margin-left: 4px;
+}
+.packageSelect {
+  border: 1px solid #57bd69 !important;
+  text-decoration: none;
+}
+.mobile-thumbnail-size {
+  width: 70%; 
+  height:70%;
+  margin-left: 12vw;
+}
+@media (min-width: 430px) and (max-width: 768px) {
+  .bundle-package-header {
+    font-size:15px;
+    padding: 2%;
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .bundle-package-header {
+    font-size:15px;
+    padding: auto; 
+  }
+}
+.selectedBundlePackagePrice {
+  color:#b32726; 
+  font-weight: 600;
+  font-size: 20px;
+}
+.bundle_pack_bottomFixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
+  border-top: solid 0.4px #e4eaef;
+  z-index: 7;
+  box-shadow: 0 0 3px #e6e3e3;
+}
+.green-icon {
+  color: #57bd69;;
+}
+.bundle_pack_bottomFixed_content {
+  font-family: sans-serif;
+  display: flex; 
+  justify-content: space-between; 
+  margin-bottom: 5px;
+}
+.footer_package_box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
