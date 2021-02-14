@@ -4,14 +4,8 @@
 	}]);
 	TestSeries.controller('CampaignLandingPageController', ['$scope','$http', function($scope, $http) {
 		$scope.package = {
-			ts_package: {
-				id: null,
-				pack: null
-			},
-			pi_package: {
-				id: null,
-				pack: null
-			}
+			ts_package: null,
+			pi_package: null
 		};
 		$scope.selected_package = {
 			ts_package: {
@@ -55,11 +49,19 @@
 		$scope.test_series_data = [];
 		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
 		const urlParams = new URLSearchParams(window.location.search);
-		const exam_id = urlParams.get('exam_id');
-		const ts_pack_id = urlParams.get('ts_pack_id');
-		const book_id = urlParams.get('book_id');
-		const pi_pack_id = urlParams.get('pi_pack_id');
-		const utm_source = urlParams.get('utm_source');
+		const urlParam = {
+			exam_id: urlParams.get('exam_id'),
+			ts_pack_id: urlParams.get('ts_pack_id'),
+			book_id: urlParams.get('book_id'),
+			pi_pack_id: urlParams.get('pi_pack_id'),
+			utm_source: urlParams.get('utm_source')
+		}
+		$scope.urlText = {
+			text1: urlParams.get('text1'),
+			text2: urlParams.get('text2'),
+			text3: urlParams.get('text3'),
+			text4: urlParams.get('text4')
+		}
 		$scope.closing_date = urlParams.get('closing_date');
 		$scope.vernacularStaticTextContent = null;
 
@@ -159,19 +161,19 @@
 
         let query_parameters = {};
 		query_parameters['action'] = 'get_details';
-		if(exam_id !== null) {
-			query_parameters['exam_id'] = exam_id;
+		if(urlParam.exam_id !== null) {
+			query_parameters['exam_id'] = urlParam.exam_id;
 		} else {
 			console.log('You do not have l2 id!');
 		}
-		if(ts_pack_id !== null) {
-			query_parameters['ts_pack_id'] = ts_pack_id;
+		if(urlParam.ts_pack_id !== null) {
+			query_parameters['ts_pack_id'] = urlParam.ts_pack_id;
 		}
-		if(book_id !== null) {
-			query_parameters['book_id'] = book_id;
+		if(urlParam.book_id !== null) {
+			query_parameters['book_id'] = urlParam.book_id;
 		}
-		if(pi_pack_id !== null) {
-			query_parameters['pi_pack_id'] = pi_pack_id;
+		if(urlParam.pi_pack_id !== null) {
+			query_parameters['pi_pack_id'] = urlParam.pi_pack_id;
 		}
 		const is_ts_checked = () => {
 			return $('#ts_checked :checkbox').prop("checked");
@@ -190,7 +192,7 @@
 					$scope.bundle_package = data.result.data;
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === parseInt(ts_pack_id))[0];
+						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === parseInt(urlParam.ts_pack_id))[0];
 						$scope.test_series_data = data.result.data.l3_data;
 						//initializing selected package in the order details form
 						$scope.selected_package.ts_package.id = $scope.package.ts_package[5];
@@ -198,14 +200,14 @@
 					}
 					if(data.result.data.package_pi) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.pi_package = data.result.data.package_pi.filter((data) => data[0] === parseInt(pi_pack_id))[0];
+						$scope.package.pi_package = data.result.data.package_pi.filter((data) => data[0] === parseInt(urlParam.pi_pack_id))[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.pi_package.id = $scope.package.pi_package[0];
 						$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 					}
 					if(data.result.data.book_details) {
 						//filtering the required package that has to be displayed on main page
-						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === parseInt(book_id))[0];
+						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === parseInt(urlParam.book_id))[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.book.id = $scope.book_details[0];
 						$scope.selected_package.book.pack = $scope.book_details;
@@ -360,13 +362,14 @@
 		$scope.checkout = () => {
 			final_package_data();
 			moengage_checkout();
-			if($scope.selected_package.book.id === null) {
-				razorpay_st1();
-			} else {
-				get_user_data();
-				$scope.shipping_details_form = true;
-				$scope.orderSummaryForm = false;
-			}
+			razorpay_st1();
+			// if($scope.selected_package.book.id === null) {
+			// 	razorpay_st1();
+			// } else {
+			// 	get_user_data();
+			// 	$scope.shipping_details_form = true;
+			// 	$scope.orderSummaryForm = false;
+			// }
 		}
 		$scope.get_discount_percent = (original_price, discounted_price) => {
 			let discount = original_price - discounted_price;
@@ -381,7 +384,7 @@
 			}
 			if($scope.selected_package.book.id !== null) {
 				payment_details_arg['book_id'] = $scope.selected_package.book.id;
-				payment_details_arg['shipping_details'] = $scope.shipping_details;
+				//payment_details_arg['shipping_details'] = $scope.shipping_details;
 			}
 			if($scope.selected_package.pi_package.id !== null) {
 				payment_details_arg['pi_package_id'] = $scope.selected_package.pi_package.id;
@@ -432,7 +435,7 @@
 			});
 		};
 		let razorpay_response = (result) => {
-			var req = {
+			let req = {
 				method: 'POST',
 				url: '/payment/gateways/razor',
 				data: {
@@ -772,14 +775,14 @@
 		}
 		const get_moengage_details = () => {
 			let moengage_details = {
-				'exam_id': exam_id,
+				'exam_id': urlParam.exam_id,
 				'exam_name': $scope.l2_name,
-				'ts_pack_id': ts_pack_id,
+				'ts_pack_id': urlParam.ts_pack_id,
 				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': book_id,
-				'pi_pack_id': pi_pack_id,
+				'book_pack_id': urlParam.book_id,
+				'pi_pack_id': urlParam.pi_pack_id,
 				'pi_session':get_moengage_pi_session(),
-				'utm_source': utm_source,
+				'utm_source': urlParam.utm_source,
 				'amount': $scope.getTotalAmount(),
 				'platform': get_user_device_source()
 			}
@@ -795,7 +798,7 @@
 			if(auth_type === 'signin') event_type = 'dynamic_sign_in';
 			if(auth_type === 'signup') event_type = 'dynamic_signup';
 			Moengage.track_event(event_type, {
-				'exam_id': exam_id,
+				'exam_id': urlParam.exam_id,
 				'type': error === null ? 'success' : 'failed',
 				'source': source,
 				'error': error
@@ -805,7 +808,7 @@
 		// It is triggered when user is signed in
 		const moengage_user_signedin = () => {
 			Moengage.track_event('dynamic_signed_in', {
-				'exam_id': exam_id,
+				'exam_id': urlParam.exam_id,
 				'type': 'success',
 				'platform': get_user_device_source(),
 				'error': 'error'
