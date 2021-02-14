@@ -60,7 +60,16 @@
 			<div class="container" style="display: flex;">
 				<div class="sub_header_content_box">
 					<div style="line-height: 1">
-						<div style= "font-weight: bolder;"><span style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></span><br><span class="exam_name_text" ng-bind="l2_name"></span><br><span style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></span></div>
+						<div style= "font-weight: bolder;">
+							<span ng-if="!urlText.text1" style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></span>
+							<span ng-if="urlText.text1" style="font-size:20px" ng-bind='urlText.text1'></span>
+							<br>
+							<span ng-if="!urlText.text2" class="exam_name_text" ng-bind="l2_name"></span>
+							<span ng-if="urlText.text2" class="exam_name_text" ng-bind="urlText.text2"></span>
+							<br>
+							<span ng-if="!urlText.text3" style="font-size:20px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></span>
+							<span ng-if="urlText.text3" style="font-size:20px" ng-bind='urlText.text3'></span>
+						</div>
 					</div>
 					<br>
 					<div>
@@ -102,9 +111,12 @@
 					<div class="col-xs-12 col-sm-12 col-md-4" style="padding-top: 50px;">
 						<div>
 							<p style="font-size: 26px; font-weight: bolder;" ng-bind="l2_name"></p>
-							<div style="line-height: 1.2;">
+							<div ng-if="!urlText.text4" style="line-height: 1.2;">
 								<p class="package_text"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
 								<p class="package_text"><span ng-bind='vernacularStaticTextContent["package_heading"][2]'></span></p>
+							</div>
+							<div ng-if="urlText.text4">
+								<p class="package_text"><span ng-bind="urlText.text4"></span></p>
 							</div>
 						</div>
 						<div style="margin-top: 20px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
@@ -192,7 +204,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="mock_interview_section" ng-show="bundle_package.package_pi">
+		<div class="mock_interview_section" ng-show="package.pi_package">
 			<div class="container">
 				<p class="section_heading" style="margin-top:20px;" ng-bind='vernacularStaticTextContent["mock_interview_content"][0]'></p>
 				<div class="row">
@@ -467,7 +479,7 @@
 								<div class="form-group coupon_input">
 									<input id="coupon_input" ng-model="coupon_code" placeholder="Coupon Code" type="text" required class="form-control">
 								</div>
-								<div style="display: flex;">
+								<div style="display: flex; cursor: pointer; color: #b32726;">
 									<div class="coupon_card" ng-click="applyCoupon('UNLOCK')">UNLOCK</div>
 									<div class="coupon_card" ng-click="applyCoupon('JUSTFORYOU')">JUSTFORYOU</div>
 									<div class="coupon_card" ng-click="applyCoupon('STAYSAFE15')">STAYSAFE15</div>
