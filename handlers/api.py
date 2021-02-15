@@ -17,7 +17,7 @@ from Crypto.Util import Padding
 import aiohttp, asyncio
 from tornado import escape
 from tornado.ioloop import IOLoop
-from tornado.web import authenticated
+from tornado.web import authenticated, HTTPError
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
@@ -6125,6 +6125,63 @@ class GenericHandler(BaseHandler):
 
             response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
             return self.write_api_response(response_ds) 
+
+        elif action == 'wlc_xcelit':
+            if not self.current_user:
+                raise HTTPError(403, "Not authenticated")
+
+            sub_action = self.get_argument('sub_action')
+
+            if sub_action == 'get_attempted_test':
+                page = int(self.get_argument('page', 1))
+
+                max_row_per_page = 10
+                offset = (page - 1) * max_row_per_page
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id=$1
+                        ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
+                        ''' % self.eg_hosttable_prefix
+                    user_attempted_tests = await connection.fetch(q,self.current_user,offset)
+                # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
+                attemped_test_ds = []
+                for test in user_attempted_tests:
+                    sect_data = escape.json_decode(test['sect_data'])
+                    questions, marks = 0, 0
+                    for val in sect_data.values():
+                        questions += val['q_count']
+                        marks += val['max_marks']
+                    attemped_test_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
+
+                return self.write_api_response(attemped_test_ds)
+
+            elif sub_action == 'get_l3':
+                l2_id = int(self.get_argument('l2_id'))
+                response_ds = list()
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ID, section_name
+                        FROM eg_sections
+                        WHERE exam_id = $1 AND origin_wl_id = $2 AND level = 3
+                        ORDER BY ID
+                        '''
+                    l3_res = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                
+                response_ds = [[_['id'], _['section_name']] for _ in l3_res]
+                return self.write_api_response(response_ds)
+
+            elif sub_action == 'get_l4_l5':
+                l3_id = int(self.get_argument('l3_id'))
+                response_ds = await L4Details(self, l3_id)
+                return self.write_api_response(response_ds)
+
+            else:
+                return self.write_api_response('', False, 'Invalid Request')
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
