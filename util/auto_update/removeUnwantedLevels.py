@@ -64,8 +64,9 @@ async def main():
             7. onlinetest.warriorsdefenceacademy.com - these people specifically got portal made for Online Test L0
             8. upscsupersimplified.com - wanted to conduct separate online test
             9. oceanclasses.com - wanted to conduct separate online test
+           10. cevtest.com - wanted to conduct separate online test
         '''
-        skip_origin_wl_ids = [2, 9, 28, 139, 143, 192, 233, 361, 390]
+        skip_origin_wl_ids = [2, 9, 28, 139, 143, 192, 233, 361, 390, 409]
 
     elif primary_argument == 'l2_only':
         # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
