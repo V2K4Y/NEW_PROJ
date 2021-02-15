@@ -243,6 +243,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.toggleCategoryPopUp();
 	}
 
+	$scope.toggleCategoryPopUp = function () {
+		$scope.categoryPopupStatus = !$scope.categoryPopupStatus;
+	}
+
 	$scope.check_l5_zero = function () {
 		if($scope.sub_data.L4.length == 0) {
 			$scope.zero_L5 = true;
