@@ -265,7 +265,7 @@ async def updateShipmentDetails(pool, get_order_shipment_details_list):
             extra_order_data['book_order_info'] = shipment_update_data[order['txnid']]
             # Append the updated data to shipment_update_data_list which will be used to update the database.
             # We append 3 in dictionary which will be used to update the status of the order.
-            shipment_update_data_list.append([extra_order_data, 4, order['txnid']])
+            shipment_update_data_list.append([escape.json_encode(extra_order_data), 4, order['txnid']])
 
         async with pool.acquire() as connection:
             async with connection.transaction():
