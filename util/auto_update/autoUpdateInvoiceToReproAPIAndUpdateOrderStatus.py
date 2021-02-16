@@ -269,7 +269,7 @@ async def updateShipmentDetails(pool, get_order_shipment_details_list):
 
         async with pool.acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_1_payment_transactions SET extra_order_data = $1 AND order_status_book = $2 WHERE txnid = $3;"
+                q = "UPDATE eg_1_payment_transactions SET extra_order_data = $1, order_status_book = $2 WHERE txnid = $3;"
                 await connection.executemany(q, shipment_update_data_list)
                 print(">> Updated shipment details for orders in database.")
 
