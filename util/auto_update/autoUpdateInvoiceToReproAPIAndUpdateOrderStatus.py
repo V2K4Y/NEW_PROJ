@@ -256,7 +256,7 @@ async def updateShipmentDetails(pool, get_order_shipment_details_list):
         async with pool.acquire() as connection:
             # Get data of the orders whose shipment details have been recieved from REPRO.
             # We get a list of order_no (txnid) from keys of the dic shipment_update_data.
-            q = "SELECT txnid, extra_order_data FROM eg_1_payment_transaction WHERE txnid = ANY($1::text[]);"
+            q = "SELECT txnid, extra_order_data FROM eg_1_payment_transactions WHERE txnid = ANY($1::text[]);"
             shipment_update_order_data = await connection.fetch(q, list(shipment_update_data.keys()))
 
         # Now we update the shipment_update_data dictionary's data to the orders data fetched from database.
