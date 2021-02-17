@@ -1,6 +1,7 @@
 {% extends admin_base.html %}
 
 {% block head %}
+<title>Add/Delete Global Question Tags</title>
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 <style>
     .band {
@@ -17,26 +18,26 @@
     .select2-container {
         width: 40% !important;
     }
+    .select2-selection__rendered {
+        text-align: left;
+    }
 </style>
 {% end %}
 
 {% block body %}
-
-<div>
-    <form>
-        <div class="band">
-            <label>Please enter tags name:
-            <select id="tag_name" multiple="true" required></select>
-            </label>
-            <button type="button" onclick="submitTag();" style="margin-top: 20px; text-align: center;">Submit</button>
-        </div>
-    </form>
-    <div id="tags_table" style="text-align: center"></div>
-</div>
-
 <!-- Alert -->
 <div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
     <strong style="color: white;"></strong>
+</div>
+<div>
+    <div class="band" id="add_tag_step">
+        <label>Please enter tags name:
+        <select id="tag_name" multiple="true" required></select>
+        </label>
+        <button type="button" onclick="submitTag();" style="margin-top: 20px; text-align: center;">Submit</button>
+        <div id="tags_table" style="text-align: center; margin-top: 50px;"></div>
+    </div>
+    <div class="band" id="delete_tag_step"></div>
 </div>
 
 {% end %}
