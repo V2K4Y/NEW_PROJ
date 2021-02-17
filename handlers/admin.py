@@ -1981,14 +1981,19 @@ class updateAjaxQuePreload(BaseHandler):
                                         if qp_res:
                                             q_data['qc_details'] = dict(qp_res)
 
+                                    # Get data for current question tag from eg_global_question_tag_mapping
+                                    q = '''
+                                        SELECT que_topic_id
+                                        FROM eg_global_question_tag_mapping
+                                        WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
+                                        '''
+                                    qa_topic_id = await connection.fetchval(q, L5_id, L5_Section, que_node['qid'])
+
+                            q_data['qa_topic_id'] = qa_topic_id
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
-                            if 'qt_id' in que_node:
-                                q_data['qa_topic_id'] = que_node['qt_id']
-                                if q_data['qa_topic_id'] not in q_data['sec_topic']:
-                                    return self.write_api_response("", False, "<h1>This test has issue with question topic tags, Please report the test ID: %s to tech team.</h1>" % L5_id)
                             if 'qd_id' in que_node:
                                 q_data['qa_difficulty_id'] = que_node['qd_id']
 
