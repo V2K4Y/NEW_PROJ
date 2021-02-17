@@ -257,7 +257,7 @@ class CampaignLandingPage(BaseHandler):
                         '''
                         PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
                             1: 300,
-                            2: 800,
+                            3: 800,
                             5: 1300
                         }
                         response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
