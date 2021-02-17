@@ -1843,16 +1843,24 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
         L5_Section = self.get_argument('L5_Section')
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = '''
-                    SELECT GQT.ID, GQT.tag_name
-                    FROM eg_global_question_tags AS GQT
-                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = GQT.ID
-                    INNER JOIN eg_sections AS L4 ON L4.exam_id = QTM.l2_id
-                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                    WHERE L5.ID = $1 AND ETM.origin_wl_id = $2;
-                    '''
-                db_result_question_tags = await connection.fetch(q, L5_id, self.eg_hosttable_prefix)
+                '''
+                When question topics are added at an L2, then adding it to a question is mandatory as per the current front-end logic.
+                This design is good for us because we want every added question to be topic tagged for maximal organization. However enforcing the same
+                for a whitelabel client is not good, when they need flexibility. Until that feature is developed, we are sending the topic data only for us.
+                Therefore for empty cases, the front-end will automatically hide the topic tagging option and its manadtory nature will be supressed.
+                '''
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT EGQT.ID, EGQT.tag_name
+                        FROM eg_global_question_tags AS EGQT
+                        INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
+                        INNER JOIN eg_sections AS L4 ON L4.exam_id = QTM.l2_id
+                        INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                        WHERE L5.ID = $1;
+                        '''
+                    db_result_que_tag_data = await connection.fetch(q, L5_id)
+                else:
+                    db_result_que_tag_data = []
 
                 q = '''
                     SELECT ET.sect_data, ETM.lang_supported
@@ -1863,9 +1871,12 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 db_result_test_data = await connection.fetchrow(q, L5_id, self.eg_hosttable_prefix)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
 
-        que_tag_data_ds = dict()
-        if db_result_question_tags:
-            que_tag_data_ds = {_['id']: _['tag_name'] for _ in db_result_question_tags}
+        if db_result_que_tag_data:
+            que_tag_data_ds = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
+        else:
+            # Keeping "None" in general cases is important, to supress the "required" attribute of topic tagging kept in the front-end.
+            # This nature is also documented near the query written for variable "db_result_que_tag_data"
+            que_tag_data_ds = None
 
         if db_result_test_data:
             sec_node = escape.json_decode(db_result_test_data['sect_data'])[L5_Section]

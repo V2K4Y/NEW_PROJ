@@ -28,7 +28,7 @@ async def main():
                 CREATE TABLE eg_global_question_tags (
                     ID SERIAL NOT NULL,
                     tag_name VARCHAR(255) NOT NULL,
-                    user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
+                    user_id INTEGER NOT NULL REFERENCES eg_1_users(ID),
                     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
                     PRIMARY KEY(ID),
                     UNIQUE (tag_name)
