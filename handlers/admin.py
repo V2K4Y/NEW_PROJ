@@ -3829,15 +3829,15 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT tag_name as tag, date_created, COUNT(1) OVER() AS total_row_count
+                    SELECT ID, tag_name, date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
-                    ORDER BY date_created DESC
+                    ORDER BY tag_name
                     LIMIT $1 OFFSET $2;
                     '''
-                res = await connection.fetch(q, max_items_per_page, offset)
+                db_result_tag_data = await connection.fetch(q, max_items_per_page, offset)
             response_ds = {
-                'tag_data': [[_['tag'], str(_['date_created'])] for _ in res],
-                'total_rows': res[0]['total_row_count'] if res else 0,
+                'tag_data': [[_['id'], _['tag_name'], str(_['date_created'])] for _ in db_result_tag_data],
+                'total_rows': db_result_tag_data[0]['total_row_count'] if db_result_tag_data else 0,
             }
             return self.write_api_response(response_ds)
 
@@ -3851,11 +3851,11 @@ class GlobalTagging(BaseHandler):
                     INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGT.id
                     WHERE QTM.l2_id = $1;
                     '''
-                tag_data = await connection.fetch(q, l2_id)
+                db_result_tag_data = await connection.fetch(q, l2_id)
 
             response_ds = []
-            if tag_data != None:
-                response_ds = [(_['id'], _['tag_name']) for _ in tag_data]
+            if db_result_tag_data != None:
+                response_ds = [(_['id'], _['tag_name']) for _ in db_result_tag_data]
 
             return self.write_api_response(response_ds)
 
@@ -3872,11 +3872,11 @@ class GlobalTagging(BaseHandler):
                 async with connection.transaction():
                     for tag in update_data:
                         q = '''
-                            INSERT INTO eg_global_question_tags(tag_name)
-                            VALUES($1)
+                            INSERT INTO eg_global_question_tags(tag_name, user_id)
+                            VALUES($1, $2)
                             ON CONFLICT (tag_name) DO NOTHING;
                             '''
-                        res = await connection.execute(q, tag)
+                        res = await connection.execute(q, tag, self.current_user)
                         added_data += (int(res[-1]))
             if added_data < len(update_data):
                 if len(update_data) == 1:
@@ -3885,7 +3885,7 @@ class GlobalTagging(BaseHandler):
                     return self.write_api_response("", False, "Some of the tags were already available in database, others were added")
             self.write_api_response(1)
 
-        elif action == 'search_l2_tag':
+        elif action == 'search_question_tag':
             # This action is used to search the tags from table "eg_global_question_tags"
             keyword = self.get_body_argument('keyword')
             # Empty keyword check
@@ -3907,7 +3907,7 @@ class GlobalTagging(BaseHandler):
             for tag in match_tags:
                 response_ds.append({
                     "id": tag['id'],
-                    "tag_name": tag['tag_name']
+                    "text": tag['tag_name']
                 })
             self.write_api_response(response_ds)
 
@@ -3947,6 +3947,37 @@ class GlobalTagging(BaseHandler):
                     tag_mapping_deleted = await connection.fetchval(q, l2_id, que_tag_id)
             if tag_mapping_deleted is None:
                 return self.write_api_response("", False, "Tag was not deleted because it is used in a question.")
+            self.write_api_response(1)
+
+        elif action == 'delete_duplicate_tag':
+            duplicate_tag_id = int(self.get_body_argument('duplicate_tag_id'))
+            target_tag_id = int(self.get_body_argument('target_tag_id'))
+            # If we have recieved the request at backend we can be sure that the tag IDS are not same
+            # And we can continue to replace duplicate_tag_id with target_tag_id at all places.
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # First step: Replace duplicate_tag_id with target_tag_id in eg_global_question_tag_mapping
+                    q = "UPDATE eg_global_question_tag_mapping SET que_topic_id = $1 WHERE que_topic_id = $2;"
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+
+                    # Second step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
+                    q = '''
+                        UPDATE eg_l2_id_global_question_tags_mapping
+                        SET que_tag_id = $1
+                        WHERE que_tag_id = $2 AND l2_id NOT IN (
+                            SELECT l2_id FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $2
+                        );
+                        '''
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+
+                    # Third step: Delete tag from eg_l2_id_global_question_tags_mapping if still exist, can happen if l2 already had target_tag_id
+                    q = "DELETE FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $1;"
+                    await connection.execute(q, duplicate_tag_id)
+
+                    # Fourth step: Delete duplicate_tag_id from eg_global_question_tags
+                    q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
+                    await connection.execute(q, duplicate_tag_id)
             self.write_api_response(1)
 
 

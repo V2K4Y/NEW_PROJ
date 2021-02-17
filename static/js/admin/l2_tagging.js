@@ -63,10 +63,9 @@ function getL2SelectBox() {
 
     $("#l2_tags_select .l2_tags").select2({
         ajax: {
-            url: "/admin/global_tagging?action=search_l2_tag",
-            dataType: 'json',
+            url: "/admin/global_tagging?action=search_question_tag",
             type: "POST",
-            delay: 400,    //This is used to stop ajax caaling on every key press.
+            delay: 400,    //This is used to stop ajax calling on every key press.
             data: function (params) {
                 return {
                     keyword: params.term // Search Term
@@ -77,7 +76,6 @@ function getL2SelectBox() {
                     results: response.result.data
                 };
             },
-            cache: true
         },
         multiple: true,
         tokenSeparators: [','],
@@ -150,11 +148,11 @@ function formatTagsInput (response) {
     if (response.loading) {
         return response.text;
     }
-    if(response.tag_name != undefined) {
+    if(response.text != undefined) {
       let tag_container = $(
             `<div class='select2-result-repository clearfix'>
               <div class='select2-result-repository__meta'>
-                <div class='select2-result-repository__title'>${response.tag_name}</div>
+                <div class='select2-result-repository__title'>${response.text}</div>
               </div> 
             </div>`
       );
@@ -163,5 +161,5 @@ function formatTagsInput (response) {
 }
 
 function formatTagsInputSelection (response) {
-  return response.tag_name || response.text;
+  return response.text;
 }

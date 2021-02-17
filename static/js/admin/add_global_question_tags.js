@@ -20,8 +20,9 @@ function getTagsData(page_id=1) {
             optional_html += `
                         <tr>
                             <td>${idx + 1 + (page_id - 1) * 50}</td>
-                            <td style="text-align:left;">${dt[0]}</td>
-                            <td style="text-align:left;">${localDatetimeString(dt[1])}</td>
+                            <td style="text-align:left;">${dt[1]}</td>
+                            <td style="text-align:left;">${localDatetimeString(dt[2])}</td>
+                            <td><button type="button" onclick="deleteDuplicateTag(${dt[0]}, '${encodeDataToString(dt[1])}');">Delete Duplicate Tag</button></td>
                         </tr>`;
         });
     html = `
@@ -30,6 +31,7 @@ function getTagsData(page_id=1) {
                 <th>#</th>
                 <th>Tag Name</th>
                 <th>Date Created</th>
+                <th>Delete Duplicate Tag</th>
             </tr>
                 ${optional_html}
         </table>`;
@@ -90,6 +92,68 @@ function submitTag() {
     }
 }
 
+function deleteDuplicateTag(tag_id, tag_name) {
+    tag_name = decodeStringToObject(tag_name);
+    // This function triggers next step to search and select a tag to replace the tag which was previously selected to delete.
+    $('#add_tag_step').hide();
+    let tag_input_html = `
+        <div id="delete_tag_step_div">
+            <label>Search question tag to replace selected tag "<strong>${tag_name}</strong>":&nbsp;</label>
+                <select class="question_tags"></select>
+            <button type="button" onClick="submitDelete(${tag_id});" style="margin-top:20px; text-align:center;">Submit</button>
+        </div>
+        <button type="button" onClick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>`;
+
+    $('#delete_tag_step').html(tag_input_html);
+
+    $("#delete_tag_step_div .question_tags").select2({
+        ajax: {
+            url: "/admin/global_tagging?action=search_question_tag",
+            type: "POST",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                  results: response.result.data.filter(node => node.id != tag_id)
+                };
+            },
+        },
+        multiple: false,
+        minimumInputLength: 3
+    });
+}
+
+function showPrevInterfaceForAddQuestionTag() {
+    $('#delete_tag_step').html('');
+    $('#add_tag_step').show();
+}
+
+function submitDelete(duplicate_tag_id) {
+    let target_tag_id = $('#delete_tag_step_div .question_tags').val();
+    if(target_tag_id == duplicate_tag_id){
+        generateAlert(false, "Please select a different tag to replace the selected tag.");
+        return;
+    }
+    let url = `/admin/global_tagging?action=delete_duplicate_tag`;
+    let data = {
+        'duplicate_tag_id': duplicate_tag_id,
+        'target_tag_id': target_tag_id
+    };
+    $.post(url, data, function(resp) {
+        if(resp.status) {
+            generateAlert(true, "Tag replaced successfully!");
+            showPrevInterfaceForAddQuestionTag();
+            getTagsData();
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    });
+}
+
 function generateAlert(status, msg) {
     if (status){
         $(".egAlertTop strong").css('color', '#4BB543');
@@ -129,4 +193,15 @@ function localDatetimeString(date) {
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
     let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)))
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
 }
