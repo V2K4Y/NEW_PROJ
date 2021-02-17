@@ -878,8 +878,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     curr_que_node['que'][lang_code]['q_option'] = options
                     if qa_difficulty_id is not None:
                         curr_que_node['qd_id'] = qa_difficulty_id
-                    if qa_topic_id is not None:
-                        curr_que_node['qt_id'] = qa_topic_id
 
                     answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
 
@@ -1265,9 +1263,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if qa_difficulty_id is not None:
                     section['sec_questions'][-1]['qd_id'] = qa_difficulty_id
 
-                if qa_topic_id is not None:
-                    section['sec_questions'][-1]['qt_id'] = qa_topic_id
-
                 if new_q_passage_id is not None:
                     section['sec_questions'][-1]['pid'] = new_q_passage_id
 
@@ -1344,6 +1339,22 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             WHERE l2_id = $1 AND que_tag_id = $2;
                             '''
                         await connection.execute(q, L2_id, qa_topic_id)
+                        # Inserting or updating language id related to question in eg_global_question_tag_mapping
+                        for language_id in lang_supported:
+                            q = '''
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id)
+                                VALUES ($1, $2, $3, $4, $5)
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4;
+                                '''
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id))
+                    # Updating question difficulty id in eg_global_question_tag_mapping
+                    if qa_difficulty_id is not None:
+                        q = '''
+                            UPDATE eg_global_question_tag_mapping
+                            SET difficulty_level = $1
+                            WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4;
+                            '''
+                        await connection.execute(q, int(qa_difficulty_id), L5_id, sec_id, curr_q_id)
 
                     q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
@@ -2092,18 +2103,22 @@ class DynamicTestCreation(BaseHandler):
                 # Get ID of newly created test as we don't know it explicitly
                 datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = '''
-                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created
+                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                     WHERE ET.section_id=$1 AND ET.test_name=$2 AND
                     ETM.origin_wl_id=$3 AND ETM.origin_source=$4
-                    AND date_created >= $5;
+                    AND ETM.date_created >= $5;
                     '''
                 new_l5_ds = await connection.fetchrow(q, l4_id, test_name, self.eg_hosttable_prefix, str(self.current_user), datecreated_range)
                 if not new_l5_ds:
                     return self.write_api_response("", False, "Created test not found !")
 
                 try:
+                    l2_id = new_l5_ds['l2_id']
+                    lang_supported = escape.json_decode(new_l5_ds['lang_supported'])
                     new_l5_ds = {
                         'id': new_l5_ds['id'],
                         'qdata': escape.json_decode(new_l5_ds['qdata']),
@@ -2127,6 +2142,8 @@ class DynamicTestCreation(BaseHandler):
                             'qdata_reformed': qdata_reformed,
                             'answer': escape.json_decode(l5_node['answer']),
                         }
+                    l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
+                    ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
                     # Copy questions from original references to destination
                     for l5_id, sec_distribution in que_dist_data_json.items():
                         for origin_sec_id, dist_data in sec_distribution.items():
@@ -2139,11 +2156,16 @@ class DynamicTestCreation(BaseHandler):
                             dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
                             dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
                             src_sec_old_pid_new_pid_mapping = dict()
-                            src_sec_old_qt_id_new_qt_id_mapping = dict()
                             for qid in dist_data['qid']:
                                 # Extract que & ans from origin
                                 raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                                 raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
+                                que_difficulty_level = raw_que.get('qd_id')
+                                for lang_code in lang_supported:
+                                    que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                                    l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
+                                    ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
+
                                 # Add passage data if present
                                 pid = raw_que.get('pid')
                                 if pid:
@@ -2156,18 +2178,6 @@ class DynamicTestCreation(BaseHandler):
                                         # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
                                         src_sec_old_pid_new_pid_mapping[pid] = new_pid
                                     raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-                                #qt_id is key used in question nodes in qdata. So we are defining variable by same name.
-                                qt_id = raw_que.get('qt_id')
-                                if qt_id:
-                                    # Check that question topic id is not already addded in new sec_topics
-                                    if qt_id not in src_sec_old_qt_id_new_qt_id_mapping:
-                                        # Extract sec topic
-                                        old_topic_name = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_topic'][qt_id]
-                                        # Add this section topic into destination section handle, and get the new topic id
-                                        new_qt_id = getNewTopicAndPassageId(dest_sec_handle, old_topic_name, 'sec_topic')
-                                        # Add the new topic id into mapping which we will use to convert into its new id and put a reference in the question node.
-                                        src_sec_old_qt_id_new_qt_id_mapping[qt_id] = new_qt_id
-                                    raw_que['qt_id'] = src_sec_old_qt_id_new_qt_id_mapping[qt_id]
 
                                 # Update max marks, negative marks, and order sign in destination
                                 raw_que['max_marks'] = dest_pos_marks_per_que
@@ -2195,6 +2205,23 @@ class DynamicTestCreation(BaseHandler):
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
                     new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
                     async with connection.transaction():
+                        # Insert l2 tags into eg_l2_id_global_question_tags_mapping
+                        q = '''
+                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id, last_used_date)
+                                SELECT $1, que_topic_id, now() AT TIME ZONE 'UTC'
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
+                            ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
+                            '''
+                        await connection.executemany(q, l2_tag_duplication_list)
+                        # Insert question rows in eg_global_question_tag_mapping
+                        q = '''
+                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
+                                SELECT $4, $5, q_id, que_topic_id, $6, $7
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
+                            '''
+                        await connection.executemany(q, ques_tag_duplication_list)
                         q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
                         # Update total_question_count in eg_test_meta table
@@ -6106,6 +6133,8 @@ class DeleteQuestion(BaseHandler):
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
                     q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2"
                     await connection.execute(q, total_question_count, L5_id)
+                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;"
+                    await connection.execute(q, L5_id, L5_Section, qid)
             return self.write_api_response("", True, msg="Question Deleted Successfully")
 
 class ajaxPackages(BaseHandler):

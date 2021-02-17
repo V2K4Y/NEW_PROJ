@@ -2333,6 +2333,32 @@ CREATE TABLE eg_l2_user_mapping (
 );
 '''
 
+'''
+"eg_global_question_tag_mapping" holds details of qdata in l5 tests with question data only where que_topic_id is available
+    • sec_id                   : It is the ID of each section in the l5 test.
+    • q_id                     : Question ID.
+    • que_topic_id             : Topic ID related to question.
+    • lang_id                  : Language ID for each language. e.g. 1 for English, 2 for Hindi, etc.
+    • difficulty_level         : Difficulty level for the question
+                                    0 : Easy
+                                    1 : Medium
+                                    2 : Hard
+'''
+eg_global_question_tag_mapping = '''
+CREATE TABLE eg_global_question_tag_mapping (
+    ID SERIAL NOT NULL,
+    l5_id INTEGER NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    que_topic_id INTEGER NOT NULL,
+    lang_id INTEGER NOT NULL,
+    difficulty_level INTEGER DEFAULT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
+    UNIQUE (l5_id, sec_id, q_id, lang_id)
+);
+'''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
 '''
@@ -3139,6 +3165,7 @@ async def addMainTables(pool):
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)
             await connection.execute(eg_generated_quiz_ids_data)
+            await connection.execute(eg_global_question_tag_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
