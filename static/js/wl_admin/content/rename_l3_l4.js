@@ -46,12 +46,16 @@ function showLevelName() {
 function ToggleLevel(element){
     // This function shows levels according to the selection made by user
     // For e.g this will hide L4 dropdown in L3 is selected to rename
+    $("#rename_item, #footer_buttons").show();
+    $("#rename_button").hide();
 
     SELECTED_LEVEL = element.value;
     if ( element.value === 'L3') {
+        $('#label_text').text("Level 3");
         $("#hidden_card").hide();
         $("#hidden_card select").prop('required', false);
     }else if(element.value === 'L4') {
+        $('#label_text').text("Level 4");
         $("#hidden_card").show();
         $("#hidden_card select").prop('required', true);
     }
@@ -105,3 +109,8 @@ $('#L0, #L1, #L2').on('taxonomy_dropdown_updated', function (event) {
     }
     showLevelName();
 });
+
+function buttonBackClick() {
+    $("#rename_item, #footer_buttons").hide();
+    $("#rename_button").show();
+}
