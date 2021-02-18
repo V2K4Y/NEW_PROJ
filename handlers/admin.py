@@ -3845,14 +3845,14 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, tag_name, date_created, COUNT(1) OVER() AS total_row_count
+                    SELECT ID, tag_name, date_created, article_data IS NULL AS article_is_null, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
                     ORDER BY tag_name
                     LIMIT $1 OFFSET $2;
                     '''
                 db_result_tag_data = await connection.fetch(q, max_items_per_page, offset)
             response_ds = {
-                'tag_data': [[_['id'], _['tag_name'], str(_['date_created'])] for _ in db_result_tag_data],
+                'tag_data': [[_['id'], _['tag_name'], str(_['date_created']), _['article_is_null']] for _ in db_result_tag_data],
                 'total_rows': db_result_tag_data[0]['total_row_count'] if db_result_tag_data else 0,
             }
             return self.write_api_response(response_ds)
@@ -3874,6 +3874,15 @@ class GlobalTagging(BaseHandler):
                 response_ds = [(_['id'], _['tag_name']) for _ in db_result_tag_data]
 
             return self.write_api_response(response_ds)
+
+        elif action == 'get_article_data':
+            tag_id = int(self.get_argument('tag_id'))
+            # Get article data for given tag id from eg_global_question_tags table
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT article_data FROM eg_global_question_tags WHERE ID = $1;"
+                db_result_article_data = await connection.fetchval(q, tag_id)
+
+            return self.write_api_response(db_result_article_data)
 
     @privdomainauthenticated
     @userLevel6
@@ -3963,6 +3972,16 @@ class GlobalTagging(BaseHandler):
                     tag_mapping_deleted = await connection.fetchval(q, l2_id, que_tag_id)
             if tag_mapping_deleted is None:
                 return self.write_api_response("", False, "Tag was not deleted because it is used in a question.")
+            self.write_api_response(1)
+
+        elif action == 'save_article_data':
+            tag_id = int(self.get_argument('tag_id'))
+            article_data = self.get_argument('article_data')
+            # Update the article data in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_global_question_tags SET article_data = $1 WHERE ID = $2;"
+                    await connection.execute(q, article_data, tag_id)
             self.write_api_response(1)
 
         elif action == 'delete_duplicate_tag':

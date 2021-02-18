@@ -1947,6 +1947,7 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 Holds all topic tags.
     • tag_name : Topic/Tag name
     • date_created : Date the tag was created
+    • article_data : Article data for the tag
 '''
 eg_global_question_tags = '''
 CREATE TABLE eg_global_question_tags (
@@ -1954,6 +1955,7 @@ CREATE TABLE eg_global_question_tags (
     tag_name VARCHAR(255) NOT NULL,
     user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    article_data TEXT,
     PRIMARY KEY(ID),
     UNIQUE (tag_name)
 );
