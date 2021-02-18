@@ -31,21 +31,23 @@
             <div class="row justify-content-center">
                 <div class="col-sm-12 col-md-11">
                     <div class="card text-center card_001">
-                        <div class="card-header">
-                            <i class="fa fa-align-justify"></i> Taxonomy
+                        <div class="card-header" style="text-align: left;">
+                            <i class="fa fa-align-justify"></i> Rename Category
                         </div>
-                        <br>
-                        <div class="form-group row">
-                            <label class="col-md-2 offset-md-1 col-form-label">Select Level</label>
-                            <div class="col-md-7">
-                                <select class="form-control" onchange="ToggleLevel(this);">
-                                    <option value="L3">Rename L3</option>
-                                    <option value="L4">Rename L4</option>
-                                </select>
+                        <div class="card-body" id="rename_button" style="display: block;">
+                            <div class="text-center">
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L3">
+                                        Rename Level 3
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L4">
+                                        Rename Level 4
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div>
-                            <form>
+                        <div id="rename_item" style="display: none;">
+                            <form >
                                 <div class="card-body">
                                     <div class="btn-group mb-1 animated_long fadeIn">
                                         <div class="btn-group-vertical">
@@ -57,7 +59,7 @@
                                     </div>
                                     <div class="btn-group mb-1 animated_long fadeIn">
                                         <div class="btn-group-vertical">
-                                            <button class="btn btn-sm btn-danger" type="button" >Level 1</button>
+                                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                                 <select id='L1' onchange="Order(this.value, 'qs_L1'); showLevelName();" onfocus="this.selectedIndex = -1;" required></select>
                                             </div>
@@ -65,7 +67,7 @@
                                     </div>
                                     <div class="btn-group mb-1 animated_long fadeIn">
                                         <div class="btn-group-vertical">
-                                            <button class="btn btn-sm btn-danger" type="button" >Level 2</button>
+                                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                                 <select id='L2' onchange="populateLevel('L3');" onfocus="this.selectedIndex = -1;" required></select>
                                             </div>
@@ -73,7 +75,7 @@
                                     </div>
                                     <div class="btn-group mb-1 animated_long fadeIn">
                                         <div class="btn-group-vertical">
-                                            <button class="btn btn-sm btn-danger" type="button" >Level 3</button>
+                                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
                                                 <select id='L3' onchange="populateLevel('L4');" onfocus="this.selectedIndex = -1;" required></select>
                                             </div>
@@ -90,26 +92,22 @@
                                     </div>
                                 </div>
                             </form>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <i class="fa fa-edit"></i> Rename Level 3 / Level 4
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label">New Name</label>
-                                <div class="col-md-9">
-                                    <input class="form-control" type="text" id="level_new_name" required>
+                            <div class="card-body">
+                                <div class="form-group row">
+                                    <label class="col-md-3 col-form-label">New <b><u><span id="label_text"></span></u></b> Name</label>
+                                    <div class="col-md-9">
+                                        <input class="form-control" type="text" id="level_new_name" required>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="card-footer text-center">
-                            <div>
-                                <button class="btn btn-sm btn-primary" type="button" onclick="renameLevel();">Update</button>
-                                <button id="form_submit" type="submit" style="display: none;"></button>
+                            <div id="footer_buttons" style="display: none;">
+                                <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                                    <i class="fa fa-arrow-left"></i> Back
+                                </button>
+                                <button  class="btn btn-sm btn-primary" type="button" onclick="renameLevel();">Update</button>
+                                <button  type="submit" style="display: none;"></button>
                             </div>
                         </div>
                     </div>
