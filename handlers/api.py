@@ -1059,6 +1059,19 @@ class TestReportSubmissionData(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
 
+                # Get question tags details for current test and section from eg_global_question_tag_mapping
+                q = '''
+                    SELECT EGQTM.q_id, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.que_topic_id = EGQT.ID
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id = EGQTM.l5_id
+                    WHERE EGQTM.sec_id = $1 AND UR.ID = $2
+                    GROUP BY EGQTM.q_id, EGQT.ID;
+                    ''' % self.eg_hosttable_prefix
+                db_result_question_tags = await connection.fetch(q, sec_id, report_id)
+                # Arrange them for access later while creating DS for frontend
+                question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
+
         '''
         Content team has splitted the passage part from q_string in some tests.
         So we have to give support to the old android apps which updates were rejected.
@@ -1140,8 +1153,9 @@ class TestReportSubmissionData(BaseHandler):
                 single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
+                    # Get question tag from question_tag_mapping retireved earlier from database
+                    question_topic = question_tag_mapping.get(que['qid']) if question_tag_mapping else None
                     question_difficulty = que['qd_id'] if que.get('qd_id') else None
-                    question_topic = sec['sec_topic'][que['qt_id']] if que.get('qt_id') else None
                     single_question.extend([question_difficulty, question_topic])
                 # Update response_ds
                 response_ds['sec_questions'].append(single_question)

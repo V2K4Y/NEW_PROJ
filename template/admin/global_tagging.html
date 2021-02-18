@@ -1,0 +1,32 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Global Question Tags</title>
+<style>
+    li {
+        padding-top: 20px;
+    }
+    .tname {
+        font: 15px;
+        font-weight: bold;
+    }
+    span {
+        padding-right: 8px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+
+<div>
+    <ol>
+        <li>
+            <span class="tname"><a href="/admin/global_tagging?action=add_global_question_tags">Add/Delete Global Question Tags</a></span>
+        </li>
+        <li>
+            <span class="tname"><a href="/admin/global_tagging?action=assign_tags_with_l2">Assign Global Question Tags to L2</a></span>
+        </li>
+    </ol>
+</div>
+
+{% end %}

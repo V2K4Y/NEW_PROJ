@@ -75,39 +75,20 @@
                 // Add table rows with l3 data
                 l3_data = data.l3_data
                 $.each(l3_data, function(_, l3_value) {
-                    let question_tags_html = '';
-                    if (l3_value[3] != null) {
-                        $.each(JSON.parse(l3_value[3]), function(_, saved_quetion_tags) {
-                            question_tags_html += `<option selected value="${saved_quetion_tags}">${saved_quetion_tags}</option>`;
-                        })
-                    }
                     html += `
                     <tr class="l3_row" id="${l3_value[0]}">
                         <td>${l3_value[1]}</td>
                         <td><select class='tag_name' id='l3_tag_id_${l3_value[0]}'>${l3_tag_ids_html}</select></td>
-                        <td><select class='tag_name question_tags' multiple id='question_tag_${l3_value[0]}'>${question_tags_html}</select></td>
                     </tr>`;
                 });
                 let table_html = `
                     <tr>
                         <th>L3 Section Name</th>
                         <th>Section Tag</th>
-                        <th>Question Tags</th>
                     </tr>
                     ${html}
                     `;
                 $('#l3_table').html(table_html);
-                $('#l3_table .question_tags').select2({
-                    tags: true,
-                    width: '100%',
-                    tokenSeparators: [','],
-                    multiple:true,
-                    language: {
-                        noResults: function(){
-                            return "Create question Tags";
-                        }
-                    },
-                });
                 $('#l3_table').show();
                 $.each(l3_data, function(idx, value) {
                     if (value[2]) {
@@ -128,10 +109,8 @@
         $.each($('.l3_row'), function(_, obj) {
             let l3_id = obj.id;
             let l3_tag_id_value = $(`#l3_tag_id_${l3_id}`).val();
-            let question_tag_value = $(`#question_tag_${l3_id}`).val();
             if (l3_tag_id_value != null) {
-                question_tag_value = question_tag_value.length == 0 ? null : JSON.stringify(question_tag_value);
-                tag_data.push([Number(l3_id), Number(l3_tag_id_value), question_tag_value]);
+                tag_data.push([Number(l3_id), Number(l3_tag_id_value)]);
             }
         });
         // Validation for all empty tags

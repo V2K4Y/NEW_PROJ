@@ -208,20 +208,21 @@ function showQuestionLoadModal() {
 }
 
 function modalSubmitAction() {
-    var cookies = getCookies();
-    var q_no = $('#dangerModal select').find(":selected").val();
-    var lang_code = cookies['qs_lang_code'] || $('#lang_code').val();
-    var request_ds = {
+    let cookies = getCookies();
+    let q_no = $('#dangerModal select').find(":selected").val();
+    let lang_code = cookies['qs_lang_code'] || $('#lang_code').val();
+    let request_ds = {
         'q_no': q_no,
+        'qs_L2': cookies['qs_L2'],
         'qs_L5': cookies['qs_L5'],
         'qs_L5_Section': cookies['qs_L5_Section'],
         'qs_lang_code': lang_code
     };
 
-    var url = `/admin/updateAjaxQuePreload`;
+    let url = `/admin/updateAjaxQuePreload`;
     $.getJSON(url, request_ds, function (resp) {
         if(resp.status) {
-            var data = resp.result.data;
+            let data = resp.result.data;
             // Updating question template
             set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr);
         }
@@ -424,7 +425,7 @@ function updatePassageEditorFromPreviousQuestion(value) {
         if(!lang_code) {
             lang_code = $("#lang_code").val();
         }
-        var url = `/admin/updateAjaxQuePreload?q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
+        var url = `/admin/updateAjaxQuePreload?qs_L2=${cookies['qs_L2']}&q_no=${q_no}&qs_L5=${cookies['qs_L5']}&qs_L5_Section=${cookies['qs_L5_Section']}&qs_lang_code=${lang_code}`;
         $.getJSON(url, function (resp) {
             var resp_data = resp.result.data;
             PREVIOUS_PASSAGE_DATA = resp_data.q_passage;
