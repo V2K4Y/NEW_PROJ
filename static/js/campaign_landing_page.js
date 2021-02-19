@@ -102,12 +102,12 @@
 				random_rating = 4.2;
 			}
 			// Get ratings user count
-			let rating_user_count = random_rating * 100 + 100;
+			let rating_user_count = parseInt(random_rating * 100 + 100);
 			// Get percent rating for stars fill
 			let rating_in_percent = random_rating * 20;
 			$('.stars-active').css("width", `${rating_in_percent}%`);
 			$('#rating_numeric').html(random_rating.toFixed(1));
-			$('#rating_user_count').html(`(${parseInt(rating_user_count)} Ratings)`);
+			$('#rating_user_count').html(`${rating_user_count}&nbsp;`);
 		}
 
 		// This section provides the count-down clock
