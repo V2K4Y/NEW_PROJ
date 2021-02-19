@@ -919,3 +919,41 @@ footer {
 .unchecked_box {
     border: none;
 }
+.rating {
+    display: block;
+    font-size: 16px;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+}
+.rating-wrap {
+    display: inline-block;
+    position: relative;
+    height: 19px;
+}
+.rating .stars-active {
+    color: #EEBD01;
+    position: relative;
+    z-index: 10;
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.rating .stars-inactive {
+    color: #EEBD01;
+    position: absolute;
+    top: 0;
+    left: 0;
+    -webkit-text-stroke: initial;
+}
+.bestseller-badge{
+    border-radius: 5px;
+    font-size: 13px;
+    margin-right: 10px;
+    background-color:#f9f9f9;
+    color: black;
+    padding-top: 4px;
+}
+.number_font{
+    font-family: sans-serif !important;
+}

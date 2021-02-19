@@ -40,6 +40,7 @@
 	<script src="{{ static_url('js/campaign_landing_page.js') }}"></script>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
@@ -73,8 +74,29 @@
 					<br>
 					<br>
 					<div style="line-height: 1;">
-						<s>₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s><span> </span><span style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span><br>
+						<s class="number_font">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s><span> </span><span class="number_font" style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="book_details[2] + package.pi_package[2] + package.ts_package[2]"></span><br>
 						<span style="font-size: 12px;">Limited Time Offer!!</span><br><br>
+						<span class="rating" style="margin-bottom: 20px; display:flex;">
+							<span class="badge bestseller-badge">Bestseller</span>
+							<span class="number_font" id="rating_numeric" style="font-size: 12px; margin-right:10px;  padding-top:2px;"></span>
+							<div class="rating-wrap">
+								<span class="stars-active">
+									<i class="fa fa-star" aria-hidden="true"></i>
+									<i class="fa fa-star" aria-hidden="true"></i>
+									<i class="fa fa-star" aria-hidden="true"></i>
+									<i class="fa fa-star" aria-hidden="true"></i>
+									<i class="fa fa-star" aria-hidden="true"></i>
+								</span>
+								<span class="stars-inactive">
+									<i class="fa fa-star-o" aria-hidden="true"></i>
+									<i class="fa fa-star-o" aria-hidden="true"></i>
+									<i class="fa fa-star-o" aria-hidden="true"></i>
+									<i class="fa fa-star-o" aria-hidden="true"></i>
+									<i class="fa fa-star-o" aria-hidden="true"></i>
+								</span>
+							</div>
+							<span class="number_font" id="rating_user_count" style="font-size:12px; margin-left:10px; padding-top:2px;"></span>
+						</span>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 					<div class="offer_time_cover_mob" ng-if="closing_date">
@@ -338,8 +360,8 @@
 			<div class="container-fluid purchase_info_mob">
 				<div>
 					<p ng-bind="l2_name"></p>
-					<p><s>₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s>&nbsp;
-						<span></span>₹<span ng-bind="book_details[2]+package.pi_package[2]+package.ts_package[2]"></span></span>
+					<p><s class="number_font">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s>&nbsp;
+						<span class="number_font"></span>₹<span ng-bind="book_details[2] + package.pi_package[2] + package.ts_package[2]"></span></span>
 					</p>
 				</div>
 				<div class="price_info_mob">

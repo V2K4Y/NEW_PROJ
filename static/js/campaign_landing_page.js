@@ -93,6 +93,23 @@
 			}
 		});
 
+		// This section shows rating caluclated on base of exam_id
+		if(urlParam.exam_id) {
+			// The logic followed here is that we reduce the exam id to less than 1 by dividing it.
+			// Then we add 4 to the number, if the final rating is less than 4.2 then we take 4.2 as rating
+			let random_rating = (urlParam.exam_id / 10 ** urlParam.exam_id.toString().length) + 4;
+			if(random_rating < 4.2) {
+				random_rating = 4.2;
+			}
+			// Get ratings user count
+			let rating_user_count = random_rating * 100 + 100;
+			// Get percent rating for stars fill
+			let rating_in_percent = random_rating * 20;
+			$('.stars-active').css("width", `${rating_in_percent}%`);
+			$('#rating_numeric').html(random_rating.toFixed(1));
+			$('#rating_user_count').html(`(${parseInt(rating_user_count)} Ratings)`);
+		}
+
 		// This section provides the count-down clock
 		if($scope.closing_date !== null) {
 			//offer remaining time details
