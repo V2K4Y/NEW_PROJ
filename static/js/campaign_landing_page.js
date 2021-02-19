@@ -2,7 +2,7 @@
 	TestSeries.config(['$locationProvider',function($locationProvider) {
 		$locationProvider.html5Mode(true);
 	}]);
-	TestSeries.controller('CampaignLandingPageController', ['$scope','$http', function($scope, $http) {
+	TestSeries.controller('CampaignLandingPageController', ['$scope','$http', '$interval', function($scope, $http, $interval) {
 		$scope.package = {
 			ts_package: null,
 			pi_package: null
@@ -329,10 +329,7 @@
 					}, 500);
 					if($scope.book_details !== null) {
 						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_image}`;
-						//$scope.book_img_url = "https://testseriesbooksproject.edugorilla.com/static/created_images/TISS-NET2021/CompletePreparation/First/front_cover_images2020-12-26%2016-04-31-307694.png";
 					}
-				} else {
-					console.log(data.msg)
 				}
 			},
 			function(error) {
@@ -559,29 +556,73 @@
 			email: null,
 			password: null
 		}
-		$scope.login = () => {
-			$scope.login_loading = true;
-			let req = { method:'POST', url:"/api/v1/auth/login", data:$scope.signin_details, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
-			$http(req).then((response) => {
-				if(response.data.status) {
-					if(response.data.result.data == 1) {
-						moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
-						moengage_user_info(auth_type='login', "edugorilla", true);
-						open_order_summary_form();
-					}
-					else {
-						$scope.login_loading = false;
-						moengage_user_authorization(auth_type='signin', source='edugorilla', error= response.data.msg);
-						alert(response.data.msg);
-					}
-				}
-			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-				$scope.login_loading = false;
-				moengage_user_authorization(auth_type='signin', source='edugorilla', error= error);
-			});
-		};
+		$scope.login_with_otp_step = 1;
+		$scope.send_otp = function (){
+			$scope.msg_invalid_mobile_number = '';
+			$scope.msg_login_with_otp_mobile_hint = '';
+			let formData = new FormData();
+			let phone_no = $("#phone_no").val();
+			formData.append('phone', phone_no);
+			let url = '/api/v1/auth/otp_login_signup?action=send_otp';
+			$http({
+				url: url,
+				method: 'POST',
+				data: formData,
+				headers: { 'Content-Type': undefined},
+				transformRequest: angular.identity
+			}).then(function (response) {
+				if (response.data.status) {
+					if (response.data.result.data == 1) {
+						$scope.login_with_otp_step = 2;
+						set_timer(60);
+						$("#exam_prep").hide().slideUp(2000);
+						$scope.msg_login_with_otp_mobile_hint = `Verification code (OTP) sent to: ${phone_no}`;
+						$("#otp_mobile").show();
+                    }
+                }
+                else{
+                    $scope.msg_invalid_mobile_number = response.data.msg;
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        let set_timer = function(net_time) {
+            $scope.interval_count = $interval(function() {
+                if (net_time < 1) {
+                    $interval.cancel($scope.interval_count);
+                }
+                $scope.timer = "("+net_time+")";
+                net_time --;
+            }, 1000);
+        }
+        $scope.verify_otp = function (){
+            $scope.msg_wrong_otp = '';
+			let formData = new FormData();
+			formData.append('otp', $("#verify_otp").val());
+			let url = '/api/v1/auth/otp_login_signup?action=verify_otp';
+            $http({
+				url: url,
+				method: 'POST',
+				data: formData,
+				headers: { 'Content-Type': undefined},
+				transformRequest: angular.identity
+            }).then(function (response) {
+                if (response.data.status) {
+					moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
+					moengage_user_info(auth_type='login', "edugorilla", true);
+					open_order_summary_form();
+                }
+                else {
+                    $scope.msg_wrong_otp = "Invalid OTP!!";
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+
 		$scope.signup = function() {
 			$scope.login_loading = true;
 			let req = { method: 'POST', url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
@@ -602,7 +643,6 @@
 				else {
 					$scope.login_loading = false;
 					moengage_user_authorization(auth_type='signin', source='edugorilla', error= response.data.msg);
-					console.log(response.data.msg);
 					alert(response.data.msg);
 				}
 			},
@@ -742,8 +782,6 @@
 					$scope.shipping_details['phone'] = phone_no;
 					$scope.shipping_details['city'] = address.split(', ')[0];
 					$scope.shipping_details['state'] = address.split(', ')[1];
-				} else {
-					console.log(response.data.msg);
 				}
 			},
 			function(error) {

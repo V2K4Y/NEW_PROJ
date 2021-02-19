@@ -347,7 +347,7 @@
 				</div>
 			</div>
 		</div>
-		<div id="checkout_modal" class="modal" role="dialog">
+		<div id="checkout_modal" class="modal" role="dialog" tabindex="-1">
 			<div class="modal-dialog">
 				<!-- Modal content-->
 				<div class="modal-content">
@@ -538,44 +538,32 @@
 						</form>
 					</div>
 					<div ng-if="!loggedin" class="modal-body login_box">
-						<div>
-							<div ng-class="{selected_signin_signup: form_type === 'signin', unselected_signin_signup: form_type !== 'signin'}" class="selected_signin_signup" style="float: left;" ng-click="selectAuthorization('signin')">SIGN IN</div>
-							<div ng-class="{selected_signin_signup: form_type === 'signup', unselected_signin_signup: form_type !== 'signup'}" style="float: right;" ng-click="selectAuthorization('signup')">SIGN UP</div>
-						</div>
-						<br>
-						<br>
-						<br>
 						<div style="text-align: center;">
-							<div style="font-size:15px; font-weight: 800;">Continue Purchase</div>
-							<p>Boost your Exam Preparation with us</p>
+							<div style="font-size:25px; font-weight: 800;"><strong> Continue Purchase </strong></div>
+							<p id="exam_prep">Boost your Exam Preparation with us</p>
+							<p ng-bind="msg_login_with_otp_mobile_hint"></p>
 						</div>
 						<div ng-if="form_type === 'signin'">
-							<form ng-submit="login()">
-								<div class="form-group md_input_text">
-									<input required placeholder="Enter your email or mobile no." ng-model="signin_details.username" type="text" class="form-control">
-								</div>
-								<div class="form-group md_input_text">
-									<input required placeholder="Enter your Password" ng-model="signin_details.password" type="password" class="form-control">
-								</div>
-								<div class="login_button"><button type="submit" class="btn btn-block"><span ng-if="!login_loading">LOG IN</span><span ng-if="login_loading">LOADING...</span></button></div>
-							</form>
-						</div>
-						<div ng-if="form_type === 'signup'">
-							<form ng-submit="signup()">
-								<div class="form-group md_input_text">
-									<input required placeholder="Full Name" ng-model="signup_details.full_name" type="text" class="form-control">
-								</div>
-								<div class="form-group md_input_text">
-									<input required placeholder="Enter your Email" ng-model="signup_details.email" type="text" class="form-control">
-								</div>
-								<div class="form-group md_input_text">
-									<input required placeholder="Enter your Password" ng-model="signup_details.password" type="password" class="form-control">
-								</div>
-								<div class="form-group md_input_text">
-									<input required pattern="[0-9]{10}" placeholder="Enter your Contact Number" ng-model="signup_details.phone" type="text" class="form-control">
-								</div>
-								<div class="login_button"><button type="submit" class="btn btn-block"><span ng-if="!login_loading">SIGN UP</span><span ng-if="login_loading">LOADING...</span></button></div>
-							</form>
+							<div class="test_series_modal-body" ng-show="login_with_otp_step==1">
+								<form ng-submit="send_otp()">
+									<div class="form-group">
+										<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" id="phone_no" placeholder="Mobile Number">
+										<p class="text-danger" ng-bind="msg_invalid_mobile_number"></p>
+									</div>
+									<div class="login_button"><button ng-disabled="((!phone_no) ? true : false)" type="submit" class="btn btn-block"><span ng-bind="vernacularStaticTextContent['submit']"></span>Continue</button></div>
+								</form>
+							</div>
+							<div class="test_series_modal-body" ng-show="login_with_otp_step==2">
+								<p ng-bind="vernacularStaticTextContent['verify_otp']"></p>
+								<form ng-submit="verify_otp()">
+									<div class="form-group">
+										<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" id="verify_otp" placeholder="Enter OTP" style="border: none;">
+										<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="send_otp()" style="border: none;" >Resend OTP <span ng-bind="vernacularStaticTextContent['resend_otp']"></span><span ng-hide="timer === ' (0)'" ng-bind="timer"></span></button>
+										<p class="text-danger" ng-bind="msg_wrong_otp"></p>
+									</div>
+									<div class="login_button"><button ng-disabled="((!otp)? true : false)" type="submit" class="btn btn-block" ><span ng-bind="vernacularStaticTextContent['submit']"></span>Continue</button></div>
+								</form>
+							</div>
 						</div>
 						<br><br>
 						<div class="or_login_with"><span>or login with</span></div>
