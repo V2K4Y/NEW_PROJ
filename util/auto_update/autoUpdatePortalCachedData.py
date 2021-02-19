@@ -33,7 +33,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 # Number of days listed here is represented in days dropdown of wl_admin homepage graph.
 WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS = [1, 3, 7, 14, 30, 60, 90, 180, 365]
 # Path to default "L2_exam" image which will be used if the "L2_exam_image_url" is not defined
-DEFAULT_L2_IMAGE_PATH = 'static/images/default_exam.png'
+DEFAULT_L2_IMAGE_PATH = '/static/images/default_exam.png'
 
 
 def getCurrentTime():
