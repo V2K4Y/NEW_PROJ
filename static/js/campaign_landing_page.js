@@ -109,49 +109,85 @@
 			$('#rating_numeric').html(random_rating.toFixed(1));
 			$('#rating_user_count').html(`${rating_user_count}&nbsp;`);
 		}
-
+		
 		// This section provides the count-down clock
+		let countDownDate = null;
+		let presentDate = new Date().getTime();
+		let cookies = getCookies();
 		if($scope.closing_date !== null) {
 			//offer remaining time details
-			let countDownDate = $scope.closing_date * 1000;
-			let presentDate = new Date().getTime();
-			let dateDiff = countDownDate - presentDate;
-			let remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
-			let remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-			let remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
-			let remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+			countDownDate = $scope.closing_date * 1000;
+		} else if('countDownDate' in cookies){
+			// If closing_date is not passed in URL we check if the value is present in cookies set earlier by us
+			countDownDate = parseInt(cookies['countDownDate']);
+		} else {
+			// If neither closing_date is passed in cookies and nor is it present in cookies we add 3 hour 30 min to current time and start timer
+			// Also store the countDownDate value in cookies, so that if user reloads the page, it will start from the same time.
+			countDownDate = presentDate + 12602000;
+			document.cookie = `countDownDate= ${countDownDate}`;
+		}
+		let dateDiff = countDownDate - presentDate;
+		let remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+		let remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+		let remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+		let remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+		if (dateDiff < 0) {
+			// We add 3 hour 30 min to current time
+			// Also store the countDownDate value in cookies, so that if user open the page and cookie is expired, it will start.
+			countDownDate = presentDate + 12602000;
+			document.cookie = `countDownDate= ${countDownDate}`;
+		}
 
-			let offer_time = setInterval(function() {
-				presentDate = new Date().getTime();
-				dateDiff = countDownDate - presentDate;
-				if(remaining_offer_days <= 0) {
-					remaining_offer_days = 0;
-				} else {
-					remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
-				}
-				if(remaining_offer_hours <= 0) {
-					remaining_offer_hours = 0;
-				} else {
-					remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-				}
-				if(remaining_offer_minutes <= 0) {
-					remaining_offer_minutes = 0;
-				} else {
-					remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
-				}
-				if(remaining_offer_seconds <= 0) {
-					remaining_offer_seconds = 0;
-				} else {
-					remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
-				}
-				$(".remaining_offer_days")[0].innerText = remaining_offer_days;
-				$(".remaining_offer_hours")[0].innerText = remaining_offer_hours;
-				$(".remaining_offer_minutes")[0].innerText = remaining_offer_minutes;
-				$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
-				if (dateDiff < 0) {
-					clearInterval(offer_time);
-				}
-			}, 1000);
+		let offer_time = setInterval(function() {
+			presentDate = new Date().getTime();
+			dateDiff = countDownDate - presentDate;
+			// Time calculations for days, hours, minutes and seconds
+			if(remaining_offer_days < 0) {
+				remaining_offer_days = 0;
+			} else {
+				remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+			}
+			if(remaining_offer_hours < 0) {
+				remaining_offer_hours = 0;
+			} else {
+				remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+			}
+			if(remaining_offer_minutes < 0) {
+				remaining_offer_minutes = 0;
+			} else {
+				remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+			}
+			if(remaining_offer_seconds < 0) {
+				remaining_offer_seconds = 0;
+			} else {
+				remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+			}
+			if (dateDiff < 0) {
+				clearInterval(offer_time);
+				remaining_offer_days = 0;
+				remaining_offer_hours = 0;
+				remaining_offer_minutes = 0;
+				remaining_offer_seconds = 0;
+				// Delte cookie for closing_date
+				document.cookie = "countDownDate=; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+			}
+			$(".remaining_offer_days")[0].innerText = remaining_offer_days;
+			$(".remaining_offer_hours")[0].innerText = remaining_offer_hours;
+			$(".remaining_offer_minutes")[0].innerText = remaining_offer_minutes;
+			$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
+		}, 1000);
+
+		function getCookies() {
+			let pairs = document.cookie.split(";");
+			let cookies = {};
+			for (let i = 0; i < pairs.length; i++) {
+				let pair = pairs[i].split("=");
+				cname = (pair[0] + '').trim();
+				cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+				cvalue = cvalue.replace('\\054', ',');
+				cookies[cname] = cvalue;
+			}
+			return cookies;
 		}
 
 		//For Buy Now Shake Animation
