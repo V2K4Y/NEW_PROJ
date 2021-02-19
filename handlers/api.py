@@ -4329,9 +4329,13 @@ class PaymentHandler(BaseHandler):
         '''
         razor_pay_route_ds = None
         if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
-            # Currently runtime payment settlement is only calculated from Testseries package price, as the revenue relationship discussed with WL Clients is limited to that.
+            # Currently runtime payment settlement should only be calculated when only Testseries package price is being purchased, as the revenue relationship discussed with WL Clients is limited to that.
+            # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
+            if pi_package_id is not None or book_id is not None:
+                return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI and Books")
+
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
-            payment_gateway_charge = 0.02 * amount_ts_package            # 2% payment gateway charge
+            payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                 # Base Price Model
@@ -4339,10 +4343,10 @@ class PaymentHandler(BaseHandler):
                 if ts_package_validity not in revenue_relationship_breakdown.get(ts_package_type, dict()):
                     return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
                 curr_pack_base_price = revenue_relationship_breakdown[ts_package_type][ts_package_validity]
-                client_revenue = max(0, amount_ts_package - payment_gateway_charge - curr_pack_base_price)
+                client_revenue = max(0, final_amount - payment_gateway_charge - curr_pack_base_price)
             elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                 # % Sharing Model
-                client_revenue = (amount_ts_package - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
+                client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
 
             if client_revenue:
                 razor_pay_route_ds = {
