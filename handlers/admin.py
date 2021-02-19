@@ -2007,8 +2007,8 @@ class updateAjaxQuePreload(BaseHandler):
                                         WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
                                         '''
                                     qa_topic_id = await connection.fetchval(q, L5_id, L5_Section, que_node['qid'])
+                                q_data['qa_topic_id'] = qa_topic_id
 
-                            q_data['qa_topic_id'] = qa_topic_id
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
