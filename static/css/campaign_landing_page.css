@@ -736,8 +736,10 @@ footer {
     text-align: center;
     margin-left: 2px;
 }
-.login_button {
-    padding: 0 10px;
+#otp_form{
+    display: flex;
+    border: solid 1px #999999;
+    border-radius: 3px;
 }
 .o_auth_login {
     display: flex;

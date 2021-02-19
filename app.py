@@ -98,6 +98,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
             (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),
+            (r"/api/v1/auth/otp_login_signup", handlers.api.LoginSignUpWithOTPHandler),
             # API: Cart
             (r"/api/v(\d)/cart/exam_package/(\d+)", handlers.api.PackageDetailsAjax),
             # API: Payment

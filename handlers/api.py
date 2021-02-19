@@ -2910,6 +2910,61 @@ class Signup_ResendOTP(BaseHandler):
             self.settings['log'].info(msg)
             self.write_api_response("", False, msg)
 
+class LoginSignUpWithOTPHandler(BaseHandler):
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'send_otp':
+            # Sanitize input
+            mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            # Check if mobile number is valid
+            if mobile_no is not None and len(mobile_no) == 10:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                        token = uuid4().hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, token, otp, "", "", "", mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+            else:
+                return self.write_api_response("", False, "Invalid phone number.")
+
+            # Sending OTP to phone
+            await sendOTP(otp, mobile_no, m_type=1)
+
+            # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
+            self.auth_data_set(0, token, mode=2)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            user_otp = await self.sanitize_input(self.get_body_argument('otp'))
+            auth_data = self.auth_data_get(mode=2)
+            if auth_data:
+                token = auth_data[1]
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT otp, user_phone FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                    db_result_user_otp_and_mobile = await connection.fetchrow(q, token)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+
+                if db_result_user_otp_and_mobile and str(db_result_user_otp_and_mobile['otp']) == user_otp:
+                    self.settings['log'].info(" >> OTP successfully verified")
+                    user_details = {
+                        'user_name': db_result_user_otp_and_mobile['user_phone'],
+                        'user_email': "",
+                        'user_phone': db_result_user_otp_and_mobile['user_phone'],
+                        # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                        'picture': ''
+                    }
+                    await autoLoginSignupSSO(self, user_details)
+                    self.auth_data_delete(mode=2)
+                    return self.write_api_response(1)
+                else:
+                    self.settings['log'].info(" >> OTP didn't match.")
+                    return self.write_api_response("", False, " OTP didn't match.")
 
 class Signup_GetL1(BaseHandler):
     async def get(self):
