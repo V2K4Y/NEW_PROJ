@@ -82,7 +82,7 @@ footer {
 }
 @media (max-width: 500px) {
     .sub_header_content_box {
-        margin-top: 220px;
+        margin-top: 140px;
     }
     .header_container {
         justify-content: center;
@@ -949,10 +949,10 @@ footer {
 .bestseller-badge{
     border-radius: 5px;
     font-size: 13px;
-    margin-right: 10px;
-    background-color:#f9f9f9;
+    margin-right: 5px;
+    background-color: #f9f9f9;
     color: black;
-    padding-top: 4px;
+    padding: 4px;
 }
 .number_font{
     font-family: sans-serif !important;

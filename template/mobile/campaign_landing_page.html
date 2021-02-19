@@ -65,37 +65,35 @@
 			<div class="container header_container">
 				<div class="sub_header_content_box sub_header_content_box_mob">
 					<div style="line-height: 1">
-						<div class="offer_header offer_header_mob" style= "font-weight: bolder;">
-							<p style="font-size:12px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></p>
+						<div class="offer_header offer_header_mob" style= "font-weight: bolder; margin-bottom: 20px;">
+							<p style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></p>
 							<p class="exam_name_text" ng-bind="l2_name"></p>
-							<p style="font-size:12px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></p>
+							<p style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></p>
 						</div>
 					</div>
-					<br>
-					<br>
 					<div style="line-height: 1;">
-						<s class="number_font">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s><span> </span><span class="number_font" style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="book_details[2] + package.pi_package[2] + package.ts_package[2]"></span><br>
-						<span style="font-size: 12px;">Limited Time Offer!!</span><br><br>
-						<span class="rating" style="margin-bottom: 20px; display:flex;">
-							<span class="badge bestseller-badge">Bestseller</span>
+						<s class="number_font">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s><span> </span><span class="number_font" style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="book_details[2] + package.pi_package[2] + package.ts_package[2]"></span>
+						<span style="font-size: 12px;" ng-bind='vernacularStaticTextContent["sticky_footer"][3]'></span>
+						<span class="rating" style="margin: 20px 0px; display:flex; justify-content:center; align-items:center;">
+							<span class="badge bestseller-badge" ng-bind='vernacularStaticTextContent["sticky_footer"][4]'></span>
 							<span class="number_font" id="rating_numeric" style="font-size: 12px; margin-right:10px;  padding-top:2px;"></span>
 							<div class="rating-wrap">
 								<span class="stars-active">
-									<i class="fa fa-star" aria-hidden="true"></i>
-									<i class="fa fa-star" aria-hidden="true"></i>
-									<i class="fa fa-star" aria-hidden="true"></i>
-									<i class="fa fa-star" aria-hidden="true"></i>
-									<i class="fa fa-star" aria-hidden="true"></i>
+									<i class="fa fa-star"></i>
+									<i class="fa fa-star"></i>
+									<i class="fa fa-star"></i>
+									<i class="fa fa-star"></i>
+									<i class="fa fa-star"></i>
 								</span>
 								<span class="stars-inactive">
-									<i class="fa fa-star-o" aria-hidden="true"></i>
-									<i class="fa fa-star-o" aria-hidden="true"></i>
-									<i class="fa fa-star-o" aria-hidden="true"></i>
-									<i class="fa fa-star-o" aria-hidden="true"></i>
-									<i class="fa fa-star-o" aria-hidden="true"></i>
+									<i class="fa fa-star-o"></i>
+									<i class="fa fa-star-o"></i>
+									<i class="fa fa-star-o"></i>
+									<i class="fa fa-star-o"></i>
+									<i class="fa fa-star-o"></i>
 								</span>
 							</div>
-							<span class="number_font" id="rating_user_count" style="font-size:12px; margin-left:10px; padding-top:2px;"></span>
+							<span style="margin-left:10px;">( </span><span class="number_font" id="rating_user_count" style="font-size:15px;">( </span><span ng-bind="vernacularStaticTextContent['sticky_footer'][5]" style="font-size:15px;"></span><span> )</span>
 						</span>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
@@ -560,6 +558,7 @@
 						</form>
 					</div>
 					<div ng-if="!loggedin" class="modal-body login_box">
+						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div style="text-align: center;">
 							<div style="font-size:25px; font-weight: 800;"><strong> Continue Purchase </strong></div>
 							<p id="exam_prep">Boost your Exam Preparation with us</p>
