@@ -66,9 +66,12 @@
 				<div class="sub_header_content_box sub_header_content_box_mob">
 					<div style="line-height: 1">
 						<div class="offer_header offer_header_mob" style= "font-weight: bolder; margin-bottom: 20px;">
-							<p style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></p>
-							<p class="exam_name_text" ng-bind="l2_name"></p>
-							<p style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></p>
+							<p ng-if="!urlText.text1" style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][0]'></p>
+							<p ng-if="urlText.text1" style="font-size:14px" ng-bind='urlText.text1'></p>
+							<p ng-if="!urlText.text2" class="exam_name_text" ng-bind="l2_name"></p>
+							<p ng-if="urlText.text2" class="exam_name_text" ng-bind="urlText.text2"></p>
+							<p ng-if="!urlText.text3" style="font-size:14px" ng-bind='vernacularStaticTextContent["sticky_footer"][1]'></p>
+							<p ng-if="urlText.text3" style="font-size:14px" ng-bind='urlText.text3'></p>
 						</div>
 					</div>
 					<div style="line-height: 1;">
@@ -126,7 +129,9 @@
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-5" style="padding-top: 50px;">
 						<div>
-							<p style="font-size: 25px; font-weight: bold;"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
+							<p style="font-size: 26px; font-weight: bolder;" ng-bind="l2_name"></p>
+							<p ng-if="!urlText.text4" style="font-size: 18px; font-weight: bold;"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
+							<p ng-if="urlText.text4" style="font-size: 18px; color: #b32726; font-weight: bold;"><span ng-bind='urlText.text4'></span></p>
 						</div>
 						<div style="margin-top: 20px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
 							<p class="ts_text" ng-show="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
