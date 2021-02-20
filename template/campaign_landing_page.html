@@ -616,14 +616,16 @@
 								</form>
 							</div>
 						</div>
-						<br><br>
-						<div class="or_login_with"><span>or login with</span></div>
-						<div class="o_auth_login">
-							<div style="margin-right: 5px;">
-								<fb:login-button scope="public_profile, email" onlogin="fbLogin" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
-							</div>
-							<div style="margin-left: 5px;">
-								<div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
+						<div id="cookie_based_social_login_option">
+							<br><br>
+							<div class="or_login_with"><span>or login with</span></div>
+							<div class="o_auth_login">
+								<div style="margin-right: 5px;">
+									<fb:login-button scope="public_profile, email" onlogin="fbLogin" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
+								</div>
+								<div style="margin-left: 5px;">
+									<div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -631,4 +633,13 @@
 			</div>
 		</div>
 	</div>
+	<!-- Check if 3rd party cookies is supported or not. When its not supported we hide the social login options. This is common when chrome is opened in incognito mode -->
+	<iframe src="https://mindmup.github.io/3rdpartycookiecheck/start.html" style="display:none"></iframe>
+	<script>
+		window.addEventListener("message", function (evt) {
+			if (evt.data === 'MM:3PCunsupported') {
+				document.getElementById("cookie_based_social_login_option").style.display = "none";
+			}
+		}, false);
+	</script>
 {% end %}
