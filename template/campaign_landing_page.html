@@ -93,7 +93,7 @@
 									<i class="fa fa-star-o"></i>
 								</span>
 							</div>
-							<span style="margin-left:10px;">( </span><span class="number_font" id="rating_user_count" style="font-size:15px;">( </span><span ng-bind="vernacularStaticTextContent['sticky_footer'][5]" style="font-size:15px;"></span><span> )</span>
+							<span style="margin-left:10px;">( </span><span class="number_font" id="rating_user_count" style="font-size:15px;">( </span><span ng-bind="vernacularStaticTextContent['sticky_footer'][5]" style="font-size:15px;"></span><span> ) <span ng-if="selection_text"> | </span> <span class="number_font" style="font-size:15px;" ng-bind="selection_text"></span></span>
 						</span>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
@@ -209,7 +209,6 @@
 			<div class="container practice_kit_banner">
 				<div style="display: flex; flex-direction: column; justify-content: center; float: left;">
 					<div>
-						<p style="font-weight: bolder; font-size: 20px; margin-top: 0;"><span ng-bind='vernacularStaticTextContent["book_content"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["book_content"][7]'></span></p>
 						<div style="line-height: 1;">
 							<p style="font-size: 30px; font-weight: bolder;"><span style="color: #b32726" ng-bind="book_details[1]"></span> <span style="font-weight: 300;" ng-bind='vernacularStaticTextContent["book_content"][2]'></span></p>
 						</div>
@@ -217,6 +216,7 @@
 						<p style="font-weight: bold; font-size: 18px;"><img style="margin-bottom: 5px;" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][4]'></span></p>
 						<p style="font-weight: bold; font-size: 18px;"><img style="margin-bottom: 5px;" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][5]'></span></p>
 						<p style="font-weight: bold; font-size: 18px;"><img style="margin-bottom: 5px;" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][6]'></span></p>
+						<p style="font-weight: bold; font-size: 18px;"><img style="margin-bottom: 5px;" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["book_content"][8]'></span></p>
 					</div>
 				</div> 
 				<div class="book_container">
@@ -256,7 +256,7 @@
 				<div class="container">
 					<div class="banner_block">
 						<div class="banner_text" id="first_banner_text" style="transform: translate(125px, -10px);" ng-bind='vernacularStaticTextContent["trusted_by"][0]'></div>
-						<div class="banner_text" id="second_banner_text" style="transform: translate(38px, -15px);"><p style="margin-left: 50px;"><span id="banner_text_2_crore" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span><br><span style="font-size: 10px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span></p></div>
+						<div class="banner_text" id="second_banner_text" style="transform: translate(38px, -15px);"><p style="margin-left: 50px;"><span id="banner_text_2_crore" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span><br><span style="font-size: 15px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span></p></div>
 					</div>
 				</div>
 			</div>
@@ -336,7 +336,7 @@
 			<div class="android_app_sub_section">
 				<div class="android_left_bg">
 					<div class="android_text">
-						<p style="font-size: 35px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][0]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<br><span ng-bind='vernacularStaticTextContent["mobile_app"][1]'></span></p>
+						<p style="font-size: 35px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][0]'></span><br><span ng-bind='vernacularStaticTextContent["mobile_app"][1]'></span></p>
 						<p style="font-size: 15px;"><span ng-bind='vernacularStaticTextContent["mobile_app"][2]'></span><br><span ng-bind='vernacularStaticTextContent["mobile_app"][3]'></span></p>
 						<div class="android_button" style="margin-top:20px;"><button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["mobile_app"][4]'></button></div>
 					</div>

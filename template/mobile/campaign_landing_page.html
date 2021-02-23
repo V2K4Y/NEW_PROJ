@@ -94,7 +94,7 @@
 								</span>
 							</div>
 							<span style="margin-left:10px;">( </span><span class="number_font" id="rating_user_count" style="font-size:15px;">( </span><span ng-bind="vernacularStaticTextContent['sticky_footer'][5]" style="font-size:15px;"></span><span> )</span>
-						</span>
+						</span><p ng-if="selection_text" style="font-size:15px; text-align: center;" class="number_font" style="font-size:15px;" ng-bind="selection_text"></p><br>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 					<div class="offer_time_cover_mob">
@@ -181,12 +181,12 @@
 											</div>
 										</div>
 										<div class="mt_card" style="background-color: #f8f8f8;" ng-show="book_details">
-											<div style="margin-top: 10px; font-size:16px;" class="mt_card_text"><span ng-bind='vernacularStaticTextContent["book_content"][1]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][2]'></span> <span ng-bind='vernacularStaticTextContent["book_content"][7]'></span></div>
 											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1]"></div><br>
 											<div style="padding-left: 5px;">
 												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
 												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
 												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][6]'></p>
+													<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][8]'></p>
 											</div>
 										</div>
 										<div class="mt_card" ng-show="book_details">
@@ -236,7 +236,7 @@
 				<div class="aspirants aspirants_mob">
 					<div style="display:flex; justify-content: center; flex-direction:column;line-height: 0.6;">
 						<span id="banner_text_2_crore_mob" style="font-size:20px; font-weight:bolder; display:flex; justify-content:center; padding-top: 25px;" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span>
-						<br><span style="font-size: 10px; display:flex; justify-content:center; margin-right: 35px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span>
+						<br><span style="font-size: 15px; display:flex; justify-content:center; margin-right: 35px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span>
 					</div>
 				</div>
 			</div>

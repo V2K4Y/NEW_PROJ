@@ -64,7 +64,8 @@
 		}
 		$scope.closing_date = urlParams.get('closing_date');
 		$scope.vernacularStaticTextContent = null;
-
+		$scope.selection_text = null;
+		
 		// for desktop sticky buy button
 		$(".Ts_headerFull_W").css("display", "none");
 		$("#desktopBannerWrapped").css("display","none");
@@ -98,15 +99,17 @@
 			// The logic followed here is that we reduce the exam id to less than 1 by dividing it.
 			// Then we add 4 to the number, if the final rating is less than 4.2 then we take 4.2 as rating
 			let random_rating = (urlParam.exam_id / 10 ** urlParam.exam_id.toString().length) + 4;
-			if(random_rating < 4.2) {
-				random_rating = 4.2;
+			let min_rating_value = 4.83;
+			if(random_rating < min_rating_value) {
+				random_rating = min_rating_value;
 			}
 			// Get ratings user count
 			let rating_user_count = parseInt(random_rating * 100 + 100);
+			$scope.selection_text = /((\d)+ Selections)/.exec(urlParams.get('text4')) != null ? /((\d)+ Selections)/.exec(urlParams.get('text4'))[0] : `${Math.round(rating_user_count * 1.5)} Selections`;
 			// Get percent rating for stars fill
 			let rating_in_percent = random_rating * 20;
 			$('.stars-active').css("width", `${rating_in_percent}%`);
-			$('#rating_numeric').html(random_rating.toFixed(1));
+			$('#rating_numeric').html(round2DecimalPlaces(random_rating));
 			$('#rating_user_count').html(`${rating_user_count}&nbsp;`);
 		}
 		
@@ -448,6 +451,11 @@
 			moengage_proceed();
 			razorpay_st1();
 		}
+
+		function round2DecimalPlaces(value) { 
+			return Number(Math.round(value+'e2')+'e-2'); 
+		}
+
 		const razorpay_st1 = () => {
 			$scope.payment_loading = true;
 			var req = {
