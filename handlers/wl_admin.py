@@ -2102,7 +2102,7 @@ class DynamicTestCreation(BaseHandler):
                 # Hence 302 will indirectly signify that test creation was a success
                 resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
                 if resp.status != 302:
-                    return self.write_api_response("", False, "Something went wring while creating test !")
+                    return self.write_api_response("", False, "Something went wrong while creating test !")
             # Insert the questions as per the distribution
             # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
             # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds

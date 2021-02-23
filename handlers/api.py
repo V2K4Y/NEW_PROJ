@@ -3972,7 +3972,7 @@ class PackageActivationCodeAjax(BaseHandler):
         '''
         # Check 1
         if not coupon:
-            return self.write_api_response("", False, "Invalid activaion code")
+            return self.write_api_response("", False, "Invalid activation code")
 
         # Check 2
         if coupon['coupon_type'] not in [3, 4]:
