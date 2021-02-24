@@ -468,6 +468,13 @@
 			$http(req).then((response) => {
 				if(response.data.status) {
 					let data = response.data.result.data;
+					// If razor pay modal open then blur the background with transition
+					$('#page_body').css({
+						"-webkit-filter": "blur(30px)",
+						"-webkit-transition": "all 0.40s ease-in",
+						"transition": "all 0.40s ease-in",
+						"visibility": "visible"
+					});
 					let options = {
 						'key': data.key,
 						'amount': data.amount,
@@ -480,7 +487,12 @@
 							'contact': data.prefil.phone
 						},
 						'notes': data.notes,
-						'handler': razorpay_response
+						'handler': razorpay_response,
+						"modal": {
+							"ondismiss": function(){
+								$('#page_body').css('filter', 'none');
+							}
+						}
 					};
 					let rzp1 = new Razorpay(options);
 					rzp1.open();
@@ -488,6 +500,7 @@
 				}
 			},
 			function (err) {
+				$('#page_body').css('filter', 'none');
 				moengage_payment_failure();
 				console.log('Something went wrong! Please try again later!');
 				$scope.payment_loading = false;
@@ -520,8 +533,10 @@
 					moengage_payment_failure();
 					$scope.payment_loading = false;
 				}
+				$('#page_body').css('filter', 'none');
 			},
 			function (error) {
+				$('#page_body').css('filter', 'none');
 				console.log('Something went wrong! Please try again later!');
 				moengage_payment_failure();
 				$scope.payment_loading = false;

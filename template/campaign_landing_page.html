@@ -46,7 +46,7 @@
 {% end %}
 
 {% block body %}
-	<div ng-controller="CampaignLandingPageController" ng-init="loadData()" ng-cloak style="overflow-x: hidden;">
+	<div id="page_body" ng-controller="CampaignLandingPageController" ng-init="loadData()" ng-cloak style="overflow-x: hidden;">
 		<div class="container" style="padding: 10px;">
 			<img style="float: left;" width="165px;" ng-src="{{ static_url('images/campaign_landing_page/header-logo.png') }}" style="margin: 15px 0;">
 			<div style="float: right">
