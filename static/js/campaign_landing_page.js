@@ -140,6 +140,10 @@
 			countDownDate = presentDate + 12602000;
 			document.cookie = `countDownDate= ${countDownDate}`;
 		}
+		if(remaining_offer_days <= 0) {
+			$("#display_days").css('display', 'none');
+			$(".offer_time_remains_cover").css('width', '50%');
+		}
 
 		let offer_time = setInterval(function() {
 			presentDate = new Date().getTime();
@@ -147,7 +151,6 @@
 			// Time calculations for days, hours, minutes and seconds
 			if(remaining_offer_days <= 0) {
 				remaining_offer_days = 0;
-				$("#display_days").css('display', 'none');
 			} else {
 				remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
 			}
