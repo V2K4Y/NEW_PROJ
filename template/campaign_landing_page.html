@@ -128,30 +128,28 @@
 		<div class="mock_test_section">
 			<div class="container" style="padding: 35px;">
 				<div class="row">
-					<div class="row row-cols-1 row-cols-md-2">
-						<div class="row mt_box">
-							<div class="mt_card col mb-4" ng-show="bundle_package.package_ts">
-								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
-								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
-								<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div> -->
-							</div>
-							<span class="glyphicon glyphicon-plus"></span>
-							<div class="mt_card col mb-4" >
-								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/daily_news.png') }}"></div>
-								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["news_and_quizzes"][0]'></div>
-							</div>
-							<span ng-show="book_details" class="glyphicon glyphicon-plus"></span>
-							<div class="mt_card col mb-4" ng-show="book_details">
-								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
-								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
-								<!-- <div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div> -->
-							</div>
-							<span ng-show="bundle_package.package_pi" class="glyphicon glyphicon-plus"></span>
-							<div class="mt_card col mb-4" ng-show="bundle_package.package_pi">
-								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
-								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
-								<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div> -->
-							</div>
+					<div class="mt_box" style="justify-content: center;">
+						<div class="mt_card" ng-show="bundle_package.package_ts">
+							<div><img width="70%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
+							<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
+							<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div> -->
+						</div>
+						<span class="glyphicon glyphicon-plus"></span>
+						<div class="mt_card" >
+							<div><img width="70%" ng-src="{{ static_url('images/campaign_landing_page/daily_news.png') }}"></div>
+							<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["news_and_quizzes"][0]'></div>
+						</div>
+						<span ng-show="book_details" class="glyphicon glyphicon-plus"></span>
+						<div class="mt_card" ng-show="book_details">
+							<div><img width="70%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
+							<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
+							<!-- <div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div> -->
+						</div>
+						<span ng-show="bundle_package.package_pi" class="glyphicon glyphicon-plus"></span>
+						<div class="mt_card" ng-show="bundle_package.package_pi">
+							<div><img width="70%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
+							<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
+							<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div> -->
 						</div>
 					</div>
 				</div>
