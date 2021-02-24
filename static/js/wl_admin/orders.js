@@ -110,11 +110,11 @@ function generateTableHTML(filter_data, page_id) {
         // We add html to book_html if we get book name from database.
         if(data[5]) {
             book_html = `
-                <td>
+                <td ${!extra_order_data.shipping_info ? `style="background-color:#ed5249; color:#FFF;"` : ''}>
                     <div style="display: inline-table">${data[5]}</div>
                     <div style="display: inline-table">
                         <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(data[9])}');">
-                            <i class="icon-notebook"></i>
+                            <i class="icon-notebook"${!extra_order_data.shipping_info ? `style="color:#FFF;"` : ''}></i>
                         </button>
                     </div>
                 </td>
@@ -221,6 +221,9 @@ function clearDateFilter() {
 
 function showShippingDetails(book_name, book_id, shipping_data) {
     shipping_data = JSON.parse(decodeStringToObject(shipping_data));
+    if(!shipping_data.shipping_info){
+        return generateAlert(false, "Shipping Details not available!");
+    }
     let optional_html = ``;
     let details = {
         'Book Name': book_name,
