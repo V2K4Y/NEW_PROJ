@@ -290,6 +290,9 @@ async def createOrders(pool, create_order_ids):
                 '''
             order_data = await connection.fetchrow(q, order)
             extra_order_data = escape.json_decode(order_data['extra_order_data'])
+            # Here we skipp the order when shipping_info is not available. It'll happen when any user order the books from the campaign page.
+            if 'shipping_info' not in extra_order_data:
+                continue
             shipment_data = extra_order_data['shipping_info']
             # Convert order date into required format.
             order_date = order_data['date_created'].strftime("%d/%m/%Y %H:%M:%S")
