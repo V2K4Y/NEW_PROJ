@@ -1107,16 +1107,6 @@ h3.tst_banner_text {
   font-size: 24px
 }
 
-.tst_banner_text_seprator::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  right: 15px;
-  width: 2px;
-  height: 24px;
-  z-index: 3;
-  background-color: #fff
-}
 /*exam search*/
 .tST_Search_bg {
   box-shadow: 0 0 0 10px rgba(230, 230, 230, 0.16);

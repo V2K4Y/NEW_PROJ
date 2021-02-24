@@ -380,7 +380,10 @@
 						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div class="checkout_modal_header">ORDER SUMMARY</div>
 						<div style="display: flex; flex-direction: column;">
-							<div id="ts_checked" class="md_package_box" ng-if="bundle_package.package_ts">
+							<div id="ts_checked" class="md_package_box" ng-if="bundle_package.package_ts" style="margin-top: 35px;">
+								<div id="fomo_ts_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 16px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+								</div>
 								<div class="radio_check_box">
 									<label class="checkbox-label">
 										<input type="checkbox" checked ng-click="on_checked_ts()">
@@ -407,7 +410,10 @@
 									<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.ts_package.pack[3], selected_package.ts_package.pack[2])"></span>% off</span>
 								</div>
 							</div>
-							<div id="book_checked" class="md_package_box" ng-if="book_details">
+							<div id="book_checked" class="md_package_box" ng-if="book_details" style="margin-top: 35px;">
+								<div id="fomo_book_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 16px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.book.pack[4] - selected_package.book.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+								</div>
 								<div class="radio_check_box">
 									<label class="checkbox-label">
 										<input class="regular-checkbox" type="checkbox" checked="checked" ng-click="on_checked_book()">
@@ -434,7 +440,10 @@
 									<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.book.pack[4], selected_package.book.pack[2])"></span>% off</span>
 								</div>
 							</div>
-							<div id="pi_checked" class="md_package_box" ng-if="bundle_package.package_pi">
+							<div id="pi_checked" class="md_package_box" ng-if="bundle_package.package_pi" style="margin-top: 35px;">
+								<div id="fomo_pi_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 16px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.pi_package.pack[3] - selected_package.pi_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+								</div>
 								<div class="radio_check_box">
 									<label class="checkbox-label">
 										<input type="checkbox" checked="checked" ng-click="on_checked_pi()">

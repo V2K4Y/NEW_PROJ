@@ -181,6 +181,45 @@
 			$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
 		}, 1000);
 
+		if('fomoCountDownDate' in cookies){
+			// We check if the value is present in cookies set earlier by us
+			fomoCountDownDate = parseInt(cookies['fomoCountDownDate']);
+		} else {
+			// If not present in cookies we add 45 min to current time and start timer
+			// Also store the fomoCountDownDate value in cookies, so that if user reloads the page, it will start from the same time.
+			fomoCountDownDate = presentDate + 2700000;
+			document.cookie = `fomoCountDownDate= ${fomoCountDownDate}`;
+		}
+		let fomoDateDiff = countDownDate - presentDate;
+		let remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
+		let remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
+
+		let fomo_offer_time = setInterval(function() {
+			presentDate = new Date().getTime();
+			fomoDateDiff = fomoCountDownDate - presentDate;
+			// Time calculations for days, hours, minutes and seconds
+			if(remaining_fomo_offer_minutes < 0) {
+				remaining_fomo_offer_minutes = 0;
+			} else {
+				remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
+			}
+			if(remaining_fomo_offer_seconds < 0) {
+				remaining_fomo_offer_seconds = 0;
+			} else {
+				remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
+			}
+			if (fomoDateDiff < 0) {
+				clearInterval(fomo_offer_time);
+				remaining_fomo_offer_minutes = 0;
+				remaining_fomo_offer_seconds = 0;
+				document.cookie = "fomoCountDownDate=; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+			}
+			remaining_fomo_offer_minutes = remaining_fomo_offer_minutes <= 9 ? `0${remaining_fomo_offer_minutes}` : remaining_fomo_offer_minutes;
+			remaining_fomo_offer_seconds = remaining_fomo_offer_seconds <= 9 ? `0${remaining_fomo_offer_seconds}` : remaining_fomo_offer_seconds;
+			$(".remaining_fomo_offer_minutes").html(remaining_fomo_offer_minutes);
+			$(".remaining_fomo_offer_seconds").html(remaining_fomo_offer_seconds);
+		}, 1000);
+
 		function getCookies() {
 			let pairs = document.cookie.split(";");
 			let cookies = {};
@@ -301,8 +340,10 @@
 						if(is_ts_checked()) {
 							$scope.selected_package.ts_package.id = $scope.selected_package.ts_package.pack[5];
 							$('#ts_checked').css('border','1px solid #2ab381');
+							$('#fomo_ts_pack').css('display','unset');
 						}else {
 							$('#ts_checked').css('border','1px solid #d6d5d5');
+							$('#fomo_ts_pack').css('display','none');
 						}
 					}
 					$scope.on_checked_book = () => {
@@ -310,8 +351,10 @@
 						if(is_book_checked()) {
 							$scope.selected_package.book.id = $scope.selected_package.book.pack[0];
 							$('#book_checked').css('border','1px solid #2ab381');
+							$('#fomo_book_pack').css('display','unset');
 						}else {
 							$('#book_checked').css('border','1px solid #d6d5d5');
+							$('#fomo_book_pack').css('display','none');
 						}
 					}
 					$scope.on_checked_pi = () => {
@@ -319,8 +362,10 @@
 						if(is_pi_checked()) {
 							$scope.selected_package.pi_package.id = $scope.selected_package.pi_package.pack[0];
 							$('#pi_checked').css('border','1px solid #2ab381');
+							$('#fomo_pi_pack').css('display','unset');
 						}else {
 							$('#pi_checked').css('border','1px solid #d6d5d5');
+							$('#fomo_pi_pack').css('display','none');
 						}
 					}
 					$scope.is_all_pack_checked = () => {
@@ -1055,7 +1100,6 @@
                         'error': `Error HTTP Status: ${error.status}`,
                         'source': source
                     });
-                    console.log("Something went wrong! Please try again later!");
                 });
             }
             else {
