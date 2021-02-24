@@ -2126,7 +2126,7 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            test_has_passages = True                                                # We will use this key to later update the eg_test_meta
+            test_has_passages = False                                                # We will use this key to later update the eg_test_meta
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
                 datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
