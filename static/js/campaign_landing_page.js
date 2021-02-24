@@ -145,8 +145,9 @@
 			presentDate = new Date().getTime();
 			dateDiff = countDownDate - presentDate;
 			// Time calculations for days, hours, minutes and seconds
-			if(remaining_offer_days < 0) {
+			if(remaining_offer_days <= 0) {
 				remaining_offer_days = 0;
+				$("#display_days").css('display', 'none');
 			} else {
 				remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
 			}

@@ -100,7 +100,7 @@
 					<div class="offer_time_cover_mob">
 						<p ng-bind='vernacularStaticTextContent["sub_header_timer"][0]'></p>
 						<div class="offer_time_mob">
-							<div>
+							<div id="display_days">
 								<p class="remaining_offer_days"></p>
 								<p ng-bind='vernacularStaticTextContent["sub_header_timer"][1]'></p>
 							</div>
@@ -160,13 +160,8 @@
 											<div class="mt_card_text">
 												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon3.png') }}"><span ng-bind="test[1]"></span>&nbsp;<span ng-bind="test[3]"></span></p>
 												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon2.png') }}"><span ng-bind="test[2]"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["test_series_content"][2]'></span></p>
-												<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}">  
-													<span ng-show="test[4].length === 1">
-														<span><span ng-if="test[4][0] == 1" ng-bind='vernacularStaticTextContent["test_series_content"][3]'></span><span ng-if="test[4][0] == 2" ng-bind='vernacularStaticTextContent["test_series_content"][4]'></span></span>
-													</span>
-													<span ng-show="test[4].length === 2">
-														<span ng-bind='vernacularStaticTextContent["test_series_content"][4]'></span>
-													</span>
+												<p ng-if="test[4][0].length == 2"><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}">
+													<span ng-bind='vernacularStaticTextContent["test_series_content"][3]'></span>
 												</p>
 											</div>
 										</div>
@@ -181,7 +176,7 @@
 											</div>
 										</div>
 										<div class="mt_card" style="background-color: #f8f8f8;" ng-show="book_details">
-											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1]"></div><br>
+											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1] + ' Book'"></div><br>
 											<div style="padding-left: 5px;">
 												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
 												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
@@ -236,7 +231,7 @@
 				<div class="aspirants aspirants_mob">
 					<div style="display:flex; justify-content: center; flex-direction:column;line-height: 0.6;">
 						<span id="banner_text_2_crore_mob" style="font-size:20px; font-weight:bolder; display:flex; justify-content:center; padding-top: 25px;" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span>
-						<br><span style="font-size: 15px; display:flex; justify-content:center; margin-right: 35px;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span>
+						<br><br><span style="font-size: 15px; display:flex; justify-content:center;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span>
 					</div>
 				</div>
 			</div>
