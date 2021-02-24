@@ -632,8 +632,7 @@
 	padding: 5px 0 14px;
 }
 .mbH_tst_banner_text,
-.mbH_tst_banner_text_seprator,
-.mbH_tst_banner_text_seprator1 p {
+.mbH_tst_banner_text_seprator {
   text-align: center;
   color: #fff
 }
@@ -660,21 +659,9 @@ h3.mbH_tst_banner_text {
     margin-top: 2px;
 }
 
-.mbH_tst_banner_text_seprator p,
-.mbH_tst_banner_text_seprator1 p {
+.mbH_tst_banner_text_seprator p {
   float: left;
   font-size: 18px
-}
-
-.mbH_tst_banner_text_seprator::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  right: -3px;
-  width: 2px;
-  height: 14px;
-  z-index: 3;
-  background-color: #fff
 }
 
 .mbH_tST_Search_bg_new {

@@ -102,7 +102,7 @@
 		</div>
 		<div class="offer_time_cover">
 			<div class="time_reamains_heading">
-				<p ng-bind='vernacularStaticTextContent["sub_header_timer"][0]'></p>
+				<p style="font-size: 22px;" ng-bind='vernacularStaticTextContent["sub_header_timer"][0]'></p>
 			</div>
 			<div class="offer_time_remains_cover" style="width: 60%;">
 				<div class="offer_time">
@@ -128,53 +128,29 @@
 		<div class="mock_test_section">
 			<div class="container" style="padding: 35px;">
 				<div class="row">
-					<div class="col-xs-12 col-sm-12 col-md-4" style="padding-top: 50px;">
-						<div>
-							<p style="font-size: 26px; font-weight: bolder;" ng-bind="l2_name"></p>
-							<div ng-if="!urlText.text4" style="line-height: 1.2;">
-								<p class="package_text"><span ng-bind='vernacularStaticTextContent["package_heading"][0]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["package_heading"][1]'></span></p>
-								<p class="package_text"><span ng-bind='vernacularStaticTextContent["package_heading"][2]'></span></p>
-							</div>
-							<div ng-if="urlText.text4">
-								<p class="package_text"><span ng-bind="urlText.text4"></span></p>
-							</div>
-						</div>
-						<div style="margin-top: 20px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
-							<p class="ts_text" ng-show="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
-								<span ng-bind='vernacularStaticTextContent["package_desc"][0]'></span>
-								<ul style="list-style-type: none; padding-left: 25px;">
-									<li><p class="ts_text"  ng-if="mock_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> <span ng-bind="mock_test_count"></span> <span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
-									<li><p class="ts_text" ng-if="previous_year_paper > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> <span ng-bind="previous_year_paper"></span> <span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
-									<li><p class="ts_text" ng-if="topic_wise_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> <span ng-bind="topic_wise_test_count"></span> <span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
-									<li><p class="ts_text" ng-if="sectional_test_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> <span ng-bind="sectional_test_count"></span> <span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
-									<li><p class="ts_text" ng-if="current_affairs_count > 0"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"> <span ng-bind="current_affairs_count"></span> <span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
-								</ul>
-							</p>
-							<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
-							<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
-							<p class="ts_text" ng-show="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"> <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-12 col-md-8">
+					<div class="row row-cols-1 row-cols-md-2">
 						<div class="row mt_box">
-							<div class="col-xs-12 col-sm-12 col-md-6" style="display: flex; flex-direction:column; padding-right: 0;">
-								<div class="mt_card" ng-show="bundle_package.package_ts">
-									<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
-									<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
-									<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div> -->
-								</div>
-								<div class="mt_card" ng-show="book_details">
-									<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
-									<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
-									<!-- <div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div> -->
-								</div>
+							<div class="mt_card col mb-4" ng-show="bundle_package.package_ts">
+								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
+								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
+								<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div> -->
 							</div>
-							<div class="col-xs-12 col-sm-12 col-md-6 pi_container" style="padding-left: 0;">
-								<div style="transform: translateX(-18px);" class="mt_card" ng-show="bundle_package.package_pi">
-									<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
-									<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
-									<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div> -->
-								</div>
+							<span class="glyphicon glyphicon-plus"></span>
+							<div class="mt_card col mb-4" >
+								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/daily_news.png') }}"></div>
+								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["news_and_quizzes"][0]'></div>
+							</div>
+							<span ng-show="book_details" class="glyphicon glyphicon-plus"></span>
+							<div class="mt_card col mb-4" ng-show="book_details">
+								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
+								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
+								<!-- <div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div> -->
+							</div>
+							<span ng-show="bundle_package.package_pi" class="glyphicon glyphicon-plus"></span>
+							<div class="mt_card col mb-4" ng-show="bundle_package.package_pi">
+								<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
+								<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
+								<!-- <div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div> -->
 							</div>
 						</div>
 					</div>
@@ -183,7 +159,7 @@
 		</div>
 		<div class="test_series_section" ng-if="test_series_data.length > 0">
 			<div class="container">
-				<p class="section_heading" ng-bind='vernacularStaticTextContent["test_series_content"][0]'></p>
+				<p class="section_heading font_number" ng-bind='vernacularStaticTextContent["test_series_content"][0] + " (" + total_tests + " Tests)"'></p>
 				<p class="section_sub_heading" ng-bind='vernacularStaticTextContent["test_series_content"][1]'></p>
 				<div class="ts_slider">
 					<div class="ts_card" ng-repeat="test in test_series_data">

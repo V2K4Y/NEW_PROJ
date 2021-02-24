@@ -417,7 +417,7 @@ footer {
 }
 .offer_time_cover div p {
     text-align: right;
-    padding: 30px 15px;
+    padding: 28px 20px 24px;
     font-weight: bolder;
 }
 .offer_time_remains_cover{
@@ -968,4 +968,8 @@ footer {
 }
 .number_font{
     font-family: sans-serif !important;
+}
+
+.glyphicon-plus:before{
+    margin: 1em;
 }
