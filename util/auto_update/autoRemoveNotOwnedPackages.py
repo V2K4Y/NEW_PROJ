@@ -102,9 +102,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2299, 2301],               # Combo/Tri L2 packages
         [2306, 2320],               # Combo/Tri L2 packages
         [3792, 3806],               # Combo/Tri L2 packages
-        # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693)
+        # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693), MHT CET - LLB (3 Years) (l2_id: 1710)
         # Currently its added because we are experimenting with custom L2 packages for them.
-        [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469],
+        [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469], [9472, 9474],
         # Exclusive L2 packages of validity 30, 90, 365 days for exams in L1: "CSIR NET" & "UGC NET"
         [1019, 1020], [1080, 1111], [1113, 1129], [1151, 1151], [1169, 1170], [1172, 1174], [1176, 1178], [1180, 1182], [1184, 1186], [1188, 1188], [2338, 2344], [2346, 2346], [2348, 2348], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9455, 9456], [9458, 9460], [9462, 9464], [9466, 9466],
     ]

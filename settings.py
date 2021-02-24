@@ -119,7 +119,7 @@ You will find a reference to these IDs in the setting key "prestigious_exam_l0_i
 
 # These are exams that should show only L2 package for whitelabel_priviledge_client_id. In non whitelabel_priviledge_client_id, general defined package relationship will be followed.
 L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE = {
-    8, 255, 693, 318, 214, 1909,
+    8, 255, 693, 318, 214, 1909, 1710,
     # Below L2 IDs belong to the L1s: CSIR NET and UGC NET
     596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839
 }
