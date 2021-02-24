@@ -183,7 +183,7 @@
 		</div>
 		<div class="test_series_section" ng-if="test_series_data.length > 0">
 			<div class="container">
-				<p class="section_heading" ng-bind='vernacularStaticTextContent["test_series_content"][0]'></p>
+				<p class="section_heading font_number" ng-bind='vernacularStaticTextContent["test_series_content"][0] + " (" + total_tests + " Tests)"'></p>
 				<p class="section_sub_heading" ng-bind='vernacularStaticTextContent["test_series_content"][1]'></p>
 				<div class="ts_slider">
 					<div class="ts_card" ng-repeat="test in test_series_data">
