@@ -247,6 +247,16 @@
             "1": [
                 "As seen on"
             ]
+        },
+        "news_and_quizzes": {
+            "2": [
+                "समाचार और क्विज़",
+                "दैनिक समाचार और क्विज़ प्राप्त करें।"
+            ],
+            "1": [
+                "News And Quizzes",
+                "Get daily news and quizzes."
+            ]
         }
     }
 }

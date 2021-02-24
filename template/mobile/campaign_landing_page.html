@@ -77,15 +77,15 @@
 						<span class="rating" style="margin: 20px 0px; display:flex; justify-content:center; align-items:center;">
 							<span class="badge bestseller-badge" ng-bind='vernacularStaticTextContent["sticky_footer"][4]'></span>
 							<span class="number_font" id="rating_numeric" style="font-size: 12px; margin-right:10px;  padding-top:2px;"></span>
-							<div class="rating-wrap">
-								<span class="stars-active">
+							<div class="rating-wrap" style="margin-top: 3px;">
+								<span class="stars-active" style="font-size: 14px;">
 									<i class="fa fa-star"></i>
 									<i class="fa fa-star"></i>
 									<i class="fa fa-star"></i>
 									<i class="fa fa-star"></i>
 									<i class="fa fa-star"></i>
 								</span>
-								<span class="stars-inactive">
+								<span class="stars-inactive" style="font-size: 14px;">
 									<i class="fa fa-star-o"></i>
 									<i class="fa fa-star-o"></i>
 									<i class="fa fa-star-o"></i>
@@ -98,7 +98,7 @@
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 					<div class="offer_time_cover_mob">
-						<p ng-bind='vernacularStaticTextContent["sub_header_timer"][0]'></p>
+						<p style="font-size: 16px;" ng-bind='vernacularStaticTextContent["sub_header_timer"][0]'></p>
 						<div class="offer_time_mob">
 							<div id="display_days">
 								<p class="remaining_offer_days"></p>
@@ -188,6 +188,11 @@
 											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
 											<div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div>
+										</div>
+										<div class="mt_card" >
+											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/daily_news.png') }}"></div>
+											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["news_and_quizzes"][0]'></div>
+											<div class="mt_card_text" ng-bind='vernacularStaticTextContent["news_and_quizzes"][1]'></div>
 										</div>
 									</div>
 								</div>
