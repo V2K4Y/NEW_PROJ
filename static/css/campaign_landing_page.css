@@ -499,18 +499,9 @@ footer {
     height: 200px;
     
 }
-.banner_block {
-    display: flex; 
-    justify-content: space-around; 
-    height: 160px;
-}
-.banner_block div:first-child {
-    color: #fff;
-}
 .banner_text {
     font-size:32px;
     font-weight: bolder;
-    display: flex;
     align-items: center;
     line-height: 0.5;
 }
