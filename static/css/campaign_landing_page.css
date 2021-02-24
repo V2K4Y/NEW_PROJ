@@ -729,12 +729,24 @@ footer {
     width: 100%;
     color: #fff;
     background-color: #b32726;
-    border-radius: 70px;
-    font-size:10px;
-    padding: 2px;
+    border-radius: 7px;
+    font-size: 10px;
+    padding: 4px;
     cursor: pointer;
     text-align: center;
     margin-left: 2px;
+}
+
+#fomo_ts_pack, #fomo_book_pack, #fomo_pi_pack{
+    position: absolute;
+    margin-top: -42px;
+    width: 90%;
+    border-style: dashed;
+    border-width: 1px 1px 0 1px;
+    border-color: #3bb381;
+    border-radius: 10px 10px 0 0;
+    text-align: center;
+    background-color: rgba(59, 179, 129, 0.5);
 }
 #otp_form{
     display: flex;
