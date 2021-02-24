@@ -251,6 +251,10 @@
 						//filtering the required package that has to be displayed on main page
 						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === parseInt(urlParam.ts_pack_id))[0];
 						$scope.test_series_data = data.result.data.l3_data;
+						$scope.total_tests = 0
+						$scope.test_series_data.forEach(function (tests) {
+							$scope.total_tests += tests[1]
+						})
 						//initializing selected package in the order details form
 						$scope.selected_package.ts_package.id = $scope.package.ts_package[5];
 						$scope.selected_package.ts_package.pack = $scope.package.ts_package;
