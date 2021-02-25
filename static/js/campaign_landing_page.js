@@ -184,7 +184,7 @@
 			$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
 		}, 1000);
 
-		if('fomoCountDownDate' in cookies){
+		if('fomoCountDownDate' in cookies) {
 			// We check if the value is present in cookies set earlier by us
 			fomoCountDownDate = parseInt(cookies['fomoCountDownDate']);
 		} else {
@@ -193,7 +193,12 @@
 			fomoCountDownDate = presentDate + 2700000;
 			document.cookie = `fomoCountDownDate= ${fomoCountDownDate}`;
 		}
-		let fomoDateDiff = countDownDate - presentDate;
+		
+		let fomoDateDiff = fomoCountDownDate - presentDate;
+		if (fomoDateDiff <= 0) {
+			fomoCountDownDate = presentDate + 2700000;
+			document.cookie = `fomoCountDownDate= ${fomoCountDownDate}`;
+		}
 		let remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
 		let remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
 
@@ -212,6 +217,10 @@
 				remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
 			}
 			if (fomoDateDiff < 0) {
+				// Hide the "fomo" timer
+				$('#fomo_ts_pack').css('display','none');
+				$('#fomo_book_pack').css('display','none');
+				$('#fomo_pi_pack').css('display','none');
 				clearInterval(fomo_offer_time);
 				remaining_fomo_offer_minutes = 0;
 				remaining_fomo_offer_seconds = 0;
