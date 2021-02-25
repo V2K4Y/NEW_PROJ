@@ -134,7 +134,7 @@
 		let remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 		let remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
 		let remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
-		if (dateDiff < 0) {
+		if (dateDiff <= 0) {
 			// We add 3 hour 30 min to current time
 			// Also store the countDownDate value in cookies, so that if user open the page and cookie is expired, it will start.
 			countDownDate = presentDate + 12602000;
