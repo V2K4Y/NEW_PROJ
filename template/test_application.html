@@ -893,6 +893,12 @@
 			MathJax.typesetPromise();
 		}
 	}, 500);
-</script>	
+</script>
 </body>
+<script>
+	<!-- Client based customization done in the worst way possible -->
+	if(location.host === 'cevtest.com') {
+		$('.SectionFirst').css('background-color', 'lightblue');
+	}
+</script>
 </html>
