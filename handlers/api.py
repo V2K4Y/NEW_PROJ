@@ -1035,6 +1035,8 @@ class TestReportSubmissionData(BaseHandler):
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
+            # Keep the default language for questions that were not choosen by user
+            default_language = res['default_language']
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
@@ -1065,10 +1067,11 @@ class TestReportSubmissionData(BaseHandler):
                     FROM eg_global_question_tags AS EGQT
                     INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.que_topic_id = EGQT.ID
                     INNER JOIN eg_%s_user_report AS UR ON UR.test_id = EGQTM.l5_id
-                    WHERE EGQTM.sec_id = $1 AND UR.ID = $2
+                    WHERE EGQTM.sec_id = $1 AND UR.ID = $2 AND EGQTM.lang_id = $3
                     GROUP BY EGQTM.q_id, EGQT.ID;
                     ''' % self.eg_hosttable_prefix
-                db_result_question_tags = await connection.fetch(q, sec_id, report_id)
+                db_result_question_tags = await connection.fetch(q, sec_id, report_id, int(default_language))
+
                 # Arrange them for access later while creating DS for frontend
                 question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
 
@@ -1099,8 +1102,6 @@ class TestReportSubmissionData(BaseHandler):
             if sec['sec_id'] != sec_id:
                 continue
             rep = report_insight[sec_id]['user_input']
-            # Keep the default language for questions that were not choosen by user
-            default_language = res['default_language']
             response_ds['shuffling'] = sec['shuffling']
             # Add passages if available in section
             if 'passages' in sec:
