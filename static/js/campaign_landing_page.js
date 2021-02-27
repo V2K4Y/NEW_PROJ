@@ -586,11 +586,12 @@
 			$http(req).then((response) => {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
-						moengage_payment_complete();
-						location.href = '/payment/success?q=' + response.data.result.data.uri;
+						let dynamic_paymentcomplete = moengage_payment_complete();
+						dynamic_paymentcomplete.then(function() {
+							location.href = '/payment/success?q=' + response.data.result.data.uri;
+						});
 					}
 				} else {
-					console.log('Something went wrong! Please try again later!');
 					moengage_payment_failure();
 					$scope.payment_loading = false;
 				}
@@ -598,7 +599,6 @@
 			},
 			function (error) {
 				$('#page_body').css('filter', 'none');
-				console.log('Something went wrong! Please try again later!');
 				moengage_payment_failure();
 				$scope.payment_loading = false;
 			});
@@ -1028,7 +1028,7 @@
 			let moengage_details = get_moengage_details();
 			moengage_details['coupon_code'] = $scope.coupon_code;
 			moengage_details['payment_gateway'] = 'razorpay';
-			Moengage.track_event('dynamic_paymentcomplete', moengage_details);
+			return Moengage.track_event('dynamic_paymentcomplete', moengage_details);
 		}
 
 		// User payment is cancelled or failed. This will be marked as ‘payement_failure’.
@@ -1081,6 +1081,7 @@
 						moengage_o_auth(source = 'facebook', error = null, auth_type);
 						auth_type = data.result.data.type;
 						moengage_user_info(auth_type, "facebook", true);
+						open_order_summary_form();
 					}
 				};
 				xhttp.open("POST", url, true);
