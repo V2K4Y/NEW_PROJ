@@ -1299,9 +1299,9 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
-                # We add 1 to total_question_count to account for 1 increased question in case of new question insertion
-                total_question_count += 1
-            
+                # We decide no of questions added by languages supported by test and then add it to total_question_count
+                total_question_count += 1 * len(lang_supported)
+
             '''
             Change the passage key data according to passage add or delete.
             Here we are fetching the existing passage count in current test to determine if we have to update the has_passage key in eg_test_meta or not.
@@ -2151,7 +2151,8 @@ class DynamicTestCreation(BaseHandler):
                         'id': new_l5_ds['id'],
                         'qdata': escape.json_decode(new_l5_ds['qdata']),
                         'answer': escape.json_decode(new_l5_ds['answer']),
-                        'sect_data': escape.json_decode(new_l5_ds['sect_data'])
+                        'sect_data': escape.json_decode(new_l5_ds['sect_data']),
+                        'lang_supported': escape.json_decode(new_l5_ds['lang_supported'])
                     }
                     # Get qdata of tests that were referenced and organize them for quick data access
                     q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
@@ -2228,6 +2229,8 @@ class DynamicTestCreation(BaseHandler):
                         sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
                         sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
                         sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
+                    # To account for questions in multiple language we do below calculation
+                    total_question_count = total_question_count * len(new_l5_ds['lang_supported'])
                     # Update database
                     new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
@@ -6133,7 +6136,7 @@ class DeleteQuestion(BaseHandler):
             qid = self.get_body_argument('qid')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.total_question_count
+                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.total_question_count, ETM.lang_supported
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     WHERE ET.ID = $1;
@@ -6143,6 +6146,7 @@ class DeleteQuestion(BaseHandler):
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])
             sect_data = escape.json_decode(res['sect_data'])
+            lang_supported = escape.json_decode(res['lang_supported'])
             # Delete in 'qdata' & update in sect_data if adjustment required
             for section in qdata['sec_details']:
                 sec_id = section['sec_id']
@@ -6159,7 +6163,7 @@ class DeleteQuestion(BaseHandler):
                         sect_data[L5_Section]['q_count'] -= 1
                         sect_data[L5_Section]['max_marks'] -= pq['max_marks']
                         # Update total_question_count
-                        total_question_count = res['total_question_count'] - 1
+                        total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break
 
             # Delete in 'answer'

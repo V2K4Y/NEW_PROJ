@@ -19,18 +19,11 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 async def main():
     """
-    Add total_question_count column in eg_test_meta table and update it's value for each test.
+    Update value of total_question_count column in eg_test_meta table.
     """
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = '''
-                ALTER TABLE eg_test_meta
-                ADD COLUMN total_question_count INTEGER DEFAULT NULL;
-                '''
-            await connection.execute(q)
-            print(">> Added column for total question count in eg_test_meta table")
-
             # Get all L5 IDs
             L5_ids = await connection.fetch("SELECT ID FROM eg_tests ORDER BY ID;")
 
@@ -42,16 +35,23 @@ async def main():
 
                 update_data = list()
                 # Get tests data
-                q = "SELECT ID, sect_data FROM eg_tests WHERE ID = ANY($1::int[]) ORDER BY ID;"
+                q = '''
+                    SELECT ET.ID, ET.sect_data, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID = ANY($1::int[])
+                    ORDER BY ET.ID;
+                    '''
                 tests_data = await connection.fetch(q, curr_batch_L5_ids)
 
                 # Calculate total questions for all tests
                 if tests_data:
                     for test in tests_data:
+                        lang_supported = escape.json_decode(test['lang_supported'])
                         total_question_count = 0
                         sect_data = escape.json_decode(test['sect_data'])
                         for section in sect_data.values():
-                            total_question_count += section['q_count']
+                            total_question_count += section['q_count'] * len(lang_supported)
 
                         update_data.append([total_question_count, test['id']])
 
