@@ -159,6 +159,12 @@ def importDoc(session_id , user_cookie , testData):
 
 		answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
 		answer = answer.strip()[0:1]
+		if answer == '':
+			import_msg = "Answer not available in question %s" %(qno)
+			rmtree(docx_file_folder_path)
+			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+			exit()
+
 		answer_ascii_value = ord(answer)
 		answer_index = abs(start_ascii - answer_ascii_value)
 
