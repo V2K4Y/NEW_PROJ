@@ -296,7 +296,6 @@
 			$http({ method:'GET', url: '/succeed-in/api', params: query_parameters}).then((response) => {
 				let data = response.data;
 				if(data.status) {
-					$(document).prop('title', `Complete Success Package for : ${data.result.data.l2_name}: Test Series + Books + Mock Interviews`);
 					$scope.bundle_package = data.result.data;
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
