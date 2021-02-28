@@ -380,91 +380,106 @@
 						<button style="float: right; outline: none;" type="button" class="close" data-dismiss="modal">&times;</button>
 						<div class="checkout_modal_header">ORDER SUMMARY</div>
 						<div style="display: flex; flex-direction: column;">
-							<div id="ts_checked" class="md_package_box" ng-if="bundle_package.package_ts">
-								<div class="radio_check_box">
-									<label class="checkbox-label">
-										<input type="checkbox" checked ng-click="on_checked_ts()">
-										<span class="checkbox-custom circular"></span>
-									</label>
+							<div ng-if="bundle_package.package_ts">
+								<div id="fomo_ts_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
-								<div>
+								<div id="ts_checked" class="md_package_box" style="margin-top: 35px;">
+									<div class="radio_check_box">
+										<label class="checkbox-label">
+											<input type="checkbox" checked ng-click="on_checked_ts()">
+											<span class="checkbox-custom circular"></span>
+										</label>
+									</div>
 									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Test Series</span>
-											<span style="font-size:13px; font-weight:400;">{{!selected_package.ts_package.pack[0]}}</span>
+										<div>
+											<div class="md_package_name">
+												<span style="font-size:18px; font-weight:600;">Test Series</span>
+												<span style="font-size:13px; font-weight:400;">{{!selected_package.ts_package.pack[0]}}</span>
+											</div>
+										</div>
+										<div>
+											<span class="md_package_text_bold">₹{{!(selected_package.ts_package.pack[2]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</span><br>
+											<s>₹{{!(selected_package.ts_package.pack[3]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</s><br>
+											<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.ts_package.pack[3], selected_package.ts_package.pack[2])"></span>% off</span>
 										</div>
 									</div>
-									<div>
-										<span class="md_package_text_bold">₹{{!(selected_package.ts_package.pack[2]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</span><br>
-										<s>₹{{!(selected_package.ts_package.pack[3]/(selected_package.ts_package.pack[4]/30)).toFixed(2).split('.')[0]}} per month</s><br>
-										<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.ts_package.pack[3], selected_package.ts_package.pack[2])"></span>% off</span>
+									<div class="package_select_box">
+										<select class="package_select md_package_text_bold" ng-change="onSelectTsPack()" ng-model="selected_package.ts_package.id">
+											<option ng-selected="package_ts[5] == selected_package.ts_package.id" 
+													ng-repeat="package_ts in bundle_package.package_ts" 
+													ng-value="{{!package_ts[5]}}">{{!package_ts[4]}} days
+											</option>
+										</select>
 									</div>
-								</div>
-								<div class="package_select_box">
-									<select class="package_select md_package_text_bold" ng-change="onSelectTsPack()" ng-model="selected_package.ts_package.id">
-										<option ng-selected="package_ts[5] == selected_package.ts_package.id" 
-												ng-repeat="package_ts in bundle_package.package_ts" 
-												ng-value="{{!package_ts[5]}}">{{!package_ts[4]}} days
-										</option>
-									</select>
 								</div>
 							</div>
-							<div id="book_checked" class="md_package_box" ng-if="book_details">
-								<div class="radio_check_box">
-									<label class="checkbox-label">
-										<input class="regular-checkbox" type="checkbox" checked="checked" ng-click="on_checked_book()">
-										<span class="checkbox-custom circular"></span>
-									</label>
+							<div ng-if="book_details">
+								<div id="fomo_book_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.book.pack[4] - selected_package.book.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
-								<div>
+								<div id="book_checked" class="md_package_box" style="margin-top: 35px;">
+									<div class="radio_check_box">
+										<label class="checkbox-label">
+											<input class="regular-checkbox" type="checkbox" checked="checked" ng-click="on_checked_book()">
+											<span class="checkbox-custom circular"></span>
+										</label>
+									</div>
 									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Books</span>
-											<span style="font-size:13px; font-weight:400;">{{!selected_package.book.pack[1]}}</span>
+										<div>
+											<div class="md_package_name">
+												<span style="font-size:18px; font-weight:600;">Books</span>
+												<span style="font-size:13px; font-weight:400;">{{!selected_package.book.pack[1]}}</span>
+											</div>
+										</div>
+										<div>
+											<span class="md_package_text_bold" style="padding-right: 75px;">₹{{!selected_package.book.pack[2]}}</span><br>
+											<s>₹<span ng-bind="selected_package.book.pack[4]"></span></s><br>
+											<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.book.pack[4], selected_package.book.pack[2])"></span>% off</span>
 										</div>
 									</div>
-									<div>
-										<span class="md_package_text_bold" style="padding-right: 75px;">₹{{!selected_package.book.pack[2]}}</span><br>
-										<s>₹<span ng-bind="selected_package.book.pack[4]"></span></s><br>
-										<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.book.pack[4], selected_package.book.pack[2])"></span>% off</span>
+									<div class="package_select_box">
+										<select class="package_select md_package_text_bold" ng-change="onSelectBook()" ng-model="selected_package.book.id">
+											<option ng-selected="book[0] == selected_package.book.id" 
+													ng-repeat="book in bundle_package.book_details" 
+													ng-value="{{!book[0]}}">{{!book[1]}}
+											</option>
+										</select>
 									</div>
-								</div>
-								<div class="package_select_box">
-									<select class="package_select md_package_text_bold" ng-change="onSelectBook()" ng-model="selected_package.book.id">
-										<option ng-selected="book[0] == selected_package.book.id" 
-												ng-repeat="book in bundle_package.book_details" 
-												ng-value="{{!book[0]}}">{{!book[1]}}
-										</option>
-									</select>
 								</div>
 							</div>
-							<div id="pi_checked" class="md_package_box" ng-if="bundle_package.package_pi">
-								<div class="radio_check_box">
-									<label class="checkbox-label">
-										<input type="checkbox" checked="checked" ng-click="on_checked_pi()">
-										<span class="checkbox-custom circular"></span>
-									</label>
+							<div ng-if="bundle_package.package_pi">
+								<div id="fomo_pi_pack">
+									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.pi_package.pack[3] - selected_package.pi_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
-								<div>
+								<div id="pi_checked" class="md_package_box" style="margin-top: 35px;">
+									<div class="radio_check_box">
+										<label class="checkbox-label">
+											<input type="checkbox" checked="checked" ng-click="on_checked_pi()">
+											<span class="checkbox-custom circular"></span>
+										</label>
+									</div>
 									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Mock Interview</span>
-											<span style="font-size:13px; font-weight:400;"><span ng-bind="selected_package.pi_package.pack[1]"></span> Mock Interviews</span>
+										<div>
+											<div class="md_package_name">
+												<span style="font-size:18px; font-weight:600;">Mock Interview</span>
+												<span style="font-size:13px; font-weight:400;"><span ng-bind="selected_package.pi_package.pack[1]"></span> Mock Interviews</span>
+											</div>
+										</div>
+										<div>
+											<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
+											<s>₹<span ng-bind="selected_package.pi_package.pack[3]"></s><br>
+											<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.pi_package.pack[3], selected_package.pi_package.pack[2])"></span>% off</span>
 										</div>
 									</div>
-									<div>
-										<span class="md_package_text_bold" style="padding-right: 75px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
-										<s>₹<span ng-bind="selected_package.pi_package.pack[3]"></s><br>
-										<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.pi_package.pack[3], selected_package.pi_package.pack[2])"></span>% off</span>
+									<div class="package_select_box">
+										<select class="package_select md_package_text_bold" ng-change="onSelectPiPack()" ng-model="selected_package.pi_package.id">
+											<option ng-selected="pi_package[0] == selected_package.pi_package.id" 
+													ng-repeat="pi_package in bundle_package.package_pi" 
+													ng-value="{{!pi_package[0]}}">{{!pi_package[1]}} Mock Interviews
+											</option>
+										</select>
 									</div>
-								</div>
-								<div class="package_select_box">
-									<select class="package_select md_package_text_bold" ng-change="onSelectPiPack()" ng-model="selected_package.pi_package.id">
-										<option ng-selected="pi_package[0] == selected_package.pi_package.id" 
-												ng-repeat="pi_package in bundle_package.package_pi" 
-												ng-value="{{!pi_package[0]}}">{{!pi_package[1]}} Mock Interviews
-										</option>
-									</select>
 								</div>
 							</div>
 						</div>

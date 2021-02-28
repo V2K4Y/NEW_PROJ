@@ -729,7 +729,8 @@ footer {
 
 #fomo_ts_pack, #fomo_book_pack, #fomo_pi_pack{
     position: absolute;
-    margin-top: -42px;
+    margin-top: 14px;
+    margin-left: 2%;
     width: 90%;
     border-style: dashed;
     border-width: 1px 1px 0 1px;
@@ -737,6 +738,11 @@ footer {
     border-radius: 10px 10px 0 0;
     text-align: center;
     background-color: rgba(59, 179, 129, 0.5);
+}
+@media (max-width: 500px) {
+    #fomo_ts_pack, #fomo_book_pack, #fomo_pi_pack{
+        width: 87%;
+    }
 }
 #otp_form{
     display: flex;
