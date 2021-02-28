@@ -483,7 +483,7 @@
 								</div>
 							</div>
 						</div>
-						<form class="md_coupon_box" ng-submit="applyCoupon(coupon_code)">
+						<form class="md_coupon_box" ng-submit="applyCoupon(coupon_code)" ng-if="!is_all_pack_checked()">
 							<div>
 								<span class="md_package_text_bold">Apply Coupon</span>
 								<div class="form-group coupon_input">
@@ -513,11 +513,11 @@
 								<span class="md_package_text_bold">₹<span ng-bind="getTotalAmount()"></span>
 							</div>
 						</div>
-						<div style="justify-content:center;" class="pack_price_details" ng-if="is_all_pack_checked()">
+						<div style="justify-content:center; font-weight: bold;" class="pack_price_details" ng-if="is_all_pack_checked()">
 							Select Atleast one Pack
 						</div>
 						<hr class="dashed_line">
-						<div>
+						<div ng-if="!is_all_pack_checked()">
 							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="checkout()" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
 						</div>
 					</div>
