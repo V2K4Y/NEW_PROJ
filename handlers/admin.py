@@ -3971,15 +3971,26 @@ class GlobalTagging(BaseHandler):
             que_tag_id = int(self.get_body_argument('tag_id'))
 
             async with self.settings['pool'].acquire() as connection:
+                # Check if sent l2_id has any question which has que_tag_id assigned
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_global_question_tag_mapping AS EGQTM
+                    INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_exams AS L2 On L2.ID = L4.exam_id
+                    WHERE L2.ID = $1 AND EGQTM.que_topic_id = $2;
+                    '''
+                db_result_assigned_que_count = await connection.fetchval(q, l2_id, que_tag_id)
+                if db_result_assigned_que_count:
+                    # If count is returned, it means there are questions in given L2 with assigned que_tag_id, So we return error.
+                    return self.write_api_response("", False, "Tag was not deleted because it is used in a question.")
+                # If no count is fethced then delete the tag mapping
                 async with connection.transaction():
                     q = '''
                         DELETE FROM eg_l2_id_global_question_tags_mapping
-                        WHERE l2_id = $1 AND que_tag_id = $2 AND last_used_date IS NULL
-                        RETURNING ID;
+                        WHERE l2_id = $1 AND que_tag_id = $2;
                         '''
-                    tag_mapping_deleted = await connection.fetchval(q, l2_id, que_tag_id)
-            if tag_mapping_deleted is None:
-                return self.write_api_response("", False, "Tag was not deleted because it is used in a question.")
+                    await connection.execute(q, l2_id, que_tag_id)
             self.write_api_response(1)
 
         elif action == 'save_article_data':
