@@ -541,7 +541,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.studypoint360.com
         405: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [966, 981, 1002, 1499],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
+            'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': [
                 *premium_packages
             ]
