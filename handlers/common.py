@@ -221,10 +221,36 @@ class CampaignLandingPage(BaseHandler):
         action = self.get_argument('action', None)
 
         if action is None:
+            exam_id = int(self.get_argument('exam_id'))
+            book_id = self.get_argument('book_id', None)
+            pi_pack_id = self.get_argument('pi_pack_id', None)
+            ts_pack_id = self.get_argument('ts_pack_id', None)
+
+            package_names = list()
+            # Default rating value
+            rating_value = 4.83
+            # Append package name if available to concatenate
+            if ts_pack_id: package_names.append("Test Series")
+            if book_id: package_names.append("Books")
+            if pi_pack_id: package_names.append("Mock Interviews")
+            # Get exam name 
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+                exam_name = await connection.fetchval(q, exam_id)
+            # Prepare DS for OG required data 
+            og_usefull_ds = {
+                "exam_name": exam_name,
+                "bundle_package_name": ' + '.join(package_names),
+                "qualified_user_count": round((rating_value * 100 + 100) * 1.5),
+                "rating": rating_value
+            }
+
+            rdata = self.eg_hosttable_meta
+            rdata['og_data'] = og_usefull_ds
             if self.isMobile():
-                self.render('mobile/campaign_landing_page.html', r_data=self.eg_hosttable_meta)
+                self.render('mobile/campaign_landing_page.html', r_data=rdata)
             else:
-                self.render('campaign_landing_page.html', r_data=self.eg_hosttable_meta)
+                self.render('campaign_landing_page.html', r_data=rdata)
 
         elif action == 'get_details':
             exam_id = int(self.get_argument('exam_id'))

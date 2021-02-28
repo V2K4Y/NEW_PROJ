@@ -66,13 +66,13 @@
         "test_series_content": {
             "2": [
                 "टेस्ट सीरीज",
-                "टेस्ट सीरीज़ प्राप्त करें।",
+                "टेस्ट सीरीज़ प्राप्त करें",
                 "प्रशन",
                 "अंग्रेजी और हिंदी में उपलब्ध है"
             ],
             "1": [
                 "Test Series",
-                "Get Online Test Series.",
+                "Get Online Test Series",
                 "Questions",
                 "Available in English and Hindi"
             ]
@@ -131,10 +131,10 @@
         },
         "testimonial": {
             "2": [
-                "छात्रों में सम्मानित किया गया"
+                "छात्रों द्वारा पसंद किया गया"
             ],
             "1": [
-                "Revered among the students"
+                "Loved by the students"
             ]
         },
         "testimonial_data": {
@@ -250,12 +250,14 @@
         },
         "news_and_quizzes": {
             "2": [
-                "समाचार और क्विज़",
-                "दैनिक समाचार और क्विज़ प्राप्त करें।"
+                "क्विज़",
+                "दैनिक समाचार और क्विज़ प्राप्त करें।",
+                "समाचार, करंट अफेयर्स और "
             ],
             "1": [
-                "News And Quizzes",
-                "Get daily news and quizzes."
+                "Quizzes",
+                "Get daily news and quizzes.",
+                "Current Affairs and "
             ]
         }
     }

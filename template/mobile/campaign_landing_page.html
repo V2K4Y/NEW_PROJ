@@ -1,14 +1,12 @@
 {% extends base.template %}
 {% block head %}
 	{% if r_data.get('whitelabel_priviledge_client') %}
-	<title>Complete Success Package of Test Series + Books + Mock Interviews</title>
-	<meta name="description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<title>Success Prep Kit for {{ r_data['og_data']['exam_name'] }}: {{ r_data['og_data']['bundle_package_name'] }}</title>
+	<meta name="description" content="{{ r_data['og_data']['qualified_user_count'] }} qualified for {{ r_data['og_data']['exam_name'] }} with EduGorilla so far. Now it’s your turn to qualify & we will help you get it through the EduGorilla Preparation kit."/>
 	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
-	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
-	
-	<meta property="og:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
-	<meta property="og:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
-	
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>	
+	<meta property="og:title" content="{{ r_data['og_data']['qualified_user_count'] }} qualified so far with EduGorilla’s {{ r_data['og_data']['exam_name'] }} Preparation Kit with a {{ r_data['og_data']['rating'] }} Star Rating"/>
+	<meta property="og:description" content="Crack {{ r_data['og_data']['exam_name'] }} in First Attempt with EduGorilla. {{ r_data['og_data']['exam_name'] }} Preparation Kit rated {{ r_data['og_data']['rating'] }} by {{ r_data['og_data']['qualified_user_count'] }} qualified students"/>
 	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
 	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
 	
