@@ -1361,12 +1361,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             WHERE ET.ID = $1;
                             '''
                         L2_id = await connection.fetchval(q, L5_id)
-                        q = '''
-                            UPDATE eg_l2_id_global_question_tags_mapping
-                            SET last_used_date = NOW()
-                            WHERE l2_id = $1 AND que_tag_id = $2;
-                            '''
-                        await connection.execute(q, L2_id, qa_topic_id)
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
                             q = '''
@@ -2238,8 +2232,8 @@ class DynamicTestCreation(BaseHandler):
                     async with connection.transaction():
                         # Insert l2 tags into eg_l2_id_global_question_tags_mapping
                         q = '''
-                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id, last_used_date)
-                                SELECT $1, que_topic_id, now() AT TIME ZONE 'UTC'
+                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
+                                SELECT $1, que_topic_id
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
                             ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
