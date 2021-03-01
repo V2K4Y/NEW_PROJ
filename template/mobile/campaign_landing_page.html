@@ -144,7 +144,7 @@
 							</p>
 							<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
 							<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
-							<p class="ts_text" ng-show="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
+							<p class="ts_text" ng-if="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-7">
@@ -172,13 +172,18 @@
 								</div>
 								<hr>
 								<div style="overflow-x: scroll;">
-									<div style="display: flex; width: 780px; justify-content: flex-start;">
-										<div class="mt_card book_mob_bg" ng-show="book_details">
+									<div style="display: flex; width: max-content; justify-content: flex-start;">
+										<div class="mt_card" ng-if="bundle_package.package_ts">
+											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
+											<div class="mt_card_heading" ng-bind="vernacularStaticTextContent['test_series_desc'][0]"></div>
+											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> <span ng-bind="l2_name"></span> <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div>
+										</div>
+										<div class="mt_card book_mob_bg" ng-if="book_details">
 											<div>
 												<img width="180px" ng-src="{{!book_img_url}}">
 											</div>
 										</div>
-										<div class="mt_card" style="background-color: #f8f8f8;" ng-show="book_details">
+										<div class="mt_card" style="background-color: #f8f8f8;" ng-if="book_details">
 											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1] + ' Book'"></div><br>
 											<div style="padding-left: 5px;">
 												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
@@ -187,7 +192,7 @@
 													<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][8]'></p>
 											</div>
 										</div>
-										<div class="mt_card" ng-show="book_details">
+										<div class="mt_card" ng-if="book_details">
 											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
 											<div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div>
