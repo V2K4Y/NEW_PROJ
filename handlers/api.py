@@ -5991,6 +5991,83 @@ class InsertStudentLead(BaseHandler):
         return self.write_api_response("", True, msg)
 
 
+class CryptCBCLogin(BaseHandler):
+    async def get(self):
+        def decrypt(data_private_key, data_formatted_req):
+            iv, ct = b64decode(data_formatted_req['iv']), b64decode(data_formatted_req['ct'])
+            cipher = AES.new(data_private_key, AES.MODE_CBC, iv=iv)
+            msg_string = Padding.unpad(cipher.decrypt(ct), 16)
+            return escape.json_decode(msg_string.decode())
+
+        # Extract required arguments
+        wlc_iv = self.get_argument('iv', None)
+        wlc_ct = self.get_argument('ct', None)
+        redirect_url = self.get_argument('r_url', None)
+        if wlc_iv is None or wlc_ct is None:
+            return self.write_api_response("", False, "Missing required query arguments")
+
+        # Read private key data, if available
+        private_key_name = "private_key"
+        private_key_path = "%s/%s" % (getWhitelabelClientMediaLocation('crypt_cbc_private_key', self.eg_hosttable_prefix), private_key_name)
+        if not os.path.exists(private_key_path):
+            return self.write_api_response("", False, "The private key is not setup. Contact EduGorilla technical support")
+
+        # Decrypt data and try to auto-login/signup
+        try:
+            with open(private_key_path, "rb") as f:
+                data_private_key = f.read()
+            data_formatted_req = {
+                # The client didn't URL encode the Base64 string, and until they fix the code at their end, we are fixing the 3 problematic characters of base64 string (+, /, and =)
+                # The impact of '/' and '=' hasn't created any issue yet for tornado URL routing or query argument processing. There was only the case of '+' which was creating an extra space.
+                # Hence we are fixing it for the time-being until fixed on client's end
+                'iv': wlc_iv.replace(' ', '+'),
+                'ct': wlc_ct.replace(' ', '+')
+            }
+            decrypted_json = await IOLoop.current().run_in_executor(None, decrypt, data_private_key, data_formatted_req)
+            # Sanitize the data
+            user_name = await self.sanitize_input(decrypted_json['name'])
+            user_email = await self.sanitize_input(decrypted_json['email'])
+            user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+            if len(user_phone) != 10:
+                # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
+                user_phone = None
+            if not user_phone:
+                return self.write_api_response("", False, "Invalid phone number")
+            user_details = {
+                'user_name': user_name,
+                'user_email': user_email,
+                'user_phone': user_phone,
+                # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                'picture': ''
+            }
+        except Exception:
+            error_traceback = traceback.format_exc()                                                            # Extract error traceback
+            signature = "Date: %s\nURL: %s\nHost: %s" % (getCurrentTime(), self.request.uri, self.request.host) # Add a signature containing timestamp, and URL for later debugging
+            lines = "%s%s\n%s\n\n" % (error_traceback, signature, '-'*100)                                      # Little salt sprinkle for beautification
+            with open('error_crypt_cbc.log', 'a') as f:                                                         # Write data to file
+                f.write(lines)
+            return self.write_api_response("", False, "Invalid data")
+
+        # Check the user is already not logged in then call the sso function
+        if not self.current_user:
+            # Auto login or signup the user
+            await autoLoginSignupSSO(self, user_details)
+        else:
+            # Check if the already logged in user and the currently logging in user are the same or not.
+            # If they are not the same, then auto login the new user
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                already_logged_user_email = await connection.fetchval(q, self.current_user)
+            if already_logged_user_email != user_details['user_email']:
+                await autoLoginSignupSSO(self, user_details)
+
+        # If the "redirect_url" was not passed, then open the homepage of the client
+        if redirect_url is None:
+            return self.redirect(self.eg_hosttable_meta['fqdn'])
+        else:
+            return self.redirect(redirect_url)
+
+
 class GramHaatUseCase(BaseHandler):
     async def get(self):
         def decrypt(share_data):

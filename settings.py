@@ -54,7 +54,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'qc_screenshots': 'qc_screenshots',
     'emam_menu': 'exam_menu',
     'custom_html_pages': 'custom_html_pages',
-    'l2_exam_images': 'l2_exam_images'
+    'l2_exam_images': 'l2_exam_images',
+    'crypt_cbc_private_key': 'cbc_private_key'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
