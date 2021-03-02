@@ -1,5 +1,7 @@
 window.onload = init();
 
+let SECTION_COUNT = 1;
+
 function init() {
     getImportStatus();
 }
@@ -87,8 +89,8 @@ jQuery(document).ready(function($) {
     $("#import_from_doc_form").on('submit', function(event) {
         // Send a ajax request to upload a doc file to import
         event.preventDefault();
-        document.getElementById("base_api_url").value = location.origin + '/';
-        var formData = new FormData($(this)[0]);
+        $("#base_api_url").val(`${location.origin}/`);
+        let formData = new FormData($(this)[0]);
         $.ajax({
             url: '/wl_admin/content/import_from_doc?action=submit_docx_to_import',
             type: 'POST',
@@ -98,19 +100,72 @@ jQuery(document).ready(function($) {
             cache: false,
             contentType: false,
             processData: false
-        })
-        .done(function(response) {
-            var data = response.result.data;
-            if (data.status == true) {
+        }).done(function(response) {
+            if (response.status) {
                 window.location.reload();
             }
             else {
-                $("#response-msg").html(data.msg);
-                $('#dangerModal').modal("show");
+                generateAlert(false, response.msg);
             }
-        })
-        .fail(function() {
-            console.log("error");
-        })
+        }).fail(function() {
+            generateAlert(false, "Server Side Error!");
+        });
     });
 });
+
+function addSectionInput() {
+    SECTION_COUNT += 1;
+    let html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card">
+            <br />
+            <div class="form-group row section_name">
+                <label class="col-md-3 col-form-label">Section Name</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="section_name" placeholder="Enter name" required>
+                </div>
+            </div>
+            <div class="form-group row positiveMarks">
+                <label class="col-md-3 col-form-label">Section Positive Marks</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="positiveMarks" required>
+                </div>
+            </div>
+            <div class="form-group row negativeMarks">
+                <label class="col-md-3 col-form-label">Section Negative Marks</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="negativeMarks" required>
+                </div>
+            </div>
+            <div class="form-group row uploadDocFile">
+                <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
+                <div class="col-md-9">
+                    <input class="form-control-file" type="file" name="uploadDocFile" required>
+                </div>
+            </div>
+        </div>`;
+    $('.test_input_card').append(html);
+    if(SECTION_COUNT > 1) {
+        $('#remove_section_btn').show();
+    }
+}
+
+function removeSectionInput() {
+    SECTION_COUNT -= 1;
+    $('.sec_details_card:last').remove();
+    if(SECTION_COUNT === 1) {
+        $('#remove_section_btn').hide();
+    }
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}

@@ -133,28 +133,44 @@ class ImportFromDoc(BaseHandler):
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
         elif action == "submit_docx_to_import":
-            resposne_ds = dict()
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')
             L3_id               = self.get_body_argument('L3')
             L4_id               = self.get_body_argument('L4')
             test_name           = self.get_body_argument('test_name')
-            section_name        = self.get_body_argument('section_name')
+            section_name        = self.get_body_arguments('section_name')
             duration            = self.get_body_argument('duration')
             lang_supported      = self.get_body_argument('lang_supported')
-            positiveMarks       = self.get_body_argument('positiveMarks')
-            negativeMarks       = self.get_body_argument('negativeMarks')
+            positiveMarks       = self.get_body_arguments('positiveMarks')
+            negativeMarks       = self.get_body_arguments('negativeMarks')
             origin_source       = self.get_body_argument('origin_source')
             base_api_url        = self.get_body_argument('base_api_url')
-            uploadDocFile       = self.request.files['uploadDocFile'][0]
-            eg_hosttable_prefix = self.eg_hosttable_prefix
+            uploadDocFile       = self.request.files['uploadDocFile']
 
-            fname = uploadDocFile['filename']
-            extn = os.path.splitext(fname)[1]
-            if extn != ".docx":
-                resposne_ds['status'] = False
-                resposne_ds['msg'] = "Invalid File. Please select a Doc File."
+            # Check that correct marks are provided
+            try:
+                for marks in positiveMarks:
+                    max_marks = float(marks)
+                    if max_marks <= 0:
+                        return self.write_api_response("", False, "+ve marks cannot be negative or zero!")
+                for marks in negativeMarks:
+                    neg_marks = float(marks)
+                    if neg_marks < 0:
+                        return self.write_api_response("", False, "-ve marks cannot be negative!")
+            except:
+                return self.write_api_response("", False, "Invalid marking provided!")
+
+            finalFname_list, wrong_extension = list(), False
+            for idx in range(len(uploadDocFile)):
+                # In this loop we are checking if any of the uploaded files are not in docx format/extension.
+                fname = uploadDocFile[idx]['filename']
+                extn = os.path.splitext(fname)[1]
+                if extn != ".docx":
+                    wrong_extension = True
+
+            if wrong_extension:
+                return self.write_api_response("", False, "Invalid File. Please select a Doc File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0
@@ -171,14 +187,18 @@ class ImportFromDoc(BaseHandler):
                 if not os.path.exists(docx_file_folder_path):
                     os.mkdir(docx_file_folder_path)
 
-                uploadDocFileData = uploadDocFile['body']
+                for idx in range(len(uploadDocFile)):
+                    # In this loop we are saving a file for each uploaded section data file.
+                    uploadDocFileData = uploadDocFile[idx]['body']
+                    finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                    # Get Final path for the doc file
+                    docx_file_path = docx_file_folder_path + finalFname
 
-                finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                    with open(docx_file_path, 'wb') as fh:
+                        fh.write(uploadDocFileData)
 
-                docx_file_path = docx_file_folder_path + finalFname
-
-                with open(docx_file_path, 'wb') as fh:
-                    fh.write(uploadDocFileData)
+                    # Append final file name to the list we declared above.
+                    finalFname_list.append(finalFname)
 
                 testData = {
                         "L0_id" : L0_id,
@@ -194,10 +214,9 @@ class ImportFromDoc(BaseHandler):
                         "negativeMarks" : negativeMarks,
                         "origin_source" : origin_source,
                         "docx_file_folder_path" : docx_file_folder_path,
-                        "finalFname" : finalFname,
-                        "docx_file_path" : docx_file_path,
+                        "finalFname_list" : finalFname_list,
                         "base_api_url" : base_api_url,
-                        "eg_hosttable_prefix" : eg_hosttable_prefix
+                        "eg_hosttable_prefix" : origin_wl_id
                         }
 
                 data = {
@@ -209,9 +228,7 @@ class ImportFromDoc(BaseHandler):
                 # This url is used here to convert doc file in json  
                 agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
                 await externalServices(self.settings['log'], agent_url, data)
-                resposne_ds['status'] = True
-                resposne_ds['msg'] = "File is uploaded Successfully!!"
-            self.write_api_response(resposne_ds)
+            self.write_api_response(1)
 
 class PackagesView(BaseHandler):
     @userLevel6
