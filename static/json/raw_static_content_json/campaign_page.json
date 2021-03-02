@@ -251,13 +251,15 @@
         "news_and_quizzes": {
             "2": [
                 "क्विज़",
-                "दैनिक समाचार और क्विज़ प्राप्त करें।",
-                "समाचार, करंट अफेयर्स और "
+                "दैनिक समाचार, करंट अफेयर्स और क्विज़ प्राप्त करें।",
+                "करंट अफेयर्स और ",
+                "दैनिक क्विज़ प्राप्त करें।"
             ],
             "1": [
                 "Quizzes",
-                "Get daily news and quizzes.",
-                "Current Affairs and "
+                "Get daily News, Current Affairs and Quizzes.",
+                "Current Affairs and ",
+                "Get daily Quizzes."
             ]
         }
     }
