@@ -32,7 +32,7 @@ function populateAllL2Tags(l2_id) {
                                     <tr>
                                         <td>${idx +1}</td>
                                         <td style="text-align:center;">${dt[1]}</td>
-                                        <td><button type="button" onclick="deleteTag(${dt[0]});">Delete Tag Mapping</button></td>
+                                        <td><button type="button" onclick="deleteL2GlobalTagMapping(${dt[0]});">Delete Tag Mapping</button></td>
                                     </tr>`;
                 });
                 html = `
@@ -112,14 +112,14 @@ function submitTag(el) {
     });
 }
 
-function deleteTag(tag_id) {
+function deleteL2GlobalTagMapping(tag_id) {
     let l2_id = $('#L2').val();
     if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
     let data = {
         'tag_id': Number(tag_id),
         'l2_id': Number(l2_id)
     };
-    let url = `/admin/global_tagging?action=delete_l2_tag`;
+    let url = `/admin/global_tagging?action=delete_l2_global_tag_mapping`;
     $.post(url, data, function(resp) {
         if(resp.status) {
             generateAlert(true, "Tag Deleted successfully!");

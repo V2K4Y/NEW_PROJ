@@ -3966,7 +3966,7 @@ class GlobalTagging(BaseHandler):
                     return self.write_api_response("", False, "Some of the tags were already assigned to this L2, others were assigned")
             self.write_api_response(1)
 
-        elif action == 'delete_l2_tag':
+        elif action == 'delete_l2_global_tag_mapping':
             l2_id = int(self.get_body_argument('l2_id'))
             que_tag_id = int(self.get_body_argument('tag_id'))
 
