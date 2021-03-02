@@ -1,0 +1,41 @@
+html [type="button"] {
+    -webkit-appearance: none;
+}
+.trumbowyg-modal {
+    display: none !important;
+}
+.mathMlContainer {
+    position: relative;
+    border: 1px dotted;
+    padding: 1px 4px;
+}
+.mathMlContainer[inline="false"] {
+    display: block;
+    width: 100%;
+}
+.mathMlContainer:hover {
+    cursor: pointer;
+}
+.wrs_tickContainer {
+    display: none !important;
+}
+.no_focus_btn:focus {
+    outline: none;
+    box-shadow: none;
+}
+.egAlertTop {
+    position: fixed;
+    top: 60px;
+    z-index: 999999;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.cross {
+    cursor: pointer;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+.latex_button {
+    font-size: 1em;
+    font-weight: 500;
+}

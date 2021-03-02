@@ -75,20 +75,22 @@ function submitTag() {
         'tags': JSON.stringify(tags)
     };
     if(tags[0].length == 0) {
-        return generateAlert(false, 'Please enter tag names');
+        alert('Please enter tag names');
+        return;
     }else if(hasNumber(data.tags)) {
-        return generateAlert(false, 'Numbers are not allowed');
+        alert('Numbers are not allowed');
+        return;
     }else {
         $.post(url, data, function(resp) {
             if(resp.status) {
-                generateAlert(true, 'Tags Updated');
+                alert('Tags Updated');
             } else {
-                generateAlert(false, resp.msg);
+                alert(resp.msg);
             }
             getTagsData();
             $('#tag_name').val(null).trigger('change');
         }).fail(function() {
-            generateAlert(false, 'Something went wrong');
+            alert('Something went wrong');
         });
     }
 }
@@ -97,15 +99,22 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     tag_name = decodeStringToObject(tag_name);
     $('#add_tag_step').hide();
     let article_card_html = `
-        <label for="lang_dropdown">Language</label>
-        <select id="lang_dropdown">
-            <option value="English" selected>English</option>
-        </select>
-        <div style="display:flex; justify-content:center; margin-top:20px;">
-            <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
+        <div class="row">
+            <div class="col-sm-12">
+                <label for="lang_dropdown">Language</label>
+                <select id="lang_dropdown">
+                    <option value="English" selected>English</option>
+                </select>
+            </div>
+            <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
+                <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
+            </div>
+            <div class="col-sm-12">
+                <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>
+                <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>
+            </div>
         </div>
-        <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>
-        <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>`;
+        `;
     // Change heading message of Page.
     $('#header_msg').html(`${article_is_null ? 'Add' : 'Edit'} Article for tag '${tag_name}'`);
     $('#add_article_step').append(article_card_html);
@@ -115,15 +124,15 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
         $.get(url, function(resp) {
             if(resp.status) {
                 $('#article_textarea').val(resp.result.data);
-                initializeTinyMCE('article_textarea');
+                init_trumbowyg(['#article_textarea']);
             }
         }).fail(function () {
-            generateAlert(false, 'Server Side Error, Please try again later!');
+            alert('Server Side Error, Please try again later!');
         });
     } else {
-        // We need to add initializeTinyMCE at two places because $.get call happens asynchronously and initializeTinyMCE will be called before api call is complete
+        // We need to add init_trumbowyg at two places because $.get call happens asynchronously and init_trumbowyg will be called before api call is complete
         // So the text editor will not have previous value of article.
-        initializeTinyMCE('article_textarea');
+        init_trumbowyg(['#article_textarea']);
     }
 }
 
@@ -131,7 +140,7 @@ function submitArticleData(tag_id) {
     let url = `/admin/global_tagging?action=save_article_data`;
     let article_data = $('#article_textarea').val();
     if(!article_data) {
-        generateAlert(false, 'Please enter article data.');
+        alert('Please enter article data.');
         return;
     };
     let data = {
@@ -140,12 +149,12 @@ function submitArticleData(tag_id) {
     };
     $.post(url, data, function(resp) {
         if(resp.status) {
-            generateAlert(true, 'Article Updated Successfully!');
+            alert('Article Updated Successfully!');
             getTagsData();
             showPrevInterfaceForAddQuestionTag();
         }
     }).fail(function () {
-        generateAlert(false, 'Server Side Error, Please try again later!');
+        alert('Server Side Error, Please try again later!');
     });
 }
 
@@ -156,8 +165,9 @@ function deleteDuplicateTag(tag_id, tag_name) {
     $('#header_msg').html('Delete Duplicate Tag');
     let tag_input_html = `
         <div id="delete_tag_step_div">
-            <label>Search question tag to replace selected tag "<strong>${tag_name}</strong>":&nbsp;</label>
+            <label>Search question tag to replace selected tag "<strong>${tag_name}</strong>":&nbsp;
                 <select class="question_tags"></select>
+            </label>
             <button type="button" onClick="submitDelete(${tag_id});" style="margin-top:20px; text-align:center;">Submit</button>
         </div>
         <button type="button" onClick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>`;
@@ -186,7 +196,6 @@ function deleteDuplicateTag(tag_id, tag_name) {
 }
 
 function showPrevInterfaceForAddQuestionTag() {
-    tinymce.remove();
     $('#header_msg').html('Global Question Tags');
     $('#add_article_step, #delete_tag_step').html('');
     $('#add_tag_step').show();
@@ -195,7 +204,7 @@ function showPrevInterfaceForAddQuestionTag() {
 function submitDelete(duplicate_tag_id) {
     let target_tag_id = $('#delete_tag_step_div .question_tags').val();
     if(target_tag_id == duplicate_tag_id){
-        generateAlert(false, "Please select a different tag to replace the selected tag.");
+        alert("Please select a different tag to replace the selected tag.");
         return;
     }
     let url = `/admin/global_tagging?action=delete_duplicate_tag`;
@@ -205,23 +214,13 @@ function submitDelete(duplicate_tag_id) {
     };
     $.post(url, data, function(resp) {
         if(resp.status) {
-            generateAlert(true, "Tag replaced successfully!");
+            alert("Tag replaced successfully!");
             showPrevInterfaceForAddQuestionTag();
             getTagsData();
         } else {
-            generateAlert(false, resp.msg);
+            alert(resp.msg);
         }
     });
-}
-
-function generateAlert(status, msg) {
-    if (status){
-        $(".egAlertTop strong").css('color', '#4BB543');
-    } else {
-        $(".egAlertTop strong").css('color', '#FC100D');
-    }
-    $(".egAlertTop strong").html(msg);
-    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 // Checks is string contains any number.

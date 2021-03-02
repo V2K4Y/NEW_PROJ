@@ -1,6 +1,8 @@
 // Slide toggle for explanation function
 
 //window.onload = init_trumbowyg();
+let editor;
+window.onload = renderMathEditorModalAndLatexModal();
 
 function init_trumbowyg(t_elements) {
     initializeTrumbowygCleanPastePlugin();
@@ -156,4 +158,116 @@ function initializeTrumbowygCleanPastePlugin() {
             }
         }
     });
+}
+
+/*
+Also for cases when no answer is selected, we trigger the javascript to disable the selected Index for answer.
+This helps to avoid cases when there is no answer, and content team edited the question in hurry without selecting the answer index.
+Also it will prevent highlighting a default option when there exists no answer in Database (default cases that needs to be fixed later).
+*/
+
+// MathJax inline configuration
+MathJax.Hub.Config({
+    mml: {
+        parseAs: 'xml',
+        forceReparse: false,
+        parseError: function (node) {
+        this.error(this.adaptor.textContent(node).replace(/\n.*/g, ''));
+        }
+    }
+});
+
+function insertIntoEditor(arg) {
+    let formula_input = document.getElementsByName("formulas");
+    console.log('formula_input');
+    console.log(formula_input);
+    if(formula_input[0]){
+        formula_input[0].value = arg;
+        $(".trumbowyg-modal-submit").trigger('click');
+    }
+    $('#mathEditorCointainerDiv').css('display', 'none');
+}
+
+function closeMathModel() {
+    $('.trumbowyg-modal-reset').trigger('click');
+    $('#mathEditorCointainerDiv').css('display', 'none');
+}
+
+function submitLatexInput() {
+    // Get input container id in which the text has to be routed
+    let triggerer_trumbowyg_id = $('#latex_modal_container .triggerer_trumbowyg_id').html();
+    // Earlier below insertion was done using "exec" command. Bu it was having some side-effects like sometimes extra html tags were getting introduced
+    // So currently we are going with appending at end, as a less friendly method, just to preseve the original text formatting.
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    let text_area_html = $('#latex_modal_container textarea').val();
+    // We remove the white-spacing only bwteen "start if tag and first character" and "last chracter and end tag". E.g. <p>\n Hello\nWorld\n </p>
+    // In the example above we remove the new line before "Hello" and after "World" but preserved everything in between.
+    // Its done because we would be converting newlines to <br /> tags. And for that reason we need only valid whitespaces to preserve the real alignment.
+    text_area_html = text_area_html.replace(/(<(pre|script|style|textarea)[^]+?<\/\2)|(^|>)\s+|\s+(?=<|$)/g, "$1$3");           // Regex source: https://stackoverflow.com/a/40026669/6554681
+    // Covert the newline to <br/> tags to preserve alignment in HTML
+    text_area_html = text_area_html.replace(/(?:\r\n|\r|\n)/g, '<br />');
+    // Wrap the content in a HTML tag. Otherwise Trumbowyg will wrap every newline character with a Paragaraph tag through its function "semanticCode()"
+    // That would lead to the destruction of LaTeX code.
+    text_area_html = `<div>${text_area_html}</div>`;
+    // Update the new HTML in textarea
+    let new_html = current_html + text_area_html;
+    $(triggerer_trumbowyg_id).trumbowyg('html', new_html);
+    // Close the modal
+    $('#latex_modal_container').modal('hide');
+}
+
+$('#latex_modal_container').on('shown.bs.modal', function () {
+    // Event listener to automatically highlight the cursor in the text-area
+    $('#latex_modal_container textarea').focus();
+});
+
+function renderMathEditorModalAndLatexModal(){
+    // This function is used to add the "Math Editor Modal" and "Latex Modal" html in body.
+    let html = `
+        <div id="mathEditorCointainerDiv" class="modal fade docs-example-modal-lg" style="display: none; opacity: unset;">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalCenterTitle">Math Equation Editor</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeMathModel()">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="mathEditorCointainer" style="height: 300px;"></div>
+                        <button type="button" id="insert_formula" class="btn btn-md btn-primary" onclick="insertIntoEditor(editor.getMathML())">Insert</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latex Input Box -->
+        <div class="modal fade" id="latex_modal_container" tabindex="-1" style="display: none; opacity: unset;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Insert your LaTeX code below</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <textarea class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="submitLatexInput()">Insert</button>
+                    </div>
+                    <!-- Stores the ID of the trumbowyg container that triggered it. This will be later used to route text into the correct container -->
+                    <div style="display: none;" class="triggerer_trumbowyg_id"></div>
+                </div>
+            </div>
+        </div>`;
+ 
+    $('body').append(html);
+ 
+    editor = com.wiris.jsEditor.JsEditor.newInstance({
+        'language': 'en'
+    });
+    editor.insertInto(document.getElementById('mathEditorCointainer'));
 }
