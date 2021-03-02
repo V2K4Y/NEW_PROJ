@@ -448,7 +448,7 @@
 						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_image}`;
 					} 
 					if($scope.package.ts_package) {
-						$("#ts_quiz_section_mb").css('width', '530px');
+						$("#ts_quiz_section_mb").css('width', '570px');
 					}
 				}
 			},
