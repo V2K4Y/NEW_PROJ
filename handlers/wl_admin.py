@@ -5332,11 +5332,8 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                     for r in res:
                         print('   |', r)
 
-            # STEP 5: Update package description
-            await updatePackInfo(connection, eg_hosttable_prefix)
-
-            # STEP 6: Update coupon-popup JSON
-            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+    # Update the JSON and Package info in the background as it can take a long time
+    await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
 
 
 class ImportFromEduGorilla(BaseHandler):
