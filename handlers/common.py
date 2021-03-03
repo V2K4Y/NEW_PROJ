@@ -599,7 +599,8 @@ class UsedCouponAnalytics(BaseHandler):
         COUPON_DS_WITH_CLIENT_AND_USER = {
             1 : {
                 2029766: ['AkhilEdu'],
-                2107144: ['UOTEduG']
+                2107144: ['UOTEduG'],
+                2319213: ['IISER21']
             }
         }
 
