@@ -106,6 +106,9 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
                     <option value="English" selected>English</option>
                 </select>
             </div>
+            <div class="col-sm-12">
+                <button type="button" data-toggle="modal" data-target="#import_long_artical_docx-modal" style="margin-top:20px; text-align:center;">Import From Docx</button>
+            </div>
             <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
                 <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
             </div>
@@ -264,3 +267,34 @@ function decodeStringToObject(str) {
     let json_str = decodeURIComponent(escape(atob(str)));
     return JSON.parse(json_str);
 }
+
+function submitImportLongArticalDocxForm(){
+    $('#import_long_artical_docx_submit').click();
+}
+
+$('#import_long_artical_docx_form').on('submit', function(event) {
+    event.preventDefault();
+    let this_form = $(this);
+    let formData = new FormData(this_form[0]);
+    let url = "/admin/global_tagging?action=convert_docx_to_html";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            if (resp.status) {
+                $('#article_textarea').trumbowyg('html', resp.result.data);
+                $('#import_long_artical_docx-modal').modal('hide');
+                this_form[0].reset();
+            } else {
+                alert(resp.msg);
+            }
+        },
+        error: function (xhr, status, err) {
+            alert('Something went wrong');
+        }
+    });
+});
