@@ -5,6 +5,7 @@ from dateutil import tz
 from hashlib import sha256
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
+from pypandoc import convert_file
 import aiohttp
 
 import asyncio
@@ -4033,6 +4034,41 @@ class GlobalTagging(BaseHandler):
                     q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
                     await connection.execute(q, duplicate_tag_id)
             self.write_api_response(1)
+
+        elif action == 'convert_docx_to_html':
+            def convertDocxToHtml(docx_file_path, html_file_path, article_media_path):
+                # This def is used to convert the Docx file into HTML and return the HTML string.
+                filters = ['pandoc-citeproc']
+                pdoc_args = ['--mathml','--extract-media',article_media_path]
+                output = convert_file(docx_file_path, to='html5', outputfile=html_file_path, extra_args=pdoc_args, filters=filters)
+                with open(html_file_path, 'r', encoding='utf-8') as f1:
+                    html = f1.read()
+                os.remove(docx_file_path)
+                os.remove(html_file_path)
+                return html
+
+            long_artical_docx_file = self.request.files['long_artical_docx'][0]
+
+            fname = long_artical_docx_file['filename']
+            if os.path.splitext(fname)[1] != ".docx":   # checking extension.
+                return self.write_api_response("", False, "Invalid File. Please select a Docx File.")
+            
+            fname = uuid4().hex[:10]
+
+            article_media_path = getWhitelabelClientMediaLocation('global_question_tag_article_images', self.eg_hosttable_prefix)
+            article_media_path = '%s/%s' % (article_media_path, fname)
+
+            docx_file_path = "%s/%s.docx" % (os.getenv("TEMP_DUMP_FOLDER"), fname)
+            html_file_path = "%s/%s.html" % (os.getenv("TEMP_DUMP_FOLDER"), fname)
+
+            with open(docx_file_path, 'wb') as fh:
+                fh.write(long_artical_docx_file['body'])
+            
+            try:
+                html = await IOLoop.current().run_in_executor(None, convertDocxToHtml, docx_file_path, html_file_path, article_media_path)
+                return self.write_api_response(html)
+            except:
+                return self.write_api_response("", False, "Failed Docx to HTML conversion.")
 
 
 class ActivateAllTests(BaseHandler):
