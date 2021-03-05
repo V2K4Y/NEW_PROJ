@@ -3772,6 +3772,8 @@ class UpdateTestAnswer(BaseHandler):
                         # Check if section is for hindi then content will be also in hindi so solution sententence should be also in hindi
                         if "hindi" in sec_qtml_wit_que_id[sec_id][1][lang_code].lower():
                             final_secntence_to_add = sentence_to_add["2"]
+                        if "english" in sec_qtml_wit_que_id[sec_id][1][lang_code].lower():
+                            final_secntence_to_add = sentence_to_add["1"]
 
                         correct_option_str = '%s%s' % ('<br>' if solution_str_data else '', final_secntence_to_add % chr(65 + answer_data[sec_id][q_id][lang_code][0].index(1)))
                         # Update final solution
