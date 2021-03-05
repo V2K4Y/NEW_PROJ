@@ -91,6 +91,8 @@ jQuery(document).ready(function($) {
         event.preventDefault();
         $("#base_api_url").val(`${location.origin}/`);
         let formData = new FormData($(this)[0]);
+        let duration = formData.get('duration');
+        formData.set('duration', duration * 60);
         $.ajax({
             url: '/wl_admin/content/import_from_doc?action=submit_docx_to_import',
             type: 'POST',
