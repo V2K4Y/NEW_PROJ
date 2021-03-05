@@ -1420,9 +1420,11 @@ class TaxonomyCreateL5(BaseHandler):
             l3_id = int(self.get_argument('l3_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT question_tags FROM eg_l3_tag_name_mapping WHERE l3_id = $1;'
-                question_tags = await connection.fetchval(q, l3_id)
+                db_result_question_tags = await connection.fetchval(q, l3_id)
 
-            return self.write_api_response(escape.json_decode(question_tags))
+            question_tags = escape.json_decode(db_result_question_tags) if db_result_question_tags else list()
+
+            return self.write_api_response(question_tags)
 
     @userLevel7
     async def post(self):
