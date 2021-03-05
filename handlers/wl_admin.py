@@ -1319,9 +1319,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # We decide no of questions added by languages supported by test and then add it to total_question_count
                 total_question_count += 1 * len(lang_supported)
 
-            # Deleting the fname key from every language of the question if we add the passage.
-            if edit_delete_passage in [None, '1'] and passage != '':
-                for curr_que_lang_code in curr_que_node['que']:
+            '''
+            Deleting the fname key from every language of the question if we add the passage.
+            It will happend when we edit the question only not add the question.
+            '''
+            if edit_delete_passage in [None, '1'] and passage != '' and curr_q_no is not None:
+                for curr_que_lang_code in section['sec_questions'][curr_q_no]['que']:
                     if 'fname' in section['sec_questions'][curr_q_no]['que'][curr_que_lang_code]:
                         section['sec_questions'][curr_q_no]['que'][curr_que_lang_code].pop('fname')
                 if 'fid' in section['sec_questions'][curr_q_no]:
