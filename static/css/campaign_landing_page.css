@@ -528,6 +528,7 @@ footer {
     width: 100vw;
 }
 .price_info_mob .btn {
+    background-color:#ffffff;
     color: #2ab381;
     font-family: 'Poppins';
     outline: none;
