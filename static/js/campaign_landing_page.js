@@ -178,6 +178,10 @@
 				// Delte cookie for closing_date
 				document.cookie = "countDownDate=; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
 			}
+			remaining_offer_days = remaining_offer_days <= 9 ? `0${remaining_offer_days}` : remaining_offer_days;
+			remaining_offer_hours = remaining_offer_hours <= 9 ? `0${remaining_offer_hours}` : remaining_offer_hours;
+			remaining_offer_minutes = remaining_offer_minutes <= 9 ? `0${remaining_offer_minutes}` : remaining_offer_minutes;
+			remaining_offer_seconds = remaining_offer_seconds <= 9 ? `0${remaining_offer_seconds}` : remaining_offer_seconds;
 			$(".remaining_offer_days")[0].innerText = remaining_offer_days;
 			$(".remaining_offer_hours")[0].innerText = remaining_offer_hours;
 			$(".remaining_offer_minutes")[0].innerText = remaining_offer_minutes;
@@ -417,33 +421,6 @@
 					$scope.sectional_test_count = sectionl_test_count;
 					$scope.current_affairs_count = current_affairs_count;
 					$scope.topic_wise_test_count = topic_wise_test_count;
-					setTimeout(() => {
-						$(".ts_slider").slick({
-							autoplay: true,
-    						autoplaySpeed: 1000,
-							infinite: true,
-							dots: true,
-							slidesToShow: 3,
-							slidesToScroll: 1,
-							responsive: [
-								{
-								  breakpoint: 800,
-								  settings: {
-									slidesToShow: 2,
-									slidesToScroll: 2
-								  }
-								}
-							]
-						})
-						$('.slick-prev').css({
-							'background': '#bcbcbc',
-							'border-radius': '50%'
-						});
-						$('.slick-next').css({
-							'background': '#bcbcbc',
-							'border-radius':'50%'
-						});
-					}, 500);
 					if($scope.book_details !== null) {
 						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_image}`;
 					} 
@@ -616,7 +593,8 @@
                     getVernacularTextContent("1")
                 }
 			});
-			$(document).ready(() => {
+			//slider animations inside the window.onLoad folder
+			$(window).on('load', () => {
 				$("#testimonial_autoscroll_x").slick({
 					autoplay: true,
     				autoplaySpeed: 2000,
@@ -641,8 +619,35 @@
 							}
 						},
 					]
-				})
-			})
+				});
+				setTimeout(() => {
+					$(".ts_slider").slick({
+						autoplay: true,
+						autoplaySpeed: 1000,
+						infinite: true,
+						dots: true,
+						slidesToShow: 3,
+						slidesToScroll: 1,
+						responsive: [
+							{
+							  breakpoint: 800,
+							  settings: {
+								slidesToShow: 2,
+								slidesToScroll: 2
+							  }
+							}
+						]
+					})
+					$('.slick-prev').css({
+						'background': '#bcbcbc',
+						'border-radius': '50%'
+					});
+					$('.slick-next').css({
+						'background': '#bcbcbc',
+						'border-radius':'50%'
+					});
+				}, 500);
+			});
 		}
 		if($.cookie("lang") === "2") {
 			$('#first_banner_text').css({"transform": "translate(80px, -10px)"});
