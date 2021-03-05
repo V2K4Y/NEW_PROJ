@@ -56,7 +56,14 @@
             <select id="tag_name" multiple="true" required></select>
         </label>
         <button type="button" onclick="submitTag();" style="margin-top: 20px; text-align: center;">Add Tags</button>
-        <div id="tags_table" style="text-align: center; margin-top: 50px;"></div>
+        <br/>
+        <form id="search_tag_form">
+            <label>Search Tag:
+                <input type="text" id="global_tag_search_name" placeholder="Enter Tag name" required/>
+            </label>
+            <button type="submit" style="margin-top: 20px; text-align: center;">Search</button>
+        </form>
+        <div class="band" id="tags_table" style="text-align: center; margin-top: 20px;"></div>
     </div>
     <div class="band" id="add_article_step"></div>
     <div class="band" id="delete_tag_step"></div>

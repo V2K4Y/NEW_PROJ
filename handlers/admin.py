@@ -3849,17 +3849,32 @@ class GlobalTagging(BaseHandler):
 
         elif action == 'get_global_tags_data':
             page = int(self.get_argument('page', 1))
+            tag_name = self.get_argument('tag_name', None)
+
             max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
+            optional_q, optional_q_args = list(), list()
+            start_idx_optional_arguments = 3
+
+            if tag_name:
+                # Search for the global tag name
+                q = "tag_name ILIKE $%s" % (len(optional_q) + start_idx_optional_arguments)
+                tag_name = '%'+tag_name+'%'
+                optional_q.append(q); optional_q_args.append(tag_name)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT ID, tag_name, date_created, article_data IS NULL AS article_is_null, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
+                    %s
                     ORDER BY tag_name
                     LIMIT $1 OFFSET $2;
-                    '''
-                db_result_tag_data = await connection.fetch(q, max_items_per_page, offset)
+                    ''' % mod_optional_q
+                db_result_tag_data = await connection.fetch(q, max_items_per_page, offset, *optional_q_args)
             response_ds = {
                 'tag_data': [[_['id'], _['tag_name'], str(_['date_created']), _['article_is_null']] for _ in db_result_tag_data],
                 'total_rows': db_result_tag_data[0]['total_row_count'] if db_result_tag_data else 0,

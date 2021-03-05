@@ -5,8 +5,12 @@ window.onload = getTagsData();
 function getTagsData(page_id=1) {
     let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
     let html = ``, html_footer = ``;
-
-    $.get(url, null, function(resp) {
+    let tag_name = $('#global_tag_search_name').val();
+    let data = null;
+    if(tag_name != ''){
+        data = {'tag_name': tag_name};
+    }
+    $.get(url, data, function(resp) {
         if(resp.result.data.tag_data.length == 0) {
             html = `
                 <div style="text-align:center;">
@@ -267,6 +271,11 @@ function decodeStringToObject(str) {
     let json_str = decodeURIComponent(escape(atob(str)));
     return JSON.parse(json_str);
 }
+
+$('#search_tag_form').on('submit', function(event) {
+    event.preventDefault();
+    getTagsData();
+});
 
 function submitImportLongArticalDocxForm(){
     $('#import_long_artical_docx_submit').click();
