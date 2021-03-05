@@ -1319,6 +1319,14 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # We decide no of questions added by languages supported by test and then add it to total_question_count
                 total_question_count += 1 * len(lang_supported)
 
+            # Deleting the fname key from every language of the question if we add the passage.
+            if edit_delete_passage in [None, '1'] and passage != '':
+                for curr_que_lang_code in curr_que_node['que']:
+                    if 'fname' in section['sec_questions'][curr_q_no]['que'][curr_que_lang_code]:
+                        section['sec_questions'][curr_q_no]['que'][curr_que_lang_code].pop('fname')
+                if 'fid' in section['sec_questions'][curr_q_no]:
+                    section['sec_questions'][curr_q_no].pop('fid')
+
             '''
             Change the passage key data according to passage add or delete.
             Here we are fetching the existing passage count in current test to determine if we have to update the has_passage key in eg_test_meta or not.
