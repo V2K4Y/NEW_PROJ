@@ -35,6 +35,7 @@
 	<link rel="stylesheet" href="{{ static_url('css/campaign_landing_page.css') }}">
 	<link rel="preconnect" href="https://fonts.gstatic.com">
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+	<script src="{{ static_url('js/custom_moengage_events.js') }}"></script>
 	<script src="{{ static_url('js/campaign_landing_page.js') }}"></script>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
 	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
@@ -523,13 +524,13 @@
 						</div>
 						<hr class="dashed_line">
 						<div ng-if="!is_all_pack_checked()">
-							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="checkout()" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
+							<button class="btn btn-md btn-block" data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="razorpay_st1()" style="color: #fff; background-color:#2ab381; border-radius:0;"><span ng-if="!payment_loading">CHECKOUT</span><span ng-if="payment_loading">LOADING...</span></button>
 						</div>
 					</div>
 					<div ng-if="shipping_details_form" style="padding: 20px;">
 						<i data-dismiss="modal" style="float: left; outline: none; cursor: pointer; padding-top: 10px;" ng-click="goBackToOrderDetails()" class="fa fa-arrow-left fa-xl" aria-hidden="true"></i>
 						<div class="checkout_modal_header">SHIPPING DETAILS</div>
-						<form ng-submit="proceed_payment()">
+						<form ng-submit="razorpay_st1()">
 							<div class="row">
 								<div class="col-xs-12 col-sm-12 col-md-6">
 									<div class="form-group md_input_text">
