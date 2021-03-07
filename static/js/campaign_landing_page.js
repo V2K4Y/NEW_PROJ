@@ -15,18 +15,15 @@
 			book: {
 				id: null,
 				pack: null,
-				checked:true
 			},
 			pi_package: {
 				id: null,
 				pack: null,
-				checked:true
 			}
 		}
 		$scope.bundle_package = null;
 		$scope.form_type = 'signin';
 		$scope.loggedin = false;
-		$scope.login_loading = false;
 		$scope.shipping_details_form = false;
 		$scope.shipping_details = {
 			name: "",
@@ -47,22 +44,24 @@
 		$scope.book_details = null;
 		$scope.l2_name = null;
 		$scope.test_series_data = [];
+		let user_profile_data = null;
 		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
-		const urlParams = new URLSearchParams(window.location.search);
-		const urlParam = {
-			exam_id: urlParams.get('exam_id'),
-			ts_pack_id: urlParams.get('ts_pack_id'),
-			book_id: urlParams.get('book_id'),
-			pi_pack_id: urlParams.get('pi_pack_id'),
-			utm_source: urlParams.get('utm_source')
+		const url_all_params = new URLSearchParams(window.location.search);
+		const url_param = {
+			exam_id: url_all_params.get('exam_id') ? parseInt(url_all_params.get('exam_id')) : null,
+			ts_pack_id: url_all_params.get('ts_pack_id') ? parseInt(url_all_params.get('ts_pack_id')) : null,
+			book_id: url_all_params.get('book_id') ? parseInt(url_all_params.get('book_id')) : null,
+			pi_pack_id: url_all_params.get('pi_pack_id') ? parseInt(url_all_params.get('pi_pack_id')) : null,
+			utm_source: url_all_params.get('utm_source'),
+			campaign_name: url_all_params.get('campaign_name')
 		}
 		$scope.urlText = {
-			text1: urlParams.get('text1'),
-			text2: urlParams.get('text2'),
-			text3: urlParams.get('text3'),
-			text4: urlParams.get('text4')
+			text1: url_all_params.get('text1'),
+			text2: url_all_params.get('text2'),
+			text3: url_all_params.get('text3'),
+			text4: url_all_params.get('text4')
 		}
-		$scope.closing_date = urlParams.get('closing_date');
+		$scope.closing_date = url_all_params.get('closing_date');
 		$scope.vernacularStaticTextContent = null;
 		$scope.selection_text = null;
 		
@@ -95,17 +94,17 @@
 		});
 
 		// This section shows rating caluclated on base of exam_id
-		if(urlParam.exam_id) {
+		if(url_param.exam_id) {
 			// The logic followed here is that we reduce the exam id to less than 1 by dividing it.
 			// Then we add 4 to the number, if the final rating is less than 4.2 then we take 4.2 as rating
-			let random_rating = (urlParam.exam_id / 10 ** urlParam.exam_id.toString().length) + 4;
+			let random_rating = (url_param.exam_id / 10 ** url_param.exam_id.toString().length) + 4;
 			let min_rating_value = 4.83;
 			if(random_rating < min_rating_value) {
 				random_rating = min_rating_value;
 			}
 			// Get ratings user count
 			let rating_user_count = parseInt(random_rating * 100 + 100);
-			$scope.selection_text = /((\d)+ Selections)/.exec(urlParams.get('text4')) != null ? /((\d)+ Selections)/.exec(urlParams.get('text4'))[0] : `${Math.round(rating_user_count * 1.5)} Selections`;
+			$scope.selection_text = /((\d)+ Selections)/.exec(url_all_params.get('text4')) != null ? /((\d)+ Selections)/.exec(url_all_params.get('text4'))[0] : `${Math.round(rating_user_count * 1.5)} Selections`;
 			// Get percent rating for stars fill
 			let rating_in_percent = random_rating * 20;
 			$('.stars-active').css("width", `${rating_in_percent}%`);
@@ -271,22 +270,6 @@
 			},1000)
 		}, 3000);
 
-        let query_parameters = {};
-		query_parameters['action'] = 'get_details';
-		if(urlParam.exam_id !== null) {
-			query_parameters['exam_id'] = urlParam.exam_id;
-		} else {
-			console.log('You do not have l2 id!');
-		}
-		if(urlParam.ts_pack_id !== null) {
-			query_parameters['ts_pack_id'] = urlParam.ts_pack_id;
-		}
-		if(urlParam.book_id !== null) {
-			query_parameters['book_id'] = urlParam.book_id;
-		}
-		if(urlParam.pi_pack_id !== null) {
-			query_parameters['pi_pack_id'] = urlParam.pi_pack_id;
-		}
 		const is_ts_checked = () => {
 			return $('#ts_checked :checkbox').prop("checked");
 		}
@@ -297,13 +280,30 @@
 			return $('#pi_checked :checkbox').prop("checked");
 		}
 		$scope.loadData = () => {
+			let query_parameters = {};
+			query_parameters['action'] = 'get_details';
+			if(url_param.exam_id !== null) {
+				query_parameters['exam_id'] = url_param.exam_id;
+			} else {
+				console.log('You do not have l2 id!');
+			}
+			if(url_param.ts_pack_id !== null) {
+				query_parameters['ts_pack_id'] = url_param.ts_pack_id;
+			}
+			if(url_param.book_id !== null) {
+				query_parameters['book_id'] = url_param.book_id;
+			}
+			if(url_param.pi_pack_id !== null) {
+				query_parameters['pi_pack_id'] = url_param.pi_pack_id;
+			}
+
 			$http({ method:'GET', url: '/succeed-in/api', params: query_parameters}).then((response) => {
 				let data = response.data;
 				if(data.status) {
 					$scope.bundle_package = data.result.data;
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === parseInt(urlParam.ts_pack_id))[0];
+						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === url_param.ts_pack_id)[0];
 						$scope.test_series_data = data.result.data.l3_data;
 						$scope.total_tests = 0
 						$scope.test_series_data.forEach(function (tests) {
@@ -315,20 +315,22 @@
 					}
 					if(data.result.data.package_pi) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.pi_package = data.result.data.package_pi.filter((data) => data[0] === parseInt(urlParam.pi_pack_id))[0];
+						$scope.package.pi_package = data.result.data.package_pi.filter((data) => data[0] === url_param.pi_pack_id)[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.pi_package.id = $scope.package.pi_package[0];
 						$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 					}
 					if(data.result.data.book_details) {
 						//filtering the required package that has to be displayed on main page
-						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === parseInt(urlParam.book_id))[0];
+						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === url_param.book_id)[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.book.id = $scope.book_details[0];
 						$scope.selected_package.book.pack = $scope.book_details;
 					}
-					moengage_user_visit();
 					$scope.l2_name = data.result.data.l2_name;
+					// Trigger user visit moengage event after all package data update
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserVisit();
+					getVernacularTextContent(getLanguageCode());
 					if($(window).width() < 500 ) {
 						setTimeout(() => {
 							$('.mt_card').css("width", '260px')
@@ -337,51 +339,57 @@
 					}
 					$scope.onSelectTsPack = () => {
 						$scope.selected_package.ts_package.pack = data.result.data.package_ts.filter((data) => data[5] === parseInt($scope.selected_package.ts_package.id))[0];
-						moengage_package_onchange();
 						removeCoupon();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.onSelectBook = () => {
 						$scope.selected_package.book.pack = data.result.data.book_details.filter((data) => data[0] === parseInt($scope.selected_package.book.id))[0];
-						moengage_package_onchange();
 						removeCoupon();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.onSelectPiPack = () => {
 						$scope.selected_package.pi_package.pack = data.result.data.package_pi.filter((data) => data[0] === parseInt($scope.selected_package.pi_package.id))[0];
-						moengage_package_onchange();
 						removeCoupon();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.on_checked_ts = () => {
 						removeCoupon();
 						if(is_ts_checked()) {
-							$scope.selected_package.ts_package.id = $scope.selected_package.ts_package.pack[5];
 							$('#ts_checked').css('border','1px solid #2ab381');
 							$('#fomo_ts_pack').css('display','unset');
-						}else {
+							$scope.selected_package.ts_package.id = $scope.selected_package.ts_package.pack[5];
+						} else {
 							$('#ts_checked').css('border','1px solid #d6d5d5');
 							$('#fomo_ts_pack').css('display','none');
+							$scope.selected_package.ts_package.id = null;
 						}
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.on_checked_book = () => {
 						removeCoupon();
 						if(is_book_checked()) {
-							$scope.selected_package.book.id = $scope.selected_package.book.pack[0];
 							$('#book_checked').css('border','1px solid #2ab381');
 							$('#fomo_book_pack').css('display','unset');
-						}else {
+							$scope.selected_package.book.id = $scope.selected_package.book.pack[0];
+						} else {
 							$('#book_checked').css('border','1px solid #d6d5d5');
 							$('#fomo_book_pack').css('display','none');
+							$scope.selected_package.book.id = null;
 						}
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.on_checked_pi = () => {
 						removeCoupon();
 						if(is_pi_checked()) {
-							$scope.selected_package.pi_package.id = $scope.selected_package.pi_package.pack[0];
 							$('#pi_checked').css('border','1px solid #2ab381');
 							$('#fomo_pi_pack').css('display','unset');
-						}else {
+							$scope.selected_package.pi_package.id = $scope.selected_package.pi_package.pack[0];
+						} else {
 							$('#pi_checked').css('border','1px solid #d6d5d5');
 							$('#fomo_pi_pack').css('display','none');
+							$scope.selected_package.pi_package.id = null;
 						}
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
 					}
 					$scope.is_all_pack_checked = () => {
 						if(!is_ts_checked() && !is_book_checked() && !is_pi_checked()) {
@@ -389,7 +397,7 @@
 							removeCoupon();
 							disableCouponField();
 							return true;
-						}else {
+						} else {
 							$('#checkout_button').prop('disabled', false);
 							return false;
 						}
@@ -430,7 +438,7 @@
 				}
 			},
 			function(error) {
-				console.log("Something went wrong! Please try again later!");
+				console.log("Something went wrong! Please try again later!", error);
 			});
 		}
 		$scope.goBackToOrderDetails = () => {
@@ -439,37 +447,16 @@
 			$scope.loggedin = true;
 			$scope.orderSummaryForm = true;
 			} else {
-				razorpay_st1();
+				$scope.razorpay_st1();
 			}
 		}
-		const final_package_data = () => {
-			if(!is_ts_checked()) {
-				$scope.selected_package.ts_package.id = null;
-			}
-			if(!is_book_checked()) {
-				$scope.selected_package.book.id = null;
-			}
-			if(!is_pi_checked()) {
-				$scope.selected_package.pi_package.id = null;
-			}
-		}
-		$scope.checkout = () => {
-			final_package_data();
-			moengage_checkout();
-			razorpay_st1();
-			// if($scope.selected_package.book.id === null) {
-			// 	razorpay_st1();
-			// } else {
-			// 	get_user_data();
-			// 	$scope.shipping_details_form = true;
-			// 	$scope.orderSummaryForm = false;
-			// }
-		}
+
 		$scope.get_discount_percent = (original_price, discounted_price) => {
 			let discount = original_price - discounted_price;
 			let discount_percent = (discount / original_price) * 100;
 			return discount_percent.toFixed(2).split('.')[0];
 		}
+
 		const get_payment_details_argument = () => {
 			let payment_details_arg = {};
 			payment_details_arg['gateway_type'] = "razor";
@@ -478,7 +465,6 @@
 			}
 			if($scope.selected_package.book.id !== null) {
 				payment_details_arg['book_id'] = $scope.selected_package.book.id;
-				//payment_details_arg['shipping_details'] = $scope.shipping_details;
 			}
 			if($scope.selected_package.pi_package.id !== null) {
 				payment_details_arg['pi_package_id'] = $scope.selected_package.pi_package.id;
@@ -488,16 +474,27 @@
 			}
 			return payment_details_arg;
 		}
-		$scope.proceed_payment = () => {
-			moengage_proceed();
-			razorpay_st1();
+
+		const getSelectedPackageName = () => {
+			let selected_package_name = [];
+			if($scope.selected_package.ts_package.id !== null) {
+				selected_package_name.push($scope.selected_package.ts_package.pack[0]);
+			}
+			if($scope.selected_package.book.id !== null) {
+				selected_package_name.push($scope.selected_package.book.pack[1] + ' Book');
+			}
+			if($scope.selected_package.pi_package.id !== null) {
+				selected_package_name.push("Mock Interviews");
+			}
+			return selected_package_name.join(" + ");
 		}
 
 		function round2DecimalPlaces(value) { 
 			return Number(Math.round(value+'e2')+'e-2'); 
 		}
 
-		const razorpay_st1 = () => {
+		$scope.razorpay_st1 = () => {
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentInitiation(getSelectedPackageName());
 			$scope.payment_loading = true;
 			var req = {
 				method: 'POST',
@@ -531,17 +528,20 @@
 						"modal": {
 							"ondismiss": function(){
 								$('#page_body').css('filter', 'none');
+								CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
 							}
 						}
 					};
 					let rzp1 = new Razorpay(options);
 					rzp1.open();
 					$scope.payment_loading = false;
+				} else {
+					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
 				}
 			},
 			function (err) {
 				$('#page_body').css('filter', 'none');
-				moengage_payment_failure();
+				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
 				console.log('Something went wrong! Please try again later!');
 				$scope.payment_loading = false;
 			});
@@ -565,20 +565,20 @@
 			$http(req).then((response) => {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
-						let dynamic_paymentcomplete = moengage_payment_complete();
+						let dynamic_paymentcomplete = CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(getSelectedPackageName());
 						dynamic_paymentcomplete.then(function() {
 							location.href = '/payment/success?q=' + response.data.result.data.uri;
 						});
 					}
 				} else {
-					moengage_payment_failure();
+					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
 					$scope.payment_loading = false;
 				}
 				$('#page_body').css('filter', 'none');
 			},
 			function (error) {
 				$('#page_body').css('filter', 'none');
-				moengage_payment_failure();
+				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
 				$scope.payment_loading = false;
 			});
 		};
@@ -657,7 +657,7 @@
    				"transform": "translateX(27px)"
 			});
 		}
-        // initialize language code
+        // get language code
 		const getLanguageCode = () => {
 			var languageCode = $.cookie("lang");
 			if (!languageCode) {
@@ -665,15 +665,7 @@
 			}
 			return languageCode
 		};
-		getVernacularTextContent(getLanguageCode());
-		$scope.selectAuthorization = (choice) => {
-			if(choice === 'signin') {
-				$scope.form_type = 'signin';
-			}
-			if(choice === 'signup') {
-				$scope.form_type = 'signup';
-			}
-		}
+
 		const getCookie = (key) => {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -684,23 +676,14 @@
 				$scope.orderSummaryForm = true;
 			}
 		}
-		const open_order_summary_form = () => {
-			moengage_addtocart();
+		const openOrderSummaryForm = () => {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart();
 			$scope.loggedin = true;
 			$scope.orderSummaryForm = true;
-			$scope.login_loading = false;
-			$scope.$apply();
+			// Here used apply to make sure changed state is showing in UI
+			$scope.$apply()
 		}
-		$scope.signin_details = {
-			username: null,
-			password: null,
-		};
-		$scope.signup_details = {
-			full_name: null,
-			phone: null,
-			email: null,
-			password: null
-		}
+
 		$scope.login_with_otp_step = 1;
 		$scope.send_otp = function (){
 			$scope.msg_invalid_mobile_number = '';
@@ -725,12 +708,12 @@
 						$("#otp_mobile").show();
                     }
                 }
-                else{
+                else {
                     $scope.msg_invalid_mobile_number = response.data.msg;
                 }
             },
             function(error) {
-                console.log("Something went wrong! Please try again later!");
+                console.log("Something went wrong! Please try again later!", error);
             });
         }
         let set_timer = function(net_time) {
@@ -755,63 +738,26 @@
 				transformRequest: angular.identity
             }).then(function (response) {
                 if (response.data.status) {
-					moengage_user_authorization(auth_type='signin', source='edugorilla', error= null);
-					moengage_user_info(auth_type='login', "edugorilla", true);
-					open_order_summary_form();
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=null, auth_type="login", url_param.exam_id, url_param.utm_source);
+					sendMoengageUserAttributesWithProfileData();
+					openOrderSummaryForm();
                 }
                 else {
-                    $scope.msg_wrong_otp = "Invalid OTP!!";
+					$scope.msg_wrong_otp = response.data.msg;
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=response.data.msg, auth_type="login", url_param.exam_id, url_param.utm_source);
                 }
             },
             function(error) {
-                console.log("Something went wrong! Please try again later!");
+				console.log("Something went wrong! Please try again later!", error);
+				CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=error, auth_type="login", url_param.exam_id, url_param.utm_source);
             });
         }
 
-		$scope.signup = function() {
-			$scope.login_loading = true;
-			let req = { method: 'POST', url: "/api/v2/auth/signup/st1", data:$scope.signup_details, headers:{'Content-Type':'application/x-www-form-urlencoded'}};
-			$http(req).then(function(response) {
-				if (response.data.status) {
-					let data = response.data.result;
-					if (data.data == 1) {
-						$scope.signin_details = {
-							username: $scope.signup_details.email,
-							password: $scope.signup_details.password
-						}
-						moengage_user_info(auth_type='signup', "edugorilla", true);
-						moengage_user_authorization(auth_type='signup', source='edugorilla', error= null);
-						$scope.login();
-						$scope.login_loading = false;
-					}
-				}
-				else {
-					$scope.login_loading = false;
-					moengage_user_authorization(auth_type='signin', source='edugorilla', error= response.data.msg);
-					alert(response.data.msg);
-				}
-			},
-			function(error){
-				console.log("Something went wrong! Please try again later!!!");
-				$scope.login_loading = false;
-				moengage_user_authorization(auth_type='signin', source='edugorilla', error= error);
-			});
-		}
 		const onSignIn = (googleUser) => {
 			let profile = googleUser.getBasicProfile();
 			let url = "/api/v2/auth/loginsignup/fb/go/st1";
 			let auth2 = gapi.auth2.getAuthInstance();
 			auth2.signOut();
-			const req = {
-				method: 'POST', 
-				url: url,
-				data: {
-					from: 'google',
-					idToken: googleUser.getAuthResponse().id_token,
-					name: profile.getName(),
-					email: profile.getEmail()
-				}
-			};
 			$.post(url, {
 				from: 'google',
 				idToken: googleUser.getAuthResponse().id_token,
@@ -820,11 +766,13 @@
 			},(response) => {
 				let auth_type = response.result.data.type;
 				if(response.status) {
-					moengage_user_info(auth_type, "google", true);
-					open_order_summary_form();
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error=null, auth_type, url_param.exam_id, url_param.utm_source);
+					sendMoengageUserAttributesWithProfileData();
+					openOrderSummaryForm();
 				}
-				$scope.loggedin = true;
-				$scope.orderSummaryForm = true;
+				else {
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error=response.msg, auth_type, url_param.exam_id, url_param.utm_source);
+				}
 			});
 		}
 		const disableCouponField = () => {
@@ -838,7 +786,6 @@
 			$('#invalid_coupon').text('');
 		}
 		$scope.applyCoupon = (coupon_code) => {
-			final_package_data();
 			$scope.coupon_code = null;
 			$scope.coupon_discount = null;
 			$scope.coupon_applied = false;
@@ -873,7 +820,7 @@
 			},
 	        function(error) {
 				$scope.coupon_loading = false;
-				console.log("Something went wrong! Please try again later!");
+				console.log("Something went wrong! Please try again later!", error);
 			});
 			$scope.coupon_code = coupon_code;
 		};
@@ -885,180 +832,43 @@
 		}
 		$scope.getPackDiscount = () => {
 			let discount = 0;
-			if($scope.selected_package.ts_package.pack && is_ts_checked()) {
+			if($scope.selected_package.ts_package.id) {
 				discount += $scope.selected_package.ts_package.pack[3] - $scope.selected_package.ts_package.pack[2];
 			}
-			if($scope.selected_package.book.pack && is_book_checked()) {
+			if($scope.selected_package.book.id) {
 				discount += $scope.selected_package.book.pack[4] - $scope.selected_package.book.pack[2];
 			}
-			if($scope.selected_package.pi_package.pack && is_pi_checked()) {
+			if($scope.selected_package.pi_package.id) {
 				discount += $scope.selected_package.pi_package.pack[3] - $scope.selected_package.pi_package.pack[2];
 			}
 			return discount;
 		}
 		$scope.getTotalAmount = () => {
-			let ts_pack_price = 0;
-			let book_price = 0;
-			let pi_pack_price = 0;
+			let selected_packs_price = 0;
 			let coupon_discount = 0;
-			if($scope.selected_package.ts_package.pack && is_ts_checked()) {
-				ts_pack_price = $scope.selected_package.ts_package.pack[2];
+			if($scope.selected_package.ts_package.id) {
+				selected_packs_price += $scope.selected_package.ts_package.pack[2];
 			}
-			if($scope.selected_package.book.pack && is_book_checked()) {
-				book_price = $scope.selected_package.book.pack[2];
+			if($scope.selected_package.book.id) {
+				selected_packs_price += $scope.selected_package.book.pack[2];
 			}
-			if($scope.selected_package.pi_package.pack && is_pi_checked()) {
-				pi_pack_price = $scope.selected_package.pi_package.pack[2];
+			if($scope.selected_package.pi_package.id) {
+				selected_packs_price += $scope.selected_package.pi_package.pack[2];
 			}
 			if($scope.coupon_discount) {
 				coupon_discount = $scope.coupon_discount;
 			}
-			return ts_pack_price + book_price + pi_pack_price - coupon_discount;
+			return selected_packs_price - coupon_discount;
 		}
-		const get_user_data = function() {
-			$http({
-				method: 'GET',
-				url: '/api/v2/mytests/profilecard'
-			}).then(function(response) {
-				if(response.data.status) {
-					const { name, phone_no, address, email } = response.data.result.data;
-					$scope.shipping_details['name'] = name;
-					$scope.shipping_details['email'] = email;
-					$scope.shipping_details['phone'] = phone_no;
-					$scope.shipping_details['city'] = address.split(', ')[0];
-					$scope.shipping_details['state'] = address.split(', ')[1];
-				}
-			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
-		};
 
-		// MoEngage Event Triggering
-		const get_moengage_ts_validity = () => {
-			let ts_validity = null;
-			if($scope.selected_package.ts_package.id !== null) {
-				ts_validity = $scope.selected_package.ts_package.pack[4];
-			}
-			return ts_validity;
-		}
-		const get_moengage_pi_session = () => {
-			let pi_session = null;
-			if($scope.selected_package.pi_package.id !== null) {
-				pi_session = $scope.selected_package.pi_package.pack[1];
-			}
-			return pi_session;
-		}
-		const get_user_device_source = () => {
-			let source = 'desktop';
-			if($(window).width() < 500) {
-				source = 'mobile';
-			}
-			return source;
-		}
-		const get_moengage_details = () => {
-			let moengage_details = {
-				'exam_id': urlParam.exam_id,
-				'exam_name': $scope.l2_name,
-				'ts_pack_id': urlParam.ts_pack_id,
-				'ts_validity': get_moengage_ts_validity(),
-				'book_pack_id': urlParam.book_id,
-				'pi_pack_id': urlParam.pi_pack_id,
-				'pi_session':get_moengage_pi_session(),
-				'utm_source': urlParam.utm_source,
-				'amount': $scope.getTotalAmount(),
-				'platform': get_user_device_source()
-			}
-			return moengage_details;
-		}
-		// User has visited marketing page (event should fire when page is loaded)
-		const moengage_user_visit = () => {
-			let moengage_details = get_moengage_details(); 
-			Moengage.track_event('on_dynamic_page', moengage_details);
-		}
-		const moengage_user_authorization = (auth_type, source, error) => {
-			let event_type = null;
-			if(auth_type === 'signin') event_type = 'dynamic_sign_in';
-			if(auth_type === 'signup') event_type = 'dynamic_signup';
-			Moengage.track_event(event_type, {
-				'exam_id': urlParam.exam_id,
-				'type': error === null ? 'success' : 'failed',
-				'source': source,
-				'error': error
-			});
-		}
-		
-		// It is triggered when user is signed in
-		const moengage_user_signedin = () => {
-			Moengage.track_event('dynamic_signed_in', {
-				'exam_id': urlParam.exam_id,
-				'type': 'success',
-				'platform': get_user_device_source(),
-				'error': 'error'
-			});
-		}
-		// User clicked on the ‘BUY_NOW’ button. 
 		$scope.moengage_buy_now = function() {
+			// User clicked on the ‘BUY_NOW’ button. 
 			if(getCookie('eg_user')) {
-				moengage_user_signedin();
+				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(source=null, error=null, url_param.exam_id, url_param.utm_source);
 			}
-			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_buy_now', moengage_details);
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow();
 		}
 		
-		// It will be triggered when a user has successfully signed-in/logged-in/signed-up & he clicks on ‘buy now’ button.
-		const moengage_addtocart = () => {
-			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_addtocart', moengage_details);
-		}
-
-		// If any edits are done on the ‘add_to_cart’ screen by the user.
-		const moengage_package_onchange = () => {
-			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_package_changed', moengage_details);
-		}
-
-		// Clicked on the ‘Proceed’ button after filling up the shipping details.. This will be marked as ‘payment_initate’.
-		const moengage_proceed = () => {
-			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_proceed', moengage_details);
-		}
-
-		// Click on the ‘Checkout’ button. This will be marked as ‘payment_initate’.
-		const moengage_checkout = () => {
-			let moengage_details = get_moengage_details();
-			Moengage.track_event('dynamic_checkout', moengage_details);
-		}
-
-		// User has completed the payment. This will be marked as ‘payement_complete’.
-		const moengage_payment_complete = () => {
-			let moengage_details = get_moengage_details();
-			moengage_details['coupon_code'] = $scope.coupon_code;
-			moengage_details['payment_gateway'] = 'razorpay';
-			return Moengage.track_event('dynamic_paymentcomplete', moengage_details);
-		}
-
-		// User payment is cancelled or failed. This will be marked as ‘payement_failure’.
-		const moengage_payment_failure = () => {
-			let moengage_details = get_moengage_details();
-			moengage_details['coupon_code'] = $scope.coupon_code;
-			moengage_details['payment_gateway'] = 'razorpay';
-			Moengage.track_event('dynamic_paymentfailure', moengage_details);
-		}
-
-		// Triggered on successful authorization from Google/Facebook.
-		const moengage_o_auth = (source, error, auth_type) => {
-			let event_type = 'dynamic_signup'
-			if(auth_type === 'login') {
-				event_type = 'dynamic_sign_in';
-			}
-			Moengage.track_event(event_type, {
-				"type":  error === null ? 'success' : 'failed',
-				"source": source,
-				"error": error,
-				"exam_id": $('.exam_name_text').text()
-			});
-		}
 		const fbLogin = () => {
 			FB.getLoginStatus(function(response) {
 				if (response.status !== 'connected') {
@@ -1083,54 +893,51 @@
 				let xhttp = new XMLHttpRequest();
 				xhttp.onreadystatechange = function() {
 					if (this.readyState == 4 && this.status == 200) {
-						let auth_type = "login";
 						let data = JSON.parse(xhttp.responseText);
-						moengage_o_auth(source = 'facebook', error = null, auth_type);
 						auth_type = data.result.data.type;
-						moengage_user_info(auth_type, "facebook", true);
-						open_order_summary_form();
+						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error=null, auth_type, url_param.exam_id, url_param.utm_source);
+						sendMoengageUserAttributesWithProfileData();
+						openOrderSummaryForm();
+					} else {
+						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error='Something Went Wrong', auth_type, url_param.exam_id, url_param.utm_source);
 					}
 				};
 				xhttp.open("POST", url, true);
 				xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-				xhttp.send(data);	
+				xhttp.send(data);
 			});
 		}
-		const moengage_user_info = (auth_type, source, event_success, error_msg='') => {
-            if (event_success) {
+		const sendMoengageUserAttributesWithProfileData = () => {
+            if (!user_profile_data) {
                 $.get("/api/v2/mytests/profilecard", function(response) {
-                    if (response.status) {
-                        try {
-                            Moengage.add_user_name(response.result.data.name);
-                            Moengage.add_email(response.result.data.email);
-                            Moengage.add_mobile(response.result.data.phone_no);
-                            Moengage.add_user_attribute("address", response.result.data.address);
-                            Moengage.add_unique_user_id(response.result.data.user_id);
-                            Moengage.track_event(auth_type, {
-                                'type': 'success',
-                                'source': source
-                            });
-                        } catch(err) {
-                            console.log("Moengage Error : " + err);
-                        }
-                    }
-                }).fail(function(error) {
-                    Moengage.track_event(auth_type, {
-                        'type': 'failed',
-                        'error': `Error HTTP Status: ${error.status}`,
-                        'source': source
-                    });
+					if (response.status) {
+						user_profile_data = response.result.data;
+						CUSTOM_MOENGAGE_NAMESPACE.sendMoengageUserAttributes(user_profile_data.name, user_profile_data.email, user_profile_data.phone_no, user_profile_data.address, user_profile_data.user_id);
+					}
                 });
             }
             else {
-                Moengage.track_event(auth_type, {
-                    'type': 'failed',
-                    'error': error_msg,
-                    'source': source
-                });
+				CUSTOM_MOENGAGE_NAMESPACE.sendMoengageUserAttributes(user_profile_data.name, user_profile_data.email, user_profile_data.phone_no, user_profile_data.address, user_profile_data.user_id);
             }
         }
 		window.onSignIn = onSignIn;
 		window.fbLogin = fbLogin;
+		
+		// Prepare Ds to send for moengage attributes
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function() {
+            return {
+                'type': "success",
+                'exam_id': url_param.exam_id,
+                'exam_name': $scope.l2_name,
+                'ts_pack_id': $scope.selected_package.ts_package.id,
+                'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
+                'book_id': $scope.selected_package.book.id,
+                'pi_pack_id': $scope.selected_package.pi_package.id,
+                'pi_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
+                'amount': $scope.getTotalAmount(),
+				'utm_source': url_param.utm_source,
+				'campaign_name': url_param.campaign_name
+            }
+		};
 	}]);
 })(angular);
