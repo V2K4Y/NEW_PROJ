@@ -600,7 +600,8 @@ class UsedCouponAnalytics(BaseHandler):
             1 : {
                 2029766: ['AkhilEdu'],
                 2107144: ['UOTEduG'],
-                2319213: ['IISER21']
+                2319213: ['IISER21'],
+                2334337: ['SG10']
             }
         }
 
