@@ -1,6 +1,14 @@
 "use strict";
 
-window.onload = getTagsData();
+let LANG_MAP;
+window.onload = init();
+
+function init() {
+    $.getJSON("/static/json/languages_map.json", function(json_data) {
+        LANG_MAP = json_data;
+        getTagsData();
+    });
+}
 
 function getTagsData(page_id=1) {
     let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
@@ -19,15 +27,32 @@ function getTagsData(page_id=1) {
             $('#tags_table').html(html);
             return;
         }
-        $.each(resp.result.data.tag_data, function(idx, dt) {
-            let article_button_text = dt[3] ? 'Add Long Article' : 'Edit Long Article';
+        let sr_no = 0
+        $.each(resp.result.data.tag_data, function(tag_id, dt) {
+            sr_no += 1;
+            let article_button_text = dt[2] ? 'Add Long Article' : 'Edit Long Article';
+            let total_question_lang_wise_html = '';
+            let total_que_tag_and_lang_wise = dt[3];
+            if(total_que_tag_and_lang_wise.length) {
+                $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
+                    total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
+                });
+                total_question_lang_wise_html = `<td style="text-align:left;"><ul>${total_question_lang_wise_html}<ul></td>`;
+            }
+            else {
+                total_question_lang_wise_html = '<td style="text-align:center;"><span class="created_date">-- No Questions --</span></td>';
+            }
             html += `
                 <tr>
-                    <td>${idx + 1 + (page_id - 1) * 50}</td>
-                    <td style="text-align:left;">${dt[1]}</td>
-                    <td style="text-align:left;">${localDatetimeString(dt[2])}</td>
-                    <td><button type="button" onclick="showAddEditArticleCard(${dt[0]}, '${encodeDataToString(dt[1])}', ${dt[3]})">${article_button_text}</button></td>
-                    <td><button type="button" onclick="deleteDuplicateTag(${dt[0]}, '${encodeDataToString(dt[1])}');">Delete Duplicate Tag</button></td>
+                    <td>${sr_no + (page_id - 1) * 50}</td>
+                    <td style="text-align:left;">
+                        ${dt[0]}
+                        <br/>
+                        <span class="created_date">Tag Created: ${localDatetimeString(dt[1])}</span>
+                    </td>
+                    ${total_question_lang_wise_html}
+                    <td><button type="button" onclick="showAddEditArticleCard(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[2]})">${article_button_text}</button></td>
+                    <td><button type="button" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');">Delete Duplicate Tag</button></td>
                 </tr>`;
         });
         html = `
@@ -35,7 +60,7 @@ function getTagsData(page_id=1) {
                 <tr>
                     <th>#</th>
                     <th>Tag Name</th>
-                    <th>Date Created</th>
+                    <th>Total Question Count</th>
                     <th>Add/Edit Long Article</th>
                     <th>Delete Duplicate Tag</th>
                 </tr>
@@ -257,7 +282,7 @@ function localDatetimeString(date) {
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
     date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
-    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    let options = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
