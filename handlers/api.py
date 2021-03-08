@@ -3740,7 +3740,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_code, current_user):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -3796,28 +3796,54 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, pack_id, coupon_co
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
-            # Check 6
-            # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
-            q = '''
-                SELECT EPWL.pack_curr_price AS pack_curr_price
-                FROM eg_coupongroup_package_map AS CPM
-                INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
-                INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                WHERE CPM.coupongroup_id=$1 AND CPM.package_id=$2;
-                ''' % eg_hosttable_prefix
-            package = await connection.fetchrow(q, coupon['coupongroup_id'], pack_id)
-            log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
-            if not package:
-                DS['error'] = "Coupon is not valid for this package"
-                return DS
-            #############################
+            # Here we are including a check for coupon_type = 5 after above basic checks, So that if this is the case
+            # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
+            # In below code block we are calculating total cart value of the transaction for which this fuction has been called.
+            # We get that by getting price of availabe purchasables i.e ts_package, book, pi_package.
+            if coupon['coupon_type'] == 5:
+                cart_value = 0
+                if ts_package_id:
+                    ts_package_id = int(ts_package_id)
+                    ts_price_q = "SELECT pack_curr_price FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
+                    ts_price = await connection.fetchval(ts_price_q, ts_package_id)
+                    cart_value += float(ts_price)
+                if book_id:
+                    book_price_q = "SELECT price FROM eg_book_details WHERE ID = $1;"
+                    book_price = await connection.fetchval(book_price_q, int(book_id))
+                    cart_value += float(book_price)
+                if pi_package_id:
+                    pi_price_q = "SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1;"
+                    pi_price = await connection.fetchval(pi_price_q, int(pi_package_id))
+                    cart_value += float(pi_price)
 
-    if coupon['coupon_type'] == 1:
-        if coupon['min_cart_value'] <= package['pack_curr_price']:
+            else:
+                # We continue normal flow if coupon_type was not equal to 5.
+                # Check 6
+                # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
+                q = '''
+                    SELECT EPWL.pack_curr_price AS pack_curr_price
+                    FROM eg_coupongroup_package_map AS CPM
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE CPM.coupongroup_id = $1 AND CPM.package_id = $2;
+                    ''' % eg_hosttable_prefix
+                package = await connection.fetchrow(q, coupon['coupongroup_id'], ts_package_id)
+                log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
+                cart_value = package['pack_curr_price']
+                if not package:
+                    DS['error'] = "Coupon is not valid for this package"
+                    return DS
+                #############################
+
+    if coupon['coupon_type'] in [1, 5]:
+        # Below used cart_value variable's value will depend on coupon type.
+        # If coupon type is 1, it will be curr_price of the ts_package in the payment.
+        # If coupon type is 5, it will be total cart value calculated above for all purchasables.
+        if coupon['min_cart_value'] <= cart_value:
             DS['status'] = True
             # Round is used to prevent any bad looking number with decimal
             # And it is needed to exptrapolate to a fixed selling price without decimal, when we are interested on a fixed final price
-            DS['discount'] = round((package['pack_curr_price'] * coupon['percent_discount']) / 100)
+            DS['discount'] = round((cart_value * float(coupon['percent_discount'])) / 100)
             # If % discount exceeds the max, then overwrite with the coupon max applicable value
             # Also there are cases, when max_discount constraint is not applicable. In those cases its kept as 0
             if coupon['max_discount'] and DS['discount'] > coupon['max_discount']:
@@ -3905,16 +3931,35 @@ class PackageActivationCodeAjax(BaseHandler):
 
 # Ajax for updating amount after applying coupon on package
 class CouponApplyAjax(BaseHandler):
-    async def post(self):
-        data = escape.json_decode(self.request.body)
-        pack_id = await self.sanitize_input(data["pack_id"])
-        coupon_code = await self.sanitize_input(data["coupon"])
-        DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, int(pack_id), coupon_code, self.current_user)
-        if DS['status']:
-            resp = {'id': DS['id'], 'discount': DS['discount']}
-            return self.write_api_response(resp)
-        else:
-            return self.write_api_response("", False, DS['error'])
+    async def post(self, version):
+        '''
+        Version 1: This version of the API only sends testseries package details
+        Version 2: In addition to testseries package, this version of the API also sends package details for Personal Interview and Books.
+        So we handle checkCouponDiscount() according to version.
+        '''
+        if version == "1":
+            data = escape.json_decode(self.request.body)
+            pack_id = await self.sanitize_input(data["pack_id"])
+            coupon_code = await self.sanitize_input(data["coupon"])
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
+            if DS['status']:
+                resp = {'id': DS['id'], 'discount': DS['discount']}
+                return self.write_api_response(resp)
+            else:
+                return self.write_api_response("", False, DS['error'])
+
+        elif version == "2":
+            data = escape.json_decode(self.request.body)
+            ts_package_id = await self.sanitize_input(data["ts_package_id"])
+            book_id = await self.sanitize_input(data["book_id"])
+            pi_package_id = await self.sanitize_input(data["pi_package_id"])
+            coupon_code = await self.sanitize_input(data["coupon"])
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            if DS['status']:
+                resp = {'id': DS['id'], 'discount': DS['discount']}
+                return self.write_api_response(resp)
+            else:
+                return self.write_api_response("", False, DS['error'])
 
 
 class PaymentTransitionNologin(BaseHandler):
@@ -3965,7 +4010,7 @@ class OfflineModePrePayment(BaseHandler):
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, pack_id, coupon_code, self.current_user)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = pack_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -4114,8 +4159,8 @@ class PaymentHandler(BaseHandler):
         final_package_name_parts = []
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
-        if ts_package_id is not None and coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, ts_package_id, coupon_code, allot_package_user_id)
+        if coupon_code:
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -4138,8 +4183,7 @@ class PaymentHandler(BaseHandler):
                 db_result_ts_package = await connection.fetchrow(q, ts_package_id)
                 self.settings['log'].info(" ## DB_CALL: Getting Pakage information for %s." % ts_package_id)
                 if db_result_ts_package:
-                    # As mentioned earlier currently coupon discount is applicable to only Testseries package
-                    amount_ts_package = float(db_result_ts_package['pack_curr_price']) - coupon_discount
+                    amount_ts_package = float(db_result_ts_package['pack_curr_price'])
                     final_package_name_parts.append(db_result_ts_package['pack_name'])
 
                 # Revenue relation ship details (As mentioned its only calculated from Testseries package. Hence only calculated when we have it.)
@@ -4179,6 +4223,7 @@ class PaymentHandler(BaseHandler):
 
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book)
+        final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
 
         # Update 'extra_order_data' with current pricing information of the packages when necessary
