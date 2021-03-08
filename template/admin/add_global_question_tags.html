@@ -37,6 +37,10 @@
     .modal-title {
         font-weight: bold;
     }
+    .created_date {
+        color: #847c7cee;
+        font-size: 10px;
+    }
 </style>
 {% end %}
 
@@ -52,14 +56,15 @@
     </div>
     <div class="band" id="add_tag_step">
         <label>
-            Please enter tags name:
+            Enter new tags to be added:
             <select id="tag_name" multiple="true" required></select>
         </label>
         <button type="button" onclick="submitTag();" style="margin-top: 20px; text-align: center;">Add Tags</button>
         <br/>
         <form id="search_tag_form">
-            <label>Search Tag:
-                <input type="text" id="global_tag_search_name" placeholder="Enter Tag name" required/>
+            <label>
+                Search from existing tags:
+                <input type="text" id="global_tag_search_name" required/>
             </label>
             <button type="submit" style="margin-top: 20px; text-align: center;">Search</button>
         </form>

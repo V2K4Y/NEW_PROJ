@@ -3877,8 +3877,26 @@ class GlobalTagging(BaseHandler):
                     LIMIT $1 OFFSET $2;
                     ''' % mod_optional_q
                 db_result_tag_data = await connection.fetch(q, max_items_per_page, offset, *optional_q_args)
+
+            tag_data = dict()
+            for _ in db_result_tag_data:
+                tag_data[_['id']] = [_['tag_name'], str(_['date_created']), _['article_is_null'], list()]
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT que_topic_id, lang_id, COUNT(1) AS total_question
+                    FROM eg_global_question_tag_mapping
+                    WHERE que_topic_id = ANY($1::INT[])
+                    GROUP BY que_topic_id, lang_id
+                    ORDER BY que_topic_id, lang_id;
+                    '''
+                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys())
+            
+            for _ in db_result_total_que_tag_and_lang_wise:
+                tag_data[_['que_topic_id']][3].append([_['lang_id'], _['total_question']])
+
             response_ds = {
-                'tag_data': [[_['id'], _['tag_name'], str(_['date_created']), _['article_is_null']] for _ in db_result_tag_data],
+                'tag_data': tag_data,
                 'total_rows': db_result_tag_data[0]['total_row_count'] if db_result_tag_data else 0,
             }
             return self.write_api_response(response_ds)
