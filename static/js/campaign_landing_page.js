@@ -430,7 +430,7 @@
 					$scope.current_affairs_count = current_affairs_count;
 					$scope.topic_wise_test_count = topic_wise_test_count;
 					if($scope.book_details !== null) {
-						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_image}`;
+						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
 					} 
 					if($scope.package.ts_package) {
 						$("#ts_quiz_section_mb").css('width', '570px');
