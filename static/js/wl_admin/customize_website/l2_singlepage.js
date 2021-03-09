@@ -1,7 +1,14 @@
 "use strict";
 //###################
-var CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
-var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
+let CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
+let NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
+let PRIVILEDGE_CLIENT = false;
+
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
 //###################
 window.onload = init();
 
@@ -32,6 +39,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
     request_ds['page'] = page_id;
     $.getJSON(url, request_ds, function (resp) {
         // Update the global variable `CLIENT_JSON_BASE_FOLDER`. This will be used to form the full path of JSON
+        PRIVILEDGE_CLIENT = resp.result.data.priviledge_client;
         CLIENT_JSON_BASE_FOLDER = resp.result.data.base_folder;
         let json_data_for_table = resp.result.data; 
 
@@ -66,13 +74,25 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         }
         // Separator for l0_name, l1_name & l2_name
         $.each(filter_data, function (idx, l2_info) {
+            let edit_btn_html = ``;
+            let article_count_html = ``;
+            let show_btn_html = ``;
+            // Below logic handles edit button functionality and text for priviledge and other WL clients.
+            if(PRIVILEDGE_CLIENT) {
+                edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
+                article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
+            } else {
+                edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
+                show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
+            }
             html += `
                 <tr>
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
-                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, l2_info.length-1).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    ${article_count_html}
                     <td class="align-middle">
-                        <button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>
-                        <button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>
+                        ${show_btn_html}
+                        ${edit_btn_html}
                     </td>
                 </tr>`;
         });
@@ -82,6 +102,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                     <tr>
                         <th class="align-middle">#</th>
                         <th class="align-middle">Page Location</th>
+                        ${PRIVILEDGE_CLIENT ? `<th class="align-middle">Articles Count</th>` : ''}
                         <th class="align-middle">Action</th>
                     </tr>
                 </thead>
@@ -152,10 +173,10 @@ function createNewL2SingleDescription(called_via_modal=false) {
         if(getting_edited) {
             if(called_via_modal) {
                 prepareInnerEditingCard(l2_id, getting_edited);
-                $('.modal').modal("hide");
+                $('#submitModal').modal("hide");
             } else {
                 // Get modal confirmation first
-                $('.modal').modal("show");
+                $('#submitModal').modal("show");
             }
         } else {
             // New creation case
@@ -263,7 +284,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                 </div>
             </div>
             <div class="form-group text-center">
-                <button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${slide_id}" onclick="deleteSlide(this);">Delete</button>
+                ${!PRIVILEDGE_CLIENT ? `<button class="delete_field btn btn-sm btn-outline-danger" type="button" id="delete_field_${slide_id}" onclick="deleteSlide(this);">Delete</button>` : ''}
             </div>
         </div>`;
         $('#edit_page_layout').append(html);
@@ -409,6 +430,10 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     // Append 2 keys `slide_id` & `l2_id`` in POST form data. This will help server to get the right keys from POST data
     formData.append('slide_ids', JSON.stringify(slide_ids));
     formData.append('l2_id', l2_id);
+    // Append article_id only in case of priviledge client
+    if(PRIVILEDGE_CLIENT) {
+        formData.append('article_id', $('#article_id_getting_edited').val());
+    }
     // #########################################################################
     // Submit data
     if(!page_edit ^ meta_edit ^ keys_edit) {
@@ -419,7 +444,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     let update_type = page_edit ? 1 : (meta_edit ? 2 : (keys_edit ? 3 : 0));
     formData.append('update_type', update_type);
 
-    let url = `/api/v1/wl_admin/ajax_L2_single_page_description`;
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_exampage_details`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -613,4 +638,241 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     var style_issue_cleaned = cleanHtmlAndMakeTableResponsive(pasted_text);
     document.execCommand('insertText', false, style_issue_cleaned);
     el.preventDefault();
+}
+
+function getArticles(l2_id, l2_name, page_id = 1) {
+    // Get articles of the L2 id passed
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_articles_data&l2_id=${l2_id}&page_id=${page_id}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            let articles_data = response.result.data.paged_results;
+            let html = generateArticlesHtml(articles_data, l2_id, page_id);
+            let html_footer = "";
+            let no_of_pages = response.result.data.page_count;
+            if(no_of_pages > 1) {
+                // Show pagination only if "no_of_pages" is more than 1
+                let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                $.each (pages_with_pagination, function(_, data) {
+                    if (isNaN(data)) {
+                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                    } else {
+                        html_footer += `
+                            <li onclick="getArticles(${l2_id}, '${l2_name}', ${data})" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                <a class="page-link">${data}</a>
+                            </li>`;
+                    }
+                });
+                html_footer = `
+                    <nav aria-label="..." style="float:right;">
+                        <ul class="pagination flex-wrap">
+                            ${html_footer}
+                        </ul>
+                    </nav>`;
+            }
+            html = `
+                <div class="modal-header">
+                    <h5 class="modal-title">${l2_name} Articles List</h5>
+                    <div style="text-align:right; margin-bottom:10px; margin-left:350px;">
+                        <button class="btn btn-sm btn-success" type="button" onclick="prepareArticleEditingCard(${l2_id})">
+                            <i class="fa fa-plus"></i> Add New Article
+                        </button>
+                    </div>
+                    <div style="text-align:right; margin-bottom:10px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body">
+
+                    <div class="container" style="text-align:left;">${html}</div>
+                </div>
+                <div class="modal-footer">
+                    ${html_footer}
+                </div>`;
+            $('#article_details .modal-content').html(html);
+            $('#article_details').modal();
+            initializeSelectPicker();
+        }
+    });
+}
+
+function generateArticlesHtml(articles_data, l2_id, current_page) {
+    let table_html = ``;
+    $.each(articles_data, function (index, article) {
+        table_html += `
+            <tr>
+                <td>${index + 1 + (current_page - 1) * 10}</td>
+                <td>
+                    <div>${article[1]}</div>
+                    <div class="small text-muted">Last Updated: ${getTimeDifferenceFromCurrentTime(article[3])}</div>
+                </td>
+                <td>
+                    <select class="selectpicker" multiple data-done-button="true" data-width="11em" data-container="body">
+                        <optgroup label="Status" data-max-options="1">
+                            <option value="published" ${article[2] == 9 ? 'selected' : ''}>Published</option>
+                            <option value="in_review" ${article[2] == 7 ? 'selected' : ''}>In Review</option>
+                            <option value="archived" ${article[2] == 5 ? 'selected' : ''}>Archived</option>
+                        </optgroup>
+                    </select>
+                    <!-- Store aticled ID to be used to update database -->
+                    <input style="display:none" value="${article[0]}">
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-warning" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)">Edit</button>
+                </td>
+            </tr>`;
+    });
+    table_html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Article Title</th>
+                    <th>Article Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>${table_html}</tbody>
+        </table>`;
+    return table_html;
+}
+
+function prepareArticleEditingCard( l2_id, article_id, getting_edited) {
+    $('.card_001').hide();
+    $('#card_3').hide();
+    $('#step_2').fadeIn(1000);
+    $('#l2_id_getting_edited').val(l2_id);
+    $('#article_id_getting_edited').val(article_id);
+    $('#article_details').modal('hide');
+
+    if(getting_edited) {
+        let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_articles_data&article_id=${article_id}`;
+        $.get(url, function(response) {
+            if(response.status) {
+                let article_data = response.result.data;
+                addSlide(article_data[1], article_data[0], article_data[2]);
+                updateMetaFormDataFromHTML(article_data[3]);
+            }
+        });
+    }else {
+        // Just add a slide for Article if not being edited.
+        addSlide();
+    }
+
+    // Obtain hierarchy info from table
+    let l2_location_html = $(`#l2_location_${l2_id}`).html();
+    // #########################################################################
+    // This block of code adds L2 location to article cards as shown in L2 list table 
+    let l2_location_html_1 = `<span style="font-size: large;">Article Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    let l2_location_html_2 = `<span style="font-size: large;">Meta Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    // #########################################################################
+    $('#step_2 .data_card .card-header').html(l2_location_html_1);
+    $('#step_2 .meta_card .card-header').html(l2_location_html_2);
+}
+
+function initializeSelectPicker() {
+    // Initialize bootstrap select to each select dropdown
+    $('.selectpicker').selectpicker({
+        noneSelectedText: ''
+    });
+    // When select dropdown show add two button for "apply" and "close" at the end
+    $('.selectpicker').on('shown.bs.select', function() {
+        $( ".bs-donebutton" ).html(`
+            <div class="btn-group btn-block">
+                <button type="button" class="btn btn-sm btn-light btn-bs-apply">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-cancel">Cancel</button>
+            </div>`
+        );
+    });
+
+    $('.selectpicker').on('hide.bs.select', function(e, target_event) {
+        if(target_event.clickEvent != null && $(target_event.clickEvent.target).hasClass('btn-bs-apply')) {
+            // update dropdown and save changes to database if apply button is clicked
+            updateArticleVisibility(this);
+        } else {
+            // Trigger cancel button on dropdown hide so that unsaved changes made in dropdown can be reset
+            resetArticleStatusDropdown(this);
+        }
+    });
+}
+
+function updateArticleVisibility(article_select) {
+    // Function to update visibility of article in database
+    let selected_option = $(article_select).val();
+    let article_visibility = null;
+
+    if(selected_option.length) {
+        article_visibility = selected_option[0];
+    } else {
+        generateAlert(false, "Please select a visibility option.");
+        resetArticleStatusDropdown(article_select);
+        return;
+    }
+    if(article_visibility) {
+        // Prepare for API call
+        let article_id = $(article_select).parent().parent().children('input').val();
+        let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_article_visibility&article_id=${article_id}&article_visibility=${article_visibility}`;
+
+        $.post(url, function(response) {
+            if(response.status) {
+                // Trigger change only if value gets successfully updated in database
+                $(article_select).triggerNative('change');
+            } else {
+                resetArticleStatusDropdown(article_select);
+            }
+            generateAlert(response.status, response.msg);
+        }).fail(function() {
+            generateAlert(false, "Server Side Error.");
+            resetArticleStatusDropdown(article_select);
+        })
+    }
+}
+
+function resetArticleStatusDropdown(article_select) {
+    // Reset visibility dropdown in case cancel button is clicked
+    // Get title text from dropdown button
+    let dropdown_title_value_list = $(article_select).parent().children('.dropdown-toggle').attr('title').split(' ');
+
+    // Get previous selected option values
+    let previous_selected_values = [];
+    $.each(dropdown_title_value_list, function(_, text) {
+        let selected_value = $(article_select).find(`option:contains('${text.trim()}')`).val();
+        previous_selected_values.push(selected_value);
+    });
+    // Select option
+    $(article_select).val(previous_selected_values);
+    // Refresh selectpicker to update value
+    $(article_select).selectpicker('refresh');
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function getTimeDifferenceFromCurrentTime(date) {
+    date = getStandardDate(date);
+    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    var unit_val = 0;
+    if(difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+    } else if(difference_ms < CONST_MONTH) {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_MONTH);
+        return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
+    }
 }
