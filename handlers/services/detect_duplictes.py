@@ -124,7 +124,13 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
                             # These are subjective questions and don't have options
                             processed_que = preprocessText(que_data['q_string'])
                         else:
-                            processed_que = preprocessText(que_data['q_string'] + que_data['q_option'][0])
+                            # Here we are following below steps to find duplicate questions
+                            # 1. We preprocessText for each q_option availabe in que_node and append them in sorted_options_array list
+                            # 2. We sort the array of sorted_options_array
+                            # 3. We use the first option from sorted_options_array and que text to compare for similar questions
+                            sorted_options_array = [preprocessText(option_text) for option_text in que_data['q_option']]
+                            sorted_options_array = sorted(sorted_options_array)
+                            processed_que = preprocessText(que_data['q_string']) + sorted_options_array[0]
                         que_hash = getStringHash(processed_que)                                                     # "que_hash" is useful to detect sameness
                         location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
                         if que_hash in data_mappings:

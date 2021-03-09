@@ -180,7 +180,8 @@
                     function(response) {        // Success response
                         if (response.status) {
                             if ('trending_l2s' in response.data.result.data) {
-                                $scope.popularExamsData = JSON.parse(response.data.result.data.trending_l2s);
+                                let exams_for_web_view = JSON.parse(response.data.result.data.trending_l2s);
+                                $scope.popularExamsData = exams_for_web_view.slice(0,10)
                             }
                         }
                         modifyAtagForIframe();

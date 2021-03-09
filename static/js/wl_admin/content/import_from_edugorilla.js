@@ -231,7 +231,13 @@ function submitAction() {
             addOfferForL0();
         },
         error: function (xhr, status, err) {
-            alert('Somethinhg went wrong.');
+            if(xhr.status == 504) {
+                // Check if server has responded with gateway timeout error. If it has then show custom alert.
+                alert('Server is taking long to import all selected tests, All selected tests will be imported to your portal in some time.');
+                formSuccessAction();
+            }else {
+                alert('Something went wrong.');
+            }
         }
     });
 }

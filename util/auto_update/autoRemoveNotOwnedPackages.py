@@ -74,7 +74,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [7813, 7906],
         [7911, 9397],
         [9408, 9443],
-        [9452, 9466]
+        [2136, 2144],
+        [2169, 2171],
+        [2263, 2265],
+        [2293, 2298],
+        [9452, 9466],
+        [9475, 9486]
     ]
 
     all_l3_packages = [
@@ -89,17 +94,20 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
         *premium_packages,
-        [2121, 2153],                   # Combo L2 packages
-        [2163, 2183],                   # Combo L2 packages
-        [2257, 2277],                   # Combo L2 packages
-        [2278, 2301],                   # Combo Tri Packages
-        [2306, 2320],                   # Combo L2 Packages
-        [3792, 3806],
-        # Below are the L2 packages for SNAP (l2_id: 8) and TISS-NET (l2_id: 255)
+        [2121, 2135],               # Combo/Tri L2 packages
+        [2145, 2153],               # Combo/Tri L2 packages
+        [2163, 2168],               # Combo/Tri L2 packages
+        [2172, 2183],               # Combo/Tri L2 packages
+        [2257, 2262],               # Combo/Tri L2 packages
+        [2266, 2292],               # Combo/Tri L2 packages
+        [2299, 2301],               # Combo/Tri L2 packages
+        [2306, 2320],               # Combo/Tri L2 packages
+        [3792, 3806],               # Combo/Tri L2 packages
+        # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693), MHT CET - LLB (3 Years) (l2_id: 1710), CLAT (UG) (l2_id: 234)
         # Currently its added because we are experimenting with custom L2 packages for them.
-        [2687, 2687], [3046, 3046], [3407, 3407], [3754, 3754], [9056, 9056], [9118, 9118],
-        # Exclusive L2 packages for exams in L1: "CSIR NET" & "UGC NET"
-        [1019, 1020], [1080, 1111], [1113, 1129], [1147, 1163], [1169, 1188], [2338, 2349], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9452, 9466],
+        [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469], [9472, 9474], [8481, 8481], [2566, 2566], [3290, 3290],
+        # Exclusive L2 packages of validity 30, 90, 365 days for exams in L1: "CSIR NET" & "UGC NET"
+        [1019, 1020], [1080, 1111], [1113, 1129], [1151, 1151], [1169, 1170], [1172, 1174], [1176, 1178], [1180, 1182], [1184, 1186], [1188, 1188], [2338, 2344], [2346, 2346], [2348, 2348], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9455, 9456], [9458, 9460], [9462, 9464], [9466, 9466],
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
@@ -509,6 +517,31 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         329: {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # testseries.io
+        380: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # app.onlinepcmb.com
+        395: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9471, 9471],           # Premium package 9 month validity. We haven't yet kept it in "premium_packages" as we are not promoting it for anyone and this client got created it for himself.
+                *premium_packages
+            ]
+        },
+        # testseries.studypoint360.com
+        405: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': [
                 *premium_packages
             ]

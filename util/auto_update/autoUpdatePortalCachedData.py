@@ -33,7 +33,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 # Number of days listed here is represented in days dropdown of wl_admin homepage graph.
 WL_ADMIN_HOMEPAGE_GRAPH_DROPDOWN_DAYS = [1, 3, 7, 14, 30, 60, 90, 180, 365]
 # Path to default "L2_exam" image which will be used if the "L2_exam_image_url" is not defined
-DEFAULT_L2_IMAGE_PATH = 'static/images/default_exam.png'
+DEFAULT_L2_IMAGE_PATH = '/static/images/default_exam.png'
 
 
 def getCurrentTime():
@@ -85,16 +85,17 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
     mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
     async with pool.acquire() as connection:
+        # Exam images will be taken from client table means exam subscription table if there is no image url then image url will be taken from global table eg_exams
         q = '''
-            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url, COUNT(1) AS attempted_count
+            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, (CASE WHEN LL2.image_url IS NOT NULL THEN LL2.image_url ELSE L2.image_url END) AS image_url, COUNT(1) AS attempted_count
             FROM eg_%s_user_report AS UR
-            INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
-            INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID=L4.ID
-            INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
+            INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             %s
-            GROUP BY L2.ID
+            GROUP BY L2.ID, LL2.image_url
             ORDER BY attempted_count DESC LIMIT %s
             ''' % (wlc['id'], wlc['id'], wlc['id'], mod_optional_q, limit)
         l2s_data = await connection.fetch(q, *optional_q_args)
@@ -134,7 +135,7 @@ async def main():
                     q = '''
                         SELECT x1.total_exams, x2.total_tests FROM
                             (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2) AS x1,
-                            (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level=4)) AS x2
+                            (SELECT COUNT(1) as total_tests FROM eg_tests WHERE section_id IN (SELECT ID FROM eg_%s_section_subscription WHERE level = 4)) AS x2
                         ''' % (wlc['id'], wlc['id'])
                     total_exam_tests = await connection.fetchrow(q)
 
@@ -155,7 +156,7 @@ async def main():
 
                     ######################################################################
                     # Metric 3: Get trending "l2_id", "l2_name", "total_attempted" and "image_url"
-                    l2_limit = 10
+                    l2_limit = 12
                     trending_l2s_in_last_four_days, trending_l2_ids = await fetchL2Details(pool, wlc, l2_limit, for_last_four_days=True)
                     remaining_l2_limit = l2_limit - len(trending_l2s_in_last_four_days) 
                     remaining_trending_l2s, remaining_trending_l2_ids = await fetchL2Details(pool, wlc, remaining_l2_limit, escape_l2_ids=trending_l2_ids)
@@ -189,8 +190,8 @@ async def main():
                             INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                            INNER JOIN eg_xda_devices AS XDA ON XDA.ID=EU.xda_device_id
-                            INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                            INNER JOIN eg_xda_devices AS XDA ON XDA.ID = EU.xda_device_id
+                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                             WHERE UR.date_submitted BETWEEN $1 AND $2 AND ETM.test_free=true
                             GROUP BY(L2.ID, XDA.ID);
                             ''' % (wlc['id'], wlc['id'])
@@ -214,10 +215,10 @@ async def main():
                             q = '''
                                 SELECT L1.exam_name AS L1_name, L2.exam_name AS L2_name, DATE_TRUNC('%s', UR.date_submitted at time zone '-05:30')::TEXT AS truncated_date, COUNT(1)
                                 FROM eg_%s_user_report AS UR
-                                INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
-                                INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                                INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-                                INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                                INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+                                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                                INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                                 WHERE UR.date_submitted BETWEEN $1 AND $2
                                 GROUP BY L1.ID, L2.ID, truncated_date
                                 ORDER BY truncated_date;

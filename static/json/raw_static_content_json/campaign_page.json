@@ -1,0 +1,266 @@
+{
+    "available_langs": ["1", "2"],
+    "content": {
+        "sub_header_timer":{
+            "2":["ऑफर की वैद्यता", "दिन", "घंटे", "मिनट", "सेकंड"],
+            "1":["Offer valid till", "Days", "Hours", "Minutes", "Seconds"]
+        },
+        "package_heading": {
+            "2": ["हमारे साथ तैयारी कीजिए और",
+                 "की मेरिट लिस्ट में अपना नाम दर्ज कराएं।"],
+            "1": [
+                "We see a seat in",
+                "with your name on it!"]
+        },
+        "package_desc": {
+            "2": ["टेस्ट सीरीज", 
+                "मॉक टेस्ट", 
+                "पिछले वर्ष के प्रश्न पत्र", 
+                "विषयवार परीक्षण",
+                "अनुभागीय टेस्ट",
+                "करेंट अफेयर्स",
+                "मॉक इंटरव्यू",
+                "दैनिक ख़बरें और क़्विज",
+                "किताबें"
+            ],
+            "1": ["Test Series",
+                "Mock Tests",
+                "Previous Year Paper",
+                "Topic wise Tests",
+                "Sectional Tests",
+                "Current Affairs",
+                "Mock Interviews",
+                "Daily News and Quizzes",
+                "Books"]
+        },
+        "test_series_desc": {
+            "2": [
+                "टेस्ट सीरीज",
+                "तैयार हो जाइए",
+                "की मेरिट लिस्ट में आने के लिए। गहन शोध के बाद तैयार किए गए मॉक टेस्ट और अनुभागीय टेस्ट के साथ।"
+            ],
+            "1": [
+                "Test Series",
+                "Get ready to clear the merit in", 
+                ", by practicing our thoroughly researched Mock Tests available along with Sectional Tests."
+            ]
+        },
+        "books_desc": {
+            "2": [
+                "किताब",
+                "हमारे सबसे बेहतरीन मॉक टेस्ट अब किताबों में भी उपलब्ध हैं।"
+            ],
+            "1": [
+                "Books",
+                "Prefer Books? Our Cut above content now available in Physical Books Format. Your Success is our First and Last Priority."
+            ]
+        },
+        "mock_interview_desc": {
+            "2": ["मॉक इंटरव्यू", "इंटरव्यू में घबराना एक आम बात हैं, मगर अब और नहीं।", "के  इंटरव्यू में पूछे जाने वाले सबसे मुश्किल सवालों के लिए हमारे साथ तैयारी कीजिए।"],
+            "1": [
+                "Mock Interview",
+                "Nervous during", 
+                "Interview Round? It's perfectly normal. But bear it no more. Practice with our Interviewers and be ready for all the hard-hitting questions."
+            ]
+        },
+        "test_series_content": {
+            "2": [
+                "टेस्ट सीरीज",
+                "टेस्ट सीरीज़ प्राप्त करें",
+                "प्रशन",
+                "अंग्रेजी और हिंदी में उपलब्ध है"
+            ],
+            "1": [
+                "Test Series",
+                "Get Online Test Series",
+                "Questions",
+                "Available in English and Hindi"
+            ]
+        },
+        "book_content": {
+            "2": [
+                "किताबें",
+                "किताबों के साथ",
+                "",
+                "हार्ड कवर",
+                "उत्तम गुणवत्ता",
+                "शोध किए हुए प्रश्न",
+                "समझने में आसान",
+                "की तैयारी करना चाहते है?",
+                "4 दिन की डिलीवरी के तहत मुफ्त शिपिंग"
+            ],
+            "1": [
+                "Books",
+                "Prefer Books for",
+                "",
+                "Hardcover Book",
+                "Top-Notch Quality",
+                "Well Researched Content",
+                "Detailed Solution",
+                "?",
+                "Free shipping under 4 day delivery"
+            ]
+        },
+        "mock_interview_content": {
+            "2": ["मॉक इंटरव्यू",
+                "अपने अंदर से",
+                "के इंटरव्यू राउंड का डर हटाइए।",
+                "हमारे मॉक इंटरव्यू आपको",
+                "के इंटरव्यू में सफ़लता पाने में मदद करेंगे।",
+                "इंटरव्यू के अनुरूप व्यवहार",
+                "प्रश्न खास आप पर आधारित",
+                "तरीके और सुझाव",
+                "और भी बहुत कुछ...",
+                "खुद पर संदेह को कहें अलविदा",
+                "अभी हमारे मॉक इंटरव्यू से जुड़िये!"
+            ],
+            "1": [
+                "Mock Interviews",
+                "Fear the",
+                "round no more!",
+                "Our Interviewers are here to help you crack",
+                "Interview round",
+                "Interview Etiquettes",
+                "Questioning centric to you and Back & Forth",
+                "Tips and Tricks",
+                "and much more....",
+                "Bid Farewell to Your Low Confident Self",
+                "Join our Mock Interview Session",
+                "Now!"
+            ]
+        },
+        "testimonial": {
+            "2": [
+                "छात्रों द्वारा पसंद किया गया"
+            ],
+            "1": [
+                "Loved by the students"
+            ]
+        },
+        "testimonial_data": {
+            "2": [
+                [
+                    "राहुल चौधरी",
+                    "कोलकाता, भारत",
+                    "मैं",
+                    "की तैयारी कैसे करूँ इस बात को लेकर मैं बहुत ही परेशान था क्योंकि",
+                    "के बारे में ज्यादा लोगों को जानकारी नहीं हैं। इस वजह से मुझे अपनी तैयारी के लिए सही चीज़े नहीं मिल पा रही थी। मगर फिर मुझे EduGorilla के बारे में पता चला और ये मुझे बहुत ही फायदेमंद लगी। EduGorilla पर उपलब्ध ऑनलाइन मॉक टेस्ट और किताबों ने मेरी तैयारी में बहुत मदद की। उम्मीद है कि मैं TISS NET की कट ऑफ़ को अपने पहले ही प्रयास में पार कर लूंगा। मेरी",
+                    "की तैयारी में मदद करने के लिए शुक्रिया EduGorilla।"
+                ],
+                [
+                    "आकाश मिश्रा",
+                    "लखनऊ, भारत",
+                    "पिछले साल मैं",
+                    "के इंटरव्यू राउंड में बाहर हो गया था। मैं इंटरव्यू देने में बहुत ही घबराहट महसूस करता था, फिर मेरे दोस्त ने मुझे EduGorilla के बारे में बताया और मैंने EduGorilla के मॉक इंटरव्यू से अपनी तैयारी की, जिसका मुझे बहुत फायदा हुआ है। अब मैं इंटरव्यू देने में किसी भी तरह से घबराता नहीं हूँ और सारे सवालों के जवाब बिल्कुल ही सहजता और आत्मविश्वास के साथ देता हूँ। इस बार मेरा",
+                    "का इंटरव्यू बहुत ही अच्छा गया हैं। मुझे इंटरव्यू में सहायता प्रदान करें के लिए EduGorilla का मैं दिल से धन्यवाद करता हैं।"
+                ],
+                [
+                    "स्तुति जायसवाल",
+                    "चेन्नई, भारत",
+                    "मुझे अपनी परीक्षा की तैयारियां किताबों के साथ करना ज्यादा पसंद है लेकिन मुझे अपने आस पास के मार्केट में",
+                    "की परीक्षा के लिए कोई अच्छी किताब नहीं मिल रही थी। फिर एक दिन मुझे EduGorilla के किताबों के बारे में पता चला और मैंने उन किताबों को मंगवाकर उनसे तैयारी शुरू की। इन किताबों ने मुझे मेरी तैयारी में बहुत मदद की EduGorilla की किताबों में जो प्रश्न दिए है वो बहुत ही अच्छे हैं। किताबों ने मुझे इस परीक्षा में बहुत मदद की।"
+                ],
+                [
+                    "गौतम नेगी",
+                    "बैंगलोर, भारत",
+                    "मैं पिछले कई सालों से",
+                    "के लिए तैयारी के लिए कई ऑनलाइन परीक्षा तैयारी प्लेटफॉर्म्स से तैयारी कर रहा था लेकिन मुझे सफलता नहीं मिल पा रही थी। अभी कुछ समय पहले ही मुझे EduGorilla के बारे में पता चला। EduGorilla के ऑनलाइन मॉक टेस्ट सीरीज बहुत ही उम्दा तरीके से बनाई गई है। मॉक टेस्ट में पूछे गए प्रश्न इस तरह से बनाए गए है कि आप प्रश्नों को हल करने की अपनी क्षमता भी बढ़ाते जाते है। मॉक टेस्ट के साथ साथ EduGorilla  पर उपलब्ध किताबें और इंटरव्यू भी बहुत ही बेहतरीन हैं। EduGorilla के इंटरव्यू से मुझे",
+                    "के इंटरव्यू की तैयारी में काफ़ी मदद मिली है।"
+                ]
+            ],
+            "1": [
+                [
+                    "Rahul Chowdhury",
+                    "Kolkata, India",
+                    "I have been preparing for",
+                    "for quite some time now, and ever I have recently started preparing through EduGorilla's",
+                    "package. Thanks to their Online Mocks and Interview Sessions, I feel a lot more confident regarding my preparation than I have felt ever before. And I feel like this time",
+                    "is going to be mine! Wish me luck and Thank you EG!"
+                ],
+                [
+                    "Aakash Mishra",
+                    "Lucknow, India",
+                    "There aren't many books available in the market for",
+                    ", which has been a problem for me. Thankfully, EduGorilla provides us the option of both Books as well as Online Mocks and also Mock Interviews now which has prepared me for not only the written but also for the Interview Round. EduGorilla covers all aspects of the",
+                    "prep and is a must-have for aspirants looking to beat the exam in one attempt."
+                ],
+                [
+                    "Stuti Jaiswal",
+                    "Chennai, India",
+                    "I often faced difficulty in the Interview round of",
+                    ", a lot more than the written stage, because I was not very good at communications and had no idea regarding the strategy for interviews. EduGorilla's Mock Interviews are literally made for students like me, who need thorough practice for the interviews and guidance in order to lay a lasting impression on the interviewer."
+                ],
+                [
+                    "Gautam Negi",
+                    "Banglore, India",
+                    "Being my 1st attempt at",
+                    ", I was very confused initially as to where to go for my preparations. Since it is not a very popular exam, quality content was very hard to find. EduGorilla came as a true helper to me. It gave me the best quality content for my preparations through Mock Test Series and Books, and now I feel fully prepared and confident to face",
+                    "this year."
+                ]
+            ]
+        },
+        "trusted_by": {
+            "2": [
+                "छात्रों के बीच प्रतिष्ठित",
+                "2 करोड़ से ज़्यादा छात्रों का भरोसा",
+                "उनके सपनों पर हमारा भरोसा है।"
+
+            ],
+            "1": [
+                "TRUSTED BY",
+                "2 Crore Aspirants",
+                "Trust us with their dreams."
+            ]
+        },
+        "mobile_app": {
+            "2": ["अपने मोबाइल से", "के लिए तैयारी करें।","डाउनलोड करिए EduGorilla का मोबाइल एप्प", "", "अभी ख़रीदे"],
+            "1": [
+                "Learn anytime",
+                "Anywhere...",
+                "Download EduGorilla app on your mobile",
+                "",
+                "Buy Now"
+            ]
+        },
+        "sticky_footer": {
+            "2": [
+                "पास कीजिए",
+                "एक प्रयास में",
+                "अभी ख़रीदे",
+                "ऑफर सीमित समय के लिए!!",
+                "लोकप्रिय",
+                "रेटिंग्स"
+            ],
+            "1": [
+                "CRACK",
+                "IN JUST ONE ATTEMPT",
+                "Buy Now",
+                "Limited Time Offer!!",
+                "Bestseller",
+                "Ratings"
+            ]
+        },
+        "media_highlights": {
+            "2": [
+                "जैसा देखा गया"
+            ],
+            "1": [
+                "As seen on"
+            ]
+        },
+        "news_and_quizzes": {
+            "2": [
+                "क्विज़",
+                "दैनिक समाचार, करंट अफेयर्स और क्विज़ प्राप्त करें।",
+                "करंट अफेयर्स और ",
+                "दैनिक क्विज़ प्राप्त करें।"
+            ],
+            "1": [
+                "Quizzes",
+                "Get daily News, Current Affairs and Quizzes.",
+                "Current Affairs and ",
+                "Get daily Quizzes."
+            ]
+        }
+    }
+}

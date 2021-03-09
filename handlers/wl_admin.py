@@ -35,7 +35,8 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'meta': ('homepage_title'),
         'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
-        'file_meta_keys': ('img')
+        'file_meta_keys': ('img'),
+        'custom_header': ('header_background_color')
     }
 }
 SETTINGS_META_KEYS = {
@@ -43,7 +44,7 @@ SETTINGS_META_KEYS = {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon'),
         'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
-        'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id'),
+        'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
@@ -115,7 +116,7 @@ class ImportFromDoc(BaseHandler):
             import_msg = self.get_argument('import_msg', '')
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3";
+                    q = "UPDATE eg_all_imports SET import_status = $1, msg = $2 WHERE ID = $3;"
                     await connection.execute(q, import_status, import_msg, import_id)
             self.write_api_response(1)
         elif action == "update_l5_id":
@@ -128,32 +129,48 @@ class ImportFromDoc(BaseHandler):
             L5_id = int(self.get_argument('L5_id'))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2";
+                    q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2;"
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
         elif action == "submit_docx_to_import":
-            resposne_ds = dict()
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')
             L3_id               = self.get_body_argument('L3')
             L4_id               = self.get_body_argument('L4')
             test_name           = self.get_body_argument('test_name')
-            section_name        = self.get_body_argument('section_name')
+            section_name        = self.get_body_arguments('section_name')
             duration            = self.get_body_argument('duration')
             lang_supported      = self.get_body_argument('lang_supported')
-            positiveMarks       = self.get_body_argument('positiveMarks')
-            negativeMarks       = self.get_body_argument('negativeMarks')
+            positiveMarks       = self.get_body_arguments('positiveMarks')
+            negativeMarks       = self.get_body_arguments('negativeMarks')
             origin_source       = self.get_body_argument('origin_source')
             base_api_url        = self.get_body_argument('base_api_url')
-            uploadDocFile       = self.request.files['uploadDocFile'][0]
-            eg_hosttable_prefix = self.eg_hosttable_prefix
+            uploadDocFile       = self.request.files['uploadDocFile']
 
-            fname = uploadDocFile['filename']
-            extn = os.path.splitext(fname)[1]
-            if extn != ".docx":
-                resposne_ds['status'] = False
-                resposne_ds['msg'] = "Invalid File. Please select a Doc File."
+            # Check that correct marks are provided
+            try:
+                for marks in positiveMarks:
+                    max_marks = float(marks)
+                    if max_marks <= 0:
+                        return self.write_api_response("", False, "+ve marks cannot be negative or zero!")
+                for marks in negativeMarks:
+                    neg_marks = float(marks)
+                    if neg_marks < 0:
+                        return self.write_api_response("", False, "-ve marks cannot be negative!")
+            except:
+                return self.write_api_response("", False, "Invalid marking provided!")
+
+            finalFname_list, wrong_extension = list(), False
+            for idx in range(len(uploadDocFile)):
+                # In this loop we are checking if any of the uploaded files are not in docx format/extension.
+                fname = uploadDocFile[idx]['filename']
+                extn = os.path.splitext(fname)[1]
+                if extn != ".docx":
+                    wrong_extension = True
+
+            if wrong_extension:
+                return self.write_api_response("", False, "Invalid File. Please select a Doc File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0
@@ -170,14 +187,18 @@ class ImportFromDoc(BaseHandler):
                 if not os.path.exists(docx_file_folder_path):
                     os.mkdir(docx_file_folder_path)
 
-                uploadDocFileData = uploadDocFile['body']
+                for idx in range(len(uploadDocFile)):
+                    # In this loop we are saving a file for each uploaded section data file.
+                    uploadDocFileData = uploadDocFile[idx]['body']
+                    finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                    # Get Final path for the doc file
+                    docx_file_path = docx_file_folder_path + finalFname
 
-                finalFname = (await IOLoop.current().run_in_executor(None, uuid4)).hex + extn
+                    with open(docx_file_path, 'wb') as fh:
+                        fh.write(uploadDocFileData)
 
-                docx_file_path = docx_file_folder_path + finalFname
-
-                with open(docx_file_path, 'wb') as fh:
-                    fh.write(uploadDocFileData)
+                    # Append final file name to the list we declared above.
+                    finalFname_list.append(finalFname)
 
                 testData = {
                         "L0_id" : L0_id,
@@ -193,10 +214,9 @@ class ImportFromDoc(BaseHandler):
                         "negativeMarks" : negativeMarks,
                         "origin_source" : origin_source,
                         "docx_file_folder_path" : docx_file_folder_path,
-                        "finalFname" : finalFname,
-                        "docx_file_path" : docx_file_path,
+                        "finalFname_list" : finalFname_list,
                         "base_api_url" : base_api_url,
-                        "eg_hosttable_prefix" : eg_hosttable_prefix
+                        "eg_hosttable_prefix" : origin_wl_id
                         }
 
                 data = {
@@ -208,9 +228,7 @@ class ImportFromDoc(BaseHandler):
                 # This url is used here to convert doc file in json  
                 agent_url = 'http://localhost:%s/import_docx_process' % os.getenv('BROADCAST_AGENT_PORT')
                 await externalServices(self.settings['log'], agent_url, data)
-                resposne_ds['status'] = True
-                resposne_ds['msg'] = "File is uploaded Successfully!!"
-            self.write_api_response(resposne_ds)
+            self.write_api_response(1)
 
 class PackagesView(BaseHandler):
     @userLevel6
@@ -271,13 +289,13 @@ class OrderStatus(BaseHandler):
             if status_filter == 'complete':
                 # Only get orders which are marked as completed.
                 q = '''
-                    (((PT.book_id IS NOT NULL AND PT.order_status_book) AND (PT.pi_package_id IS NOT NULL AND PT.order_status_pi)) OR
-                    ((PT.book_id IS NULL AND NOT PT.order_status_book) AND (PT.pi_package_id IS NOT NULL AND PT.order_status_pi)) OR
-                    ((PT.book_id IS NOT NULL AND PT.order_status_book) AND (PT.pi_package_id IS NULL AND NOT PT.order_status_pi)))
+                    ((PT.book_id IS NOT NULL AND PT.order_status_book IS NOT NULL AND PT.pi_package_id IS NOT NULL AND PT.order_status_pi) OR
+                    (PT.book_id IS NULL AND PT.pi_package_id IS NOT NULL AND PT.order_status_pi) OR
+                    (PT.book_id IS NOT NULL AND PT.order_status_book IS NOT NULL AND PT.pi_package_id IS NULL))
                     '''
             elif status_filter == 'pending':
                 # Only get orders which are marked as pending.
-                q = "((PT.book_id IS NOT NULL AND NOT PT.order_status_book) OR (PT.pi_package_id IS NOT NULL AND NOT PT.order_status_pi))"
+                q = "((PT.book_id IS NOT NULL AND PT.order_status_book IS NULL) OR (PT.pi_package_id IS NOT NULL AND NOT PT.order_status_pi))"
             else:
                 # Additional query so that only PI and book orders are retrieved and only test series purchases are excluded.
                 q = "(PT.book_id IS NOT NULL OR PT.pi_package_id IS NOT NULL)"
@@ -288,7 +306,7 @@ class OrderStatus(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.ID, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, PT.order_processed_date_pi::TEXT, COUNT(1) OVER()
+                    SELECT PT.ID, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
                     FROM eg_1_payment_transactions AS PT
                     INNER JOIN eg_1_users AS EU ON EU.ID = PT.user_id
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
@@ -299,7 +317,7 @@ class OrderStatus(BaseHandler):
                     ''' % (mod_optional_q, max_items_per_page, offset)
                 order_data = await connection.fetch(q, *optional_q_args)
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['order_processed_date_pi']] for _ in order_data]
+            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count']] for _ in order_data]
             response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
             self.write_api_response(response_ds)
 
@@ -309,19 +327,45 @@ class OrderStatus(BaseHandler):
         action = self.get_argument('action')
         if action == 'save_orders_data':
             # Update the order status in eg_transactions_table.
-            txn_id = self.get_argument('txn_id')
-            order_status_book = self.get_argument('order_status_book', None)
-            order_status_pi = self.get_argument('order_status_pi', None)
-            optional_update_columns = list()
+            update_data = escape.json_decode(self.request.body)
+            payment_transactions_table_id = int(update_data.get('payment_transactions_table_id'))
+            pi_sessions_processed = update_data.get('pi_sessions_processed')
+            optional_update_columns, optional_q_args = list(), list()
+            optional_argument_start_idx = 2
 
-            if order_status_book:
-                if not await createBookOrder(self, txn_id):
-                    return self.write_api_response("", False, "Error occured while creating order, Please try again after some time.")
-                q = "order_status_book = TRUE, order_processed_date_book = now() AT TIME ZONE 'UTC'"
-                optional_update_columns.append(q)
-            if order_status_pi:
-                q = "order_status_pi = TRUE, order_processed_date_pi = now() AT TIME ZONE 'UTC'"
-                optional_update_columns.append(q)
+            if len(pi_sessions_processed):
+                # Get current datetime in required string to insert in DB.
+                curr_datetime = datetime.now(tz.gettz('UTC'))
+                curr_datetime = curr_datetime.strftime("%Y-%m-%d %H:%M:%S")
+                # Get data of pi package of current order from DB.
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT EPT.extra_order_data, PIP.pi_sessions_count
+                        FROM eg_1_payment_transactions AS EPT
+                        INNER JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
+                        WHERE EPT.ID = $1;
+                        '''
+                    pi_data = await connection.fetchrow(q, payment_transactions_table_id)
+
+                extra_order_data = escape.json_decode(pi_data['extra_order_data'])
+                if 'pi_session_info' not in extra_order_data:
+                    extra_order_data['pi_session_info'] = dict()
+
+                for session in pi_sessions_processed:
+                    # Check if sent pi session is already processed.
+                    if session in extra_order_data['pi_session_info']:
+                        return self.write_api_response("", False, "Selected P.I. session is already processed, please reload page and try again.")
+                    # Update shceduled PIs date for specific no. of sessions as sent from frontend.
+                    extra_order_data['pi_session_info'][session] = curr_datetime
+                # If sessions count in pi_session_info key are equal to the total count of pi_sessions we update the order_status_pi
+                order_status_pi = True if len(extra_order_data['pi_session_info']) == pi_data['pi_sessions_count'] else False
+                # Make queries to update data in DB
+                if order_status_pi:
+                    q = "order_status_pi = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                    optional_update_columns.append(q); optional_q_args.append(order_status_pi)
+
+                q = "extra_order_data = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_update_columns.append(q); optional_q_args.append(escape.json_encode(extra_order_data))
             optional_update_columns = ' , '.join(optional_update_columns)
 
             async with self.settings['pool'].acquire() as connection:
@@ -330,136 +374,9 @@ class OrderStatus(BaseHandler):
                         UPDATE eg_1_payment_transactions
                         SET %s
                         WHERE ID = $1;
-                        ''' % optional_update_columns
-                    await connection.execute(q, int(txn_id))
+                        ''' % (optional_update_columns)
+                    await connection.execute(q, payment_transactions_table_id, *optional_q_args)
             self.write_api_response(1)
-
-
-async def createBookOrder(self, txn_table_id):
-    # This function is used to create an order at REPRO end through their API.
-    # Get required details to create an order through Repro API.
-    async with self.settings['pool'].acquire() as connection:
-        q = '''
-            SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.price
-            FROM eg_1_payment_transactions AS PT
-            INNER JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
-            WHERE PT.ID = $1;
-            '''
-        order_data = await connection.fetchrow(q, int(txn_table_id))
-        extra_order_data = escape.json_decode(order_data['extra_order_data'])
-        shipment_data = extra_order_data['shipping_info']
-        # Convert order date into required format.
-        order_date = order_data['date_created'].strftime("%d/%m/%Y %H:%M:%S")
-        # Convert ISBN into required format
-        isbn = re.sub('[^0-9]', '', order_data['isbn'])
-
-    order_url = os.getenv('REPRO_ORDER_CREATE_URL')
-    req_headers = {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer %s' % os.getenv('REPRO_API_TOKEN')
-    }
-    # Create request body data.
-    req_data = {
-        "orderList": [{
-                "shippingMode":"0",                      # shippingMode 0, stands for surface delivery and shippingMode 1, stands for air delivery
-                "businessUnit":"SRDP",                   # SRDP stands for Short Run Digital Print
-                "order_location": "RIL",
-                "awbNo": "",
-                "uniqueKey": order_data['txnid'],
-                "order_no": order_data['txnid'],
-                "order_type": "Prepaid",
-                "payment_type": order_data['gateway_type'],
-                "status": "Confirmed",
-                "hold_status": "no",
-                "address_verified": "yes",
-                "payment_verified": "yes",
-                "order_date": order_date,
-                "shipby_date": "",
-                "order_amount": str(extra_order_data['packages_price']['book']),
-                "order_currency": "INR",
-                "conversion_rate": "0.00",
-                "is_replacement": "no",
-                "original_orderno": "",
-                "customer_name": shipment_data['name'],
-                "ship_address1": shipment_data['address'],
-                "ship_address2": shipment_data['landmark'],
-                "ship_city": shipment_data['city'],
-                "ship_state": shipment_data['state'],
-                "ship_country": "India",
-                "ship_pincode": shipment_data['pincode'],
-                "ship_phone1": shipment_data['phone'],
-                "ship_phone2": shipment_data['alternate_phone'],
-                "ship_email1": shipment_data['email'],
-                "ship_email2": "",
-                "bill_name": shipment_data['name'],
-                "bill_address1": shipment_data['address'],
-                "bill_address2": shipment_data['landmark'],
-                "bill_city": shipment_data['city'],
-                "bill_state": shipment_data['state'],
-                "bill_country": "India",
-                "bill_pincode": shipment_data['pincode'],
-                "bill_phone1": shipment_data['phone'],
-                "bill_phone2": shipment_data['alternate_phone'],
-                "bill_email1": shipment_data['email'],
-                "bill_email2": "",
-                "order_remarks": "",
-                "shipping_charges": "",
-                "other_charge1": "",
-                "other_charge2": "",
-                "store_credit": "",
-                "other_discount": "",
-                "discount_code": "",
-                "cancel_remark": "",
-                "is_giftwrap": "",
-                "giftwrap_msg": "",
-                "delivery_slot": "",
-                "udf1": "",
-                "udf2": "",
-                "udf3": "",
-                "udf4": "",
-                "udf5": "",
-                "custTinNo": "",
-                "pickAfterDate": "",
-                "items": [{
-                        "lineno": "1",
-                        "isbn": isbn,
-                        "order_qty": "1",
-                        "cancelled_qty": "",
-                        "unit_price": str(extra_order_data['packages_price']['book']),
-                        "bundle_sku": "",
-                        "bundle_price": "",
-                        "bundle_qty": "",
-                        "mrp": str(order_data['price']),
-                        "discount_amt": "",
-                        "gift_voucher_amt": "",
-                        "shipping_charges": "",
-                        "other_charge1": "",
-                        "transporter": "",
-                        "store_credit": "",
-                        "is_giftcard": "No",
-                        "vendor": os.getenv('VENDOR_ID_REPRO'),
-                        "mode": "",
-                        "tax_inclusive": "",
-                        "tax_percentage": "",
-                        "udf1": "",
-                        "udf2": "",
-                        "udf3": "",
-                        "udf4": "",
-                        "udf5": ""
-                    }]
-            }]
-        }
-
-    async with aiohttp.ClientSession() as session:
-        res = await session.post(order_url, headers = req_headers, data = escape.json_encode(req_data))
-        if res.status == 200:
-            res = await res.text()
-
-    if res:
-        res_data = escape.json_decode(res)
-        if res_data['data']['orders'][0]['status']:
-            return True
-    return False
 
 
 class CustomizeExtraPages(BaseHandler):
@@ -774,11 +691,6 @@ class AddQuestion(BaseHandler):
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
 
         '''
-        "qa_topic_id" and "qa_difficulty_id" will be stored in strong form so that explicit type conversion can be avoided each time while accessing the respected ids. In "JSON", key has to be string
-        and storing the "qa_topic_id" and "qa_difficulty_id" by converting to integer will force to convert these values every time to integer while accessing, which impose extra overhead.
-        '''
-
-        '''
         "edit_delete_passage" can be in following states:
             a. None     - No change to passage state
             b. 1        - Passage is edited
@@ -837,13 +749,27 @@ class AddQuestion(BaseHandler):
         if duplicate_into_other == "1": duplicate_into_other = True
         else:                           duplicate_into_other = False
 
-        # Basic checks
+        ########################################################
+        # Basic checks and type conversions
+        # Check for "L5"
         if not L5.isdigit():
             return self.write("<h1>Incorrect L5</h1>")
-        if q_no is not None and not q_no.isdigit():
-            return self.write("<h1>Incorrect q_no</h1>")
+        L5 = int(L5)
+        # Check for "q_no"
+        if q_no is not None:
+            if not q_no.isdigit():
+                return self.write("<h1>Incorrect q_no</h1>")
+            q_no = int(q_no)
+        # Check for "qa_topic_id"
+        if qa_topic_id is not None:
+            if not qa_topic_id.isdigit():
+                return self.write("<h1>Incorrect qa_topic_id</h1>")
+            qa_topic_id = int(qa_topic_id)
+        # Check for "lang_code"
         if not lang_code.isdigit():
             return self.write("<h1>Incorrect language code</h1>")
+        ########################################################
+
         try:
             # This conversion should be the same as followed in util/autoUpdateSectData.py
             max_marks = round(float(max_marks), int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
@@ -890,10 +816,6 @@ class AddQuestion(BaseHandler):
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
-                if q_no is not None:
-                    # Safe for typeconversion, as their identity is already checked above
-                    q_no = int(q_no)
-                L5 = int(L5)
                 resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id)
                 if not resp[0]:
                     return self.write(resp[1])
@@ -918,7 +840,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                    (this is dealt beautifully by the admin option: "edit_question_continuity_data")
     '''
 
-    q = "SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage FROM eg_tests AS ET INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID WHERE ET.ID=$1"
+    q = '''
+        SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage, ETM.total_question_count
+        FROM eg_tests AS ET
+        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+        WHERE ET.ID = $1
+        '''
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             res = await connection.fetchrow(q, L5_id)
@@ -929,6 +856,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     sect_data = escape.json_decode(res['sect_data'])
     lang_supported = escape.json_decode(res['lang_supported'])
     has_passage = res['has_passage']
+    # We either take total_question_count from db or 0 is it is null in db, which implies that question is being added to newly created test.
+    total_question_count = res['total_question_count'] if res['total_question_count'] else 0
     ##########################
 
     ##########################
@@ -976,7 +905,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if 0 <= curr_q_no < len(section['sec_questions']):
                     curr_que_node = section['sec_questions'][curr_q_no]
 
-                    # Check QP/QC status of question.
+                    # Check QC status of question.
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
                             SELECT COUNT(1)
@@ -986,15 +915,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         qc_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
                         if qc_status:
                             return (0, "<h1>This question is already marked as QC Passed.<br/>You should first fail the QC mentioning the issue with it then proceed to edit.</h1>")
-                        else:
-                            q = '''
-                                SELECT COUNT(1)
-                                FROM eg_%s_question_question_pass_tracking
-                                WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $4 AND status;
-                                ''' % self.eg_hosttable_prefix
-                            qp_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
-                            if qp_status:
-                                return (0, "<h1>This question is already marked as Question Passed.<br/>You should first fail the question mentioning the issue with it then proceed to edit.</h1>")
 
                     curr_que_node['max_marks'] = max_marks
                     curr_que_node['neg_marks'] = neg_marks
@@ -1003,8 +923,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     curr_que_node['que'][lang_code]['q_option'] = options
                     if qa_difficulty_id is not None:
                         curr_que_node['qd_id'] = qa_difficulty_id
-                    if qa_topic_id is not None:
-                        curr_que_node['qt_id'] = qa_topic_id
 
                     answer[sec_id][curr_que_node['qid']][lang_code] = [q_answer_array, explanation]
 
@@ -1390,9 +1308,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if qa_difficulty_id is not None:
                     section['sec_questions'][-1]['qd_id'] = qa_difficulty_id
 
-                if qa_topic_id is not None:
-                    section['sec_questions'][-1]['qt_id'] = qa_topic_id
-
                 if new_q_passage_id is not None:
                     section['sec_questions'][-1]['pid'] = new_q_passage_id
 
@@ -1401,7 +1316,20 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Update 'q_count' & 'max_marks' in sect_data
                 sect_data[sec_id]['q_count'] += 1
                 sect_data[sec_id]['max_marks'] += max_marks
-            
+                # We decide no of questions added by languages supported by test and then add it to total_question_count
+                total_question_count += 1 * len(lang_supported)
+
+            '''
+            Deleting the fname key from every language of the question if we add the passage.
+            It will happend when we edit the question only not add the question.
+            '''
+            if edit_delete_passage in [None, '1'] and passage != '' and curr_q_no is not None:
+                for curr_que_lang_code in section['sec_questions'][curr_q_no]['que']:
+                    if 'fname' in section['sec_questions'][curr_q_no]['que'][curr_que_lang_code]:
+                        section['sec_questions'][curr_q_no]['que'][curr_que_lang_code].pop('fname')
+                if 'fid' in section['sec_questions'][curr_q_no]:
+                    section['sec_questions'][curr_q_no].pop('fid')
+
             '''
             Change the passage key data according to passage add or delete.
             Here we are fetching the existing passage count in current test to determine if we have to update the has_passage key in eg_test_meta or not.
@@ -1435,10 +1363,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
             sect_data = escape.json_encode(sect_data)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
-                    q = 'UPDATE eg_test_meta SET last_updated=NOW() WHERE ID=$1;'
-                    await connection.execute(q, L5_id)
+                    q = 'UPDATE eg_test_meta SET last_updated = NOW(), total_question_count = $1 WHERE ID = $2;'
+                    await connection.execute(q, total_question_count, L5_id)
                     if curr_q_no is None:
                         self.settings['log'].info(" ## DB_CALL: Inserted question in L5_id: %s" % L5_id)
                     else:
@@ -1452,6 +1380,31 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     else:
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
+                    # If topic id is used update the last_date_used column in l2_tag_mapping table.
+                    if qa_topic_id is not None:
+                        q = '''
+                            SELECT ES.exam_id
+                            FROM eg_sections AS ES
+                            INNER JOIN eg_tests AS ET ON ET.section_id = ES.ID
+                            WHERE ET.ID = $1;
+                            '''
+                        L2_id = await connection.fetchval(q, L5_id)
+                        # Inserting or updating language id related to question in eg_global_question_tag_mapping
+                        for language_id in lang_supported:
+                            q = '''
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id)
+                                VALUES ($1, $2, $3, $4, $5)
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4;
+                                '''
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id))
+                    # Updating question difficulty id in eg_global_question_tag_mapping
+                    if qa_difficulty_id is not None:
+                        q = '''
+                            UPDATE eg_global_question_tag_mapping
+                            SET difficulty_level = $1
+                            WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4;
+                            '''
+                        await connection.execute(q, int(qa_difficulty_id), L5_id, sec_id, curr_q_id)
 
                     q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
@@ -1478,9 +1431,11 @@ class TaxonomyCreateL5(BaseHandler):
             l3_id = int(self.get_argument('l3_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT question_tags FROM eg_l3_tag_name_mapping WHERE l3_id = $1;'
-                question_tags = await connection.fetchval(q, l3_id)
+                db_result_question_tags = await connection.fetchval(q, l3_id)
 
-            return self.write_api_response(escape.json_decode(question_tags))
+            question_tags = escape.json_decode(db_result_question_tags) if db_result_question_tags else list()
+
+            return self.write_api_response(question_tags)
 
     @userLevel7
     async def post(self):
@@ -1780,7 +1735,6 @@ class ContentEditTestProperties(BaseHandler):
                 sec_name = {ls: self.get_body_argument('sec_name_%s_%s' % (ls, sec_id)) for ls in lang_supported}
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
-                sec_topic = self.get_body_arguments('sec_topic_%s' % sec_id)
                 try:
                     sec_max_marks = float(self.get_body_argument('max_marks_%s' % sec_id))
                     sec_neg_marks = float(self.get_body_argument('neg_marks_%s' % sec_id))
@@ -1803,17 +1757,7 @@ class ContentEditTestProperties(BaseHandler):
                     else:
                         sec_neg_marks = round(sec_neg_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
 
-                # Get existing topic ids and newly created topic in separate list so that it can be clear which topic is created or deleted
-                existing_topic_id, new_topic = [], []
-                for topic in sec_topic:
-                    tid = topic.split('_')
-                    if tid[0].isdigit() and tid[1] == "tid":                                            # Strict check to figure out existing topics
-                        # If the topic already exist in the section then its id will follow the pattern `id_tid` so that it can be distinguished from the topic which is newly created
-                        existing_topic_id.append(tid[0])
-                    else:
-                        new_topic.append(topic)
-
-                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, [existing_topic_id, new_topic], sec_max_marks, sec_neg_marks]
+                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, sec_max_marks, sec_neg_marks]
 
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -1837,47 +1781,13 @@ class ContentEditTestProperties(BaseHandler):
                             # Delete sec_time varaible if present before
                             del sec_data['sec_time']
 
-                    # Section Topic
-                    if 'sec_topic' in sec_data:
-                        deleted_topic_id = []                               # List of all deleted topic ids
-                        for topic_id in list(sec_data['sec_topic'].keys()):
-                            if topic_id not in user_aggregated_sec_dataset[sec_data['sec_id']][3][0]:
-                                # Since keys of dict is always string in json hence we have to explicitly convert it to integer
-                                del sec_data['sec_topic'][topic_id]
-                                deleted_topic_id.append(topic_id)
-
-                        if len(sec_data['sec_topic']) == 0:
-                            # If all topics are deleted, delete "sec_topic" attribute from the section
-                            del sec_data['sec_topic']
-
-                        for que_data in sec_data['sec_questions']:
-                            if 'qt_id' in que_data:
-                                if que_data['qt_id'] in deleted_topic_id:
-                                    # If the question tag points to any topic_id which has been deleted then delete the tag for this question.
-                                    del que_data['qt_id']
-
-                    if len(user_aggregated_sec_dataset[sec_data['sec_id']][3][1]) > 0:
-                        # Insert newly created topic in "sec_topic"
-                        if 'sec_topic' not in sec_data:
-                            # If no section is created till now or all of the created topics are deleted then the "topic_id" of new topics will start from 0
-                            sec_data['sec_topic'] = dict()
-                            max_topic_id = 0
-                        else:
-                            # If some topics exist in the section then the "topic_id" of new topics will start from max value of existing topic_id + 1
-                            #  i.e., new_topic_id = max(existing_topic_ids) + 1
-                            max_topic_id = max(list(map(lambda x: int(x), sec_data['sec_topic'].keys()))) + 1
-
-                        # Insert new topic in the section_topic
-                        for idx, new_topic in enumerate(user_aggregated_sec_dataset[sec_data['sec_id']][3][1]):
-                            sec_data['sec_topic'][max_topic_id + idx] = new_topic
-
                     marks_updated = True
-                    if sec_data['sec_questions'][0]['max_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][4] and sec_data['sec_questions'][0]['neg_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][5]:
+                    if sec_data['sec_questions'][0]['max_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][3] and sec_data['sec_questions'][0]['neg_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][4]:
                         marks_updated = False
                     else:
                         for que_node in sec_data['sec_questions']:
-                            que_node['max_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][4]
-                            que_node['neg_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][5]
+                            que_node['max_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][3]
+                            que_node['neg_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][4]
                 if marks_updated:
                     sect_data[sec_data['sec_id']]['slug_pos'] = None
                     sect_data[sec_data['sec_id']]['slug_neg'] = None
@@ -1905,6 +1815,12 @@ class AddExamImages(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             return self.render("wl_admin/customize_website/update_exam_images.html", rdata=self.eg_hosttable_meta)
+
+        # Table query to get image url. If priviledge client then use global exam table(L2 otherwise LL2). For more details go for eg_exam_subscription table
+        get_exam_image_q = "LL2.image_url"
+        # If previledge user then get image url for global table(eg_exams)
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            get_exam_image_q = "L2.image_url"
 
         if action == "get_existing_images":
             max_row_per_page = 20
@@ -1939,8 +1855,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                    WHERE %s IS NOT NULL %s
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, L2.image_url
@@ -1948,9 +1864,9 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NOT NULL %s
+                    WHERE %s IS NOT NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
@@ -1993,8 +1909,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NULL %s
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                    WHERE %s IS NULL %s
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q)
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id
@@ -2002,9 +1918,9 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    WHERE L2.image_url IS NULL %s
+                    WHERE %s IS NULL %s
                     ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q, max_row_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
                 count = await connection.fetchval(q_count, *optional_q_args)
@@ -2017,9 +1933,9 @@ class AddExamImages(BaseHandler):
     @userLevel6
     async def post(self):
         def saveFileUsingFileHandle(filehandle):
-            base_path = "%s/%s" % (os.getenv("WHITELABEL_CLIENT_EXAM_IMAGES"), self.eg_hosttable_prefix)
+            base_path = getWhitelabelClientMediaLocation('l2_exam_images', self.eg_hosttable_prefix)
             if not os.path.exists(base_path):
-                os.mkdir(base_path)
+                os.makedirs(base_path)
             filename = filehandle['filename']
             extension = os.path.splitext(filename)[1]
             token = uuid4().hex
@@ -2033,18 +1949,24 @@ class AddExamImages(BaseHandler):
 
         action = self.get_argument('action', None)
 
+        # # Table query to get image url. If priviledge client then use global exam table(L2 otherwise LL2). For more details go for eg_exam_subscription table
+        exam_table_name = "eg_%s_exam_subscription" % self.eg_hosttable_prefix
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            # If previledge client then perform operation on global exam table(eg_exams) 
+            exam_table_name = "eg_exams"
+
         if action == "add_image":
             file_abspath = saveFileUsingFileHandle(self.request.files["l2_file"][0])
             l2_id = int(self.get_body_argument("l2_id"))
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_exams
-                        SET image_url=$1
-                        WHERE ID=$2 RETURNING (
-                            SELECT image_url FROM eg_exams WHERE ID=$2
+                        UPDATE %s
+                        SET image_url = $1
+                        WHERE ID = $2 RETURNING (
+                            SELECT image_url FROM %s WHERE ID = $2
                         );
-                        '''
+                        ''' % (exam_table_name, exam_table_name)
                     old_image_url = await connection.fetchval(q, file_abspath, l2_id)
             if old_image_url is not None:
                 # This may happen when the user adds image to an existing image
@@ -2057,12 +1979,12 @@ class AddExamImages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_exams
-                        SET image_url=NULL
-                        WHERE ID=$1 RETURNING (
-                            SELECT image_url FROM eg_exams WHERE ID=$1
+                        UPDATE %s
+                        SET image_url = NULL
+                        WHERE ID = $1 RETURNING (
+                            SELECT image_url FROM %s WHERE ID = $1
                         );
-                        '''
+                        ''' % (exam_table_name, exam_table_name)
                     old_image_url = await connection.fetchval(q, l2_id)
             old_image_url = old_image_url.lstrip("/")       # Remove the starting slash in image path
             os.remove(old_image_url)
@@ -2204,7 +2126,7 @@ class DynamicTestCreation(BaseHandler):
                 # Hence 302 will indirectly signify that test creation was a success
                 resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
                 if resp.status != 302:
-                    return self.write_api_response("", False, "Something went wring while creating test !")
+                    return self.write_api_response("", False, "Something went wrong while creating test !")
             # Insert the questions as per the distribution
             # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
             # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
@@ -2228,28 +2150,33 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            test_has_passages = True                                                # We will use this key to later update the eg_test_meta
+            test_has_passages = False                                                # We will use this key to later update the eg_test_meta
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
                 datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = '''
-                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created
+                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                     WHERE ET.section_id=$1 AND ET.test_name=$2 AND
                     ETM.origin_wl_id=$3 AND ETM.origin_source=$4
-                    AND date_created >= $5;
+                    AND ETM.date_created >= $5;
                     '''
                 new_l5_ds = await connection.fetchrow(q, l4_id, test_name, self.eg_hosttable_prefix, str(self.current_user), datecreated_range)
                 if not new_l5_ds:
                     return self.write_api_response("", False, "Created test not found !")
 
                 try:
+                    l2_id = new_l5_ds['l2_id']
+                    lang_supported = escape.json_decode(new_l5_ds['lang_supported'])
                     new_l5_ds = {
                         'id': new_l5_ds['id'],
                         'qdata': escape.json_decode(new_l5_ds['qdata']),
                         'answer': escape.json_decode(new_l5_ds['answer']),
-                        'sect_data': escape.json_decode(new_l5_ds['sect_data'])
+                        'sect_data': escape.json_decode(new_l5_ds['sect_data']),
+                        'lang_supported': escape.json_decode(new_l5_ds['lang_supported'])
                     }
                     # Get qdata of tests that were referenced and organize them for quick data access
                     q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
@@ -2268,6 +2195,8 @@ class DynamicTestCreation(BaseHandler):
                             'qdata_reformed': qdata_reformed,
                             'answer': escape.json_decode(l5_node['answer']),
                         }
+                    l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
+                    ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
                     # Copy questions from original references to destination
                     for l5_id, sec_distribution in que_dist_data_json.items():
                         for origin_sec_id, dist_data in sec_distribution.items():
@@ -2280,11 +2209,16 @@ class DynamicTestCreation(BaseHandler):
                             dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
                             dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
                             src_sec_old_pid_new_pid_mapping = dict()
-                            src_sec_old_qt_id_new_qt_id_mapping = dict()
                             for qid in dist_data['qid']:
                                 # Extract que & ans from origin
                                 raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                                 raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
+                                que_difficulty_level = raw_que.get('qd_id')
+                                for lang_code in lang_supported:
+                                    que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                                    l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
+                                    ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
+
                                 # Add passage data if present
                                 pid = raw_que.get('pid')
                                 if pid:
@@ -2297,18 +2231,6 @@ class DynamicTestCreation(BaseHandler):
                                         # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
                                         src_sec_old_pid_new_pid_mapping[pid] = new_pid
                                     raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-                                #qt_id is key used in question nodes in qdata. So we are defining variable by same name.
-                                qt_id = raw_que.get('qt_id')
-                                if qt_id:
-                                    # Check that question topic id is not already addded in new sec_topics
-                                    if qt_id not in src_sec_old_qt_id_new_qt_id_mapping:
-                                        # Extract sec topic
-                                        old_topic_name = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_topic'][qt_id]
-                                        # Add this section topic into destination section handle, and get the new topic id
-                                        new_qt_id = getNewTopicAndPassageId(dest_sec_handle, old_topic_name, 'sec_topic')
-                                        # Add the new topic id into mapping which we will use to convert into its new id and put a reference in the question node.
-                                        src_sec_old_qt_id_new_qt_id_mapping[qt_id] = new_qt_id
-                                    raw_que['qt_id'] = src_sec_old_qt_id_new_qt_id_mapping[qt_id]
 
                                 # Update max marks, negative marks, and order sign in destination
                                 raw_que['max_marks'] = dest_pos_marks_per_que
@@ -2322,23 +2244,47 @@ class DynamicTestCreation(BaseHandler):
                                 # Update que & ans in destination
                                 dest_sec_handle['sec_questions'].append(raw_que)
                                 new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
-                    # Ones everything is done. Update the sec_data
+                    # Ones everything is done. Update the sec_data and total_question_count for the test
+                    total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
+                        total_question_count += len(sec['sec_questions'])
                         sec_handle = new_l5_ds['sect_data'][sec['sec_id']]
                         sec_handle['q_count'] = len(sec['sec_questions'])
                         sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
                         sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
                         sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
+                    # To account for questions in multiple language we do below calculation
+                    total_question_count = total_question_count * len(new_l5_ds['lang_supported'])
                     # Update database
                     new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
                     new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
                     async with connection.transaction():
-                        q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
+                        # Insert l2 tags into eg_l2_id_global_question_tags_mapping
+                        q = '''
+                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
+                                SELECT $1, que_topic_id
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
+                            ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
+                            '''
+                        await connection.executemany(q, l2_tag_duplication_list)
+                        # Insert question rows in eg_global_question_tag_mapping
+                        q = '''
+                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
+                                SELECT $4, $5, q_id, que_topic_id, $6, $7
+                                FROM eg_global_question_tag_mapping
+                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
+                            '''
+                        await connection.executemany(q, ques_tag_duplication_list)
+                        q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
+                        # Update total_question_count in eg_test_meta table
+                        q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2;"
+                        await connection.execute(q, total_question_count, new_l5_ds['id'])
                         if test_has_passages:
                             # Update "has_passage" if the test contained passages
-                            q = "UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;"
+                            q = "UPDATE eg_test_meta SET has_passage = $1 WHERE ID = $2;"
                             await connection.execute(q, True, new_l5_ds['id'])
                     return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
                 except Exception:
@@ -2448,26 +2394,39 @@ class ExamsCalendar(BaseHandler):
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
             page = int(self.get_argument('page'))
+            event_type_filter = self.get_argument('event_type_filter', None)
+            filter_tentative_date = self.get_argument('filter_tentative_date', None)
             offset = (page - 1) * max_row_per_page
+            optional_argument_start_idx = 1
 
             ###################################################
-            optional_q = []
-            optional_q_args = []
+            optional_q, optional_q_args = list(), list()
 
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q)+1)
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q) + optional_argument_start_idx)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: Date
             if from_date:
-                q = 'EEC.date_start >= $%s' % str(len(optional_q)+1)
+                q = 'EEC.date_start >= $%s' % (len(optional_q_args) + optional_argument_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EEC.date_end <= $%s' % str(len(optional_q)+1)
+                q = 'EEC.date_end <= $%s' % (len(optional_q_args) + optional_argument_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
+            # CASE: event_type_filter
+            if event_type_filter:
+                # If event_type_filter variable is available it means that we need to filter by the even type recieved from frontend
+                event_type_filter = int(event_type_filter)
+                q = 'EEC.event_type = $%s' % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(event_type_filter)
+            # CASE: filter_tentaive_date
+            if filter_tentative_date:
+                # If filter_tentative_date variable is available we'll only send exams with tentative_date column as true
+                q = 'EEC.tentative_date'
+                optional_q.append(q)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -4807,6 +4766,12 @@ class ajaxCW_Homepage(BaseHandler):
                     res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
             return self.write(res)
 
+        elif self.get_argument('header_background_color', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
+                color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+            return self.write_api_response(color_code)
+
         elif self.get_argument('homepage_black_strip', None) is not None:
             # Single Handle for Homapage black strip
             if self.get_argument('get_data', None) is not None:
@@ -4872,7 +4837,7 @@ class ajaxCW_Homepage(BaseHandler):
             with open(file_abspath, 'w', encoding='utf-8') as f:
                 f.write(escape.json_encode(fl))
 
-        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, title_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'homepage_title'
+        banner_handle, slider_handle, masthead_handle, homepage_black_strip_handle, title_handle, custom_header_handle = 'banner', 'slider', 'masthead', 'homepage_black_strip', 'homepage_title', 'header_background_color'
 
         if self.get_argument(banner_handle, None) is not None:
             file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
@@ -4946,6 +4911,19 @@ class ajaxCW_Homepage(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
                     await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+
+        elif self.get_argument(custom_header_handle, None) is not None:
+            #getting data from frontend
+            header_color = self.get_body_argument(custom_header_handle)
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                        VALUES($1, 'custom_header_color_code', $2)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, header_color)
 
         elif self.get_argument(homepage_black_strip_handle, None) is not None:
             if self.get_argument('save_final_json', None) is not None:
@@ -5367,11 +5345,8 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
                     for r in res:
                         print('   |', r)
 
-            # STEP 5: Update package description
-            await updatePackInfo(connection, eg_hosttable_prefix)
-
-            # STEP 6: Update coupon-popup JSON
-            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+    # Update the JSON and Package info in the background as it can take a long time
+    await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
 
 
 class ImportFromEduGorilla(BaseHandler):
@@ -5963,7 +5938,7 @@ class ContentAllTest(BaseHandler):
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
                            L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
-                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT %s
+                           ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, SUM(ETM.total_question_count) OVER() as total_question_count %s
                     FROM eg_tests AS L5
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
@@ -5973,6 +5948,7 @@ class ContentAllTest(BaseHandler):
             response_ds['count'] = total_l5_count
             response_ds['total_affected_question'] = 0
             response_ds['qc_last_update'] = qc_last_update
+            response_ds['total_question_count'] = q_data_res[0]['total_question_count'] if q_data_res else 0
 
             for db_row in q_data_res:
                 sect_data = escape.json_decode(db_row['sect_data'])
@@ -6110,6 +6086,57 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response("", True, "QC Passed Successfully")
 
 
+class RenameL3AndL4(BaseHandler):
+    @userLevel7
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("wl_admin/content/rename_l3_l4.html", rdata=self.eg_hosttable_meta)
+
+        elif action == 'populate_l3_l4':
+            level = self.get_argument('level')
+            level_id = int(self.get_argument('level_id'))
+            conditional_where_q, conditional_q_args = "", list()
+            conditional_arguments_start_idx = 2
+
+            if level == 'L3':
+                # While getting data for level 3, mentioning level = 3 is important
+                conditional_where_q = "AND ES.exam_id = $%s AND ES.level = 3" % (len(conditional_q_args) + conditional_arguments_start_idx)
+            elif level == 'L4':
+                conditional_where_q = "AND ES.parent_id = $%s" % (len(conditional_q_args) + conditional_arguments_start_idx)
+            conditional_q_args.append(level_id)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ES.ID, ES.section_name
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    WHERE ES.origin_wl_id = $1 %s
+                    ORDER BY ESS.popularity;
+                    ''' % (self.eg_hosttable_prefix, conditional_where_q)
+                db_data = await connection.fetch(q, self.eg_hosttable_prefix, *conditional_q_args)
+            response_ds = [(_['id'], _['section_name']) for _ in db_data]
+            return self.write_api_response(response_ds)
+
+    @userLevel7
+    async def post(self):
+        rename_level_id = self.get_argument('rename_level_id', None)
+        new_name = self.get_argument('new_name')
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                # Uniqueness check
+                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name = $1 AND id = $2;"
+                count = await connection.fetchval(q, new_name, int(rename_level_id))
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
+                if count > 0:
+                    return self.write_api_response("", False, msg="Name Already Exists")
+                # If unique then update
+                q = "UPDATE eg_sections SET section_name = $1 WHERE ID = $2;"
+                await connection.execute(q, new_name, int(rename_level_id))
+        return self.write_api_response("", True, msg="Renamed Successfully")
+
+
 class DeleteQuestion(BaseHandler):
     @userLevel8
     async def get(self):
@@ -6125,16 +6152,22 @@ class DeleteQuestion(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         if action == 'deleteQuestion':
-            L5_id = self.get_body_argument('l5_id')
+            L5_id = int(self.get_body_argument('l5_id'))
             L5_Section = self.get_body_argument('L5_Section')
             qid = self.get_body_argument('qid')
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT qdata, answer, sect_data FROM eg_tests WHERE ID=$1;"
-                res = await connection.fetchrow(q, int(L5_id))
+                q = '''
+                    SELECT ET.qdata, ET.answer, ET.sect_data, ETM.total_question_count, ETM.lang_supported
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.ID = $1;
+                    '''
+                res = await connection.fetchrow(q, L5_id)
             # JSON parse
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])
             sect_data = escape.json_decode(res['sect_data'])
+            lang_supported = escape.json_decode(res['lang_supported'])
             # Delete in 'qdata' & update in sect_data if adjustment required
             for section in qdata['sec_details']:
                 sec_id = section['sec_id']
@@ -6150,6 +6183,8 @@ class DeleteQuestion(BaseHandler):
                         # Update 'q_count' & 'max_marks' in sect_data
                         sect_data[L5_Section]['q_count'] -= 1
                         sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                        # Update total_question_count
+                        total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break
 
             # Delete in 'answer'
@@ -6160,8 +6195,12 @@ class DeleteQuestion(BaseHandler):
             sect_data = escape.json_encode(sect_data)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata=$1, answer=$2, sect_data=$3 WHERE ID=$4;"
-                    await connection.execute(q, qdata, answer, sect_data, int(L5_id))
+                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
+                    await connection.execute(q, qdata, answer, sect_data, L5_id)
+                    q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2"
+                    await connection.execute(q, total_question_count, L5_id)
+                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;"
+                    await connection.execute(q, L5_id, L5_Section, qid)
             return self.write_api_response("", True, msg="Question Deleted Successfully")
 
 class ajaxPackages(BaseHandler):

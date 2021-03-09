@@ -127,7 +127,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
             WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($2::int[])
-            ORDER BY ETM.popularity;
+            ORDER BY ETM.popularity, ET.test_name;
             '''
         L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
     else:
@@ -141,7 +141,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = ET.ID
             WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($3::int[])
-            ORDER BY  ETM.popularity;
+            ORDER BY  ETM.popularity, ET.test_name;
             ''' % self.eg_hosttable_prefix
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
         L5_ids = [_['id'] for _ in L5_res]
@@ -1035,6 +1035,8 @@ class TestReportSubmissionData(BaseHandler):
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
+            # Keep the default language for questions that were not choosen by user
+            default_language = res['default_language']
             if priviledge_user:
                 # Get the question ids of quality checked questions
                 q = '''
@@ -1058,6 +1060,20 @@ class TestReportSubmissionData(BaseHandler):
                     ORDER BY QQCT.qc_date DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 quality_checked_res = await connection.fetch(q, sec_id, report_id)
+
+                # Get question tags details for current test and section from eg_global_question_tag_mapping
+                q = '''
+                    SELECT EGQTM.q_id, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.que_topic_id = EGQT.ID
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id = EGQTM.l5_id
+                    WHERE EGQTM.sec_id = $1 AND UR.ID = $2 AND EGQTM.lang_id = $3
+                    GROUP BY EGQTM.q_id, EGQT.ID;
+                    ''' % self.eg_hosttable_prefix
+                db_result_question_tags = await connection.fetch(q, sec_id, report_id, int(default_language))
+
+                # Arrange them for access later while creating DS for frontend
+                question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
 
         '''
         Content team has splitted the passage part from q_string in some tests.
@@ -1086,8 +1102,6 @@ class TestReportSubmissionData(BaseHandler):
             if sec['sec_id'] != sec_id:
                 continue
             rep = report_insight[sec_id]['user_input']
-            # Keep the default language for questions that were not choosen by user
-            default_language = res['default_language']
             response_ds['shuffling'] = sec['shuffling']
             # Add passages if available in section
             if 'passages' in sec:
@@ -1140,8 +1154,9 @@ class TestReportSubmissionData(BaseHandler):
                 single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
+                    # Get question tag from question_tag_mapping retireved earlier from database
+                    question_topic = question_tag_mapping.get(que['qid']) if question_tag_mapping else None
                     question_difficulty = que['qd_id'] if que.get('qd_id') else None
-                    question_topic = sec['sec_topic'][que['qt_id']] if que.get('qt_id') else None
                     single_question.extend([question_difficulty, question_topic])
                 # Update response_ds
                 response_ds['sec_questions'].append(single_question)
@@ -2843,18 +2858,27 @@ class LoginHandler(BaseHandler):
 ###########################################################################################
 # SIGNUP HANDLERS
 
-async def sendOTP(code, mobile_no, m_type, msg_string=None):
+async def sendOTP(code, mobile_no, m_type, msg_string=None, eg_hosttable_meta=None, template_id=None):
     '''
     As of now we have introduced a new concept of "m_type" 3.
     When sending message of this type, a user can pass the string of hs choice that will be sent to "mobile_no".
     We can currently do this, because our SMS provider allow sending of random string without registering with the
     provider beforehand.
+    We are taking different template ID for sending message when "m_type" is 3.
     '''
     if m_type == 1:
-        msg = "Your OTP for verification is: %s" % code
+        if eg_hosttable_meta is None:
+            return
+        msg = "Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone." % (eg_hosttable_meta['name_brand'], code)
+        template_id = "1707161199947851246"
     elif m_type == 2:
-        msg = 'Your temporary new password is: %s\n\nKindly update it from "My Profile" after next login.' % code
+        if eg_hosttable_meta is None:
+            return
+        msg = '''Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login''' %(eg_hosttable_meta['name_brand'], code, eg_hosttable_meta['fqdn'])
+        template_id = "1707161200136619897"
     elif m_type == 3:
+        if template_id is None:
+            return
         msg = msg_string
     else:
         return
@@ -2867,7 +2891,8 @@ async def sendOTP(code, mobile_no, m_type, msg_string=None):
     request_payload = {
         'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
         'number'  : [mobile_no],
-        'message' : msg
+        'message' : msg,
+        'templateId' : template_id
     }
 
     async with aiohttp.ClientSession() as session:
@@ -2885,7 +2910,7 @@ class Signup_ResendOTP(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
-                        await sendOTP(res['otp'], res['user_phone'], m_type=1)
+                        await sendOTP(res['otp'], res['user_phone'], m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
                         return self.write_api_response(1)
                     else:
                         msg = "The cookie data didn't match. Please signup again."
@@ -2896,6 +2921,61 @@ class Signup_ResendOTP(BaseHandler):
             self.settings['log'].info(msg)
             self.write_api_response("", False, msg)
 
+class LoginSignUpWithOTPHandler(BaseHandler):
+    async def post(self):
+        action = self.get_argument('action')
+        if action == 'send_otp':
+            # Sanitize input
+            mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            # Check if mobile number is valid
+            if mobile_no is not None and len(mobile_no) == 10:
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                        token = uuid4().hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        q = '''
+                            INSERT INTO eg_%s_signup_temp_session
+                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                            ''' % self.eg_hosttable_prefix
+                        await connection.execute(q, token, otp, "", "", "", mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+            else:
+                return self.write_api_response("", False, "Invalid phone number.")
+
+            # Sending OTP to phone
+            await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+
+            # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
+            self.auth_data_set(0, token, mode=2)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            user_otp = await self.sanitize_input(self.get_body_argument('otp'))
+            auth_data = self.auth_data_get(mode=2)
+            if auth_data:
+                token = auth_data[1]
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT otp, user_phone FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                    db_result_user_otp_and_mobile = await connection.fetchrow(q, token)
+                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+
+                if db_result_user_otp_and_mobile and str(db_result_user_otp_and_mobile['otp']) == user_otp:
+                    self.settings['log'].info(" >> OTP successfully verified")
+                    user_details = {
+                        'user_name': db_result_user_otp_and_mobile['user_phone'],
+                        'user_email': "",
+                        'user_phone': db_result_user_otp_and_mobile['user_phone'],
+                        # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                        'picture': ''
+                    }
+                    await autoLoginSignupSSO(self, user_details)
+                    self.auth_data_delete(mode=2)
+                    return self.write_api_response(1)
+                else:
+                    self.settings['log'].info(" >> OTP didn't match.")
+                    return self.write_api_response("", False, " OTP didn't match.")
 
 class Signup_GetL1(BaseHandler):
     async def get(self):
@@ -2940,7 +3020,7 @@ class ForgotPassword_ST1(BaseHandler):
             return self.write_api_response("", False, msg)
 
         # Sending OTP to phone
-        await sendOTP(otp, mobile_no, m_type=1)
+        await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
 
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
@@ -2994,7 +3074,7 @@ class ForgotPassword_ST2(BaseHandler):
                         # giving compatibility to old flow
                         if version == '1':
                             # Send the raw password to user via message
-                            await sendOTP(password, res['user_phone'], m_type=2)
+                            await sendOTP(password, res['user_phone'], m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
                             self.settings['log'].info(" >> New password sent to registered mobile.")
                         # Clear the temp auth
                         self.auth_data_delete(mode=2)
@@ -3098,14 +3178,14 @@ class Signup_ST1(BaseHandler):
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
                     # Sending OTP / verification link to phone & email
-                    await sendOTP(otp, mobile_no, m_type=1)
+                    await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
 
                     # Send email confirmation
                     pass
 
                     # Send password to phone
                     if password_empty:
-                        await sendOTP(password, mobile_no, m_type=2)
+                        await sendOTP(password, mobile_no, m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
 
                     # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
                     self.auth_data_set(0, token, mode=2)
@@ -3468,7 +3548,7 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
                     else:
                         DS['error'] = "Phone number already registered with user. Kindly login using your phone."
             if DS['status']:
-                await sendOTP(otp, phone_no, 1)
+                await sendOTP(otp, phone_no, 1, eg_hosttable_meta=self.eg_hosttable_meta)
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, DS['error'])
@@ -3803,18 +3883,17 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
             if coupon['coupon_type'] == 5:
                 cart_value = 0
                 if ts_package_id:
-                    ts_package_id = int(ts_package_id)
-                    ts_price_q = "SELECT pack_curr_price FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
+                    ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
-                    cart_value += float(ts_price)
+                    cart_value += ts_price
                 if book_id:
-                    book_price_q = "SELECT price FROM eg_book_details WHERE ID = $1;"
-                    book_price = await connection.fetchval(book_price_q, int(book_id))
-                    cart_value += float(book_price)
+                    book_price_q = "SELECT price::FLOAT FROM eg_book_details WHERE ID = $1;"
+                    book_price = await connection.fetchval(book_price_q, book_id)
+                    cart_value += book_price
                 if pi_package_id:
-                    pi_price_q = "SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1;"
-                    pi_price = await connection.fetchval(pi_price_q, int(pi_package_id))
-                    cart_value += float(pi_price)
+                    pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
+                    pi_price = await connection.fetchval(pi_price_q, pi_package_id)
+                    cart_value += pi_price
 
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
@@ -3829,7 +3908,8 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     ''' % eg_hosttable_prefix
                 package = await connection.fetchrow(q, coupon['coupongroup_id'], ts_package_id)
                 log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
-                cart_value = package['pack_curr_price']
+                # We need to convert cart_value into float because database return the value in "decimal.Decimal" form which is not possiple to multiply with float value.
+                cart_value = float(package['pack_curr_price'])
                 if not package:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
@@ -3903,7 +3983,7 @@ class PackageActivationCodeAjax(BaseHandler):
         '''
         # Check 1
         if not coupon:
-            return self.write_api_response("", False, "Invalid activaion code")
+            return self.write_api_response("", False, "Invalid activation code")
 
         # Check 2
         if coupon['coupon_type'] not in [3, 4]:
@@ -3941,12 +4021,12 @@ class CouponApplyAjax(BaseHandler):
             data = escape.json_decode(self.request.body)
             pack_id = await self.sanitize_input(data["pack_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
-            if DS['status']:
-                resp = {'id': DS['id'], 'discount': DS['discount']}
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
+            if response_ds['status']:
+                resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
             else:
-                return self.write_api_response("", False, DS['error'])
+                return self.write_api_response("", False, response_ds['error'])
 
         elif version == "2":
             data = escape.json_decode(self.request.body)
@@ -3954,12 +4034,18 @@ class CouponApplyAjax(BaseHandler):
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
-            if DS['status']:
-                resp = {'id': DS['id'], 'discount': DS['discount']}
+            if ts_package_id:
+                ts_package_id = int(ts_package_id)
+            if book_id:
+                book_id = int(book_id)
+            if pi_package_id:
+                pi_package_id = int(pi_package_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            if response_ds['status']:
+                resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
             else:
-                return self.write_api_response("", False, DS['error'])
+                return self.write_api_response("", False, response_ds['error'])
 
 
 class PaymentTransitionNologin(BaseHandler):
@@ -4254,9 +4340,13 @@ class PaymentHandler(BaseHandler):
         '''
         razor_pay_route_ds = None
         if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
-            # Currently runtime payment settlement is only calculated from Testseries package price, as the revenue relationship discussed with WL Clients is limited to that.
+            # Currently runtime payment settlement should only be calculated when only Testseries package price is being purchased, as the revenue relationship discussed with WL Clients is limited to that.
+            # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
+            if pi_package_id is not None or book_id is not None:
+                return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI and Books")
+
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
-            payment_gateway_charge = 0.02 * amount_ts_package            # 2% payment gateway charge
+            payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                 # Base Price Model
@@ -4264,10 +4354,10 @@ class PaymentHandler(BaseHandler):
                 if ts_package_validity not in revenue_relationship_breakdown.get(ts_package_type, dict()):
                     return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
                 curr_pack_base_price = revenue_relationship_breakdown[ts_package_type][ts_package_validity]
-                client_revenue = max(0, amount_ts_package - payment_gateway_charge - curr_pack_base_price)
+                client_revenue = max(0, final_amount - payment_gateway_charge - curr_pack_base_price)
             elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                 # % Sharing Model
-                client_revenue = (amount_ts_package - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
+                client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
 
             if client_revenue:
                 razor_pay_route_ds = {
@@ -5223,8 +5313,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Also we are using "round" 2 times, to re-create the way razorpay calculates on their end
                 service_charge_gst = round(client_earning_initiated_by_edugorilla*0.00295, 2)
                 client_earning = round(client_earning_initiated_by_edugorilla - service_charge_gst, 2)
-                msg_string = "Dear Client,\nEduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days." % client_earning
-                await sendOTP(None, owner_contact_no, 3, msg_string)
+                msg_string = "Dear Client, EduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days" % client_earning
+                await sendOTP(None, owner_contact_no, 3, msg_string=msg_string, template_id="1707161175636451772")
 
         if float(amount) > 0:
             # Send notification to affiliate only if amount is greater than 0
@@ -5574,7 +5664,7 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
             # Set token for authentication
             self.auth_data_set(self.current_user, token, mode=2)
             # Send OTP
-            await sendOTP(otp, phone_no, m_type=1)
+            await sendOTP(otp, phone_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
             return self.write_api_response(1)
 
         elif action == 'verify_otp':
@@ -5911,6 +6001,83 @@ class InsertStudentLead(BaseHandler):
         return self.write_api_response("", True, msg)
 
 
+class CryptCBCLogin(BaseHandler):
+    async def get(self):
+        def decrypt(data_private_key, data_formatted_req):
+            iv, ct = b64decode(data_formatted_req['iv']), b64decode(data_formatted_req['ct'])
+            cipher = AES.new(data_private_key, AES.MODE_CBC, iv=iv)
+            msg_string = Padding.unpad(cipher.decrypt(ct), 16)
+            return escape.json_decode(msg_string.decode())
+
+        # Extract required arguments
+        wlc_iv = self.get_argument('iv', None)
+        wlc_ct = self.get_argument('ct', None)
+        redirect_url = self.get_argument('r_url', None)
+        if wlc_iv is None or wlc_ct is None:
+            return self.write_api_response("", False, "Missing required query arguments")
+
+        # Read private key data, if available
+        private_key_name = "private_key"
+        private_key_path = "%s/%s" % (getWhitelabelClientMediaLocation('crypt_cbc_private_key', self.eg_hosttable_prefix), private_key_name)
+        if not os.path.exists(private_key_path):
+            return self.write_api_response("", False, "The private key is not setup. Contact EduGorilla technical support")
+
+        # Decrypt data and try to auto-login/signup
+        try:
+            with open(private_key_path, "rb") as f:
+                data_private_key = f.read()
+            data_formatted_req = {
+                # The client didn't URL encode the Base64 string, and until they fix the code at their end, we are fixing the 3 problematic characters of base64 string (+, /, and =)
+                # The impact of '/' and '=' hasn't created any issue yet for tornado URL routing or query argument processing. There was only the case of '+' which was creating an extra space.
+                # Hence we are fixing it for the time-being until fixed on client's end
+                'iv': wlc_iv.replace(' ', '+'),
+                'ct': wlc_ct.replace(' ', '+')
+            }
+            decrypted_json = await IOLoop.current().run_in_executor(None, decrypt, data_private_key, data_formatted_req)
+            # Sanitize the data
+            user_name = await self.sanitize_input(decrypted_json['name'])
+            user_email = await self.sanitize_input(decrypted_json['email'])
+            user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+            if len(user_phone) != 10:
+                # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
+                user_phone = None
+            if not user_phone:
+                return self.write_api_response("", False, "Invalid phone number")
+            user_details = {
+                'user_name': user_name,
+                'user_email': user_email,
+                'user_phone': user_phone,
+                # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                'picture': ''
+            }
+        except Exception:
+            error_traceback = traceback.format_exc()                                                            # Extract error traceback
+            signature = "Date: %s\nURL: %s\nHost: %s" % (getCurrentTime(), self.request.uri, self.request.host) # Add a signature containing timestamp, and URL for later debugging
+            lines = "%s%s\n%s\n\n" % (error_traceback, signature, '-'*100)                                      # Little salt sprinkle for beautification
+            with open('error_crypt_cbc.log', 'a') as f:                                                         # Write data to file
+                f.write(lines)
+            return self.write_api_response("", False, "Invalid data")
+
+        # Check the user is already not logged in then call the sso function
+        if not self.current_user:
+            # Auto login or signup the user
+            await autoLoginSignupSSO(self, user_details)
+        else:
+            # Check if the already logged in user and the currently logging in user are the same or not.
+            # If they are not the same, then auto login the new user
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                already_logged_user_email = await connection.fetchval(q, self.current_user)
+            if already_logged_user_email != user_details['user_email']:
+                await autoLoginSignupSSO(self, user_details)
+
+        # If the "redirect_url" was not passed, then open the homepage of the client
+        if redirect_url is None:
+            return self.redirect(self.eg_hosttable_meta['fqdn'])
+        else:
+            return self.redirect(redirect_url)
+
+
 class GramHaatUseCase(BaseHandler):
     async def get(self):
         def decrypt(share_data):
@@ -6120,41 +6287,66 @@ class GenericHandler(BaseHandler):
             response_ds['msg'] = current_language_message % (getFormattedTimeString(time_open), getFormattedTimeString(time_close))
             return self.write_api_response(response_ds) 
 
-        elif action == 'get_teacher_details':
-            '''
-            This action is used to get teachers data from external API by getting exam_name(L2 name) and exam_category(L0 name) based on the report_id passed to this action.
-            '''
-            l2_id = int(self.get_argument('l2_id'))
+        elif action == 'wlc_xcelit':
+            if not self.current_user:
+                return self.write_api_response("", False, "User authentication data not provided in the request")
 
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT L2.exam_name as exam_name, L0.exam_name as category
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_exams as L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_exams as L0 ON L0.ID = L1.parent_id
-                    WHERE L2.ID = $1;
-                    '''
-                exam_details = await connection.fetchrow(q, l2_id)
-            if not exam_details:
-                return self.write_api_response("", False, "No exam found with provided ID!")
+            sub_action = self.get_argument('sub_action', None)
 
-            api_url = "https://busoapi-dot-businesses-spr-297205.el.r.appspot.com/filterTeacher"
-            req_headers = {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJlZHVnb3JpbGxhIiwiYnVzaW5lc3NJZCI6Imp1dGd2VVRVRkIydDFDWnQ5MFJsIiwibW9kZSI6InByb2QiLCJpYXQiOjE2MDcxNDM0Mzd9.chY4GRkw7yQ-fTPC59cSSAV6ytuGYtSMl3AI3jguvmbn7PMn7wzik_1GklFsLx6h0C6UbQrRWTpSov7k-pIFyrBER3Hy52EqsbqP00M5YxLEw23zQy5OHu0U1q5IDwEAmAoNi0BAuFhWFSyO8rbisrGbHyrLLxuqZ7rfdb4S_iM'
-            }
-            req_ds = {
-                'exam': exam_details['exam_name'],
-                'examCategory': exam_details['category']
-            }
+            if sub_action == 'get_attempted_tests':
+                page_no = self.get_argument('page', '1')
+                if not page_no.isdigit():
+                    return self.write_api_response("", False, "Invalid page number")
 
-            async with aiohttp.ClientSession() as session:
-                res = await session.get(api_url, headers = req_headers, params = req_ds)
-                res_data = await res.json()
-            if res.status == 200:
-                return self.write_api_response(res_data)
+                page_no, max_row_per_page = int(page_no), 10
+                offset = (page_no - 1) * max_row_per_page
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
+                        FROM eg_tests AS ET
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        WHERE UR.user_id = $1
+                        ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_user_attempted_tests = await connection.fetch(q,self.current_user,offset)
+                # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
+                attemped_test_ds = []
+                for test in db_result_user_attempted_tests:
+                    sect_data = escape.json_decode(test['sect_data'])
+                    questions, marks = 0, 0
+                    for val in sect_data.values():
+                        questions += val['q_count']
+                        marks += val['max_marks']
+                    attemped_test_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), str(test['date_submitted'])])
+                return self.write_api_response(attemped_test_ds)
+
+            elif sub_action == 'get_l3':
+                l2_id = self.get_argument('l2_id', None)
+                if l2_id is None or not l2_id.isdigit():
+                    return self.write_api_response("", False, "Invalid l2_id")
+
+                l2_id = int(l2_id)
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ID, section_name
+                        FROM eg_sections
+                        WHERE exam_id = $1 AND origin_wl_id = $2 AND level = 3
+                        ORDER BY ID
+                        '''
+                    db_result_l3_data = await connection.fetch(q, l2_id, self.eg_hosttable_prefix)
+                response_ds = [[_['id'], _['section_name']] for _ in db_result_l3_data]
+                return self.write_api_response(response_ds)
+
+            elif sub_action == 'get_l4_l5':
+                l3_id = self.get_argument('l3_id', None)
+                if l3_id is None or not l3_id.isdigit():
+                    return self.write_api_response("", False, "Invalid l3_id")
+                l3_id = int(l3_id)
+                response_ds = await L4Details(self, l3_id)
+                return self.write_api_response(response_ds)
+
             else:
-                return self.write_api_response("", False, res_data['message'])
+                return self.write_api_response('', False, 'Invalid Request')
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

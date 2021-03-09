@@ -11,6 +11,7 @@
 
 {% block body %}
 <form action="" method="POST" onsubmit="return confirm('Confirm Submisison ?');">
+    <h3 style="text-align: center;" id="message">Choose Level 4 to delete</h3>
     <div class="taxonomy_band band">
         <table border="1" width="1000" align="center" style="text-align: center;">
             <tr>
@@ -30,7 +31,7 @@
         </table>
     </div>
     <div class="band">
-        <button type="button" onclick="formSubmit()">Delete L4</button>
+        <button id="form_submit_btn" type="button" onclick="formSubmit()">Delete L4</button>
     </div>
 </form>
 {% end %}
@@ -39,22 +40,41 @@
 <script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
 <script>
     window.onload = updateL0();
+    let origin_l4_id = null;
 
     function formSubmit() {
         if (!$('form')[0].checkValidity() || !confirm('Confirm Submisison ?')) {
             return;
         }
-        var url = "/admin/taxonomy_delete/L3L4?action=delete_l4";
+        let data = {'l4_id': $('#L4').val()};
+        let url = "/admin/taxonomy_delete/L3L4?action=delete_l4";
+        if (origin_l4_id != null) {
+            if(origin_l4_id == $('#L4').val()) {
+                alert('Please select a different Level 4!');
+                return;
+            }
+            data['origin_l4_id'] = origin_l4_id;
+        }
+
         $.ajax({
             type: 'POST',
             url: url,
-            data: {'l4_id': $('#L4').val()},
-            success: function(result) {
-                if(result.status) {
-                    alert('Successfully deleted');
-                    window.location.reload();
+            data: data,
+            success: function(resp) {
+                if(resp.status) {
+                    if(resp.result.data == 'relocate_l5') {
+                        alert(resp.msg);
+                        origin_l4_id = $('#L4').val();
+                        $('#message').html('Select Level 4 to transfer all tests and delete the L4.');
+                        $('#L0, #L1, #L2').prop('disabled', true);
+                        $('#form_submit_btn').html('Submit');
+                        $('#L4')[0].selectedIndex = -1;
+                    } else {
+                        alert('Successfully deleted');
+                        window.location.reload();
+                    }
                 } else {
-                    alert(result.msg);
+                    alert(resp.msg);
                 }
             },
             error: function() {

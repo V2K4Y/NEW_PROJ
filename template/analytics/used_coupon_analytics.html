@@ -22,11 +22,12 @@
     <div style="text-align:center">
         <div id="package_details">
             <div>
-                <form onsubmit="getCouponUsedUsers(); return false;">
-                    <span>Please enter coupon code: </span>
-                    <input type="text" name="coupon_code" id="coupon_code" autocomplete="off" required />
-                    <button type="submit" name="search_btn" id="search_btn">Search</button>
-                </form>
+                <div>
+                    <label for="select_option">Choose a Coupon : </label>
+                    <select id="select_option" name="select_option" onchange="getCouponUsedUsers()">
+                        <option value="0">Select</option>
+                    </select>
+                </div>
                 <div style="text-align: center; display: none;">
                     <br />
                     <div id="user_details"></div>

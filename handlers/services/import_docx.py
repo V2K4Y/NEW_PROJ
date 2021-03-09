@@ -36,6 +36,8 @@ def chopSubStringFromString(thestring, subStringArr):
 
 def importDoc(session_id , user_cookie , testData):
 	# "import_doc" create a "datamap json" file in task queue folder and forward to pluggable_import
+	# In below extracted variables section_name, positiveMarks, negativeMarks, finalFname_list are arrays and their length is equal to the
+	# number of sections user uploaded the docx for.
 	L0_id					= testData['L0_id']
 	L1_id					= testData['L1_id']
 	L2_id					= testData['L2_id']
@@ -48,155 +50,169 @@ def importDoc(session_id , user_cookie , testData):
 	positiveMarks			= testData['positiveMarks']
 	negativeMarks			= testData['negativeMarks']
 	origin_source			= testData['origin_source']		# store import origin source 
-	import_file_name		= testData['docx_file_path']
 	base_api_url			= testData['base_api_url']
 	eg_hosttable_prefix		= testData['eg_hosttable_prefix']
 	docx_file_folder_path	= testData['docx_file_folder_path']
-	finalFname				= testData['finalFname']
+	finalFname_list			= testData['finalFname_list']
 
 	question_media_path = "%s/%s" %(os.getenv('QUESTION_MEDIA_PATH'), hashlib.md5(str.encode("%s%s%s" %(L0_id, L4_id, test_name))).hexdigest())
-	
-	docx_file_path = "%s%s" %(docx_file_folder_path, finalFname)
-	html_file_path = "%s%s.html" %(docx_file_folder_path, finalFname)
-
-	filters = ['pandoc-citeproc']
-	pdoc_args = ['--mathml','--extract-media',question_media_path]
-	output = convert_file(docx_file_path,
-	                         to='html5',
-	                         outputfile=html_file_path,
-	                         extra_args=pdoc_args,
-	                         filters=filters)
-
-	with open(html_file_path, 'r', encoding='utf-8') as f:
-		html = f.read() # The generated HTML
-
-	html = html.replace("\n","").replace("<p>","")
-	html = html.replace("</p>","<br />")
-
-	if html.find('[Q]') < 0:
-		import_msg = "Question Not available In Docx file."
-		rmtree(docx_file_folder_path)
-		update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-		exit()
-	questions = html.split('[Q]')	# Split all Question from html string
-
-	question_arr = []
-
-	temp_section = dict()
-	temp_section['sec_name'] = { lang_supported : section_name }
-	temp_section['positiveMarks'] = [positiveMarks]
-	temp_section['negativeMarks'] = [negativeMarks]
-	temp_section['sec_questions'] = []
 
 	test_array_dump = dict()
 	test_array_dump['lang_supported'] = [lang_supported]
 	test_array_dump['sectional_timing'] = False
 	test_array_dump['test_name'] = test_name
 	test_array_dump['duration'] = duration
-	test_array_dump['sections'] = []
+	test_array_dump['sections'] = list()
 	test_array_dump['l1'] = L1_id
 	test_array_dump['l2'] = L2_id
 	test_array_dump['l3'] = L3_id
 	test_array_dump['origin_source'] = origin_source
-	test_array_dump['sections'].append(temp_section)
+	for idx in range(len(section_name)):
+		# We run this loop for each section and extract section JSON from DOCX file.
+		docx_file_path = "%s%s" %(docx_file_folder_path, finalFname_list[idx])
+		html_file_path = "%s%s.html" %(docx_file_folder_path, finalFname_list[idx])
+  
+		try:
+			filters = ['pandoc-citeproc']
+			pdoc_args = ['--mathml','--extract-media',question_media_path]
+			output = convert_file(docx_file_path,
+									to='html5',
+									outputfile=html_file_path,
+									extra_args=pdoc_args,
+									filters=filters)
+		except:
+			import_msg = "Docx not converted into HTML of section %s" % (section_name[idx])
+			rmtree(docx_file_folder_path)
+			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+			exit()
+      
 
-	# get all question
-	qno = 0
-	for question in questions:
-		temp_sec_question = dict()
+		with open(html_file_path, 'r', encoding='utf-8') as f:
+			html = f.read() # The generated HTML
 
-		temp_sec_question['max_marks'] = positiveMarks
-		temp_sec_question['neg_marks'] = negativeMarks
-		temp_sec_question['que'] = dict()
+		html = html.replace("\n","").replace("<p>","")
+		html = html.replace("</p>","<br />")
 
-		if question == "":
-			continue
-		qno += 1
-		break_question = question.split('[ANS]')
-		if len(break_question) == 1:
-			import_msg = "Answer Not available in question %s" %(qno)
+		if html.find('[Q]') < 0:
+			import_msg = "Question Not available In Docx file for section %s." % section_name[idx]
 			rmtree(docx_file_folder_path)
 			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 			exit()
 
-		question_with_option = break_question[0].strip()
-		extract_question_option = question_with_option.split('(a)') 
+		questions = html.split('[Q]')	# Split all Question from html string
 
-		if len(extract_question_option) == 1:
-			import_msg = "Option not available or not started with (a) in question %s" %(qno)
-			rmtree(docx_file_folder_path)
-			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-			exit()
+		question_arr = list()
 
-		question = extract_question_option[0].strip()
-		question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
+		# Create a dict to store data for the current section
+		temp_section = dict()
+		temp_section['sec_name'] = { lang_supported : section_name[idx] }
+		temp_section['positiveMarks'] = [positiveMarks[idx]]
+		temp_section['negativeMarks'] = [negativeMarks[idx]]
+		temp_section['sec_questions'] = list()
 
-		option_temp = extract_question_option[1].strip()
-		option_raw = option_temp
+		# get all question
+		qno = 0
+		for question in questions:
+			temp_sec_question = dict()
 
-		start_ascii = 97
-		next_ascii = start_ascii+1
-		status = False
-		options_arr = []
-		answer_arr = []
-		# Extract all options of the question
-		while not status:
-			extract_options = option_raw.split("("+chr(next_ascii)+")")
-			next_ascii+=1
-			option = extract_options[0]
-			option = chopSubStringFromString( option, [ '<br />', '</ol>', '</li>' ] )
-			option = "<p>%s</p>" % (option)
-			options_arr.append(option)
-			answer_arr.append("0")
-			if len(extract_options) <= 1 :
-				status = True
-			else :
-				option_raw = extract_options[1]
+			temp_sec_question['max_marks'] = positiveMarks[idx]
+			temp_sec_question['neg_marks'] = negativeMarks[idx]
+			temp_sec_question['que'] = dict()
 
-		answer_sol = break_question[1].strip()
+			if question == "":
+				continue
+			qno += 1
+			break_question = question.split('[ANS]')
+			if len(break_question) == 1:
+				import_msg = "Answer Not available in question %s of section %s" % (qno, section_name[idx])
+				rmtree(docx_file_folder_path)
+				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+				exit()
 
-		extract_answer_sol = answer_sol.split('[SOL]')
+			question_with_option = break_question[0].strip()
+			extract_question_option = question_with_option.split('(a)') 
 
-		answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
-		answer = answer.strip()[0:1]
-		answer_ascii_value = ord(answer)
-		answer_index = abs(start_ascii - answer_ascii_value)
+			if len(extract_question_option) == 1:
+				import_msg = "Option not available or not started with (a) in question %s of section %s" % (qno, section_name[idx])
+				rmtree(docx_file_folder_path)
+				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+				exit()
 
-		if answer_index >= len(answer_arr):
-			import_msg = "Invalid answer in question %s" %(qno)
-			rmtree(docx_file_folder_path)
-			update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-			exit()
-			
-		answer_arr[answer_index] = "1"
+			question = extract_question_option[0].strip()
+			question = chopSubStringFromString( question, [ '<br />', '<ol>', '<li>', '<br />' ] )
 
-		solution = ''
-		if len(extract_answer_sol) > 1:
-			solution = "<p>%s</p>" % (extract_answer_sol[1].strip())
-		solution = chopSubStringFromString(solution, [ '<br />' ])
+			option_temp = extract_question_option[1].strip()
+			option_raw = option_temp
 
-		temp_arr = dict()
-		temp_arr['question'] = "<p>%s</p>" % (question)
-		temp_arr['options_arr'] = options_arr
-		temp_arr['answer'] = answer_arr
-		temp_arr['solution'] = solution
-		question_arr.append(temp_arr)
+			start_ascii = 97
+			next_ascii = start_ascii + 1
+			status = False
+			options_arr = list()
+			answer_arr = list()
+			# Extract all options of the question
+			while not status:
+				extract_options = option_raw.split("("+chr(next_ascii)+")")
+				next_ascii += 1
+				option = extract_options[0]
+				option = chopSubStringFromString( option, [ '<br />', '</ol>', '</li>' ] )
+				option = "<p>%s</p>" % (option)
+				options_arr.append(option)
+				answer_arr.append("0")
+				if len(extract_options) <= 1 :
+					status = True
+				else :
+					option_raw = extract_options[1]
 
-		q_lang = dict()
-		q_answer = dict()
+			answer_sol = break_question[1].strip()
 
-		q_lang[lang_supported] = dict()
-		q_lang[lang_supported]['q_string'] = question
-		q_lang[lang_supported]['q_option'] = options_arr
-		q_answer['q_ans'] = answer_arr
-		q_answer['q_exp'] = solution
-		q_lang[lang_supported]['q_answer'] = q_answer
-		q_lang[lang_supported]['answer_type'] = "single_select"
+			extract_answer_sol = answer_sol.split('[SOL]')
 
-		temp_sec_question['que'] = q_lang
+			answer = chopSubStringFromString(extract_answer_sol[0] , [ "<br />" ])
+			answer = answer.strip()[0:1]
+			if answer == '':
+				import_msg = "Answer not available in question %s of section %s" % (qno, section_name[idx])
+				rmtree(docx_file_folder_path)
+				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+				exit()
 
-		temp_section['sec_questions'].append(temp_sec_question)
+			answer_ascii_value = ord(answer)
+			answer_index = abs(start_ascii - answer_ascii_value)
 
+			if answer_index >= len(answer_arr):
+				import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
+				rmtree(docx_file_folder_path)
+				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+				exit()
+				
+			answer_arr[answer_index] = "1"
+
+			solution = ''
+			if len(extract_answer_sol) > 1:
+				solution = "<p>%s</p>" % (extract_answer_sol[1].strip())
+			solution = chopSubStringFromString(solution, [ '<br />' ])
+
+			temp_arr = dict()
+			temp_arr['question'] = "<p>%s</p>" % (question)
+			temp_arr['options_arr'] = options_arr
+			temp_arr['answer'] = answer_arr
+			temp_arr['solution'] = solution
+			question_arr.append(temp_arr)
+
+			q_lang = dict()
+			q_answer = dict()
+
+			q_lang[lang_supported] = dict()
+			q_lang[lang_supported]['q_string'] = question
+			q_lang[lang_supported]['q_option'] = options_arr
+			q_answer['q_ans'] = answer_arr
+			q_answer['q_exp'] = solution
+			q_lang[lang_supported]['q_answer'] = q_answer
+			q_lang[lang_supported]['answer_type'] = "single_select"
+
+			temp_sec_question['que'] = q_lang
+
+			temp_section['sec_questions'].append(temp_sec_question)
+		test_array_dump['sections'].append(temp_section)
 
 	test_json_dump = json.dumps(test_array_dump)	# Test Data is stored in this JSON
 

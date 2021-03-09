@@ -108,11 +108,13 @@ async def main(db_commit, verbose=False):
             q = "SELECT MAX(date_created) FROM eg_cron_services_log WHERE cron_id = $1;"
             last_updated_date = await connection.fetchval(q, CRON_ID)
 
+            # We are checking for two columns here last_date_marks_updated and last_updated.
+            # last_date_marks_updated is updated when total marks for a test are updated from wl admin content edit.
+            # last_updated is updated when any question is added or edited to a test.
             q = '''
-                SELECT ET.ID
-                FROM eg_tests AS ET
-                INNER JOIN eg_test_meta AS ETM ON ET.ID = ETM.ID
-                WHERE ETM.last_date_marks_updated >= $1;
+                SELECT ID
+                FROM eg_test_meta
+                WHERE last_date_marks_updated >= $1 OR last_updated >= $1;
                 '''
             L5_ids = [i['id'] for i in await connection.fetch(q, last_updated_date)]
 

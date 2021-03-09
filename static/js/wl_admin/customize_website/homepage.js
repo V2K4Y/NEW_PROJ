@@ -9,6 +9,7 @@ function init() {
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
+    resetHeaderDetails();
 }
 
 function resetTitleDetails() {
@@ -368,6 +369,45 @@ function getClosestPercentFromCurrentCount(current_count, total) {
 function preview_masthead_color () {
     var current_colors = $("#masthead_background").val().split('-');
     $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
+}
+
+function sendHeaderDetails() {
+    $('#submit_header_color, #reset_header_color').prop('disabled', true);
+    let formData = new FormData($('#form_4')[0]);
+    // Send data
+    let url = "/api/v1/wl_admin/customize_website/homepage?custom_header";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong");
+        },
+        complete: function (xhr, status, err) {
+            $('#submit_header_color, #reset_header_color').prop('disabled', false);
+        }
+    });
+}
+
+function preview_header_color () {
+    let current_color = $("#header_background_color").val();
+    // If color code not found then set default white color
+    if (current_color == '' || !current_color) current_color = "#fffff";
+    $("#color_preview_header").css('background-color', `${current_color}`);
+}
+
+function resetHeaderDetails() {
+    let url = "/api/v1/wl_admin/customize_website/homepage?header_background_color";
+    $.getJSON(url, function (resp) {
+        $("#header_background_color").val(resp.result.data);
+        $("#color_preview_header").css('background-color', `${resp.result.data}`);
+    });
 }
 
 function buttonBackClick() {

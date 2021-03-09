@@ -15,30 +15,38 @@
                 <strong>Exams</strong>
                 <small id="qc_qcr_last_updated"></small>
                 <!-- We set the `margin-left: 10px` to give the space between buttons-->
-                <div id="qa_fail_div" class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
-                    <!-- We set the `margin-bottom: 0` to remove the extra margin from bottom of the button-->
-                    <label for="qa_fail" style="margin-bottom: 0">
-                        <input type="checkbox" class="checkbox_filter" id="qa_fail" name="qa_fail" value="1" style="vertical-align: middle;" onchange="applyFilters();">
-                        <span style="vertical-align: middle;">Show QA Failed Test(s)</span>
-                    </label>
+                <div class="pull-right" style="margin-left: 10px;">
+                    <div id="qa_fail_div" class="btn btn-secondary btn-sm">
+                        <!-- We set the `margin-bottom: 0` to remove the extra margin from bottom of the button-->
+                        <label for="qa_fail" style="margin-bottom: 0">
+                            <input type="checkbox" class="checkbox_filter" id="qa_fail" name="qa_fail" value="1" style="vertical-align: middle;" onchange="applyFilters();">
+                            <span style="vertical-align: middle;">Show QA Failed Test(s)</span>
+                        </label>
+                    </div>
                 </div>
-                <div class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
-                    <label for="qa_pass_percent" style="margin-bottom: 0">
-                        <input type="checkbox" class="checkbox_filter" id="qa_pass_percent" name="qa_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
-                        <span id="qa_pass_percent_html" style="vertical-align: middle;"></span>
-                    </label>
+                <div class="pull-right" style="margin-left: 10px;">
+                    <div class="btn btn-secondary btn-sm">
+                        <label for="qa_pass_percent" style="margin-bottom: 0">
+                            <input type="checkbox" class="checkbox_filter" id="qa_pass_percent" name="qa_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                            <span id="qa_pass_percent_html" style="vertical-align: middle;"></span>
+                        </label>
+                    </div>
                 </div>
-                <div class="btn btn-secondary btn-sm pull-right" style="margin-left: 10px;">
-                    <label for="qc_pass_percent" style="margin-bottom: 0">
-                        <input type="checkbox" class="checkbox_filter" id="qc_pass_percent" name="qc_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
-                        <span style="vertical-align: middle;">Show 100% QC Passed Test(s)</span>
-                    </label>
+                <div class="pull-right" style="margin-left: 10px;">
+                    <div class="btn btn-secondary btn-sm">
+                        <label for="qc_pass_percent" style="margin-bottom: 0">
+                            <input type="checkbox" class="checkbox_filter" id="qc_pass_percent" name="qc_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                            <span style="vertical-align: middle;">Show 100% QC Passed Test(s)</span>
+                        </label>
+                    </div>
                 </div>
-                <div class="btn btn-secondary btn-sm pull-right">
-                    <label for="que_pass_percent" style="margin-bottom: 0">
-                        <input type="checkbox" class="checkbox_filter" id="que_pass_percent" name="que_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
-                        <span style="vertical-align: middle;">Show 100% Que. Passed Test(s)</span>
-                    </label>
+                <div class="pull-right">
+                    <div class="btn btn-secondary btn-sm">
+                        <label for="que_pass_percent" style="margin-bottom: 0">
+                            <input type="checkbox" class="checkbox_filter" id="que_pass_percent" name="que_pass_percent" value="100" style="vertical-align: middle;" onchange="applyFilters();">
+                            <span style="vertical-align: middle;">Show 100% Que. Passed Test(s)</span>
+                        </label>
+                    </div>
                 </div>
             </div>
             <div class="card-body">

@@ -1,8 +1,25 @@
 "use strict"
+window.onload = getAllUserCoupons();
+
+function getAllUserCoupons(){                              //Function to get all coupons in select options
+    let url = `/analytics/used_coupons?action=get_coupon`;
+    $.getJSON(url, function(resp){
+        let coupons = resp.result.data
+        $(document).ready(function(){
+            let selectItem = $("#select_option");
+            // Iterate over object and add options to select
+            $.each(coupons, function(index, coupon_code){
+                $("<option/>", {
+                    value: index,
+                    text: coupon_code
+                }).appendTo(selectItem);
+            });
+        });
+    });
+}
 
 function getCouponUsedUsers(page_no=null){
-    let coupon_code = $('#coupon_code').val();
-    $('#search_btn').prop('disabled', true);
+    let coupon_code = $("#select_option :selected").text(); //get selected coupon from the options
     if (!page_no) {
         $('#user_details').html('').parent().hide();
         $('#pagination_footer').html('').parent().hide();
@@ -40,16 +57,14 @@ function getCouponUsedUsers(page_no=null){
                 }
             }
             else {
-                html_table = '<b class="text-danger">No user found</b>';
+                html_table = '<b class="text-danger">Data Not Found</b>';
             }
             $('#user_details').html(html_table).parent().fadeIn();
             $("#pagination_footer").html(html_footer).parent().fadeIn();
         }
     }).fail(function(error){
         console.log(error);
-    }).always(function() {
-        $('#search_btn').prop('disabled', false);
-    });
+    })
 }
 
 function generateTableHTML(json_data, page_no) {

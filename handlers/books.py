@@ -1,3 +1,4 @@
+import re
 from os import getenv
 from tornado.web import escape
 
@@ -138,23 +139,25 @@ class ManageBookDetails(BaseHandler):
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
                 created_by =  self.get_body_argument('created_by')
+                l2_id = int(re.findall("/tests/(.*)/", test_url)[0])
+                isbn = isbn if isbn else None
                 async with self.settings['pool'].acquire() as connection:
                     if book_id is not None:
                         book_id = int(book_id)
                         q = '''
                             UPDATE eg_book_details SET 
-                            test_url = $1, isbn = $2, edition = $3, price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, created_by = $16, book_volume = $17 
-                            WHERE ID = $18;
+                            test_url = $1, isbn = $2, edition = $3, price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, created_by = $16, book_volume = $17, l2_id = $18 
+                            WHERE ID = $19;
                             '''
-                        await connection.execute(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, book_id)
+                        await connection.execute(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_id)
                     else:
                         q = '''
                             INSERT INTO eg_book_details 
-                                (test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume) 
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) 
+                                (test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id) 
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) 
                             RETURNING ID;
                             '''
-                        book_id = await connection.fetchval(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume)
+                        book_id = await connection.fetchval(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id)
                 return self.write_api_response(book_id)
 
             elif action == "save_book_project_activities_tracking":

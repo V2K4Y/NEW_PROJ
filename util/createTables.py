@@ -1,5 +1,3 @@
-
-
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
 ##
@@ -141,6 +139,8 @@ To store meta data of tests
         if the qc passed in L5 level then it will be true.
     • last_date_marks_updated
         Store the last date when marks for all questions of a test were updated
+    • total_question_count
+        Store the total no. of questions in a test
 
 Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateAllQcCompletedInEgTestMetaTable.py).
       1. qp_percent
@@ -178,6 +178,7 @@ CREATE TABLE eg_test_meta (
     last_date_qc_review_fail_activity TIMESTAMP WITH TIME ZONE,
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     last_date_marks_updated TIMESTAMP WITH TIME ZONE,
+    total_question_count INTEGER DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -243,6 +244,9 @@ For local client subscriptions
     This is local popularity column whose initial value will be inherited from "eg_exams".
     Its used to sort the order of exams and the idea is similar to that of a rank.
     Lower the value higher will be the position of exam
+• image_url
+    This stores the image URL for the exams.
+    this image url will be used by the clients if image url is not present then image url will be taken from the global table means eg_exams
 '''
 
 eg_exam_subscription = '''
@@ -250,6 +254,7 @@ CREATE TABLE eg_%s_exam_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    image_url VARCHAR(255) DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
@@ -961,12 +966,21 @@ If the transactions are successfull, they will have an entry in here
 The idea of the following fields are expressed below:
     • package_id                   : Package purchased in the transaction (Currently it only signifies testseries package)
     • pi_package_id                : Personal interview package bought by user in the transaction
-    • book_id                      : Book purchased in the transaction    
+    • book_id                      : Book purchased in the transaction
     • coupon_id                    : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
     • txnid                        : Local transaction id for edugorilla shared to users
     • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
     • gateway_type                 : Name of payment gateway used
-    • order_status_book            : Status of the book order in transaction. True stands for completed order. False stands for pending order
+    • order_status_book            : Status of the book order in transaction.
+                                     This column can have following possible values:
+                                     null: For any transaction if book_id is not null and order_status_book is null. It indicates that we have recieved the order for book.
+                                     0:    Order Updated to Repro. This status indicates that we have successfully created order at Repro end.
+                                     1:    Invoice updated to Repro.
+                                     2:    Printed. This value indicates that we have recieved Printed status for book from Repro.
+                                     3:    Pick complete. Transporter has picked the book from REPRO.
+                                     4:    Shipped. This value indicates that the book has been shipped from repro and we'll find the awb no and transporter details in extra_order_data column.
+                                     5:    Delivered. This value indicates that book has been delivered.
+                                     6:    Rejected. Order has been rejected from REPRO.
     • order_status_pi              : Status of the PI order in transaction. True stands for completed order. False stands for pending order
     • order_processed_date_book    : Date the book was shipped to user
     • order_processed_date_pi      : Date P.I was scheduled with user
@@ -990,6 +1004,13 @@ The idea of the following fields are expressed below:
                                   'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
                                   'book': <float>                       # 'book' key will only be there if book was purchased
+                              },
+                              pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
+                                  'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
+                              },
+                              book_order_info: {                        # 'book_order_info' key will only be there after order status has been updated from Repro end
+                                  'awb': <text>,
+                                  'transporter_name': <text> 
                               }
                           }
 
@@ -1014,7 +1035,7 @@ CREATE TABLE eg_%s_payment_transactions (
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     ref_user_id INTEGER,
-    order_status_book BOOLEAN NOT NULL DEFAULT FALSE,
+    order_status_book INTEGER,
     order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
     order_processed_date_book TIMESTAMP WITH TIME ZONE,
     order_processed_date_pi TIMESTAMP WITH TIME ZONE,
@@ -1952,7 +1973,6 @@ CREATE TABLE eg_l3_tag_name_mapping (
     ID SERIAL NOT NULL,
     l3_id INTEGER NOT NULL,
     section_tag INTEGER NOT NULL,
-    question_tags TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(l3_id) REFERENCES eg_sections(ID),
     FOREIGN KEY(section_tag) REFERENCES eg_l3_tags(ID),
@@ -1973,6 +1993,40 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 );
 '''
 
+'''
+Holds all topic tags.
+    • tag_name : Topic/Tag name
+    • date_created : Date the tag was created
+    • article_data : Article data for the tag
+'''
+eg_global_question_tags = '''
+CREATE TABLE eg_global_question_tags (
+    ID SERIAL NOT NULL,
+    tag_name VARCHAR(255) NOT NULL,
+    user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    article_data TEXT,
+    PRIMARY KEY(ID),
+    UNIQUE (tag_name)
+);
+'''
+
+'''
+Holds mapping for l2_id and question topic tags.
+    • l2_id : ID of L2
+    • que_tag_id : Question tag ID which is mapped to this L2
+'''
+eg_l2_id_global_question_tags_mapping = '''
+CREATE TABLE eg_l2_id_global_question_tags_mapping (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    que_tag_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    UNIQUE (l2_id, que_tag_id),
+    FOREIGN KEY (que_tag_id) REFERENCES eg_global_question_tags(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID)
+);
+'''
 ########################################## QUIZ TABLES #######################################################
 
 '''
@@ -2329,6 +2383,32 @@ CREATE TABLE eg_l2_user_mapping (
 );
 '''
 
+'''
+"eg_global_question_tag_mapping" holds details of qdata in l5 tests with question data only where que_topic_id is available
+    • sec_id                   : It is the ID of each section in the l5 test.
+    • q_id                     : Question ID.
+    • que_topic_id             : Topic ID related to question.
+    • lang_id                  : Language ID for each language. e.g. 1 for English, 2 for Hindi, etc.
+    • difficulty_level         : Difficulty level for the question
+                                    0 : Easy
+                                    1 : Medium
+                                    2 : Hard
+'''
+eg_global_question_tag_mapping = '''
+CREATE TABLE eg_global_question_tag_mapping (
+    ID SERIAL NOT NULL,
+    l5_id INTEGER NOT NULL,
+    sec_id VARCHAR(255) NOT NULL,
+    q_id VARCHAR(255) NOT NULL,
+    que_topic_id INTEGER NOT NULL,
+    lang_id INTEGER NOT NULL,
+    difficulty_level INTEGER DEFAULT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
+    UNIQUE (l5_id, sec_id, q_id, lang_id)
+);
+'''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
 '''
@@ -2855,13 +2935,9 @@ CREATE TABLE eg_book_details(
     flipkart_pod_status BOOLEAN,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
-<<<<<<< HEAD
+    l2_id REFERENCES eg_exams(ID),
     PRIMARY KEY (ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
-=======
-    l2_id REFERENCES eg_exams(ID),
-    PRIMARY KEY (ID)
->>>>>>> combined_bundle_ts_pi_books
 );
 '''
 
@@ -3112,6 +3188,8 @@ async def addMainTables(pool):
             await connection.execute(eg_firebase_notification_data)
             await connection.execute(eg_firebase_notification_log)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
+            await connection.execute(eg_global_question_tags)
+            await connection.execute(eg_l2_id_global_question_tags_mapping)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
             await connection.execute(eg_tracking_edit_user_details)
@@ -3138,6 +3216,7 @@ async def addMainTables(pool):
             await connection.execute(eg_quiz_used_question)
             await connection.execute(eg_generated_quiz_ids_data)
             await connection.execute(eg_l2_exam_article_data)
+            await connection.execute(eg_global_question_tag_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
@@ -3203,6 +3282,10 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             • client_onboard_amount
               The amount of rupees paid by client at the time of onboarding
               (this value is exclusive of GST)
+            • seo_gtm_code
+              The Google Tag Manager Code using for analytics
+            • custom_header_color_code
+              Custom header color code to change the portal header color
     '''
 
     async with pool.acquire() as connection:

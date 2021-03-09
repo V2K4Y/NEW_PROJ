@@ -144,7 +144,8 @@ function packageSelect() {
     $('#student_search').fadeIn();
 }
 
-function studentSearch(text) {
+function studentSearch() {
+    let text = $('#search_text').val();
     function highlighter(str) {
         if(str != null){
             return str.split(text).join(`<span style="background-color: #fbe54e;">${text}</span>`)
@@ -212,6 +213,15 @@ function allotCoupon() {
     });
 }
 
+// Make filter form enter button to prevent default submit and choose get
+$('form').on('keypress', function(e) {
+    var keyCode = e.keyCode || e.which;
+    if (keyCode === 13) { 
+        studentSearch();            // Call the custom filter handler
+        e.preventDefault();         // Prevent default behaviour
+        return false;               // Prevent default behaviour
+    }
+});
 // ###################################### UTILITY ###########################################
 
 function tooltipDataFromCoverageWithPackageIdDS(coverage_with_pack_ids) {

@@ -35,10 +35,15 @@ function updateEventDropdownAndExistingUpcomgExams() {
             $(`#card_upcoming_exams select[name='event_id']`).html(html);               // Update select dropdown
             $(`#card_upcoming_exams select[name='event_id']`)[0].selectedIndex = -1;    // Remove default selecion
             updateExisitingUpcomingExamTable();
+            updateEventTypeFilterDropdown(html);
         }
     });
 }
 
+function updateEventTypeFilterDropdown(html) {
+    html += `<option value="" selected>All</option>`;
+    $('#event_type_filter').html(html);
+}
 
 function updateExisitingUpcomingExamTable(page_id = 1) {
     function generatePaginationHTML(current_page, data_count, max_row_per_page) {
@@ -144,9 +149,9 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
         // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for
         let request_ds = {};
         // Capture exam name
-        let search_fields = ['exam_name'];
+        let search_fields = ['exam_name', 'event_type_filter'];
         $.each(search_fields, function(_, field_name) {
-            let cleaned_val = ($(`#card_existing_upcoming_exams input[name="${field_name}"]`).val() || '').trim();
+            let cleaned_val = ($(`#card_existing_upcoming_exams [name="${field_name}"]`).val() || '').trim();
             if(!cleaned_val) {
                 // empty should always be null
                 cleaned_val = null;
@@ -154,6 +159,10 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
             request_ds[field_name] = cleaned_val;
         });
 
+        // Check for Tentative dates filter
+        if($('#tentative_date_checkbox').is(':checked')) {
+            request_ds['filter_tentative_date'] = true;
+        }
         // Capture exam date
         let from_date = null, to_date = null;
         if($("#date_filter").val()) {
@@ -192,23 +201,17 @@ function updateExisitingUpcomingExamTable(page_id = 1) {
     });
 }
 
-function showHideCrossBtn(el) {
-    let card_id = $(el).closest('.card')[0].id;
-    if($(`#${card_id} input[name="exam_name"]`).val().trim() == '') {
-        $(`#${card_id} .cross`).fadeOut(400);
-    } else {
-        $(`#${card_id} .cross`).fadeIn(400);
-    }
+function resetFilters() {
+    let search_fields = ['exam_name', 'event_type_filter'];
+    $.each(search_fields, function(_, field_name) {
+        $(`#card_existing_upcoming_exams [name="${field_name}"]`).val('');
+    });
+    $('#tentative_date_checkbox').prop('checked', false);
+    updateDatedaterangepickerValue();
+    applyFilters();
 }
 
-function resetFilter(el) {
-    let card_id = $(el).closest('.card')[0].id;
-    $(`#${card_id} input[name="exam_name"]`).val('');
-    $(`#${card_id} .cross`).fadeOut(400);
-    applyFilter();
-}
-
-function applyFilter() {
+function applyFilters() {
     updateExisitingUpcomingExamTable();
 }
 
@@ -406,7 +409,7 @@ function editSubmitAction(el, l2_id) {
 
 function clearDateFilter() {
     $('#date_filter').val('');
-    applyFilter();
+    applyFilters();
 }
 
 // ##################################################################################################################
@@ -417,14 +420,14 @@ function clearDateFilter() {
 $('#card_existing_upcoming_exams input[name="exam_name"]').on('keypress', function(e) {
     let keyCode = e.keyCode || e.which;
     if (keyCode === 13) {
-        applyFilter();              // Show all existing images
+        applyFilters();              // Apply filters and load result
         e.preventDefault();         // Prevent default behaviour
         return false;               // Prevent default behaviour
     }
 });
 
 $('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    applyFilter();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
 });
 
 // ######################################### Date Range Util ##########################################################
@@ -460,6 +463,17 @@ function initializeDateRangePickerFilter() {
         },
         linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
     });
+}
+
+function updateDatedaterangepickerValue(days=null) {
+    // update daterange in daterangepicker
+    if(days == null) {
+        days = 29;                          // Set default date range
+    }
+    var start_date = moment().subtract(days, 'days');
+    var end_date = moment();
+    $("#date_filter").data('daterangepicker').setStartDate(start_date);
+    $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
 // ###########################################################################################################

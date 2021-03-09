@@ -1,0 +1,972 @@
+.sub_header {
+    background-image: url('../images/campaign_landing_page/Banner.png');
+    background-color: #78163B;
+    background-repeat: no-repeat; 
+    background-size: cover;
+    color: #ffffff;
+    min-height: 400px;
+    width: 100%;
+}
+@media (max-width: 500px) {
+    .sub_header {
+        background-image: url('../images/campaign_landing_page/banner_mob.png');
+        background-color: #78163B;
+        text-align: center;
+        line-height: 1;
+        min-height: 600px;
+    }
+}
+.purchase_info_cover {
+    position: fixed;
+}
+.purchase_info {
+    bottom: 0px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    background-color: #2AB381;
+    color: #ffffff;
+    width: 100vw;
+}
+.price_info .btn {
+    background-color:#ffffff;
+    color: #2AB381;
+    font-weight: 600;
+    margin-left: 25px;
+    -webkit-transform-origin: 0 0;
+    transform-origin: 0 0;
+    outline: none;
+}
+.price_info .btn:active {
+    outline: none;
+}
+@keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+  }
+.purchase_info div {
+    width: 100%;
+}
+.purchase_info div:first-child p {
+    padding-left: 1%;
+    font-size: 24px;
+    font-weight: bolder;
+    margin: 0;
+}
+.purchase_info div:first-child p span {
+    font-size: 16px;
+}
+footer {
+    display: none;
+}
+.sub_header_content_box {
+    display: flex;
+    flex-direction: column;
+    align-content: center;
+    padding: 5%;
+    margin-top: 10px;
+}
+.exam_name_text {
+    font-size: 80px; 
+    letter-spacing: 5px;
+    font-weight: bolder;
+}
+@media (max-width: 500px) {
+    .sub_header_content_box {
+        margin-top: 140px;
+    }
+    .header_container {
+        justify-content: center;
+    }
+    .exam_name_text {
+        font-size: 48px; 
+        letter-spacing:1px;
+    }
+}
+.sub_header_content_box .btn {
+    background-color: #2AB381;
+    color: #fff;
+    font-weight: 700;
+    outline: none;
+}
+.sub_header_content_box .btn:hover {
+    font-weight: bolder;
+    transition: 0.3s;
+}
+.remaining_time_section {
+    height: 10vh;
+    background-color: #fff;
+    border-bottom: 1px solid rgb(184, 182, 182);
+}
+.package_text {
+    font-size: 18px; 
+    font-weight: bolder; 
+    color:#b32726;
+}
+.mock_test_section {
+    background-color: #fff;
+}
+.mt_box {
+    display:flex; 
+    align-items: center !important;
+}
+@media (max-width: 500px) {
+    .mt_box {
+        flex-direction: column;
+    }
+}
+.mt_card {
+    border: 0.5px solid rgb(226, 226, 226);
+    padding: 2%;
+    border-radius: 10%;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    margin: 10px 0 10px 0;
+}
+@media (max-width: 500px) {
+    .mt_card {
+        width: 260px;
+        height: 330px;
+        margin: auto 10px auto 10px;
+        justify-content: center;
+        padding:0px 10px;
+    }
+    .ts_bg_img {
+        background-image: url('../images/campaign_landing_page/test_series_mob_bg.png');
+        color: #fff;
+        text-align: left;
+    }
+    /* .mt_card:first-child{
+        padding:0px;
+    } */
+    .pi_container {
+        margin-left: 35px;
+    }
+}
+.mt_card_heading {
+    font-size: 20px;
+    font-weight: bold;
+    padding: 1%;
+}
+.mt_card_text {
+    font-weight: 600;
+    padding: 1%;
+}
+.test_series_section {
+    background-color: #f4f4f4;
+    padding-bottom: 15px;
+}
+.ts_card {
+    border: 1px solid rgb(192, 191, 191);
+    margin: auto 10px auto 10px;
+    background-image: url('../images//campaign_landing_page/Test Series_box_1.png');
+    background-repeat: no-repeat;
+    background-size: 100%;
+    height: 100px;
+}
+.ts_sub_card {
+    padding: 30px; 
+    height: 210px; 
+    line-height:1;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+    .ts_sub_card {
+        height: 165px;
+    }
+}
+@media (max-width: 500px) {
+    .ts_sub_card {
+        height: 170px;
+    }
+}
+.ts_section_heading {
+    font-size: 20px;
+    color: #fff;
+    font-weight: bold;
+}
+.ts_section_text {
+    font-size: 15px;
+    color: #fff;
+    font-weight: 500;
+    display: flex;
+}
+.ts_card_icon {
+    margin-right: 5px;
+    width: 15px;
+}
+.red_bullet {
+    margin-bottom: 5px; 
+    width: 10px;
+}
+.book_text_mob {
+    font-weight: bold; 
+    font-size: 15px; 
+    text-align: left;
+}
+.ts_text {
+    font-size: 18px;
+}
+.section_heading {
+    color: #b32726;
+    font-size: 40px;
+    font-weight: 700;
+    padding-top: 10px;
+    padding-left: 10px;
+}
+@media ( max-width: 500px) {
+    .section_heading {
+        font-size: 25px;
+    }
+}
+.section_sub_heading {
+    color: #2c1818;
+    font-size: 18px;
+    font-weight: 600;
+    padding-left: 10px;
+}
+.practice_kit_section {
+    background-color: #fff;
+    padding: 2%;
+}
+.practice_kit_banner {
+    background-image: url('../images/campaign_landing_page/book_bg.png');
+    background-repeat: no-repeat; 
+    background-size: 100%;
+    min-height: 345px;
+    padding: 40px;
+}
+.interview_mob_bg {
+    background-image: url('../images/campaign_landing_page/mock_interview_bg.png');
+}
+@media ( max-width: 500px) {
+    .practice_kit_banner {
+        background-image: none;
+        background-size: wrap;
+        padding-left: 0;
+        margin-bottom: 150px;
+    }
+    .practice_kit_banner p{
+        margin: 0;
+    }
+    .practice_kit_section {
+        height: 600px;;
+    }
+    .practice_kit_banner > div:first-child{
+        position: absolute;
+    }
+}
+.book_container {
+    float: right; 
+    transform: translateX(-135px);
+}
+.book_mob_bg {
+    background-image: url('../images/campaign_landing_page/book_bg_mobile.png');
+    background-repeat: round;
+}
+@media (max-width: 500px) {
+    .book_container {
+        transform: translateX(-30px);
+        position: absolute;
+        margin-top: 200px;
+        margin-left: 30%;
+    }
+    .practice_kit_section {
+        text-align: center;
+    }
+}
+.pi_features {
+    margin-top: 30px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 600;
+}
+.pi_button .btn {
+    color: #fff;
+    background-color: #b32726;
+    font-weight: 600;
+}
+.pi_button .btn:hover {
+    color:#fff;
+    background-color: #c01a1a;
+    font-weight: 600;
+    transition: 0.3s;
+}
+.pi_button .btn:active {
+    border: none;
+    outline: none;
+}
+.mock_interview_section {
+    background-color: #f4f4f4;
+}
+@media (max-width:500px) {
+    .mock_interview_section {
+        text-align: center;
+    }
+}
+.right_bar {
+    height: 125px;
+    background-image: url('../images/campaign_landing_page/2_crore_asprirants.png');
+    margin-left: 50vw;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.android_app_section {
+    background-color: #fff;
+    height: 600px;
+    background-size: 100%;
+    background-repeat: no-repeat;
+    margin-bottom: 60px;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+    .android_app_section {
+        height: 465px;
+    }
+}
+.android_app_sub_section {
+    background-color: #B32726;
+    height: 400px;
+    background-size: 100%;
+    background-repeat: no-repeat;
+}
+@media (min-width: 425px) and (max-width: 768px) {
+    .android_app_sub_section {
+        height: 215px;
+    }
+}
+.android_left_bg {
+    height: 650px;
+    background-image: url('../images/campaign_landing_page/android_phone_bg.png');
+    background-size: 60% 75%;
+    background-repeat: no-repeat;
+}
+.android_button .btn {
+    background-color: #ffffff;
+    color: #b32726;
+    font-weight: 700;
+    outline: none;
+}
+.android_button .btn:hover {
+    background-color:  #f4f4f4;
+    color: #b32726;;
+    font-weight: bolder;
+    transition: 0.3s;
+}
+.android_button .btn:active {
+    outline: none;
+}
+.android_phone {
+    width: 520px;
+    -ms-transform: rotate(0deg);
+    transform: rotate(0deg);
+    margin-left: 50vw;
+    position: absolute;
+    margin-top: -130px;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+    .android_phone {
+        transform: translate(480px, -130px); 
+        width: 400px;
+    }
+}
+@media (min-width: 425px) and (max-width: 768px) {
+    .android_phone {
+        transform: translate(260px, -130px);
+    }
+}
+.android_text {
+    color: #fff; 
+    margin-left:100px; 
+    font-weight: bolder; 
+    width: 500px; 
+    transform: translateY(150px); 
+    line-height: 1.5;
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+    .android_text {
+        width: 350px; 
+        transform: translateY(95px); 
+    }
+}
+@media (min-width: 425px) and (max-width: 768px) {
+    .android_text {
+        width: 310px; 
+        transform: translateY(45px); 
+        margin-left: 20px;
+    }
+}
+.aspirants {
+    background-image: url('../images/campaign_landing_page/2-crore.png');
+    height: 90px;
+    background-size: 100%;
+    background-repeat: no-repeat;
+}
+.offer_time_cover {
+    justify-content: center;
+}
+.offer_time_cover div p {
+    text-align: right;
+    padding: 28px 20px 24px;
+    font-weight: bolder;
+}
+.offer_time_remains_cover{
+    background-color: #ffffff;
+    border-bottom: 2px solid #f4f4f4;
+}
+.time_reamains_heading{
+    background-color: #f4f4f4;
+    width: 40%;
+    border-bottom: 2px solid #f4f4f4;
+}
+.offer_time_remains_cover .offer_time{
+    padding-left: 10px;
+    padding-top: 10px;
+}
+.offer_time_remains_cover .offer_time div p{
+    padding: 0px;
+    text-align: center;
+}
+.offer_time_remains_cover .offer_time div p:first-child{
+    padding: 7px 10px;
+    border: 2px solid #f4f4f4;
+    border-radius: 5px;
+    margin: 5px 10px;
+    width: 60px;
+    height: 45px;
+    font-weight: bolder;
+    font-size: 18px;
+    font-family: 'Poppins', sans-serif;
+}
+.offer_time_cover{
+    display: flex;
+    align-items: center;
+}
+.offer_time{
+    display: flex;
+}
+footer {
+    display: none;
+}
+#tsN_sidebar, #tsN_main {
+    display: none;
+}
+.offer_header_mob p {
+    margin-bottom: 5px;
+}
+.offer_header_mob p:nth-child(2) {
+    font-weight: bold;
+    font-family: sans-serif;
+}
+.sub_header_content_box_mob div .btn {
+    padding: 10px 25px;
+    color: #fff;
+    font-size: 20px;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+}
+.sub_header_content_box_mob div .btn:active {
+    padding: 10px 25px;
+    color: #fff;
+    background-color: #2AB381;
+    font-size: 20px;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+}
+.aspirants_mob {
+    margin-top: 10px;
+}
+.trusted_by_mob {
+    background-image: url('../images/campaign_landing_page/trustedby_mob.png');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    height: 60px;
+}
+.trusted_by {
+    background-image: url('../images/campaign_landing_page/trusted-by-desktop.png');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    height: 200px;
+    
+}
+.banner_text {
+    font-size:32px;
+    font-weight: bolder;
+    align-items: center;
+    line-height: 0.5;
+}
+.purchase_info_mob {
+    display: flex;
+    background-color: #2AB381;
+    padding: 15px;
+    /* border-radius: 10px; */
+    align-items: center;
+}
+.purchase_info_mob div:first-child {
+    flex: 1;
+}
+.purchase_info_mob div p{
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 0;
+    font-family: sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+.purchase_info_cover_mob {
+    padding: 0;
+    bottom: 0px;
+    width: 100vw;
+}
+.price_info_mob .btn {
+    background-color:#ffffff;
+    color: #2ab381;
+    font-family: 'Poppins';
+    outline: none;
+}
+.offer_time_mob p{
+    font-size: 16px;
+    font-family: 'Poppins';
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin: 10px 0;
+}
+.offer_time_mob>div>p:first-child {
+    padding: 12px 0px;
+    background-color: #843352;
+    border-radius: 5px;
+    margin: 0 5px;
+    width: 60px;
+    height: 40px;
+}
+.offer_time_mob>div>p:last-child {
+    font-family: sans-serif;
+    font-size: 14px;
+}
+.offer_time_mob {
+    justify-content: center;
+    display: flex;
+}
+.offer_time_cover_mob {
+    margin-top: 40px;
+}
+.testimonial_card {
+    width: 80px;
+    min-height: 420px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+    margin: 2px 5px 2px 5px;
+    border-radius: 5%;
+    outline: none;
+}
+.image_block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 10px;
+    padding-top: 20px;
+    line-height: 1;
+}
+.image_block > img{
+    width: 50px;
+    border-radius:50%;
+    line-height: 1;
+}
+.testimonial_sub_heading {
+    font-weight: bolder;
+    font-size: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 245px;
+    padding-left: 100px;
+}
+@media (max-width: 500px) {
+    .testimonial_sub_heading {
+        font-size: 30px;
+        padding: auto;
+        flex-direction: row;
+        height: 120px;
+        padding-left: 0;
+        text-align: center;
+        padding-top: 20px;
+    }
+}
+.testimonial_card > hr {
+    margin: 2px 0 10px 0;
+}
+.testimonial_text {
+    min-height: 170px;
+    text-align: left;
+    padding-left: 10px;
+}
+.checkout_modal_header {
+    text-align: center;
+    font-size:20px;
+    padding: 10px;
+    font-weight: bolder;
+}
+.md_package_box {
+    display: flex;
+    border: 1px solid #2ab381;
+    margin: 10px 0px;
+    height: 100px;
+    padding: 20px 12px;
+    border-radius: 5px;
+}
+@media (max-width: 500px) {
+    .md_package_box {
+        height: 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+}
+.md_package_name {
+    display: flex;
+    flex-direction: column;
+    width: 160px;
+}
+@media (max-width: 500px) {
+    .md_package_name {
+        width: 120px;
+    }
+}
+.package_select_box {
+    flex-grow: 2; 
+    display: flex; 
+    justify-content: left;
+}
+.package_select {
+    padding: 10px;
+    width: 170px;
+    outline: none;
+    height: 38px;
+    border: 1px solid #eee;
+}
+@media (max-width: 500px) {
+    .package_select {
+        width: 120px;
+    }
+}
+.md_package_text_bold {
+    font-weight: 600;
+}
+.md_coupon_box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 20px;
+    padding-right: 45px;
+    height: 140px;
+    margin-bottom: 15px;
+    border: 2px dashed #eee;
+}
+@media (max-width: 500px) {
+    .md_coupon_box {
+        justify-content: space-around;
+        padding: 0;
+    }
+}
+.coupon_input {
+    margin-top:10px;
+}
+.selected_signin_signup {
+    font-size: 18px; 
+    font-weight: 700;
+    border-bottom: 2px solid #b32726; 
+    padding-bottom: 8px;
+    cursor: pointer;
+}
+@media (max-width: 500px) {
+    .padding-bottom {
+        margin-top: 10px;
+    }
+}
+.unselected_signin_signup {
+    font-size: 12px; 
+    font-weight: 700; 
+    color: gray;
+    cursor: pointer;
+}
+.dashed_line {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 0;
+    border-top: 2px dashed #eee;
+}
+.pack_price_details {
+    display: flex; 
+    justify-content: space-between;
+    padding-left: 20px; 
+    padding-right: 75px;
+}
+@media (max-width: 500px) {
+    .pack_price_details {
+        padding: 0;
+    }
+}
+.coupon_card {
+    width: 100%;
+    color: #fff;
+    background-color: #b32726;
+    border-radius: 7px;
+    font-size: 10px;
+    padding: 4px;
+    cursor: pointer;
+    text-align: center;
+    margin-left: 2px;
+}
+
+#fomo_ts_pack, #fomo_book_pack, #fomo_pi_pack{
+    position: absolute;
+    margin-top: 14px;
+    margin-left: 2%;
+    width: 90%;
+    border-style: dashed;
+    border-width: 1px 1px 0 1px;
+    border-color: #3bb381;
+    border-radius: 10px 10px 0 0;
+    text-align: center;
+    background-color: rgba(59, 179, 129, 0.5);
+}
+@media (max-width: 500px) {
+    #fomo_ts_pack, #fomo_book_pack, #fomo_pi_pack{
+        width: 87%;
+    }
+}
+#otp_form{
+    display: flex;
+    border: solid 1px #999999;
+    border-radius: 3px;
+}
+.o_auth_login {
+    display: flex;
+    justify-content: space-evenly;
+}
+@media (max-width: 500px) {
+    .o_auth_login {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+.login_button .btn{
+    background-color: #2ab381;
+    color: #fff;
+    border-radius: 0;
+    outline: none;
+    padding: 10px;
+}
+.md_input_text {
+    padding: 10px
+}
+.login_box .form-control {
+    padding: 22px 15px;
+    border-radius: 0;
+}
+.campaign_modal .form-control:focus {
+    border-color: #cccccc;
+    -webkit-box-shadow: #2ab381;
+    box-shadow: #2ab381;
+}
+.or_login_with {
+    width: 100%; 
+    text-align: center; 
+    border-bottom: 2px solid #eee;
+    line-height: 0.1em;
+    margin: 10px 0 50px 0;
+ } 
+.or_login_with span { 
+    color: gray;
+    background:#fff; 
+    padding:0 10px; 
+}
+.shipping_button {
+    padding-left: 25px;
+    padding-right: 25px;
+    
+}
+.shipping_button .btn{
+    color: #fff;
+    background-color: #2ab381;
+}
+.radio_check_box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 15px;
+}
+.regular-checkbox {
+	-webkit-appearance: none;
+	background-color: #fafafa;
+	border: 1px solid #2ab381;
+	padding: 9px;
+	border-radius: 50%;
+	display: inline-block;
+	position: relative;
+}
+/* Styling Checkbox Starts */
+.checkbox-label {
+    display: block;
+    position: relative;
+    margin: auto;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 24px;
+    height: 24px;
+    width: 24px;
+    clear: both;
+}
+.checkbox-label input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+.checkbox-label .checkbox-custom {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    height: 24px;
+    width: 24px;
+    background-color: transparent;
+    border-radius: 5px;
+    border: 2px solid #FFFFFF;
+}
+.checkbox-label input:checked ~ .checkbox-custom {
+    background-color: #FFFFFF;
+    border-radius: 5px;
+    -webkit-transform: rotate(0deg) scale(1);
+    -ms-transform: rotate(0deg) scale(1);
+    transform: rotate(0deg) scale(1);
+    opacity:1;
+    border: 2px solid gray;
+}
+.checkbox-label .checkbox-custom::after {
+    position: absolute;
+    content: "";
+    left: 12px;
+    top: 12px;
+    height: 0px;
+    width: 0px;
+    border-radius: 5px;
+    border: 2px solid #2ab381;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(0deg) scale(0);
+    -ms-transform: rotate(0deg) scale(0);
+    transform: rotate(0deg) scale(0);
+    opacity:1;
+}
+.checkbox-label input:checked ~ .checkbox-custom::after {
+  -webkit-transform: rotate(45deg) scale(1);
+  -ms-transform: rotate(45deg) scale(1);
+  transform: rotate(45deg) scale(1);
+  opacity:1;
+  left: 8px;
+  top: 3px;
+  width: 6px;
+  height: 12px;
+  border: 2px solid #2ab381;
+  border-width: 0 2px 2px 0;
+  background-color: transparent;
+  border-radius: 0;
+}
+/* For Ripple Effect */
+.checkbox-label .checkbox-custom::before {
+    position: absolute;
+    content: "";
+    left: 10px;
+    top: 10px;
+    width: 0px;
+    height: 0px;
+    border-radius: 5px;
+    border: 2px solid #FFFFFF;
+    -webkit-transform: scale(0);
+    -ms-transform: scale(0);
+    transform: scale(0);	
+}
+.checkbox-label input:checked ~ .checkbox-custom::before {
+    left: -3px;
+    top: -3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    -webkit-transform: scale(3);
+    -ms-transform: scale(3);
+    transform: scale(3);
+    opacity:0;
+    z-index: 999;
+}
+/* Style for Circular Checkbox */
+.checkbox-label .checkbox-custom.circular {
+    border-radius: 50%;
+    border: 1px solid gray;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular {
+    border-radius: 50%;
+    border: 1px solid #2ab381;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular::after {
+    border: solid #2ab381;
+    border-width: 0 2px 2px 0;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular::before {
+    border-radius: 50%;
+}
+.checked_box {
+    border: 1px solid #2ab381;
+}
+.unchecked_box {
+    border: none;
+}
+.rating {
+    display: block;
+    font-size: 16px;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+}
+.rating-wrap {
+    display: inline-block;
+    position: relative;
+    height: 19px;
+}
+.rating .stars-active {
+    color: #EEBD01;
+    position: relative;
+    z-index: 10;
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.rating .stars-inactive {
+    color: #EEBD01;
+    position: absolute;
+    top: 0;
+    left: 0;
+    -webkit-text-stroke: initial;
+}
+.bestseller-badge{
+    border-radius: 5px;
+    font-size: 13px;
+    margin-right: 5px;
+    background-color: #f9f9f9;
+    color: black;
+    padding: 4px;
+}
+.number_font{
+    font-family: sans-serif !important;
+}
+
+.glyphicon-plus:before{
+    margin: 1em;
+}

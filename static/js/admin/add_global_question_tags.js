@@ -1,0 +1,334 @@
+"use strict";
+
+let LANG_MAP;
+window.onload = init();
+
+function init() {
+    $.getJSON("/static/json/languages_map.json", function(json_data) {
+        LANG_MAP = json_data;
+        getTagsData();
+    });
+}
+
+function getTagsData(page_id=1) {
+    let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
+    let html = ``, html_footer = ``;
+    let tag_name = $('#global_tag_search_name').val();
+    let data = null;
+    if(tag_name != ''){
+        data = {'tag_name': tag_name};
+    }
+    $.get(url, data, function(resp) {
+        if(resp.result.data.tag_data.length == 0) {
+            html = `
+                <div style="text-align:center;">
+                    <b>No Tags</b>
+                </div`;
+            $('#tags_table').html(html);
+            return;
+        }
+        let sr_no = 0
+        $.each(resp.result.data.tag_data, function(tag_id, dt) {
+            sr_no += 1;
+            let article_button_text = dt[2] ? 'Add Long Article' : 'Edit Long Article';
+            let total_question_lang_wise_html = '';
+            let total_que_tag_and_lang_wise = dt[3];
+            if(total_que_tag_and_lang_wise.length) {
+                $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
+                    total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
+                });
+                total_question_lang_wise_html = `<td style="text-align:left;"><ul>${total_question_lang_wise_html}<ul></td>`;
+            }
+            else {
+                total_question_lang_wise_html = '<td style="text-align:center;"><span class="created_date">-- No Questions --</span></td>';
+            }
+            html += `
+                <tr>
+                    <td>${sr_no + (page_id - 1) * 50}</td>
+                    <td style="text-align:left;">
+                        ${dt[0]}
+                        <br/>
+                        <span class="created_date">Tag Created: ${localDatetimeString(dt[1])}</span>
+                    </td>
+                    ${total_question_lang_wise_html}
+                    <td><button type="button" onclick="showAddEditArticleCard(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[2]})">${article_button_text}</button></td>
+                    <td><button type="button" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');">Delete Duplicate Tag</button></td>
+                </tr>`;
+        });
+        html = `
+            <table border="1" style="width:1000px;" align="center">
+                <tr>
+                    <th>#</th>
+                    <th>Tag Name</th>
+                    <th>Total Question Count</th>
+                    <th>Add/Edit Long Article</th>
+                    <th>Delete Duplicate Tag</th>
+                </tr>
+                ${html}
+            </table>`;
+        let no_of_pages = Math.ceil(resp.result.data.total_rows / 50);
+        let pages_with_pagination = pagination(page_id, no_of_pages);
+
+        $.each(pages_with_pagination, function(_, data) {
+            if(isNaN(data)) {
+                html_footer += `<span class="page-link dot-pagination">${data}</span>`;
+            }
+            else {
+                html_footer +=`
+                    <button onclick="getTagsData(${data})" class="page-item ${(page_id == data) ? 'active' : ''}">
+                        <span class="page-link">${data}</span>
+                    </button>`;
+            }
+        });
+
+        html_footer = `
+            <div aria-label="..." style="text-align:center;">
+                <div class="pagination">
+                    ${html_footer}
+                </div>
+            </div>`;
+        html += html_footer;
+        $('#tags_table').html(html);
+    });
+    $('#tag_name').select2({
+        tags: true,
+        multiple: true,
+        tokenSeparators: [',']
+    });
+}
+
+function submitTag() {
+    let url = `/admin/global_tagging?action=save_global_tags`;
+    let tags = $('#tag_name').val();
+    let data = {
+        'tags': JSON.stringify(tags)
+    };
+    if(tags[0].length == 0) {
+        alert('Please enter tag names');
+        return;
+    }else if(hasNumber(data.tags)) {
+        alert('Numbers are not allowed');
+        return;
+    }else {
+        $.post(url, data, function(resp) {
+            if(resp.status) {
+                alert('Tags Updated');
+            } else {
+                alert(resp.msg);
+            }
+            getTagsData();
+            $('#tag_name').val(null).trigger('change');
+        }).fail(function() {
+            alert('Something went wrong');
+        });
+    }
+}
+
+function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
+    tag_name = decodeStringToObject(tag_name);
+    $('#add_tag_step').hide();
+    let article_card_html = `
+        <div class="row">
+            <div class="col-sm-12">
+                <label for="lang_dropdown">Language</label>
+                <select id="lang_dropdown">
+                    <option value="English" selected>English</option>
+                </select>
+            </div>
+            <div class="col-sm-12">
+                <button type="button" data-toggle="modal" data-target="#import_long_artical_docx-modal" style="margin-top:20px; text-align:center;">Import From Docx</button>
+            </div>
+            <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
+                <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
+            </div>
+            <div class="col-sm-12">
+                <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>
+                <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>
+            </div>
+        </div>
+        `;
+    // Change heading message of Page.
+    $('#header_msg').html(`${article_is_null ? 'Add' : 'Edit'} Article for tag '${tag_name}'`);
+    $('#add_article_step').append(article_card_html);
+    if (!article_is_null) {
+        // Get article data if it is not null.
+        let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}`;
+        $.get(url, function(resp) {
+            if(resp.status) {
+                $('#article_textarea').val(resp.result.data);
+                init_trumbowyg(['#article_textarea']);
+            }
+        }).fail(function () {
+            alert('Server Side Error, Please try again later!');
+        });
+    } else {
+        // We need to add init_trumbowyg at two places because $.get call happens asynchronously and init_trumbowyg will be called before api call is complete
+        // So the text editor will not have previous value of article.
+        init_trumbowyg(['#article_textarea']);
+    }
+}
+
+function submitArticleData(tag_id) {
+    let url = `/admin/global_tagging?action=save_article_data`;
+    let article_data = $('#article_textarea').val();
+    if(!article_data) {
+        alert('Please enter article data.');
+        return;
+    };
+    let data = {
+        'tag_id': tag_id,
+        'article_data': article_data
+    };
+    $.post(url, data, function(resp) {
+        if(resp.status) {
+            alert('Article Updated Successfully!');
+            getTagsData();
+            showPrevInterfaceForAddQuestionTag();
+        }
+    }).fail(function () {
+        alert('Server Side Error, Please try again later!');
+    });
+}
+
+function deleteDuplicateTag(tag_id, tag_name) {
+    tag_name = decodeStringToObject(tag_name);
+    // This function triggers next step to search and select a tag to replace the tag which was previously selected to delete.
+    $('#add_tag_step').hide();
+    $('#header_msg').html('Delete Duplicate Tag');
+    let tag_input_html = `
+        <div id="delete_tag_step_div">
+            <label>Search question tag to replace selected tag "<strong>${tag_name}</strong>":&nbsp;
+                <select class="question_tags"></select>
+            </label>
+            <button type="button" onClick="submitDelete(${tag_id});" style="margin-top:20px; text-align:center;">Submit</button>
+        </div>
+        <button type="button" onClick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>`;
+
+    $('#delete_tag_step').html(tag_input_html);
+
+    $("#delete_tag_step_div .question_tags").select2({
+        ajax: {
+            url: "/admin/global_tagging?action=search_question_tag",
+            type: "POST",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                  results: response.result.data.filter(node => node.id != tag_id)
+                };
+            },
+        },
+        multiple: false,
+        minimumInputLength: 3
+    });
+}
+
+function showPrevInterfaceForAddQuestionTag() {
+    $('#header_msg').html('Global Question Tags');
+    $('#add_article_step, #delete_tag_step').html('');
+    $('#add_tag_step').show();
+}
+
+function submitDelete(duplicate_tag_id) {
+    let target_tag_id = $('#delete_tag_step_div .question_tags').val();
+    if(target_tag_id == duplicate_tag_id){
+        alert("Please select a different tag to replace the selected tag.");
+        return;
+    }
+    let url = `/admin/global_tagging?action=delete_duplicate_tag`;
+    let data = {
+        'duplicate_tag_id': duplicate_tag_id,
+        'target_tag_id': target_tag_id
+    };
+    $.post(url, data, function(resp) {
+        if(resp.status) {
+            alert("Tag replaced successfully!");
+            showPrevInterfaceForAddQuestionTag();
+            getTagsData();
+        } else {
+            alert(resp.msg);
+        }
+    });
+}
+
+// Checks is string contains any number.
+function hasNumber(myString) {
+    return /\d/.test(myString);
+}
+
+function pagination(current, last) {
+    let diff = 3, left = current - diff, right = current + diff +1, paginationData = [], prev_i;
+    for (let i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . .');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData
+}
+
+function localDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    let options = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)));
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
+$('#search_tag_form').on('submit', function(event) {
+    event.preventDefault();
+    getTagsData();
+});
+
+function submitImportLongArticalDocxForm(){
+    $('#import_long_artical_docx_submit').click();
+}
+
+$('#import_long_artical_docx_form').on('submit', function(event) {
+    event.preventDefault();
+    let this_form = $(this);
+    let formData = new FormData(this_form[0]);
+    let url = "/admin/global_tagging?action=convert_docx_to_html";
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            if (resp.status) {
+                $('#article_textarea').trumbowyg('html', resp.result.data);
+                $('#import_long_artical_docx-modal').modal('hide');
+                this_form[0].reset();
+            } else {
+                alert(resp.msg);
+            }
+        },
+        error: function (xhr, status, err) {
+            alert('Something went wrong');
+        }
+    });
+});
