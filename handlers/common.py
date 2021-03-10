@@ -598,10 +598,10 @@ class UsedCouponAnalytics(BaseHandler):
         '''
         COUPON_DS_WITH_CLIENT_AND_USER = {
             1 : {
-                2029766: ['AkhilEdu'],
-                2107144: ['UOTEduG'],
-                2319213: ['IISER21'],
-                2334337: ['SG10']
+                2029766: ['akhiledu'],
+                2107144: ['uotedug'],
+                2319213: ['iiser21'],
+                2334337: ['sg10']
             }
         }
 
@@ -630,10 +630,10 @@ class UsedCouponAnalytics(BaseHandler):
                 q = '''
                     SELECT EU.user_name, PT.amount::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_count
                     FROM eg_%s_users AS EU
-                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.user_id=EU.ID
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID=PT.package_id
-                    INNER JOIN eg_%s_coupons AS EC ON EC.ID=PT.coupon_id
-                    WHERE EC.coupon_code=$1
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.user_id = EU.ID
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = PT.coupon_id
+                    WHERE EC.coupon_code = $1
                     ORDER BY PT.date_created DESC LIMIT $2 OFFSET $3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, coupon_code, max_items_per_page, offset)
