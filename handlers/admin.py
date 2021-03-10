@@ -4038,8 +4038,33 @@ class GlobalTagging(BaseHandler):
             self.write_api_response(1)
 
         elif action == 'save_article_data':
-            tag_id = int(self.get_argument('tag_id'))
-            article_data = self.get_argument('article_data')
+            tag_id = int(self.get_body_argument('tag_id'))
+            article_data = self.get_body_argument('article_data')
+            files = self.request.files.get('attachments', [])
+
+            if files:
+                def getFileHash(x):
+                    if isinstance(x, str):
+                        fname, ext = os.path.splitext(x)
+                        fname = sha256((fname+fname[::-1]).encode()).hexdigest()[:32]
+                        ext = ext.lower()
+                        return fname+ext
+                    raise IndexError
+
+                dump_path = getWhitelabelClientMediaLocation('global_question_tag_article_images', self.eg_hosttable_prefix)
+                if not os.path.exists(dump_path):
+                    os.makedirs(dump_path)
+                for filehandle in files:
+                    filename = filehandle['filename']
+                    fid, ext = uuid4().hex, os.path.splitext(filename)[1]
+                    new_filename = getFileHash(fid + ext)
+                    new_path = "%s/%s" % (dump_path, new_filename)
+                    with open(new_path, 'wb') as f:
+                        f.write(filehandle['body'])
+                    self.settings['log'].info(" >> Saved new file at location: %s" % new_path)
+                    ############################
+                    article_data = replaceImage(article_data, filename, new_path)
+
             # Update the article data in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
