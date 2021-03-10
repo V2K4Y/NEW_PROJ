@@ -565,28 +565,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			'exam_id' : l2_id
 		});
 	}	
-	var refreshData = function(html) {
+	let refreshData = function(html) {
 		if (!html) return;
-		var result_html = "",
+		let result_html = "",
 			data = JSON.parse(html),
 			rawData = data.descendents;
 		if (Object.entries(rawData).length < 3) {
 			column_count = Object.entries(rawData).length;
 		}
-		result_html += `<ul class="tsUn_ExamLevel_first ts_Bundle ts_MobileBundle" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;padding: 4%;">`;
-		for (var [key, value] of Object.entries(rawData)) {
+		for (let [key, value] of Object.entries(rawData)) {
 			result_html += `<li class="tsUn_ExamHover mob_bundleListClose"><span title="${key}"><i class="fa fa-check-circle"></i>${key} <i class="fa fa-plus ts_Mob_plus" aria-hidden="true"></i></span>`;
 			result_html += `<div class="Mob_Bundle_Hoverblock Bundle_hideBoxOpen">
 					<ul class="Hover_allExam">`;
-			for (var [key1, value1] of Object.entries(value)) {
+			for (let [key1, value1] of Object.entries(value)) {
 				result_html += `<li title="${key1}">${key1}</li>`;
 			}
 			result_html += `</ul>
 			</div>`;
 			result_html += `</li>`;
-			result_html += `</ul>`;
-			return result_html;
 		}
+		//Replaced var with let for all local scope of the function. Optimized concatenation of resultant html.
+		result_html = `
+			<ul class="tsUn_ExamLevel_first ts_Bundle ts_MobileBundle" style="-moz-column-count:1;-webkit-column-count:1;column-count:1;padding: 4%;">
+				${result_html}
+			</ul>`;
+		return result_html;		
 	}
 	$scope.megaPackDown = function() {
 		$timeout(function(){
