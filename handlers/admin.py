@@ -3846,6 +3846,9 @@ class GlobalTagging(BaseHandler):
         elif action == 'add_global_question_tags':
             return self.render("admin/add_global_question_tags.html")
 
+        elif action == 'render_global_tag_article':
+            return self.render("admin/render_global_tag_article.html")
+
         elif action == 'assign_tags_with_l2':
             return self.render("admin/l2_tagging.html")
 
@@ -3923,10 +3926,15 @@ class GlobalTagging(BaseHandler):
             tag_id = int(self.get_argument('tag_id'))
             # Get article data for given tag id from eg_global_question_tags table
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT article_data FROM eg_global_question_tags WHERE ID = $1;"
-                db_result_article_data = await connection.fetchval(q, tag_id)
+                q = "SELECT tag_name, article_data FROM eg_global_question_tags WHERE ID = $1;"
+                db_result_article_data = await connection.fetchrow(q, tag_id)
 
-            return self.write_api_response(db_result_article_data)
+            response_ds = dict()
+            if db_result_article_data != None:
+                response_ds['tag_name'] = db_result_article_data['tag_name']
+                response_ds['article_data'] = db_result_article_data['article_data']
+
+            return self.write_api_response(response_ds)
 
     @privdomainauthenticated
     @userLevel6
