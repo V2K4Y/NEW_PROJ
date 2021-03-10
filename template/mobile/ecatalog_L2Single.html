@@ -264,7 +264,7 @@
 								</ul>
 								<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id" class="bundle-package-header">
 									<p>
-										Get the <span style="color: #57bd69;">Test Series</span> + <span style="color: #57bd69;">Books Bundle</span> + <span style="color: #57bd69;">Personal Interview</span> with a discount of <span ng-if="selectedTsPack.id !== ''" style="color:#b32726;"><span ng-bind="(((selectedTsPack.pack[1] - selectedTsPack.pack[0]) / selectedTsPack.pack[1]) * 100).toFixed(2).split('.')[0]"></span>%</span><br/>and start your journey of success.
+										Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with a discount of <span ng-if="selectedTsPack.id !== ''" style="color:#b32726;"><span ng-bind="(((selectedTsPack.pack[1] - selectedTsPack.pack[0]) / selectedTsPack.pack[1]) * 100).toFixed(2).split('.')[0]"></span>%</span><br/>and start your journey of success.
 									</p>
 								</div>
 								<hr>
@@ -348,7 +348,7 @@
 																	<i ng-if="selectedPiPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																	<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
 																</a>
-																<h5 class="bundle-package-heading">PERSONAL INTERVIEW</h5>
+																<h5 class="bundle-package-heading">MOCK INTERVIEW</h5>
 																<strong>Need a Guide</strong>
 																<p>Attend an Interview</p>
 																<div ng-repeat="piPackage in bundlePackage.pi_packages">
@@ -356,7 +356,7 @@
 																		<div class="radio">
 																			<label class="container-radio">
 																				<div>
-																					<span style="width: 75%;" class="bundle-package-box-main-text"><span ng-bind="piPackage[1]"></span> Personal Interview</span>
+																					<span style="width: 75%;" class="bundle-package-box-main-text"><span ng-bind="piPackage[1]"></span> Mock Interview</span>
 																					<span style="float:right; top:0;">
 																						<span ng-class="{selectedBundlePackagePrice: selectedPiPack.id === piPackage[0]}">₹<span ng-bind="piPackage[2]"></span></span>
 																					</span>
@@ -400,7 +400,7 @@
 																<td><span style="color: #57bd69;"></span></td>
 															</tr>
 															<tr ng-if="selectedPiPack.id !== ''">
-																<td>Personal Interview</td>
+																<td>Mock Interview</td>
 																<td><span ng-bind="selectedPiPack.pack[1]"></span> Sessions</td>
 																<td>₹<span ng-bind="selectedPiPack.pack[2]"></span></td>
 																<td><span style="color: #57bd69;"></span></td>
@@ -506,7 +506,7 @@
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedBookPack.pack[2]"></span></span></div>
 										</div>
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedPiPack.id !== ''">
-											<div><strong>Personal Interview</strong></div>
+											<div><strong>Mock Interview</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedPiPack.pack[2]"></span></span></div>
 										</div>
 										<div style="display: flex; flex-direction:column; justify-content:center;" class="col-md-3 col-sm-3" ng-if="selectedTsPack.id !== '' || selectedBookPack.id !== '' || selectedPiPack.id !== ''">
