@@ -141,9 +141,16 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
             <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
                 <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>
             </div>
+            <div class="col-sm-12" style="display: none;">
+                <div class="attachments">
+                    <input type="file" name="attachments" onchange="showAddedFiles()" id="file" style="margin-left: 40%"/>
+                    <div id="fileList" style="display: none;"></div>
+                </div>
+            </div>
             <div class="col-sm-12">
                 <button type="button" onclick="showPrevInterfaceForAddQuestionTag();" style="margin-top:20px; text-align:center;">Back</button>
                 <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>
+                <button id="btn_add_img" type="button" onclick="addFileAction(this);">Add Images</button>
             </div>
         </div>
         `;
@@ -170,20 +177,37 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
 
 function submitArticleData(tag_id) {
     let url = `/admin/global_tagging?action=save_article_data`;
+    let formData = new FormData();
     let article_data = $('#article_textarea').val();
+    let attachments = $('#file')[0].files;
     if(!article_data) {
         alert('Please enter article data.');
         return;
     };
-    let data = {
-        'tag_id': tag_id,
-        'article_data': article_data
-    };
-    $.post(url, data, function(resp) {
-        if(resp.status) {
-            alert('Article Updated Successfully!');
-            getTagsData();
-            showPrevInterfaceForAddQuestionTag();
+
+    formData.append('tag_id', tag_id);
+    formData.append('article_data', article_data);
+    if (attachments.length) {
+        formData.append('attachments', attachments[0]);
+    }
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (resp) {
+            if(resp.status) {
+                alert('Article Updated Successfully!');
+                getTagsData();
+                showPrevInterfaceForAddQuestionTag();
+            } else {
+                alert(resp.msg);
+            }
+        },
+        error: function (xhr, status, err) {
+            alert('Something went wrong');
         }
     }).fail(function () {
         alert('Server Side Error, Please try again later!');
@@ -253,6 +277,37 @@ function submitDelete(duplicate_tag_id) {
             alert(resp.msg);
         }
     });
+}
+
+function addFileAction(obj) {
+    $(obj).hide();
+    $('.attachments').parent().fadeIn(500);
+}
+
+function showAddedFiles() {
+    var html = "";
+    for (var i = 0; i < $('#file')[0].files.length; ++i) {
+        html += `<tr><td style="padding:0 20px;">${$('#file')[0].files.item(i).name}</td></tr>`;
+    }
+    html = `
+        <table border="1" align="center">
+            <tr>
+                <th style="padding:0 20px;">Files Added</th>
+            </tr>
+            ${html}
+        </table>
+        <br>
+        <button class="btn btn-sm" type="button" onclick="resetImages()">Reset Images</button>`;
+
+    $('#file').hide();
+    $('#fileList').html(html);
+    $('#fileList').fadeIn(500);
+}
+
+function resetImages() {
+    $('#fileList').html('');
+    $('#file').val('');
+    $('#file').show();
 }
 
 // Checks is string contains any number.
