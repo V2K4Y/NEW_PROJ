@@ -78,6 +78,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var sec = Math.floor(sec_ - (min*60));
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
+	$scope.all_packages_combined_name = "";
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -280,6 +281,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.tsBundlePackageArray = filteredTestSeriesMultiTypeBundlePackage;
 					$scope.bundlePackage = rawMultiTypeBundlePackage;
 					
+					let bundle_package_names = [];
+					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
+					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
+					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
+					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
+
 					// Selected value of test series pack in bundle package is saved here
 					$scope.selectedTsPack = {
 						id: $scope.tsBundlePackageArray[$scope.tsBundlePackageArray.length-1][3],
