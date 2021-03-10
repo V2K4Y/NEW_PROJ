@@ -124,6 +124,10 @@ function submitTag() {
     }
 }
 
+function renderGlobalTagArticle(tag_id) {
+    window.open(`/admin/global_tagging?action=render_global_tag_article&tag_id=${btoa(tag_id)}`, '_blank');
+}
+
 function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     tag_name = decodeStringToObject(tag_name);
     $('#add_tag_step').hide();
@@ -137,6 +141,7 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
             </div>
             <div class="col-sm-12">
                 <button type="button" data-toggle="modal" data-target="#import_long_artical_docx-modal" style="margin-top:20px; text-align:center;">Import From Docx</button>
+                <button type="button" onclick="renderGlobalTagArticle(${tag_id});" style="margin-top:20px; text-align:center;">Render Article</button>
             </div>
             <div class="col-sm-12" style="padding: 0 50px; text-align: left;">
                 <textarea type="text" id="article_textarea" style="width:80%; height:400px; resize:none;"></textarea>

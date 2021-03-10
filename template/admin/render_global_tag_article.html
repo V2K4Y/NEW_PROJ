@@ -1,0 +1,46 @@
+{% extends admin_base.html %}
+
+{% block head %}
+<title>Global Tag Article</title>
+<style>
+    .container{
+        margin: 0 5%;
+        width: 90%;
+    }
+    #tag_name {
+        text-align: center;
+        text-decoration: underline;
+        margin-bottom: 40px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div class="container">
+    <h2 id="tag_name"></h2>
+    <div id="article_container"></div>
+</div>
+{% end %}
+
+{% block footer %}
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const tag_id = urlParams.get('tag_id');
+    window.init = getArticleData();
+    
+    function getArticleData() {
+        let url = `/admin/global_tagging?action=get_article_data&tag_id=${atob(tag_id)}`;
+        $.get(url).done(function(response) {
+            if (response.status) {
+                let dt = response.result.data;
+                $('#tag_name').html(dt.tag_name);
+                $('#article_container').html(dt.article_data);
+                if (Object.keys(MathJax).length > 0) {
+                    MathJax.typesetPromise();
+                }
+            }
+        });
+    }
+</script>
+{% end %}
