@@ -167,7 +167,7 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
         let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}`;
         $.get(url, function(resp) {
             if(resp.status) {
-                $('#article_textarea').val(resp.result.data);
+                $('#article_textarea').val(resp.result.data.article_data);
                 init_trumbowyg(['#article_textarea']);
             }
         }).fail(function () {
