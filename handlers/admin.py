@@ -4096,21 +4096,18 @@ class GlobalTagging(BaseHandler):
                     # First step: Replace duplicate_tag_id with target_tag_id in eg_global_question_tag_mapping
                     q = "UPDATE eg_global_question_tag_mapping SET que_topic_id = $1 WHERE que_topic_id = $2;"
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-
                     # Second step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
                     q = '''
                         UPDATE eg_l2_id_global_question_tags_mapping
                         SET que_tag_id = $1
                         WHERE que_tag_id = $2 AND l2_id NOT IN (
-                            SELECT l2_id FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $2
+                            SELECT l2_id FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $1
                         );
                         '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-
-                    # Third step: Update old que_tag_id with new one in eg_l2_id_global_question_tags_mapping
-                    q = "UPDATE eg_l2_id_global_question_tags_mapping SET que_tag_id = $1 WHERE que_tag_id = $2;"
-                    await connection.execute(q, target_tag_id, duplicate_tag_id)
-
+                    # Third step: Delete duplicate_tag_id from eg_l2_id_global_question_tags_mapping, here we deleting only those mapping were not updated due to conflict.
+                    q = "DELETE FROM eg_l2_id_global_question_tags_mapping WHERE que_tag_id = $1;"
+                    await connection.execute(q, duplicate_tag_id)
                     # Fourth step: Delete duplicate_tag_id from eg_global_question_tags
                     q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
                     await connection.execute(q, duplicate_tag_id)
