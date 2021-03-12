@@ -148,7 +148,7 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
             </div>
             <div class="col-sm-12" style="display: none;">
                 <div class="attachments">
-                    <input type="file" name="attachments" onchange="showAddedFiles()" id="file" style="margin-left: 40%"/>
+                    <input type="file" name="attachments" onchange="showAddedFiles()" id="file" style="margin-left: 40%" multiple/>
                     <div id="fileList" style="display: none;"></div>
                 </div>
             </div>
@@ -184,7 +184,6 @@ function submitArticleData(tag_id) {
     let url = `/admin/global_tagging?action=save_article_data`;
     let formData = new FormData();
     let article_data = $('#article_textarea').val();
-    let attachments = $('#file')[0].files;
     if(!article_data) {
         alert('Please enter article data.');
         return;
@@ -192,8 +191,8 @@ function submitArticleData(tag_id) {
 
     formData.append('tag_id', tag_id);
     formData.append('article_data', article_data);
-    if (attachments.length) {
-        formData.append('attachments', attachments[0]);
+    for (let idx=0; idx < $('#file')[0].files.length; idx++) {
+        formData.append(`image_file_${idx}`, $('#file')[0].files[idx]);
     }
     $.ajax({
         type: 'POST',

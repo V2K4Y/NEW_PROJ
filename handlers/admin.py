@@ -4053,8 +4053,9 @@ class GlobalTagging(BaseHandler):
         elif action == 'save_article_data':
             tag_id = int(self.get_body_argument('tag_id'))
             article_data = self.get_body_argument('article_data')
-            files = self.request.files.get('attachments', [])
 
+            # Get all files
+            files = self.request.files.values()
             if files:
                 def getFileHash(x):
                     if isinstance(x, str):
@@ -4067,7 +4068,8 @@ class GlobalTagging(BaseHandler):
                 dump_path = getWhitelabelClientMediaLocation('global_question_tag_article_images', self.eg_hosttable_prefix)
                 if not os.path.exists(dump_path):
                     os.makedirs(dump_path)
-                for filehandle in files:
+                for filehandle_data in files:
+                    filehandle = filehandle_data[0]
                     filename = filehandle['filename']
                     fid, ext = uuid4().hex, os.path.splitext(filename)[1]
                     new_filename = getFileHash(fid + ext)
