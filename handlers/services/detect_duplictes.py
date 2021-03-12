@@ -106,7 +106,7 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
         for st_idx in range(0, len(all_l5_id_nodes_in_level), batch_size):
             curr_batch_l5_ids = list(map(lambda node: node['l5_id'], all_l5_id_nodes_in_level[st_idx : st_idx + batch_size]))
             q = '''
-                SELECT L5.ID AS l5_id, L5.qdata, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
+                SELECT L5.ID AS l5_id, L5.qdata, L5.answer, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name
                 FROM eg_tests AS L5
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                 INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -117,6 +117,7 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
 
         for l5_data_node in l5_nodes_data_array:
             qdata = json.loads(l5_data_node['qdata'])
+            answer = json.loads(l5_data_node['answer'])
             for sec_node in qdata['sec_details']:
                 for idx_que, que_node in enumerate(sec_node['sec_questions']):
                     for lang_key, que_data in que_node['que'].items():
@@ -124,13 +125,10 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
                             # These are subjective questions and don't have options
                             processed_que = preprocessText(que_data['q_string'])
                         else:
-                            # Here we are following below steps to find duplicate questions
-                            # 1. We preprocessText for each q_option availabe in que_node and append them in sorted_options_array list
-                            # 2. We sort the array of sorted_options_array
-                            # 3. We use the first option from sorted_options_array and que text to compare for similar questions
-                            sorted_options_array = [preprocessText(option_text) for option_text in que_data['q_option']]
-                            sorted_options_array = sorted(sorted_options_array)
-                            processed_que = preprocessText(que_data['q_string']) + sorted_options_array[0]
+                            # Here we are concat the question string and correct option string to find duplicate questions
+                            correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
+                            processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
+                            processed_que = preprocessText(que_data['q_string']) + processed_correct_option
                         que_hash = getStringHash(processed_que)                                                     # "que_hash" is useful to detect sameness
                         location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
                         if que_hash in data_mappings:
