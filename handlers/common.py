@@ -247,10 +247,11 @@ class CampaignLandingPage(BaseHandler):
 
             rdata = self.eg_hosttable_meta
             rdata['og_data'] = og_usefull_ds
+            r_data = {**rdata, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
             if self.isMobile():
-                self.render('mobile/campaign_landing_page.html', r_data=rdata)
+                self.render('mobile/campaign_landing_page.html', r_data=r_data)
             else:
-                self.render('campaign_landing_page.html', r_data=rdata)
+                self.render('campaign_landing_page.html', r_data=r_data)
 
         elif action == 'get_details':
             exam_id = int(self.get_argument('exam_id'))

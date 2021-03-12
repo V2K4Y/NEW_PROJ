@@ -154,6 +154,7 @@
                 </div>
             </div>
 
+            {% if not r_data.get('hide_header_menu_and_popup')  %}
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
                 <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" {% if r_data.get('custom_header_color_code') %} style="background-color:{{r_data.get('custom_header_color_code')}}; border-radius:0px;" {% end %}>
@@ -318,6 +319,16 @@
                 </div>
             </div>
             <!-- Package Expired End -->
+            {% else %}
+                {% if r_data.get('whitelabel_priviledge_client') and r_data.get('social_login_google_cl_id') %}
+                <div id="g_id_onload"
+                    data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
+                    data-skip_prompt_cookie="eg_user"
+                    data-moment_callback="continueWithNextStep"
+                    data-callback="handleCredentialResponse">
+                </div>
+                {% end %}
+            {% end %}
 
             <!-- Google OneTap Login Start -->
             {% if r_data.get('social_login_google_cl_id') or r_data.get('social_login_fb_app_id') %}
@@ -381,6 +392,7 @@
         {% block body %}{% end %}
     </content>
     <script src="{{ static_url('js/multislider.js') }}"></script>
+    {% if not r_data.get('hide_footer') %}
     <footer>
         {% block footer %}
         <div class="school_footer">
@@ -562,6 +574,7 @@
         </div>
         {% end %}
     </footer>
+    {% end %}
     {% if r_data.get('social_login_fb_app_id') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>

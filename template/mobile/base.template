@@ -140,6 +140,7 @@
     {% end %}
     <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
+        {% if not r_data.get('hide_header_menu_and_popup')  %}
         <div class="TS_mob_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
             <div class="mob_app_Div">
@@ -228,8 +229,7 @@
                         <a href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span> Contact Us</a>
                         {% end %}
                     </li>
-                    <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();
-"><span class="tsN_leftIcons tsN_leftIC-7"></span> Logout</a> </li>
+                    <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><span class="tsN_leftIcons tsN_leftIC-7"></span> Logout</a> </li>
                 </ul>
             </div>
 
@@ -417,6 +417,16 @@
             </div>
         </div>
         <!--End Alert Box-->
+        {% else %}
+            {% if r_data.get('whitelabel_priviledge_client') and r_data.get('social_login_google_cl_id') %}
+            <div id="g_id_onload"
+                data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
+                data-skip_prompt_cookie="eg_user"
+                data-moment_callback="continueWithNextStep"
+                data-callback="handleCredentialResponse">
+            </div>
+            {% end %}
+        {% end %}
         {% if r_data.get('social_login_google_cl_id') or r_data.get('social_login_fb_app_id') %}
         <div id="fb_go_signup_base" class="test_series_modal">
             <div class="test_series_modal-content">
@@ -476,6 +486,7 @@
         {% block body %}{% end %}
     </content>
     <script src="{{ static_url('js/mobile/multislider.min.js') }}"></script>
+    {% if not r_data.get('hide_footer') %}
     <footer>
         {% block footer %}
         <div class="school_footer">
@@ -655,6 +666,7 @@
         </div>
         {% end %}
     </footer>
+    {% end %}
     <script async src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
