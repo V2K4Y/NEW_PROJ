@@ -1,8 +1,12 @@
 "use strict";
 
+let LANG_MAP;
 window.onload = init();
 
 function init() {
+    $.getJSON("/static/json/languages_map.json", function(json_data) {
+        LANG_MAP = json_data;
+    });
     updateL0();
 }
 
@@ -16,7 +20,6 @@ function populateAllL2Tags(l2_id) {
     $('.body button').show();
     let url =  `/admin/global_tagging?action=get_l2_data_with_tags&l2_id=${l2_id}`;
     let html ='';
-    let optional_html = '';
     $.get(url, function(resp) {
         if (resp.status) {
             if(resp.result.data.length == 0) {
@@ -26,24 +29,40 @@ function populateAllL2Tags(l2_id) {
                     </div>
                     `;
                     $('#tags_table_div').html(html);
-            } else {
-                $.each(resp.result.data, function(idx, dt) {
-                    optional_html +=`
-                                    <tr>
-                                        <td>${idx +1}</td>
-                                        <td style="text-align:center;">${dt[1]}</td>
-                                        <td><button type="button" onclick="deleteL2GlobalTagMapping(${dt[0]});">Delete Tag Mapping</button></td>
-                                    </tr>`;
+            }
+            else {
+                let sr_no = 0;
+                $.each(resp.result.data, function(tag_id, dt) {
+                    sr_no += 1;
+                    let total_question_lang_wise_html = '';
+                    let total_que_tag_and_lang_wise = dt[1];
+                    if(total_que_tag_and_lang_wise.length) {
+                        $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
+                            total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
+                        });
+                        total_question_lang_wise_html = `<td style="text-align:left;"><ul>${total_question_lang_wise_html}<ul></td>`;
+                    }
+                    else {
+                        total_question_lang_wise_html = '<td style="text-align:center;"><span class="small_font">-- No Questions --</span></td>';
+                    }
+                    html +=`
+                        <tr>
+                            <td>${sr_no}</td>
+                            <td style="text-align:left;">${dt[0]}</td>
+                            ${total_question_lang_wise_html}
+                            <td><button type="button" onclick="deleteL2GlobalTagMapping(${tag_id});">Delete Tag Mapping</button></td>
+                        </tr>`;
                 });
                 html = `
-                <table id="tags_table" border="1" style="width:800px;" align="center">
-                    <tr>
-                        <th>#</th>
-                        <th>Tag Name</th>
-                        <th>Delete</th>
-                    </tr>
-                    ${optional_html}
-                </table>`;
+                    <table id="tags_table" border="1" cellspacing="0" cellpadding="5" style="width:800px;" align="center">
+                        <tr>
+                            <th>#</th>
+                            <th>Tag Name</th>
+                            <th>Total Question Count</th>
+                            <th>Delete</th>
+                        </tr>
+                        ${html}
+                    </table>`;
             }
         }
         $('#tags_table_div').html(html);
@@ -113,25 +132,27 @@ function submitTag(el) {
 }
 
 function deleteL2GlobalTagMapping(tag_id) {
-    let l2_id = $('#L2').val();
-    if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
-    let data = {
-        'tag_id': Number(tag_id),
-        'l2_id': Number(l2_id)
-    };
-    let url = `/admin/global_tagging?action=delete_l2_global_tag_mapping`;
-    $.post(url, data, function(resp) {
-        if(resp.status) {
-            generateAlert(true, "Tag Deleted successfully!");
-            populateAllL2Tags(l2_id);
-        } else {
-            generateAlert(false, resp.msg);
-        }
-        $('.body button').prop('disabled', false);
-    }).fail(function() {
-        generateAlert(false, "Something went wrong");
-        $('.body button').prop('disabled', false);
-    });
+    if(confirm("Confirm ?")){
+        let l2_id = $('#L2').val();
+        if (!l2_id) return generateAlert(false, 'Please select Level 2 first');
+        let data = {
+            'tag_id': Number(tag_id),
+            'l2_id': Number(l2_id)
+        };
+        let url = `/admin/global_tagging?action=delete_l2_global_tag_mapping`;
+        $.post(url, data, function(resp) {
+            if(resp.status) {
+                generateAlert(true, "Tag Deleted successfully!");
+                populateAllL2Tags(l2_id);
+            } else {
+                generateAlert(false, resp.msg);
+            }
+            $('.body button').prop('disabled', false);
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+            $('.body button').prop('disabled', false);
+        });
+    }
 }
 
 function generateAlert(status, msg) {
