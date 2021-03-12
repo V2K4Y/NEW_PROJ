@@ -1,5 +1,5 @@
 .sub_header {
-    background-image: url('../images/campaign_landing_page/Banner.png');
+    background-image: url('../images/campaign_landing_page/Banner.jpg');
     background-color: #78163B;
     background-repeat: no-repeat; 
     background-size: cover;
@@ -9,7 +9,7 @@
 }
 @media (max-width: 500px) {
     .sub_header {
-        background-image: url('../images/campaign_landing_page/banner_mob.png');
+        background-image: url('../images/campaign_landing_page/banner_mob.jpg');
         background-color: #78163B;
         text-align: center;
         line-height: 1;
@@ -143,7 +143,7 @@ footer {
         padding:0px 10px;
     }
     .ts_bg_img {
-        background-image: url('../images/campaign_landing_page/test_series_mob_bg.png');
+        background-image: url('../images/campaign_landing_page/test_series_mob_bg.jpg');
         color: #fff;
         text-align: left;
     }
@@ -170,7 +170,7 @@ footer {
 .ts_card {
     border: 1px solid rgb(192, 191, 191);
     margin: auto 10px auto 10px;
-    background-image: url('../images//campaign_landing_page/Test Series_box_1.png');
+    background-image: url('../images//campaign_landing_page/Test_Series_box_1.jpg');
     background-repeat: no-repeat;
     background-size: 100%;
     height: 100px;
@@ -247,7 +247,7 @@ footer {
     padding: 40px;
 }
 .interview_mob_bg {
-    background-image: url('../images/campaign_landing_page/mock_interview_bg.png');
+    background-image: url('../images/campaign_landing_page/mock_interview_bg.jpg');
 }
 @media ( max-width: 500px) {
     .practice_kit_banner {
@@ -271,7 +271,7 @@ footer {
     transform: translateX(-135px);
 }
 .book_mob_bg {
-    background-image: url('../images/campaign_landing_page/book_bg_mobile.png');
+    background-image: url('../images/campaign_landing_page/book_bg_mobile.jpg');
     background-repeat: round;
 }
 @media (max-width: 500px) {
