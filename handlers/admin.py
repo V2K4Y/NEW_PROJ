@@ -3836,7 +3836,7 @@ class FixPassageOrderSign(BaseHandler):
 
 class GlobalTagging(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -3950,7 +3950,7 @@ class GlobalTagging(BaseHandler):
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
