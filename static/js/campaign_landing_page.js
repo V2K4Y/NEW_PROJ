@@ -865,6 +865,7 @@
 			// User clicked on the ‘BUY_NOW’ button. 
 			if(getCookie('eg_user')) {
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(source=null, error=null, url_param.exam_id, url_param.utm_source);
+				openOrderSummaryForm();
 			}
 			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow();
 		}
