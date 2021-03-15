@@ -40,13 +40,13 @@
         <link rel="manifest" href="/whitelabel-manifest.json">
         {% end %}
         <!-- twitter meta end -->
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
+        <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
+        <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+        <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
         <!-- Mo Engage Start -->
         <script type="text/javascript">
@@ -667,9 +667,9 @@
         {% end %}
     </footer>
     {% end %}
-    <script async src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
+    <script defer type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
     {% if r_data.get('social_login_fb_app_id') %}
     <!-- Load Facebook SDK for JavaScript -->
     <div id="fb-root"></div>
