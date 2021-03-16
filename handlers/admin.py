@@ -538,6 +538,12 @@ class FreshDeskGetQuestionDetails(BaseHandler):
             max_edit_history_rows = 10
 
             async with self.settings['pool'].acquire() as connection:
+                # Check the test's origin id
+                q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+                origin_wl_id = await connection.fetchval(q, test_id)
+                if origin_wl_id != self.eg_hosttable_prefix:
+                    return self.write_api_response('', False, "You can't edit the Other WhiteLabel Client's created test")
+
                 # Get test data and location
                 q = '''
                     SELECT L5.qdata, L5.answer,
@@ -1425,6 +1431,7 @@ class TaxonomyDeleteL5(BaseHandler):
                 await connection.execute(q, L5_id)
                 q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL WHERE l5_id = $1;"
                 await connection.execute(q, L5_id)
+                
                 q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
                 await connection.execute(q, L5_id)
                 q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
