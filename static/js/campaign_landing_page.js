@@ -672,10 +672,9 @@
 		}
 		if(getCookie('eg_user')) {
 			$scope.loggedin = true;
-			if($scope.loggedin) {
-				$scope.orderSummaryForm = true;
-			}
+			$scope.orderSummaryForm = true;
 		}
+
 		const openOrderSummaryForm = () => {
 			CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart();
 			$scope.loggedin = true;
@@ -862,12 +861,12 @@
 		}
 
 		$scope.moengage_buy_now = function() {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow();
 			// User clicked on the ‘BUY_NOW’ button. 
 			if(getCookie('eg_user')) {
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(source=null, error=null, url_param.exam_id, url_param.utm_source);
-				openOrderSummaryForm();
+				CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart();
 			}
-			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow();
 		}
 		
 		const fbLogin = () => {
