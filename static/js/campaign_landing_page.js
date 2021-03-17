@@ -64,7 +64,9 @@
 		$scope.closing_date = url_all_params.get('closing_date');
 		$scope.vernacularStaticTextContent = null;
 		$scope.selection_text = null;
-		
+		//check if the traffic is coming from Safari Browser or not. Logic - Serve webp to browsers other than Safari to increase page performance
+		$scope.is_safari = (navigator.vendor === 'Apple Computer, Inc.');
+
 		// for desktop sticky buy button
 		$(".Ts_headerFull_W").css("display", "none");
 		$("#desktopBannerWrapped").css("display","none");
@@ -939,5 +941,6 @@
 				'campaign_name': url_param.campaign_name
             }
 		};
+
 	}]);
 })(angular);
