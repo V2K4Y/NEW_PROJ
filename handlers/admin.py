@@ -4092,6 +4092,9 @@ class GlobalTagging(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_global_question_tags SET article_data = $1 WHERE ID = $2;"
                     await connection.execute(q, article_data, tag_id)
+                    # Add Record of Article Add/Edit history
+                    q = "INSERT INTO eg_tracking_global_question_tags_article (tag_id, user_id) VALUES ($1, $2);"
+                    await connection.execute(q, tag_id, self.current_user)
             self.write_api_response(1)
 
         elif action == 'delete_duplicate_tag':
