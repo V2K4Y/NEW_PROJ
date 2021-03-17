@@ -1946,9 +1946,10 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 
 '''
 Holds all topic tags.
-    • tag_name : Topic/Tag name
-    • date_created : Date the tag was created
-    • article_data : Article data for the tag
+    • tag_name      : Topic/Tag name
+    • user_id       : User ID who created the tag 
+    • date_created  : Date the tag was created
+    • article_data  : Article data for the tag
 '''
 eg_global_question_tags = '''
 CREATE TABLE eg_global_question_tags (
@@ -1959,6 +1960,24 @@ CREATE TABLE eg_global_question_tags (
     article_data TEXT,
     PRIMARY KEY(ID),
     UNIQUE (tag_name)
+);
+'''
+
+'''
+Holds record of those users who add/edit the article of the global question tag.
+    • tag_id            : global question tag ID
+    • user_id           : User ID who add/edit the data
+    • last_updated_date : UTC time at which the user has add/edit the article
+'''
+eg_tracking_global_question_tags_article = '''
+CREATE TABLE eg_tracking_global_question_tags_article (
+    ID SERIAL NOT NULL,
+    tag_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    last_updated_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
 );
 '''
 
@@ -3140,6 +3159,7 @@ async def addMainTables(pool):
             await connection.execute(eg_firebase_notification_log)
             await connection.execute(eg_temp_test_to_solve_passage_conflict)
             await connection.execute(eg_global_question_tags)
+            await connection.execute(eg_tracking_global_question_tags_article)
             await connection.execute(eg_l2_id_global_question_tags_mapping)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
