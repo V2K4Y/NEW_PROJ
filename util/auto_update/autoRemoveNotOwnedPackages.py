@@ -545,6 +545,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # testseries.rostrumlegal.com
+        436: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
+            'package_owned_ranges': None
         }
     }
 
