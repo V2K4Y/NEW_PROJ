@@ -49,7 +49,8 @@
 {% block body %}
 	<div ng-controller="CampaignLandingPageController" ng-init="loadData()" ng-cloak style="overflow-x: hidden;">
 		<div class="container" style="margin-left:0; padding: 10px;">
-			<img style="float: left; width: 175px;" ng-src="{{ static_url('images/campaign_landing_page/header-logo.png') }}" style="margin: 15px 0; width: 100%;">
+			<img ng-if="is_safari" style="float: left; width: 175px;" ng-src="{{ static_url('images/campaign_landing_page/header-logo.png') }}" style="margin: 15px 0; width: 100%;">
+			<img ng-if="!is_safari" style="float: left; width: 175px;" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/header-logo.webp') }}" style="margin: 15px 0; width: 100%;">
 			<div style="float: right;">
 				<select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control">
 					<option value="1">English</option>
@@ -57,7 +58,7 @@
 				</select>
 			</div>
 		</div>
-		<div class="sub_header sub_header_mob">
+		<div class="sub_header sub_header_mob" ng-class="is_safari ? 'sub_header_jpg' : 'sub_header_webp'">
 			<div class="container header_container">
 				<div class="sub_header_content_box sub_header_content_box_mob">
 					<div style="line-height: 1">
@@ -130,18 +131,18 @@
 							<p class="number_font" ng-if="urlText.text4" style="font-size: 18px; color: #b32726; font-weight: bold;"><span ng-bind='urlText.text4'></span></p>
 						</div>
 						<div style="margin-top: 10px; display: flex; flex-direction: column; width:fit-content; padding: 2%; font-weight: bold;">
-							<p class="ts_text" ng-if="package.ts_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">
+							<p class="ts_text" ng-if="package.ts_package"><img ng-if="is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">
 								<span ng-bind='vernacularStaticTextContent["package_desc"][0] + "  (" + total_tests + "  Tests)"'></span></p>
 								<ul ng-if="mock_test_count > 0 || previous_year_paper > 0 || topic_wise_test_count > 0 || sectional_test_count > 0 || current_affairs_count > 0" style="list-style-type: none; padding-left: 20px;">
-									<li ng-if="mock_test_count > 0"><p class="ts_text"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="mock_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
-									<li ng-if="previous_year_paper > 0"><p class="ts_text"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="previous_year_paper"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
-									<li ng-if="topic_wise_test_count > 0"><p class="ts_text"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="topic_wise_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
-									<li ng-if="sectional_test_count > 0"><p class="ts_text"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="sectional_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
-									<li ng-if="current_affairs_count > 0"><p class="ts_text"><img width="3%" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}">&nbsp;<span ng-bind="current_affairs_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
+									<li ng-if="mock_test_count > 0"><p class="ts_text"><img width="3%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"><img width="3%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/small_round.webp') }}">&nbsp;<span ng-bind="mock_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][1]'></span></p></li>
+									<li ng-if="previous_year_paper > 0"><p class="ts_text"><img width="3%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"><img width="3%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/small_round.webp') }}">&nbsp;<span ng-bind="previous_year_paper"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][2]'></span></p></li>
+									<li ng-if="topic_wise_test_count > 0"><p class="ts_text"><img width="3%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"><img width="3%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/small_round.webp') }}">&nbsp;<span ng-bind="topic_wise_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][3]'></span></p></li>
+									<li ng-if="sectional_test_count > 0"><p class="ts_text"><img width="3%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"><img width="3%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/small_round.webp') }}">&nbsp;<span ng-bind="sectional_test_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][4]'></span></p></li>
+									<li ng-if="current_affairs_count > 0"><p class="ts_text"><img width="3%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/small_round.png') }}"><img width="3%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/small_round.webp') }}">&nbsp;<span ng-bind="current_affairs_count"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][5]'></span></p></li>
 								</ul>
-							<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
-							<p class="ts_text"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
-							<p class="ts_text" ng-if="book_details"><img width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
+							<p class="ts_text" ng-if="package.pi_package"><img width="4%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img width="4%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][6]'></span></p>
+							<p class="ts_text"><img ng-if="is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["package_desc"][7]'></span></p>
+							<p class="ts_text" ng-if="book_details"><img ng-if="is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" width="4%" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">  <span ng-bind='vernacularStaticTextContent["package_desc"][8]'></span></p>
 						</div>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-7">
@@ -149,13 +150,13 @@
 							<div class="col-xs-12 col-sm-12 col-md-6" style="display: flex; flex-direction:column; padding-right: 0; margin-top: 16px;">
 								<div  style="overflow-x: scroll;">
 									<div class="ts_box" style="display: flex;justify-content: flex-start">
-										<div class="mt_card ts_bg_img" style="height: 190px;" ng-repeat="test in test_series_data" ng-if="package.ts_package">
+										<div class="mt_card ts_bg_img" ng-class="is_safari ? 'ts_bg_img_jpg' : 'ts_bg_img_webp'" style="height: 190px;" ng-repeat="test in test_series_data" ng-if="package.ts_package">
 											<div style="margin-bottom: 37px; margin-left: 15px;">
 												<div class="mt_card_heading" ng-bind="test[0]"></div>
 												<div class="mt_card_text" style="padding-top: 20px;">
-													<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon3.png') }}"><span class="number_font" ng-bind="test[1]"></span>&nbsp;<span ng-bind="test[3]"></span></p>
-													<p><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon2.png') }}"><span class="number_font" ng-bind="test[2]"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["test_series_content"][2]'></span></p>
-													<p ng-if="test[4][0].length == 2"><img class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}">
+													<p><img ng-if="is_safari" class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon3.png') }}"><img ng-if="!is_safari" class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/icon3.webp') }}"><span class="number_font" ng-bind="test[1]"></span>&nbsp;<span ng-bind="test[3]"></span></p>
+													<p><img ng-if="is_safari" class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/icon2.png') }}"><img ng-if="!is_safari" class="ts_card_icon" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/icon2.webp') }}"><span class="number_font" ng-bind="test[2]"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["test_series_content"][2]'></span></p>
+													<p ng-if="test[4][0].length == 2"><img class="ts_card_icon" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/icon1.png') }}"><img class="ts_card_icon" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/icon1.webp') }}">
 														<span ng-bind='vernacularStaticTextContent["test_series_content"][3]'></span>
 													</p>
 												</div>
@@ -166,7 +167,7 @@
 								<hr ng-if="book_details">
 								<div style="overflow-x: scroll;">
 									<div style="display: flex; width: max-content; justify-content: flex-start;">
-										<div class="mt_card book_mob_bg" ng-if="book_details">
+										<div class="mt_card book_mob_bg" ng-class="is_safari ? 'book_mob_bg_jpg' : 'book_mob_bg_webp'" ng-if="book_details">
 											<div>
 												<img width="180px" ng-src="{{!book_img_url}}">
 											</div>
@@ -174,15 +175,15 @@
 										<div class="mt_card" style="background-color: #f8f8f8;" ng-if="book_details">
 											<div class="mt_card_heading" style="color: #b32726" ng-bind="book_details[1] + ' Book'"></div><br>
 											<div style="padding-left: 5px;">
-												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][3]'></p>
-												<p class="book_text_mob"><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
-												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
-												<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][6]'></p>
-													<p class="book_text_mob"><img class="red_bullet" width="10px" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][8]'></p>
-											</div>
+												<p class="book_text_mob"><img ng-if="is_safari" width="10px" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][3]'></p>
+												<p class="book_text_mob"><img ng-if="is_safari" width="10px" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][4]'></p>
+												<p class="book_text_mob"><img ng-if="is_safari" width="10px" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][5]'></p>
+												<p class="book_text_mob"><img ng-if="is_safari" width="10px" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][6]'></p>
+												<p class="book_text_mob"><img ng-if="is_safari" width="10px" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img ng-if="!is_safari" class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["book_content"][8]'></p>
+											</div>		
 										</div>
 										<div class="mt_card" ng-if="book_details">
-											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"></div>
+											<div><img width="75%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"><img width="75%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/3.webp') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
 											<div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div>
 										</div>
@@ -192,11 +193,11 @@
 								<div style="overflow-x: scroll;">
 									<div style="display: flex; width: 520px;justify-content: flex-start;">
 										<div class="mt_card" ng-if="bundle_package.package_pi">
-											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"></div>
+											<div><img width="75%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/2.png') }}"><img width="75%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/2.webp') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["mock_interview_desc"][0]'></div>
 											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["mock_interview_desc"][1]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_desc"][2]'></span></div>
 										</div>
-										<div class="mt_card interview_mob_bg" ng-if="bundle_package.package_pi">
+										<div class="mt_card" ng-class="is_safari ? 'interview_mob_bg_jpg' : 'interview_mob_bg_webp'" ng-if="bundle_package.package_pi">
 											<div style="text-align: left; font-size: 16px; font-weight: bold; padding: 1%;">
 												<span ng-bind='vernacularStaticTextContent["mock_interview_content"][1]'></span>&nbsp;<span style="color: #b32726" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][2]'></span>
 											</div>
@@ -204,10 +205,10 @@
 												<span ng-bind='vernacularStaticTextContent["mock_interview_content"][3]'></span>&nbsp;<span style="color: #b32726; font-size: 14px;" ng-bind="l2_name"></span>&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][4]'></span>
 											</div>
 											<div class="mt_card_text" style="text-align:left; padding-left: 5px;">
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][5]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][6]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][7]'></span></p>
-												<p><img class="red_bullet" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][8]'></span></p>
+												<p><img class="red_bullet" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img class="red_bullet" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][5]'></span></p>
+												<p><img class="red_bullet" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img class="red_bullet" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][6]'></span></p>
+												<p><img class="red_bullet" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img class="red_bullet" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][7]'></span></p>
+												<p><img class="red_bullet" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/round.png') }}"><img class="red_bullet" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/round.webp') }}">&nbsp;<span ng-bind='vernacularStaticTextContent["mock_interview_content"][8]'></span></p>
 												<!-- <strong style="font-size: 16px; text-align: center;" ng-bind='vernacularStaticTextContent["mock_interview_content"][9]'></strong>  -->
 												<!-- <p style="text-align: center;"><span ng-bind='vernacularStaticTextContent["mock_interview_content"][10]'></span> <strong style="color: #b32726;" ng-bind='vernacularStaticTextContent["mock_interview_content"][11]'></strong></p> -->
 											</div>
@@ -218,12 +219,12 @@
 								<div style="overflow-x: scroll;">
 									<div id="ts_quiz_section_mb" style="display: flex; justify-content: flex-start;">
 										<div class="mt_card" ng-if="package.ts_package">
-											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"></div>
+											<div><img ng-if="is_safari" width="75%" ng-src="{{ static_url('images/campaign_landing_page/1.png') }}"><img ng-if="!is_safari" width="75%" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/1.webp') }}"></div>
 											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["test_series_desc"][0]'></div>
 											<div class="mt_card_text"><span ng-bind='vernacularStaticTextContent["test_series_desc"][1]'></span> {{!l2_name}} <span ng-bind='vernacularStaticTextContent["test_series_desc"][2]'></span></div>
 										</div>
 										<div class="mt_card" >
-											<div><img width="75%" ng-src="{{ static_url('images/campaign_landing_page/daily_news.jpg') }}"></div>
+											<div><img width="75%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/daily_news.jpg') }}"><img width="75%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/daily_news.webp') }}"></div>
 											<div class="mt_card_heading"><span ng-if="current_affairs_count > 0" ng-bind='vernacularStaticTextContent["news_and_quizzes"][2]'></span><span ng-bind='vernacularStaticTextContent["news_and_quizzes"][0]'></span></div>
 											<div class="mt_card_text" ng-if="current_affairs_count > 0" ng-bind='vernacularStaticTextContent["news_and_quizzes"][1]'></div>
 											<div class="mt_card_text" ng-if="current_affairs_count <= 0" ng-bind='vernacularStaticTextContent["news_and_quizzes"][3]'></div>
@@ -237,11 +238,11 @@
 			</div>
 		</div>
 		<div class="trusted_by_banner_section">
-			<div class="trusted_by_mob">
+			<div class="trusted_by_mob" ng-class="is_safari ? 'trusted_by_mob_png' : 'trusted_by_mob_webp'">
 				<p style="color: #fff; font-size:20px; font-weight:bold; display:flex; justify-content:center; padding-top: 12px;" ng-bind='vernacularStaticTextContent["trusted_by"][0]'></p>
 			</div>
 			<div style="padding: 0 15px;">
-				<div class="aspirants aspirants_mob">
+				<div class="aspirants aspirants_mob" ng-class="is_safari ? 'aspirants_png' : 'aspirants_webp'">
 					<div style="display:flex; justify-content: center; flex-direction:column;line-height: 0.6;">
 						<span id="banner_text_2_crore_mob" style="font-size:20px; font-weight:bolder; display:flex; justify-content:center; padding-top: 25px;" ng-bind='vernacularStaticTextContent["trusted_by"][1]'></span>
 						<br><br><span style="font-size: 15px; display:flex; justify-content:center;" ng-bind='vernacularStaticTextContent["trusted_by"][2]'></span>
@@ -385,7 +386,7 @@
 						<div style="display: flex; flex-direction: column;">
 							<div ng-if="bundle_package.package_ts">
 								<div id="fomo_ts_pack">
-									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"><img ng-if="!is_safari"ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
 								<div id="ts_checked" class="md_package_box" style="margin-top: 35px;">
 									<div class="radio_check_box">
@@ -419,7 +420,7 @@
 							</div>
 							<div ng-if="book_details">
 								<div id="fomo_book_pack">
-									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.book.pack[4] - selected_package.book.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"><img ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.book.pack[4] - selected_package.book.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
 								<div id="book_checked" class="md_package_box" style="margin-top: 35px;">
 									<div class="radio_check_box">
@@ -453,7 +454,7 @@
 							</div>
 							<div ng-if="bundle_package.package_pi">
 								<div id="fomo_pi_pack">
-									<img ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.pi_package.pack[3] - selected_package.pi_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
+									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"><img ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.pi_package.pack[3] - selected_package.pi_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
 								</div>
 								<div id="pi_checked" class="md_package_box" style="margin-top: 35px;">
 									<div class="radio_check_box">

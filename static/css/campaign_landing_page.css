@@ -1,5 +1,4 @@
 .sub_header {
-    background-image: url('../images/campaign_landing_page/Banner.jpg');
     background-color: #78163B;
     background-repeat: no-repeat; 
     background-size: cover;
@@ -7,13 +6,24 @@
     min-height: 400px;
     width: 100%;
 }
+.sub_header_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/Banner.webp');
+}
+.sub_header_jpg {
+    background-image: url('../images/campaign_landing_page/Banner.jpg');
+}
 @media (max-width: 500px) {
     .sub_header {
-        background-image: url('../images/campaign_landing_page/banner_mob.jpg');
         background-color: #78163B;
         text-align: center;
         line-height: 1;
         min-height: 600px;
+    }
+    .sub_header_webp {
+        background-image: url('../images/campaign_landing_page/webp_images_campaign_page/banner_mob.webp');
+    }
+    .sub_header_jpg {
+        background-image: url('../images/campaign_landing_page/banner_mob.jpg');
     }
 }
 .purchase_info_cover {
@@ -143,9 +153,14 @@ footer {
         padding:0px 10px;
     }
     .ts_bg_img {
-        background-image: url('../images/campaign_landing_page/test_series_mob_bg.jpg');
         color: #fff;
         text-align: left;
+    }
+    .ts_bg_img_jpg {
+        background-image: url('../images/campaign_landing_page/test_series_mob_bg.jpg');
+    }
+    .ts_bg_img_webp {
+        background-image: url('../images/campaign_landing_page/webp_images_campaign_page/test_series_mob_bg.webp');
     }
     /* .mt_card:first-child{
         padding:0px;
@@ -170,10 +185,15 @@ footer {
 .ts_card {
     border: 1px solid rgb(192, 191, 191);
     margin: auto 10px auto 10px;
-    background-image: url('../images//campaign_landing_page/Test_Series_box_1.jpg');
     background-repeat: no-repeat;
     background-size: 100%;
     height: 100px;
+}
+.ts_card_jpg{
+    background-image: url('../images/campaign_landing_page/Test_Series_box_1.jpg');
+}
+.ts_card_webp{
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/Test_Series_box_1.webp');
 }
 .ts_sub_card {
     padding: 30px; 
@@ -240,13 +260,21 @@ footer {
     padding: 2%;
 }
 .practice_kit_banner {
-    background-image: url('../images/campaign_landing_page/book_bg.png');
     background-repeat: no-repeat; 
     background-size: 100%;
     min-height: 345px;
     padding: 40px;
 }
-.interview_mob_bg {
+.practice_kit_banner_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/book_bg.webp');
+}
+.practice_kit_banner_png {
+    background-image: url('../images/campaign_landing_page/book_bg.png');
+}
+.interview_mob_bg_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/mock_interview_bg.webp');
+}
+.interview_mob_bg_jpg {
     background-image: url('../images/campaign_landing_page/mock_interview_bg.jpg');
 }
 @media ( max-width: 500px) {
@@ -271,6 +299,13 @@ footer {
     transform: translateX(-135px);
 }
 .book_mob_bg {
+    background-repeat: round;
+}
+.book_mob_bg_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/book_bg_mobile.webp');
+    background-repeat: round;
+}
+.book_mob_bg_jpg {
     background-image: url('../images/campaign_landing_page/book_bg_mobile.jpg');
     background-repeat: round;
 }
@@ -314,13 +349,6 @@ footer {
         text-align: center;
     }
 }
-.right_bar {
-    height: 125px;
-    background-image: url('../images/campaign_landing_page/2_crore_asprirants.png');
-    margin-left: 50vw;
-    background-size: cover;
-    background-repeat: no-repeat;
-}
 .android_app_section {
     background-color: #fff;
     height: 600px;
@@ -346,9 +374,15 @@ footer {
 }
 .android_left_bg {
     height: 650px;
-    background-image: url('../images/campaign_landing_page/android_phone_bg.png');
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/android_phone_bg.webp');
     background-size: 60% 75%;
     background-repeat: no-repeat;
+}
+.android_left_bg_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/android_phone_bg.webp');
+}
+.android_left_bg_png {
+    background-image: url('../images/campaign_landing_page/android_phone_bg.png');
 }
 .android_button .btn {
     background-color: #ffffff;
@@ -406,10 +440,15 @@ footer {
     }
 }
 .aspirants {
-    background-image: url('../images/campaign_landing_page/2-crore.png');
     height: 90px;
     background-size: 100%;
     background-repeat: no-repeat;
+}
+.aspirants_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/2-crore.webp');
+}
+.aspirants_png {
+    background-image: url('../images/campaign_landing_page/2-crore.png');
 }
 .offer_time_cover {
     justify-content: center;
@@ -486,17 +525,26 @@ footer {
     margin-top: 10px;
 }
 .trusted_by_mob {
-    background-image: url('../images/campaign_landing_page/trustedby_mob.png');
     background-size: 100%;
     background-repeat: no-repeat;
     height: 60px;
 }
+.trusted_by_mob_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/trustedby_mob.webp');
+}
+.trusted_by_mob_png {
+    background-image: url('../images/campaign_landing_page/trustedby_mob.png');
+}
 .trusted_by {
-    background-image: url('../images/campaign_landing_page/trusted-by-desktop.png');
     background-size: 100%;
     background-repeat: no-repeat;
-    height: 200px;
-    
+    height: 200px;   
+}
+.trusted_by_webp {
+    background-image: url('../images/campaign_landing_page/webp_images_campaign_page/trusted-by-desktop.webp');    
+}
+.trusted_by_png {
+    background-image: url('../images/campaign_landing_page/trusted-by-desktop.png');    
 }
 .banner_text {
     font-size:32px;
