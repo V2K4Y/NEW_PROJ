@@ -3,6 +3,7 @@
 {% block head %}
 <title>Add/Delete Global Question Tags</title>
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.18.0/ui/trumbowyg.min.css">
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/trumbowyg.css') }}">
@@ -40,6 +41,12 @@
     .created_date {
         color: #847c7cee;
         font-size: 10px;
+    }
+    .fa.fa-check{
+        color: green;
+    }
+    .fa.fa-times{
+        color: red;
     }
 </style>
 {% end %}

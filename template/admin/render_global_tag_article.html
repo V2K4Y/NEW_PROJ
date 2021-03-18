@@ -26,18 +26,24 @@
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const tag_id = urlParams.get('tag_id');
+    const tag_id = atob(urlParams.get('tag_id'));
+    const lang_id = atob(urlParams.get('lang_id'));
     window.init = getArticleData();
     
     function getArticleData() {
-        let url = `/admin/global_tagging?action=get_article_data&tag_id=${atob(tag_id)}`;
+        let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}&lang_id=${lang_id}`;
         $.get(url).done(function(response) {
             if (response.status) {
                 let dt = response.result.data;
                 $('#tag_name').html(dt.tag_name);
-                $('#article_container').html(dt.article_data);
-                if (Object.keys(MathJax).length > 0) {
-                    MathJax.typesetPromise();
+                if(dt.article_data) {
+                    $('#article_container').html(dt.article_data);
+                    if (Object.keys(MathJax).length > 0) {
+                        MathJax.typesetPromise();
+                    }
+                }
+                else{
+                    $('#article_container').html('<h1 style="color: red; text-align:center;">Article not available for this tag!</h1>');
                 }
             }
         });

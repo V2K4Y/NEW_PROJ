@@ -1,6 +1,7 @@
 "use strict";
 
 let LANG_MAP;
+let ARTICLE_DATA = '';
 window.onload = init();
 
 function init() {
@@ -30,9 +31,10 @@ function getTagsData(page_id=1) {
         let sr_no = 0
         $.each(resp.result.data.tag_data, function(tag_id, dt) {
             sr_no += 1;
-            let article_button_text = dt[2] ? 'Add Long Article' : 'Edit Long Article';
+            let article_button_text = dt[2] && dt[3] ? 'Add Long Article' : 'Edit Long Article';
             let total_question_lang_wise_html = '';
-            let total_que_tag_and_lang_wise = dt[3];
+            let total_que_tag_and_lang_wise = dt[4];
+            let article_availability_html = '';
             if(total_que_tag_and_lang_wise.length) {
                 $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
                     total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
@@ -42,6 +44,15 @@ function getTagsData(page_id=1) {
             else {
                 total_question_lang_wise_html = '<td style="text-align:center;"><span class="created_date">-- No Questions --</span></td>';
             }
+            article_availability_html += !dt[2] ? `<li>${LANG_MAP[1]['fullname']}: <i class="fa fa-check"></i>` : '';
+            article_availability_html += !dt[3] ? `<li>${LANG_MAP[2]['fullname']}: <i class="fa fa-check"></i>` : '';
+            if(article_availability_html) {
+                article_availability_html = `<td style="text-align:left;"><ul>${article_availability_html}<ul></td>`;
+            }
+            else {
+                article_availability_html = '<td style="text-align:center;"><span class="created_date">-- No Article --</span></td>';
+            }
+
             html += `
                 <tr>
                     <td>${sr_no + (page_id - 1) * 50}</td>
@@ -51,16 +62,18 @@ function getTagsData(page_id=1) {
                         <span class="created_date">Tag Created: ${localDatetimeString(dt[1])}</span>
                     </td>
                     ${total_question_lang_wise_html}
+                    ${article_availability_html}
                     <td><button type="button" onclick="showAddEditArticleCard(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[2]})">${article_button_text}</button></td>
                     <td><button type="button" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');">Delete Duplicate Tag</button></td>
                 </tr>`;
         });
         html = `
-            <table border="1" style="width:1000px;" align="center">
+            <table border="1" style="width:1100px;" align="center">
                 <tr>
                     <th>#</th>
                     <th>Tag Name</th>
                     <th>Total Question Count</th>
+                    <th>Article Availability Language Wise</th>
                     <th>Add/Edit Long Article</th>
                     <th>Delete Duplicate Tag</th>
                 </tr>
@@ -125,7 +138,14 @@ function submitTag() {
 }
 
 function renderGlobalTagArticle(tag_id) {
-    window.open(`/admin/global_tagging?action=render_global_tag_article&tag_id=${btoa(tag_id)}`, '_blank');
+    let article_lang = $('#article_lang').val();
+    window.open(`/admin/global_tagging?action=render_global_tag_article&tag_id=${btoa(tag_id)}&lang_id=${btoa(article_lang)}`, '_blank');
+}
+
+function showArticleEditer(){
+    $('#article_textarea').val(ARTICLE_DATA);
+    $('#article_textarea').trumbowyg('html', ARTICLE_DATA);
+    init_trumbowyg(['#article_textarea']);
 }
 
 function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
@@ -134,9 +154,10 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     let article_card_html = `
         <div class="row">
             <div class="col-sm-12">
-                <label for="lang_dropdown">Language</label>
-                <select id="lang_dropdown">
-                    <option value="English" selected>English</option>
+                <label for="article_lang">Language</label>
+                <select id="article_lang" onchange="getAndShowArticleDataInEditor(${tag_id});">
+                    <option value="1" selected>English</option>
+                    <option value="2">हिन्दी</option>
                 </select>
             </div>
             <div class="col-sm-12">
@@ -164,32 +185,37 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     $('#add_article_step').append(article_card_html);
     if (!article_is_null) {
         // Get article data if it is not null.
-        let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}`;
-        $.get(url, function(resp) {
-            if(resp.status) {
-                $('#article_textarea').val(resp.result.data.article_data);
-                init_trumbowyg(['#article_textarea']);
-            }
-        }).fail(function () {
-            alert('Server Side Error, Please try again later!');
-        });
+        getAndShowArticleDataInEditor(tag_id);
     } else {
-        // We need to add init_trumbowyg at two places because $.get call happens asynchronously and init_trumbowyg will be called before api call is complete
-        // So the text editor will not have previous value of article.
-        init_trumbowyg(['#article_textarea']);
+        showArticleEditer();
     }
 }
-
+function getAndShowArticleDataInEditor(tag_id) {
+    let lang_id = $('#article_lang').val() ? $('#article_lang').val() : 1;
+    let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}&lang_id=${lang_id}`;
+    $.get(url, function(resp) {
+        if(resp.status) {
+            ARTICLE_DATA = resp.result.data.article_data;
+        }
+        else {
+            alert(resp.msg);
+            showPrevInterfaceForAddQuestionTag();
+        }
+        showArticleEditer();
+    });
+}
 function submitArticleData(tag_id) {
     let url = `/admin/global_tagging?action=save_article_data`;
     let formData = new FormData();
     let article_data = $('#article_textarea').val();
+    let article_lang = $('#article_lang').val();
     if(!article_data) {
         alert('Please enter article data.');
         return;
     };
 
     formData.append('tag_id', tag_id);
+    formData.append('article_lang', article_lang);
     formData.append('article_data', article_data);
     for (let idx=0; idx < $('#file')[0].files.length; idx++) {
         formData.append(`image_file_${idx}`, $('#file')[0].files[idx]);
@@ -209,9 +235,6 @@ function submitArticleData(tag_id) {
             } else {
                 alert(resp.msg);
             }
-        },
-        error: function (xhr, status, err) {
-            alert('Something went wrong');
         }
     }).fail(function () {
         alert('Server Side Error, Please try again later!');
@@ -256,6 +279,7 @@ function deleteDuplicateTag(tag_id, tag_name) {
 }
 
 function showPrevInterfaceForAddQuestionTag() {
+    ARTICLE_DATA = '';
     $('#header_msg').html('Global Question Tags');
     $('#add_article_step, #delete_tag_step').html('');
     $('#add_tag_step').show();
