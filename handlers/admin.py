@@ -3846,6 +3846,8 @@ class GlobalTagging(BaseHandler):
     @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
+        
+        SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
 
         if action is None:
             return self.render("admin/global_tagging.html")
@@ -3880,7 +3882,7 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, tag_name, date_created, article_data IS NULL AS article_is_null, COUNT(1) OVER() AS total_row_count
+                    SELECT ID, tag_name, date_created, article_data_1 IS NULL AS article_data_1_is_null, article_data_2 IS NULL AS article_data_2_is_null, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
                     %s
                     ORDER BY tag_name
@@ -3890,7 +3892,7 @@ class GlobalTagging(BaseHandler):
 
             tag_data = dict()
             for _ in db_result_tag_data:
-                tag_data[_['id']] = [_['tag_name'], str(_['date_created']), _['article_is_null'], list()]
+                tag_data[_['id']] = [_['tag_name'], str(_['date_created']), _['article_data_1_is_null'], _['article_data_2_is_null'], list()]
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -3903,7 +3905,7 @@ class GlobalTagging(BaseHandler):
                 db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys())
             
             for _ in db_result_total_que_tag_and_lang_wise:
-                tag_data[_['que_topic_id']][3].append([_['lang_id'], _['total_question']])
+                tag_data[_['que_topic_id']][4].append([_['lang_id'], _['total_question']])
 
             response_ds = {
                 'tag_data': tag_data,
@@ -3944,9 +3946,13 @@ class GlobalTagging(BaseHandler):
 
         elif action == 'get_article_data':
             tag_id = int(self.get_argument('tag_id'))
+            lang_id = int(self.get_argument('lang_id'))
+            if lang_id not in SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE:
+                return self.write_api_response("", False, "Language not supported")
+            
             # Get article data for given tag id from eg_global_question_tags table
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT tag_name, article_data FROM eg_global_question_tags WHERE ID = $1;"
+                q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
                 db_result_article_data = await connection.fetchrow(q, tag_id)
 
             response_ds = dict()
@@ -3960,6 +3966,7 @@ class GlobalTagging(BaseHandler):
     @userLevel7
     async def post(self):
         action = self.get_argument('action')
+        SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
 
         if action == 'save_global_tags':
             tags_list = escape.json_decode(self.get_body_argument('tags'))
@@ -4060,6 +4067,9 @@ class GlobalTagging(BaseHandler):
         elif action == 'save_article_data':
             tag_id = int(self.get_body_argument('tag_id'))
             article_data = self.get_body_argument('article_data')
+            article_lang = int(self.get_body_argument('article_lang'))
+            if article_lang not in SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE:
+                return self.write_api_response("", False, "Language not supported")
 
             # Get all files
             files = self.request.files.values()
@@ -4090,7 +4100,7 @@ class GlobalTagging(BaseHandler):
             # Update the article data in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_global_question_tags SET article_data = $1 WHERE ID = $2;"
+                    q = "UPDATE eg_global_question_tags SET article_data_%s = $1 WHERE ID = $2;" % article_lang
                     await connection.execute(q, article_data, tag_id)
                     # Add Record of Article Add/Edit history
                     q = "INSERT INTO eg_tracking_global_question_tags_article (tag_id, user_id) VALUES ($1, $2);"
