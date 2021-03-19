@@ -221,6 +221,7 @@ def importDoc(session_id , user_cookie , testData):
 	data_map['L1'] = L1_id
 	data_map['L2'] = L2_id
 	data_map['L3'] = L3_id
+	data_map['L4'] = L4_id
 	data_map['base_api_url'] = base_api_url
 	data_map['user_cookie'] = user_cookie
 	data_map['L5_name'] = [test_name]
