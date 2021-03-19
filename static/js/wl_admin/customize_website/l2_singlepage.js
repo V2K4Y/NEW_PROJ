@@ -94,6 +94,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                         ${show_btn_html}
                         ${edit_btn_html}
                     </td>
+                    <td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>
                 </tr>`;
         });
         html = `
@@ -104,6 +105,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                         <th class="align-middle">Page Location</th>
                         ${PRIVILEDGE_CLIENT ? `<th class="align-middle">Articles Count</th>` : ''}
                         <th class="align-middle">Action</th>
+                        <th class="align-middle">Show Articles in Slide</th>
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
@@ -770,6 +772,21 @@ function prepareArticleEditingCard( l2_id, article_id, getting_edited) {
     $('#step_2 .data_card .card-header').html(l2_location_html_1);
     $('#step_2 .meta_card .card-header').html(l2_location_html_2);
 }
+
+function showArticlesInSlide(obj, l2_id) {
+    $(`#edit_l2_${l2_id}`).prop('disabled', true);
+    let article_slide_show = obj.checked ? 1 : 0;
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_exam_article_slide_show&l2_id=${l2_id}&article_slide_show=${article_slide_show}`;
+    $.post(url, function(response) {
+        generateAlert(response.status, response.msg);
+        $(`#edit_l2_${l2_id}`).prop('disabled', false);
+    }).fail(function() {
+        generateAlert(false, "Server Side Error.");
+        $(`#edit_l2_${l2_id}`).prop('disabled', false);
+    });
+}
+
+
 
 function initializeSelectPicker() {
     // Initialize bootstrap select to each select dropdown
