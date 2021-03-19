@@ -35,6 +35,7 @@ function getTagsData(page_id=1) {
             let total_question_lang_wise_html = '';
             let total_que_tag_and_lang_wise = dt[4];
             let article_availability_html = '';
+            let delete_btn_html = '';
             if(total_que_tag_and_lang_wise.length) {
                 $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
                     total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
@@ -43,6 +44,7 @@ function getTagsData(page_id=1) {
             }
             else {
                 total_question_lang_wise_html = '<td style="text-align:center;"><span class="created_date">-- No Questions --</span></td>';
+                delete_btn_html = `<i class="fas fa-trash-alt action_icons" title="Delete Tag" style="color: red;" onclick="deleteTag(${tag_id});"></i>`;
             }
             article_availability_html += !dt[2] ? `<li>${LANG_MAP[1]['fullname']}: <i class="fa fa-check"></i>` : '';
             article_availability_html += !dt[3] ? `<li>${LANG_MAP[2]['fullname']}: <i class="fa fa-check"></i>` : '';
@@ -64,7 +66,11 @@ function getTagsData(page_id=1) {
                     ${total_question_lang_wise_html}
                     ${article_availability_html}
                     <td><button type="button" onclick="showAddEditArticleCard(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[2]})">${article_button_text}</button></td>
-                    <td><button type="button" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');">Delete Duplicate Tag</button></td>
+                    <td>
+                        <i class="far fa-edit action_icons" title="Edit Tag Name" style="color: #3d83c1;" onclick="showEditTagModal(${tag_id}, '${encodeDataToString(dt[0])}')"></i>
+                        <i class="fas fa-exchange-alt action_icons" title="Replace and Delete Tag" style="color: #eea53e;" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');"></i>
+                        ${delete_btn_html}
+                    </td>
                 </tr>`;
         });
         html = `
@@ -75,7 +81,7 @@ function getTagsData(page_id=1) {
                     <th>Total Question Count</th>
                     <th>Article Availability Language Wise</th>
                     <th>Add/Edit Long Article</th>
-                    <th>Delete Duplicate Tag</th>
+                    <th>Action</th>
                 </tr>
                 ${html}
             </table>`;
@@ -146,6 +152,45 @@ function showArticleEditer(){
     $('#article_textarea').val(ARTICLE_DATA);
     $('#article_textarea').trumbowyg('html', ARTICLE_DATA);
     init_trumbowyg(['#article_textarea']);
+}
+
+function showEditTagModal(tag_id, tag_name) {
+    tag_name = decodeStringToObject(tag_name);
+    $('#edit_tag_new_name').val(tag_name);
+    $('#edit_tag_new_name').data('tag_id', tag_id);
+    $('#edit_tag_name-modal').modal('show');
+}
+
+function submitEditTagNameForm(){
+    let url = `/admin/global_tagging?action=edit_tag_name`;
+    let tag_name = $('#edit_tag_new_name').val();
+    let data = {
+        'tag_name': tag_name,
+        'tag_id': $('#edit_tag_new_name').data('tag_id')
+    };
+
+    if(hasNumber(tag_name)) {
+        alert('Numbers are not allowed');
+        return;
+    }
+
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: data,
+        success: function (resp) {
+            if(resp.status) {
+                alert('Tag updated!');
+                $('#edit_tag_name-modal').modal('hide');
+                getTagsData();
+                showPrevInterfaceForAddQuestionTag();
+            } else {
+                alert(resp.msg);
+            }
+        }
+    }).fail(function () {
+        alert('Server Side Error, Please try again later!');
+    });
 }
 
 function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
@@ -230,8 +275,6 @@ function submitArticleData(tag_id) {
         success: function (resp) {
             if(resp.status) {
                 alert('Article Updated Successfully!');
-                getTagsData();
-                showPrevInterfaceForAddQuestionTag();
             } else {
                 alert(resp.msg);
             }
@@ -241,6 +284,29 @@ function submitArticleData(tag_id) {
     });
 }
 
+function deleteTag(tag_id) {
+    if(confirm('Confirm?')) {
+        let url = `/admin/global_tagging?action=delete_tag`;
+        let data = {'tag_id': tag_id};
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: data,
+            success: function (resp) {
+                if (resp.status) {
+                    alert('Tag Deleted');
+                    getTagsData();
+                    showPrevInterfaceForAddQuestionTag();
+                } else {
+                    alert(resp.msg);
+                }
+            },
+            error: function (xhr, status, err) {
+                alert('Something went wrong');
+            }
+        });
+    }
+}
 function deleteDuplicateTag(tag_id, tag_name) {
     tag_name = decodeStringToObject(tag_name);
     // This function triggers next step to search and select a tag to replace the tag which was previously selected to delete.

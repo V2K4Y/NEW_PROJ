@@ -42,11 +42,18 @@
         color: #847c7cee;
         font-size: 10px;
     }
-    .fa.fa-check{
+    .edit_tag_btn {
+        cursor: pointer;
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 12px;
+    }
+    .fa.fa-check {
         color: green;
     }
-    .fa.fa-times{
-        color: red;
+    .action_icons {
+        cursor: pointer;
+        font-weight: bold;
     }
 </style>
 {% end %}
@@ -103,6 +110,30 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" onclick="submitImportLongArticalDocxForm();">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Edit Tag Modal -->
+<div class="modal fade" id="edit_tag_name-modal" tabindex="-1" style="display: none; opacity: unset; padding-top: 100px;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Tag Name</h5>
+            </div>
+            <div class="modal-body">
+                <form id="edit_tag_name_form">
+                    <div class="form-group row">
+                        <div class="col-md-12">
+                            <input class="form-control" type="text" name="edit_tag_new_name" id="edit_tag_new_name" required />
+                            <input type="submit" id="edit_tag_name_submit" style="display: none;" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitEditTagNameForm();">Submit</button>
             </div>
         </div>
     </div>
