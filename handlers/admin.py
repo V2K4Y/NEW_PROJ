@@ -3987,7 +3987,7 @@ class GlobalTagging(BaseHandler):
                     return self.write_api_response("", False, "Tag already available in the database")
                 else:
                     return self.write_api_response("", False, "Some of the tags were already available in database, others were added")
-            self.write_api_response(1)
+            return self.write_api_response(1)
 
         elif action == 'search_question_tag':
             # This action is used to search the tags from table "eg_global_question_tags"
@@ -4013,7 +4013,7 @@ class GlobalTagging(BaseHandler):
                     "id": tag['id'],
                     "text": tag['tag_name']
                 })
-            self.write_api_response(response_ds)
+            return self.write_api_response(response_ds)
 
         elif action == 'save_l2_tags':
             l2_id = int(self.get_body_argument('l2_id'))
@@ -4035,7 +4035,7 @@ class GlobalTagging(BaseHandler):
                     return self.write_api_response("", False, "Tag already assigned to this L2.")
                 else:
                     return self.write_api_response("", False, "Some of the tags were already assigned to this L2, others were assigned")
-            self.write_api_response(1)
+            return self.write_api_response(1)
 
         elif action == 'delete_l2_global_tag_mapping':
             l2_id = int(self.get_body_argument('l2_id'))
@@ -4062,7 +4062,7 @@ class GlobalTagging(BaseHandler):
                         WHERE l2_id = $1 AND que_tag_id = $2;
                         '''
                     await connection.execute(q, l2_id, que_tag_id)
-            self.write_api_response(1)
+            return self.write_api_response(1)
 
         elif action == 'save_article_data':
             tag_id = int(self.get_body_argument('tag_id'))
@@ -4133,7 +4133,38 @@ class GlobalTagging(BaseHandler):
                     # Fourth step: Delete duplicate_tag_id from eg_global_question_tags
                     q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
                     await connection.execute(q, duplicate_tag_id)
-            self.write_api_response(1)
+            return self.write_api_response(1)
+
+        elif action == 'edit_tag_name':
+            tag_id = int(self.get_body_argument('tag_id'))
+            tag_name = self.get_body_argument('tag_name')
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_global_question_tags SET tag_name = $1 WHERE ID = $2;"
+                    await connection.execute(q, tag_name, tag_id)
+            return self.write_api_response(1)
+
+        elif action == 'delete_tag':
+            tag_id = int(self.get_body_argument('tag_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                # Checking L2 and tag_id mapping 
+                q = '''
+                    SELECT L2.exam_name FROM eg_l2_id_global_question_tags_mapping AS ELGQTM
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ELGQTM.l2_id
+                    WHERE ELGQTM.que_tag_id = $1;
+                    '''
+                db_result_l2_names = await connection.fetch(q, tag_id)
+                l2_names = [_['exam_name'] for _ in db_result_l2_names]
+                l2_names_string = ", ".join(l2_names)
+                if l2_names_string:
+                    return self.write_api_response('', False, "You can't delete this tag because this tag is mapped with %s" % l2_names_string)
+
+                async with connection.transaction():
+                    q = "DELETE FROM eg_global_question_tags WHERE ID = $1;"
+                    await connection.execute(q, tag_id)
+            return self.write_api_response(1)
 
         elif action == 'convert_docx_to_html':
             def convertDocxToHtml(docx_file_path, html_file_path, article_media_path):
@@ -4169,6 +4200,8 @@ class GlobalTagging(BaseHandler):
                 return self.write_api_response(html)
             except:
                 return self.write_api_response("", False, "Failed Docx to HTML conversion.")
+
+        return self.write_api_response('', False, 'Invalid action')
 
 
 class ActivateAllTests(BaseHandler):
