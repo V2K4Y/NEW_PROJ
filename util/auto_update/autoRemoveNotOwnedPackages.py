@@ -521,6 +521,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # exams.iprep.in
+        369: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testseries.io
         380: {
             'allow_only_owned_packs': False,
