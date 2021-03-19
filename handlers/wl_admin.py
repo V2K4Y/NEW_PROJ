@@ -4543,7 +4543,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 # This code block executes in case of priviledge client and sends data of all the L2s
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count
+                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.article_slide_show
                         FROM eg_exams AS L2
                         INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                         INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
@@ -4556,7 +4556,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     res = await connection.fetch(q, *optional_q_args)
 
                 response_ds['priviledge_client'] =  True
-                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count']] for _ in res]
+                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['article_slide_show']] for _ in res]
 
             else:
                 # Below code block executes in case of other WL clients and follows old convention of sending JSON files location.
@@ -4744,7 +4744,20 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 # Update the JSON file in case of other clients.
                 saveFile(l2_id, DS)
 
-            self.write_api_response(1)
+            return self.write_api_response(1)
+
+        elif action == "update_exam_article_slide_show":
+            # Update slide show article toggle value
+            l2_id = self.get_argument('l2_id')
+            article_slide_show = bool(int(self.get_argument('article_slide_show', None)))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_exams SET article_slide_show = $1 WHERE ID = $2;"
+                    await connection.execute(q, article_slide_show, int(l2_id))
+
+                    return self.write_api_response('', True, "Successfully Updated")
+            
 
 
 class ajaxCurrentAffairs(BaseHandler):
