@@ -805,6 +805,20 @@
 	<div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>
 	
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+
+<script>
+	// Reload webpage in case user landed on this page after pressing the back button
+	window.addEventListener( "pageshow", function ( event ) {
+		let historyTraversal = event.persisted || 
+								( typeof window.performance != "undefined" && 
+									window.performance.navigation.type === 2 );
+		if ( historyTraversal ) {
+			// Handle page restore.
+			window.location.reload();
+		}
+	});
+</script>
+
 <script type="text/javascript">
 	function closeNav() {
 		if (document.getElementById("mySidenav").style.width != '0px') {
