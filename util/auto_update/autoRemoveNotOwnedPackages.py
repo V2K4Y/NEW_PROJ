@@ -554,6 +554,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # onlinebankgyan.com
+        427: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testseries.rostrumlegal.com
         436: {
             'allow_only_owned_packs': False,
