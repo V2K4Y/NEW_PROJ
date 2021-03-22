@@ -4105,7 +4105,7 @@ class GlobalTagging(BaseHandler):
                     # Add Record of Article Add/Edit history
                     q = "INSERT INTO eg_tracking_global_question_tags_article (tag_id, user_id) VALUES ($1, $2);"
                     await connection.execute(q, tag_id, self.current_user)
-            self.write_api_response(1)
+            return self.write_api_response(1)
 
         elif action == 'delete_duplicate_tag':
             duplicate_tag_id = int(self.get_body_argument('duplicate_tag_id'))
