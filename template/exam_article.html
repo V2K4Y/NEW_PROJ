@@ -1,0 +1,58 @@
+{% extends base.template %}
+
+{% block head %}
+{% if r_data.get('whitelabel_priviledge_client') %}
+<meta property="og:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test" />
+<meta property="og:description"
+	content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam" />
+
+<meta name="twitter:title" content="Preparing for {{ data['L2_name'] }}? Jump onboard and get free mock test" />
+<meta name="twitter:description"
+	content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam" />
+
+{% if data['seo_page_title'] %}
+<title>Article</title>
+{% else %}
+{% end %}
+{% else %}
+<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}" />
+<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}" />
+<meta property="og:description"
+	content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now." />
+<meta name="twitter:description"
+	content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now." />
+{% end %}
+
+<link rel="stylesheet" href="{{ static_url('css/exam_article.css') }}">
+<script src="{{ static_url('js/exam_article.js') }}"></script>
+{% end %}
+
+{% block body %}
+
+<div class="exam_course_pattern" ng-controller="TestDetailsCtrl" ng-init="load()">
+	<div ng-show="ajaxLoading" class="update_loading l3Loading">
+		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
+	</div>
+	<div class="article_container">
+		<div class="article_sidebar">
+			<ul class="article_list" ng-repeat="data in sidebar_title">
+				<li class="article_items">
+					<a class="article_links" ng-bind="data[0]" ng-click="get_article_details(data[1])"></a>
+				</li>
+			</ul>
+		</div>
+		<div class="container article_subcontainer">
+			<h1 class="article_heading" ng-bind="api_result_ds.post_title"></h1>
+			<div class="article_author_details">
+				<img class="article_author_img" ng-src="{{!api_result_ds.author_pic}}" alt="author_img" />
+				<div class="article_author_container">
+					<h2 class="article_author" ng-bind="api_result_ds.author_name"></h2>
+					<p ng-bind="date_published"></p>
+				</div>
+			</div>
+			<p class="article_details" ng-bind-html="toTrustedHTML(api_result_ds.post_body)"></p>
+		</div>
+	</div>
+</div>
+{% end %}
