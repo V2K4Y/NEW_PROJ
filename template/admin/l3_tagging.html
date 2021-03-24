@@ -8,8 +8,9 @@
 {% end %}
 {% block body %}
 <!-- Playground for the intreface choosen by user in previous step -->
-<div class="header" style='text-align-last: center;'>
-    <h3>L3 Tagging</h3>
+<div class="header" style='text-align-last: center; margin-bottom: 2em;'>
+    <h3 style="display: inline;">L3 Tagging</h3>
+    <div style="display: inline;" id="peding_data"></div>
 </div>
 <div class="body" style="text-align: center;">
     <div class="taxonomy_band band">
@@ -22,7 +23,7 @@
             <tr>
                 <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0'); reset();" required></select></td>
                 <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1'); reset();" required></select></td>
-                <td><select id='L2' name='L2' onchange="populateAllL3Tags(this.value);;" required></select></td>
+                <td><select id='L2' name='L2' onchange="populateAllL3Tags(this.value);" required></select></td>
                 <td hidden><select id='L3' name='L3' required></select></td>
             </tr>
         </table>
@@ -42,10 +43,12 @@
 <script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script>
+    let PENDING_L3S = null;
     window.onload = init();
 
     function init() {
         updateL0();
+        updatePendingL3TaggingData();
     }
 
     function reset() {
@@ -125,6 +128,7 @@
             success: function(response) {
                 if (response.status) {
                     generateAlert(true, 'Tag Updated');
+                    updatePendingL3TaggingData();
                 }
                 $('.body button').prop('disabled', false);
             },
@@ -135,6 +139,36 @@
         });
     }
 
+    function downloadPendingL3sCsv(){
+        let csvData = 'L0 Name,L1 Name,L2 Name,L3 Name\n';
+        $.each(PENDING_L3S, function(idx, data) {
+            csvData += `${data[0]}, ${data[1]}, ${data[2]}, ${data[3]}\n`;
+        });
+        if (!document.getElementById("csvHiddenLink")) {
+            $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                          // Need to append a hidden link in present DOM
+        }
+        let hiddenElement = document.getElementById("csvHiddenLink");
+        hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);                // Add the string formated payment data into the href in encoded URI format
+        hiddenElement.target = '_blank'; 
+        hiddenElement.download = `Pending L3 tagging data.csv`;                                  // File name
+        hiddenElement.click();
+    }
+
+    function updatePendingL3TaggingData() {
+        let url =  `/admin/l3_tagging?action=get_pending_l3_tagging_data`;
+        $.getJSON(url, function(response) {
+            if (response.status) {
+                PENDING_L3S = response.result.data;
+                let html = `
+                        (<span>${PENDING_L3S.length} L3 tagging pending</span>
+                        <span onclick="downloadPendingL3sCsv();" style="color: #87ceeb; cursor: pointer; text-decoration: underline;">Download Untagged L3 data</span>)
+                        `
+                $('#peding_data').html(html);
+            } else {
+                generateAlert(false, 'Something Went Wrong!')
+            }
+        });
+    }
     // #######################################################################################
     // Utility functions
     function generateAlert(status, msg) {

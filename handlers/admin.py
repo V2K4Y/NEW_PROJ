@@ -495,6 +495,23 @@ class L3Tagging(BaseHandler):
 
             return self.write_api_response(response_ds)
 
+        elif action == "get_pending_l3_tagging_data":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, ES.section_name AS l3_name
+                    FROM eg_sections AS ES
+                    INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = ES.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = ES.ID
+                    WHERE ES.level = 3 AND ELTNM.l3_tag_id IS NULL;
+                    ''' % self.eg_hosttable_prefix
+                db_result = await connection.fetch(q)
+                response_ds = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name']] for _ in db_result]
+
+            return self.write_api_response(response_ds)
+
     @privdomainauthenticated
     @userLevel6
     async def post(self):
