@@ -3,6 +3,7 @@
 let CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
 let NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 let PRIVILEDGE_CLIENT = false;
+let URL_SLUG_PREFIX = "https://testseries.edugorilla.com/exam_preparation/";
 
 const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC*60;
@@ -272,7 +273,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">
-                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
+                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" onkeyup="updateUrlSlug(this.value)" value="${card_title ? card_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
@@ -399,6 +400,11 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     // But its written like this to allow server to update JSON in a single disk IO call. If this has to happen, then JS should send all the data,
     // and server will just write the data in JSON without any need to read the existing JSON file from disk.
 
+    if (PRIVILEDGE_CLIENT) {
+        if (!isUrlSlugFormValid()) {
+            return;
+        }
+    }
     // Ensure form validation
     if (!isPageDataFormValid() || !isMetaDataFormValid()) {
         return;
@@ -431,6 +437,8 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     formData.append('l2_id', l2_id);
     // Append article_id only in case of priviledge client
     if(PRIVILEDGE_CLIENT) {
+        let url_slug = $('#input_url_slug').val();
+        formData.append('url_slug', url_slug);
         formData.append('article_id', $('#article_id_getting_edited').val());
     }
     // #########################################################################
@@ -455,6 +463,10 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
             // Generate Alert
             if(resp.status) {
                 generateAlert(true, "Saved successfully");
+                if (PRIVILEDGE_CLIENT) {
+                    $('#input_url_slug, #card_url_slug button').prop('disabled', true);
+                    $('#input_url_slug').css('color', '#888');
+                }
             } else {
                 generateAlert(false, resp.msg);
             }
@@ -581,6 +593,25 @@ function isMetaDataFormValid() {
         return false;
     }
     return true;
+}
+
+function isUrlSlugFormValid() {
+    // Checks whether the meta editing layout form fields are valid
+    let form_handle = $('#card_url_slug form');
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    return true;
+}
+
+function toggleEditor(slide_id) {
+    // Toggle between HTML & WYSIWYG modes
+    var editor_id = `exam_desc_${slide_id}`;
+    var btn_id = `#toggle_editor_${slide_id}`;
+    $(`#${editor_id}`).toggleClass('showtextarea');
+    tinymce.execCommand('mceToggleEditor', false, editor_id);
+    $(btn_id).text(($(btn_id).text().trim() == 'Toggle to HTML'? 'Toggle to Editor': 'Toggle to HTML'));
 }
 
 function generateAlert(status, msg) {
@@ -728,7 +759,7 @@ function generateArticlesHtml(articles_data, l2_id, current_page) {
     return table_html;
 }
 
-function prepareArticleEditingCard( l2_id, article_id, getting_edited) {
+function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false) {
     $('.card_001').hide();
     $('#card_3').hide();
     $('#step_2').fadeIn(1000);
@@ -736,11 +767,34 @@ function prepareArticleEditingCard( l2_id, article_id, getting_edited) {
     $('#article_id_getting_edited').val(article_id);
     $('#article_details').modal('hide');
 
+    // Obtain hierarchy info from table
+    let l2_location_html = $(`#l2_location_${l2_id}`).html();
+    // #########################################################################
+    // This block of code adds L2 location to article cards as shown in L2 list table 
+    let l2_location_html_1 = `<span style="font-size: large;">Article Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    let l2_location_html_2 = `<span style="font-size: large;">Meta Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    var l2_location_html_3 = `<span style="font-size: large;">Article Link</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
+    
+    // #########################################################################
+    $('#step_2 .data_card .card-header').html(l2_location_html_1);
+    $('#step_2 .meta_card .card-header').html(l2_location_html_2);
+    
+    if (PRIVILEDGE_CLIENT) {
+        $('#card_url_slug  .card-header').html(l2_location_html_3);
+        $('#input_url_slug').val(getSlugDefaultNameFromHtml(l2_location_html).toLowerCase());
+        $('#card_url_slug span span').html(URL_SLUG_PREFIX);
+    }
     if(getting_edited) {
         let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_articles_data&article_id=${article_id}`;
         $.get(url, function(response) {
             if(response.status) {
                 let article_data = response.result.data;
+                if (PRIVILEDGE_CLIENT) {
+                    $('#input_url_slug').val(article_data[4]);
+                    $('#input_url_slug, #card_url_slug button').prop('disabled', true);
+                    $('#input_url_slug').css('color', '#888');
+                    $('#card_url_slug span span').val(URL_SLUG_PREFIX);
+                }
                 addSlide(article_data[1], article_data[0], article_data[2]);
                 updateMetaFormDataFromHTML(article_data[3]);
             }
@@ -749,16 +803,21 @@ function prepareArticleEditingCard( l2_id, article_id, getting_edited) {
         // Just add a slide for Article if not being edited.
         addSlide();
     }
+}
 
-    // Obtain hierarchy info from table
-    let l2_location_html = $(`#l2_location_${l2_id}`).html();
-    // #########################################################################
-    // This block of code adds L2 location to article cards as shown in L2 list table 
-    let l2_location_html_1 = `<span style="font-size: large;">Article Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
-    let l2_location_html_2 = `<span style="font-size: large;">Meta Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
-    // #########################################################################
-    $('#step_2 .data_card .card-header').html(l2_location_html_1);
-    $('#step_2 .meta_card .card-header').html(l2_location_html_2);
+function updateUrlSlug(title) {
+    let l2_id = $('#l2_id_getting_edited').val();
+    if (!$('#input_url_slug, #card_url_slug button').prop('disabled')) {
+        $('#input_url_slug').val((getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + title.replaceAll(" ", "_")).toLowerCase());
+    }
+}
+
+function getSlugDefaultNameFromHtml(html_string) {
+    // Get L1 + L2 name from html element
+    let span = document.createElement('span');                                               // Create Span element to insert inner html into it to find all text content
+    span.innerHTML = html_string.replaceAll('&nbsp;', '');
+    let text_list = (span.textContent || span.innerText).split("  ");
+    return text_list.splice(1, text_list.length).join("_").replaceAll(" ", "_") + "-";
 }
 
 function showArticlesInSlide(obj, l2_id) {
