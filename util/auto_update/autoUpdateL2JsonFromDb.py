@@ -53,10 +53,11 @@ async def main():
         last_updated_date = await connection.fetchval(q, CRON_ID)
 
         # We only get L2 IDs whose last_update column is after last_updated_date of the cron service
+        # It should be noted that "visibility" check shouldn't be done here because if an article is made to go from "Published" to "In Review" then the JSON will not get updated
         q = '''
             SELECT DISTINCT l2_id
             FROM eg_l2_exam_article_data
-            WHERE last_update >= $1 AND visibility = 9;
+            WHERE last_update >= $1;
             '''
         L2_ids = [_['l2_id'] for _ in await connection.fetch(q, last_updated_date)]
 
@@ -67,7 +68,8 @@ async def main():
                 q = '''
                     SELECT post_title, post_sidebar_title, post_body, meta_tags_data
                     FROM eg_l2_exam_article_data
-                    WHERE l2_id = $1 AND visibility = 9;
+                    WHERE l2_id = $1 AND visibility = 9
+                    ORDER BY popularity;
                     '''
                 articles_data_db = await connection.fetch(q, l2)
 

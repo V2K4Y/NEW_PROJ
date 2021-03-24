@@ -4653,7 +4653,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
             # Update visibility in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = now() AT TIME ZONE 'UTC' WHERE ID = $2 RETURNING ID;"
+                    q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2 RETURNING ID;"
                     updated = await connection.fetchval(q, article_visibility, article_id)
                 if updated is None:
                     return self.write_api_response("", False, "Something went wrong.")
@@ -4708,7 +4708,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                                 # We need to check article ID because it can be blank if new article is being created.
                                 q = '''
                                     UPDATE eg_l2_exam_article_data
-                                    SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, last_update = now() AT TIME ZONE 'UTC'
+                                    SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, last_update = NOW() AT TIME ZONE 'UTC'
                                     WHERE ID = $5 RETURNING ID;
                                     '''
                                 article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_id)
@@ -4758,15 +4758,14 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     await connection.execute(q, show_article_individually, l2_id)
 
                     return self.write_api_response('', True, "Successfully Updated")
-            
 
         elif action == 'update_article_order':
             article_ordering_data = escape.json_decode(self.get_body_argument('article_ordering_data'))
 
             async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "UPDATE eg_l2_exam_article_data SET popularity = $2 WHERE id = $1"
-                        await connection.executemany(q, article_ordering_data)
+                async with connection.transaction():
+                    q = "UPDATE eg_l2_exam_article_data SET popularity = $2, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $1;"
+                    await connection.executemany(q, article_ordering_data)
 
             self.write_api_response(1)
 

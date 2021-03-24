@@ -27,7 +27,7 @@ async def main():
                     post_title VARCHAR(255) NOT NULL,
                     post_sidebar_title VARCHAR(255) NOT NULL,
                     post_body TEXT NOT NULL,
-                    post_url_slug VARCHAR(255) UNIQUE,
+                    post_url_slug VARCHAR(255) UNIQUE NOT NULL,
                     last_update TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
                     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
                     visibility NUMERIC(1) NOT NULL,

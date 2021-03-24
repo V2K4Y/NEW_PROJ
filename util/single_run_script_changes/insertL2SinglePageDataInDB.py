@@ -17,6 +17,16 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+def seo_transform(x):
+    # Keeping only alphabets, numbers and space
+    t1 = ''.join([i for i in x if i.isalnum() or i == ' ' or i == '/'])
+    # Remove consecutive space
+    t2 = ' '.join(t1.split())
+    # (Converting space and '/' to '-') and (Converting overall to lowercase)
+    t3 = t2.replace(' ', '-').replace('/', '-').lower()
+    return t3
+
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     origin_wl_id = 1
@@ -50,14 +60,15 @@ async def main():
                         meta_tags_data = l2_data['meta_data']
                     # Loop through each article availabe in json file in file and create a row for database table
                     for idx_popularity, article in enumerate(l2_data['page_data']):
-                        update_data.append([l2_id, article['card_title'], article['sidebar_title'], article['card_desc'], meta_tags_data, visibility, idx_popularity])
+                        post_url_slug = seo_transform(article['sidebar_title'])
+                        update_data.append([l2_id, article['card_title'], article['sidebar_title'], article['card_desc'], post_url_slug, meta_tags_data, visibility, idx_popularity])
 
             async with pool.acquire() as connection:
                 async with connection.transaction():
                     # Insert the structured data into database table
                     q = '''
-                        INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7);
+                        INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, post_url_slug, meta_tags_data, visibility, popularity)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
                     await connection.executemany(q, update_data)
         print(">> Updated data for all L2 files")
