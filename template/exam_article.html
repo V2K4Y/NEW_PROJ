@@ -34,22 +34,27 @@
 	<div ng-show="ajaxLoading" class="update_loading l3Loading">
 		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
 	</div>
+	<div class="article_poster_img">
+		<img src="{{ static_url('images/banner.jpg') }}" alt="article-poster">
+		<div class="article_poster_heading">
+			<h1 ng-bind="api_result_ds.post_title"></h1>
+		</div>
+	</div>
 	<div class="article_container">
 		<div class="article_sidebar">
+			<div class="sidebar_header">
+				<h3 ng-bind="api_result_ds.post_title"></h3>
+			</div>
 			<ul class="article_list" ng-repeat="data in sidebar_title">
 				<li class="article_items">
-					<a class="article_links" ng-bind="data[0]" ng-click="get_article_details(data[1])"></a>
+					<a class="article_links" ng-class="selected_article_slug === data[1] ? 'active' : ''"
+						ng-bind="data[0]" ng-click="get_article_details(data[1]);"></a>
 				</li>
 			</ul>
 		</div>
 		<div class="container article_subcontainer">
-			<h1 class="article_heading" ng-bind="api_result_ds.post_title"></h1>
-			<div class="article_author_details">
-				<img class="article_author_img" ng-src="{{!api_result_ds.author_pic}}" alt="author_img" />
-				<div class="article_author_container">
-					<h2 class="article_author" ng-bind="api_result_ds.author_name"></h2>
-					<p ng-bind="date_published"></p>
-				</div>
+			<div class="heading_container">
+				<h1 class="article_heading" ng-bind="api_result_ds.post_title"></h1>
 			</div>
 			<p class="article_details" ng-bind-html="toTrustedHTML(api_result_ds.post_body)"></p>
 		</div>
