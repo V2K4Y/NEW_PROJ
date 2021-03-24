@@ -4625,13 +4625,13 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     # Get details of the article
                     q = '''
-                        SELECT post_title, post_sidebar_title, post_body, meta_tags_data
+                        SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug
                         FROM eg_l2_exam_article_data
                         WHERE ID = $1;
                         '''
                     articles_data_db = await connection.fetchrow(q, article_id)
 
-                response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data']]
+                response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug']]
             return self.write_api_response(response_ds)
 
     @userLevel6
@@ -4722,15 +4722,21 @@ class ajaxL2SinglePageDescription(BaseHandler):
                                 return self.write_api_response("", False, "Please provide valid article ID.")
 
                         else:
+                            url_slug = self.get_body_argument('url_slug')
+                            # Check if url_slug already exists
+                            q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_url_slug = $1;"
+                            if await connection.fetchval(q, url_slug):
+                                return self.write_api_response('', False, "Article Link Already Exists")
+
                             q = "SELECT popularity FROM eg_exams WHERE ID = $1;"
                             popularity = await connection.fetchval(q, l2_id)
                             # If no article_id is recieved it means that a new article is being created. For the new article default visibility we are taking as in review.
                             q = '''
-                                INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, last_update)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, now() AT TIME ZONE 'UTC')
+                                INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, post_url_slug, last_update)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now() AT TIME ZONE 'UTC')
                                 RETURNING ID;
                                 '''
-                            article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity)
+                            article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug)
 
                         if not article_db_id:
                             return self.write_api_response("", False, "Something went wrong, please try again later.")
