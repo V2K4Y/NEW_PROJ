@@ -4601,9 +4601,6 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
             if l2_id:
                 l2_id = int(l2_id)
-                page_id = int(self.get_argument('page_id', 1))
-                max_items_per_page = 10
-                offset = (page_id - 1) * max_items_per_page
 
                 async with self.settings['pool'].acquire() as connection:
                     # Get all articles available in the L2
@@ -4611,13 +4608,11 @@ class ajaxL2SinglePageDescription(BaseHandler):
                         SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count
                         FROM eg_l2_exam_article_data
                         WHERE l2_id = $1
-                        ORDER BY last_update DESC
-                        LIMIT %s OFFSET %s;
-                        ''' % (max_items_per_page, offset)
+                        ORDER BY popularity;
+                        '''
                     articles_data_db = await connection.fetch(q, l2_id)
 
                 response_ds = dict()
-                response_ds['page_count'] = math.ceil(articles_data_db[0]['total_row_count']/max_items_per_page) if articles_data_db else 0
                 response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update']] for _ in articles_data_db]
 
             if article_id:
@@ -4754,17 +4749,26 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
         elif action == "update_exam_show_article_individually":
             # Update slide show article toggle value
-            l2_id = self.get_argument('l2_id')
-            show_article_individually = bool(int(self.get_argument('show_article_individually', None)))
+            l2_id = int(self.get_argument('l2_id'))
+            show_article_individually = bool(int(self.get_argument('show_article_individually', 0)))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_exams SET show_article_individually = $1 WHERE ID = $2;"
-                    await connection.execute(q, show_article_individually, int(l2_id))
+                    await connection.execute(q, show_article_individually, l2_id)
 
                     return self.write_api_response('', True, "Successfully Updated")
             
 
+        elif action == 'update_article_order':
+            article_ordering_data = escape.json_decode(self.get_body_argument('article_ordering_data'))
+
+            async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_l2_exam_article_data SET popularity = $2 WHERE id = $1"
+                        await connection.executemany(q, article_ordering_data)
+
+            self.write_api_response(1)
 
 class ajaxCurrentAffairs(BaseHandler):
     @privdomainauthenticated
