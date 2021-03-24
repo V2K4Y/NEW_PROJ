@@ -78,10 +78,12 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let edit_btn_html = ``;
             let article_count_html = ``;
             let show_btn_html = ``;
+            let show_article_in_slide_html = '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
                 edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
+                show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
@@ -95,7 +97,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                         ${show_btn_html}
                         ${edit_btn_html}
                     </td>
-                    <td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>
+                    ${show_article_in_slide_html}
                 </tr>`;
         });
         html = `
@@ -106,7 +108,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                         <th class="align-middle">Page Location</th>
                         ${PRIVILEDGE_CLIENT ? `<th class="align-middle">Articles Count</th>` : ''}
                         <th class="align-middle">Action</th>
-                        <th class="align-middle">Show Articles in Slide</th>
+                        ${PRIVILEDGE_CLIENT ? `<th class="align-middle">Show Articles Individually</th>` : ''}
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
@@ -464,7 +466,8 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
             if(resp.status) {
                 generateAlert(true, "Saved successfully");
                 if (PRIVILEDGE_CLIENT) {
-                    $('#input_url_slug, #card_url_slug button').prop('disabled', true);
+                    $('#card_url_slug button').hide();
+                    $('#input_url_slug').prop('disabled', true);
                     $('#input_url_slug').css('color', '#888');
                 }
             } else {
@@ -791,7 +794,8 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                 let article_data = response.result.data;
                 if (PRIVILEDGE_CLIENT) {
                     $('#input_url_slug').val(article_data[4]);
-                    $('#input_url_slug, #card_url_slug button').prop('disabled', true);
+                    $('#card_url_slug button').hide();
+                    $('#input_url_slug').prop('disabled', true);
                     $('#input_url_slug').css('color', '#888');
                     $('#card_url_slug span span').val(URL_SLUG_PREFIX);
                 }
@@ -822,8 +826,8 @@ function getSlugDefaultNameFromHtml(html_string) {
 
 function showArticlesInSlide(obj, l2_id) {
     $(`#edit_l2_${l2_id}`).prop('disabled', true);
-    let article_slide_show = obj.checked ? 1 : 0;
-    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_exam_article_slide_show&l2_id=${l2_id}&article_slide_show=${article_slide_show}`;
+    let show_article_individually = obj.checked ? 1 : 0;
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_exam_show_article_individually&l2_id=${l2_id}&show_article_individually=${show_article_individually}`;
     $.post(url, function(response) {
         generateAlert(response.status, response.msg);
         $(`#edit_l2_${l2_id}`).prop('disabled', false);

@@ -22,7 +22,7 @@ async def main():
         async with connection.transaction():
             q = '''
                 ALTER TABLE eg_exams
-                ADD COLUMN article_slide_show BOOLEAN NOT NULL DEFAULT FALSE;
+                ADD COLUMN show_article_individually BOOLEAN DEFAULT FALSE;
                 '''
             await connection.execute(q)
 

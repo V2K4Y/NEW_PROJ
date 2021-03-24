@@ -24,8 +24,8 @@ CREATE DATABASE edugorilla_db
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
 • image_url
     This stores the image URL for the exams.
-• article_slide_show
-    This stores the boolean value if TRUE then single page articles will in slides and if FALSE then Articles will show without slide
+• show_article_individually
+    This stores the boolean value if TRUE then single page articles will in show individually and if null then Articles will show in slide
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -38,7 +38,7 @@ CREATE TABLE eg_exams (
     popularity INTEGER NOT NULL DEFAULT 0,
     image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    article_slide_show BOOLEAN NOT NULL DEFAULT FALSE,
+    show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
