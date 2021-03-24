@@ -45,18 +45,12 @@ async def main():
                 l2_id = int(l2_json.split('.')[0])
 
                 if 'page_data' in l2_data:
-                    # Continue only if articles are available in json file
-                    # Get popularity from eg_exams table to include in table row
-                    async with pool.acquire() as connection:
-                        q = "SELECT popularity FROM eg_exams WHERE ID = $1;"
-                        db_popularity = await connection.fetchval(q, l2_id)
-                    popularity = db_popularity if db_popularity else 0
                     meta_tags_data = ""
                     if 'meta_data' in l2_data:
                         meta_tags_data = l2_data['meta_data']
                     # Loop through each article availabe in json file in file and create a row for database table
-                    for article in l2_data['page_data']:
-                        update_data.append([l2_id, article['card_title'], article['sidebar_title'], article['card_desc'], meta_tags_data, visibility, popularity])
+                    for idx_popularity, article in enumerate(l2_data['page_data']):
+                        update_data.append([l2_id, article['card_title'], article['sidebar_title'], article['card_desc'], meta_tags_data, visibility, idx_popularity])
 
             async with pool.acquire() as connection:
                 async with connection.transaction():
