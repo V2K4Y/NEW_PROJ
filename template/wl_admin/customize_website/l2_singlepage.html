@@ -2,11 +2,12 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.12/dist/css/bootstrap-select.min.css">
 <style>
     .egAlertTop {
         position: fixed;
         top: 60px;
-        z-index: 1;
+        z-index: 999999;
         left: 50%;
         transform: translateX(-50%);
     }
@@ -39,12 +40,19 @@
         cursor: pointer;
         background-color: transparent;
     }
+    .row_hover {
+        background-color:#ececf6;
+    }
+    #input_url_slug:focus {
+        outline: none;
+    }
 </style>
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-11">
+        {% if not rdata.get('whitelabel_priviledge_client') %}
         <div class="card card_001" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i> <strong>Create New Customization</strong>
@@ -96,8 +104,10 @@
                 <button class="btn btn-sm btn-primary" type="button" onclick="createNewL2SingleDescription()">Create new</button>
             </div>
         </div>
+        {% end %}
         <!-- Step 2 of the Create / Edit step when the user enters / updates the details in the JSON -->
         <div id="step_2" style="display: none;">
+            {% if not rdata.get('whitelabel_priviledge_client') %}
             <div class="card seo_card">
                 <div class="card-header text-center" style="font-weight: bold;">
                 </div>
@@ -140,6 +150,34 @@
                     </button>
                 </div>
             </div>
+            {% else %}
+            <div class="card" id="card_url_slug">
+                <div class="card-header text-center" style="font-weight: bold;">
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="callout callout-info b-t-1 b-r-1 b-b-1">
+                            <div class="form-group row mt-2">
+                                <label class="col-md-3 col-form-label">Article Link</label>
+                                <span class="textbox" style="border:1px #888 solid; background-color: #FFF; padding:3px; color: #888;"> 
+                                    <span></span>
+                                    <input id="input_url_slug" type="text" name="url_slug" style="border: 0px; background-color: #FFF; width: 750px; margin-left: -4px;" required/>
+                                </span>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="buttonBackClick()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="dataSubmit(page_edit=true, meta_edit=false, keys_edit=false)">
+                        <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                    </button>
+                </div>
+            </div>
+            {% end %}
             <div class="card data_card">
                 <div class="card-header text-center" style="font-weight: bold;">
                 </div>
@@ -147,11 +185,13 @@
                     <form>
                         <div id="edit_page_layout">
                         </div>
+                        {% if not rdata.get('whitelabel_priviledge_client') %}
                         <div class="form-group-row text-center">
                             <button class="btn btn-sm btn-success" type="button" id="add_field" onclick="addSlide()">
                                 <i class="nav-icon icon-plus"></i> Add Field
                             </button>
                         </div>
+                        {% end %}
                         <input type="submit" style="display: none;">
                     </form>
                 </div>
@@ -189,6 +229,7 @@
                 </div>
             </div>
             <input id="l2_id_getting_edited" value="" style="display:none;">
+            <input id="article_id_getting_edited" value="" style="display:none;">
         </div>
         <!-- Card for listing all the L2s that have single pages designed -->
         <div id="card_3" style="display: none;">
@@ -219,6 +260,14 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Article details modal -->
+<div class="modal fade" id="article_details" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
         </div>
     </div>
 </div>
@@ -259,6 +308,8 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/content/bootstrap-select.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.0.13/tinymce.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/tinymce_init.js') }}"></script>

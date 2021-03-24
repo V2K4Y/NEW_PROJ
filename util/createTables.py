@@ -24,6 +24,8 @@ CREATE DATABASE edugorilla_db
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
 • image_url
     This stores the image URL for the exams.
+• show_article_individually
+    This stores the boolean value if TRUE then single page articles will in show individually and if null then Articles will show in slide
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -36,6 +38,7 @@ CREATE TABLE eg_exams (
     popularity INTEGER NOT NULL DEFAULT 0,
     image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
@@ -182,6 +185,55 @@ CREATE TABLE eg_test_meta (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+To store the data for eg_l2_exam_article_data
+    • post_title
+        Title of the article related to the l2 exam.
+    • post_sidebar_title
+        Sub-title of the article related to the l2 exam.
+    • post_body
+        Content of the article of related l2 exam.
+    • post_url_slug
+        URL where user will redirected after click for article.
+    • last_update
+        Last update date of the article.
+    • date_created
+        Creation date of the article.
+    • popularity
+        This is local popularity column whose initial value will be inherited from "eg_exams".
+        Its used to sort the order of exams and the idea is similar to that of a rank.
+        Lower the value higher will be the position of exam
+    • visibility
+        This column decides the visibility of the tests. Tests can be in the below levels of visibility:
+            1. Published    : Not displayed to user
+                              visibility - 9
+            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
+                              visibility - 7
+            3. Archieve     : Test just kept for historical purpose
+                              visibility - 5
+    • meta_tags_data
+        meta data related to the l2 exam
+
+'''
+eg_l2_exam_article_data = '''
+CREATE TABLE eg_l2_exam_article_data (
+    ID SERIAL NOT NULL,
+    l2_id INTEGER NOT NULL,
+    post_title VARCHAR(255) NOT NULL,
+    post_sidebar_title VARCHAR(255) NOT NULL,
+    post_body TEXT NOT NULL,
+    post_url_slug VARCHAR(255) UNIQUE NOT NULL,
+    last_update TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    visibility NUMERIC(1) NOT NULL,
+    popularity INTEGER NOT NULL,
+    meta_tags_data TEXT NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(l2_id) REFERENCES eg_exams(ID),
+    UNIQUE(l2_id, post_title)
 );
 '''
 
@@ -2817,6 +2869,7 @@ Used to store cron script data
     Following cron_services are currently present in database:
       1. autoUpdateAllQcCompletedInEgTestMetaTable.py
       2. autoUpdateSectData.py
+      3. autoUpdateL2JsonFromDb.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
@@ -3187,6 +3240,7 @@ async def addMainTables(pool):
             await connection.execute(eg_quiz_meta)
             await connection.execute(eg_quiz_used_question)
             await connection.execute(eg_generated_quiz_ids_data)
+            await connection.execute(eg_l2_exam_article_data)
             await connection.execute(eg_global_question_tag_mapping)
 
             # Insert all possible xda device name to eg_xda_devices

@@ -755,3 +755,69 @@ class DisclaimerPage(BaseHandler):
             return self.write(html)
         else:
             return self.settings['default_handler_class'].get(self)
+
+
+class ExamArticle(BaseHandler):
+    async def get(self, url_slug):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.exam_name AS l2_name, L2.seo_page_title
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_l2_exam_article_data AS EEAD ON EEAD.l2_id = L2.id
+                    WHERE EEAD.post_url_slug = $1;
+                    '''
+                db_result = await connection.fetchrow(q, url_slug)
+            data = dict()
+            if db_result:
+                data = {
+                    'L2_name': db_result['l2_name'],
+                    'seo_page_title': db_result['seo_page_title']
+                }
+
+            if self.isMobile():
+                self.render("mobile/exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+
+        elif action == 'get_article_details':
+            get_l2_article_links = self.get_argument('get_l2_article_links', None)
+            if not url_slug:
+                return self.write_api_response('', False, 'Not found article ')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT post_title, post_sidebar_title, post_body, last_update::TEXT
+                    FROM eg_l2_exam_article_data
+                    WHERE post_url_slug = $1 AND visibility = 9;
+                    '''
+                db_result_article_details = await connection.fetchrow(q, url_slug)
+
+                if get_l2_article_links:
+                    q = '''
+                        SELECT post_title, post_url_slug
+                        FROM eg_l2_exam_article_data
+                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9;
+                        '''
+                    db_result_article_links = await connection.fetch(q, url_slug)
+
+            
+            response_ds = dict()
+            if db_result_article_details:
+                response_ds = {
+                    "post_title": db_result_article_details['post_title'],
+                    "post_sidebar_title": db_result_article_details['post_sidebar_title'],
+                    "post_body": db_result_article_details['post_body'],
+                    "date_published": db_result_article_details['last_update'],
+                    "author_name" : 'Aman Rai',
+                    "author_pic" : '/static/images/pr.png?v=d1aa71ace92cbf282661374e0d2ca789'
+                }
+            else:
+                return self.write_api_response('', False, 'This link has no article')
+
+            if get_l2_article_links:
+                response_ds['article_links'] = [[_['post_title'], _['post_url_slug']] for _ in db_result_article_links]
+
+            return self.write_api_response(response_ds)

@@ -7,24 +7,24 @@
 	TestSeries.service('anchorSmoothScroll', function(){
 			
 		this.scrollTo = function(eID) {
-			var startY = currentYPosition();
-			var stopY = elmYPosition(eID);
+			let startY = currentYPosition();
+			let stopY = elmYPosition(eID);
 			stopY = stopY - 100;
-			var distance = stopY > startY ? stopY - startY : startY - stopY;
+			let distance = stopY > startY ? stopY - startY : startY - stopY;
 			if (distance < 100) {
 				scrollTo(0, stopY); return;
 			}
-			var speed = 20;
-			var step = Math.round(distance / 25);
-			var leapY = stopY > startY ? startY + step : startY - step;
-			var timer = 0;
+			let speed = 20;
+			let step = Math.round(distance / 25);
+			let leapY = stopY > startY ? startY + step : startY - step;
+			let timer = 0;
 			if (stopY > startY) {
-				for ( var i=startY; i<stopY; i+=step ) {
+				for ( let i=startY; i<stopY; i+=step ) {
 					setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
 					leapY += step; if (leapY > stopY) leapY = stopY; timer++;
 				} return;
 			}
-			for ( var i=startY; i>stopY; i-=step ) {
+			for ( let i=startY; i>stopY; i-=step ) {
 				setTimeout("window.scrollTo(0, "+leapY+")", timer * speed);
 				leapY -= step; if (leapY < stopY) leapY = stopY; timer++;
 			}
@@ -38,9 +38,9 @@
 			}
 			
 			function elmYPosition(eID) {
-				var elm = document.getElementById(eID);
-				var y = elm.offsetTop;
-				var node = elm;
+				let elm = document.getElementById(eID);
+				let y = elm.offsetTop;
+				let node = elm;
 				while (node.offsetParent && node.offsetParent != document.body) {
 					node = node.offsetParent;
 					y += node.offsetTop;
@@ -60,22 +60,44 @@
 		};
 	});
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$anchorScroll', '$location', '$timeout', '$rootScope', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $anchorScroll, $location, $timeout, $rootScope, anchorSmoothScroll){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$timeout', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $location, $timeout, anchorSmoothScroll){
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
 
 	$scope.goToUnlock = function (arg) {
-		var t = 100;
-		$timeout(function(){
+		$timeout(function() {
 			$location.hash(arg);
 			anchorSmoothScroll.scrollTo(arg);
-		}, t);
+		}, 100);
 	}
-
+	$(window).scroll(function() {
+		let about_exam_top_positin = $("#about_exam").position().top - window.visualViewport.pageTop;
+		let about_exam_sidebar_height = $("#side_bar_about_exam").outerHeight(true);
+		let test_series_package_position = $("#unlockTest").position().top - window.visualViewport.pageTop - 75;
+		if((about_exam_top_positin < 70) && (about_exam_sidebar_height < test_series_package_position)) {
+			$("#side_bar_about_exam").css('position','fixed');
+			$('#side_bar_about_exam').css('top','70px');
+			$('.exams_description').css('left','285px');
+		}else {
+			$("#side_bar_about_exam").css('position','relative');
+			$('#side_bar_about_exam').css('top','0px');
+			$('.exams_description').css('left','0px');
+		}
+	});
+	$scope.exam_title = "";
+	$scope.exam_card_desc = "";
+	$scope.slide_to_next_heading = function (arg, id) {
+		
+		$scope.exam_title = arg.sidebar_title;
+		$scope.exam_card_desc = arg.card_desc;
+		$(".sidebar_about").removeClass("active");
+		$(`#${id}`).addClass("active");
+		$scope.goToUnlock(id);
+	}
 	$scope.min_converter = function(sec_) {
-		var min = Math.floor(sec_/60);
-		var sec = Math.floor(sec_ - (min*60));
+		let min = Math.floor(sec_/60);
+		let sec = Math.floor(sec_ - (min*60));
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
 	$scope.all_packages_combined_name = "";
@@ -86,7 +108,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
-	var current_subdata_id = 0;
+	let current_subdata_id = 0;
 	$scope.leftSideBar = [];
 	$scope.FirstElement = [];
 	$scope.main_min_height = "";
@@ -106,24 +128,24 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.totalTestCount = 0;
 	$scope.minimumPackPrice = 99999;
 	$scope.vernacularStaticTextContent = null;
-    $scope.quizes=[];
-	$scope.limit=0;
-	$scope.dropdown=0;
-	$scope.show_more_quizes=1;
-	$scope.show_quizes_section=0;
-	$scope.begin=0;
+    $scope.quizes = [];
+	$scope.limit = 0;
+	$scope.dropdown = 0;
+	$scope.show_more_quizes = 1;
+	$scope.show_quizes_section = false;
+	$scope.begin = 0;
 	$scope.bookImagesOrder = ['cover_page_image', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
+	$scope.about_exam_data = []; // Test Series Data
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
-	}
-	
+	} 
     $scope.Load_more_quizes = function() {
-		$scope.limit+=10;
-		$scope.begin=0;
-		if ($scope.limit>=$scope.quizes.length)
+		$scope.limit += 10;
+		$scope.begin = 0;
+		if ($scope.limit >= $scope.quizes.length)
 		{
-			$scope.show_more_quizes=0;
+			$scope.show_more_quizes = 0;
 		}
 	}
 	
@@ -144,26 +166,36 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	};
 
 	$scope.get_test_details = function(req_method, req_url, subject_name) {
-		var req = {
+		let req = {
 			method: req_method,
 			url: req_url,
 			headers: {
 				'Content-Type': 'application/json'
 			}
 		};
-		$http(req).then(function(result){
-			var data = result.data;
+		$http(req).then(function(result) {
+			let data = result.data;
 			if (data.status) {
 				data = data.result.data;
-				if (subject_name == "all") {
+				if (subject_name === "all") {
 					$scope.all_test = data;
 					$scope.quizes=$scope.all_test.quizes;
-					if ($scope.quizes.length>0)
-					{
-						$scope.show_quizes_section=1;
+					if ($scope.quizes.length > 0) {
+						$scope.show_quizes_section = true;
 						$scope.Load_more_quizes();
+						$timeout(function() {
+							$('.quiz_details_sectoin').slick({
+								infinite: true,
+								slidesToShow: 4,
+								slidesToScroll: 1,
+								arrows: true
+							});
+							$('.slick-prev').css('background','#e4e4e4');
+							$('.slick-prev').css('border-radius','50%');
+							$('.slick-next').css('background', '#e4e4e4');
+							$('.slick-next').css('border-radius','50%');
+						}, 500)
 					}
-					$rootScope.root_user_data = result.data.result.user;
 					if($scope.all_test.L3.length > 0) {
 						$scope.sub_data = $scope.all_test.L3[0];
 						$scope.toggle_div($scope.sub_data.name);
@@ -174,7 +206,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.setSideBarPosition();
 				}
 				else {
-					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
+					let index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
 					$scope.all_test.L3[index_id].L4 = data;
 					$scope.sub_data = $scope.all_test.L3[index_id];
 					$scope.toggle_div($scope.sub_data.name);
@@ -182,12 +214,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 				if($scope.all_test.L3.length > 0) {
 					$scope.show_pk();
-					var temp = [];
-					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+					let temp = [];
+					for (let i = 0; i < $scope.sub_data.L4.length; i++) {
 						$scope.sub_data.L4[i].free = 0;
 						if ($scope.sub_data.L4[i].L5.length > 0) {
 							if (!$scope.all_test.package_bought) {
-								for (var j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
+								for (let j = 0; j < $scope.sub_data.L4[i].L5.length; j++) {
 									if ($scope.sub_data.L4[i].L5[j][5]) {
 										++ $scope.sub_data.L4[i].free; 
 									}
@@ -211,7 +243,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if($scope.sub_data.L4.length == 0) {
 			$scope.zero_L5 = true;
 		}
-		for (var i = 0; i < $scope.sub_data.L4.length; i++) {
+		for (let i = 0; i < $scope.sub_data.L4.length; i++) {
 			if ($scope.sub_data.L4[i].L5.length > 0) {
 				$scope.zero_L5 = false;
 				break;
@@ -225,7 +257,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load_another_data = function(sub_name, next_url) {
 		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
-		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
+		let index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
 		if ($scope.all_test.L3[index_id].L4.length > 0) {
 			$scope.sub_data = $scope.all_test.L3[index_id];
 			$scope.toggle_div($scope.sub_data.name);
@@ -399,7 +431,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.freshPackageData[packIndexId].varieties.push(rawPackage);
 					}
 					else {
-						var freshSinglePackage = {
+						let freshSinglePackage = {
 							'name': rawPackagesMeta[rawPackage[5]].name,
 							'desc': refreshData(rawPackagesMeta[rawPackage[5]].desc),
 							'total_tests': rawPackagesMeta[rawPackage[5]].test_total,
@@ -618,17 +650,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return result_html;
 	}
 	$scope.loadDesc = function() {
-		var path_link = $("#descPath").text();
-		var title = document.getElementById('titleL2').textContent;
-		var brand_name = document.getElementById('brand_name').textContent;
+		let path_link = $("#descPath").text();
+		let title = document.getElementById('titleL2').textContent;
+		let brand_name = document.getElementById('brand_name').textContent;
 
 		$http.get(path_link).then(function(response) {
-			var meta_data = response.data.meta_data;
+			let meta_data = response.data.meta_data;
 			if(meta_data && $("#descPath").text()) {
 				$("head").append(meta_data);
 				$timeout(function() {
-					var meta_title = $('meta[name=title]').attr("content");
-					var meta_description = $('meta[name=description]').attr("content");
+					let meta_title = $('meta[name=title]').attr("content");
+					let meta_description = $('meta[name=description]').attr("content");
 					if (!meta_title) {
 						$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
 					}
@@ -641,7 +673,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(`<meta name="title" content="${title} Mock Test ${new Date().getFullYear()} | ${title} Online practice Test Series">`);
 				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
-			var page_data = response.data.page_data;
+			let page_data = response.data.page_data;
 			if (page_data[0]) {
 				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
 				angular.forEach(page_data, function(value, index) {
@@ -650,6 +682,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 				});
 			}
+			$scope.about_exam_data = response.data.page_data;
+			$scope.exam_title = response.data.page_data[0].card_title;
+			$scope.exam_card_desc = response.data.page_data[0].card_desc;
 
 			if (response.data.page_title) {
 		        $('title').text(response.data.page_title);
@@ -678,7 +713,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			$(window).scroll(function(evt) {
-				var y = $(this).scrollTop() + 62;
+				let y = $(this).scrollTop() + 62;
 				if (y > $scope.top) {
 					if (y < $scope.maxY) {
 						$('#sidebar').addClass('fixed').removeAttr('style');
@@ -706,7 +741,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.footTop = $('#footer').offset().top - parseFloat($('#footer').css('marginTop').replace(/auto/, 0));
 			$scope.maxY = $scope.footTop - $('#sidebar').outerHeight();
 			if(arg != null) {
-				var y = $(this).scrollTop();
+				let y = $(this).scrollTop();
 				if (y > $scope.top) {
 					if (y < $scope.maxY) {
 						$('#sidebar').addClass('fixed').removeAttr('style');
@@ -727,7 +762,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(!$scope.ft_allow_package_l5_test_limit) {
 			return;
 		}
-		var index = $scope.freshSinglePackageData.varieties.findIndex(arr => arr[3] == arg);
+		let index = $scope.freshSinglePackageData.varieties.findIndex(arr => arr[3] == arg);
 		if (index > -1) {
 			$scope.totalTestCount = $scope.freshSinglePackageData.varieties[index][6];
 		}
@@ -736,19 +771,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(!data || data.length == 0) return;
 		return data[data.length-1][3];
 	};
-	var generateStructureData = function () {
+	let generateStructureData = function () {
 		if ($scope.schemaGenerated) return;
-		var title = document.getElementById('titleL2').textContent;
-		var brand_name = document.getElementById('brand_name').textContent;
-		var l2_id = document.getElementById('idL2').innerText;
-		var sku_raw = '';
-		var all_reviews = '';
-		var all_offers = '';
-		for(var i=0; i<7; i++) {
+		let title = document.getElementById('titleL2').textContent;
+		let brand_name = document.getElementById('brand_name').textContent;
+		let l2_id = document.getElementById('idL2').innerText;
+		let sku_raw = '';
+		let all_reviews = '';
+		let all_offers = '';
+		for(let i=0; i<7; i++) {
 			sku_raw += l2_id;
 			if (i > 3) continue;
-			var temp_ratingValue = getRangeValue(4,5);
-			var r = `{
+			let temp_ratingValue = getRangeValue(4,5);
+			let r = `{
 				"@type": "Review",
 				"reviewRating": {
 					"@type": "Rating",
@@ -779,9 +814,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			all_offers += f;
 		}
 		all_offers = all_offers.slice(0, all_offers.length-1);
-		var sku = Math.abs(sku_raw).toString(32);
-		var str = new Date().getTime();
-		var a = `<script type = "application/ld+json" > {
+		let sku = Math.abs(sku_raw).toString(32);
+		let str = new Date().getTime();
+		let a = `<script type = "application/ld+json" > {
 			"@context": "https://schema.org/",
 			"@graph": [
 				{
@@ -873,7 +908,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$("head").append(a);
 	};
 
-	var getRangeValue = function (min, max) {
+	let getRangeValue = function (min, max) {
 		return Math.floor(Math.random()*(max-min+1)+min);
 	};
 	$scope.readMore = function () {
@@ -881,10 +916,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$('#read_more').hide();
 		$scope.setSideBarPosition();
 	};
-
 	// Get text data for different languages from json file to use on page
 	function getVernacularTextContent(lang_code) {
-		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
+		let json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
 		$http.get(json_file_path).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
 		},
@@ -897,7 +931,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	// initialize language code
 	function getLanguageCode() {
-		var languageCode = $.cookie("lang");
+		let languageCode = $.cookie("lang");
 		if (!languageCode) {
 			languageCode = "1"
 		}
