@@ -527,6 +527,34 @@ $('form').on('keypress', function(e) {
     }
 });
 
+function submitArticleOrdering() {
+    let hidden_article_ids_order = []
+    // Idea is to not keep order values consecutive. So that later when we need to adjust one, we don't need to change values above / below
+    //  Also the first value shouldn't start with 0, as its the default value.
+    let multiplier = 2;
+    $('#article_details input[name="article_hidden_id"]').each(function(index, node) {
+        hidden_article_ids_order.push([parseInt(node.value), (index+1)*multiplier]);
+    });
+    
+    // Check before proceeding
+    if(hidden_article_ids_order.length == 0) {
+        return generateAlert(false, 'No article ordered');
+    }
+    let enable_disable_btn_obj = $('.submit_article_order, #add_article');
+    enable_disable_btn_obj.prop('disabled', true);
+
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_article_order`;
+    $.post(url, {'article_ordering_data': JSON.stringify(hidden_article_ids_order)}, function(response) {
+        if (response.status) {
+            generateAlert(true, 'Updated Successfully');
+            enable_disable_btn_obj.prop('disabled', false);
+        } else {
+            generateAlert(false, response.msg);
+            enable_disable_btn_obj.prop('disabled', false);
+        }
+    });
+
+}
 // ################################################### UTILITIES ##################################################
 
 function getPaginationArrayWithDots(current, last) {
@@ -664,69 +692,69 @@ function removeInlineCssFromTextOnPasteEvent(el) {
     el.preventDefault();
 }
 
-function getArticles(l2_id, l2_name, page_id = 1) {
+function getArticles(l2_id, l2_name) {
     // Get articles of the L2 id passed
-    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_articles_data&l2_id=${l2_id}&page_id=${page_id}`;
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_articles_data&l2_id=${l2_id}`;
     $.get(url, function(response) {
         if(response.status) {
             let articles_data = response.result.data.paged_results;
-            let html = generateArticlesHtml(articles_data, l2_id, page_id);
-            let html_footer = "";
-            let no_of_pages = response.result.data.page_count;
-            if(no_of_pages > 1) {
-                // Show pagination only if "no_of_pages" is more than 1
-                let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                $.each (pages_with_pagination, function(_, data) {
-                    if (isNaN(data)) {
-                        html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
-                    } else {
-                        html_footer += `
-                            <li onclick="getArticles(${l2_id}, '${l2_name}', ${data})" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
-                                <a class="page-link">${data}</a>
-                            </li>`;
-                    }
-                });
-                html_footer = `
-                    <nav aria-label="..." style="float:right;">
-                        <ul class="pagination flex-wrap">
-                            ${html_footer}
-                        </ul>
+            let html = generateArticlesHtml(articles_data, l2_id);
+            let html_footer = `
+                    <nav aria-label="..." style="float:left;">
+                        <button class="btn btn-sm btn-success submit_article_order" type="button" onclick="submitArticleOrdering();">
+                            <i class="fa fa-dot-circle-o"></i>
+                            <span style="font-weight: bold;"> Save </span>
+                        </button>
                     </nav>`;
-            }
+
             html = `
                 <div class="modal-header">
-                    <h5 class="modal-title">${l2_name} Articles List</h5>
-                    <div style="text-align:right; margin-bottom:10px; margin-left:350px;">
-                        <button class="btn btn-sm btn-success" type="button" onclick="prepareArticleEditingCard(${l2_id})">
+                    <h5 class="modal-title" style="text-decoration : underline;">${l2_name} Articles List</h5>
+                    <div style="text-align:right; margin-left:350px;">
+                        <button id="add_article" class="btn btn-sm btn-success" type="button" onclick="prepareArticleEditingCard(${l2_id})">
                             <i class="fa fa-plus"></i> Add New Article
                         </button>
                     </div>
-                    <div style="text-align:right; margin-bottom:10px;">
+                    <div style="text-align:right;">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                 </div>
-                <div class="modal-body">
-
+                <div class="modal-body text-center">
+                    <button class="btn btn-ghost-light active mb-2">
+                        <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                        Drag and Drop articles in the below table first column to reorder
+                    </button>
+                    <button class="btn btn-sm btn-success mb-2 ml-2 submit_article_order" type="button" onclick="submitArticleOrdering();" style="display:None">
+                        <i class="fa fa-dot-circle-o"></i>
+                        <span style="font-weight: bold;"> Save </span>
+                    </button>
                     <div class="container" style="text-align:left;">${html}</div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer justify-content-center">
                     ${html_footer}
                 </div>`;
-            $('#article_details .modal-content').html(html);
-            $('#article_details').modal();
-            initializeSelectPicker();
+                $('#article_details .modal-content').html(html);
+                $('#article_details').modal();
+                initializeSelectPicker();
+                // Allow reordering of rows in table by drag and drop mechanism
+                $("#article_table").tableDnD({
+                    onDragClass: "row_hover",
+                    onDragStop: function() {
+                        $('.submit_article_order').show();
+                    },
+                });
         }
     });
 }
 
-function generateArticlesHtml(articles_data, l2_id, current_page) {
+function generateArticlesHtml(articles_data, l2_id) {
     let table_html = ``;
     $.each(articles_data, function (index, article) {
         table_html += `
             <tr>
-                <td>${index + 1 + (current_page - 1) * 10}</td>
+                <td>${index + 1}</td>
                 <td>
                     <div>${article[1]}</div>
                     <div class="small text-muted">Last Updated: ${getTimeDifferenceFromCurrentTime(article[3])}</div>
@@ -744,11 +772,12 @@ function generateArticlesHtml(articles_data, l2_id, current_page) {
                 </td>
                 <td>
                     <button class="btn btn-sm btn-warning" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)">Edit</button>
+                    <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
                 </td>
             </tr>`;
     });
     table_html = `
-        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+        <table id="article_table" class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
             <thead class="thead-light">
                 <tr>
                     <th>#</th>
