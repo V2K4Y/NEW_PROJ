@@ -1,3 +1,24 @@
+body{
+    overflow-x: hidden;
+}
+.article_poster_img {
+    position: relative;
+    top: 0;
+}
+.article_poster_img>img {
+    width: 99%;
+    object-fit: contain;
+}
+.article_poster_heading {
+    position: absolute;
+    top: 25%;
+    left: 13%;
+}
+.article_poster_heading>h1 {
+    color:white;
+    font-weight: 800;
+    letter-spacing: 7px;
+}
 .article_container {
     width: 100%;
     background-color: #F2F2F2;
@@ -5,66 +26,66 @@
     padding-top: 3%;
 }
 .article_subcontainer {
-    padding: 30px 20px;
     margin-bottom: 7%;
-    width: auto;
+    width: 60%;
     background-color:#fff;
     margin-left: 2%;
+    border: 1px solid #e6e6e6;
+    padding-bottom: 30px;
+}
+
+.active {
+    color: #000 !important;
+    font-weight: 600;
+}
+.heading_container {
+    border-bottom: 1px solid #ececec;
+    margin: 0;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px 0;
 }
 .article_heading {
     font-family: Roboto Slab;
-    font-size: 50px;
+    font-size: 30px;
     color: #be4e4c;
-    margin: 1% auto;   
-}
-.article_author_details {
-    display: flex;
-    width: 50%;
-    justify-content: flex-start;
-    margin-left: 0%;
-}
-.article_author_img {
-    border-radius: 100%;
-    width: 60px;
-    margin-top: 1%;
-    height: 60px;
-}
-.article_author_container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-left: 2%;
-}
-.article_author {
-    font-size: 18px;
-    margin-left: 2%;
-    font-style: italic;
-    width: 100%;
+    margin: 2% 3%;   
     font-weight: 600;
 }
-.article_details {
-    font-size: 15px;
-    margin-top: 2%;
+
+.article_details{
+    font-size:1.5rem;
 }
+
 /***************** Article Sidebar ***************/
+.sidebar_header {
+    text-align: center;
+    background-color:#f9f9f9;
+    padding: 10px 20px;
+    width: 100%;
+}
+.sidebar_header>h3 {
+    color:#be4e4c;
+    font-weight: 600;
+    font-size: 2rem;
+}
 .article_sidebar {
     background-color:#fff;
-    width: auto;
+    width: 33vh;
     height: 60vh;
     margin-left: auto;
     overflow-y: scroll;
+    border: 1px solid #e6e6e6;
+    margin-bottom: 5rem;
 }
 .article_sidebar::-webkit-scrollbar {
-    width: 12px;
-}
-
-.article_sidebar::-webkit-scrollbar-track {
-    -webkit-box-shadow: inset 0 0 1px ; 
-    border-radius: 10px;
+    width: 1px;
 }
 
 ::-webkit-scrollbar-thumb {
-    border-radius: 10px;
+    border-radius: 1px;
     background-color: #A9ACB9;
 }
 .article_list {
@@ -72,12 +93,14 @@
 }
 .article_items {
     list-style-type: none;
-    margin-top: 15%;
+    margin-top: 5%;
+    border-bottom: 1px solid #ececec;
+    padding-bottom: 1rem;
 }
 .article_links {
     color: #0f1225;
     font-size: 17px;
-    cursor: pointer;
+    cursor: pointer; 
 }
 ul li a:hover {
     text-decoration: none;
@@ -88,36 +111,42 @@ ul li a:hover {
 /* ****************** Media Queries ******************** */
 
 @media only screen and (max-width: 1230px) {
-.article_subcontainer {
-    padding: 30px 20px;
-    margin-bottom: 7%;
-    width: 60%;
-    margin-left: 2%;
-}
-.article_heading {
-font-size: 40px;
-}
+    .article_poster>img {
+        height: 15vh;
+    }
+    .article_poster_heading>h1 {
+        font-size: 25px;
+    }
+    .article_subcontainer {
+        padding: 30px 20px;
+        margin-bottom: 7%;
+        width: 60%;
+        margin-left: 2%;
+    }
+    .article_heading {
+    font-size: 25px;
+    }
+    }
 
-}
 @media only screen and (max-width: 768px) {
-.article_container {
-    flex-direction: column;
-}
-.article_sidebar::-webkit-scrollbar {
-    width: 8px;
-}
-.article_sidebar {
- width: 80%;
- margin: 0 auto;
-}
-.article_subcontainer {
+    .article_container {
+        flex-direction: column;
+    }
+    .article_sidebar::-webkit-scrollbar {
+        width: 8px;
+    }
+    .article_sidebar {
     width: 80%;
-    margin: 4% auto;
-}
-.article_list {
-    margin-left: 0;
-}
-.article_items { 
-    margin-top: 5%;
-}
+    margin: 0 auto;
+    }
+    .article_subcontainer {
+        width: 80%;
+        margin: 4% auto;
+    }
+    .article_list {
+        margin-left: 0;
+    }
+    .article_items { 
+        margin-top: 5%;
+    }
 }
