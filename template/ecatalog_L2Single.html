@@ -22,6 +22,9 @@
 	{% end %}
 
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L2Single.css') }}">
+	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick.css') }}"/>
+	<link rel="stylesheet" type="text/css" href="{{ static_url('node_modules/slick/slick-theme.css') }}"/>
+	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}"></script>
 	<script>
 		Moengage.track_event("view_vategory_L2", {
@@ -77,81 +80,69 @@
 			</div>
 			<div class="row">
 				<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent["start_free_test"]'></button>
+					<button class="btn btn-primary center-block test_series_signup_btn ng-binding" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind="vernacularStaticTextContent[&quot;start_free_test&quot;]">Start free test</button>				</div>
+			</div>
+		</div>
+	</div>
+	<div class="container" ng-show="show_quizes_section">
+		<div class="row">
+			{% if r_data['id'] == 1 %}	
+			<div class="quiz_heading">
+				<a style="text-decoration: none;">Quizzes</a>
+			</div>
+			{% end %}
+			<div class="col-xs-12 col-sm-12 col-md-12" style="padding:0px">
+				{% if r_data['id'] == 1 %}
+				<div class="quiz_details_sectoin" style="height: 310px;">
+					<div class="quiz_cover" ng-repeat="quiz in quizes |  limitTo : limit : begin">
+						<div ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quizzes'">
+								<div class="quiz_details">
+									<div class="quiz_name">
+										<div style="flex: none; float: left;">
+										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('(')[0]"></h4>
+										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="'(' + quiz.name.split('(')[1]"></h4>
+										</div>
+										<div class="timer_image"  style="float: right;">
+											<i class="fas fa-clock"></i>
+										</div>
+									</div>
+									<div class="quiz_time_mark_count">
+										<p><span ng-bind='vernacularStaticTextContent["question"]'></span><span ng-bind="quiz.q_count"></span></p>
+										<p><span ng-bind='vernacularStaticTextContent["marks"]'></span><span ng-bind="quiz.marks"></span></p>
+										<p><span>Minute</span><span ng-bind="min_converter(quiz.duration)"></span></p>
+									</div>
+								</div>
+								<div class="start_quiz">
+									<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]'></a></p>
+									<p ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;"><a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a></p>
+								</div>
+									
+						</div>
+					</div>
 				</div>
+				{% end %}
 			</div>
 		</div>
 	</div>
 	<div class="container">
 		<div class="row">
-			<div class="col-xs-12 col-sm-12 col-md-12">
-				<div class="getTs_off"></div>
-			</div>
-		</div>
-		<div class="row exam_course_pattern_start" ng-style="{'min-height':main_min_height}">
+			<div class="row exam_course_pattern_start" ng-style="{'min-height':main_min_height}">
 			<div class="tspattern_desktop_view">
-				<div class="col-xs-12 col-sm-4 col-md-3" id="sidebarWrap">
+				<div class="col-xs-12 col-sm-4 col-md-3 sidebarWrap">
 					<div class="snaks_sidebar_fixed" id="sidebar">
 						<div class="quest_paper_tab">
-							<a class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]))" ng-bind="FirstElement[0]"></a>
-							
-							{% if r_data['id'] == 1 %}
-
-							<a style="text-decoration: none;" id="quizzes_scroll" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
-
-							{% end %}
-							
 							<a class="quest_topictablinks" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent["l3_section_heading"]'><span class="pull-right"><i class="fa fa-angle-down"></i></span></a>
 							<ul class="TStopic_sub_links">
 								<li ng-class="((sub_data.name == x.name) ? 'active' : '')" ng-repeat="x in all_test.L3" ng-click="load_another_data(x.name, x.url)" title="{{! x.name }}"><a ng-bind="x.name"></a></li>
 							</ul>
-							<a class="quest_topictablinks" ng-click="goToUnlock(transformSpace(leftS[0]))" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
 						</div>
 					</div>
 				</div>
-				<div class="col-xs-12 col-sm-8 col-md-9 ">
-					<div class="exam_course_test_section" ng-if="FirstElement.length > 0">
-						<div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
-							<h2 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h2>
-							<p class="getTs_AbtText intro_div" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
-							<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'></a></span>
-						</div>
-					</div>
-
-
-					{% if r_data['id'] == 1 %}
-					<div class="exam_course_test_section" id="quizes-section" ng-show="show_quizes_section==1">
-						<div class="" style="padding:10px 25px">
-							<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
-							<h2 class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"  id="down_up_icon" aria-hidden="true" class="fa fa-caret-down"></i></h2>
-							</div>
-							<div id="physics_quiz" class="quest_topictabcontent " style="display:none">
-								<div class="tst_exam_MainExam" ng-repeat="quiz in quizes |  limitTo : limit : begin" ng-style="{'border':'unset'}" >
-									<div class="quest_paper_nobtabcontent hidden-content"  ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quest_paper_UnlockBg'">
-										<div class="exam_course_test_paper">
-											<div class="exam_course_test_paper_name">
-												<h3 title="{{!quiz.name}}" ng-bind="quiz.name"></h3>
-												<p><span ng-bind="quiz.q_count"></span> <span ng-bind='vernacularStaticTextContent["question"]'></span>&nbsp;|&nbsp; <span ng-bind="quiz.marks"></span> <span ng-bind='vernacularStaticTextContent["marks"]'></span>&nbsp;|&nbsp;<span ng-bind="min_converter(quiz.duration)"></span></p>
-											</div>
-											<div class="exam_course_test_paper_start">
-												<p class="lang_style">
-													<span class="new_abc" ng-repeat="x in parseYourJSON(quiz.lang) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
-												</p>
-												<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_test"]' ng-show="quiz.report_id==null"></a>
-												<a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a>
-											</div>
-										</div>
-									</div>
-								</div>
-								<button id='load_more' style="font-size:20px;color: #2ec5fe;width:100%;outline:none;border:none;background: #fafafa;" ng-show='show_more_quizes==1' ng-click="Load_more_quizes()">View More</button>
-							</div>
-						</div>
-					</div>
-					{% end %}
-
-
-					<div class="exam_course_test_section">
-						<div class="getTs_About_div" id="TS_exam_testSeries">
+				
+			</div>
+			<div class="col-xs-12 col-sm-8 col-md-9 ">
+				<div class="exam_course_test_section">
+					<div class="getTs_About_div" id="TS_exam_testSeries">
 						<h2 class="getTs_AbtHeading" ng-bind="sub_data.name"></h2>
 							<div class="tests_div" ng-show="ajaxLoading">
 							</div>
@@ -209,19 +200,41 @@
 								</div>
 							</div>
 						</div>
+				</div>
+			</div>
+				
+			</div>		
+		</div>
+		<div style="height: 50px;" id="footer"></div>
+	</div>
+	<div class="container" id='about' ng-if="about_exam_data.length > 0">
+		<div class="exam_course_pattern_start" ng-style="{'min-height':main_min_height}">
+			<div class="tspattern_desktop_view" id="about_exam">
+				<div class="col-xs-12 col-sm-4 col-md-3 sidebarWrap" id="side_bar_about_exam">
+					<div class="snaks_sidebar_fixed sidebar_about_exam">
+						<div class="quest_paper_tab" >
+							<ul class="TStopic_sub_links">
+								<li class="sidebar_about" ng-click="slide_to_next_heading(data, transformSpace(data.sidebar_title))" ng-repeat="data in about_exam_data"><a ng-bind="data.sidebar_title"></a></li>
+							</ul>
+						</div>	
 					</div>
-					<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
-						<div class="getTs_About_div">
-							<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
-								<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
-								<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
-							</div>
+				</div>
+				<div class="col-xs-12 col-sm-8 col-md-9 exams_description" >
+					<div class="exam_course_test_section">
+						<div class="getTs_About_div {{!transformSpace(data.sidebar_title)}}_" id="exam_course_test_section_id">
+							<div ng-repeat="data in about_exam_data" id={{!transformSpace(data.sidebar_title)}}>
+								<h2 class="getTs_AbtHeading" ng-bind="data.sidebar_title"></h2>	
+								<p class="Ts_About_p" ng-bind-html="toTrustedHTML(data.card_desc)"></p>
+						    </div>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div id="footer"></div>
+	</div>
+	<div class="container" ng-if="about_exam_data.length === 0">
+		<div id="about_exam">
+		</div>
 	</div>
 	{% if r_data['id'] not in [122, 135, 137, 138, 141, 258, 329, 379, 421] %}
 	<div id="unlockTest">&nbsp;</div>
@@ -513,7 +526,6 @@
 <div hidden id="L1_name">{{ data['L1_name'] }}</div>
 <script type="text/javascript">
 jQuery(document).ready(function($){
-	$(".getTs_off").css('display', 'block');
 	var title = document.getElementById('titleL2').textContent;
 	var brand_name = document.getElementById('brand_name').textContent;
 	
