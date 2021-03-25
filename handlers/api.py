@@ -4555,7 +4555,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
                 return None
             else:
                 data = {
-                    'key': os.getenv('RAZORPAY_API_KEY'),
+                    'key': razorpay_api_key,
                     'amount': params["amount"],
                     'name': self.eg_hosttable_meta['name_registered'],
                     'description': final_package_name,
