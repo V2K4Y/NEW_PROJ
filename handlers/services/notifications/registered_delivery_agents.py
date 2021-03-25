@@ -110,6 +110,13 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
     SECRET_KEY = 'V4daKai1ozx05WyObHvJk8tLVhRyWPeWHXSldqKf'
     AWS_REGION = 'us-west-2'
     CHARSET = "UTF-8"
+
+    if 'agent_data' in delivery_agent_info:
+        # This key is available when client set own credentials for AWS SES Mail Service
+        ACCESS_KEY = delivery_agent_info['agent_data']['access_key']
+        SECRET_KEY = delivery_agent_info['agent_data']['secret_key']
+        AWS_REGION = delivery_agent_info['agent_data']['aws_region']
+        
     # To data
     destination = {
         'ToAddresses': [mail_data['to']['email']]
