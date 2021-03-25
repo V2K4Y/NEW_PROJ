@@ -6506,8 +6506,27 @@ class CouponsStatus(BaseHandler):
                 order_id = self.get_body_argument('order_id')
                 signature = self.get_body_argument('signature')
 
+                async with self.settings['pool'].acquire() as connection:
+                    '''
+                        Getting razorpay secret keys and api keys. That is store in json string if available.
+                        ft_custom_razorpay_json = {
+                            'razorpay_api_key': 'XXXXXXXXXXX',
+                            'razorpay_api_secret': 'XXXXXXXXXXX'
+                        }
+                    '''
+                    q = '''
+                        SELECT meta_value FROM eg_whitelabel_client_features 
+                        WHERE meta_key = 'ft_custom_razorpay' AND client_id = $1;
+                        '''
+                    db_result_ft_custom_razorpay = await connection.fetchval(q, self.eg_hosttable_prefix )
+
+                razorpay_api_key, razorpay_api_secret = os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET')
+                if db_result_ft_custom_razorpay is not None:
+                    ft_custom_razorpay_json = escape.json_decode(db_result_ft_custom_razorpay)
+                    razorpay_api_key, razorpay_api_secret = ft_custom_razorpay_json['razorpay_api_key'], ft_custom_razorpay_json['razorpay_api_secret']
+
                 # Verify Signature
-                payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
+                payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret)
                 if payment_response['status']:
                     # Authorize payment in local table on success and send notification
                     result = payment_response['result']
