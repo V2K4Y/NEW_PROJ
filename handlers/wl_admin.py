@@ -6403,7 +6403,19 @@ class ajaxPackages(BaseHandler):
                     
                 res = await connection.fetch(q, *optional_q_args)
 
-            response_ds['paged_results'] = [[_['pack_id'], _['bundle_id'], _['pack_name'], _['validity'], _['pack_orig_price'], _['pack_curr_price'], _['min_curr_price'], _['l5_nonfree_tests_allowed']] for _ in res]
+            response_ds['paged_results'] = [
+                    [
+                        _['pack_id'],
+                        _['bundle_id'],
+                        _['pack_name'],
+                        _['validity'],
+                        _['pack_orig_price'],
+                        _['pack_curr_price'],
+                        # For client "xcelit" we are allowing minimum price to be 10 as per current agreement
+                        10 if self.eg_hosttable_prefix == 438 else _['min_curr_price'],
+                        _['l5_nonfree_tests_allowed'
+                    ]
+                ] for _ in res]
             response_ds['total_no_of_packages'] = res[0]['pack_count'] if res else 0              
             self.write_api_response(response_ds)
         else:
