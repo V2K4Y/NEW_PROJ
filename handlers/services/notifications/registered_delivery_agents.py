@@ -98,6 +98,9 @@ async def delivery_sendPulse(mail_data, delivery_agent_info):
 
 
 async def delivery_awsSES(mail_data, delivery_agent_info):
+    def removeHTMLTags(html_string):
+        return re.sub('<.*?>', '', html_string)
+
     # doc:- https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/ses.html#SES.Client.send_email
     # blocking call to send email using boto3
     def sendEmail(ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source):
@@ -128,12 +131,12 @@ async def delivery_awsSES(mail_data, delivery_agent_info):
         'Body': {
             'Html': {
                 'Charset': CHARSET,
-                'Data': mail_data['message'],
+                'Data': mail_data['message']
             }
         },
         'Subject': {
             'Charset': CHARSET,
-            'Data': mail_data['subject'],
+            'Data': removeHTMLTags(mail_data['subject'])
         }
     }
     await IOLoop.current().run_in_executor(None, sendEmail, ACCESS_KEY, SECRET_KEY, AWS_REGION, destination, body_html, source)
