@@ -4526,8 +4526,27 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
             "amount": int(razor_pay_route_ds["client_revenue"]*100)
         }]
 
+    async with self.settings['pool'].acquire() as connection:
+        '''
+            Getting razorpay secret keys and api keys. That is store in json string if available.
+            ft_custom_razorpay_json = {
+                'razorpay_api_key': 'XXXXXXXXXXX',
+                'razorpay_api_secret': 'XXXXXXXXXXX'
+            }
+        '''
+        q = '''
+            SELECT meta_value FROM eg_whitelabel_client_features 
+            WHERE meta_key = 'ft_custom_razorpay' AND client_id = $1;
+            '''
+        db_result_ft_custom_razorpay = await connection.fetchval(q, self.eg_hosttable_prefix )
+
+    razorpay_api_key, razorpay_api_secret = os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET')
+    if db_result_ft_custom_razorpay is not None:
+        ft_custom_razorpay_json = escape.json_decode(db_result_ft_custom_razorpay)
+        razorpay_api_key, razorpay_api_secret = ft_custom_razorpay_json['razorpay_api_key'], ft_custom_razorpay_json['razorpay_api_secret']
+
     headers = {'Content-type': 'application/json'}
-    create_order_url = 'https://%s:%s@%s/v1/orders' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'))
+    create_order_url = 'https://%s:%s@%s/v1/orders' % (razorpay_api_key, razorpay_api_secret, os.getenv('RAZORPAY_API_DOMAIN'))
     async with aiohttp.ClientSession() as session:
         res = await session.post(create_order_url, data=escape.json_encode(params), headers=headers)
         if res:
@@ -4802,7 +4821,7 @@ class PayUMoneyPostPayment(BaseHandler):
             return self.write_api_response("", False, "payu error")
 
 
-async def verifyrazorPayPostPayment(payment_id, order_id, signature):
+async def verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret):
     '''
     This function is separated for re-use in other places like coupon payment in wl-admin.
     So be careful about modifying changes here.
@@ -4820,12 +4839,12 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature):
         return resp
 
     raw_string = order_id + "|" + payment_id
-    razorpay_hash = lambda msg: hmac.new(bytes(os.getenv('RAZORPAY_API_SECRET'), 'utf-8'), msg, sha256)
+    razorpay_hash = lambda msg: hmac.new(bytes(razorpay_api_secret, 'utf-8'), msg, sha256)
     sha = await IOLoop.current().run_in_executor(None, razorpay_hash, raw_string.encode('utf-8'))
     generated_signature = sha.hexdigest()
     # Signature Checks
     if generated_signature == signature:
-        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET'), os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+        payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (razorpay_api_key, razorpay_api_secret, os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
         async with aiohttp.ClientSession() as session:
             res = await session.get(payment_fetch_url)
         if res:
@@ -4854,9 +4873,28 @@ class RazorPayPostPayment(BaseHandler):
         payment_id = data['data']['payment_id']
         order_id = data['data']['order_id']
         signature = data['data']['signature']
+        
+        async with self.settings['pool'].acquire() as connection:
+            '''
+                Getting razorpay secret keys and api keys. That is store in json string if available.
+                ft_custom_razorpay_json = {
+                    'razorpay_api_key': 'XXXXXXXXXXX',
+                    'razorpay_api_secret': 'XXXXXXXXXXX'
+                }
+            '''
+            q = '''
+                SELECT meta_value FROM eg_whitelabel_client_features 
+                WHERE meta_key = 'ft_custom_razorpay' AND client_id = $1;
+                '''
+            db_result_ft_custom_razorpay = await connection.fetchval(q, self.eg_hosttable_prefix )
+
+        razorpay_api_key, razorpay_api_secret = os.getenv('RAZORPAY_API_KEY'), os.getenv('RAZORPAY_API_SECRET')
+        if db_result_ft_custom_razorpay is not None:
+            ft_custom_razorpay_json = escape.json_decode(db_result_ft_custom_razorpay)
+            razorpay_api_key, razorpay_api_secret = ft_custom_razorpay_json['razorpay_api_key'], ft_custom_razorpay_json['razorpay_api_secret']
 
         # Verify signature
-        payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature)
+        payment_response = await verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_api_key, razorpay_api_secret)
         if payment_response['status']:
             # Authorize payment in local table on success
             result = payment_response['result']
