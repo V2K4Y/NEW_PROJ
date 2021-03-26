@@ -2,7 +2,30 @@
 
 let LANG_MAP;
 let ARTICLE_DATA = '';
-window.onload = init();
+window.onload = init;
+
+
+function cleanHtmlAndMakeTableResponsive(html) {
+    /*
+    We are overwriing the function getting inherited from "trumbowyg_init.js", because there is an issue in it's regex which needs to be resolved.
+    Until it isn't done, we are over-riding the funcationaliy of the original function in this file.
+    */
+
+    /*
+    This function has 2 responsibilities:
+        STEP 1 - Remove inline CSS from pasted text
+        STEP 2 - Make table responsive by adding div wrapper with table-responsive class
+    */
+
+    /* STEP 1 - Remove inline CSS from pasted text */
+    // Remove inline css from text-editor when paste event occur on trumbowyg editor. 
+    // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
+    // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
+    // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
+    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
+    return html;
+}
+
 
 function init() {
     $.getJSON("/static/json/languages_map.json", function(json_data) {
@@ -10,6 +33,7 @@ function init() {
         getTagsData();
     });
 }
+
 
 function getTagsData(page_id=1) {
     let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
