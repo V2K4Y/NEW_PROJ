@@ -21,10 +21,11 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = '''
-                ALTER TABLE eg_book_details 
-                ADD COLUMN flipkart_pod_status BOOLEAN;
-                '''
+            q = "ALTER TABLE eg_book_details ADD COLUMN book_type INTEGER;"
+            await connection.execute(q)
+            q = "UPDATE eg_book_details SET book_type = 1;"
+            await connection.execute(q)
+            q = "ALTER TABLE eg_book_details ALTER COLUMN book_type SET NOT NULL;"
             await connection.execute(q)
 
 if __name__ == '__main__':

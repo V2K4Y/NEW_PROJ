@@ -139,6 +139,7 @@ class ManageBookDetails(BaseHandler):
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
                 created_by =  self.get_body_argument('created_by')
+                book_type =  int(self.get_body_argument('book_type'))
                 l2_id = int(re.findall("/tests/(.*)/", test_url)[0])
                 isbn = isbn if isbn else None
                 async with self.settings['pool'].acquire() as connection:
@@ -146,18 +147,18 @@ class ManageBookDetails(BaseHandler):
                         book_id = int(book_id)
                         q = '''
                             UPDATE eg_book_details SET 
-                            test_url = $1, isbn = $2, edition = $3, price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, created_by = $16, book_volume = $17, l2_id = $18 
+                            test_url = $1, isbn = $2, edition = $3, price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, book_type = $16, book_volume = $17, l2_id = $18 
                             WHERE ID = $19;
                             '''
-                        await connection.execute(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_id)
+                        await connection.execute(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, book_id)
                     else:
                         q = '''
                             INSERT INTO eg_book_details 
-                                (test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id) 
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) 
+                                (test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type) 
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) 
                             RETURNING ID;
                             '''
-                        book_id = await connection.fetchval(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id)
+                        book_id = await connection.fetchval(q, test_url, isbn, edition, price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type)
                 return self.write_api_response(book_id)
 
             elif action == "save_book_project_activities_tracking":
@@ -212,7 +213,7 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, price::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
+                        SELECT ID, test_url, isbn, edition, price::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
@@ -242,7 +243,8 @@ class ManageBookOperations(BaseHandler):
                         'total_pages_in_book': res['total_pages_in_book'],
                         'all_merged_pdf_files': '',
                         'info_last_updated': res['info_last_updated'],
-                        'content_last_updated': res['content_last_updated']
+                        'content_last_updated': res['content_last_updated'],
+                        'book_type': res['book_type']
                     }
                     if res['cover_page_data'] != "":
                         response_ds['cover_page_data'] = escape.json_decode(res['cover_page_data'])
@@ -373,6 +375,43 @@ class ManageBookOperations(BaseHandler):
                         }
 
                     return self.write_api_response(response_ds)
+
+            elif action == 'get_l5_topic_list':
+                '''
+                This action is used to get the list of topic ids which are used in that L5
+                '''
+                l5_id = int(self.get_argument('l5_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT EGQTM.que_topic_id, EGQT.tag_name FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_global_question_tags AS EGQT ON EGQT.ID = EGQTM.que_topic_id
+                        WHERE l5_id = $1
+                        GROUP BY EGQTM.que_topic_id, EGQT.tag_name;
+                        '''
+                    db_result_topic_ids = await connection.fetch(q, l5_id)
+
+                response_ds = dict()
+                for _ in db_result_topic_ids:
+                    response_ds[_['que_topic_id']] = _['tag_name']
+
+                return self.write_api_response(response_ds)
+
+            elif action == 'get_article_data':
+                '''
+                This action is used to get the article of any topic id
+                '''
+                tag_id = int(self.get_argument('tag_id'))
+                lang_id = int(self.get_argument('lang_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
+                    db_result_article_data = await connection.fetchrow(q, tag_id)
+
+                response_ds = dict()
+                if db_result_article_data != None:
+                    response_ds['tag_name'] = db_result_article_data['tag_name']
+                    response_ds['article_data'] = db_result_article_data['article_data']
+
+                return self.write_api_response(response_ds)
 
             return self.write_api_response('', False, 'Invalid data!')
 

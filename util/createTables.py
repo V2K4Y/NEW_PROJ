@@ -2942,6 +2942,9 @@ Stores records of Books
     • flipkart_pod_status   : Store the status of flipkart POD, that a particular book is available or not at flipkart.
     • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
     • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
+    • book_type             : Store the type of book. Following are the book type with their Integer Keys:
+                            1. l2_wise     : 1
+                            2. topic_wise  : 2
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -2970,6 +2973,7 @@ CREATE TABLE eg_book_details(
     flipkart_pod_status BOOLEAN,
     info_last_updated TIMESTAMP WITH TIME ZONE,
     content_last_updated TIMESTAMP WITH TIME ZONE,
+    book_type INTEGER NOT NULL,
     l2_id REFERENCES eg_exams(ID),
     PRIMARY KEY (ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
