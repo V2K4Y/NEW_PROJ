@@ -30,6 +30,9 @@
             margin-top: 1em;
         }
     }
+    .select2-selection__rendered {
+        text-align: left;
+    }
 
 </style>
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
@@ -95,9 +98,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-12 col-md-8">
+                <div class="col-sm-12 col-md-11">
                     <!-- TEST DETAILS -->
-                    <div class="card card_002" style="display: none;">
+                    <div class="card text-center card_002" style="display: none;">
                         <div class="card-header">
                             <i class="fa fa-edit"></i> Test Details
                         </div>
@@ -106,14 +109,14 @@
                                 <label class="col-md-3 col-form-label">Test Name</label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
-                                    <div class="text-muted small">Name of test displayed to user.</div>
+                                    <div class="text-muted small" style="text-align:left">Name of test displayed to user.</div>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label class="col-md-3 col-form-label">Test Duration</label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="duration" name="duration" min="0" max="14400" step="1" placeholder="Enter time in minutes" required>
-                                    <div class="text-muted small">Test duration in minutes.</div>
+                                    <div class="text-muted small" style="text-align:left">Test duration in minutes.</div>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -121,26 +124,26 @@
                                 <div class="col-md-9">
                                     <select class="form-control" id="lang_supported" name="lang_supported" size="3" multiple="" required>
                                     </select>
-                                    <div class="text-muted small">Questions have to be uploaded in the languages you will select here.</div>
+                                    <div class="text-muted small" style="text-align:left">Questions have to be uploaded in the languages you will select here.</div>
                                 </div>
                             </div>
-                            <div class="form-group row">
-                                <label class="col-md-3 col-form-label" for="enable_sec_timing">Disable Partial Marking</label>
-                                <div class="col-md-9">
+                            <div class="form-group row" id="disable_partial_marking_div">
+                                <label class="col-md-3 col-form-label" for="disable_partial_marking">Disable Partial Marking</label>
+                                <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="disable_partial_marking" name="disable_partial_marking" value="1">
                                     <div class="text-muted small">Disable partial marking for the test. For multi-select question if no wrong answer is marked and its not exactly same as the original answers.</div>
                                 </div>
                             </div>
-                            <div class="form-group row">
+                            <div class="form-group row" id="enable_sec_timing_div">
                                 <label class="col-md-3 col-form-label" for="enable_sec_timing">Enable Sectional Timing</label>
-                                <div class="col-md-9">
+                                <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="enable_sec_timing" name="enable_sec_timing" value="1" onclick="toggleTestDuration();">
                                     <div class="text-muted small">Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.</div>
                                 </div>
                             </div>
-                            <div class="form-group row">
+                            <div class="form-group row" id="enable_optional_sec_div"> 
                                 <label class="col-md-3 col-form-label" for="enable_optional_sec">Enable Optional Section</label>
-                                <div class="col-md-9">
+                                <div class="col-md-9" style="text-align:left">
                                     <input type="checkbox" id="enable_optional_sec" name="enable_optional_sec" value="1" onclick="toggleOptionalSection();">
                                     <div class="text-muted small">Enable optional sectional feature for the test. You will be able to mark some of the sections as optional, and student can choose among the optional section(s) they want to attempt. For sections that are not marked "optional" will be compulsory to attempt.</div>
                                 </div>
@@ -149,19 +152,19 @@
                                 <label class="col-md-3 col-form-label" for="mn_non_comp">Minimum Optional Sections To Attempt</label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mn_non_comp" name="mn_non_comp" min="1" max="10" step="1">
-                                    <div class="text-muted small">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
+                                    <div class="text-muted small" style="text-align:left">Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.</div>
                                 </div>
                             </div>
                             <div class="form-group row" id="mncs" style="display:none;">
                                 <label class="col-md-3 col-form-label" for="mx_non_comp">Maximum Optional Sections Attemptable</label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="number" id="mx_non_comp" name="mx_non_comp" min="1" max="10" step="1">
-                                    <div class="text-muted small">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
+                                    <div class="text-muted small" style="text-align:left">Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.</div>
                                 </div>
                             </div>
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-warning" type="button" onclick="addSection()">
+                            <button class="btn btn-sm btn-warning" id="add_section_btn" type="button" onclick="addSection()">
                                 <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Add Section</span>
                             </button>
                         </div>
@@ -186,6 +189,7 @@
                     </div>
                 </div>
             </div>
+            <input type="hidden" id="mode" name="mode" value="">
         </form>
     </div>
 </div>
@@ -238,12 +242,12 @@
                                 </tr>
                             </table>
                         </li>
-                        <li>
+                        <li id="multiple_marks_msg_li">
                             <div style="font-weight: bold;">If multiple mark variations exist per section, it should be comma separated.
                             </div>
                             For example: <span style="border: 1px solid; padding: 0 5px;">1.25, 2</span>
                         </li>
-                        <li>
+                        <li id="non_comp_msg_li">
                             <div style="font-weight: bold;">
                                 <div>
                                     <img src="data:image/png;base64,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" alt="non_compulsory_section" />

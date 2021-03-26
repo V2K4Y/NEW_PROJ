@@ -1,10 +1,16 @@
 // ###################################
-SEC_COUNT = 0
-LANG_MAP = {}
-window.onload = init();
+let SEC_COUNT = 0;
+let LANG_MAP = {};
+let QUE_TAG_COUNT = 0;
+let QUE_TAG_HTML = "";
+let MODE = "";
+let TAG_DIFFICULTY_MAPPING = [];
+
+window.onload = init;
 // ###################################
 
 function init() {
+    modeSelector();
     updateL0("L4");
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
@@ -14,10 +20,23 @@ function init() {
     });
 }
 
+function modeSelector() {
+    // In this function we check in which mode the test creation page is loaded and accordingly hide some elements from the page
+    let urlParams = new URLSearchParams(window.location.search);
+    MODE = urlParams.get('mode');
+    if(MODE === "test_by_question_topic") {
+        $('#lang_supported').prop('multiple', false);          // Currently allowing only one language for question tag tests.
+        $('#mode').val("test_by_question_topic");
+        $('#disable_partial_marking_div, #enable_sec_timing_div, #enable_optional_sec_div, #multiple_marks_msg_li, #non_comp_msg_li').hide();
+        $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
+        $('#test').removeClass('active');
+    }
+}
+
 function updateLanguage() {
     // Initialize the select options with supported languages. Later it is to be obtained through API call.
-    var html = "";
-    for (var key in LANG_MAP) {
+    let html = "";
+    for (let key in LANG_MAP) {
         html += `<option value="${key}">${LANG_MAP[key]}</option>`;
     }
     document.getElementById('lang_supported').innerHTML = html;
@@ -58,19 +77,18 @@ function addSection() {
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
                 <div class="form-group row">
-                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                    <div class="col-md-8">
+                    <label class="col-md-3 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <div class="col-md-9">
                         ${elem}
                         ${text_label ? `<div class="text-muted small" style="text-align:left">${text_label}</div>`: ''}
                     </div>
-                </div>
-                `;
+                </div>`;
         }
-        var selected_languages = getSelectLanguages();
+        let selected_languages = getSelectLanguages();
         // Incrementally ask for all languages section name
-        var html = "";
-        var input_name = ""; var text_visible = ""; var text_placeholder = "";
-        for (var idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
+        let html = "";
+        let input_name = ""; let text_visible = ""; let text_placeholder = "";
+        for (let idx_lang = 0; idx_lang < selected_languages.length; ++idx_lang) {
             input_name = `sect_name_${SEC_COUNT}_${selected_languages[idx_lang]}`;
             text_visible = `Section Name (${LANG_MAP[selected_languages[idx_lang]]})`;
             text_placeholder = "Enter name";
@@ -80,30 +98,30 @@ function addSection() {
         // +ve marks
         html += `
             <div class="form-group row">
-                <label class="col-md-4 col-form-label">Positive Marks</label>
-                <div class="col-md-8">
+                <label class="col-md-3 col-form-label">Positive Marks</label>
+                <div class="col-md-9">
                     <div class="input-group">
                         <select class="form-control question_marks" multiple="true" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks for correct answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
         // -ve marks
         html += `
             <div class="form-group row">
-                <label class="col-md-4 col-form-label">Negative Marks</label>
-                <div class="col-md-8">
+                <label class="col-md-3 col-form-label">Negative Marks</label>
+                <div class="col-md-9">
                     <div class="input-group">
                         <select class="form-control question_marks" multiple="true" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key. Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
-            // Section time (optional)
+        // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
             input_name = `sec_time_${SEC_COUNT}`;
@@ -111,46 +129,23 @@ function addSection() {
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
 
-        var l3_question_tags_html = '';
-        $.ajax({
-            url: '/wl_admin/content/add_test',
-            dataType: 'json',
-            async: false,
-            data: {
-                action: 'get_l3_question_tags',
-                l3_id: $('#L3').val(),
-            },
-        })
-        .done(function(resp) {
-            if(resp.status) {
-                $.each(resp.result.data, function(index, tags) {
-                    l3_question_tags_html += `<option selected value="${tags}">${tags}</option>`;
-                });
-            }
-        })
-        
-        html += `
-            <div class="form-group row">
-                <label class="col-md-4 col-form-label">Question Tags</label>
-                <div class="col-md-8">
-                    <div class="input-group">
-                        <select class="form-control question_tags" multiple="true" name="sect_topic_${SEC_COUNT}" disabled>
-                        ${l3_question_tags_html}
-                        </select>
-                    </div>
-                    <div class="text-muted small" style="text-align:left">Add or Delete question tags. Question tags are markers that can be associated with a question. Tags provided here will later be shown in the Question Edit / Insert interface for tagging.</div>
-                </div>
-            </div>`;
-
-        // shuffling
-        input_name = `disable_shuffling_${SEC_COUNT}`;
-        text_visible = `Disable Shuffling`;
-        html += getInputBox(input_name, text_visible, '', 'checkbox');
-        if ($('#enable_optional_sec').prop("checked")) {
-            // Mark as non-compulsory
-            input_name = `non_compulsory_${SEC_COUNT}`;
-            text_visible = `Mark as Non-Compulsory`;
+        if(MODE === null) {
+            // Show shuffling only if test creation mode is old one.
+            input_name = `disable_shuffling_${SEC_COUNT}`;
+            text_visible = `Disable Shuffling`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
+            if ($('#enable_optional_sec').prop("checked")) {
+                // Mark as non-compulsory
+                input_name = `non_compulsory_${SEC_COUNT}`;
+                text_visible = `Mark as Non-Compulsory`;
+                html += getInputBox(input_name, text_visible, '', 'checkbox');
+            }
+        } else {
+            // Add Questions button
+            html += `
+                <button class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="getQuestionTags();">
+                    <i class="fa fa-plus"></i>&nbsp; Add Questions
+                </button>`;
         }
 
         $('.test_detail').append(html);         // Append html
@@ -159,40 +154,224 @@ function addSection() {
         alert("Max allowed section is 10");
     }
     SEC_COUNT += 1;
+    if(SEC_COUNT === 1 && MODE === "test_by_question_topic") {
+        // Currently we only allow one section to be added if mode is with questions
+        $('#add_section_btn').hide();
+    }
+}
+
+function getQuestionTags() {
+    // General existing form checks
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+
+    // We add the header row html only if add questions button is clicked first time
+    if(QUE_TAG_COUNT === 0) {
+        let question_tags_header_html = `
+            <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
+            <div class="form-group row" id="que_tag_header">
+                <label class="col-md-2 offset-md-1 text-center">
+                    <div>
+                        <b>Tag names</b>
+                    </div>
+                </label>
+                <label class="col-md-2 text-center">
+                    <div>
+                        <b>Difficulty level</b>
+                    </div>
+                </label>
+                <label class="col-md-2 text-center">
+                    <div>
+                        <b>Available questions in selected tag</b>
+                    </div>
+                </label>
+                <label class="col-md-2 text-center">
+                    <div>
+                        <b>Questions to add in test</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>Confirm</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>Remove</b>
+                    </div>
+                </label>
+            </div>`;
+
+        let url = `/wl_admin/content/add_test?action=get_question_tags&l2_id=${$('#L2').val()}`;
+        $.get(url, function(response) {
+            if(response.status) {
+                if(response.result.data.length) {
+                    QUE_TAG_HTML = `<option value="" selected>None</option>`;
+                    $.each(response.result.data, function(idx, tag_data) {
+                        QUE_TAG_HTML += `<option value="${tag_data[0]}">${tag_data[1]}</option>`;
+                    });
+                    $('.test_detail .btn:last').before(question_tags_header_html);
+                    addTagRow();
+                    QUE_TAG_COUNT += 1;
+                } else {
+                    generateAlert(false, "No Question tags available for selected L2.");
+                }
+            } else {
+                generateAlert(false, response.msg);
+            }
+        });
+    } else {
+        addTagRow();
+        QUE_TAG_COUNT += 1;
+    }
+}
+
+function addTagRow() {
+    if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
+        return generateAlert(false, "Please submit previous question selections first.");
+    }
+    // Don't add row if all tags are already used.
+    if(TAG_DIFFICULTY_MAPPING.length === ($('#que_tags_0 option').length - 1) && TAG_DIFFICULTY_MAPPING.length != 0) {
+        return generateAlert(false, "All question tags already selected!");
+    }
+    let difficulty_dropdown_html = `
+        <option value="" selected>Any</option>
+        <option value="0">Easy</option>
+        <option value="1">Medium</option>
+        <option value="2">Hard</option>`;
+
+    let tag_row_html = `
+        <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
+            <div class="col-md-2 offset-md-1">
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required>${QUE_TAG_HTML}</select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${QUE_TAG_COUNT}" disabled>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${QUE_TAG_COUNT}" type="number" min="1" required>
+            </div>
+            <div class="col-md-1">
+                <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp; Confirm
+                </button>
+            </div>
+            <div class="col-md-1">
+                <button class="btn btn-sm btn-danger" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp; Remove
+                </button>
+            </div>
+        </div>`;
+
+    $('.test_detail .btn:last').before(tag_row_html);
+    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
+        $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
+    });
+}
+
+function updateQuestions(tag_row) {
+    let url = `/wl_admin/content/add_test?action=get_question_count`;
+    let tag_id = $(`#que_tags_${tag_row}`).val();
+    if (tag_id === "") {
+        generateAlert(false, "Please select Tag to get question count");
+        $(`#que_total_${tag_row}`).val("");
+        return;
+    }
+    let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
+    let data = {
+        "tag_id": tag_id,
+        "lang_supported": $('#lang_supported').val(),
+        "difficulty_level": difficulty_level
+    };
+    $.get(url, data, function(response) {
+        if(response.status) {
+            $(`#que_total_${tag_row}`).val(`${response.result.data}`);
+            $(`#que_required_${tag_row}`).attr("max", response.result.data);
+        }
+    });
+}
+
+function confirmQuestion(tag_row) {
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+    let combination_available = false;
+    let selected_tag = $(`#que_tags_${tag_row}`).val();
+    let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
+    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
+        if(isArrayEquivalent(array, [selected_tag, selected_difficulty])) {
+            generateAlert(false, "You have already selected this combination of Tag and Que Difficulty, Please change one of the fields to continue.");
+            combination_available = true;
+            return;
+        }
+    });
+    if(combination_available) {
+        return;
+    }
+    let total_questions = 0;
+    let total_questions_input_text = $(`#que_total_${tag_row}`).val();
+    if(total_questions_input_text) {
+        total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
+    } else {
+        generateAlert(false, "Please select a tag first to view total available questions.");
+        return;
+    }
+    if(total_questions === "0") {
+        generateAlert(false, "This tag does not have any questions available questions, please select a different tag");
+        return;
+    }
+
+    let selected_questions = $(`#que_required_${tag_row}`).val().trim();
+    if(selected_questions === "") {
+        generateAlert(false, "Please enter number of questions to include in test.");
+        return;
+    }
+    // Disable the input fiels
+    $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}`).prop('disabled', true);
+    // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
+    TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
+}
+
+function removeTagRow(tag_row) {
+    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
+        curr_row_arr = [$(`#que_tags_${tag_row}`).val(), $(`#que_difficulty_${tag_row}`).val()]
+        if(isArrayEquivalent(curr_row_arr, array)) {
+            TAG_DIFFICULTY_MAPPING.splice(idx, 1);
+        }
+    });
+    $(`#que_tag_div_${tag_row}`).remove();
+    QUE_TAG_COUNT -= 1;
+    if(QUE_TAG_COUNT === 0) {
+        $('#que_tag_header, #que_tag_hr').remove();
+    }
 }
 
 function initializeSelect2() {
-    $('.question_tags').select2({
-        tags: true,
-        tokenSeparators: [','],
-        multiple:true,
-        language: {
-            noResults: function(){
-                return "Create question Tags";
-            }
-        },
-    });
-
-
+    let multiple_allow = true;
+    if(MODE === "test_by_question_topic") {
+        multiple_allow = false;
+    }
     $('.question_marks').select2({               // Initialize Select2
         tags: true,
         tokenSeparators: [','],
-        multiple:true,
+        multiple: multiple_allow,
         language: {
             noResults: function(){
                 return "Enter positive decimal numbers only.";
             }
         },
     });
-
     $(document).on('keypress', '.select2-search__field', function () {
-        if($(this).closest('.input-group').find('select').hasClass('question_marks')) {
-            // Allow only integer and period.
-            $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
-            if((event.which < 48 || event.which > 57) && event.which != 46) {
-                generateAlert(false, "Please enter positive decimal number only.");
-                event.preventDefault();
-            }
+        $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
+        if((event.which < 48 || event.which > 57) && event.which != 46) {
+            generateAlert(false, "Please enter positive decimal number only.");
+            event.preventDefault();
         }
     });
 }
@@ -263,6 +442,12 @@ jQuery(function ($) {
 
 function formSubmit() {
     $('#myForm').submit();
+}
+
+// Below array function just compares that the two array contain the same values or not
+function isArrayEquivalent(a1, a2) {
+    return a1.map(function(val) { return a2.includes(val) }).every(Boolean) && 
+            a2.map(function(val) { return a1.includes(val) }).every(Boolean);
 }
 
 function submitCheck() {

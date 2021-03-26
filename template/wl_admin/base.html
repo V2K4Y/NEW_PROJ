@@ -126,10 +126,17 @@
                                         </a>
                                         <ul class="nav-dropdown-items">
                                             <li class="nav-item">
-                                                <a class="nav-link" href="/wl_admin/content/add_test">
+                                                <a class="nav-link" id="test" href="/wl_admin/content/add_test">
                                                     <i class="nav-icon icon-book-open"></i>Test
                                                 </a>
                                             </li>
+                                            {% if rdata.get('whitelabel_priviledge_client') %}
+                                            <li class="nav-item">
+                                                <a class="nav-link" id="test_by_question_topic" href="/wl_admin/content/add_test?mode=test_by_question_topic">
+                                                    <i class="nav-icon icon-book-open"></i>Test by Question Topic
+                                                </a>
+                                            </li>
+                                            {% end %}
                                             <li class="nav-item">
                                                 <a class="nav-link" href="/wl_admin/content/add_categories">
                                                     <i class="nav-icon icon-tag icons"></i>Categories
