@@ -1427,15 +1427,50 @@ class TaxonomyCreateL5(BaseHandler):
         if action is None:
             self.render("wl_admin/content/taxonomy_create_L5.html", rdata=self.eg_hosttable_meta)
 
-        elif action == "get_l3_question_tags":
-            l3_id = int(self.get_argument('l3_id'))
+        elif action == "get_question_tags":
+            l2_id = int(self.get_argument('l2_id'))
+            response_ds = list()
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT question_tags FROM eg_l3_tag_name_mapping WHERE l3_id = $1;'
-                db_result_question_tags = await connection.fetchval(q, l3_id)
+                q = '''
+                    SELECT EGQT.ID, EGQT.tag_name
+                    FROM eg_global_question_tags AS EGQT
+                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
+                    WHERE QTM.l2_id = $1;
+                    '''
+                db_result_tags = await connection.fetch(q, l2_id)
+            if db_result_tags:
+                response_ds = [[_['id'], _['tag_name']] for _ in db_result_tags]
 
-            question_tags = escape.json_decode(db_result_question_tags) if db_result_question_tags else list()
+            return self.write_api_response(response_ds)
 
-            return self.write_api_response(question_tags)
+        elif action == "get_question_count":
+            tag_id = int(self.get_argument('tag_id'))
+            difficulty_level = self.get_argument('difficulty_level', None)
+            lang_supported = int(self.get_argument('lang_supported'))
+            optional_q, optional_q_args = list(), list()
+            optional_argument_start_idx = 3
+
+            # CASE: difficulty_level
+            if difficulty_level:
+                difficulty_level = int(difficulty_level)
+                q = "difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(difficulty_level)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""
+
+            async with self.settings['pool'].acquire() as connection:
+                # In below query we are grouping by q_id so that same question ids don't get counted twice.
+                q = '''
+                    SELECT COUNT(1) OVER()
+                    FROM eg_global_question_tag_mapping
+                    WHERE que_topic_id = $1 AND lang_id = $2 %s
+                    GROUP BY q_id;
+                    ''' % mod_optional_q
+                que_count = await connection.fetchval(q, tag_id, lang_supported, *optional_q_args)
+            que_count = que_count if que_count is not None else 0
+            return self.write_api_response(que_count)
 
     @userLevel7
     async def post(self):
@@ -1465,201 +1500,269 @@ class TaxonomyCreateL5(BaseHandler):
 
         TODO: Move all the un-balanced keys to columns. This will help to sort tests into based from Database level
         '''
-        L4_id = self.get_body_argument('L4')
-        test_name = self.get_body_argument('test_name')
-        duration = self.get_body_argument('duration')
-        origin_source = self.get_body_argument('origin_source', None)
-        lang_supported = self.get_arguments('lang_supported')
-        disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
-        enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
-        enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
-        mn_non_comp = self.get_body_argument('mn_non_comp', None)
-        mx_non_comp = self.get_body_argument('mx_non_comp', None)
 
-        # Bevioural change based on "origin_source"
-        if origin_source is None:
-            '''
-            This implies a normal test creation via WL Admin dashboard.
-            It will not be visible, until the its explicitly marked by team to be published.
-            By default its in the state of "In Review"
-            '''
-            origin_source = str(self.current_user)
-            test_visibilty = 7
+        mode = self.get_body_argument('mode', None)
+
+        if mode == 'test_by_question_topic':
+            lang_supported = int(self.get_body_argument('lang_supported'))
+            # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
+            body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
+            del body_arguments['mode']
+            # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
+            que_dist_data_json = dict()          # Organize dictionary with l5, section, and question ids to forward to DynamicTestCreation
+            question_tags_count = 0
+            while True:
+                que_tag = self.get_body_argument('que_tags_%s' % question_tags_count, None)
+                # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
+                if que_tag is None:
+                    break
+                else:
+                    que_tag = int(que_tag)
+                difficulty_level = self.get_body_argument('que_difficulty_%s' % question_tags_count)
+                required_questions = int(self.get_body_argument('que_required_%s' % question_tags_count))
+                # Increase question_tag_count by one for next iteration
+                question_tags_count += 1
+
+                # It could be possible that we have que_tag but not difficulty_level, so we manage that by below optional_q
+                optional_q, optional_q_args, optional_arguments_start_idx = list(), list(), 4
+                if difficulty_level.isdigit():
+                    difficulty_level = int(difficulty_level)
+                    q = "AND difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
+                    optional_q.append(q); optional_q_args.append(difficulty_level)
+                optional_q = ' '.join(optional_q)
+
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT DISTINCT ON (q_id)
+                            l5_id, sec_id, q_id, que_topic_id
+                        FROM eg_global_question_tag_mapping
+                        WHERE que_topic_id = $1 AND lang_id = $2 %s
+                        LIMIT $3;
+                        ''' % optional_q
+                    db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
+
+                # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
+                for row in db_result_questions_data:
+                    if row['l5_id'] in que_dist_data_json:
+                        if row['sec_id'] in que_dist_data_json[row['l5_id']]:
+                            if row['q_id'] not in que_dist_data_json[row['l5_id']][row['sec_id']]['qid']:
+                                que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].append(row['q_id'])
+                        else:
+                            que_dist_data_json[row['l5_id']][row['sec_id']] = {
+                                "destination_section_id": 0,
+                                "qid": [row['q_id']]
+                            }
+                    else:
+                        que_dist_data_json[row['l5_id']] = {
+                            row['sec_id']: {
+                                "destination_section_id": 0,
+                                "qid": [row['q_id']]
+                            }
+                        }
+            # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
+            body_arguments['que_dist_data_json'] = escape.json_encode(que_dist_data_json)
+            dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create" % self.eg_hosttable_meta['fqdn']
+            cookie = {"eg_user": self.get_cookie("eg_user")}
+            async with aiohttp.ClientSession(cookies=cookie) as session:
+                resp = await session.post(dynamic_test_creation_url, data=body_arguments, allow_redirects=False)
+                if resp.status == 200:
+                    res_data = await resp.json()
+                    if res_data["status"] == False:
+                        return self.write(res_data["msg"])
+                    self.redirect("/wl_admin/content/add_test?mode=test_by_question_topic")
+                else:
+                    return self.write("<h1>Something went wrong while creating test, please try again later.</h1>")
+
         else:
-            '''
-            This belong to API input as "origin_source" argument was explicitly passed.
-            Following things should be known about it.
-                > "origin_source" should be non-numeric
-                    Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
-                    So API input has to explicitly mention the source name in non_numeric form
-            '''
-            # CHECK 1: L4 id should be numeric
-            if origin_source.isdigit():
-                return self.write("<h1>Supply non-numeric origin_source name</h1>")
-            # Currently the visibility is set to 7 as content team need to evaluate ones and only then imported test should go live
-            test_visibilty = 7
-
-        # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
-        if enable_optional_sec:
-            if mn_non_comp is None or not mn_non_comp.isdigit():
-                return self.write("<h1>Invalid minimum non-compulsory section</h1>")
-            if mx_non_comp is None or not mx_non_comp.isdigit():
-                return self.write("<h1>Invalid maximum non-compulsory section</h1>")
-            mn_non_comp = int(mn_non_comp)
-            mx_non_comp = int(mx_non_comp)
-
-        # CHECK 3: L4 id should be numeric
-        if not L4_id.isdigit():
-            return self.write("<h1>Invalid L4_id</h1>")
-        # CHECK 4: Verify all the keys in languages supported, with existing allowed
-        if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
-            return self.write("<h1>Invalid language choosen</h1>")
-        # CHECK 5: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
-        L4_id = int(L4_id)
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name=$1 AND section_id=$2;"
-                count = await connection.fetchval(q, test_name, L4_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
-                if count > 0:
-                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
-
-        # Generate as DS as per Database columns
-        '''
-        'test_name' that occurs inside 'qdata' should never be exposed / edited.
-        It was originally kept as the last link that holds the true name for the XXY datasource.
-        Hence that was meant for internal use only. For all the external appearences through website, ancestor 'test_name' has to be used.
-        For non XXY datasource, its of no significance.
-        '''
-        L5_DATA = {
-            'test_name': test_name,
-            'qdata': {
-                    'sec_details': [],
-                    'test_name': test_name,
-                    'test_id': uuid4().hex,
-                    'test_time': duration,
-                    'sec_timing': enable_sec_timing,
-                    'disable_partial_marking': disable_partial_marking
-                },
-            'answer': dict(),
-            'sect_data': dict(),
-            'duration': duration,
-            'section_id': int(L4_id)
-        }
-
-        if enable_optional_sec:
-            # If this key was passed, then its corrsponding keys should also be present
-            L5_DATA['qdata']['optional_sec'] = enable_optional_sec
-            L5_DATA['qdata']['mn_non_comp'] = mn_non_comp
-            L5_DATA['qdata']['mx_non_comp'] = mx_non_comp
-
-        # Section count is variable. So keep iterating until the next in pattern is not found.
-        sec_details, sec_count = [], 0
-        while True:
-            sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
-            mark_pos = self.get_body_arguments('mark_pos_%s' % sec_count)
-            mark_neg = self.get_body_arguments('mark_neg_%s' % sec_count)
-            shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
-            sec_topic = self.get_body_arguments('sect_topic_%s' % sec_count)
-            sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
-            non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
-
-            # While editing a topic, new topic will be inserted by taking id as the max of currently existing id + 1 i.e., topic_new_id = max(existing_topic_ids) + 1
-            sec_topic = {idx: topic.strip() for idx, topic in enumerate(sec_topic)}
-
-            # Conversions 2.
-            #   > First convert to float. (This will preserve any default decimals)
-            #   > Then check if its integer.
-            #       > If integer, then convert to integer
-            #       > Else, round the float to 2 decimal places
-            try:
-                mark_pos_variations = [float(mp) for mp in mark_pos]
-                mark_neg_variations = [float(mp) for mp in mark_neg]
-            except:
-                return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
-            # Pos Marks check
-            for idx_mp, mp in enumerate(mark_pos_variations):
-                if mp < 0:
-                    return self.write("<h1>+ve marks cannot be negative.</h1>")
-                else:
-                    if mp.is_integer():
-                        mark_pos_variations[idx_mp] = int(mp)
-                    else:
-                        mark_pos_variations[idx_mp] = round(mp, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-            # Neg Marks check
-            for idx_mn, mn in enumerate(mark_neg_variations):
-                if mn < 0:
-                    return self.write("<h1>-ve marks cannot be negative.</h1>")
-                else:
-                    if mn.is_integer():
-                        mark_neg_variations[idx_mn] = int(mn)
-                    else:
-                        mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-            # Append
-            if enable_optional_sec:
-                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, sec_topic, shuffling, sec_time, non_comp])
+            # Follow old flow if mode argument is blank or None
+            L4_id = self.get_body_argument('L4')
+            test_name = self.get_body_argument('test_name')
+            duration = self.get_body_argument('duration')
+            origin_source = self.get_body_argument('origin_source', None)
+            lang_supported = self.get_arguments('lang_supported')
+            disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
+            enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
+            enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
+            mn_non_comp = self.get_body_argument('mn_non_comp', None)
+            mx_non_comp = self.get_body_argument('mx_non_comp', None)
+            # Bevioural change based on "origin_source"
+            if origin_source is None:
+                '''
+                This implies a normal test creation via WL Admin dashboard.
+                It will not be visible, until the its explicitly marked by team to be published.
+                By default its in the state of "In Review"
+                '''
+                origin_source = str(self.current_user)
+                test_visibilty = 7
             else:
-                sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, sec_topic, shuffling, sec_time])
-            sec_count += 1
+                '''
+                This belong to API input as "origin_source" argument was explicitly passed.
+                Following things should be known about it.
+                    > "origin_source" should be non-numeric
+                        Numeric names are reserved because it would imply the user id of the person creating test using WL Admin dashboard.
+                        So API input has to explicitly mention the source name in non_numeric form
+                '''
+                # CHECK 1: L4 id should be numeric
+                if origin_source.isdigit():
+                    return self.write("<h1>Supply non-numeric origin_source name</h1>")
+                # Currently the visibility is set to 7 as content team need to evaluate ones and only then imported test should go live
+                test_visibilty = 7
 
-            # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
-            if sec_count > 18:
-                return self.write("<h1>Total sections cannot be more than 18</h1>")
+            # CHECK 2: If "enable_optional_sec" is True, "mn_non_comp" & "mx_non_comp" should be present
+            if enable_optional_sec:
+                if mn_non_comp is None or not mn_non_comp.isdigit():
+                    return self.write("<h1>Invalid minimum non-compulsory section</h1>")
+                if mx_non_comp is None or not mx_non_comp.isdigit():
+                    return self.write("<h1>Invalid maximum non-compulsory section</h1>")
+                mn_non_comp = int(mn_non_comp)
+                mx_non_comp = int(mx_non_comp)
 
-            # Check if next marks exists
-            next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
-            if next_name is None:
-                break
+            # CHECK 3: L4 id should be numeric
+            if not L4_id.isdigit():
+                return self.write("<h1>Invalid L4_id</h1>")
+            # CHECK 4: Verify all the keys in languages supported, with existing allowed
+            if not all(map(lambda x: x in self.settings['languages_supported'], lang_supported)):
+                return self.write("<h1>Invalid language choosen</h1>")
+            # CHECK 5: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
+            L4_id = int(L4_id)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_tests WHERE test_name = $1 AND section_id = $2;"
+                    count = await connection.fetchval(q, test_name, L4_id)
+                    self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % test_name)
+                    if count > 0:
+                        return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (test_name, L4_id))
 
-        for sd in sec_details:
-            sec_id = uuid4().hex
-            per_sect_qdata = {
-                'sec_id': sec_id,
-                'sec_name': sd[0],
-                'sec_questions': [],
-                'shuffling': sd[4]
+            # Generate as DS as per Database columns
+            '''
+            'test_name' that occurs inside 'qdata' should never be exposed / edited.
+            It was originally kept as the last link that holds the true name for the XXY datasource.
+            Hence that was meant for internal use only. For all the external appearences through website, ancestor 'test_name' has to be used.
+            For non XXY datasource, its of no significance.
+            '''
+            L5_DATA = {
+                'test_name': test_name,
+                'qdata': {
+                        'sec_details': [],
+                        'test_name': test_name,
+                        'test_id': uuid4().hex,
+                        'test_time': duration,
+                        'sec_timing': enable_sec_timing,
+                        'disable_partial_marking': disable_partial_marking
+                    },
+                'answer': dict(),
+                'sect_data': dict(),
+                'duration': duration,
+                'section_id': int(L4_id)
             }
-
-            if len(sec_topic) > 0:
-                per_sect_qdata['sec_topic'] = sd[3]
 
             if enable_optional_sec:
-                per_sect_qdata['non_comp'] = sd[6]
+                # If this key was passed, then its corrsponding keys should also be present
+                L5_DATA['qdata']['optional_sec'] = enable_optional_sec
+                L5_DATA['qdata']['mn_non_comp'] = mn_non_comp
+                L5_DATA['qdata']['mx_non_comp'] = mx_non_comp
 
-            if enable_sec_timing:
-                per_sect_qdata['sec_time'] = sd[5]
-            # Update qdata
-            L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
-            # Update sect_data
-            L5_DATA['sect_data'][sec_id] = {
-                'max_marks': 0,
-                'q_count': 0,
-                'dist_pos': [],
-                'dist_neg': [],
-                'slug_pos': sd[1],
-                'slug_neg': sd[2]
-            }
-            # Update answer
-            L5_DATA['answer'][sec_id] = dict()
+            # Section count is variable. So keep iterating until the next in pattern is not found.
+            sec_details, sec_count = [], 0
+            while True:
+                sec_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sec_count, ls)) for ls in lang_supported}
+                mark_pos = self.get_body_arguments('mark_pos_%s' % sec_count)
+                mark_neg = self.get_body_arguments('mark_neg_%s' % sec_count)
+                shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
+                sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
+                non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
 
-        # Update in database
-        L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
-        L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
-        L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
+                # Conversions 2.
+                #   > First convert to float. (This will preserve any default decimals)
+                #   > Then check if its integer.
+                #       > If integer, then convert to integer
+                #       > Else, round the float to 2 decimal places
+                try:
+                    mark_pos_variations = [float(mp) for mp in mark_pos]
+                    mark_neg_variations = [float(mp) for mp in mark_neg]
+                except:
+                    return self.write("<h1>Invalid marks in section name: %s</h1>" % next(iter(sec_name.values())))
+                # Pos Marks check
+                for idx_mp, mp in enumerate(mark_pos_variations):
+                    if mp < 0:
+                        return self.write("<h1>+ve marks cannot be negative.</h1>")
+                    else:
+                        if mp.is_integer():
+                            mark_pos_variations[idx_mp] = int(mp)
+                        else:
+                            mark_pos_variations[idx_mp] = round(mp, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                # Neg Marks check
+                for idx_mn, mn in enumerate(mark_neg_variations):
+                    if mn < 0:
+                        return self.write("<h1>-ve marks cannot be negative.</h1>")
+                    else:
+                        if mn.is_integer():
+                            mark_neg_variations[idx_mn] = int(mn)
+                        else:
+                            mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                # Append
+                if enable_optional_sec:
+                    sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time, non_comp])
+                else:
+                    sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
+                sec_count += 1
 
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Update eg_tests
-                q = "INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                L5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
-                self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % L5_id)
-                # Update eg_testmeta
-                q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
-                await connection.execute(q, L5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
-                self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % L5_id)
-        # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
-        # In case you modify it please update the logic in that place as well.
-        self.redirect("/wl_admin/content/add_test")
+                # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
+                if sec_count > 18:
+                    return self.write("<h1>Total sections cannot be more than 18</h1>")
+
+                # Check if next marks exists
+                next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
+                if next_name is None:
+                    break
+
+            for sd in sec_details:
+                sec_id = uuid4().hex
+                per_sect_qdata = {
+                    'sec_id': sec_id,
+                    'sec_name': sd[0],
+                    'sec_questions': [],
+                    'shuffling': sd[4]
+                }
+
+                if enable_optional_sec:
+                    per_sect_qdata['non_comp'] = sd[6]
+
+                if enable_sec_timing:
+                    per_sect_qdata['sec_time'] = sd[5]
+                # Update qdata
+                L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
+                # Update sect_data
+                L5_DATA['sect_data'][sec_id] = {
+                    'max_marks': 0,
+                    'q_count': 0,
+                    'dist_pos': [],
+                    'dist_neg': [],
+                    'slug_pos': sd[1],
+                    'slug_neg': sd[2]
+                }
+                # Update answer
+                L5_DATA['answer'][sec_id] = dict()
+
+            # Update in database
+            L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
+            L5_DATA['sect_data'] = escape.json_encode(L5_DATA['sect_data'])
+            L5_DATA['answer'] = escape.json_encode(L5_DATA['answer'])
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Update eg_tests
+                    q = "INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                    new_l5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
+                    self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % new_l5_id)
+                    # Update eg_testmeta
+                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
+                    self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % new_l5_id)
+
+            # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
+            # In case you modify it please update the logic in that place as well.
+            self.redirect("/wl_admin/content/add_test")
 
 
 class ContentEditTestProperties(BaseHandler):
@@ -2253,8 +2356,33 @@ class DynamicTestCreation(BaseHandler):
                         sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
                         sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
                         sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
-                    # To account for questions in multiple language we do below calculation
-                    total_question_count = total_question_count * len(new_l5_ds['lang_supported'])
+
+                    # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
+                    for section in new_l5_ds['qdata']['sec_details']:
+                        # Loop over questions to delete extra lang questions
+                        for que_node in section['sec_questions']:
+                            lang_available = list(que_node['que'].keys())
+                            # Get language codes to delete for question
+                            lang_delete = list(set(lang_supported) ^ set(lang_available))
+                            for lang in lang_delete:
+                                # Delete que for language
+                                que_node['que'].pop(lang)
+                        if test_has_passages:
+                            # Loop over passages to delete extra lang answers
+                            for passage_node in section['passages']:
+                                for passage in passage_node:
+                                    lang_available = list(passage.keys())
+                                    lang_delete = list(set(lang_supported) ^ set(lang_available))
+                                    for lang in lang_delete:
+                                        passage.pop(lang)
+                    # Loop over answers to delete extra lang answers
+                    for answer_node in new_l5_ds['answer'].values():
+                        for answer in answer_node.values():
+                            lang_available = list(answer.keys())
+                            lang_delete = list(set(lang_supported) ^ set(lang_available))
+                            for lang in lang_delete:
+                                answer.pop(lang)
+
                     # Update database
                     new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
