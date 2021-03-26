@@ -42,29 +42,25 @@ async def getMailSubjectMessage(connection, shortcodes, notification_id, eg_host
     if test_msg_id is not None:
         # Test mail
         q = "SELECT subject, message FROM eg_notification_messages WHERE ID=$1;"
-        res = await connection.fetchrow(q, test_msg_id)
+        db_result_notification_messages = await connection.fetch(q, test_msg_id)
     else:
-        # Live mail
-        ######################################################################################################################
-        # For B2B mails, make the eg_hosttable_prefix as 1 (priviledged client id), while choosing the message.
-        # This means that only our created mails will be sent to clients. Currently this is done to prevent copying same notification message for all clients.
-        # And because its done locally in this fucntion only, it implies that message will be ours, but shortcodes will be for the WL Client
-        q = "SELECT audience_name FROM eg_notifications WHERE ID=$1;"
-        audience_name = await connection.fetchval(q, notification_id)
-        if audience_name in ['USER', 'COMPANY_ADMIN', 'AFFILIATE', 'EDUGORILLA']:
-            eg_hosttable_prefix = 1
-        ######################################################################################################################
         q = '''
             SELECT subject, message
             FROM eg_notification_messages AS NM
-            WHERE notification_id=$1 AND NM.origin_wl_id=$2 AND NM.enabled=true;
+            WHERE notification_id=$1 AND NM.origin_wl_id = ANY($2::INT[]) AND NM.enabled = TRUE
+            ORDER BY NM.origin_wl_id DESC;
             '''
-        res = await connection.fetchrow(q, notification_id, eg_hosttable_prefix)
-    if res:
+        db_result_notification_messages = await connection.fetch(q, notification_id, [1, eg_hosttable_prefix])
+
+    if len(db_result_notification_messages):
+        # The idea of 0 index is linked with the idea of "ORDER BY NM.origin_wl_id DESC" logic, which implies that
+        # when we haven't defined a custom message for a client, then we should fallback to the notifiction message defined by EduGorilla.
+        # Hence when a message is defined for a client the first index will have client's message, and 2nd will be for edugorilla, and when no message is defined then EduGorilla message will be at 1st index.
+        db_result_message_to_use = db_result_notification_messages[0]
         # This is partial mail data as it lacks 'to' & 'from', which will be updated later
         partial_mail_data = {
-            'subject': preProcessor(shortcodes, res['subject']),
-            'message': preProcessor(shortcodes, res['message'])
+            'subject': preProcessor(shortcodes, db_result_message_to_use['subject']),
+            'message': preProcessor(shortcodes, db_result_message_to_use['message'])
             }
         return partial_mail_data
     # return None is important, as its explicitly checked
