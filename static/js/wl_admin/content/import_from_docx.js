@@ -3,7 +3,23 @@ window.onload = init();
 let SECTION_COUNT = 1;
 
 function init() {
+    updateLanguage();
     getImportStatus();
+}
+
+function updateLanguage() {
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        let LANG_MAP = {};
+        for(var key in json_data) {
+            LANG_MAP[key] = json_data[key]['fullname'];
+        }
+        // Initialize the select options with supported languages. Later it is to be obtained through API call.
+        let html = "";
+        for (let key in LANG_MAP) {
+            html += `<option value="${key}">${LANG_MAP[key]}</option>`;
+        }
+        document.getElementById('lang_supported').innerHTML = html;
+    });
 }
 
 function getImportStatus(){
