@@ -3,6 +3,8 @@ window.onload = init();
 let SECTION_COUNT = 1;
 
 function init() {
+    updateL0("L4");
+    $('.card_001').fadeIn(500);
     updateLanguage();
     getImportStatus();
 }
