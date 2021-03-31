@@ -557,7 +557,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # onlinebankgyan.com
         427: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [],
+            'exclude_packages': [2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143, 2144],
             'package_owned_ranges': [
                 *all_l2_packages
             ]
