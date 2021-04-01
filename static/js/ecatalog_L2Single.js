@@ -87,13 +87,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	});
 	$scope.exam_title = "";
 	$scope.exam_card_desc = "";
+	$scope.show_individually = false;
+	$scope.current_article_index = 0;
 	$scope.slide_to_next_heading = function (arg, id) {
-		
 		$scope.exam_title = arg.sidebar_title;
 		$scope.exam_card_desc = arg.card_desc;
 		$(".sidebar_about").removeClass("active");
 		$(`#${id}`).addClass("active");
 		$scope.goToUnlock(id);
+	}
+	$scope.showArticle = function(indexNo){
+		$scope.current_article_index = indexNo;
 	}
 	$scope.min_converter = function(sec_) {
 		let min = Math.floor(sec_/60);
@@ -177,6 +181,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			let data = result.data;
 			if (data.status) {
 				data = data.result.data;
+				$scope.show_individually = data.show_article_individually;
 				if (subject_name === "all") {
 					$scope.all_test = data;
 					$scope.quizes=$scope.all_test.quizes;
@@ -731,7 +736,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}, 500);
 	}
 	$scope.transformSpace = function(data) {
-		return data ? data.replace(/ /g, '_') : data;
+		return data ? data.replace(/[^a-zA-Z0-9]/g,'_') : data;
 	}
 	$scope.parseYourJSON = function (arg) {
 		return arg ? JSON.parse(arg) : arg;
