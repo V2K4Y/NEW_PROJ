@@ -3895,13 +3895,13 @@ class GlobalTagging(BaseHandler):
                 optional_q.append(q); optional_q_args.append(tag_name)
 
             if has_article == '1':
-                # Search for the global tag with article
-                q = "article_data IS NOT NULL"
-                optional_q.append(q);
+                # Search for the global tag with article (Idea is to show tag having at-least 1 article)
+                q = "(article_data_1 IS NOT NULL OR article_data_2 IS NOT NULL)"
+                optional_q.append(q)
             elif has_article == '0':
-                # Search for the global tag without article
-                q = "article_data IS NULL"
-                optional_q.append(q);
+                # Search for the global tag without article (Idea is to show tag having 0 article)
+                q = "(article_data_1 IS NULL AND article_data_2 IS NULL)"
+                optional_q.append(q)
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
