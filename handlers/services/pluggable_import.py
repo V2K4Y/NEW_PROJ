@@ -18,6 +18,7 @@ L0=""
 L1=""
 L2=""
 L3=""
+L4=""
 
 grd_L2_name="*"
 grd_L3_name="*"
@@ -78,9 +79,6 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		all_image_files = all_image_files + image_files
 	cookies = { "eg_user":user_cookie }
 	data = { "L0":L0, "L1":L1, "L2":L2, "L3":L3, "L4":L4, "L5":L5, "L5_Section": L5_Section, "max_marks": positiveMarks, "neg_marks": negativeMarks, "question": question, "explanation":explanation, "lang_code": str( lang_code ) }
-	# print( answer_type )
-	# print( "options = " )
-	# print( options )
 	if answer_type == "single_select" :
 		print( "answer type is single " )
 		# squashing five options into four
@@ -130,17 +128,11 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		data["edit_delete_passage"] = 1
 		
 	global url
-	# print( url )
-	print( json.dumps( data ) )
-	# print( cookies )
-	# print( data['explanation'] )
 	if len( all_image_files ) > 0:
 		r=requests.post( url, cookies=cookies, data=data, files=all_image_files )
 	else:
 		r=requests.post( url, cookies=cookies, data=data )
 	# responded_cookie=r.cookies
-	# print( r.status_code )
-	# print( r.text )
 	# input( "Enter Something" )
 	if "<html" not in r.text :
 		raise Exception( 'Exception occured = '+ r.text )
@@ -204,10 +196,6 @@ def is_grd_check_L1_name_L2_name_correct( file_content ):
 	global grd_L2_name
 	global grd_L3_name
 	global grd_exam_name
-	# print( grd_L2_name )
-	# print( grd_L3_name )
-	# print( L2_name )
-	# print( L3_name )
 	if ( grd_L2_name != "*" and grd_L2_name not in L2_name ):
 		return False
 	if ( grd_L3_name != "*" and grd_L3_name not in L3_name ):
@@ -248,15 +236,12 @@ def create_exams_and_sections_for_exams( file_content ):
 	global L1
 	global L2
 	global L3
+	global L4
 	global hindi_only
 	global english_only
 	global create_new_L4_if_exists
 	global create_defined_L4_name
 	global defined_L4_name
-	print( "L0 = "+L0 )
-	print( "L1 = "+L1 )
-	print( "L2 = "+L2 )
-	print( "L3 = "+L3 )
 	all_sections=current_json[ "sections" ]
 	test_name=current_json[ "test_name" ]
 	global hindi_only
@@ -270,26 +255,26 @@ def create_exams_and_sections_for_exams( file_content ):
 	if len( defined_test_name ) > 0 :
 		test_name = defined_test_name.replace( "$$$", str( paper_index ) )
 	L4_name = test_name
-	if hindi_only == False and english_only == False :
-		L4_name = defined_L4_name
-	if create_defined_L4_name == True:
-		L4_name = defined_L4_name
-	if create_defined_L4_name == False:
-		L4_name = test_name
-	is_created_ = get_level_id_under( 4, L3, L4_name )
-	if create_new_L4_if_exists == True :
-		if is_created_ != -1:
-			L4_name += " ( updated )"
+	if L4 is None:
+		if hindi_only == False and english_only == False :
+    			L4_name = defined_L4_name
+		if create_defined_L4_name == True:
+			L4_name = defined_L4_name
+		if create_defined_L4_name == False:
+			L4_name = test_name
 		is_created_ = get_level_id_under( 4, L3, L4_name )
-		if is_created_ != -1:
-			L4_name += " ( updated )"
-	if is_created_ == -1:
-		create_l4_for_name_under( L0, L1, L2, L3, L4_name )
-	L4=get_level_id_under( 4, L3, L4_name )
-	# print( "L4 = "+ str( L4 ) )
-	test_duration=current_json[ "duration" ]
-	sections=[]
-	index=0
+		if create_new_L4_if_exists == True :
+			if is_created_ != -1:
+				L4_name += " ( updated )"
+			is_created_ = get_level_id_under( 4, L3, L4_name )
+			if is_created_ != -1:
+				L4_name += " ( updated )"
+		if is_created_ == -1:
+			create_l4_for_name_under( L0, L1, L2, L3, L4_name )
+		L4 = get_level_id_under( 4, L3, L4_name )
+	test_duration = current_json[ "duration" ]
+	sections = []
+	index = 0
 	global enable_sectional_timing
 	if current_json[ "sectional_timing" ] == True :
 		enable_sectional_timing = True
@@ -336,6 +321,7 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 	global L1
 	global L2
 	global L3
+	global L4
 	test_name=current_json[ "test_name" ]
 	test_name=test_name.replace( "2018 ", "" ).replace( "2018:", ":" ).replace( "(FREE)", "" ).replace( "(Based On NCERT)", "" ).replace( "Previous Year ", "" ).strip()
 	if len( defined_test_name ) > 0 :
@@ -346,14 +332,12 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 	l4_section_name = test_name
 	if ( test_name != new_test_name and new_test_name != "" ):
 		test_name = new_test_name
-	if ( new_L4_name != "" ):
+	if L4 is None and new_L4_name != "":
 		l4_section_name = new_L4_name
+		L4 = get_level_id_under( 4, L3, l4_section_name )
 	global hindi_only
 	global english_only
-	# print( " l4 section name = " + str( l4_section_name ) )
-	L4=get_level_id_under( 4, L3, l4_section_name )
-	# print( " test name = " + str( test_name ) )
-	L5=get_level_id_under( 5, L4, test_name )
+	L5 = get_level_id_under( 5, L4, test_name )
 
 	url = '%swl_admin/content/import_from_doc?action=update_l5_id' %(base_api_url)
 	data = {
@@ -371,7 +355,6 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 	supported_langs = current_json[ "lang_supported" ]
 	for index_value in all_sections:
 		current_section_name = index_value[ "sec_name" ]
-		# print( current_section_name )
 		# input( "section name list is " )
 		section_questions = all_sections[ index ][ "sec_questions" ]
 		this_question_num=0
@@ -407,8 +390,6 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 				negativeMarks = section_questions[ q_index ][ "neg_marks" ]
 				section_default_name = current_section_name[ lang_id ]
 				section_id = get_section_id_from_section_name( L5, section_default_name )
-				# print( "Question index is " )
-				# print( question_index )
 				# input( "Enter something" )
 				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type, q_passage )
 				first_submit_call = False
@@ -501,9 +482,6 @@ def get_level_id_under( level, parent_id, level_name ):
 		api_link += "&origin_source="+origin_source
 	if access_code != "" :
 		api_link += "&access_code="+access_code
-	# print( "▄▄▄▄▄▄▄▄" )
-	# print( api_link )
-	# print( cookies )
 	r=requests.get( api_link, cookies=cookies )
 	r.connection.close()
 	json_response=json.loads( r.text )
@@ -517,11 +495,7 @@ def create_l4_for_name_under( l0_id, l1_id, l2_id, l3_id, l4_name ):
 	api_link=base_api_url+"wl_admin/content/add_categories"
 	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
 	data={"level_val":4,"level_name":l4_name,"l2_id":int(l2_id),"l3_id":int(l3_id)}
-	# print( "creating l4 for name " )
-	# print( data )
-	# print( api_link )
 	r=requests.post( api_link, cookies=cookies, data=json.dumps(data, ensure_ascii=False).encode('utf-8') )
-	# print( r.text )
 	# if "<html" not in r.text:
 	# 	raise Exception( 'Exception occured = '+ r.text )
 	r.connection.close()
@@ -548,11 +522,8 @@ def create_L5_paper( L0, L1, L2, L3, L4, sections, paper_details ):
 		if ( enable_sectional_timing ) :
 			data.update({ "sec_time_" + str( section_index ) : section[ "sec_time" ] })
 		section_index+=1
-	cookies={ "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
-	# print( data )
-	# print( "\r\n\r\n" )
-	r=requests.post( create_exam_link, cookies=cookies, data=data )
-	# print( r.text )
+	cookies = { "zarget_visitor_info":'%7B%7D', "eg_user":user_cookie }
+	r = requests.post( create_exam_link, cookies=cookies, data=data )
 	# if "<html" not in r.text:
 	# 	raise Exception( 'Exception occured = '+ r.text )
 	r.connection.close()
@@ -579,8 +550,6 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 		current_api_link +="&access_code="+access_code
 	cookies={"eg_user":user_cookie}
 	r=requests.get( current_api_link, cookies=cookies )
-	# print( current_api_link )
-	# print( r.text )
 	r.connection.close()
 	json_response=json.loads( r.text )
 	for section_data in json_response:
@@ -588,7 +557,7 @@ def get_section_id_from_section_name( l5_id, sectionName ) :
 			return section_data[0]
 
 def import_json_with( data_map, import_id ) :
-	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported
+	global files_content, paper_index, grd_L2_name, grd_L3_name, grd_exam_name, L0, L1, L2, L3, L4, defined_test_name, defined_L4_name, base_api_url, user_cookie, url, create_defined_L4_name, squash_five_options_into_four, origin_source, disable_shuffling, Eg_Lang_Supported
 	paper_index=1
 	grd_L2_name = "*"
 	grd_L3_name = "*"
@@ -597,6 +566,7 @@ def import_json_with( data_map, import_id ) :
 	L1 = data_map[ "L1" ]
 	L2 = data_map[ "L2" ]
 	L3 = data_map[ "L3" ]
+	L4 = data_map.get("L4")
 	L5_name = data_map[ "L5_name" ]
 	L4_name = data_map[ "L4_name" ]
 	json_val = data_map[ "json_val" ]
@@ -623,7 +593,6 @@ def import_json_with( data_map, import_id ) :
 			disable_shuffling = True
 		if "origin_source" in files_content_for_org :
 			origin_source = files_content_for_org[ "origin_source" ]
-		print( origin_source )
 		defined_test_name = L5_name[ index ]
 		defined_L4_name = L4_name[ index ]
 		if merge_five_opt[ index ] == "1" :
