@@ -3881,6 +3881,7 @@ class GlobalTagging(BaseHandler):
         elif action == 'get_global_tags_data':
             page = int(self.get_argument('page', 1))
             tag_name = self.get_argument('tag_name', None)
+            has_article = self.get_argument('has_article', None)
 
             max_items_per_page = 50
             offset = (page - 1) * max_items_per_page
@@ -3892,6 +3893,15 @@ class GlobalTagging(BaseHandler):
                 q = "tag_name ILIKE $%s" % (len(optional_q) + start_idx_optional_arguments)
                 tag_name = '%'+tag_name+'%'
                 optional_q.append(q); optional_q_args.append(tag_name)
+
+            if has_article == '1':
+                # Search for the global tag with article
+                q = "article_data IS NOT NULL"
+                optional_q.append(q);
+            elif has_article == '0':
+                # Search for the global tag without article
+                q = "article_data IS NULL"
+                optional_q.append(q);
 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)

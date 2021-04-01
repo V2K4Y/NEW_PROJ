@@ -39,9 +39,13 @@ function getTagsData(page_id=1) {
     let url = `/admin/global_tagging?action=get_global_tags_data&page=${page_id}`;
     let html = ``, html_footer = ``;
     let tag_name = $('#global_tag_search_name').val();
-    let data = null;
+    let has_article = $('#global_tag_has_article').val();
+    let data = {};
     if(tag_name != ''){
-        data = {'tag_name': tag_name};
+        data['tag_name'] = tag_name;
+    }
+    if(has_article != ''){
+        data['has_article'] = has_article;
     }
     $.get(url, data, function(resp) {
         if(resp.result.data.tag_data.length == 0) {
@@ -98,6 +102,7 @@ function getTagsData(page_id=1) {
                 </tr>`;
         });
         html = `
+            <h4 style="font-weight: bold;">Total Tags: ${resp.result.data.total_rows}</h4>
             <table border="1" style="width:1100px;" align="center">
                 <tr>
                     <th>#</th>
