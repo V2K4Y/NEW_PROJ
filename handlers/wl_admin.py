@@ -1722,14 +1722,14 @@ class TaxonomyCreateL5(BaseHandler):
                     'sec_id': sec_id,
                     'sec_name': sd[0],
                     'sec_questions': [],
-                    'shuffling': sd[4]
+                    'shuffling': sd[3]
                 }
 
                 if enable_optional_sec:
-                    per_sect_qdata['non_comp'] = sd[6]
+                    per_sect_qdata['non_comp'] = sd[5]
 
                 if enable_sec_timing:
-                    per_sect_qdata['sec_time'] = sd[5]
+                    per_sect_qdata['sec_time'] = sd[4]
                 # Update qdata
                 L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update sect_data
