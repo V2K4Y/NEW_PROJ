@@ -88,7 +88,7 @@
 		<div class="row">
 			{% if r_data['id'] == 1 %}	
 			<div class="quiz_heading">
-				<a style="text-decoration: none;">Quizzes</a>
+				<a ng-bind="vernacularStaticTextContent['quizzes']" style="text-decoration: none;"></a>
 			</div>
 			{% end %}
 			<div class="col-xs-12 col-sm-12 col-md-12" style="padding:0px">
@@ -99,8 +99,8 @@
 								<div class="quiz_details">
 									<div class="quiz_name">
 										<div style="flex: none; float: left;">
-										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('(')[0]"></h4>
-										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="'(' + quiz.name.split('(')[1]"></h4>
+										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[0]+'Quiz'"></h4>
+										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[1]"></h4>
 										</div>
 										<div class="timer_image"  style="float: right;">
 											<i class="fas fa-clock"></i>
@@ -214,7 +214,7 @@
 					<div class="snaks_sidebar_fixed sidebar_about_exam">
 						<div class="quest_paper_tab" >
 							<ul class="TStopic_sub_links">
-								<li class="sidebar_about" ng-click="slide_to_next_heading(data, transformSpace(data.sidebar_title))" ng-repeat="data in about_exam_data"><a ng-bind="data.sidebar_title"></a></li>
+								<li class="sidebar_about" ng-click="show_individually ? showArticle($index) : slide_to_next_heading(data, transformSpace(data.sidebar_title))" ng-repeat="data in about_exam_data"><a ng-bind="data.sidebar_title"></a></li>
 							</ul>
 						</div>	
 					</div>
@@ -222,9 +222,13 @@
 				<div class="col-xs-12 col-sm-8 col-md-9 exams_description" >
 					<div class="exam_course_test_section">
 						<div class="getTs_About_div {{!transformSpace(data.sidebar_title)}}_" id="exam_course_test_section_id">
-							<div ng-repeat="data in about_exam_data" id={{!transformSpace(data.sidebar_title)}}>
+							<div  ng-if="!show_individually" ng-repeat="data in about_exam_data" id={{!transformSpace(data.sidebar_title)}}>
 								<h2 class="getTs_AbtHeading" ng-bind="data.sidebar_title"></h2>	
 								<p class="Ts_About_p" ng-bind-html="toTrustedHTML(data.card_desc)"></p>
+						    </div>
+							<div ng-if="show_individually" id={{!transformSpace(data.sidebar_title)}}>
+								<h2 class="getTs_AbtHeading" ng-bind="about_exam_data[current_article_index].sidebar_title"></h2>	
+								<p class="Ts_About_p" ng-bind-html="toTrustedHTML(about_exam_data[current_article_index].card_desc)"></p>
 						    </div>
 						</div>
 					</div>

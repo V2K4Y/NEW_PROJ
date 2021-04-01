@@ -202,9 +202,11 @@ body {
   text-decoration: none;
   border: 1px solid #2ab381;
   cursor: pointer;
+  border-radius: 100px;
 }
 .test_paper_unlock a {
   background: #efebea;
+  border-radius: 100px;
   border: 1px solid #bbbbbb;
   color: #989898;
 }
@@ -374,8 +376,9 @@ body {
   color: #bd4e4a;
 }
 .lang_style {
-  margin: 0 0px 18px 0;
+  margin: 0 0px 18px 40%;
   font-size: 15px;
+  text-align: center;
 }
 .lang_style .new_abc {
   background-color: #45c35f;
@@ -598,6 +601,7 @@ z-index: 1;
 .exam_course_test_paper_start .tst_reAtmptLink {
 border: 1px solid #ec7866;
 background: #ffd9d3;
+border-radius: 100px;
 }
 .test_paper_feedback li a {
 color: #3e3e3e;
