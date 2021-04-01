@@ -17,22 +17,37 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+def extractTextFromHtml(raw_html):
+    # Extract the text form html elements
+    extracted_data = []
+    for html_element in raw_html:
+        if html_element.find('strong'):
+            # Current affairs headings are inside strong tag so extract heading text only
+            extracted_data.append([html_element.find('strong').text, []])
+        elif extracted_data:
+            # One heading may have more paragraph so extract all paragraphs for a heading
+            extracted_data[-1][-1].append(html_element.text)
+        
+    return extracted_data
 
-def restructureCAcontent(content, heading):
+
+def restructureCAcontent(heading, content):
     '''
     Restructure current affairs data into a constant format.
     We are storing the data dividing into heading and content
     '''
-    heading_soup = BeautifulSoup(unidecode(str(heading)), 'html.parser')
-    content_soup = BeautifulSoup(unidecode(str(content)), 'html.parser')
-    restructure_heading = '<strong>%s</strong>' % (heading_soup.text)[3:].strip()   # take texts after 3 index to remove heading numbering
-    restructure_content = '<p>%s</p>' % content_soup.text
+    restructure_heading = '<strong>%s</strong>' % heading[3:].strip()   # take texts after 3 index to remove heading numbering
+    restructure_content = ''
+    for content_text in content:
+        # Concatenate all paragraphs for a heading
+        restructure_content += '<p>%s</p>' % content_text
     return restructure_heading + restructure_content
+
 
 async def daytodayGkScrapper(pool):
     DAYTODAYGK_HISTORY = 'json/daytodaygk_history.json'
     DAYTODAYGK_BASE_URL = "https://www.daytodaygk.com/category/current-affairs/current-affairs-%s/"
-    DAYTODAYGK_CA_URL = 'https://www.daytodaygk.com'
+    # DAYTODAYGK_CA_URL = 'https://www.daytodaygk.com'                  # For now this is unused beacause already links have the domain prefix also
     ORIGIN_SOURCE = 'daytodaygk'
     CA_RAW_DATA, CA_CONTENT, FIRST_CALL = None, None, True
     history_data = dict()
@@ -94,7 +109,7 @@ async def daytodayGkScrapper(pool):
                     # Sometimes CA are grouped according to  dates
                     CA_TITLE = 'Current Affairs Daily Digest - %s ' % CA_DATE_GROUP[1]
                     async with aiohttp.ClientSession() as session:
-                        res = await session.get(DAYTODAYGK_CA_URL + CURRENT_CA_URL)
+                        res = await session.get(CURRENT_CA_URL)
                         res_status = res.status
                         CA_RAW_DATA = await res.text()
                     if res_status != 200:
@@ -102,17 +117,18 @@ async def daytodayGkScrapper(pool):
                         continue
                     
                     # Use BS to find content
-                    _soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
+                    soup = BeautifulSoup(CA_RAW_DATA, 'html.parser')
                     # Find Heading in the content by using style attribute "color" to extract current Affairs
-                    _content = _soup.find_all("span", {"style": re.compile("color")})
-                    if _content is None:
+                    html_content = soup.find("div", {"class": "entry-content"})
+                    if html_content is None:
                         print('  | Did not get data.')
                         continue
                     CA_CONTENT = []
                     
-                    for ca_heading in _content:
-                        if( ca_heading.parent and ca_heading.parent.next_sibling):
-                            CA_CONTENT.append(restructureCAcontent(ca_heading.parent.next_sibling.text, ca_heading))
+                    html_content = html_content.find_all("p")
+                    extracted_content = extractTextFromHtml(html_content)
+                    for content in extracted_content:
+                        CA_CONTENT.append(restructureCAcontent(content[0], content[1]))
                     CA_CONTENT = json.dumps(CA_CONTENT)
                     target_date = CA_DATE_GROUP[1].strip()
                     # Extract single date from two dates
@@ -145,6 +161,7 @@ async def daytodayGkScrapper(pool):
 
 def is_past(date1, date2):
     return datetime.strptime(date1, '%B %d, %Y') < datetime.strptime(date2, '%B %d, %Y')
+
 
 async def main():
     print('--------------------start----------------------')
