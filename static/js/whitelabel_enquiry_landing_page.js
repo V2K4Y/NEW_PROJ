@@ -1,7 +1,7 @@
 jQuery(document).ready(function($) {
 	// Adding offer ribbon image
 	let current_month = new Date().getMonth() + 1;
-	$('#ribbon_img_container').html(`<img src="/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png" class="img-fluid top-ribbon" style="position: absolute;" alt="whitelabel"/>`);
+	$('.ribbon_img').attr('src' , `/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png`);
 	// MEGA MENU SCRIPT START
 	generateMenu();
 	function generateMenu() {
@@ -372,7 +372,13 @@ jQuery(document).ready(function($) {
 
 	$('#whitelabel_enquiry_form').submit(function(e) {
 		// Submit form to server
-		function gtag_report_conversion(url) {
+		// Check validation
+		if ( !$('#whitelabel_enquiry_form')[0].checkValidity() ) {
+			$("#whitelabel_enquiry_form input[type='submit']").click();
+			return
+		}
+		
+		function gtag_report_conversion() {
 			gtag('event', 'conversion', {
 				'send_to': 'AW-765902704/dD4MCJ7T3fsBEPD-mu0C',
 			});
