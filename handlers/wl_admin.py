@@ -241,7 +241,7 @@ class CreateOffers(BaseHandler):
         return self.render("wl_admin/customize_website/offers.html", rdata=self.eg_hosttable_meta)
 
 class L2SinglePageDescription(BaseHandler):
-    @userLevel6
+    @userLevel8
     def get(self):
         return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
 
@@ -4638,7 +4638,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
             'archived': 5
         }
 
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument("action")
 
@@ -4757,7 +4757,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug']]
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel8
     async def post(self):
         action = self.get_argument('action')
 
