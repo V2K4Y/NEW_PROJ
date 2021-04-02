@@ -59,7 +59,7 @@
             });
             {% else %}
             Moengage = moe({
-                app_id:"MRH25VI2T3WBD4AMTWFA95EA",
+                app_id:"",
                 debug_logs: 0
             });
             {% end %}
