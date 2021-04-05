@@ -14,7 +14,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation)
+                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -3982,11 +3982,44 @@ class GlobalTagging(BaseHandler):
                 q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
                 db_result_article_data = await connection.fetchrow(q, tag_id)
 
+                q = '''
+                    SELECT QQCT.ID, QQCT.status, QQCT.qc_review_fail_comment, QQCT.qc_review_fail_screenshots, EU.user_name AS qc_user_name, EUR.user_name AS qc_review_user_name
+                    FROM eg_global_tag_article_quality_check_tracking AS QQCT
+                    INNER JOIN eg_global_question_tags AS EGQT ON EGQT.ID=QQCT.tag_id
+                    INNER JOIN eg_1_users AS EU ON EU.ID = QQCT.qc_user_id
+                    LEFT JOIN eg_1_users AS EUR ON EUR.ID = QQCT.qc_review_user_id
+                    WHERE QQCT.tag_id = $1 AND QQCT.lang_code = $2
+                    ORDER BY QQCT.qc_date DESC;
+                    '''
+                db_result_article_qc_data = await connection.fetchrow(q, tag_id, str(lang_id))
+
             response_ds = dict()
             if db_result_article_data != None:
                 response_ds['tag_name'] = db_result_article_data['tag_name']
                 response_ds['article_data'] = db_result_article_data['article_data']
 
+            quality_checked_q_ids = dict()
+            if db_result_article_qc_data != None:
+                optonal_single_qc_data = {}
+                if not db_result_article_qc_data['status']:
+                    optonal_single_qc_data = {
+                        'qc_review_fail_comment': db_result_article_qc_data['qc_review_fail_comment'],
+                        'qc_review_fail_screenshots': db_result_article_qc_data['qc_review_fail_screenshots']
+                    }
+
+                single_qc_data = {
+                    'id': db_result_article_qc_data['id'],
+                    'status': db_result_article_qc_data['status'],
+                    'qc_user_name': db_result_article_qc_data['qc_user_name'],
+                    'qc_review_user_name': db_result_article_qc_data['qc_review_user_name'],
+                    **optonal_single_qc_data
+                }
+
+                quality_checked_q_ids = {
+                    lang_id: single_qc_data
+                }
+
+            response_ds['qc_ids'] = quality_checked_q_ids
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
@@ -4227,6 +4260,80 @@ class GlobalTagging(BaseHandler):
                 return self.write_api_response(html)
             except:
                 return self.write_api_response("", False, "Failed Docx to HTML conversion.")
+
+        elif action == 'set_article_qc_status':
+            status_type = self.get_argument('status_type')
+            if status_type == 'pass':
+                tag_id = int(self.get_argument('tag_id'))
+                lang_id = await self.sanitize_input(self.get_argument('lang_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_global_tag_article_quality_check_tracking (tag_id, lang_code, qc_user_id) 
+                            VALUES ($1, $2, $3) RETURNING ID;
+                            ''' 
+                        qc_id = await connection.fetchval(q, tag_id, lang_id, self.current_user)
+                response_ds = {
+                    'id': qc_id,
+                    'status': True,
+                    'qc_user_name': self.current_user_name
+                }
+                return self.write_api_response(response_ds)
+
+        elif action == 'set_article_qcr_status':
+            status_type = self.get_argument('status_type')
+            if status_type == 'pass':
+                qc_id = int(self.get_body_argument('qc_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(1) FROM eg_global_tag_article_quality_check_tracking WHERE ID = $1 AND status;"
+                    qc_pass = await connection.fetchval(q, qc_id)
+                    if not qc_pass:
+                        return self.write_api_response("", False, "This question is marked as QC Failed, you should first pass the QC.")
+
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_global_tag_article_quality_check_tracking
+                            SET qc_review_user_id = $1, qc_review_date=NOW() at time zone 'utc'
+                            WHERE ID = $2;
+                            '''
+                        await connection.execute(q, self.current_user, qc_id)
+                response_ds = {
+                    'qc_review_user_name': self.current_user_name
+                }
+                return self.write_api_response(response_ds)
+
+            elif status_type == 'fail':
+                qc_id = int(self.get_body_argument('qc_id'))
+                qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
+                qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
+
+                if qc_review_fail_comment:
+                    qc_review_fail_comment = await self.sanitize_input(qc_review_fail_comment)
+
+                qc_review_fail_screenshots = None
+                if qc_review_fail_screenshots_raw_file:
+                    qc_review_fail_screenshots = []
+                    # Save the screenshots
+                    for review_screenshot in qc_review_fail_screenshots_raw_file:
+                        file_handle = review_screenshot
+                        qc_review_screenshot_file_path = saveImageFileUsingFileHandle("qc_screenshots", self.eg_hosttable_prefix, file_handle)
+                        qc_review_fail_screenshots.append(qc_review_screenshot_file_path)
+                    qc_review_fail_screenshots = escape.json_encode(qc_review_fail_screenshots)
+                
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_global_tag_article_quality_check_tracking
+                            SET status = $1, qc_review_user_id = $2, qc_review_fail_comment = $3, qc_review_fail_screenshots = $4, qc_review_date=NOW() at time zone 'utc'
+                            WHERE ID = $5;
+                            '''
+                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_id)
+
+                response_ds = {
+                    'qc_review_user_name': self.current_user_name,
+                    'qc_review_fail_screenshots': qc_review_fail_screenshots
+                }
+                return self.write_api_response(response_ds)
 
         return self.write_api_response('', False, 'Invalid action')
 

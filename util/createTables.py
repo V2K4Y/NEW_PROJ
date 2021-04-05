@@ -2028,6 +2028,38 @@ CREATE TABLE eg_global_question_tags (
 '''
 
 '''
+Holds records of QC
+    • tag_id                            : ID of tags
+    • lang_code                         : Language code of the article
+    • qc_user_id                        : User ID who has done QC
+    • qc_date                           : Timestamp when QC is being done
+    • qc_review_user_id                 : User ID who has reviewed QC
+    • qc_review_date                    : Timestamp when QC is being reviewed
+    • qc_review_fail_comment            : Comment of QC Failed
+    • qc_review_fail_screenshots        : Screenshots of Article Failed
+    • status                            : QC status (True: QC Passed, NULL: QC Failed or QCR Railed)
+'''
+eg_global_tag_article_quality_check_tracking = '''
+CREATE TABLE eg_global_tag_article_quality_check_tracking (
+    ID SERIAL NOT NULL,
+    tag_id INTEGER NOT NULL,
+    lang_code VARCHAR(2) NOT NULL,
+    qc_user_id INTEGER NOT NULL,
+    qc_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    qc_review_user_id INTEGER,
+    qc_review_date TIMESTAMP WITH TIME ZONE,
+    qc_review_fail_comment TEXT,
+    qc_review_fail_screenshots TEXT,
+    status BOOLEAN DEFAULT TRUE,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (tag_id) REFERENCES eg_global_question_tags(ID),
+    FOREIGN KEY (qc_user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (qc_review_user_id) REFERENCES eg_1_users(ID),
+    UNIQUE (tag_id, lang_code, status)
+);
+'''
+
+'''
 Holds record of those users who add/edit the article of the global question tag.
     • tag_id            : global question tag ID
     • user_id           : User ID who add/edit the data
