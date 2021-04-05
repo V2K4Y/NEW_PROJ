@@ -1288,7 +1288,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                 features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , eg_hosttable_prefix)
                 features_remodelled = dict()
                 for row_ft_2 in features:
-                    features_remodelled = {row_ft_2['meta_key']: int(row_ft_2['meta_value'])}
+                    features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
 
                 q = '''
                     SELECT WC.domain, WC.fqdn, WC.payu_exclusive, WC.show_poweredby, WCM.meta_key, WCM.meta_value, WCM.meta_value, WC.ft_allow_clap, WC.ft_allow_offers, WC.ft_allow_offline_pay, WC.ft_allow_sso, WC.ft_allow_l2_single, WC.cookie_domain, WC.ft_allow_package_l5_test_limit
