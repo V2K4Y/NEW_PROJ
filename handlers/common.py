@@ -604,7 +604,8 @@ class UsedCouponAnalytics(BaseHandler):
                 2319213: ['iiser21'],
                 2334337: ['sg10'],
                 2372502: ['tushar21'],
-                2406983: ['tgm21']
+                2406983: ['tgm21'],
+                2399811: ['nimcet21']
             }
         }
 
