@@ -7,6 +7,12 @@ function getDomainSalt(domain=null) {
         // questions resported by students on other domains
         var domain = location.hostname;
     }
+
+    if(location.hostname === 'tests.edunguru.com') {
+        // Currently we are using this logic to generate a new sorting order for questions shown on this domain
+        domain += location.hostname;
+    }
+
     var salt = 0, idx, chr, hash="";
     if (domain.length === 0) return salt;
     for (idx = domain.length-1; idx >=0 ; idx--) {
