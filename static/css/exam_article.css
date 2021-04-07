@@ -41,7 +41,6 @@ body{
     padding-bottom: 1rem;
     padding-right: 100%; 
     padding-top: 5%;
-    background-color: #eeeeee;
 }
 .heading_container {
     border-bottom: 1px solid #ececec;
@@ -120,7 +119,7 @@ ul.bread_crumb li + li::before {
     background-color: #A9ACB9;
 }
 .article_list {
-    margin-left: -5%;
+    margin-left: -10%;
 }
 .article_items {
     list-style-type: none;
