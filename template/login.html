@@ -53,7 +53,7 @@
 										<a ng-click="fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
 										<button type="submit" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
+									<span class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
@@ -258,5 +258,8 @@
 		SSO_NAMESPACE.CHILD_WINDOW.close();
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
+	if(window.location.host === "testseries.prepp.in") {
+        $("#login_page_signup_button").hide();
+    }
 </script>
 {% end %}
