@@ -314,8 +314,9 @@
 				<div class="nobs_marks">
 					<p class="nobs_detail">
 						<span class="quesTime" ng-bind="questionTimer"></span>
-						<span><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="marks_plus" ng-bind="'+' + show_single_question['max_marks']"></span> <span class="marks_minus" ng-bind="'-' + show_single_question['neg_marks']"></span> 
-							<span class="Mob_icon_cirle" ng-click="toggleReport()"> <a> <i class="fa fa-exclamation" aria-hidden="true"></i></a> </span> 
+						<span>
+							<span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="marks_plus" ng-bind="'+' + show_single_question['max_marks']"></span> <span class="marks_minus" ng-bind="'-' + show_single_question['neg_marks']"></span> 
+							<span ng-if="!hideReportButton" class="Mob_icon_cirle" ng-click="toggleReport()"> <a> <i class="fa fa-exclamation" aria-hidden="true"></i></a> </span> 
 						</span>
 					</p>
 				</div>
