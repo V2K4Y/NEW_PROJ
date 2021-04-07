@@ -6,7 +6,7 @@ body{
     top: 0;
 }
 .article_poster_img>img {
-    width: 99%;
+    width: 100%;
     object-fit: contain;
 }
 .article_poster_heading {
@@ -37,6 +37,11 @@ body{
 .active {
     color: #000 !important;
     font-weight: 600;
+    font-weight: 900;
+    padding-bottom: 1rem;
+    padding-right: 100%; 
+    padding-top: 5%;
+    background-color: #eeeeee;
 }
 .heading_container {
     border-bottom: 1px solid #ececec;
@@ -58,6 +63,31 @@ body{
 .article_details{
     font-size:1.5rem;
 }
+.bread_crumb {
+    list-style: none;
+    display: flex;
+    padding-left: 0;
+    margin-top: 1.5rem;
+}
+.article_breadCrumb{
+    margin:0 auto;
+}
+.bread_crumb>li>a {
+    color: white;
+    margin: 0.8rem;
+    text-decoration: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+.bread_crumb>li>a:hover {
+    color: rgb(49, 49, 49);
+}
+ul.bread_crumb li + li::before {
+    padding: 0 4px 0 0;
+    color: #e0dedf;
+    content: "\003e";
+    font-size: 1.5rem;
+}
 
 /***************** Article Sidebar ***************/
 .sidebar_header {
@@ -77,6 +107,7 @@ body{
     height: 60vh;
     margin-left: auto;
     overflow-y: scroll;
+    overflow-x: hidden;
     border: 1px solid #e6e6e6;
     margin-bottom: 5rem;
 }
@@ -101,6 +132,7 @@ body{
     color: #0f1225;
     font-size: 17px;
     cursor: pointer; 
+    white-space: nowrap;
 }
 ul li a:hover {
     text-decoration: none;
