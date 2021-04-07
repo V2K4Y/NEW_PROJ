@@ -172,6 +172,8 @@
                 total_score: 0,
                 your_score: 0
             };
+            // Hiding report button for clients
+            $scope.hideReportButton = location.host === 'cevtest.com' ? true : false;
 
             $scope.load = function() {
                 getVernacularTextContent(getLanguageCode())

@@ -139,6 +139,9 @@
 			}
 		});
 
+		// Hiding report button for clients
+		$scope.hideReportButton = location.host === 'cevtest.com' ? true : false;
+
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
 				$scope.allLang = Object.values(response.data);

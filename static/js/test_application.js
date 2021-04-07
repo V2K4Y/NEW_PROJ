@@ -130,13 +130,16 @@
 		$scope.custom_features = {};
 		$scope.nonEmptySectionIndexExceptFirst = 0;
 		$scope.vernacularStaticTextContent = null;
-
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
 				$scope.checkedCount++;
 				$scope.checkedItems.push(item.id);
 			}
 		});
+		
+		// Hiding report button for clients 
+		$scope.hideReportButton = location.host === 'cevtest.com' ? true : false;
+
 
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
