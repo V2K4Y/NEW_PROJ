@@ -147,7 +147,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
             (r"/wl_admin/content/edit_test_properties", handlers.wl_admin.ContentEditTestProperties),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
-            (r"/wl_admin/content/rename_l3_l4", handlers.wl_admin.RenameL3AndL4),
+            (r"/wl_admin/content/rename_categories", handlers.wl_admin.RenameCategories),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
             (r"/wl_admin/content/delete_question", handlers.wl_admin.DeleteQuestion),
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),

@@ -1,9 +1,5 @@
 "use strict";
 
-window.onload = function(){
-    updateL0();
-};
-
 let SELECTED_LEVEL = "L3";
 
 function renameLevel(){
@@ -12,10 +8,11 @@ function renameLevel(){
         $('#form_submit').click();
         return;
     }
-    let url = "/wl_admin/content/rename_l3_l4";
-    let rename_level_id = $(`#${SELECTED_LEVEL}`).val();
+    let url = "/wl_admin/content/rename_categories";
+    let rename_level_id = (SELECTED_LEVEL === "L0") ? $(`#L0_rename`).val() : $(`#${SELECTED_LEVEL}`).val();
     let new_name = $('#level_new_name').val().trim();
-    if(new_name === $(`#${SELECTED_LEVEL} :selected`).text().trim()) {
+    let selected_level_id_tag = (SELECTED_LEVEL === "L0") ? 'L0_rename' : SELECTED_LEVEL;
+    if(new_name === $(`#${selected_level_id_tag} :selected`).text().trim()) {
         generateAlert(false, "New name same as old name, please change name to update!");
         return;
     } else if(!new_name) {
@@ -23,13 +20,14 @@ function renameLevel(){
         return;
     }
     let data = {
+        'selected_level': SELECTED_LEVEL,
         'rename_level_id': rename_level_id,
         'new_name': new_name
     };
     $.post(url, data).done(function(response) {
         if (response.status) {
             generateAlert(true, response.msg);
-            updateL0();
+            window.setTimeout(updateDataOnSubmit, 2000);
         } else {
             generateAlert(false, response.msg);
         }
@@ -40,7 +38,11 @@ function renameLevel(){
 
 function showLevelName() {
     // Function logic responsible to fill name of selected level.
-    $('#level_new_name').val($(`#${SELECTED_LEVEL} :selected`).text().trim());
+    if (SELECTED_LEVEL == 'L0'){
+        $('#level_new_name').val($(`#L0_rename :selected`).text().trim());
+    } else{
+        $('#level_new_name').val($(`#${SELECTED_LEVEL} :selected`).text().trim());
+    }
 }
 
 function ToggleLevel(element){
@@ -50,6 +52,17 @@ function ToggleLevel(element){
     $("#rename_button").hide();
 
     SELECTED_LEVEL = element.value;
+    if (element.value === 'L0'){
+        $("#only_for_L0").show();
+        $("#l3_l4_form").hide();
+        $('#label_text').text("Level 0");
+        showLevel0();
+    }
+    else{
+        $("#l3_l4_form").show();
+        $("#only_for_L0").hide();
+        updateL0();
+    }
     if ( element.value === 'L3') {
         $('#label_text').text("Level 3");
         $("#hidden_card").hide();
@@ -67,7 +80,7 @@ function populateLevel(next_level) {
     // If we use the taxonomy_update function that is used for L0, L1 and L2 then all the L3 and L4 which are either created by Edugorilla or current wl_client will be visible.
 
     let curr_level = next_level === 'L3' ? 'L2' : 'L3';
-    let url = `/wl_admin/content/rename_l3_l4?action=populate_l3_l4&level=${next_level}&level_id=${$(`#${curr_level}`).val()}`;
+    let url = `/wl_admin/content/rename_categories?action=populate_l3_l4&level=${next_level}&level_id=${$(`#${curr_level}`).val()}`;
     $.get(url, function (response) {
         let data = response.result.data;
         let options = "";
@@ -113,4 +126,28 @@ $('#L0, #L1, #L2').on('taxonomy_dropdown_updated', function (event) {
 function buttonBackClick() {
     $("#rename_item, #footer_buttons").hide();
     $("#rename_button").show();
+}
+
+function showLevel0() {
+    // This function is used to get L)'s which are created by current wl_client only.
+    // If we use the taxonomy_update function that is used for L0 which are either created by Edugorilla or current wl_client will be visible.
+    $("#l3_l4_form").hide()
+    let url = `/wl_admin/content/rename_categories?action=populate_l0`;
+    $.get(url, function (response) {
+        let data = response.result.data;
+        let options = "";
+        for (let idx = 0; idx < data.length; ++idx) {
+            let child = data[idx];
+            options += `<option value="${child[0]}"> ${child[1]}</option>`;
+        }
+        $(`#L0_rename`).html(options).trigger('change');
+    });
+}
+
+function updateDataOnSubmit(){
+    if (SELECTED_LEVEL === "L0"){
+        showLevel0();
+    } else {
+        updateL0();
+    }
 }
