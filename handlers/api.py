@@ -188,10 +188,15 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EE.ID, EE.exam_name, EE.image_url
-                FROM eg_exams AS EE
-                INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
-                WHERE EE.level=0
+                SELECT EES.ID,
+                    CASE WHEN EES.exam_name IS NULL
+                        THEN EE.exam_name
+                        ELSE EES.exam_name
+                    END AS exam_name,
+                EE.image_url
+                FROM eg_%s_exam_subscription AS EES
+                INNER JOIN eg_exams AS EE ON EE.ID = EES.ID
+                WHERE EES.level = 0
                 ORDER BY EES.popularity;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetch(q)

@@ -6378,13 +6378,30 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response("", True, "QC Passed Successfully")
 
 
-class RenameL3AndL4(BaseHandler):
+class RenameCategories(BaseHandler):
     @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
 
         if action is None:
-            return self.render("wl_admin/content/rename_l3_l4.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/content/rename_categories.html", rdata=self.eg_hosttable_meta)
+
+        if action == 'populate_l0':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EES.ID,
+                        CASE WHEN EES.exam_name IS NULL
+                            THEN EE.exam_name
+                            ELSE EES.exam_name
+                        END AS exam_name
+                    FROM eg_%s_exam_subscription AS EES
+                    INNER JOIN eg_exams AS EE ON EE.ID = EES.ID
+                    WHERE EES.level = 0
+                    ORDER BY EES.popularity;
+                    ''' % self.eg_hosttable_prefix
+                db_result = await connection.fetch(q)
+            response_ds = [(_['id'], _['exam_name']) for _ in db_result]
+            return self.write_api_response(response_ds)
 
         elif action == 'populate_l3_l4':
             level = self.get_argument('level')
@@ -6411,23 +6428,45 @@ class RenameL3AndL4(BaseHandler):
             response_ds = [(_['id'], _['section_name']) for _ in db_data]
             return self.write_api_response(response_ds)
 
+        else:
+            return self.write_api_response("", False, "Invalid action")
+
     @userLevel7
     async def post(self):
         rename_level_id = self.get_argument('rename_level_id', None)
         new_name = self.get_argument('new_name')
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                # Uniqueness check
-                q = "SELECT COUNT(1) FROM eg_sections WHERE section_name = $1 AND id = $2;"
-                count = await connection.fetchval(q, new_name, int(rename_level_id))
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
-                if count > 0:
-                    return self.write_api_response("", False, msg="Name Already Exists")
-                # If unique then update
-                q = "UPDATE eg_sections SET section_name = $1 WHERE ID = $2;"
-                await connection.execute(q, new_name, int(rename_level_id))
-        return self.write_api_response("", True, msg="Renamed Successfully")
-
+        selected_level = self.get_argument('selected_level')
+        if selected_level != 'L0':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Uniqueness check
+                    q = "SELECT COUNT(1) FROM eg_sections WHERE section_name = $1 AND id = $2;"
+                    count = await connection.fetchval(q, new_name, int(rename_level_id))
+                    self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
+                    if count > 0:
+                        return self.write_api_response("", False, msg="Name Already Exists")
+                    # If unique then update
+                    q = "UPDATE eg_sections SET section_name = $1 WHERE ID = $2;"
+                    await connection.execute(q, new_name, int(rename_level_id))
+            return self.write_api_response("", True, msg="Renamed Successfully")
+        else:
+            exam_table_name = "eg_%s_exam_subscription" % self.eg_hosttable_prefix
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                # If previledge client then perform operation on global exam table(eg_exams) 
+                exam_table_name = "eg_exams"
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Uniqueness check
+                    q = "SELECT COUNT(1) FROM %s WHERE exam_name = $1 AND id = $2;" % exam_table_name
+                    count = await connection.fetchval(q, new_name, int(rename_level_id))
+                    self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
+                    if count > 0:
+                        return self.write_api_response("", False, msg="Name Already Exists")
+                    # If unique then update
+                    else:
+                        q = "UPDATE %s SET exam_name = $1 WHERE ID = $2;" % exam_table_name
+                        await connection.execute(q, new_name, int(rename_level_id))
+            return self.write_api_response("", True, msg="Renamed Successfully")
 
 class DeleteQuestion(BaseHandler):
     @userLevel8

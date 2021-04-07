@@ -37,6 +37,9 @@
                         <div class="card-body" id="rename_button" style="display: block;">
                             <div class="text-center">
                                 <div class="btn-group-vertical">
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L0">
+                                        Rename Level 0
+                                    </button>
                                     <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L3">
                                         Rename Level 3
                                     </button>
@@ -47,7 +50,17 @@
                             </div>
                         </div>
                         <div id="rename_item" style="display: none;">
-                            <form >
+                            <form id="l0_form">
+                                <div class="btn-group mb-1 animated_long fadeIn" id="only_for_L0" style="padding-top: 20px">
+                                    <div class="btn-group-vertical">
+                                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                                        <div class="btn btn-sm btn-light taxonomy_body " type="button">
+                                            <select id='L0_rename' onchange="showLevelName();" required></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                            <form id="l3_l4_form">
                                 <div class="card-body">
                                     <div class="btn-group mb-1 animated_long fadeIn">
                                         <div class="btn-group-vertical">
@@ -133,5 +146,5 @@
 
 {% block resources_footer %}
 <script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
-<script src="{{ static_url('js/wl_admin/content/rename_l3_l4.js')}}"></script>
+<script src="{{ static_url('js/wl_admin/content/rename_categories.js')}}"></script>
 {% end %}
