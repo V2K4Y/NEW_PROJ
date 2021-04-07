@@ -294,13 +294,13 @@ class CampaignLandingPage(BaseHandler):
                     # Get details for all Books in given L2 and for book_id passed from frontend
                     # It could be possible that passed book_id not available in given L2
                     q = '''
-                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, price::FLOAT, all_img_links
+                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, orig_price::FLOAT, curr_price::FLOAT, all_img_links
                         FROM eg_book_details
                         WHERE (l2_id = $1 OR ID = $2) AND flipkart_pod_status;
                         '''
                     db_result_book_details = await connection.fetch(q, exam_id, book_id)
                     if db_result_book_details:
-                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['price'], _['all_img_links'], (_['price'] + 100)] for _ in db_result_book_details]  # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
+                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['curr_price'], _['all_img_links'], _['orig_price']] for _ in db_result_book_details]  # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
 
                 if ts_pack_id:
                     ts_pack_id = int(ts_pack_id)

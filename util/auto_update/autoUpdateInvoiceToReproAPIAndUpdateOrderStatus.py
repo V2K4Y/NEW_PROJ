@@ -44,7 +44,7 @@ def generatePdfInvoice(order_id, order_data, pdf_file_path):
     '''
     # Extract Data from passed data.
     book_name = order_data['book_title']
-    book_price = str(order_data['price'])
+    book_price = str(order_data['curr_price'])
     order_date = order_data['date_created'].strftime("%d/%m/%y")
     extra_order_data = escape.json_decode(order_data['extra_order_data'])
     buyer_data = extra_order_data['shipping_info']
@@ -115,7 +115,7 @@ async def updateOrderInvoice(pool, update_invoice_order_ids):
         async with pool.acquire() as connection:
             # Get data which will be used to generate Invoice for each order.
             q = '''
-                SELECT EPT.extra_order_data, EBD.book_title, EBD.price, EPT.date_created
+                SELECT EPT.extra_order_data, EBD.book_title, EBD.curr_price, EPT.date_created
                 FROM eg_1_payment_transactions AS EPT
                 INNER JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
                 WHERE EPT.txnid = $1;
@@ -283,7 +283,7 @@ async def createOrders(pool, create_order_ids):
         # Get required details to create an order through Repro API.
         async with pool.acquire() as connection:
             q = '''
-                SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.price::TEXT
+                SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.curr_price::TEXT
                 FROM eg_1_payment_transactions AS PT
                 INNER JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
                 WHERE PT.txnid = $1;
@@ -373,7 +373,7 @@ async def createOrders(pool, create_order_ids):
                             "bundle_sku": "",
                             "bundle_price": "",
                             "bundle_qty": "",
-                            "mrp": order_data['price'],
+                            "mrp": order_data['curr_price'],
                             "discount_amt": "",
                             "gift_voucher_amt": "",
                             "shipping_charges": "",
