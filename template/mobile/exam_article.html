@@ -52,7 +52,7 @@
 			<ul class="sidebar_list" ng-repeat="data in sidebar_title">
 				<li>
 					<a ng-class="selected_article_slug === data[1] ? 'active' : ''" ng-bind="data[0]"
-						ng-click="get_article_details(data[1]);"></a>
+						ng-click="get_article_details(data[1], false, true);" id={{!data[1]}}></a>
 				</li>
 			</ul>
 		</div>

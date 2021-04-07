@@ -10,13 +10,13 @@
 		$scope.sidebar_title = [];
 		$scope.selected_article_slug = '';
 		$scope.breadCrumb_title = '';
+		let slug = window.location.pathname.split('/'); //get url slug
+		let url_slug = slug[slug.length - 1];
 		$scope.load = function () {
-			let slug = window.location.pathname.split('/'); //get url slug
-			let url_slug = slug[slug.length - 1];
 			$scope.get_article_details(url_slug, true);
 		}
 		// get sidebar links with article 
-		$scope.get_article_details = function (url_slug, article_slug = false) {
+		$scope.get_article_details = function (url_slug, article_slug = false, scroll=false) {
 			$scope.selected_article_slug = url_slug;
 			let url = `/exam_preparation/${url_slug}?action=get_article_details`;
 			if (!article_slug) {
@@ -24,6 +24,9 @@
 			}
 			if (article_slug) {
 				url += "&get_l2_article_links=1";
+			}
+			if (scroll) {
+				scrollToSelectedArticle(url_slug);
 			}
 			$http.get(url).then(function (response) {
 				data = response.data;
@@ -37,5 +40,15 @@
 					console.log("Something went wrong! Please try again later!");
 				});
 		}
+
+		function scrollToSelectedArticle(id) {
+			let navPosition = $('.sidebar_list_container').scrollLeft();
+			let elemPosition = $('#' + id).offset().left;
+			$(".sidebar_list_container").animate({scrollLeft: (elemPosition + navPosition) - 100});
+		}
+
+		setTimeout(function() {
+			scrollToSelectedArticle(url_slug);
+		}, 1000)
 	}]);
 })(angular);
