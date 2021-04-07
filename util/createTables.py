@@ -2915,7 +2915,8 @@ Stores records of Books
     • test_url              : Store the test_url
     • isbn                  : Store the Book isbn number
     • edition               : Store the edition
-    • price                 : Store the price
+    • orig_price            : Store the original price (Maximum Retail Price / MRP)
+    • curr_price            : Store the current price (Net Selling Price / NSP)
     • book_title            : Store the book title
     • book_subtitle         : Store book subtitle
     • book_volume           : Store book volume
@@ -2953,7 +2954,8 @@ CREATE TABLE eg_book_details(
     l2_id INTEGER NOT NULL,
     isbn VARCHAR(13) UNIQUE,
     edition VARCHAR(10) NOT NULL,
-    price NUMERIC(7,2) NOT NULL,
+    orig_price NUMERIC(7,2) NOT NULL,
+    curr_price NUMERIC(7,2) NOT NULL,
     book_title VARCHAR(50) NOT NULL,
     book_subtitle VARCHAR(50) NOT NULL,
     book_volume INTEGER,

@@ -3629,7 +3629,7 @@ class EC_UnlockAjax(BaseHandler):
                 db_result_pi_packages = await connection.fetch(q, L3_id)
 
                 q = '''
-                    SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.price, BD.all_img_links
+                    SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price, BD.orig_price, BD.all_img_links
                     FROM eg_book_details AS BD
                     INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
@@ -3717,7 +3717,7 @@ class EC_UnlockAjax(BaseHandler):
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
-                    'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['price']), _['all_img_links']] for _ in db_result_books]
+                    'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
                 }
 
             return self.write_api_response(DS)
@@ -3788,7 +3788,7 @@ class PackageDetailsAjax(BaseHandler):
                 if book_id:
                     # Get Book details.
                     q = '''
-                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, price, all_img_links
+                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, orig_price, curr_price, all_img_links
                         FROM eg_book_details
                         WHERE ID = $1;
                         '''
@@ -3809,7 +3809,7 @@ class PackageDetailsAjax(BaseHandler):
                 package_pi = [db_result_package_pi['id'], db_result_package_pi['pi_sessions_count'], float(db_result_package_pi['curr_price'])]
                 response_ds['package_pi'] = package_pi
             if book_id:
-                book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['price']), db_result_book_details['all_img_links']]
+                book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['curr_price']), db_result_book_details['all_img_links'], float(db_result_book_details['orig_price'])]
                 response_ds['book_details'] = book_details
 
             response_ds['payment_gateway_data'] = payment_gateway_status
@@ -3888,7 +3888,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
                     cart_value += ts_price
                 if book_id:
-                    book_price_q = "SELECT price::FLOAT FROM eg_book_details WHERE ID = $1;"
+                    book_price_q = "SELECT curr_price::FLOAT FROM eg_book_details WHERE ID = $1;"
                     book_price = await connection.fetchval(book_price_q, book_id)
                     cart_value += book_price
                 if pi_package_id:
@@ -4299,13 +4299,13 @@ class PaymentHandler(BaseHandler):
             # Book package details
             if book_id is not None:
                 q = '''
-                    SELECT book_title, price
+                    SELECT book_title, curr_price
                     FROM eg_book_details
                     WHERE ID=$1;
                     '''
                 db_result_book = await connection.fetchrow(q, book_id)
                 if db_result_book:
-                    amount_book = float(db_result_book['price'])
+                    amount_book = float(db_result_book['curr_price'])
                     final_package_name_parts.append(db_result_book['book_title'] + " Book")
 
         # Calculate final amount
