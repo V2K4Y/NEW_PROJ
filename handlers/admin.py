@@ -3990,7 +3990,7 @@ class GlobalTagging(BaseHandler):
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel7
+    @userLevel8
     async def post(self):
         action = self.get_argument('action')
         SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
