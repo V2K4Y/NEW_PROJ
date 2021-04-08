@@ -550,12 +550,12 @@ ul.TS_breadcrumb_div li a:hover {
 
 /* new */
 .tst_exam_MainExam .tst_exam_topic_name {
-padding-top: 26px;
-cursor: pointer;
+  cursor: pointer;
 }
 .tst_exam_MainExam {
-margin-bottom: 15px;
-padding-left: 15px;
+  margin-bottom: 15px;
+  padding-left: 15px;
+  border-bottom: 1px solid #e4e4e4;
 }
 .test_series_bottom_comment {
   background-color: #f6f6f6;
