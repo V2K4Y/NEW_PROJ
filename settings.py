@@ -1248,10 +1248,10 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             FROM eg_whitelabel_client_features AS EWCF 
                             WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                             '''
-                        features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , client['client_id'])
+                        db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , client['client_id'])
                         features_remodelled = dict()
-                        for row_ft_2 in features:
-                            features_remodelled = {row_ft_2['meta_key']: int(row_ft_2['meta_value'])}
+                        for row_ft_2 in db_result_features:
+                            features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
 
                         data[dom] = {
                             'id': client['client_id'],
@@ -1285,9 +1285,9 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     FROM eg_whitelabel_client_features AS EWCF 
                     WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                     '''
-                features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , eg_hosttable_prefix)
+                db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , eg_hosttable_prefix)
                 features_remodelled = dict()
-                for row_ft_2 in features:
+                for row_ft_2 in db_result_features:
                     features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
 
                 q = '''
