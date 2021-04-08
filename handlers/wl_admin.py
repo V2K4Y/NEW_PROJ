@@ -2500,7 +2500,7 @@ class ExamsCalendar(BaseHandler):
         }
         self.events_key_ordered_by_popularity = ['6', '1', '2', '7', '3', '4', '5']
 
-    @userLevel6
+    @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
         
@@ -2599,7 +2599,7 @@ class ExamsCalendar(BaseHandler):
             response_ds = [[res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url'], res['event_id']] for res in results]
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel8
     async def post(self):
         async def updateL2SinglePageJson(l2_id):
             '''
