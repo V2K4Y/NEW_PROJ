@@ -3906,7 +3906,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 # Check 6
                 # This should give back only 1 row as 'coupongroup_id', 'package_id' has as UNIQUE constraint.
                 q = '''
-                    SELECT EPWL.pack_curr_price AS pack_curr_price
+                    SELECT EPWL.pack_curr_price::FLOAT
                     FROM eg_coupongroup_package_map AS CPM
                     INNER JOIN eg_exam_packages AS EP ON EP.ID = CPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
@@ -3914,8 +3914,6 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     ''' % eg_hosttable_prefix
                 package = await connection.fetchrow(q, coupon['coupongroup_id'], ts_package_id)
                 log.info(" ## DB_CALL: Check if the coupon is applicable on the choosen package")
-                # We need to convert cart_value into float because database return the value in "decimal.Decimal" form which is not possiple to multiply with float value.
-                cart_value = float(package['pack_curr_price'])
                 if not package:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
