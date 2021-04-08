@@ -345,7 +345,8 @@ class CampaignLandingPage(BaseHandler):
                         response_ds['l3_data'][row['l3_name']] = [row['l3_name'], row['test_count'], row['total_questions'], row['l3_tag'], escape.json_decode(row['lang_supported'])]
                     else:
                         response_ds['l3_data'][row['l3_name']][1] += row['test_count']
-                        response_ds['l3_data'][row['l3_name']][2] += row['total_questions']
+                        if row['total_questions'] is not None:
+                            response_ds['l3_data'][row['l3_name']][2] += row['total_questions']
                         # We append language code only if it is not already present in the array.
                         for lang in escape.json_decode(row['lang_supported']):
                             response_ds['l3_data'][row['l3_name']][4].append(lang) if lang not in response_ds['l3_data'][row['l3_name']][4] else response_ds['l3_data'][row['l3_name']][4]
