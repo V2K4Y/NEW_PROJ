@@ -56,8 +56,8 @@ $('#seo_gtm_code').on('change', function(){
 });
 
 function sendCompanyDetails() {
-    var formData = new FormData($('#form_1')[0]);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo";
+    let formData = new FormData($('#form_1')[0]);
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',
         url: url,
@@ -75,7 +75,7 @@ function sendCompanyDetails() {
 }
 
 function resetCompanyDetails() {
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?company_details";
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?company_details";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim() && $(`#${key}`)[0].type != 'file') {
@@ -88,8 +88,8 @@ function resetCompanyDetails() {
 }
 
 function sendUrlDetails() {
-    var formData = new FormData($('#form_2')[0]);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo";
+    let formData = new FormData($('#form_2')[0]);
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',
         url: url,
@@ -107,7 +107,7 @@ function sendUrlDetails() {
 }
 
 function resetUrlDetails() {
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?url_details";
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?url_details";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
@@ -118,10 +118,10 @@ function resetUrlDetails() {
 }
 
 function faviconCheck(input) {
-    var file;
-    var URL = window.URL || window.webkitURL;
+    let file;
+    let URL = window.URL || window.webkitURL;
     if (file = input.files[0]) {
-        var img = new Image();
+        let img = new Image();
         img.onload = function () {
             if (img.width > 48 || img.height > 48) {
                 generateAlert(false, "Favicon dimension shouldn't be more than 48x48");
@@ -159,8 +159,8 @@ function sendPaymentInfo () {
         generateAlert(false, "Please contact Edugorilla to update your bank details");
     }
     else {
-        var formData = new FormData($('#form_3')[0]);
-        var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+        let formData = new FormData($('#form_3')[0]);
+        let url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
         $.ajax({
             type: 'POST',
             url: url,
@@ -179,7 +179,7 @@ function sendPaymentInfo () {
 }
 
 function resetPaymentInfo() {
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?payment_info";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim()) {
@@ -226,7 +226,7 @@ function sendSEOMetaInfo() {
 }
 
 function resetSEOMetaInfo() {
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?seo_meta_info";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value){
             if(value.trim()) {
@@ -251,11 +251,11 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
 }
 
 function showAddedImage(input) {
-    var file;
+    let file;
     if (file = input.files[0]) {
-        var reader = new FileReader();
+        let reader = new FileReader();
         reader.onload = function(e) {
-            var img_handle = $(input).parent().parent().find('img');
+            let img_handle = $(input).parent().parent().find('img');
             console.log($(input).parent().parent());
             img_handle.attr('src', e.target.result);
             imageChangeHandlerImageFileChoosen(input);
@@ -265,78 +265,50 @@ function showAddedImage(input) {
 }
 
 function selectService(val) {
-    // Email Service Option id variables
-    var gmail_id = "gmail";
-    var pulse_id = "sendpulse";
-    var aws_id = "aws";
-    // Input field id variables
-    var u_name_id = "username";
-    var pass_id = "password";
-    var c_secret_id = "client_secret";
-    var c_id = "client_id";
-    var a_key_id = "access_key";
-    var s_key = "secret_key";
-    var aws_region_id = "aws_region";
+    let mail_services_div_ids = {
+        "gmail": "gmail",
+        "pulse": "sendpulse",
+        "aws": "aws",
+        "gmail_with_host": "gmail_with_host"
+    }
     // hide all input fields
-    $(`#${gmail_id}`).hide();
-    $(`#${pulse_id}`).hide();
-    $(`#${aws_id}`).hide();
-    // Keep al Required attributes false for input fields hide and show
-    $(`#${u_name_id}`).prop("required", false);
-    $(`#${pass_id}`).prop("required", false);
-    $(`#${c_secret_id}`).prop("required", false);
-    $(`#${c_id}`).prop("required", false);
-    $(`#${a_key_id}`).prop("required", false);
-    $(`#${s_key}`).prop("required", false);
-    $(`#${aws_region_id}`).prop("required", false);
-
-    if (val == "gmail") {
-        $(`#${gmail_id}`).show();
-        $(`#${u_name_id}`).prop("required", true);
-        $(`#${pass_id}`).prop("required", true);
-        
-        
-    }
-    else if (val == "pulse") {
-        $(`#${pulse_id}`).show();
-        $(`#${c_secret_id}`).prop("required", true);
-        $(`#${c_id}`).prop("required", true);
-        
-    }
-    else if (val == "aws") {
-        $(`#${aws_id}`).show();
-        $(`#${a_key_id}`).prop("required", true);
-        $(`#${s_key}`).prop("required", true);
-        $(`#${aws_region_id}`).prop("required", true);
-    }
+    $('.mail_service').hide();
+    // Keep all Required attributes false for input fields hide and show
+    $(`#form_5 input`).prop("required", false);
+    $(`#${mail_services_div_ids[val]}`).show();
+    $(`#${mail_services_div_ids[val]} input`).prop("required", true);
 }
 
 function sendEmailServiceProviderInfo(e) {
     e.preventDefault();
     $("#card_5_submit").prop("disabled", true);
-    var formdata = new FormData();
-    var email = $("#notif_email").val();
-    var slected_serivce_name = $("#service_name").val();
-    var agent_code = null;
-    var agent_data = null;
-    var send_form_ds = null;
+    let formdata = new FormData();
+    let email = $("#notif_email").val();
+    let slected_serivce_name = $("#service_name").val();
+    let agent_code = null;
+    let agent_data = null;
+    let send_form_ds = null;
     if (slected_serivce_name == "gmail") {
         agent_code = 0;
-        agent_data = {"username": $("#username").val(), "password": $("#password").val()};
+        agent_data = {"username": $("#gmail input[name='username']").val(), "password": $("#gmail input[name='password']").val()};
     }
     else if (slected_serivce_name == "pulse") {
         agent_code = 1;
-        agent_data = {"client_secret": $("#client_secret").val(), "client_id": $("#client_id").val()};
+        agent_data = {"client_secret": $("#sendpulse input[name='client_secret']").val(), "client_id": $("#sendpulse input[name='client_id']").val()};
     }
     else if (slected_serivce_name == "aws") {
         agent_code = 2;
-        agent_data = {"access_key": $("#access_key").val(), "secret_key": $("#secret_key").val(), "aws_region": $("#aws_region").val()};
+        agent_data = {"access_key": $("#aws input[name='access_key']").val(), "secret_key": $("#aws input[name='secret_key']").val(), "aws_region": $("#aws input[name='aws_region']").val()};
+    }
+    else if (slected_serivce_name == "gmail_with_host") {
+        agent_code = 3;
+        agent_data = {"username": $("#gmail_with_host input[name='username']").val(), "password": $("#gmail_with_host input[name='password']").val(), "hostname": $("#gmail_with_host input[name='hostname']").val()};
     }
 
     send_form_ds = {"agent_code": agent_code, "agent_data": agent_data}
     formdata.append("notif_email", email);
     formdata.append("notif_delivery_agent", JSON.stringify(send_form_ds));
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
     $.post({
         url: url,
         data: formdata,
@@ -360,9 +332,10 @@ function sendEmailServiceProviderInfo(e) {
 }
 
 function resetEmailServiceProviderInfo() {
-    var selected_service_id = "service_name";
+    let selected_service_id = "service_name";
     $(`#${selected_service_id}`).prop('selectedIndex', -1);
-    var url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
+    let mail_services_div_ids = ["gmail", "sendpulse", "aws", "gmail_with_host"]
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value){ 
             if(value.trim()) {
@@ -370,57 +343,21 @@ function resetEmailServiceProviderInfo() {
                     $(`#${key}`).val(value);
                 }
                 else if(key == "notif_delivery_agent") {
-                    var delivery_agent = JSON.parse(value);
-                    for(var agent_key in delivery_agent) {
+                    let delivery_agent = JSON.parse(value);
+                    for(let agent_key in delivery_agent) {
                         if(agent_key == "agent_code") {
-                            // Email Service Option id variables
-                            var gmail_id = "gmail";
-                            var pulse_id = "sendpulse";
-                            var aws_id = "aws";
-                            // Input field id variables
-                            var u_name_id = "username";
-                            var pass_id = "password";
-                            var c_secret_id = "client_secret";
-                            var c_id = "client_id";
-                            var a_key_id = "access_key";
-                            var s_key = "secret_key";
-                            var aws_region_id = "aws_region";
                             // hide all input fields
-                            $(`#${gmail_id}`).hide();
-                            $(`#${pulse_id}`).hide();
-                            $(`#${aws_id}`).hide();
+                            $('.mail_service').hide();
                             // Keep al Required attributes false for input fields hide and show
-                            $(`#${u_name_id}`).prop("required", false);
-                            $(`#${pass_id}`).prop("required", false);
-                            $(`#${c_secret_id}`).prop("required", false);
-                            $(`#${c_id}`).prop("required", false);
-                            $(`#${a_key_id}`).prop("required", false);
-                            $(`#${s_key}`).prop("required", false);
-                            $(`#${aws_region_id}`).prop("required", false);
-                            
-                            if(delivery_agent[agent_key] == 0) {
-                                $(`#${selected_service_id}`).prop('selectedIndex', 0);
-                                $(`#${gmail_id}`).show();
-                                $(`#${u_name_id}`).prop("required", true);
-                                $(`#${pass_id}`).prop("required", true);
-                            }
-                            else if (delivery_agent[agent_key] == 1) {
-                                $(`#${selected_service_id}`).prop('selectedIndex', 1);
-                                $(`#${pulse_id}`).show();
-                                $(`#${c_secret_id}`).prop("required", true);
-                                $(`#${c_id}`).prop("required", true);
-                            }
-                            else if (delivery_agent[agent_key] == 2) {
-                                $(`#${selected_service_id}`).prop('selectedIndex', 2);
-                                $(`#${aws_id}`).show();
-                                $(`#${a_key_id}`).prop("required", true);
-                                $(`#${s_key}`).prop("required", true);
-                                $(`#${aws_region_id}`).prop("required", true);
-                            }
+                            $(`#form_5 input`).prop("required", false);
+                            $(`#${selected_service_id}`).prop('selectedIndex', delivery_agent[agent_key]);
+                            $(`#${mail_services_div_ids[delivery_agent[agent_key]]}`).show();
+                            $(`#${mail_services_div_ids[delivery_agent[agent_key]]} input`).prop("required", true);
                         }
+
                         else if(agent_key == "agent_data") {
-                            for(var agent_data_key in delivery_agent[agent_key]) {
-                                $(`#${agent_data_key}`).val(delivery_agent[agent_key][agent_data_key]);
+                            for(let agent_data_key in delivery_agent[agent_key]) {
+                                $(`#${mail_services_div_ids[delivery_agent["agent_code"]]} input[name=${agent_data_key}]`).val(delivery_agent[agent_key][agent_data_key]);
                         }
                     }
                 }

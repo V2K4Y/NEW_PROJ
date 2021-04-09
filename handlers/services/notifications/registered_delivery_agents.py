@@ -52,6 +52,31 @@ async def delivery_GMAIL(mail_data, delivery_agent_info):
     await IOLoop.current().run_in_executor(None, blockingCall)
 
 
+async def delivery_GMAIL_dynamic_host(mail_data, delivery_agent_info):
+    def removeHTMLTags(html_string):
+        return re.sub('<.*?>', '', html_string)
+
+    def blockingCall():
+        GMAIL_USER = delivery_agent_info['agent_data']['username']
+        GMAIL_PASS = delivery_agent_info['agent_data']['password']
+        hostname = delivery_agent_info['agent_data']['hostname']
+        #########################################################
+
+        email_components = MIMEMultipart('alternative')
+        email_components.set_charset("utf-8")
+        # We are removing HTML tags at the moment from the Subject, because its support wasn't found
+        email_components['Subject'] = removeHTMLTags(mail_data['subject'])
+        email_components['From'] = mail_data['from']['email']
+        email_components['To'] = mail_data['to']['email']
+        email_components.attach(MIMEText(mail_data['message'], 'html'))
+
+        #########################################################
+        session  = smtplib.SMTP_SSL(hostname, 465)
+        r = session.login(GMAIL_USER, GMAIL_PASS)
+        r = session.sendmail(mail_data['from']['email'], mail_data['to']['email'], email_components.as_string())
+    await IOLoop.current().run_in_executor(None, blockingCall)
+
+
 async def delivery_sendPulse(mail_data, delivery_agent_info):
     '''
     Docs: https://sendpulse.com/integrations/api/smtp
