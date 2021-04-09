@@ -133,7 +133,7 @@
 				</div>
 				{% else %}
 				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
-				<div class="tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+				<div ng-if="!hideTstExploreText" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
@@ -507,7 +507,8 @@
 						{% if r_data['id'] == 279 %}
 						<h2 class="Nhm_heading-1 Nhm_heading-2">Testimonials & Features</h2>
 						{% else %}
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
+						<h2 ng-if="!demoSite" class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
+						<h2 ng-if="demoSite" class="Nhm_heading-1 Nhm_heading-2">Add Your Services Here</h2>
 						{% end %}
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
