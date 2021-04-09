@@ -51,6 +51,7 @@ async def main():
 
     l0_ids, l2_ids, l3_ids = list(), list(), list()
 
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
     if primary_argument == 'l0_only':
         l0_ids = [574]
         '''
@@ -68,7 +69,12 @@ async def main():
            10. testseries.studypoint360.com - wanted to conduct separate online test
            11. cevtest.com - wanted to conduct separate online test
         '''
-        skip_origin_wl_ids = [2, 9, 28, 139, 143, 192, 233, 256, 361, 390, 405, 409]
+        # Below features are set as meta and is not necessary that their values will be set for all clients.
+        # Get client ids to skip
+        async with pool.acquire() as connection:
+            q = 'SELECT client_id FROM eg_whitelabel_client_features WHERE meta_key = $1;'
+            db_result = await connection.fetch(q, 'ft_allow_online_tests')
+        skip_origin_wl_ids = [_['client_id'] for _ in db_result]
 
     elif primary_argument == 'l2_only':
         # Below l2 ids only for those client ids which are mentioned in skip_origin_wl_ids.
@@ -93,8 +99,6 @@ async def main():
         '''
         skip_origin_wl_ids = [69]
 
-
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
 
     async with pool.acquire() as connection:
         # We are not giving origin_wl_id checks of client id "1" on L3 and L4 because they would be ideally belonging to the "recruitment" portal

@@ -1432,6 +1432,9 @@ Currently below are the defined feature keys:
                 'razorpay_api_key': 'XXXXXXXXXXX',
                 'razorpay_api_secret': 'XXXXXXXXXXX'
             }
+    • ft_allow_online_tests
+        Idea:
+            Presence of this key in table would enable the client access online tests.
 
 '''
 eg_whitelabel_client_features = '''
