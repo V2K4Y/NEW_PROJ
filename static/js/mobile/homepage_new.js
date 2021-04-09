@@ -41,6 +41,10 @@
         $scope.vernacularStaticTextContent = null;
         const observer = lozad();
         observer.observe();
+        //Hide the contents of the tst_explore_test if the client is listed in the array below
+        $scope.hideTstExploreText = ['demo-site-2e8ab2.edugorilla.com', 'testseries.javatpoint.com'].includes(location.host);
+        //Checking if the user is from the sales team of edugorilla and accessing the demo site
+        $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
 
         //############################ EXTERNAL FUNCTIONS ############################
 
