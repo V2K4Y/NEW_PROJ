@@ -2885,6 +2885,7 @@ Used to store cron script data
       1. autoUpdateAllQcCompletedInEgTestMetaTable.py
       2. autoUpdateSectData.py
       3. autoUpdateL2JsonFromDb.py
+      4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

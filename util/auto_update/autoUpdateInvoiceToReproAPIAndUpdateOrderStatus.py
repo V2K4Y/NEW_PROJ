@@ -31,6 +31,10 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+# For Cron Log
+CRON_ID = 4
+CRON_START_DATE = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
 # For Repro API
 REPRO_API_URL = 'https://works.reproindialtd.com/api'
 REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjUzNCwiaXNMb25nRXhwaXJhdGlvblRpbWUiOnRydWUsInN1YiI6ImVkdWdvcmlsbGFAcmVwcm9pbmRpYS5jb20iLCJpYXQiOjE2MTA2ODA4ODh9.69J2DUY_DBYpWsaOA3T_TMQIQ-Ow5AjDGD-SoaoycAHalWvKDFYyiJcOEAkYFOP6vd3D9NT75wn9PtiG4KJ-jQ'
@@ -290,12 +294,13 @@ async def createOrders(pool, create_order_ids):
                 '''
             order_data = await connection.fetchrow(q, order)
             extra_order_data = escape.json_decode(order_data['extra_order_data'])
-            # Here we skipp the order when shipping_info is not available. It'll happen when any user order the books from the campaign page.
-            if 'shipping_info' not in extra_order_data:
-                continue
-            shipment_data = extra_order_data['shipping_info']
-            # Convert order date into required format.
-            order_date = order_data['date_created'].strftime("%d/%m/%Y %H:%M:%S")
+        # Here we skipp the order when shipping_info is not available. It'll happen when any user order the books from the campaign page.
+        if 'shipping_info' not in extra_order_data:
+            continue
+        shipment_data = extra_order_data['shipping_info']
+        # Convert order date into required format.
+        order_date = order_data['date_created']
+        ship_by_date = order_date + timedelta(2)    # adding two days in order_date for shipping date.
 
         order_url = "%s/reproSeller/v1/saveOrders" % REPRO_API_URL
         req_headers = {
@@ -317,8 +322,8 @@ async def createOrders(pool, create_order_ids):
                     "hold_status": "no",
                     "address_verified": "yes",
                     "payment_verified": "yes",
-                    "order_date": order_date,
-                    "shipby_date": "",
+                    "order_date": order_date.strftime("%d/%m/%Y %H:%M:%S"),
+                    "shipby_date": ship_by_date.strftime("%d/%m/%Y %H:%M:%S"),
                     "order_amount": str(extra_order_data['packages_price']['book']),
                     "order_currency": "INR",
                     "conversion_rate": "0.00",
@@ -486,6 +491,11 @@ async def main():
     # Call function to get order status.
     await updateOrderStatus(pool, get_status_order_ids)
 
+    # Update eg_cron_services_log Table
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, CRON_START_DATE)
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()

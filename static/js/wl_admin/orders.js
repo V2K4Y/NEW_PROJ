@@ -1,5 +1,11 @@
 "use strict";
 
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+const CONST_MONTH = CONST_DAY*30;
+
 window.onload = init;
 
 function init() {
@@ -60,6 +66,7 @@ function getOrdersData(page_id = 1) {
                     <div class="text-muted">No Activity</div>
                 </div>`;
         }
+        $('#last_updated_date').html(`(Last updated ${getTimeDifferenceFromCurrentTime(order_data.last_updated_date)} ago)`);
         $('#table_data').html(html_table);
         $('#main_card .card-footer').html(html_footer);
         $('[data-toggle="tooltip"]').tooltip();
@@ -392,4 +399,38 @@ function decodeStringToObject(str) {
     return JSON.parse(json_str);
 }
 
+function getTimeDifferenceFromCurrentTime(date) {
+    // This time difference function is different from other in a way that it shows 2 units of delay at the same time
+    date = new Date(date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    let difference_ms = (new Date()).getTime() - date.getTime();
+    let combination_pairs = {
+        'second': [CONST_SEC, null, null],
+        'minute': [CONST_MIN, CONST_SEC, 'second'],
+        'hour': [CONST_HOUR, CONST_MIN, 'minute'],
+        'day': [CONST_DAY, CONST_HOUR, 'hour'],
+        'month': [CONST_MONTH, CONST_DAY, 'day']
+    }
+    if(difference_ms < CONST_MIN) {
+        return genMessage('second');
+    } else if(difference_ms < CONST_HOUR) {
+        return genMessage('minute');
+    } else if(difference_ms < CONST_DAY) {
+        return genMessage('hour');
+    } else if(difference_ms < CONST_MONTH) {
+        return genMessage('day');
+    } else {
+        return genMessage('month');
+    }
+
+    function genMessage(unit) {
+        let handle = combination_pairs[unit]; let unit_val = Math.floor(difference_ms / handle[0]);
+        if(handle[1]) {
+            let remainder = Math.round((difference_ms-unit_val*handle[0]) / handle[1]);
+            if(remainder > 0) {
+                return `${unit_val} ${unit}${unit_val > 1 ? 's':''} ${remainder} ${handle[2]}${remainder > 1 ? 's':''}`;
+            }
+        }
+        return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
+    }
+}
 // ####################################################################################################

@@ -316,9 +316,15 @@ class OrderStatus(BaseHandler):
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, max_items_per_page, offset)
                 order_data = await connection.fetch(q, *optional_q_args)
+
+                # Get last updated date of Orders Status
+                q = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id=$1;'
+                last_updated_date = await connection.fetchval(q, 4) # Cron ID is 4 for update order status script
+
             response_ds = dict()
             response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count']] for _ in order_data]
             response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
+            response_ds['last_updated_date'] = last_updated_date
             self.write_api_response(response_ds)
 
     @privdomainauthenticated
