@@ -3917,6 +3917,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 if not package:
                     DS['error'] = "Coupon is not valid for this package"
                     return DS
+                cart_value = package['pack_curr_price']
                 #############################
 
     if coupon['coupon_type'] in [1, 5]:
