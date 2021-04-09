@@ -468,7 +468,7 @@
                                 <option value="gmail">Gmail</option>
                                 <option value="pulse">Send Pulse</option>
                                 <option value="aws">AWS</option>
-                                <option value="gmail_with_host">Gmail with Host</option>
+                                <option value="gmail_with_host">SMTP</option>
                             </select>
                             <span class="small text-muted">Select email delivery method</span>
                         </div>
@@ -530,24 +530,21 @@
                     </div>
                     <div id="gmail_with_host" class="mail_service" style="display: none;">
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Username</label>
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP Username</label>
                             <div class="col-md-9">
                                 <input class="form-control" type="text" name="username" placeholder="Username">
-                                <span class="small text-muted">Enable setting in <a target="_blank" href="https://myaccount.google.com/lesssecureapps">GMAIL</a> to use this username.</span>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Password</label>
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP Password</label>
                             <div class="col-md-9">
                                 <input class="form-control" type="password" type="text" name="password" placeholder="Password">
-                                <span class="small text-muted">Enter the password which is associated with the above username in GMAIL</span>
                             </div>
                         </div>
                         <div class="form-group row">
-                            <label class="col-md-3 col-form-label" for="text-input">Hostname</label>
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP Hostname</label>
                             <div class="col-md-9">
-                                <input class="form-control" id="hostname" type="text" name="hostname" value="smtp.gmail.com" placeholder="Hostname">
-                                <span class="small text-muted">Enter the the Hostname</span>
+                                <input class="form-control" id="hostname" type="text" name="hostname" placeholder="Hostname">
                             </div>
                         </div>
                     </div>

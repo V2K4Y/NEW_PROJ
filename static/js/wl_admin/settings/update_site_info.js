@@ -337,7 +337,7 @@ function resetEmailServiceProviderInfo() {
     let mail_services_div_ids = ["gmail", "sendpulse", "aws", "gmail_with_host"]
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
     $.getJSON(url, function (json_data) {
-        $.each(json_data, function(key, value){ 
+        $.each(json_data, function(key, value) {
             if(value.trim()) {
                 if(key == "notif_email") {
                     $(`#${key}`).val(value);
@@ -358,10 +358,11 @@ function resetEmailServiceProviderInfo() {
                         else if(agent_key == "agent_data") {
                             for(let agent_data_key in delivery_agent[agent_key]) {
                                 $(`#${mail_services_div_ids[delivery_agent["agent_code"]]} input[name=${agent_data_key}]`).val(delivery_agent[agent_key][agent_data_key]);
+                            }
                         }
                     }
                 }
             }
-        }});
+        });
     });
 }
