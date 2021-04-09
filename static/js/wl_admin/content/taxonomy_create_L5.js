@@ -166,9 +166,11 @@ function getQuestionTags() {
         $('form').find(':submit').click();
         return;
     }
-
+    $(".question_marks").prop("disabled", "true")
+    let tag_id = `#que_tags_${QUE_TAG_COUNT}`
     // We add the header row html only if add questions button is clicked first time
     if(QUE_TAG_COUNT === 0) {
+        $(document).off('keypress', '.select2-search__field');
         let question_tags_header_html = `
             <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
             <div class="form-group row" id="que_tag_header">
@@ -203,29 +205,34 @@ function getQuestionTags() {
                     </div>
                 </label>
             </div>`;
-
-        let url = `/wl_admin/content/add_test?action=get_question_tags&l2_id=${$('#L2').val()}`;
-        $.get(url, function(response) {
-            if(response.status) {
-                if(response.result.data.length) {
-                    QUE_TAG_HTML = `<option value="" selected>None</option>`;
-                    $.each(response.result.data, function(idx, tag_data) {
-                        QUE_TAG_HTML += `<option value="${tag_data[0]}">${tag_data[1]}</option>`;
-                    });
-                    $('.test_detail .btn:last').before(question_tags_header_html);
-                    addTagRow();
-                    QUE_TAG_COUNT += 1;
-                } else {
-                    generateAlert(false, "No Question tags available for selected L2.");
-                }
-            } else {
-                generateAlert(false, response.msg);
-            }
-        });
+        $('.test_detail .btn:last').before(question_tags_header_html);
+        addTagRow();
+        QUE_TAG_COUNT += 1;
     } else {
         addTagRow();
         QUE_TAG_COUNT += 1;
     }
+    $(tag_id).select2({
+        ajax: {
+            url: "/admin/global_tagging?action=search_question_tag",
+            type: "POST",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                    results: response.result.data
+                };
+            },
+        },
+        placeholder: "Search Tag Name",
+        minimumInputLength: 3,
+        templateResult: formatTagsInput,
+        templateSelection: formatTagsInputSelection
+    });
 }
 
 function addTagRow() {
@@ -245,7 +252,7 @@ function addTagRow() {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2 offset-md-1">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required>${QUE_TAG_HTML}</select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
                 <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
@@ -349,6 +356,8 @@ function removeTagRow(tag_row) {
     QUE_TAG_COUNT -= 1;
     if(QUE_TAG_COUNT === 0) {
         $('#que_tag_header, #que_tag_hr').remove();
+        $(".question_marks").removeAttr("disabled")
+        initializeSelect2();
     }
 }
 
@@ -367,7 +376,7 @@ function initializeSelect2() {
             }
         },
     });
-    $(document).on('keypress', '.select2-search__field', function () {
+    $(document).on('keypress', '.select2-search__field', function(event) {
         $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
         if((event.which < 48 || event.which > 57) && event.which != 46) {
             generateAlert(false, "Please enter positive decimal number only.");
@@ -502,4 +511,20 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function formatTagsInput(response) {
+    if (response.loading) {
+        return response.text;
+    }
+    if(response.text != undefined) {
+        let tag_container = $(
+            `<option value='${response.id}'>${response.text}</option>`
+        );
+      return tag_container;
+    }
+}
+
+function formatTagsInputSelection(response) {
+  return response.text;
 }
