@@ -79,6 +79,34 @@ async def AUD_AFFILIATE_BY_payment_transaction_id(connection, eg_hosttable_prefi
     DS['affiliate_email'] = affiliate['user_email']
     return DS
 
+async def AUD_USER_BY_email_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `USER` audience shortcodes using `user_id` """
+    q = "SELECT user_email FROM eg_%s_signup_temp_session WHERE ID=$1;" % eg_hosttable_prefix
+    res = await connection.fetchrow(q, user_id)
+    # Get user basic deails
+    q = "SELECT user_name, user_phone, user_email FROM eg_%s_users WHERE user_email=$1;" % eg_hosttable_prefix
+    res = await connection.fetchrow(q, res['user_email'])
+    # Get company basic details
+    meta_keys = ['name_brand', 'contact_email', 'logo_header', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin']
+    q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key=ANY($2::text[]);"
+    # Get comapny's fqdn to get absolute path of image logo url
+    fqdn = await connection.fetchval("SELECT fqdn FROM eg_whitelabel_clients WHERE ID=$1", eg_hosttable_prefix)
+    meta_values = {_['meta_key']: _['meta_value'] for _ in  await connection.fetch(q, eg_hosttable_prefix, meta_keys)}
+    DS = {
+        'user_name': res['user_name'],
+        'user_phone': res['user_phone'],
+        'user_email': res['user_email'],
+        'company_name': meta_values['name_brand'],
+        'company_email': meta_values['contact_email'],
+        'company_logo_header_url': fqdn+meta_values['logo_header'],
+        'company_website_url': fqdn,
+        'company_facebook_url': meta_values['url_facebook'],
+        'company_twitter_url': meta_values['url_twitter'],
+        'company_youtube_url': meta_values['url_youtube'],
+        'company_linkedin_url': meta_values['url_linkedin']
+    }
+    return DS
+
 #############################################################################################################
 
 
@@ -149,5 +177,18 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         'local_transaction_id': res['txnid'][:16],              # Max 16 chars allowed. This is in accordance to code generated in api.py
         'payment_gateway_transaction_id': res['gateway_txnid']
     }
+
+async def EVE_USER_SIGNUP_BY_user_email(connection, eg_hosttable_prefix, user_id):
+    """ Get `FORGOT_PASSWORD` event shortcodes using `user_id` """
+    q = '''
+        SELECT otp AS user_otp
+        FROM eg_%s_signup_temp_session
+        WHERE id=$1;
+        ''' % eg_hosttable_prefix
+    res = await connection.fetchrow(q, user_id)
+    DS = {
+        'user_otp': str(res['user_otp']),
+    }
+    return DS
 
 #############################################################################################################

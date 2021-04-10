@@ -22,8 +22,8 @@
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
             $scope.o_data = {};
-            var phone = 0;
-            var otp_data = '';
+            let phone = 0;
+            let otp_data = '';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
             }
@@ -31,8 +31,8 @@
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
-            var vars = {};
-            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+            let vars = {};
+            let parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
                 vars[key] = value;
             });
             if (arg in vars) {
@@ -44,8 +44,8 @@
             if($scope.username && $scope.password && $scope.sl == 0) {
                 $scope.sl = 1;
                 $scope.logedin = 0;
-                var f_data = {"username": $scope.username,"password": $scope.password};
-                var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+                let f_data = {"username": $scope.username,"password": $scope.password};
+                let req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
                 $http(req).then(function(response){
                     $scope.sl = 0;
                     let auth_type = "login";
@@ -77,10 +77,15 @@
         
         $scope.send_otp = function (){
             $scope.forgot_pwd_error_msg = ''; 
-            phone = $scope.phone_no;
             $scope.rot = 1;
             $scope.s = '';
-            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            let data = {'phone': ''}
+            if ($('#send_otp input').attr('name') === 'email') {
+                data['email'] = $scope.verification_data
+            } else {
+                data['phone'] = $scope.verification_data
+            }
+            let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {
@@ -100,7 +105,7 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
-        var set_timer = function(net_time) {
+        let set_timer = function(net_time) {
             $scope.interval_count = $interval(function() {
                 if (net_time < 1) {
                     $interval.cancel($scope.interval_count);
@@ -112,7 +117,7 @@
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
             otp_data = $scope.otp;
-            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:{'phone':phone,'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:{'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {
@@ -129,7 +134,13 @@
         }
         $scope.resend_otp = function (){
             $scope.rot_r = 1; $scope.s = $scope.wrong_otp = '';
-            var req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:{'phone':phone},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            let data = {'phone': ''}
+            if ($('#send_otp input').attr('name') === 'email') {
+                data['email'] = $scope.verification_data
+            } else {
+                data['phone'] = $scope.verification_data
+            }
+            let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 if (response.data.status) {
                     if (response.data.result.data == 1) {
@@ -145,7 +156,7 @@
         }
         $scope.setNewPassword = function () {
             $scope.rot_v = 1;
-            var req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:{'otp':otp_data, 'password': $scope.new_password, 'confirm_password': $scope.confirm_new_password},headers:{'Content-Type': 'application/json'}};
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:{'otp':otp_data, 'password': $scope.new_password, 'confirm_password': $scope.confirm_new_password},headers:{'Content-Type': 'application/json'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {
@@ -161,7 +172,7 @@
             });
         };
         $scope.createSignup = function () {
-            var url = "/signup"
+            let url = "/signup"
             next = getUrlArgument("next");
             if (next != "") {
                 url = "/signup" + "?next=" + encodeURIComponent(next)
@@ -176,7 +187,7 @@
 
         // Get text data for different languages from json file to use on page
         function getVernacularTextContent(lang_code) {
-            var json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
+            let json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
             },
@@ -189,7 +200,7 @@
 
         // initialize language code
         function getLanguageCode() {
-            var languageCode = $.cookie("lang");
+            let languageCode = $.cookie("lang");
             if (!languageCode) {
                 languageCode = "1"
             }
