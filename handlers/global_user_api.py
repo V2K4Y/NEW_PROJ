@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from dateutil import tz
 import calendar, math
 from collections import OrderedDict
-import subprocess
+import subprocess, aiohttp
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
@@ -643,6 +643,16 @@ class Clients(GlobalUser_BaseHandler):
             user_email = self.get_body_argument('email').strip()
             user_pass = self.get_body_argument('password').strip()
             user_phone = self.get_body_argument('phone').strip()
+
+            # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
+            async with aiohttp.ClientSession() as session:
+                abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
+                resp = await session.get(abs_url)
+                try:
+                    if resp.status != 403:
+                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
+                except:
+                    return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
 
             # Make sure that the passed domain name didn't exist earlier
             async with self.settings['pool'].acquire() as connection:
