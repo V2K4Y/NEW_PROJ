@@ -751,16 +751,6 @@ font-size: 21px;
 .tsP_realprice_line span {
 color: #555;
 }
-.tsUn_pkgPrice {
-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
--webkit-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
--moz-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
-border: 1px solid #dcedff;
-padding: 38px 15px;
-width: 100%;
-margin: 0px 0 34px 0;
- position: relative;
-}
 .tsUn_pkgHeading {
 margin: 0px 0 10px 0;
 color: #0c2e78;
@@ -792,11 +782,6 @@ text-transform: uppercase;
 font-size: 11px;
 color: #f1716e;
 padding: 1px 6px;
-}
-.tsUn_pkgPrice img {
-position: absolute;
-right: 15px;
-bottom: 13px;
 }
 .tsUn_pkgMegaBlock {
 border: 1px solid #f8d6a9;
@@ -903,6 +888,7 @@ font-size: 20px;
 background: #f4f4f4;
 border: 1px solid #d2d2d4;
 transform: translateY(16px);
+padding: 10% 20%;
 }
 .tsUn_pkgExamTabs > li > a:hover{
 border: 1px solid #d2d2d4;
@@ -915,9 +901,6 @@ font-size: 23px;
 transform: translateY(1px);
 }
 .tsUn_pkg_bundleOpen {
-padding: 30px 30px;
-margin: -1px 0px 0 -10px;
-border: 1px solid #d2d2d4;
 border-radius: 5px;
 }
 .pkg_bundleName {
@@ -926,6 +909,7 @@ min-height: 300px;
 margin: 0 auto;
 display: -webkit-flex;
 display: flex;
+flex-direction: column;
 }
 .pkg_bundleListing {
 padding: 10px;
@@ -1034,6 +1018,12 @@ padding: 0 0 0 27px;
 .testSunlock_text {
     font-size: 16px;
 }
+.tsUn_pkgExamTabs{
+  display: flex;
+  white-space: nowrap;
+  padding-left: 20px;
+  overflow-y: scroll;
+}
 .tsUn_pkgExamTabs li {
   display: inline-block;
 }
@@ -1046,9 +1036,6 @@ padding: 0 0 0 27px;
   padding: 12px 9px 12px 8px;
   font-size: 14px;
 }
-.pkg_bundleName {
-  display: block;
-}
 .pkg_bundleListing,.pkg_bundlePag_Select {
   flex: unset;
   width: 100%;
@@ -1057,7 +1044,7 @@ padding: 0 0 0 27px;
   width: 99%;
 }
 .tsUn_pkg_bundleOpen {
-  padding: 30px 10px;
+  padding: 10px 3px;
 }
 .tsUn_ExamLevel_first li {
   font-size: 14px;
@@ -1093,8 +1080,11 @@ padding: 0 0 0 27px;
 .tsUn_pkgExamTabs > li.active > a, .tsUn_pkgExamTabs > li.active > a:hover, 
 .tsUn_pkgExamTabs > li.active > a:focus {
       font-size: 14px;
-      padding: 0px;
+      padding: 0 10px;
       transform: unset;
+      border-radius: 10px 10px 0 0;
+      background-color: white;
+      border-bottom: none;
 }
 .sub_package {
   -moz-column-count: 1 !important;
@@ -1106,7 +1096,6 @@ padding: 0 0 0 27px;
 @media (min-width:280px) and (max-width:767px){
 	.tsUn_pkgExamTabs li {
     display: table;
-    border-bottom: 1px solid #dbd6d6;
 	}
 	.tsUn_pkgExamTabs > li > a {
 		font-size: 15px;
@@ -1118,7 +1107,8 @@ padding: 0 0 0 27px;
 		text-align: center;
 		color: #060814;
 		font-family: raleway-semibold;
-		padding: 7px 6px;
+		padding: 7px 10px;
+    border-radius: 10px 10px 0 0;
 	}
 	.testSunlock_quesPaper {
 		text-align: center;
@@ -1139,7 +1129,6 @@ padding: 0 0 0 27px;
 	    margin: 0 0 4px;
 	}
 	.tsUn_pkg_bundleOpen {
-		padding: 30px 10px;
 		margin: -1px 0 0 0px;
 		border-radius: 0px;
 	}
@@ -2022,17 +2011,6 @@ and (max-device-width : 736px) {
   right: 5px;
   top: -8px;
 }
-.bundle-package-heading {
-  color:#b32726; 
-  font-weight: 600;
-}
-.green-tick-icon {
-  position: absolute;
-  right: 7px;
-  top: -4px;
-  background-color: #fff;
-  color:#57bd69;
-}
 .unselect {
   cursor: pointer;
   border: 2px solid #838783 !important;
@@ -2043,8 +2021,10 @@ and (max-device-width : 736px) {
   background-repeat: no-repeat; 
   background-size: 100%;
   font-size:18px;
-  padding: 3%; 
+  padding: 5% 3%; 
   font-weight:700;
+  margin: 10px 0;
+  position: relative;
 }
 @media (min-width: 430px) and (max-width: 768px) {
   .bundle-package-header {
@@ -2129,13 +2109,13 @@ and (max-device-width : 736px) {
 }
 .bundle-package-heading {
   color:#b32726; 
-  font-weight: 600;
-  font-size: 20px;
+  font-weight: 900;
+  font-size: 17px;
 }
 .green-tick-icon {
   position: absolute;
-  right: 14vw;
-  top: -4px;
+  right: -1px;
+  top: 0;
   background-color: #fff;
   color:#57bd69;
 }
@@ -2167,11 +2147,6 @@ and (max-device-width : 736px) {
 .packageSelect {
   border: 1px solid #57bd69 !important;
   text-decoration: none;
-}
-.mobile-thumbnail-size {
-  width: 70%; 
-  height:70%;
-  margin-left: 12vw;
 }
 @media (min-width: 430px) and (max-width: 768px) {
   .bundle-package-header {
@@ -2214,3 +2189,125 @@ and (max-device-width : 736px) {
   flex-direction: column;
   justify-content: space-between;
 }
+.nav-tabs{
+  white-space: nowrap;
+  overflow: scroll;
+  display: flex;
+}
+.tsPkg_selectDiv{
+  position: relative;
+}
+.tsPkg_arrBtn{
+  position:absolute;
+}
+.tsPkg_rgtArrow{
+  top: 13px;
+  right: -5px;
+}
+.tsPkg_leftArrow{
+  top: 13px;
+  left: -5px;
+  z-index:2;
+}
+.tsPkg_leftArrow > button{
+  border: darkgrey solid 1px;
+  border-radius: 50%;
+  background: white;
+}
+.tsPkg_rgtArrow > button{
+  border: darkgrey solid 1px;
+  border-radius: 50%;
+  background: white;
+}
+.center-elements{
+  display:flex;
+  justify-content:center;
+}
+.category-container{
+  display: flex;
+  position: relative;
+  font-family: Poppins;
+  border: 1px solid #57bd69;
+  border-radius: 10px; 
+  padding: 15px 5px 15px 0;
+  margin-bottom: 8px;
+}
+.right-category-container{
+  width:50%;
+  text-align: left;
+}
+.left-category-container{
+  width:50%;
+  display: flex;
+  align-items: center;
+}
+.left-category-container a{
+  width: 152px;
+  height: 152px;   
+}
+.left-category-container a img{
+  height: 144px;
+  width: 144px;   
+}
+.text-information{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.menu-label{
+  font-size: 12px;
+  color: #b1b1b1;
+  margin-top: 12px;
+  width: 100%;
+}
+.mob-thumbnail{
+  padding: 3px;
+  margin: 0 6px;
+  border: dashed 1px darkgrey;
+  border-radius: 15px;
+}
+.mob-thumbnail img{
+  border: 1px solid #57bd69;  
+  border-radius: 15px;
+}
+.price-container{
+  margin: 0 -5%;
+  text-align: center;
+  font-family: 'Poppins';
+}
+.price-container p{
+  margin: 0;
+}
+.price-header{
+  display: flex;
+  border-top: 1px solid darkgrey;
+  border-bottom: 1px solid darkgrey;
+  justify-content: center;
+  flex-direction: column;
+  padding: 16px 0;
+  margin-top: 5%;
+}
+.price-info{
+  display: flex;
+  padding: 16px 0;
+}
+.unselected-category-container{
+  border: 1px solid darkgrey;  
+  color: darkgrey;
+}
+.unselected-category-container img{
+  filter: grayscale(100%);
+}
+.unselected-texts{
+  color: darkgrey !important;
+}
+.tsUn_pkgPrice{
+  box-shadow: 0 4px 8px 0 rgb(95 95 95 / 8%), 0 6px 20px 0 rgb(146 146 146 / 10%);
+  -webkit-box-shadow: 0 4px 8px 0 rgb(95 95 95 / 8%), 0 6px 20px 0 rgb(146 146 146 / 10%);
+  -moz-box-shadow: 0 4px 8px 0 rgba(95,95,95,.08),0 6px 20px 0 rgba(146,146,146,.1);
+  border: 1px solid #dcedff;
+  padding: 38px 15px;
+  width: 100%;
+  margin: 0 0 34px;
+  position: relative;
+}   
