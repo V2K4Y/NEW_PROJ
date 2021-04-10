@@ -19,6 +19,7 @@
 	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}" media="print" onload="this.media='all'">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
 	<script>
 		Moengage.track_event("view_Category_L2", {
 			"Name": "{{ data['L2_name'] }}",
@@ -259,15 +260,26 @@
 					<div class="row" id="package_section">
 						<div class="col-xs-12 col-sm-12 col-md-12">
 							<div class="tsUn_pkg_bundle">
-								<ul class="nav nav-tabs tsUn_pkgExamTabs">
-									<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
-								</ul>
+								<div class="tsPkg_selectDiv">
+									<div class="tsPkg_leftArrow tsPkg_arrBtn">
+										<button id="left-button">
+											<i class="fa fa-angle-left"></i>
+										</button>
+									</div>
+									<ul class="tsUn_pkgExamTabs" id="Nhm_content">
+										<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
+									</ul>
+									<div class="tsPkg_rgtArrow tsPkg_arrBtn">
+										<button id="right-button">
+											<i class="fa fa-angle-right"></i>
+										</button>
+									</div>
+								</div>
 								<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id" class="bundle-package-header">
 									<p>
-										Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with a discount of <span ng-if="selectedTsPack.id !== ''" style="color:#b32726;"><span ng-bind="(((selectedTsPack.pack[1] - selectedTsPack.pack[0]) / selectedTsPack.pack[1]) * 100).toFixed(2).split('.')[0]"></span>%</span><br/>and start your journey of success.
+										Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with Special Discounts <br/>and Start Your Journey of Success.
 									</p>
 								</div>
-								<hr>
 								<div class="tab-content tsUn_pkg_bundleOpen">
 									<div class="tab-pane fade in active">
 										<div class="pkg_bundleName">
@@ -277,146 +289,181 @@
 												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
 												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
 												<p ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></p>
-												<center class="un_pkg_up" style="display:none;"><i class="fa fa-chevron-up"></i></center>
-												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)">
-												</div>
-												<center class="un_pkg_down" style="display:none;"><i class="fa fa-chevron-down"></i></center>
+												<div class="un_pkg_up center-elements" style="display: none;"><i class="fa fa-chevron-up"></i></div>
+												<div ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
+												<div class="un_pkg_down center-elements" style="display: none;"><i class="fa fa-chevron-down"></i></div>
 											    <div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
 													<div class="row" style="text-align: center;">
-														<div class="col-xs-12 col-md-12">
-															<div>
-																<a class="thumbnail active image-green-select mobile-thumbnail-size" ng-class="{unselect: selectedTsPack.id === ''}" ng-click="onClickSelectTsPack(tsBundlePackageArray[tsBundlePackageArray.length-1][3], true)">
-																	<i ng-if="selectedTsPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
-																	<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
-																</a>
-																<h5 class="bundle-package-heading">TEST SERIES</h5>
-																<strong>All Set</strong>
-																<p>Take a Test</p>
-																<div ng-repeat="bundlePkg in tsBundlePackageArray">
-																	<div class="bundle-package-box" ng-class="{packageSelect: selectedTsPack.id === bundlePkg[3]}">
-																		<div class="radio">
-																			<label class="container-radio">
-																				<div>
-																					<span class="bundle-package-box-main-text" style="font-weight: bold;"><span ng-bind="bundlePkg[2]"></span> DAYS<br><span style="font-size: 12px; font-weight: normal;float: left;" ng-if="bundlePkg[6] !=0"><span ng-bind="bundlePkg[6]"></span> Tests</span></span>
-																					<span style="float:right; top:0;">
-																						<span style="float:left;" ng-class="{selectedBundlePackagePrice: selectedTsPack.id === bundlePkg[3]}">₹<span ng-bind="(bundlePkg[0]/(bundlePkg[2]/30)).toFixed(2).split('.')[0]"></span><span style="font-size: 12px;"> per month</span></span>
-																						<br>
-																						<span style="font-size: 11px; float: left;"><s>₹<span ng-bind="(bundlePkg[1]/(bundlePkg[2]/30)).toFixed(2).split('.')[0]"></span> per month</s></span>
-																					</span>
-																					<input id={{!bundlePkg[3]}} type="radio" ng-value={{!bundlePkg[3]}} ng-click="onClickSelectTsPack(bundlePkg[3])" ng-model="$parent.selectedTsPack.id" name="test_package">
-																					<span class="checkmark" style="margin-left: 0;"></span>
-																				</div>
-																			</label>
+														<div class="col-xs-12 col-md-12" style="padding: 5px;">
+															<div class="category-container" ng-class="selectedTsPack.id === 0 ? 'unselected-category-container' : ''">
+																<div class="left-category-container">
+																	<a class="thumbnail mob-thumbnail">
+																		<i ng-if="selectedTsPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
+																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
+																	</a>
+																	<div data-toggle="tooltip" title="Test Series Details">
+																		<div style="cursor: pointer; font-size: small; top: 75%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
+																			<span class="more-info-validity">
+																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
+																			</span>
 																		</div>
 																	</div>
 																</div>
+																<div class="right-category-container">
+																	<h5 class="bundle-package-heading" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''" style="margin: 0;">Test Series</h5>
+																	<div class="text-information">
+																		<div style="font-size: 14px;">
+																			{{!bundlePackName + " " + selectedTsPack.pack[2]+" "}}
+																		</div>
+																		<div data-toggle="tooltip" title="Test Series Details"  style="font-size: 10px;">
+																			<div style="cursor: pointer;" data-toggle="modal" data-target="#test_series_modal_product_desc">
+																				More info
+																				<span class="more-info-validity">
+																					<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
+																				</span>
+																			</div>
+																		</div>
+																	</div>
+																	<label for="test_package" class="menu-label">
+																		Validity
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeTsPack()" ng-model="selectedTsPack.id" style="padding: 0; padding-left: 3px; color: #333333;">
+																			<option ng-value="0">Select Tests</option>
+																			<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray"><strong>{{!bundlePkg[2]}} days</strong></option>
+																		</select>
+																	</label>
+																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
+																		<strong>₹ {{!selectedTsPack.pack.length !== 0 ? (selectedTsPack.pack[0]/(selectedTsPack.pack[2]/30).toFixed(2).split('.')[0] | number:0) : '0'}} per month</strong>
+																	</p>
+																	<div>
+																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
+																			₹ {{!selectedTsPack.pack.length !== 0 ? ((selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0] | number:0) : '0'}} per month
+																		</span>
+																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;"  class="lighter-price" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''">
+																			{{!selectedTsPack.pack.length !== 0 ? (100 * (selectedTsPack.pack[1]-selectedTsPack.pack[0])/selectedTsPack.pack[1]) : '0'}} % off
+																		</span>
+																	</div>																																	
+																</div>																
 															</div>
-															<hr>
 														</div>
-														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.books.length !== 0">
-															<div>
-																<a class="thumbnail active image-green-select mobile-thumbnail-size" ng-class="{unselect: selectedBookPack.id === ''}" ng-click="onClickSelectBookPack(bundlePackage.books[bundlePackage.books.length-1][0], true)">
-																	<i ng-if="selectedBookPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
-																	<!-- <img src="{{ static_url('images/L2BundlePackage/books_pack.png') }}" alt="books_pack"> -->
-																	<div><img style="background-image: cover; padding: 0 10%" width="161.63px" height="161.63px" ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="Book Image"></div>
-																</a>
-																<h5 class="bundle-package-heading">BOOK</h5>
-																<strong>Want to Prepare</strong>
-																<p>Get EduGorilla Books</p>
-																<div ng-repeat="bookPackage in bundlePackage.books">
-																	<div class="bundle-package-box" ng-class="{packageSelect: selectedBookPack.id === bookPackage[0]}">
-																		<div class="radio">
-																			<label class="container-radio">
-																				<div>
-																					<span style="width: 75%;" class="bundle-package-box-main-text" ng-bind="bookPackage[1]"></span>
-																					<span style="float:right; top:0;">
-																						<span ng-class="{selectedBundlePackagePrice: selectedBookPack.id === bookPackage[0]}">₹<span ng-bind="bookPackage[2]"></span></span>
-																					</span>
-																					<input type="radio" ng-value={{!bookPackage[0]}} ng-click="onClickSelectBookPack(bookPackage[0])" ng-model="$parent.selectedBookPack.id" name="book_package">
-																					<span class="checkmark" style="margin-left: 0;"></span>
-																				</div>
-																			</label>
+														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.books.length !== 0" style="padding: 5px;">
+															<div class="category-container" ng-class="selectedBookPack.id === 0 ? 'unselected-category-container' : ''">
+																<div class="left-category-container">
+																	<a class="thumbnail mob-thumbnail">
+																		<i ng-if="selectedBookPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
+																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
+																	</a>
+																	<div data-toggle="tooltip" title="Books Details">
+																		<div style="cursor: pointer; font-size: small; top: 75%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
+																			<span class="more-info-validity">
+																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
+																			</span>
 																		</div>
 																	</div>
 																</div>
+																<div class="right-category-container">
+																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''">Books <span style="font-size: 10px;">(Hardcopy)</span></h5>
+																	<div class="text-information">
+																		<div style="font-size: 14px;">
+																			{{!selectedBookPack.pack[1]}}
+																		</div>
+																		<div data-toggle="tooltip" title="Books Details" style="font-size: 10px;">
+																			<div style="cursor: pointer;" data-toggle="modal" data-target="#modal_book_desc">
+																				More info
+																				<span class="more-info-validity">
+																					<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
+																				</span>
+																			</div>
+																		</div>
+																	</div>
+																	<label for="test_package" class="menu-label">
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
+																			<option ng-value="0">Select Books</option>
+																			<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books"><strong>{{!bookPackage[1]}}</strong></option>
+																		</select>
+																	</label>
+																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
+																		<strong>₹ {{!selectedBookPack.pack[2] || '0'}}</strong>
+																	</p>
+																	<div>
+																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
+																			₹ {{!selectedBookPack.pack[4] || '0'}}
+																		</span>
+																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''" class="lighter-price">
+																			{{!((100 * (selectedBookPack.pack[4]-selectedBookPack.pack[2])/selectedBookPack.pack[4]) | number: 0) || '0'}} % Off
+																		</span>
+																	</div>																																	
+																</div>																
 															</div>
-															<hr>
 														</div>
-														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.pi_packages.length !== 0">
-															<div>
-																<a class="thumbnail active image-green-select mobile-thumbnail-size" ng-class="{unselect: selectedPiPack.id === ''}" ng-click="onClickSelectPiPack(bundlePackage.pi_packages[bundlePackage.pi_packages.length-1][0], true)">
-																	<i ng-if="selectedPiPack.id != ''" class="fa fa-check-circle fa-lg green-tick-icon"></i>
-																	<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
-																</a>
-																<h5 class="bundle-package-heading">MOCK INTERVIEW</h5>
-																<strong>Need a Guide</strong>
-																<p>Attend an Interview</p>
-																<div ng-repeat="piPackage in bundlePackage.pi_packages">
-																	<div class="bundle-package-box" ng-class="{packageSelect: selectedPiPack.id === piPackage[0]}">
-																		<div class="radio">
-																			<label class="container-radio">
-																				<div>
-																					<span style="width: 75%;" class="bundle-package-box-main-text"><span ng-bind="piPackage[1]"></span> Mock Interview</span>
-																					<span style="float:right; top:0;">
-																						<span ng-class="{selectedBundlePackagePrice: selectedPiPack.id === piPackage[0]}">₹<span ng-bind="piPackage[2]"></span></span>
-																					</span>
-																					<input type="radio" ng-value={{!piPackage[0]}} ng-click="onClickSelectPiPack(piPackage[0])" ng-model="$parent.selectedPiPack.id" name="pi_package">
-																					<span class="checkmark" style="margin-left: 0;"></span>
-																				</div>
-																			</label>
+														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.pi_packages.length !== 0" style="padding:5px;">
+															<div class="category-container" ng-class="selectedPiPack.id === 0 ? 'unselected-category-container' : ''">
+																<div class="left-category-container">
+																	<a class="thumbnail mob-thumbnail">
+																		<i ng-if="selectedPiPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
+																		<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
+																	</a>
+																</div>
+																<div class="right-category-container">
+																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedPiPack.id === 0 ? 'unselected-texts' : ''">Mock Interviews</h5>
+																	<div class="text-information">
+																		<div style="font-size: 14px;">
+																			{{!selectedPiPack.pack[1] || '0'}} Sessions
 																		</div>
 																	</div>
-																</div>
+																	<label for="test_package" class="menu-label" style="margin-top: 32%;">
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangePiPack()" ng-model="selectedPiPack.id" style="padding: 0; padding-left: 3px; color: #333333;">
+																			<option ng-value="0">Select Sessions</option>
+																			<option ng-value={{!piPackage[0]}} ng-repeat="piPackage in bundlePackage.pi_packages"><strong>{{!piPackage[1]}} Sessions</strong></option>
+																		</select>
+																	</label>
+																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
+																		<strong>₹ {{!selectedPiPack.pack[2] || 0}}</strong>
+																	</p>
+																	<!-- <div>
+																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
+																			₹ {{!selectedBookPack.pack[4] || '0'}} 
+																		</span>
+																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;"  class="lighter-price">
+																			{{!((100 * (selectedBookPack.pack[4]-selectedBookPack.pack[2])/selectedBookPack.pack[4]) | number: 0) || '0'}} % Off
+																		</span>
+																	</div>																																	 -->
+																</div>																
 															</div>
-															<hr>
 														</div>
 													</div>
 												</div>
 											</div>
-											<div class="tsUn_pkgPrice" style="margin-top: 10px; padding: 0;" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
-												<h3 style="color:#57bd69;font-weight: bold;text-align: center;">ORDER DETAILS</h3>
-												<p ng-if="selectedTsPack.id ==='' && selectedBookPack.id === '' && selectedPiPack.id === ''" style="text-align:center; margin: 20% auto 20% auto;">Please select atleast one pack</p>
-												<div>
-													<table style="table-layout: fixed;width: 100%;" class="table" ng-if="selectedTsPack.id !== '' || selectedBookPack.id !== '' || selectedPiPack.id !== ''">
-														<thead>
-															<tr>
-																<th>Product</th>
-																<th>Description</th>
-																<th>Price</th>
-																<th>Savings</th>
-															</tr>
-														</thead>
-														<tbody>
-															<tr ng-if="selectedTsPack.id !== ''">
-																<td>Test Series</td>
-																<td><div data-toggle="tooltip" title="Test Series Details"><div style="cursor: pointer;" data-toggle="modal" data-target="#test_series_modal_product_desc"><span ng-bind="bundlePackName"></span>&nbsp;<span ng-bind="selectedTsPack.pack[2]">&nbsp;</span><span style="font-weight: bold; font-size:11px;"><br/>More Info <i class="fa fa-info-circle icon-button" aria-hidden="true"></i></span></div></div></td>
-																<td>₹<span ng-bind="(selectedTsPack.pack[0] / (selectedTsPack.pack[2] / 30)).toFixed(2).split('.')[0]"></span><span style="font-size: 10px;">/month</span><p><s>₹<span ng-bind="(selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0]"></span><span style="font-size: 10px;">/month</span></s></p></td>
-																<td><span style="color: #57bd69;">-₹<span ng-bind="selectedTsPack.pack[1]-selectedTsPack.pack[0]"></span></td>
-															</tr>
-															<tr ng-if="selectedBookPack.id !== ''">
-																<td>Book</td>
-																<td><div data-toggle="modal" data-target="#modal_book_desc"><div  style="cursor: pointer;" data-toggle="tooltip" title="Books Details"><span ng-bind="selectedBookPack.pack[1]"></span>&nbsp;<span style="font-weight: bold; font-size:11px;"><br/>More Info <i class="fa fa-info-circle icon-button" aria-hidden="true"></i></span></div></div></td>
-																<td>₹<span ng-bind="selectedBookPack.pack[2]"></span></td>
-																<td><span style="color: #57bd69;"></span></td>
-															</tr>
-															<tr ng-if="selectedPiPack.id !== ''">
-																<td>Mock Interview</td>
-																<td><span ng-bind="selectedPiPack.pack[1]"></span> Sessions</td>
-																<td>₹<span ng-bind="selectedPiPack.pack[2]"></span></td>
-																<td><span style="color: #57bd69;"></span></td>
-															</tr>
-															<tr>
-																<td></td>
-																<td><strong>Sub Total</strong></td>
-																<td><strong style="font-size: 15px;">₹<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></strong></td>
-																<td><span style="color: #57bd69;">-₹<span ng-bind="selectedTsPack.pack[1] - selectedTsPack.pack[0]"></span></span></td>
-															</tr>
-														</tbody>
-													</table>
+											<div class="price-container" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
+												<div class="price-header">
+													<p style="text-align: center; padding-right: 3%; color: #b32726; font-size: 16px;" ng-if= "selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0">Please select atleast one pack</p>
+													<p ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" style="font-size: 12px;">
+														Package Includes
+													</p>
+													<p style="color: #57bd69; font-size: 16px;" ng-bind="active_packages">
+													</p>													
 												</div>
-												<div style="margin-bottom: 20px;" class="tsP_disc_getButton" ng-if="selectedTsPack.id !== '' || selectedBookPack.id !== '' || selectedPiPack.id !== ''">
-													  <button type="button" class="btn center-block" ng-click="redirectBundlePack()" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'></button> 
+												<div class="price-info" style="border-bottom: 1px dashed darkgrey;">
+													<p style="width: 40%; text-align: left; padding-left: 15px;">
+														<strong>Sub-Total</strong>
+													</p>
+													<p style="width: 30%;">
+														<strong>₹{{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
+													</p>
+													<p style="width: 30%; text-align: center; color: #57bd69; padding-right: 3%;">
+														<strong>Save ₹{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2]) || '0'}}</strong>
+													</p>
 												</div>
+												<div class="price-info" style="font-size: 16px;">
+													<p style="width: 40%; text-align: left; margin: auto; padding-left: 3%;">
+														<strong>TOTAL AMOUNT</strong>
+													</p>
+													<p style="width: 30%; text-align: center; padding-left: 1%; margin: auto;">
+														<strong>₹ {{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
+													</p>
+													<p style="width: 30%; text-align: center; color: white; padding-right: 3%;">
+														<button type="button" class="btn center-block" ng-click="redirectBundlePack()" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]' style="background-color: #57bd69;"></button>
+													</p>
+												</div>																								
 											</div>
 											<div style="margin-top:20%; max-height: 80vh; overflow-y: scroll;" class="modal fade" id="test_series_modal_product_desc" role="dialog">
 												<div class="modal-dialog" modal-xl>
@@ -431,28 +478,38 @@
 													</div>
 												</div>
 											</div>
-											<div style="margin-top:20%" class="modal fade" id="modal_book_desc" role="dialog" >
+											<div class="modal fade" id="modal_book_desc" role="dialog">
 												<div class="modal-dialog modal-xl">
-													<div class="modal-content">
+													<div class="modal-content" style="margin-top: 20%;">
 														<div class="modal-header">
 															<button type="button" class="close" data-dismiss="modal">&times;</button>
-															<h4 class="modal-title"><span style="font-weight: 700;">Book Description</span></h4>
+															<h4 class="modal-title"><span style="font-weight: 700;"><i class="far fa-eye"></i> Book Preview</span></h4>
 														</div>
-														<div class="modal-body">
-															<div id="booksBundlePackageModalCarousel" class="carousel slide" data-ride="carousel">
-																<div class="carousel-inner">
-																	<div ng-repeat="bookImageKey in bookImagesOrder" class="item" ng-class="{active:!$index}">
-																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
+														<div class="modal-preview">
+															<div class="modal-body" style="display: flex; position: relative;">
+																<!-- {{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}} -->
+																<div id="booksBundlePackageModalCarousel" class="carousel slide" data-interval="false" style="width: 90%;">
+																	<div class="carousel-inner">
+																		<div ng-repeat="bookImageKey in bookImagesOrder track by $index" class="item" ng-class="{'active': !$index}" data-slide-number="{{!$index}}" ng-click="onChangeDetector($index)">
+																			<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
+																		</div>
 																	</div>
+																	<a class="left carousel-control" href="#booksBundlePackageModalCarousel" data-slide="prev">
+																		<span class="glyphicon glyphicon-chevron-left"></span>
+																		<span class="sr-only">Previous</span>
+																	</a>
+																	<a class="right carousel-control" href="#booksBundlePackageModalCarousel" data-slide="next">
+																		<span class="glyphicon glyphicon-chevron-right"></span>
+																		<span class="sr-only">Next</span>
+																	</a>
 																</div>
-																<a class="left carousel-control" href="#booksBundlePackageModalCarousel" data-slide="prev">
-																	<span class="glyphicon glyphicon-chevron-left"></span>
-																	<span class="sr-only">Previous</span>
-																</a>
-																<a class="right carousel-control" href="#booksBundlePackageModalCarousel" data-slide="next">
-																	<span class="glyphicon glyphicon-chevron-right"></span>
-																	<span class="sr-only">Next</span>
-																</a>
+																<div class="row" style="margin: 0; padding-left: 3%;">
+																  <div class="col-sm" ng-repeat="bookImageKey in bookImagesOrder track by $index" style="margin-bottom: 10px;">
+																	<a data-target="#booksBundlePackageModalCarousel" data-slide-to="{{!$index}}" ng-class="{active: !$index}" class="side-thumbnails">
+																		<img src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image" width="50px" height="auto">
+																	</a>																		
+																  </div>
+																</div>
 															</div>
 														</div>
 													</div>
@@ -490,29 +547,29 @@
 										</div>
 									</div>
 								</div>
-							</div>
+							</div>				
 							<div class="bundle_pack_bottomFixed" style="text-align: center;" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
 								<div class="container">
 									<div class="row" style="background-color: #f7f7f7; font-family: sans-serif;">
-										<div class="col-sm-12 col-md-12"><div ng-if="selectedTsPack.id !== '' || selectedBookPack.id !== '' || selectedPiPack.id !== ''" class="col-md-3 col-sm-3"><strong>Total: <span style="font-size:18px;color: #57bd69;">₹<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></span></strong></div></div>
+										<div class="col-sm-12 col-md-12"><div ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" class="col-md-3 col-sm-3"><strong>Total: <span style="font-size:18px;color: #57bd69;">₹<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></span></strong></div></div>
 									</div>
 									<div class="row bundle_pack_bottomFixed_content">
-										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedTsPack.id !== ''">
+										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedTsPack.id !== 0">
 											<div><strong>Test Series</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedTsPack.pack[0]"></span></span></div>
 										</div>
-										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedBookPack.id !== ''">
+										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedBookPack.id !== 0">
 											<div><strong>Book</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedBookPack.pack[2]"></span></span></div>
 										</div>
-										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedPiPack.id !== ''">
+										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedPiPack.id !== 0">
 											<div><strong>Mock Interview</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedPiPack.pack[2]"></span></span></div>
 										</div>
-										<div style="display: flex; flex-direction:column; justify-content:center;" class="col-md-3 col-sm-3" ng-if="selectedTsPack.id !== '' || selectedBookPack.id !== '' || selectedPiPack.id !== ''">
+										<div style="display: flex; flex-direction:column; justify-content:center;" class="col-md-3 col-sm-3" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0">
 											<span style="float: left;vertical-align: middle;" ng-click="redirectBundlePack()" class="fa fa-arrow-circle-right fa-2x green-icon" aria-hidden="true"></span>
 										</div>
-										<div class="col-md-12 col-sm-12"  ng-if="selectedTsPack.id ==='' && selectedBookPack.id === '' && selectedPiPack.id === ''">
+										<div class="col-md-12 col-sm-12"  ng-if="selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0">
 											<p style="margin-top:10px;">Please select atleast one pack</p>
 										</div>
 									</div>

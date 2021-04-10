@@ -121,6 +121,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_more_quizes=1;
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
+	$scope.active_packages = '';
 	const observer = lozad();
     observer.observe();
 
@@ -315,6 +316,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 					$scope.tsBundlePackageArray = filteredTestSeriesMultiTypeBundlePackage;
 					$scope.bundlePackage = rawMultiTypeBundlePackage;
+					$scope.bundlePackage.books.forEach((books) => {
+						books.push(books[2] + 100);						
+					});
 
 					let bundle_package_names = [];
 					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
@@ -331,7 +335,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					// Selected value of test series pack in bundle package is saved here
 					if(rawMultiTypeBundlePackage.books.length === 0) {
 						$scope.selectedBookPack = {
-							id: "",
+							id: 0,
 							pack: null,
 							imageUrlsJson : {}
 						} 
@@ -347,7 +351,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					// Selected value of test series pack in bundle package is saved here
 					if(rawMultiTypeBundlePackage.pi_packages.length === 0) {
 						$scope.selectedPiPack = {
-							id : "",
+							id : 0,
 							pack: null
 						}
 					} else {
@@ -357,68 +361,58 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 					}
 
-					// Targeted when user clicks on the radio button or thumbnail of test series bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
-					$scope.onClickSelectTsPack = function(test_series_pack_id, fromThumbnail) {
-						if(fromThumbnail && $scope.selectedTsPack.id !== '') {
-							$scope.selectedTsPack = {
-								id: '',
-								pack: []
-							}
-						} else {
-							if($scope.selectedTsPack.pack[3] === test_series_pack_id){
-								$scope.selectedTsPack = {
-									id: '',
-									pack: []
-								}
-							} else {
-								$scope.selectedTsPack.pack = $scope.tsBundlePackageArray.filter(package => package[3] === test_series_pack_id)[0];
-								$scope.selectedTsPack.id = test_series_pack_id;
-
-							}
+					// Getting the packages selected by the user and displaying it in the checkout section
+					let getSelectedPackageName = () => {
+						let active_packages_arr = [];
+						if ($scope.selectedTsPack.id != 0) {
+							active_packages_arr.push('Test Series');
 						}
+						if ($scope.selectedBookPack.id != 0) {
+							active_packages_arr.push('Books');
+						}
+						if ($scope.selectedPiPack.id != 0) {
+							active_packages_arr.push('Mock Interviews');
+						}
+						$scope.active_packages = active_packages_arr.join(" + ");
 					}
-					
-					// Targeted when user clicks on the radio button or thumbnail of book section bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
-					$scope.onClickSelectBookPack = function(book_pack_id, fromThumbnail) {
-						if(fromThumbnail && $scope.selectedBookPack.id !== '') {
+					getSelectedPackageName();
+					//For any change in the test series series select tag
+					$scope.onChangeTsPack = () => {
+						if ($scope.selectedTsPack.id === 0) {
+							$scope.selectedTsPack = {
+								id: 0,
+								pack: []
+							};
+						} else {
+							$scope.selectedTsPack.pack = $scope.tsBundlePackageArray.filter(package => package[3] === $scope.selectedTsPack.id)[0];
+						}
+						getSelectedPackageName();
+					}
+					//For any change in the book pack select tag
+					$scope.onChangeBookPack = () => {
+						if ($scope.selectedBookPack.id === 0) {
 							$scope.selectedBookPack = {
-								id: '',
+								id: 0,
 								pack: [],
 								imageUrlsJson: {}
-							}
+							};
 						} else {
-							if($scope.selectedBookPack.pack[0] === book_pack_id) {
-								$scope.selectedBookPack = {
-									id: '',
-									pack: [],
-									imageUrlsJson: {}
-								}
-							} else {
-								$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === book_pack_id)[0];
-								$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);
-								$scope.selectedBookPack.id = book_pack_id;
-							}
+							$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === $scope.selectedBookPack.id)[0];
+							$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);
 						}
+						getSelectedPackageName();
 					}
-
-					// Targeted when user clicks on the radio button or thumbnail of pi section bundle package. fromThumbnail paramater returns true when clicked from thumnail else returns false.
-					$scope.onClickSelectPiPack = function(pi_pack_id, fromThumbnail) {
-						if(fromThumbnail && $scope.selectedPiPack.id !== '') {
+					//For any change in the pi pack series select tag
+					$scope.onChangePiPack = () => {
+						if ($scope.selectedPiPack.id === 0) {
 							$scope.selectedPiPack = {
-								id: '',
+								id: 0,
 								pack: []
-							}
+							};
 						} else {
-							if($scope.selectedPiPack.pack[0] === pi_pack_id) {
-								$scope.selectedPiPack = {
-									id: '',
-									pack: []
-								}
-							} else {
-								$scope.selectedPiPack.pack = rawMultiTypeBundlePackage.pi_packages.filter(package => package[0] === pi_pack_id)[0];
-								$scope.selectedPiPack.id = pi_pack_id;
-							}
+							$scope.selectedPiPack.pack = rawMultiTypeBundlePackage.pi_packages.filter(package => package[0] === $scope.selectedPiPack.id)[0];
 						}
+						getSelectedPackageName();
 					}
 
 					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
@@ -457,7 +451,59 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 				$scope.setTestNo($scope.packPrice);
-			
+
+				// Slider related to the package information
+				$timeout(function(){
+					if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
+						$('#right-button').parent().show();
+					}
+					$('#right-button').click(function() {
+						event.preventDefault();
+						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
+					});
+				  	$('#left-button').click(function() {
+						event.preventDefault();
+						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
+					});
+					$('#Nhm_content').scroll(function() {
+						if ($('#Nhm_content')[0].scrollLeft > 0) {
+							$('#left-button').parent().show();
+						}
+						else {
+							$('#left-button').parent().hide();
+						}
+
+						if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].scrollLeft + $('#Nhm_content')[0].clientWidth) {
+							$('#right-button').parent().show();
+						}
+						else {
+							$('#right-button').parent().hide();
+						}
+					});
+					if (document.querySelector('#Nhm_content')) {
+						const slider = document.querySelector('#Nhm_content');
+						let isDown = false, startX, scrollLeft;
+						slider.addEventListener('mousedown', (e) => {
+							isDown = true;
+							startX = e.pageX - slider.offsetLeft;
+							scrollLeft = slider.scrollLeft;
+						});
+						slider.addEventListener('mouseleave', () => {
+							isDown = false;
+						});
+						slider.addEventListener('mouseup', () => {
+							isDown = false;
+						});
+						slider.addEventListener('mousemove', (e) => {
+							if(!isDown) return;
+							e.preventDefault();
+							const x = e.pageX - slider.offsetLeft;
+							const walk = (x - startX);
+							slider.scrollLeft = scrollLeft - walk;
+						});
+					}
+				}, 1000);
+				
 				if (location.host == 'testseries.edugorilla.com') {
 					generateStructureData();
 				}
@@ -470,7 +516,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							var scroll_height = all_package[0].scroll_height;
 						}
 						if(client_height < scroll_height) {
-							down_keys[0].style.display = 'block';
+							down_keys[0].style.display = 'flex';
 						}
 						$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
 					}, 1000);
@@ -556,13 +602,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			return url_param.join('&');
 		}
 		let query_parameters = {};
-		if(testSeriesPackId !== '') {
+		if(testSeriesPackId !== 0) {
 			query_parameters['ts_pack_id'] = testSeriesPackId;
 		}
-		if(bookPackId !== '') {
+		if(bookPackId !== 0) {
 			query_parameters['book_pack_id'] = bookPackId;
 		}
-		if(piPackId !== '') {
+		if(piPackId !== 0) {
 			query_parameters['pi_pack_id'] = piPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${l2_id}&${encodeQueryData(query_parameters)}`;
@@ -605,7 +651,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			let client_height = all_package[1].client_height;
 			let scroll_height = all_package[1].scroll_height;
 			if(client_height < scroll_height) {
-				down_keys[1].style.display = 'block';
+				down_keys[1].style.display = 'flex';
 			}
 		}, 1000);
 	}
