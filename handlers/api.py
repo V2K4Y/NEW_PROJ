@@ -3008,7 +3008,7 @@ class ForgotPassword_ST1(BaseHandler):
 
         # The logic used to differentiate between "verification_type" is the same as used in "ForgotPassword_ST2"
         if 'email' in data.keys():
-            email = verification_type_value = data["email"]
+            email = verification_type_value = data["email"].lower().strip()
             verification_type = "user_email"
             if not verification_type_value:
                 return self.write_api_response("", False, "Invalid email ID")
