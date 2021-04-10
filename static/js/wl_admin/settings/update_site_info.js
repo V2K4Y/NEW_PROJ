@@ -361,8 +361,22 @@ function resetEmailServiceProviderInfo() {
                             }
                         }
                     }
+                    $('#test_email_service_btn').css('display', 'inline-block');
                 }
             }
         });
+    });
+}
+
+function testEmailService(){
+    let url = `/api/v1/wl_admin/ajax_update_siteinfo?action=test_email_service`;
+    $.post(url).done(function(response) {
+        if (response.status) {
+            generateAlert(true, 'Mail sent to your registered email-id');
+        } else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function(error) {
+        generateAlert(false, 'Something went wrong! Please try again later.');
     });
 }
