@@ -4997,37 +4997,65 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
     @userLevel5
     async def post(self):
-        data = []
-        allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
-                                SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6']
-        if self.eg_hosttable_meta['payu_exclusive']:
-            allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
-        for key in self.request.body_arguments.keys():
-            # If no files are uploaded, then file name comes in body_arguments.
-            # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
-            if key in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
-                continue
-            # Also don't accept the non-standard keys
-            if key not in allowed_non_file_keys:
-                continue
-            value = await self.sanitize_input(self.get_body_argument(key))
-            data.append([value, key, self.eg_hosttable_prefix])
-        # Pick file keys if present
-        for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
-            if self.request.files.get(fmt):
-                file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
-                data.append([file_abspath, fmt, self.eg_hosttable_prefix])
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = """
-                    INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
-                    VALUES($1, $2, $3)
-                    ON CONFLICT(meta_key, client_id) DO UPDATE
-                    SET meta_value=$1;
-                    """
-                await connection.executemany(q, data)
-        await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-        return self.write("1")
+        action = self.get_argument('action', None)
+        if action is None:
+            data = []
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
+                                    SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6']
+            if self.eg_hosttable_meta['payu_exclusive']:
+                allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
+            for key in self.request.body_arguments.keys():
+                # If no files are uploaded, then file name comes in body_arguments.
+                # In such cases it should explicitly be rejected, as it can overwrite known value with empty string
+                if key in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
+                    continue
+                # Also don't accept the non-standard keys
+                if key not in allowed_non_file_keys:
+                    continue
+                value = await self.sanitize_input(self.get_body_argument(key))
+                data.append([value, key, self.eg_hosttable_prefix])
+            # Pick file keys if present
+            for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
+                if self.request.files.get(fmt):
+                    file_abspath = saveFileUsingFileHandle(self.request.files[fmt][0])
+                    data.append([file_abspath, fmt, self.eg_hosttable_prefix])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = """
+                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(meta_key, client_id) DO UPDATE
+                        SET meta_value=$1;
+                        """
+                    await connection.executemany(q, data)
+            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            return self.write("1")
+
+        elif action == 'test_email_service':
+            event_name = 'DASHBOARD_USERCREATION'
+            audience_name = 'USER'
+            # Get msg_id as they are necessary to instantiate "Mail_Notification" class for test mail.
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT ENM.ID
+                        FROM eg_notification_messages AS ENM
+                        INNER JOIN eg_notifications AS EN ON EN.ID = ENM.notification_id
+                        WHERE EN.event_name = $1 AND EN.audience_name = $2;
+                        '''
+                    msg_id = await connection.fetchval(q, event_name, audience_name)
+
+                    q = "SELECT user_email FROM eg_%s_users WHERE ID = $1;" % self.eg_hosttable_prefix
+                    user_email = await connection.fetchval(q, self.current_user)
+
+            # test mail DS strictly follows the ones as described in "Mail_Notification"
+            test_mail = {
+                'test_msg_id': msg_id,
+                'send_to_name': self.current_user_name,
+                'send_to_email': user_email
+            }
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, event_name, audience_name, "", test_mail)
+            return self.write_api_response(1)
 
 
 class ajaxCW_Homepage(BaseHandler):
