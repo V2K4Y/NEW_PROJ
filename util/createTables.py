@@ -3426,8 +3426,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             print('## Error Updating the broadcaster. ERR CODE:', resp.status)
             raise Exception
 
+
 async def main(PG_CONFIG, brand_name, domain, default_user_details):
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
     if 0:
         await addMainTables(pool)
     else:
@@ -3439,12 +3440,13 @@ async def main(PG_CONFIG, brand_name, domain, default_user_details):
         '''
         api_key = uuid4().hex
         affiliate_id = 1
-        fqdn = "http://%s" % domain
+        fqdn = "https://%s" % domain
         # Domain is exclusively set by default because while accessing the webpage from 'www', if user switched to 'non-www', its cookie will become in-accessible.
         # This occasionally happens, when user was using 'www' and after payment got redirected back to 'non-www' as the fqdn was without 'www'.
         # Hence login / signup can get fragmented, as cookie won't be accessible, if the cookie domain is not set by appending '.'
         cookie_domain = '.' + domain
         await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, default_user_details, add_default_user=True)
+
 
 import asyncio
 import asyncpg
@@ -3468,21 +3470,20 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                 PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+
 if __name__ == '__main__':
-    default_user_details = None
-    domain_name = "192.168.10.175:8001"
-    brand_name = ""
-    if len(sys.argv) > 5:
+    if len(sys.argv) == 6:
         brand_name = sys.argv[1]
         domain_name = sys.argv[2]
-        user_email = sys.argv[3]
-        user_pass = sys.argv[4]
-        user_phone = sys.argv[5]
-
         default_user_details = {
-            'user_email': user_email,
-            'user_pass': user_pass,
-            'user_phone': user_phone
+            'user_email': sys.argv[3],
+            'user_pass': sys.argv[4],
+            'user_phone': sys.argv[5]
         }
+    else:
+        brand_name = ""
+        domain_name = "192.168.10.175:8001"
+        default_user_details = None
+
     loop = asyncio.get_event_loop()
     loop.run_until_complete(main(PG_CONFIG, brand_name, domain_name, default_user_details))

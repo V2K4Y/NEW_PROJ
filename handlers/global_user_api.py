@@ -636,17 +636,27 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
-        
-        elif action == 'add_new_client':
-            brand_name = self.get_body_argument('name_brand')
-            name_domain = self.get_body_argument('name_domain')
-            user_email = self.get_body_argument('email')
-            user_pass = self.get_body_argument('password')
-            user_phone = self.get_body_argument('phone')
 
-            cmd = ['python', 'util/createTables.py', brand_name, name_domain, user_email, user_pass, user_phone]
-            subprocess.Popen(cmd).communicate()
-            return self.write_api_response("", True, "Client Added")
+        elif action == 'add_new_client':
+            name_brand = self.get_body_argument('name_brand').strip()
+            name_domain = self.get_body_argument('name_domain').strip()
+            user_email = self.get_body_argument('email').strip()
+            user_pass = self.get_body_argument('password').strip()
+            user_phone = self.get_body_argument('phone').strip()
+
+            # Make sure that the passed domain name didn't exist earlier
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
+                if await connection.fetchval(q, name_domain) != 0:
+                    return self.write_api_response("", False, "This domain is already registered")
+
+            cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
+            out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+            if err:
+                err = err.decode('utf-8').strip()
+                return self.write_api_response("", False, "Internal scripting error. Please contact Tech team.")
+            else:
+                return self.write_api_response("", True, "Client Added")
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):

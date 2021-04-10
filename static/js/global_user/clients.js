@@ -1072,35 +1072,47 @@ function tabClientRevenueRelationship() {
 }
 
 function addNewClient() {
-    let formData = {};
-    let form_handle = $('#new_clients_detail_modal form');
-    if (!form_handle[0].checkValidity()) {
-        form_handle.find(':submit').click();
-        return
+    function isDomainNameValid(domain) {
+        // Regex was referred from stackoverflow: https://stackoverflow.com/questions/26093545/how-to-validate-domain-name-using-regex/38578855
+        let re = new RegExp(/^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/); 
+        return domain.match(re) !== null;
     }
+
+    let form_handle = $('#new_clients_detail_modal form');
+    // Check domain validity
+    if (!isDomainNameValid(form_handle.find('input[name="name_domain"]').val())) {
+        form_handle.find('input[name="name_domain"]')[0].setCustomValidity('Invalid domain')
+        form_handle.find(':submit').click();
+        return 
+    } else {
+        form_handle.find('input[name="name_domain"]')[0].setCustomValidity('')
+    }
+    // Check password match
     if (form_handle.find('input[name="re_type_password"]').val() !== form_handle.find('input[name="password"]').val()) {
         form_handle.find('input[name="re_type_password"]')[0].setCustomValidity('Passwords does not match')
         form_handle.find(':submit').click();
         return 
-    }
-    else {
+    } else {
         form_handle.find('input[name="re_type_password"]')[0].setCustomValidity('')
     }
-    formData['name_brand'] = form_handle.find('input[name="name_brand"]').val();
-    formData['name_domain'] = form_handle.find('input[name="name_domain"]').val();
-    formData['email'] = form_handle.find('input[name="email"]').val();
-    formData['password'] = form_handle.find('input[name="password"]').val()
-    formData['phone'] = form_handle.find('input[name="phone"]').val();
+    // Form validity check in general (This check should be done after the "setCustomValidity" is reseted on "re_type_password", otherwise form will alwyas show error in case a state was set by "setCustomValidity")
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return
+    }
 
     let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
-    
     $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', true);
-    $.post(url, formData, function(resp) {
-        generateAlert(true, resp.msg);
+    $.post(url, form_handle.serialize(), function(resp) {
+        if(resp.status) {
+            generateAlert(true, resp.msg);
+        } else {
+            generateAlert(false, resp.msg);
+        }
         $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', false);
     }).fail(function() {
-        generateAlert(false, "Something Went Wrong");
         $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', false);
+        generateAlert(false, "Server side error");
     });
 }
 
