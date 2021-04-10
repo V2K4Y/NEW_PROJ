@@ -2,6 +2,8 @@
 
 {% block head %}
 <title>Global Tag Article</title>
+<link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 <style>
     .container{
         margin: 0 5%;
@@ -12,39 +14,319 @@
         text-decoration: underline;
         margin-bottom: 40px;
     }
+    #article_container {
+        word-break: break-word;
+        box-sizing: border-box;
+        background: #fff;
+        border: 1px solid #dfdfdf;
+        padding: 15px;
+    }
+    .qc_screenshot {
+        cursor: pointer;
+    }
+    #overrightQCModal .modal-dialog, #QCFailModal .modal-dialog {
+        width: 600px;
+    }
+    
+    #overrightQCModal .modal-body .exm_reporttabcontent, #QCFailModal .modal-body .exm_reporttabcontent {
+        max-width: 100%;
+    }
+    #screenshots_container_failed img, #screenshots_container_review img {
+        border: 1px solid lightgray;
+        margin: 11px 0;
+        min-width: 100%;
+    }
+    .screenshot_cointainer {
+        position: relative;
+    }
+    .screenshot_remove {
+        padding: 0 6px;
+        background-color: lightgrey;
+        border: 1px solid lightgray;
+        border-radius: 50%;
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        cursor: pointer;
+    }
+    #screenshots_container_feedback_review img, #screenshots_container_feedback_failed img {
+        border: 1px solid lightgray;
+        margin: 5px 0;
+    }
 </style>
 {% end %}
 
 {% block body %}
 <div class="container">
     <h2 id="tag_name"></h2>
+    <div id="qc_btn_container" style="text-align: center; margin-bottom:20px;"></div>
     <div id="article_container"></div>
+    <div id="QCFailModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="QCFailModal" aria-hidden="true"  style="display: none; opacity: unset; padding-top: 100px;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true" ng-click="closeModal('fail')">&times;</button>
+                    <h3 class="modal-title TsRt_heading">QA Fail</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="exm_reporttabcontent text-center">
+                        <div id="screenshots_container_failed"></div>
+                    </div>
+                    <div class="tS_suggDiv">
+                        <div class="form-group">
+                            <input type="text" id="failed_image_input" onpaste="pasteImage()" class="form-control" placeholder="Paste the image" onkeypress="return false;" />
+                        </div>
+                        <div class="form-group">
+                            <textarea class="form-control" rows="4" placeholder="Type your comment here..." id="qc_review_fail_comment" required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn feedbk_btn center-block" onclick="openQCFailModal(true);">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% end %}
 
 {% block footer %}
+<script src="{{ static_url('node_modules/coreui/dist/vendors/bootstrap/js/bootstrap.min.js') }}"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script>
     const urlParams = new URLSearchParams(window.location.search);
     const tag_id = atob(urlParams.get('tag_id'));
-    const lang_id = atob(urlParams.get('lang_id'));
+    const lang_id = parseInt(atob(urlParams.get('lang_id')));
+
+    let qc_screenshots = new FormData();
+    let review_screenshots = new FormData();
+    let failSCindex = 0;
+    let reviewSCindex = 0;
+    let qc_ids = {};
+    let current_qc_id = "";
+
     window.init = getArticleData();
     
+    function submitQcPass(status) {
+        if (confirm('Confirm?')) {
+            let url = `/admin/global_tagging?action=set_article_qc_status&status_type=pass&tag_id=${tag_id}&lang_id=${lang_id}`;
+            $.post(url).done(function(response) {
+                if (response.status) {
+                    let data = response.result.data;
+                    qc_ids[lang_id] = {
+                        'id': data.id,
+                        'status': data.status,
+                        'qc_user_name': data.qc_user_name
+                    }
+                    generateButtonAndLabel(lang_id);
+                }
+            });
+        }
+    }
+
+    function submitQcrPass(status, qc_id) {
+        current_qc_id = qc_id;
+        if(!status) {
+            $('#QCFailModal').modal('show');
+            return;
+        }
+        else {
+            if (confirm('Confirm?')) {
+                let url = `/admin/global_tagging?action=set_article_qcr_status&status_type=pass`;
+                let data = {'qc_id': current_qc_id};
+                $.post(url, data).done(function(response) {
+                    if (response.status) {
+                        qc_ids[lang_id].qc_review_user_name = response.result.data.qc_review_user_name;
+                        generateButtonAndLabel(lang_id);
+                    }
+                });
+            }
+        }
+    }
+
+    function generateButtonAndLabel(lang_id){
+        let html = '';
+        if (qc_ids[lang_id]) {
+            if (qc_ids[lang_id].status) {
+                if (qc_ids[lang_id].qc_review_user_name) {
+                    html += `<span class="text-success" style="font-weight: bolder;"><i class="fas fa-check"></i>QC Passed &nbsp;</span>`;
+                    html += `<span class="text-primary" style="font-weight: bolder;"><i class="fas fa-check"></i>QA Passed &nbsp;</span>`;
+                    
+                    html += `<br/><span class="small text-secondary" style="color: #858796 !important;">Marked by: ${qc_ids[lang_id].qc_review_user_name}</span>`;
+                }
+                else if (qc_ids[lang_id].qc_user_name) {
+                    html += `<span class="text-success" style="font-weight: bolder;"><i class="fas fa-check"></i>QC Passed &nbsp;</span><br/>`;
+                    html += `<button class="btn btn-primary btn-xs" type="button" onclick="submitQcrPass(true, ${qc_ids[lang_id].id})">QA Pass</button> &nbsp;`;
+                    
+                    html += `<button class="btn btn-danger btn-xs" type="button" onclick="submitQcrPass(false, ${qc_ids[lang_id].id})">QA Fail</button>`;
+                    html += `<br/><span class="small text-secondary" style="color: #858796 !important;">Marked by: ${qc_ids[lang_id].qc_user_name}</span>`;
+                }
+            }
+            else {
+                html += `<button class="btn btn-primary btn-xs" type="button" name="qc_pass_btn" id="qc_pass_btn" onclick="submitQcPass(true)">QC Pass</button>`;
+            }
+        }
+        else{
+            html += `<button class="btn btn-primary btn-xs" type="button" name="qc_pass_btn" id="qc_pass_btn" onclick="submitQcPass(true)">QC Pass</button>`;
+        }
+        $('#qc_btn_container').html(html);
+    }
+        
     function getArticleData() {
         let url = `/admin/global_tagging?action=get_article_data&tag_id=${tag_id}&lang_id=${lang_id}`;
         $.get(url).done(function(response) {
             if (response.status) {
-                let dt = response.result.data;
-                $('#tag_name').html(dt.tag_name);
-                if(dt.article_data) {
-                    $('#article_container').html(dt.article_data);
+                let data = response.result.data;
+                $('#tag_name').html(data.tag_name);
+                if(data.article_data) {
+                    $('#article_container').html(data.article_data);
                     if (Object.keys(MathJax).length > 0) {
                         MathJax.typesetPromise();
                     }
+                    qc_ids = data.qc_ids;
+                    generateButtonAndLabel(lang_id);
                 }
                 else{
                     $('#article_container').html('<h1 style="color: red; text-align:center;">Article not available for this tag!</h1>');
                 }
+            }
+        });
+    }
+
+    function b64ToBlob(image) {
+        function base64ToBlob(base64, mime) {
+            mime = mime || '';
+            let sliceSize = 1024;
+            let byteChars = window.atob(base64);
+            let byteArrays = [];
+
+            for (let offset = 0, len = byteChars.length; offset < len; offset += sliceSize) {
+                let slice = byteChars.slice(offset, offset + sliceSize);
+                let byteNumbers = new Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    byteNumbers[i] = slice.charCodeAt(i);
+                }
+                let byteArray = new Uint8Array(byteNumbers);
+                byteArrays.push(byteArray);
+            }
+            return new Blob(byteArrays, {type: mime});
+        }
+
+        let base64ImageContent = image.replace(/^data:image\/(png|jpg);base64,/, "");
+        let blob = base64ToBlob(base64ImageContent, 'image/png');
+        return blob;
+    }
+
+    function removeScreenshot(this_obj) {
+        let sc_type = this_obj.getAttribute("data-img_type");
+        let sc_index = this_obj.getAttribute("data-img_index");
+        if (sc_type == 'fail') {
+            qc_screenshots.delete(`qc_screenshots_${sc_index}`);
+        }
+        else if (sc_type == 'review') {
+            review_screenshots.delete(`review_screenshots_${sc_index}`);
+        }
+        $(this_obj).parent().remove();
+    }
+
+    function pasteImage(e) {
+        let items = event.clipboardData.items;
+        let isFocusFQC = $('#failed_image_input').is(":focus");
+        let isFocusRQC = $('#review_image_input').is(":focus");
+        if (isFocusFQC) {
+            let sc_count = 0;
+            for (let i=0; i<failSCindex; i++) {
+                if (qc_screenshots.get(`qc_screenshots_${i}`)) {
+                    sc_count += 1;
+                }
+            }
+            if (sc_count > 4) {
+                alert("Can't add more than 5 screenshot!");
+                return;
+            }
+        }
+        if (isFocusRQC) {
+            let sc_count = 0;
+            for (let i=0; i<reviewSCindex; i++) {
+                if (review_screenshots.get(`review_screenshots_${i}`)) {
+                    sc_count += 1;
+                }
+            }
+            if (sc_count > 4) {
+                alert("Can't add more than 5 screenshot!");
+                return;
+            }
+        }
+        for (index in items) {
+            let item = items[index];
+            if (item.kind === 'file') {
+                let blob = item.getAsFile();
+                let reader = new FileReader();
+                reader.onload = function(event){
+                    let img_file = b64ToBlob(event.target.result);
+                    let qc_sc = `
+                        <div class="screenshot_cointainer">
+                            <img src="${event.target.result}" class="img-responsive" />`;
+                    let focusID = '#screenshots_container_';
+                    let sc_type = null;
+                    let screenshot_count = 0;
+                    if (isFocusFQC) {
+                        focusID += 'failed';
+                        qc_screenshots.append(`qc_screenshots_${failSCindex}`, img_file);
+                        sc_type = 'fail';
+                        failSCindex += 1;
+                        screenshot_count = failSCindex;
+                    }
+                    else {
+                        focusID += 'review';
+                        review_screenshots.append(`review_screenshots_${reviewSCindex}`, img_file);
+                        sc_type = 'review';
+                        reviewSCindex += 1;
+                        screenshot_count = reviewSCindex;
+                    }
+                    qc_sc += `
+                            <span data-img_type="${sc_type}" data-img_index="${screenshot_count-1}" class="screenshot_remove" onclick="removeScreenshot(this)">x</span>
+                        </div>`;
+                    $(focusID).append(qc_sc);
+                };
+                reader.readAsDataURL(blob);
+            }
+        }
+    };
+
+    function openQCFailModal(confirm=false) {
+        if (!confirm) {
+            $('#QCFailModal').modal('show');
+            return;    
+        }
+        let url = `/admin/global_tagging?action=set_article_qcr_status&status_type=fail`;
+        let formData = new FormData();
+        formData.append('qc_id',  current_qc_id);
+        formData.append('lang_id',  lang_id);
+        formData.append('qc_review_fail_comment', $('#qc_review_fail_comment').val());
+        if (failSCindex > 0) {
+            for (let i=0; i<failSCindex; i++) {
+                let sc_name = `qc_screenshots_${i}`;
+                if (qc_screenshots.get(sc_name)) {
+                    formData.append('qc_review_fail_screenshots', qc_screenshots.get(sc_name), `sc_${i}.png`);
+                }
+            }
+        }
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: formData,
+            processData: false,
+            contentType: false,
+            cache: false,
+            success: function (response) {
+                if(response.status) {
+                    $('#QCFailModal').modal('hide');
+                }
+                qc_ids[lang_id].qc_review_user_name = response.result.data.qc_review_user_name;
+                qc_ids[lang_id].status = false;
+                generateButtonAndLabel(lang_id);
+            },
+            error: function (xhr, status, err) {
+                alert("Somethinhg went wrong");
             }
         });
     }
