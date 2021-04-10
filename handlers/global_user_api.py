@@ -9,6 +9,7 @@ from dateutil import tz
 import calendar, math
 from collections import OrderedDict
 import subprocess, aiohttp
+from tornado.ioloop import IOLoop
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
@@ -660,13 +661,27 @@ class Clients(GlobalUser_BaseHandler):
                 if await connection.fetchval(q, name_domain) != 0:
                     return self.write_api_response("", False, "This domain is already registered")
 
-            cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
-            out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+            # Register the client in the DB
+            def registerClientInDb():
+                cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
             if err:
                 err = err.decode('utf-8').strip()
-                return self.write_api_response("", False, "Internal scripting error. Please contact Tech team.")
-            else:
-                return self.write_api_response("", True, "Client Added")
+                return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
+
+            # Register SSL certificates for client
+            def registerSSL():
+                cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, registerSSL)
+            if err:
+                err = err.decode('utf-8').strip()
+                return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
+
+            return self.write_api_response("", True, "Client Added")
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):

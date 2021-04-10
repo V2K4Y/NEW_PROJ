@@ -1106,6 +1106,7 @@ function addNewClient() {
     $.post(url, form_handle.serialize(), function(resp) {
         if(resp.status) {
             generateAlert(true, resp.msg);
+            $("#new_clients_detail_modal").modal('hide');
         } else {
             generateAlert(false, resp.msg);
         }
