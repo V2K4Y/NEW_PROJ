@@ -1,3 +1,6 @@
+import sys
+
+
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
 ##
@@ -3273,7 +3276,7 @@ async def addMainTables(pool):
             xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
             await connection.executemany(q, xda_devices)
 
-async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=False):
+async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, default_user_details, add_default_user=False):
     if not brand_name:
         print("@@ brand_name cannot be empty @@")
         return
@@ -3389,6 +3392,11 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'user_phone': '1234567890',
                     'access_level': 4
                 }
+                if default_user_details:
+                    user['user_email'] = default_user_details['user_email']
+                    user['user_pass'] = default_user_details['user_pass']
+                    user['user_phone'] = default_user_details['user_phone']
+
                 q = 'SELECT ID FROM eg_xda_devices WHERE device_name=$1;'
                 xda_device_id = await connection.fetchval(q, 'web_desktop')
                 q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
@@ -3418,7 +3426,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             print('## Error Updating the broadcaster. ERR CODE:', resp.status)
             raise Exception
 
-async def main(PG_CONFIG):
+async def main(PG_CONFIG, brand_name, domain, default_user_details):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
     if 0:
         await addMainTables(pool)
@@ -3430,15 +3438,13 @@ async def main(PG_CONFIG):
             2. "brand_name" is used to auto generate the right default content that will get placed in banner
         '''
         api_key = uuid4().hex
-        affiliate_id = -1
-        brand_name = ""
-        domain = "192.168.10.175:8001"
+        affiliate_id = 1
         fqdn = "http://%s" % domain
         # Domain is exclusively set by default because while accessing the webpage from 'www', if user switched to 'non-www', its cookie will become in-accessible.
         # This occasionally happens, when user was using 'www' and after payment got redirected back to 'non-www' as the fqdn was without 'www'.
         # Hence login / signup can get fragmented, as cookie won't be accessible, if the cookie domain is not set by appending '.'
         cookie_domain = '.' + domain
-        await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, add_default_user=True)
+        await addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, default_user_details, add_default_user=True)
 
 import asyncio
 import asyncpg
@@ -3463,5 +3469,20 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                 PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 if __name__ == '__main__':
+    default_user_details = None
+    domain_name = "192.168.10.175:8001"
+    brand_name = ""
+    if len(sys.argv) > 5:
+        brand_name = sys.argv[1]
+        domain_name = sys.argv[2]
+        user_email = sys.argv[3]
+        user_pass = sys.argv[4]
+        user_phone = sys.argv[5]
+
+        default_user_details = {
+            'user_email': user_email,
+            'user_pass': user_pass,
+            'user_phone': user_phone
+        }
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main(PG_CONFIG))
+    loop.run_until_complete(main(PG_CONFIG, brand_name, domain_name, default_user_details))
