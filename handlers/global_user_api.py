@@ -8,6 +8,8 @@ from datetime import datetime, timedelta, timezone
 from dateutil import tz
 import calendar, math
 from collections import OrderedDict
+import subprocess, aiohttp
+from tornado.ioloop import IOLoop
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
@@ -635,6 +637,51 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
+
+        elif action == 'add_new_client':
+            name_brand = self.get_body_argument('name_brand').strip()
+            name_domain = self.get_body_argument('name_domain').strip()
+            user_email = self.get_body_argument('email').strip()
+            user_pass = self.get_body_argument('password').strip()
+            user_phone = self.get_body_argument('phone').strip()
+
+            # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
+            async with aiohttp.ClientSession() as session:
+                abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
+                resp = await session.get(abs_url)
+                try:
+                    if resp.status != 403:
+                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
+                except:
+                    return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
+
+            # Make sure that the passed domain name didn't exist earlier
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE domain = $1;"
+                if await connection.fetchval(q, name_domain) != 0:
+                    return self.write_api_response("", False, "This domain is already registered")
+
+            # Register the client in the DB
+            def registerClientInDb():
+                cmd = ['python', 'util/createTables.py', name_brand, name_domain, user_email, user_pass, user_phone]
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, registerClientInDb)
+            if err:
+                err = err.decode('utf-8').strip()
+                return self.write_api_response("", False, "DB Internal scripting error. Please contact Tech team.")
+
+            # Register SSL certificates for client
+            def registerSSL():
+                cmd = ['python', 'util/generateSSLForDomain.py', name_domain]
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, registerSSL)
+            if err:
+                err = err.decode('utf-8').strip()
+                return self.write_api_response("", False, "SSL Internal scripting error. Please contact Tech team.")
+
+            return self.write_api_response("", True, "Client Added")
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
