@@ -342,9 +342,10 @@ class EC_L3(BaseHandler):
                     q = '''
                         SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
                         FROM eg_quizes AS EQ
-                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
-                        WHERE EQM.visibility=9 AND EQ.l2_id=$1
-                        ORDER BY EQM.popularity, EQM.date_created DESC;
+                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                        WHERE EQM.visibility = 9 AND EQ.l2_id = $1
+                        ORDER BY EQM.popularity, EQM.date_created DESC
+                        LIMIT 25;
                         '''
                     quizes = await connection.fetch(q, L2_id)
                 else:
@@ -355,10 +356,11 @@ class EC_L3(BaseHandler):
                         LEFT JOIN (
                             SELECT DISTINCT ID AS report_id, quiz_id
                             FROM eg_%s_quiz_report
-                            WHERE user_id=$1
-                        ) AS UQR ON UQR.quiz_id=EQ.ID
-                        WHERE EQM.visibility=9 AND EQ.l2_id=$2
-                        ORDER BY EQM.popularity, EQM.date_created DESC;
+                            WHERE user_id = $1
+                        ) AS UQR ON UQR.quiz_id = EQ.ID
+                        WHERE EQM.visibility = 9 AND EQ.l2_id = $2
+                        ORDER BY EQM.popularity, EQM.date_created DESC
+                        LIMIT 25;
                         ''' % self.eg_hosttable_prefix
                     quizes = await connection.fetch(q, self.current_user, L2_id)
 
