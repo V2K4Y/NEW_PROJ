@@ -80,10 +80,11 @@
             $scope.rot = 1;
             $scope.s = '';
             let data = {'phone': ''}
-            if ($('#send_otp input').attr('name') === 'email') {
-                data['email'] = $scope.verification_data
+            // Passing the below optinal keys makes the server identify if the OTP has to be sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data
+                data['phone'] = $scope.verification_data;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -117,7 +118,14 @@
         $scope.verify_otp = function (){
             $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
             otp_data = $scope.otp;
-            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:{'otp':$scope.otp},headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            let data = {'otp': $scope.otp};
+            // Passing the below optinal keys makes the server identify if the OTP was sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP', data: data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {
@@ -135,10 +143,11 @@
         $scope.resend_otp = function (){
             $scope.rot_r = 1; $scope.s = $scope.wrong_otp = '';
             let data = {'phone': ''}
-            if ($('#send_otp input').attr('name') === 'email') {
-                data['email'] = $scope.verification_data
+            // Passing the below optinal keys makes the server identify if the OTP has to be sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data
+                data['phone'] = $scope.verification_data;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -156,7 +165,18 @@
         }
         $scope.setNewPassword = function () {
             $scope.rot_v = 1;
-            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:{'otp':otp_data, 'password': $scope.new_password, 'confirm_password': $scope.confirm_new_password},headers:{'Content-Type': 'application/json'}};
+            let data = {
+                'otp': otp_data,
+                'password': $scope.new_password,
+                'confirm_password': $scope.confirm_new_password
+            }
+            // Passing the below optinal keys makes the server identify if the OTP was sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data: data,headers:{'Content-Type': 'application/json'}};
             $http(req).then(function (response) {
                 data = response.data;
                 if (data.status) {

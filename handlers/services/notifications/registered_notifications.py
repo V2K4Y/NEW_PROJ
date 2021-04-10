@@ -26,7 +26,7 @@ from .short_code_getter import (
     AUD_USER_BY_user_id, AUD_USER_BY_report_id, AUD_USER_BY_payment_transaction_id,
     AUD_COMPANY_ADMIN_BY_user_id, AUD_COMPANY_ADMIN_BY_payment_transaction_id, AUD_AFFILIATE_BY_payment_transaction_id,
     EVE_USER_SIGNUP_BY_user_id, EVE_TEST_COMPLETE_BY_report_id, EVE_PACK_PURCHASE_BY_payment_transaction_id,
-    EVE_USER_SIGNUP_BY_user_email, AUD_USER_BY_email_id
+    EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id
 )
 
 from .utils import preProcessor
@@ -126,7 +126,7 @@ class NOTIFICATION_USER_SIGNUP_USER(NOTIFICATION):
         return self.mail_data
 
 
-class NOTIFICATION_FORGOT_PASSWORD_USER(NOTIFICATION):
+class NOTIFICATION_FORGOT_PASSWORD_SEND_OTP_USER(NOTIFICATION):
     def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
         super().__init__(connection, eg_hosttable_prefix, notification_id)
         ##################################################################
@@ -135,8 +135,8 @@ class NOTIFICATION_FORGOT_PASSWORD_USER(NOTIFICATION):
         ##################################################################
 
     async def updateShortcodes(self):
-        shortcode_event = await EVE_USER_SIGNUP_BY_user_email(self.connection, self.eg_hosttable_prefix, self.user_id)
-        shortcode_audience = await AUD_USER_BY_email_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        shortcode_event = await EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):

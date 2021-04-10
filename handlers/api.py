@@ -2995,14 +2995,18 @@ class Signup_GetL1(BaseHandler):
         data = [(x['id'], x['exam_name']) for x in res]
         self.write_api_response(data)
 
+
 class ForgotPassword_ST1(BaseHandler):
     async def post(self):
         # Gather input
         data = escape.json_decode(self.request.body)
-        # Sanitize input
+
+        # Set default values so that both the "verification_type" work properly
         email = ""
         mobile_no = verification_type_value = await self.sanitize_input(data["phone"])
         verification_type = "user_phone"
+
+        # The logic used to differentiate between "verification_type" is the same as used in "ForgotPassword_ST2"
         if 'email' in data.keys():
             email = verification_type_value = data["email"]
             verification_type = "user_email"
@@ -3014,10 +3018,10 @@ class ForgotPassword_ST1(BaseHandler):
             # Check if any user exists with this phone
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT COUNT(1) AS total FROM eg_%s_users WHERE %s=$1" % (self.eg_hosttable_prefix, verification_type)
-                    res = await connection.fetchval(q, verification_type_value)
+                    q = "SELECT ID FROM eg_%s_users WHERE %s = $1" % (self.eg_hosttable_prefix, verification_type)
+                    db_result_user_id = await connection.fetchval(q, verification_type_value)
                     self.settings['log'].info(" ## DB_CALL: Checking of the phone exists with any user.")
-                    if not res:
+                    if db_result_user_id is None:
                         msg = 'Mobile number not registered with any user.' if verification_type == "user_phone" else "Email not registered with any user."
                         return self.write_api_response("", False, msg)
                     else:
@@ -3027,19 +3031,19 @@ class ForgotPassword_ST1(BaseHandler):
                         q = '''
                             INSERT INTO eg_%s_signup_temp_session
                                 (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id;
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
                             ''' % self.eg_hosttable_prefix
-                        user_id = await connection.fetchval(q, token, otp, "", "", email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        await connection.execute(q, token, otp, "", "", email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
         else:
             msg = 'Invalid phone number.'
             return self.write_api_response("", False, msg)
 
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+        if verification_type == "user_email":
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD_SEND_OTP", "USER", db_result_user_id)
+        elif verification_type == "user_phone":
             # Sending OTP to phone
             await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
-        else:
-            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD", "USER", user_id)
 
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
@@ -3069,17 +3073,19 @@ class ForgotPassword_ST2(BaseHandler):
             password = self.hash_password(user_otp + user_otp[::-1])[:10]
         if reset_type == 'update_password':
             password = await self.sanitize_input(data["password"])
-        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-            verification_type = "user_phone"
-        else:
+
+        # The logic used to differentiate between "verification_type" is the same as used in "ForgotPassword_ST1"
+        verification_type = "user_phone"
+        if 'email' in data.keys():
             verification_type = "user_email"
+
         # Get token data from cookie, and obtain corresponding OTP
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
             token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, otp, %s FROM eg_%s_signup_temp_session WHERE token=$1;" %(verification_type, self.eg_hosttable_prefix)
+                    q = "SELECT id, otp, %s FROM eg_%s_signup_temp_session WHERE token=$1;" % (verification_type, self.eg_hosttable_prefix)
                     res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     # res will be postgres decimal.Decimal as its datatype was NUMERIC in schema
@@ -3094,16 +3100,15 @@ class ForgotPassword_ST2(BaseHandler):
                         # Update the hashed password in Database
                         q = "UPDATE eg_%s_users SET user_pass=$1 WHERE %s=$2" % (self.eg_hosttable_prefix, verification_type)
                         await connection.execute(q, hpassword, res[verification_type])
-                        # giving compatibility to old flow
-                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            if version == '1':
-                                # Send the raw password to user via message
+                        # Giving compatibility to old flow
+                        if version == '1':
+                            if verification_type == "user_email":
+                                return self.write_api_response("", False, "Email notiifcation is not configured for v1 when verification_type is user_email")
+                            elif verification_type == "user_phone":
+                                # Sending OTP to phone
                                 await sendOTP(password, res['user_phone'], m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
                                 self.settings['log'].info(" >> New password sent to registered mobile.")
-                        else:
-                            if version == '1':
-                                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD", "USER", res['id'])
-                                self.settings['log'].info(" >> New password sent to registered mobile.")
+
                         # Clear the temp auth
                         self.auth_data_delete(mode=2)
                         return self.write_api_response(1)
