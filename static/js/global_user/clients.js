@@ -1071,6 +1071,39 @@ function tabClientRevenueRelationship() {
     });
 }
 
+function addNewClient() {
+    let formData = {};
+    let form_handle = $('#new_clients_detail_modal form');
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return
+    }
+    if (form_handle.find('input[name="re_type_password"]').val() !== form_handle.find('input[name="password"]').val()) {
+        form_handle.find('input[name="re_type_password"]')[0].setCustomValidity('Passwords does not match')
+        form_handle.find(':submit').click();
+        return 
+    }
+    else {
+        form_handle.find('input[name="re_type_password"]')[0].setCustomValidity('')
+    }
+    formData['name_brand'] = form_handle.find('input[name="name_brand"]').val();
+    formData['name_domain'] = form_handle.find('input[name="name_domain"]').val();
+    formData['email'] = form_handle.find('input[name="email"]').val();
+    formData['password'] = form_handle.find('input[name="password"]').val()
+    formData['phone'] = form_handle.find('input[name="phone"]').val();
+
+    let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
+    
+    $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', true);
+    $.post(url, formData, function(resp) {
+        generateAlert(true, resp.msg);
+        $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', false);
+    }).fail(function() {
+        generateAlert(false, "Something Went Wrong");
+        $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', false);
+    });
+}
+
 // ####################################################################################################
 
 

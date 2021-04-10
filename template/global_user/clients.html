@@ -48,8 +48,12 @@ th, td {
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" style="display: none;">
             <div class="card-header">
-                <i class="fa fa-users"></i>
-                <strong>Clients</strong>
+                <div class="pull-left">
+                    <i class="fa fa-users"></i> <strong>Clients</strong>
+                </div>
+                <div class="pull-right">
+                    <button class="btn btn-secondary btn-sm margin-top-sm" data-toggle="modal" data-target="#new_clients_detail_modal"  type="button">+Add New Client</button>
+                </div>
             </div>
             <div class="card-body">
                 <!-- Filters -->
@@ -354,6 +358,58 @@ th, td {
         </div>
     </div>
 </div>
+
+<div class="row">
+    <div class="modal fade modal-fullscreen w-100 h-100" id="new_clients_detail_modal" tabindex="-1" role="dialog" aria-hidden="true"
+        style="display: none;">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header text-center" style="display: unset;">
+                    <h4 class="modal-title" id="new_clients_detail_modal_label" style="display: inline;">New Client Details</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="" ><span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-horizontal">
+                        <div id="client_details">
+                            <form>
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-bookmark fa-lg"></i><div class="small text-muted">Brand Name</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="text" name="name_brand" required></div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-globe fa-lg"></i><div class="small text-muted">Domain</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="text" name="name_domain" required></div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-envelope fa-lg"></i><div class="small text-muted">Admin Email</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="email" name="email" required></div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-phone fa-lg"></i><div class="small text-muted">Admin Phone</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="number" name="phone" required></div>
+                                </div>
+                                <input type="submit" name="submit" style="display: none;">
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-key fa-lg"></i><div class="small text-muted">Admin Password</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="password" name="password" required></div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-3 text-center"><i class="fa fa-key fa-lg"></i><div class="small text-muted">Re-type Admin Password</div></label>
+                                    <div class="col-md-9"><input class="form-control" type="text" name="re_type_password" required></div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" name="add_client" class="btn btn-default" onclick="addNewClient()">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <!-- Alert -->
 <div class="egAlertTop justify-content-center" style="display: none;">

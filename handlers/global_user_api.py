@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from dateutil import tz
 import calendar, math
 from collections import OrderedDict
+import subprocess
 
 from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
 
@@ -635,6 +636,17 @@ class Clients(GlobalUser_BaseHandler):
                         '''
                     await connection.execute(q, client_id, self.current_user, sales_representative_id, coupon_sales_amount, coupon_creation_reason, batch_id)
             self.write_api_response(1)
+        
+        elif action == 'add_new_client':
+            brand_name = self.get_body_argument('name_brand')
+            name_domain = self.get_body_argument('name_domain')
+            user_email = self.get_body_argument('email')
+            user_pass = self.get_body_argument('password')
+            user_phone = self.get_body_argument('phone')
+
+            cmd = ['python', 'util/createTables.py', brand_name, name_domain, user_email, user_pass, user_phone]
+            subprocess.Popen(cmd).communicate()
+            return self.write_api_response("", True, "Client Added")
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
