@@ -226,6 +226,7 @@
 							content_name: final_package_name,
 							num_items: no_of_items,
 							content_ids: [exam_id],
+							content_type: final_package_name,
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
 							currency: 'INR'
 						});
@@ -521,6 +522,7 @@
 							content_ids: [exam_id],
 							order_id: $scope.eg_order_id,
 							content_name: final_package_name,
+							content_type: final_package_name,
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
 							currency: 'INR'
 						});

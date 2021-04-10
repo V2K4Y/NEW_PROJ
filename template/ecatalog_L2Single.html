@@ -689,17 +689,18 @@ jQuery(document).ready(function($){
     }
 </script>
 <script>
-	var vizLayer = {
+	let vizLayer = {
 		type: 'category_page',
-		catid: parseInt('{{ data['L0_id'] }}'),
-		subcatid: parseInt('{{ data['L0_id'] }}'),
-		subsubcatid: parseInt('{{ data['L2_id'] }}')
+		catid: parseInt("{{ data['L0_id'] }}"),
+		subcatid: parseInt("{{ data['L0_id'] }}"),
+		subsubcatid: parseInt("{{ data['L2_id'] }}")
 	};
 	/* ******* FB Pixel Tracking For ViewContent ******* */
 	fbq('track', 'ViewContent', {
-		content_ids: ["{{ data['L0_id'] }}", "{{ data['L2_id'] }}"],
+		content_ids: ["{{ data['L2_id'] }}"],
 		product_group: "{{ data['L0_name'] }}",
-		content_name: "{{ data['L2_name'] }}"
+		content_name: "{{ data['L2_name'] }}",
+		content_type: "{{ data['L2_name'] }}"
 	});
 </script>
 {% end %}
