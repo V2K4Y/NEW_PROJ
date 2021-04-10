@@ -29,6 +29,7 @@ SHORTCODES_FRIENDLY_NAME =  {
     "affiliate_email": "Affiliate Email",
     // Events shortcodes
     "user_password": "User Password",               // "user_password" is the unhashed password that is accessible only ones during user creation
+    "user_otp": "User OTP",
     "signup_datetime": "Signup Datetime",
     "pack_name": "Package Name",
     "pack_validity": "Package Validity Days",

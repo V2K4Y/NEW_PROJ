@@ -150,4 +150,25 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         'payment_gateway_transaction_id': res['gateway_txnid']
     }
 
+async def EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `FORGOT_PASSWORD_SEND_OTP` event shortcodes using `user_id` """
+
+    # While writing the query it is necessary to ORDER BY DESC because a user could have clicked multiple times on forgot password,
+    # and hence we would want to send only the most recent OTP.
+    q = '''
+        SELECT otp::INTEGER
+        FROM eg_%s_signup_temp_session
+        WHERE user_email IN (
+            SELECT user_email
+            FROM eg_%s_users
+            WHERE ID = $1
+        )
+        ORDER BY ID DESC
+        LIMIT 1;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+    res = await connection.fetchrow(q, user_id)
+    return {
+        'user_otp': str(res['otp'])
+    }
+
 #############################################################################################################
