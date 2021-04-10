@@ -3509,30 +3509,35 @@ class SwitchPackageRefundPayment(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = 'SELECT ID FROM eg_affiliate_client_revenue_relationship WHERE currently_active AND origin_wl_id=$1;'
+                    q = 'SELECT ID FROM eg_affiliate_client_revenue_relationship WHERE currently_active AND origin_wl_id = $1;'
                     client_revenue_relationship_id = await connection.fetchval(q, origin_wl_client_id)
                     if client_revenue_relationship_id:
                         return self.write_api_response('', False, 'T+2 is enabled for this client.')
                     
                     q = '''
-                        SELECT PT.ID AS transaction_id, gateway_txnid, PT.user_id
+                        SELECT PT.ID AS transaction_id, PT.gateway_txnid, PT.user_id, PT.coupon_id
                         FROM eg_%s_payment_transactions AS PT
-                        WHERE txnid=$1 AND user_id = (
-                            SELECT ID FROM eg_%s_users WHERE user_email=$2
+                        WHERE txnid = $1 AND user_id = (
+                            SELECT ID FROM eg_%s_users WHERE user_email = $2
                         );
                         ''' % (origin_wl_client_id, origin_wl_client_id)
-                    transaction_details = await connection.fetchrow(q, txn_id, user_email)
-                    if not transaction_details:
+                    db_result_transaction_details = await connection.fetchrow(q, txn_id, user_email)
+                    if not db_result_transaction_details:
                         return self.write_api_response('', False, 'Invalid transaction data!')
                     
-                    gateway_txnid = transaction_details['gateway_txnid']
+                    gateway_txnid = db_result_transaction_details['gateway_txnid']
 
-                    q = 'DELETE FROM eg_%s_user_id_package_map WHERE user_id=$1 AND transaction_id=$2;' % origin_wl_client_id
-                    await connection.execute(q, transaction_details['user_id'], transaction_details['transaction_id'])
-                    q = 'DELETE FROM all_wl_client_payment_transactions WHERE local_primary_key=$1 AND origin_wl_id=$2;'
-                    await connection.execute(q, transaction_details['transaction_id'], origin_wl_client_id)
-                    q = 'DELETE FROM eg_%s_payment_transactions WHERE ID=$1;' % origin_wl_client_id
-                    await connection.execute(q, transaction_details['transaction_id'])
+                    q = 'DELETE FROM eg_%s_user_id_package_map WHERE user_id = $1 AND transaction_id = $2;' % origin_wl_client_id
+                    await connection.execute(q, db_result_transaction_details['user_id'], db_result_transaction_details['transaction_id'])
+                    q = 'DELETE FROM all_wl_client_payment_transactions WHERE local_primary_key = $1 AND origin_wl_id = $2;'
+                    await connection.execute(q, db_result_transaction_details['transaction_id'], origin_wl_client_id)
+                    q = 'DELETE FROM eg_%s_payment_transactions WHERE ID = $1;' % origin_wl_client_id
+                    await connection.execute(q, db_result_transaction_details['transaction_id'])
+
+                    if db_result_transaction_details['coupon_id'] is not None:
+                        # Undo the coupon usage
+                        q = 'UPDATE eg_%s_coupons SET activation_count = activation_count - 1 WHERE ID = $1;' % origin_wl_client_id
+                        await connection.execute(q, db_result_transaction_details['coupon_id'])
             
             return self.write_api_response(gateway_txnid)
 
