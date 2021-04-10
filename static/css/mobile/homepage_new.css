@@ -514,7 +514,7 @@
 .NwH_partnrImg {
 	display: inline-block;
 }
-.NwH_partnrImg img {
+.NwH_partnrImg div{
 	height: 50px;
 	width: 50px;
 	margin: 0px auto 0px;
@@ -828,4 +828,34 @@ h3.mbH_tst_banner_text {
 
 .text-eg-red {
 	color: #a94442 !important;
+}
+
+/*Partners CSSSprites*/
+.bg-wda {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -1px -1px;
+}
+.bg-sarthak {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -53px -1px;
+}
+.bg-kendrika {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -105px -1px;
+}
+.bg-ca {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -157px -1px;
+}
+.bg-apriksha {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -209px -1px;
+}
+.bg-cc {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -261px -1px;
+}
+.bg-youngtutorials {
+    width: 50px; height: 50px;
+    background: url('../../images/Partners_image_mob.png') -313px -1px;
 }
