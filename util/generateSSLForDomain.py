@@ -1,13 +1,22 @@
 import sys, subprocess
+from datetime import datetime
 
 
 def runCMD(cmd):
     proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     out, err = proc.communicate()
-    if err:
+    with open("generate_ssl_for_domain_error.log", "a", encoding="utf-8") as f:
+        msg = "CMD: %s\n\nOUT: %s\n\nERR: %s\n\nDATE: %s\n\n------------------\n\n\n" % (cmd, out.decode('utf-8') if out else "", err.decode('utf-8') if err else "", datetime.utcnow())
+        f.write(msg)
+
+    out = out.decode('utf-8') if out else ""
+    # There is an issue with "certbot" which is even when certificates are successfully generate, it sends some characters in error stream.
+    # Hence we also test the success message in "out" before raising an error.
+    if err and "Congratulations! Your certificate" not in out:
         err = err.decode('utf-8')
         raise Exception(err)
-    return out.decode('utf-8')
+
+    return out
 
 
 def main(domain_name):
