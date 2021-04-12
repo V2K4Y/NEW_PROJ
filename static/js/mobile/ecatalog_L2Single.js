@@ -316,9 +316,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 					$scope.tsBundlePackageArray = filteredTestSeriesMultiTypeBundlePackage;
 					$scope.bundlePackage = rawMultiTypeBundlePackage;
-					$scope.bundlePackage.books.forEach((books) => {
-						books.push(books[2] + 100);						
-					});
 
 					let bundle_package_names = [];
 					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
