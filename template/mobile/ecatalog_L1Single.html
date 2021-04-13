@@ -215,12 +215,12 @@
     catid: parseInt("{{ data['L0_id'] }}"),
     subcatid: parseInt("{{ data['L1_id'] }}"),
   };
-  /* ******* FB Pixel Tracking For ViewContent ******* */
-  fbq('track', 'ViewContent', {
+  /* ******* FB Pixel Tracking For ViewCategory ******* */
+  fbq('track', 'ViewCategory', {
     content_ids: ["{{ data['L1_id'] }}"],
     product_group: "{{ data['L0_name'] }}",
     content_name: "{{ data['L1_name'] }}",
-    content_type: "{{ data['L1_name'] }}"
+    content_type: "product"
   });
 </script>
 {% end %}

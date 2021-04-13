@@ -191,12 +191,12 @@
     type: 'category_page',
     catid: parseInt("{{ data['L0_id'] }}"),
   };
-  /* ******* FB Pixel Tracking For ViewContent ******* */
-  fbq('track', 'ViewContent', {
+  /* ******* FB Pixel Tracking For ViewCategory ******* */
+  fbq('track', 'ViewCategory', {
     content_ids: ["{{ data['L0_id'] }}"],
     product_group: "{{ data['L0_name'] }}",
     content_name: "{{ data['L0_name'] }}",
-    content_type: "{{ data['L0_name'] }}"
+    content_type: "product"
   });
 </script>
 {% end %}
