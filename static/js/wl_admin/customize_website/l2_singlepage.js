@@ -440,6 +440,9 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     // Append article_id only in case of priviledge client
     if(PRIVILEDGE_CLIENT) {
         let url_slug = $('#input_url_slug').val();
+        if (url_slug.match(/[^a-zA-Z0-9-]/)) {
+            return generateAlert(false, "Invalid Article URL");
+        }
         formData.append('url_slug', url_slug);
         formData.append('article_id', $('#article_id_getting_edited').val());
     }
@@ -466,7 +469,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
             if(resp.status) {
                 generateAlert(true, "Saved successfully");
                 if (PRIVILEDGE_CLIENT) {
-                    $('#card_url_slug button').hide();
+                    $('#card_url_slug button[name="submit_btn"]').hide();
                     $('#input_url_slug').prop('disabled', true);
                     $('#input_url_slug').css('color', '#888');
                 }
@@ -823,7 +826,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                 let article_data = response.result.data;
                 if (PRIVILEDGE_CLIENT) {
                     $('#input_url_slug').val(article_data[4]);
-                    $('#card_url_slug button').hide();
+                    $('#card_url_slug button[name="submit_btn"]').hide();
                     $('#input_url_slug').prop('disabled', true);
                     $('#input_url_slug').css('color', '#888');
                     $('#card_url_slug span span').val(URL_SLUG_PREFIX);
@@ -840,8 +843,12 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
 
 function updateUrlSlug(title) {
     let l2_id = $('#l2_id_getting_edited').val();
-    if (!$('#input_url_slug, #card_url_slug button').prop('disabled')) {
-        $('#input_url_slug').val((getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + title.replaceAll(" ", "_")).toLowerCase());
+    if (!$('#input_url_slug').prop('disabled')) {
+        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + title.replaceAll(" ", "_")).replaceAll(/_+/gi, '_').toLowerCase();
+        let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-]/gi, function (str) {
+            return "-";
+        })
+        $('#input_url_slug').val(formatted_url.replaceAll(/-+/gi, '-'));
     }
 }
 
@@ -850,7 +857,7 @@ function getSlugDefaultNameFromHtml(html_string) {
     let span = document.createElement('span');                                               // Create Span element to insert inner html into it to find all text content
     span.innerHTML = html_string.replaceAll('&nbsp;', '');
     let text_list = (span.textContent || span.innerText).split("  ");
-    return text_list.splice(1, text_list.length).join("_").replaceAll(" ", "_") + "-";
+    return text_list.splice(1, text_list.length).join("-");
 }
 
 function showArticlesInSlide(obj, l2_id) {
