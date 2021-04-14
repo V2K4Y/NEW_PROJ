@@ -3427,6 +3427,12 @@ class DuplicateQuestionReport(BaseHandler):
             
             os.remove(json_file_path)
 
+            # Tracking Duplicate Question report activities
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "INSERT INTO eg_tracking_duplicate_question_report_activities (user_id, level, level_ids, duplicate_count) VALUES ($1, $2, $3, $4)"
+                    await connection.execute(q, self.current_user, level, escape.json_encode(row_ids_array), int(response_ds['duplicates_count']))
+
             return self.write_api_response(response_ds)
         else:
             return self.write_api_response("", False, "Invalid action")
