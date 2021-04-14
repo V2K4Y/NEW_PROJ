@@ -3126,6 +3126,27 @@ CREATE TABLE eg_tracking_l2_single_page_details (
 );
 '''
 
+'''
+Holds record of those users who add/edit the meta_data, page_data and seo_data of the L2 Single Page.
+    • user_id               : User ID who add/edit the data
+    • level                 : Store that level where we check the duplicacy
+    • level_ids             : Store Level IDs in json string format
+    • duplicate_count       : Store total duplicate question count
+    • report_generated_date : UTC time at which the user generate report
+'''
+eg_tracking_duplicate_question_report_activities = '''
+CREATE TABLE eg_tracking_duplicate_question_report_activities (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    level INTEGER NOT NULL,
+    level_ids TEXT NOT NULL,
+    duplicate_count INTEGER NOT NULL,
+    report_generated_date TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+);
+'''
+
 ################################################################################################################
 
 
