@@ -1731,7 +1731,7 @@ class UpdateAjaxL0(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EE.ID, EE.exam_name
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.level=0
@@ -1750,7 +1750,7 @@ class UpdateAjaxL1(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EE.ID, EE.exam_name
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.parent_id=$1 AND EE.level=1
@@ -1769,7 +1769,7 @@ class UpdateAjaxL2(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT EE.ID, EE.exam_name
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
                     WHERE EE.parent_id=$1 AND EE.level=2

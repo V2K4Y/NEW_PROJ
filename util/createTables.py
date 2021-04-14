@@ -271,16 +271,19 @@ CREATE TABLE eg_%s_exam_subscription (
 '''
 
 '''
-• popularity
-    This is local popularity column whose initial value will be inherited from "eg_sections".
-    Its used to sort the order of exams and the idea is similar to that of a rank.
-    Lower the value higher will be the position of exam
+    • ID            :   Store the section id.
+    • popularity    :   This is local popularity column whose initial value will be inherited from "eg_sections".
+                        Its used to sort the order of exams and the idea is similar to that of a rank.
+                        Lower the value higher will be the position of exam.
+    • section_name  :   Stores the section name.
+                        This section name will be used by the clients if section name is not present then will be taken from the global table means eg_sections
 '''
 eg_section_subscription = '''
 CREATE TABLE eg_%s_section_subscription (
     ID INTEGER UNIQUE NOT NULL,
     level NUMERIC(1) NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
+    section_name VARCHAR(255) DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_sections(ID)
 );

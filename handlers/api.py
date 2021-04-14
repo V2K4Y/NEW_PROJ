@@ -31,9 +31,9 @@ from .sso_utils import autoLoginSignupSSO
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
         q = '''
-            SELECT EE.ID, EE.exam_name
+            SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
             FROM eg_exams AS EE
-            INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+            INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
             WHERE EE.level=1 AND EE.parent_id=$1
             ORDER BY EES.popularity, EE.exam_name;
             ''' % eg_hosttable_prefix
@@ -55,7 +55,7 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
 
         q = '''
-            SELECT L2.ID, L2.exam_name, L2.image_url, COUNT(1) AS total
+            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(1) AS total
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
@@ -84,7 +84,7 @@ async def L4Details(self, L3_id):
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = '''
-                SELECT ES.ID, ES.section_name
+                SELECT ES.ID, COALESCE(SS.section_name, ES.section_name) as section_name
                 FROM eg_sections AS ES
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = ES.ID
                 WHERE ES.parent_id=$1
@@ -188,12 +188,7 @@ class EC_L0(BaseHandler):
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EES.ID,
-                    CASE WHEN EES.exam_name IS NULL
-                        THEN EE.exam_name
-                        ELSE EES.exam_name
-                    END AS exam_name,
-                EE.image_url
+                SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
                 FROM eg_%s_exam_subscription AS EES
                 INNER JOIN eg_exams AS EE ON EE.ID = EES.ID
                 WHERE EES.level = 0
@@ -290,7 +285,7 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L2.show_article_individually
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.show_article_individually
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -300,7 +295,7 @@ class EC_L3(BaseHandler):
 
             # Get a general list
             q = '''
-                SELECT DISTINCT L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, SS.popularity
+                SELECT DISTINCT L3.ID AS l3_id, COALESCE(SS.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, SS.popularity
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
