@@ -257,7 +257,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             ${qa_pass_history_button}
                             ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>` : ''}
                             ${check_que_duplication_html}
-                            <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>
+                            <!-- <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button> -->
                         </div>
                     </div>
                 </td>
