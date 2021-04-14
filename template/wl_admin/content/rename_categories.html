@@ -40,6 +40,12 @@
                                     <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L0">
                                         Rename Level 0
                                     </button>
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L1">
+                                        Rename Level 1
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L2">
+                                        Rename Level 2
+                                    </button>
                                     <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L3">
                                         Rename Level 3
                                     </button>
@@ -50,19 +56,9 @@
                             </div>
                         </div>
                         <div id="rename_item" style="display: none;">
-                            <form id="l0_form">
-                                <div class="btn-group mb-1 animated_long fadeIn" id="only_for_L0" style="padding-top: 20px">
-                                    <div class="btn-group-vertical">
-                                        <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                        <div class="btn btn-sm btn-light taxonomy_body " type="button">
-                                            <select id='L0_rename' onchange="showLevelName();" required></select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                            <form id="l3_l4_form">
+                            <form>
                                 <div class="card-body">
-                                    <div class="btn-group mb-1 animated_long fadeIn">
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l0">
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
                                             <div class="btn btn-sm btn-light taxonomy_body " type="button">
@@ -70,7 +66,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="btn-group mb-1 animated_long fadeIn">
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l1" style="display: none;">
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
@@ -78,7 +74,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="btn-group mb-1 animated_long fadeIn">
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l2" style="display: none;">
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
@@ -86,7 +82,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="btn-group mb-1 animated_long fadeIn">
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l3" style="display: none;">
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
@@ -94,11 +90,11 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card" style="display: none;">
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l4" style="display: none;">
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                                <select id='L4' onchange="showLevelName();" onfocus="this.selectedIndex = -1;"></select>
+                                                <select id='L4' onchange="showLevelName();" onfocus="this.selectedIndex = -1;" required></select>
                                                 </select>
                                             </div>
                                         </div>
