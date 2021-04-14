@@ -49,9 +49,6 @@
 		const url_all_params = new URLSearchParams(window.location.search);
 		const url_param = {
 			exam_id: url_all_params.get('exam_id') ? parseInt(url_all_params.get('exam_id')) : null,
-			ts_pack_id: url_all_params.get('ts_pack_id') ? parseInt(url_all_params.get('ts_pack_id')) : null,
-			book_id: url_all_params.get('book_id') ? parseInt(url_all_params.get('book_id')) : null,
-			pi_pack_id: url_all_params.get('pi_pack_id') ? parseInt(url_all_params.get('pi_pack_id')) : null,
 			utm_source: url_all_params.get('utm_source'),
 			campaign_name: url_all_params.get('campaign_name')
 		}
@@ -289,15 +286,6 @@
 			} else {
 				console.log('You do not have l2 id!');
 			}
-			if(url_param.ts_pack_id !== null) {
-				query_parameters['ts_pack_id'] = url_param.ts_pack_id;
-			}
-			if(url_param.book_id !== null) {
-				query_parameters['book_id'] = url_param.book_id;
-			}
-			if(url_param.pi_pack_id !== null) {
-				query_parameters['pi_pack_id'] = url_param.pi_pack_id;
-			}
 
 			$http({ method:'GET', url: '/succeed-in/api', params: query_parameters}).then((response) => {
 				let data = response.data;
@@ -305,7 +293,7 @@
 					$scope.bundle_package = data.result.data;
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.ts_package = data.result.data.package_ts.filter((data) => data[5] === url_param.ts_pack_id)[0];
+						$scope.package.ts_package = data.result.data.package_ts[0];
 						$scope.test_series_data = data.result.data.l3_data;
 						$scope.total_tests = 0
 						$scope.test_series_data.forEach(function (tests) {
@@ -317,14 +305,14 @@
 					}
 					if(data.result.data.package_pi) {
 						//filtering the required package that has to be displayed on main page
-						$scope.package.pi_package = data.result.data.package_pi.filter((data) => data[0] === url_param.pi_pack_id)[0];
+						$scope.package.pi_package = data.result.data.package_pi[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.pi_package.id = $scope.package.pi_package[0];
 						$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 					}
 					if(data.result.data.book_details) {
 						//filtering the required package that has to be displayed on main page
-						$scope.book_details = data.result.data.book_details.filter((data) => data[0] === url_param.book_id)[0];
+						$scope.book_details = data.result.data.book_details[0];
 						//initializing selected package in the order details form
 						$scope.selected_package.book.id = $scope.book_details[0];
 						$scope.selected_package.book.pack = $scope.book_details;

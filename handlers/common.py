@@ -10,7 +10,7 @@ from settings import seo_transform, userTestAccessEligibility, getWhitelabelClie
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE
-
+from .api import getPackageDetails
 ##############################################
 # Daily News
 
@@ -222,21 +222,21 @@ class CampaignLandingPage(BaseHandler):
 
         if action is None:
             exam_id = int(self.get_argument('exam_id'))
-            book_id = self.get_argument('book_id', None)
-            pi_pack_id = self.get_argument('pi_pack_id', None)
-            ts_pack_id = self.get_argument('ts_pack_id', None)
-
             package_names = list()
             # Default rating value
             rating_value = 4.83
-            # Append package name if available to concatenate
-            if ts_pack_id: package_names.append("Test Series")
-            if book_id: package_names.append("Books")
-            if pi_pack_id: package_names.append("Mock Interviews")
             # Get exam name 
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
+                l3_id = await connection.fetchval(q, exam_id)
+                # Get db result
+                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details = await getPackageDetails(self, '2', l3_id)
                 q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
                 exam_name = await connection.fetchval(q, exam_id)
+            # Append package name if available to concatenate
+            if db_result_package_ts: package_names.append("Test Series")
+            if db_result_book_details: package_names.append("Books")
+            if db_result_package_pi: package_names.append("Mock Interviews")
             # Prepare DS for OG required data 
             og_usefull_ds = {
                 "exam_name": exam_name,
@@ -255,68 +255,29 @@ class CampaignLandingPage(BaseHandler):
 
         elif action == 'get_details':
             exam_id = int(self.get_argument('exam_id'))
-            book_id = self.get_argument('book_id', None)
-            pi_pack_id = self.get_argument('pi_pack_id', None)
-            ts_pack_id = self.get_argument('ts_pack_id', None)
 
             response_ds = dict()
             async with self.settings['pool'].acquire() as connection:
-                if pi_pack_id:
-                    pi_pack_id = int(pi_pack_id)
-                    # Get details for all PI package in given L2 and for pi_pack_id passed from frontend
-                    # It could be possible that passed pi_pack_id not available in given L2
-                    q = '''
-                        SELECT ID, pi_sessions_count, curr_price::FLOAT
-                        FROM eg_personal_interview_packages
-                        WHERE (l2_id = $1 OR ID = $2) AND active;
-                        '''
-                    db_result_package_pi = await connection.fetch(q, exam_id, pi_pack_id)
-                    if db_result_package_pi:
-                        '''
-                        In below line we create a mapping dictionary of PI session count and acutal price.
-                        The keys of DS is pi_session_count.
-                        The value of pi_session_count store the difference of actual_price and current_price.
-                        We follow this idea because at this time we have only current_price of PI.
-                        
-                        PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
-                            pi_session_count: difference of actual_price and current_price
-                        }
-                        '''
-                        PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
-                            1: 300,
-                            3: 800,
-                            5: 1300
-                        }
-                        response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
+                q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
+                l3_id = await connection.fetchval(q, exam_id)
 
-                if book_id:
-                    book_id = int(book_id)
-                    # Get details for all Books in given L2 and for book_id passed from frontend
-                    # It could be possible that passed book_id not available in given L2
-                    q = '''
-                        SELECT ID, book_title AS book_title, book_subtitle AS book_subtitle, orig_price::FLOAT, curr_price::FLOAT, all_img_links
-                        FROM eg_book_details
-                        WHERE (l2_id = $1 OR ID = $2) AND flipkart_pod_status;
-                        '''
-                    db_result_book_details = await connection.fetch(q, exam_id, book_id)
-                    if db_result_book_details:
-                        response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['curr_price'], _['all_img_links'], _['orig_price']] for _ in db_result_book_details]  # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
+                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details = await getPackageDetails(self, '2', l3_id)
 
-                if ts_pack_id:
-                    ts_pack_id = int(ts_pack_id)
-                    # Get all package details with same bundle_id as of ts_pack_id passed from frontend.
-                    q = '''
-                        SELECT EP.ID, EPWL.pack_name, EPWL.pack_descr AS description, EPWL.pack_curr_price::FLOAT, EPWL.pack_orig_price::FLOAT, EP.validity::INT
-                        FROM eg_exam_packages AS EP
-                        INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
-                        WHERE EP.bundle_id = (
-                            SELECT bundle_id FROM eg_exam_packages WHERE ID = $1
-                        ) AND EP.visibility = 9
-                        ORDER BY EPWL.pack_name, EP.validity;
-                        ''' % self.eg_hosttable_prefix
-                    db_result_package_ts = await connection.fetch(q, ts_pack_id)
-                    if db_result_package_ts:
-                        response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
+                if db_result_package_ts:
+                    db_result_package_ts = list(filter(lambda db_row: db_row['bundle_id'] == ts_package_bundle_id, db_result_package_ts))
+                    response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
+
+                if db_result_package_pi:
+                    PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
+                        1: 300,
+                        3: 800,
+                        5: 1300
+                    }
+                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
+
+                if db_result_book_details:
+                    # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
+                    response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['curr_price'], _['all_img_links'], _['orig_price']] for _ in db_result_book_details]
 
                 # Get tests count and total questions count grouped by L3.
                 l3_data_q = '''
