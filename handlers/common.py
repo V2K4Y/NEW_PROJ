@@ -287,11 +287,9 @@ class CampaignLandingPage(BaseHandler):
 
                 # Get tests count and total questions count grouped by L3.
                 l3_data_q = '''
-                    SELECT COALESCE(EES.exam_name, L2.exam_name) AS l2_name, COALESCE(SS_L3.section_name, L3.section_name) AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
                     FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                    INNER JOIN eg_%s_section_subscription AS SS_L3 ON SS_L3.ID = L3.ID
                     LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
                     LEFT JOIN eg_l3_tags AS EGLT ON EGLT.ID = ELTNM.l3_tag_id
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
@@ -300,7 +298,7 @@ class CampaignLandingPage(BaseHandler):
                     INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
                     WHERE ETM.visibility = 9 AND L2.ID = $1 AND L4.origin_wl_id = $2
                     GROUP BY L2.ID, L3.ID, l3_tag, ETM.lang_supported;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % self.eg_hosttable_prefix
                 db_result_l3_data = await connection.fetch(l3_data_q, exam_id, self.eg_hosttable_prefix)
 
             response_ds['l3_data'] = dict()
