@@ -76,7 +76,7 @@
 						<span style="font-size: 12px;" ng-bind='vernacularStaticTextContent["sticky_footer"][3]'></span>
 						<span class="rating" style="margin: 20px 0px; display:flex; justify-content:center; align-items:center;">
 							<span class="badge bestseller-badge" ng-bind='vernacularStaticTextContent["sticky_footer"][4]'></span>
-							<span class="number_font" id="rating_numeric" style="font-size: 12px; margin-right:10px;  padding-top:2px;"></span>
+							<span class="number_font" ng-bind="rating" style="font-size: 12px; margin-right:10px;  padding-top:2px;"></span>
 							<div class="rating-wrap" style="margin-top: 3px;">
 								<span class="stars-active" style="font-size: 12px;">
 									<i class="fa fa-star"></i>
@@ -94,7 +94,7 @@
 								</span>
 							</div>
 							<span style="margin-left:10px;">( </span><span class="number_font" id="rating_user_count" style="font-size:15px;">( </span><span ng-bind="vernacularStaticTextContent['sticky_footer'][5]" style="font-size:15px;"></span><span> )</span>
-						</span><p ng-if="selection_text" style="font-size:15px; text-align: center;" class="number_font" style="font-size:15px;" ng-bind="selection_text"></p><br>
+						</span><p ng-if="total_selections" style="font-size:15px; text-align: center;" class="number_font" style="font-size:15px;" ng-bind="total_selections + ' Selections'"></p><br>
 						<button class="btn btn-lg" ng-click="moengage_buy_now()" data-toggle="modal" data-target="#checkout_modal" ng-bind='vernacularStaticTextContent["sticky_footer"][2]'></button>
 					</div>
 					<div class="offer_time_cover_mob">
