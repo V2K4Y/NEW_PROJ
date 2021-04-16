@@ -929,12 +929,12 @@
                 'exam_name': $scope.l2_name,
                 'ts_pack_id': $scope.selected_package.ts_package.id,
                 'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
-                'ts_pack_name': $scope.selected_package.ts_package.pack[0] !== null ? $scope.selected_package.ts_package.pack[0] : null,
+                'ts_pack_name': $scope.selected_package.ts_package.pack !== null ? $scope.selected_package.ts_package.pack[0] : null,
                 'mi_pack_id': $scope.selected_package.pi_package.id,
 				'mi_pack_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
                 'mi_pack_name': mi_pack_name,
                 'book_pack_id': $scope.selected_package.book.id,
-				'book_name': $scope.selected_package.book.pack[1],
+				'book_name': $scope.selected_package.book.pack ? $scope.selected_package.book.pack[1] : null,
                 'amount': $scope.getTotalAmount(),
 				'package_name': getSelectedPackageName()
             }
