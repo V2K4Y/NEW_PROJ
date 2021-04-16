@@ -22,6 +22,7 @@
 			}
 		}
 		$scope.bundle_package = null;
+		$scope.rating = null;
 		$scope.form_type = 'signin';
 		$scope.loggedin = false;
 		$scope.shipping_details_form = false;
@@ -45,6 +46,7 @@
 		$scope.l2_name = null;
 		$scope.test_series_data = [];
 		let user_profile_data = null;
+		let mi_pack_name = "Mock Interviews"
 		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
 		const url_all_params = new URLSearchParams(window.location.search);
 		const url_param = {
@@ -60,7 +62,7 @@
 		}
 		$scope.closing_date = url_all_params.get('closing_date');
 		$scope.vernacularStaticTextContent = null;
-		$scope.selection_text = null;
+		$scope.total_selections = null;
 		//check if the traffic is coming from Safari Browser or not. Logic - Serve webp to browsers other than Safari to increase page performance
 		$scope.is_safari = (navigator.vendor === 'Apple Computer, Inc.');
 
@@ -94,21 +96,13 @@
 
 		// This section shows rating caluclated on base of exam_id
 		if(url_param.exam_id) {
-			// The logic followed here is that we reduce the exam id to less than 1 by dividing it.
-			// Then we add 4 to the number, if the final rating is less than 4.2 then we take 4.2 as rating
-			let random_rating = (url_param.exam_id / 10 ** url_param.exam_id.toString().length) + 4;
-			let min_rating_value = 4.83;
-			if(random_rating < min_rating_value) {
-				random_rating = min_rating_value;
-			}
-			// Get ratings user count
-			let rating_user_count = parseInt(random_rating * 100 + 100);
-			$scope.selection_text = /((\d)+ Selections)/.exec(url_all_params.get('text4')) != null ? /((\d)+ Selections)/.exec(url_all_params.get('text4'))[0] : `${Math.round(rating_user_count * 1.5)} Selections`;
-			// Get percent rating for stars fill
-			let rating_in_percent = random_rating * 20;
-			$('.stars-active').css("width", `${rating_in_percent}%`);
-			$('#rating_numeric').html(round2DecimalPlaces(random_rating));
-			$('#rating_user_count').html(`${rating_user_count}&nbsp;`);
+			let selection_rating_data = getSelectionsAndRating(url_param.exam_id, url_all_params.get('text4'));
+			$scope.rating = selection_rating_data.rating;
+			$scope.total_selections = selection_rating_data.total_selections;
+			// Percent rating for stars fill
+			$('.stars-active').css("width", `${$scope.rating * 20}%`);
+			$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
+			CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating}
 		}
 		
 		// This section provides the count-down clock
@@ -246,7 +240,6 @@
 			}
 			return cookies;
 		}
-
 		//For Buy Now Shake Animation
 		const shake = () => {
 			$('#animate-shake').css({
@@ -330,17 +323,17 @@
 					$scope.onSelectTsPack = () => {
 						$scope.selected_package.ts_package.pack = data.result.data.package_ts.filter((data) => data[5] === parseInt($scope.selected_package.ts_package.id))[0];
 						removeCoupon();
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.onSelectBook = () => {
 						$scope.selected_package.book.pack = data.result.data.book_details.filter((data) => data[0] === parseInt($scope.selected_package.book.id))[0];
 						removeCoupon();
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.onSelectPiPack = () => {
 						$scope.selected_package.pi_package.pack = data.result.data.package_pi.filter((data) => data[0] === parseInt($scope.selected_package.pi_package.id))[0];
 						removeCoupon();
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.on_checked_ts = () => {
 						removeCoupon();
@@ -353,7 +346,7 @@
 							$('#fomo_ts_pack').css('display','none');
 							$scope.selected_package.ts_package.id = null;
 						}
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.on_checked_book = () => {
 						removeCoupon();
@@ -366,7 +359,7 @@
 							$('#fomo_book_pack').css('display','none');
 							$scope.selected_package.book.id = null;
 						}
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.on_checked_pi = () => {
 						removeCoupon();
@@ -379,7 +372,7 @@
 							$('#fomo_pi_pack').css('display','none');
 							$scope.selected_package.pi_package.id = null;
 						}
-						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange();
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 					}
 					$scope.is_all_pack_checked = () => {
 						if(!is_ts_checked() && !is_book_checked() && !is_pi_checked()) {
@@ -474,17 +467,13 @@
 				selected_package_name.push($scope.selected_package.book.pack[1] + ' Book');
 			}
 			if($scope.selected_package.pi_package.id !== null) {
-				selected_package_name.push("Mock Interviews");
+				selected_package_name.push(mi_pack_name);
 			}
 			return selected_package_name.join(" + ");
 		}
 
-		function round2DecimalPlaces(value) { 
-			return Number(Math.round(value+'e2')+'e-2'); 
-		}
-
 		$scope.razorpay_st1 = () => {
-			CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentInitiation(getSelectedPackageName());
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentInitiation($scope.coupon_code);
 			$scope.payment_loading = true;
 			var req = {
 				method: 'POST',
@@ -518,7 +507,7 @@
 						"modal": {
 							"ondismiss": function(){
 								$('#page_body').css('filter', 'none');
-								CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
+								CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete("dismissed", $scope.coupon_code);
 							}
 						}
 					};
@@ -526,12 +515,12 @@
 					rzp1.open();
 					$scope.payment_loading = false;
 				} else {
-					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
+					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(response.msg, $scope.coupon_code);
 				}
 			},
 			function (err) {
 				$('#page_body').css('filter', 'none');
-				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
+				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(err, $scope.coupon_code);
 				console.log('Something went wrong! Please try again later!');
 				$scope.payment_loading = false;
 			});
@@ -555,20 +544,20 @@
 			$http(req).then((response) => {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
-						let dynamic_paymentcomplete = CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(getSelectedPackageName());
+						let dynamic_paymentcomplete = CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(null, $scope.coupon_code);
 						dynamic_paymentcomplete.then(function() {
 							location.href = '/payment/success?q=' + response.data.result.data.uri;
 						});
 					}
 				} else {
-					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
+					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(response.msg, $scope.coupon_code);
 					$scope.payment_loading = false;
 				}
 				$('#page_body').css('filter', 'none');
 			},
 			function (error) {
 				$('#page_body').css('filter', 'none');
-				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentFailure(getSelectedPackageName());
+				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(error, $scope.coupon_code);
 				$scope.payment_loading = false;
 			});
 		};
@@ -655,7 +644,16 @@
 			}
 			return languageCode
 		};
-
+		
+		function getLanguageName() {
+			return $("#langSwitcher option:selected").text();
+		}
+		function isMobile() {
+			let check = false;
+			// For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
+			(function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
+			return check;
+		}
 		const getCookie = (key) => {
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
@@ -666,7 +664,7 @@
 		}
 
 		const openOrderSummaryForm = () => {
-			CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart();
+			CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart($scope.coupon_code);
 			$scope.loggedin = true;
 			$scope.orderSummaryForm = true;
 			// Here used apply to make sure changed state is showing in UI
@@ -727,18 +725,18 @@
 				transformRequest: angular.identity
             }).then(function (response) {
                 if (response.data.status) {
-					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=null, auth_type="login", url_param.exam_id, url_param.utm_source);
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error_msg=null, auth_type="login");
 					sendMoengageUserAttributesWithProfileData();
 					openOrderSummaryForm();
                 }
                 else {
 					$scope.msg_wrong_otp = response.data.msg;
-					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=response.data.msg, auth_type="login", url_param.exam_id, url_param.utm_source);
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error_msg=response.data.msg, auth_type="login");
                 }
             },
             function(error) {
 				console.log("Something went wrong! Please try again later!", error);
-				CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error=error, auth_type="login", url_param.exam_id, url_param.utm_source);
+				CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error_msg=error, auth_type="login");
             });
         }
 
@@ -755,12 +753,12 @@
 			},(response) => {
 				let auth_type = response.result.data.type;
 				if(response.status) {
-					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error=null, auth_type, url_param.exam_id, url_param.utm_source);
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error_msg=null, auth_type);
 					sendMoengageUserAttributesWithProfileData();
 					openOrderSummaryForm();
 				}
 				else {
-					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error=response.msg, auth_type, url_param.exam_id, url_param.utm_source);
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='google', error_msg=response.msg, auth_type);
 				}
 			});
 		}
@@ -854,7 +852,7 @@
 			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow();
 			// User clicked on the ‘BUY_NOW’ button. 
 			if(getCookie('eg_user')) {
-				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(source=null, error=null, url_param.exam_id, url_param.utm_source);
+				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
 				CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart();
 			}
 		}
@@ -885,11 +883,11 @@
 					if (this.readyState == 4 && this.status == 200) {
 						let data = JSON.parse(xhttp.responseText);
 						auth_type = data.result.data.type;
-						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error=null, auth_type, url_param.exam_id, url_param.utm_source);
+						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error_msg=null, auth_type);
 						sendMoengageUserAttributesWithProfileData();
 						openOrderSummaryForm();
 					} else {
-						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error='Something Went Wrong', auth_type, url_param.exam_id, url_param.utm_source);
+						CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='facebook', error_msg='Something Went Wrong', auth_type);
 					}
 				};
 				xhttp.open("POST", url, true);
@@ -913,22 +911,33 @@
 		window.onSignIn = onSignIn;
 		window.fbLogin = fbLogin;
 		
-		// Prepare Ds to send for moengage attributes
-		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function() {
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function(is_success=true) {
+			// Prepare Ds to send for moengage attributes
             return {
-                'type': "success",
-                'exam_id': url_param.exam_id,
-                'exam_name': $scope.l2_name,
-                'ts_pack_id': $scope.selected_package.ts_package.id,
-                'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
-                'book_id': $scope.selected_package.book.id,
-                'pi_pack_id': $scope.selected_package.pi_package.id,
-                'pi_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
-                'amount': $scope.getTotalAmount(),
+				'type': is_success ? "success" : "failed",
+				'custom_platform': isMobile() ? "mweb" : "web",
 				'utm_source': url_param.utm_source,
-				'campaign_name': url_param.campaign_name
+				'error_msg': null,
+				'selected_language': getLanguageName(),
+				'campaign_name': url_param.campaign_name,
             }
 		};
 
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function() {
+			return {
+				'exam_id': url_param.exam_id,
+                'exam_name': $scope.l2_name,
+                'ts_pack_id': $scope.selected_package.ts_package.id,
+                'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
+                'ts_pack_name': $scope.selected_package.ts_package.pack[0] !== null ? $scope.selected_package.ts_package.pack[0] : null,
+                'mi_pack_id': $scope.selected_package.pi_package.id,
+				'mi_pack_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
+                'mi_pack_name': mi_pack_name,
+                'book_pack_id': $scope.selected_package.book.id,
+				'book_name': $scope.selected_package.book.pack[1],
+                'amount': $scope.getTotalAmount(),
+				'package_name': getSelectedPackageName()
+            }
+		}
 	}]);
 })(angular);
