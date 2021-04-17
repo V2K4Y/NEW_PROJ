@@ -737,7 +737,7 @@ class ExamArticle(BaseHandler):
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.seo_page_title
+                    SELECT L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.seo_page_title, EEAD.post_title
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id 
@@ -756,6 +756,7 @@ class ExamArticle(BaseHandler):
                     'L2_id': db_result['l2_id'],
                     'L0_url': seo_transform(db_result['l0_name']),
                     'L2_url': '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name'])),
+                    'post_title': db_result['post_title'],
                     'seo_page_title': db_result['seo_page_title']
                 }
 
