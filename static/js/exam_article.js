@@ -43,12 +43,25 @@
 
 		function scrollToSelectedArticle(id) {
 			let navPosition = $('.sidebar_list_container').scrollLeft();
+			if (!navPosition && navPosition != 0) return;
 			let elemPosition = $('#' + id).offset().left;
 			$(".sidebar_list_container").animate({scrollLeft: (elemPosition + navPosition) - 100});
 		}
 
-		setTimeout(function() {
+		function removeMenuAndScroll() {
+			if ($('.TsH_rightMenu_nav ul .dropdown .dropdown-toggle').length) {
+				$('.TsH_rightMenu_nav ul .dropdown').remove();
+			}
 			scrollToSelectedArticle(url_slug);
-		}, 1000)
+		}
+		
+		setTimeout(function() {
+			removeMenuAndScroll();
+		}, 1000);
+
+		window.onload = function () {
+			removeMenuAndScroll();
+		}
+
 	}]);
 })(angular);
