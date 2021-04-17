@@ -293,7 +293,9 @@ function updateQuestions(tag_row) {
     let data = {
         "tag_id": tag_id,
         "lang_supported": $('#lang_supported').val(),
-        "difficulty_level": difficulty_level
+        "difficulty_level": difficulty_level,
+        "l2_id": $('#L2').val(),
+        "l3_id": $('#L3').val()
     };
     $.get(url, data, function(response) {
         if(response.status) {

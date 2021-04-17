@@ -1427,6 +1427,28 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
+    async def getUsedTopicTaggedQid(self, l2_id, l3_id, que_topic_id):
+        '''
+        This function is used to get the q_ids of those question which are tagged with particular topic and used with particular L2 Or L3.
+        We check within the L3 if we select the L2 for Book otherwise check within the L2.
+        l2_id 1937 is using for Book Project.
+        '''
+        column_name, level_id = 'exam_id', l2_id
+        if l2_id == 1937:
+            column_name, level_id = 'parent_id', l3_id
+        async with self.settings['pool'].acquire() as connection:
+            # In below query we are grouping by q_id because we don't want to get the same question ids
+            q = '''
+                SELECT EGQTM.q_id FROM eg_tests AS L5
+                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
+                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2
+                GROUP BY EGQTM.q_id
+                ''' % column_name
+            db_result_q_ids = await connection.fetch(q, level_id, que_topic_id)
+        
+        return [_['q_id'] for _ in db_result_q_ids]
+
     @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
@@ -1450,6 +1472,8 @@ class TaxonomyCreateL5(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "get_question_count":
+            l2_id = int(self.get_argument('l2_id'))
+            l3_id = int(self.get_argument('l3_id'))
             tag_id = int(self.get_argument('tag_id'))
             difficulty_level = self.get_argument('difficulty_level', None)
             lang_supported = int(self.get_argument('lang_supported'))
@@ -1462,6 +1486,11 @@ class TaxonomyCreateL5(BaseHandler):
                 q = "difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(difficulty_level)
 
+            # CASE: l2_id
+            q_ids = await self.getUsedTopicTaggedQid(l2_id, l3_id, tag_id)
+            q = "q_id != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(q_ids)
+                
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
             mod_optional_q = " AND %s" % optional_q if optional_q else ""
@@ -1513,6 +1542,8 @@ class TaxonomyCreateL5(BaseHandler):
             lang_supported = int(self.get_body_argument('lang_supported'))
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
+            L2_id = int(body_arguments['L2'])
+            L3_id = int(body_arguments['L3'])
             del body_arguments['mode']
             # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
             que_dist_data_json = dict()          # Organize dictionary with l5, section, and question ids to forward to DynamicTestCreation
@@ -1531,22 +1562,31 @@ class TaxonomyCreateL5(BaseHandler):
 
                 # It could be possible that we have que_tag but not difficulty_level, so we manage that by below optional_q
                 optional_q, optional_q_args, optional_arguments_start_idx = list(), list(), 4
+
+                # CASE: difficulty_level
                 if difficulty_level.isdigit():
                     difficulty_level = int(difficulty_level)
-                    q = "AND difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
+                    q = "difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
                     optional_q.append(q); optional_q_args.append(difficulty_level)
-                optional_q = ' '.join(optional_q)
+
+                # CASE: l2_id
+                q_ids = await self.getUsedTopicTaggedQid(L2_id, L3_id, que_tag)
+                q = "q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
+                optional_q.append(q); optional_q_args.append(q_ids)
+
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = " AND %s" % optional_q if optional_q else ""
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT DISTINCT ON (q_id)
-                            l5_id, sec_id, q_id, que_topic_id
+                            l5_id, sec_id, q_id
                         FROM eg_global_question_tag_mapping
                         WHERE que_topic_id = $1 AND lang_id = $2 %s
                         LIMIT $3;
-                        ''' % optional_q
+                        ''' % mod_optional_q
                     db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
-
+                    
                 # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                 for row in db_result_questions_data:
                     if row['l5_id'] in que_dist_data_json:
