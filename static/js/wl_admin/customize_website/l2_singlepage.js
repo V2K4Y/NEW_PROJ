@@ -440,7 +440,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     // Append article_id only in case of priviledge client
     if(PRIVILEDGE_CLIENT) {
         let url_slug = $('#input_url_slug').val();
-        if (url_slug.match(/[^a-zA-Z0-9-]/)) {
+        if (url_slug.match(/[^a-zA-Z0-9-_]/)) {
             return generateAlert(false, "Invalid Article URL");
         }
         formData.append('url_slug', url_slug);
@@ -838,16 +838,19 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     }else {
         // Just add a slide for Article if not being edited.
         addSlide();
+        if (PRIVILEDGE_CLIENT) {
+            $('#card_url_slug button[name="submit_btn"]').show();
+            $('#input_url_slug').prop('disabled', false);
+            $('#input_url_slug').css('color', '#000');
+        }
     }
 }
 
 function updateUrlSlug(title) {
     let l2_id = $('#l2_id_getting_edited').val();
     if (!$('#input_url_slug').prop('disabled')) {
-        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + title.replaceAll(" ", "_")).replaceAll(/_+/gi, '_').toLowerCase();
-        let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-]/gi, function (str) {
-            return "-";
-        })
+        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + '-' + title.replaceAll(" ", "-")).toLowerCase();
+        let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-_]/gi, '-');
         $('#input_url_slug').val(formatted_url.replaceAll(/-+/gi, '-'));
     }
 }
@@ -857,7 +860,7 @@ function getSlugDefaultNameFromHtml(html_string) {
     let span = document.createElement('span');                                               // Create Span element to insert inner html into it to find all text content
     span.innerHTML = html_string.replaceAll('&nbsp;', '');
     let text_list = (span.textContent || span.innerText).split("  ");
-    return text_list.splice(1, text_list.length).join("-");
+    return text_list.splice(1, text_list.length).join("-").replaceAll(" ", "-");
 }
 
 function showArticlesInSlide(obj, l2_id) {
