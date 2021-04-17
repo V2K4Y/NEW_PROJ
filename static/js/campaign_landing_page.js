@@ -911,13 +911,13 @@
 		window.onSignIn = onSignIn;
 		window.fbLogin = fbLogin;
 		
-		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function(is_success=true) {
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function(error_msg=null) {
 			// Prepare Ds to send for moengage attributes
             return {
-				'type': is_success ? "success" : "failed",
+				'type': error_msg !== null ? "success" : "failed",
 				'custom_platform': isMobile() ? "mweb" : "web",
 				'utm_source': url_param.utm_source,
-				'error_msg': null,
+				'error_msg': error_msg !== null ? error_msg : null,
 				'selected_language': getLanguageName(),
 				'campaign_name': url_param.campaign_name,
             }
@@ -934,7 +934,7 @@
 				'mi_pack_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
                 'mi_pack_name': mi_pack_name,
                 'book_pack_id': $scope.selected_package.book.id,
-				'book_name': $scope.selected_package.book.pack ? $scope.selected_package.book.pack[1] : null,
+				'book_name': $scope.selected_package.book.id ? $scope.selected_package.book.pack[1] : null,
                 'amount': $scope.getTotalAmount(),
 				'package_name': getSelectedPackageName()
             }
