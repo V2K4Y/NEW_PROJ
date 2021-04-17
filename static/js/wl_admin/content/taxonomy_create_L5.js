@@ -5,6 +5,7 @@ let QUE_TAG_COUNT = 0;
 let QUE_TAG_HTML = "";
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = [];
+let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
 
 window.onload = init;
 // ###################################
@@ -48,6 +49,8 @@ function addSection() {
         $('form').find(':submit').click();
         return;
     }
+    $('.remove_button').prop('disabled', true)
+    SHOW_TOPIC_TAG_TABLE_HEADING_ROW = true;
     // First section click actions
     if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
@@ -143,7 +146,7 @@ function addSection() {
         } else {
             // Add Questions button
             html += `
-                <button class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="getQuestionTags();">
+                <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="getQuestionTags();">
                     <i class="fa fa-plus"></i>&nbsp; Add Questions
                 </button>`;
         }
@@ -153,11 +156,10 @@ function addSection() {
     } else {
         alert("Max allowed section is 10");
     }
-    SEC_COUNT += 1;
-    if(SEC_COUNT === 1 && MODE === "test_by_question_topic") {
-        // Currently we only allow one section to be added if mode is with questions
-        $('#add_section_btn').hide();
+    if (SEC_COUNT > 0){
+        $(`#add_questions_${SEC_COUNT-1}`).remove()
     }
+    SEC_COUNT += 1;
 }
 
 function getQuestionTags() {
@@ -169,8 +171,8 @@ function getQuestionTags() {
     $(".question_marks").prop("disabled", "true")
     let tag_id = `#que_tags_${QUE_TAG_COUNT}`
     // We add the header row html only if add questions button is clicked first time
-    if(QUE_TAG_COUNT === 0) {
-        $(document).off('keypress', '.select2-search__field');
+    $(document).off('keypress', '.select2-search__field');
+    if(QUE_TAG_COUNT === 0 || SHOW_TOPIC_TAG_TABLE_HEADING_ROW) {
         let question_tags_header_html = `
             <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
             <div class="form-group row" id="que_tag_header">
@@ -208,6 +210,7 @@ function getQuestionTags() {
         $('.test_detail .btn:last').before(question_tags_header_html);
         addTagRow();
         QUE_TAG_COUNT += 1;
+        SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
     } else {
         addTagRow();
         QUE_TAG_COUNT += 1;
@@ -269,11 +272,12 @@ function addTagRow() {
                 </button>
             </div>
             <div class="col-md-1">
-                <button class="btn btn-sm btn-danger" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
+                <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
                     <i class="fa fa-dot-circle-o"></i>&nbsp; Remove
                 </button>
             </div>
-        </div>`;
+        </div>
+        <hr id="line_${QUE_TAG_COUNT}">`;
 
     $('.test_detail .btn:last').before(tag_row_html);
     $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
@@ -352,6 +356,7 @@ function removeTagRow(tag_row) {
             TAG_DIFFICULTY_MAPPING.splice(idx, 1);
         }
     });
+    $(`#line_${tag_row}`).remove();
     $(`#que_tag_div_${tag_row}`).remove();
     QUE_TAG_COUNT -= 1;
     if(QUE_TAG_COUNT === 0) {
