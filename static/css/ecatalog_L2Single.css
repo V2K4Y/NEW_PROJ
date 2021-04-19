@@ -1099,6 +1099,7 @@ padding: 30px 30px;
 margin: -1px 0px 0 -10px;
 border: 1px solid #d2d2d4;
 border-radius: 5px;
+position: relative;
 }
 .pkg_bundleName {
 width: 100%;
@@ -1748,4 +1749,10 @@ cursor: pointer;
 }
 .unselected-text{
   color: darkgray !important;
+}
+.width-full {
+  max-width: 100%;
+}
+.width-seventy {
+  max-width: 70%;
 }
