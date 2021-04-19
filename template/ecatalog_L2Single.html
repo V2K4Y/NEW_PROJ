@@ -285,7 +285,7 @@
 							<li ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''" ng-click="fetchSinglePackage($index)"><a ng-bind="freshSinglePackage.name"></a></li>
 						</ul> -->
 						<div class="tab-content tsUn_pkg_bundleOpen" ng-class="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id ? 'flex-row' : ''">
-							<div>
+							<div ng-class="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id ? 'width-full' : 'width-seventy'">
 								<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id" class="bundle-package-header">
 									<p>
 										Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with Special Discounts and <br/>and Start Your Journey of Success.
@@ -513,7 +513,7 @@
 									</div>
 								</div>
 							</div>
-							<div>
+							<div style="max-width: 30%;">
 								<div class="pkg_bundlePag_Select" ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id">
 									<div class="tsUn_pkg_block">
 										<div class="tsUn_pkgPrice" ng-repeat="data in freshSinglePackageData.varieties" ng-class="data[4]?'tsUn_MostPopular_div':''">
