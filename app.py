@@ -43,6 +43,7 @@ class Application(tornado.web.Application):
             (r"/disclaimer", handlers.common.DisclaimerPage),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
+            (r"/test-series-solution-for-coaching-classes", handlers.common.WhitelabelEnquiryNewLandingPage),
             # Route for promotional landing page
             (r"/free-tests", handlers.common.PromotionalLandingPage),
             ##################
