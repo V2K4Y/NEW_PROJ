@@ -112,7 +112,7 @@ def importDoc(session_id , user_cookie , testData):
 
 		# get all question
 		qno = 0
-		for question in questions:
+		for question in questions[1:]:
 			temp_sec_question = dict()
 
 			temp_sec_question['max_marks'] = positiveMarks[idx]
