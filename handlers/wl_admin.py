@@ -6690,7 +6690,7 @@ class ContentAllTest(BaseHandler):
 
 
 class RenameCategories(BaseHandler):
-    @userLevel7
+    @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -6726,7 +6726,7 @@ class RenameCategories(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
-    @userLevel7
+    @userLevel5
     async def post(self):
         rename_level_id = self.get_argument('rename_level_id', None)
         new_name = self.get_argument('new_name')
