@@ -701,7 +701,7 @@ function getArticles(l2_id, l2_name) {
     $.get(url, function(response) {
         if(response.status) {
             let articles_data = response.result.data.paged_results;
-            let html = generateArticlesHtml(articles_data, l2_id,l2_name);
+            let html = generateArticlesHtml(articles_data, l2_id, l2_name);
             let html_footer = `
                     <nav aria-label="..." style="float:left;">
                         <button class="btn btn-sm btn-success submit_article_order" type="button" onclick="submitArticleOrdering();">
@@ -752,7 +752,7 @@ function getArticles(l2_id, l2_name) {
     });
 }
 
-function generateArticlesHtml(articles_data, l2_id,l2_name) {
+function generateArticlesHtml(articles_data, l2_id, l2_name) {
     let table_html = ``;
     $.each(articles_data, function (index, article) {
         table_html += `
@@ -774,8 +774,8 @@ function generateArticlesHtml(articles_data, l2_id,l2_name) {
                     <input style="display:none" value="${article[0]}">
                 </td>
                 <td>
-                    <button class="btn btn-warning" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
-                    <button class="btn btn-warning" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
+                    <button class="btn" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
+                    <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
                 </td>           
             </tr>`;        
@@ -888,12 +888,11 @@ function deleteArticle(article_id) {
     $.post(url, data, function(response) {
         if(response.status) {
             // generate alert after successful update  
-            generateAlert(true, "Updated.");
+            generateAlert(true, response.msg);
             getArticles(l2_id, l2_name);
         } else {
             generateAlert(false, "Server Side Error.");
         }
-        generateAlert(response.status, response.msg);
     }).fail(function() {
         generateAlert(false, "Server Side Error.");
     })   
