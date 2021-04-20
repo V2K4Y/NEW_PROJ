@@ -275,11 +275,6 @@
 										</button>
 									</div>
 								</div>
-								<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id" class="bundle-package-header">
-									<p>
-										Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with Special Discounts <br/>and Start Your Journey of Success.
-									</p>
-								</div>
 								<div class="tab-content tsUn_pkg_bundleOpen">
 									<div class="tab-pane fade in active">
 										<div class="pkg_bundleName">
@@ -293,6 +288,13 @@
 												<div ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 												<div class="un_pkg_down center-elements" style="display: none;"><i class="fa fa-chevron-down"></i></div>
 											    <div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
+													<div class="row">
+														<div class="bundle-package-header">
+															<p>
+																Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with Special Discounts <br/>and Start Your Journey of Success.
+															</p>
+														</div>
+													</div>
 													<div class="row" style="text-align: center;">
 														<div class="col-xs-12 col-md-12" style="padding: 5px;">
 															<div class="category-container" ng-class="selectedTsPack.id === 0 ? 'unselected-category-container' : ''">
