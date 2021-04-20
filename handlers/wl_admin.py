@@ -1545,6 +1545,25 @@ class TaxonomyCreateL5(BaseHandler):
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
             del body_arguments['mode']
+            L4_id = body_arguments['L4']
+
+            # CHECK 1: L4 id should be numeric 
+            if not L4_id.isdigit():
+                return self.write("<h1>Invalid L4_id</h1>")
+
+            # CHECK 2: Verify all the keys in languages supported, with existing allowed
+            if not all(map(lambda x: x in self.settings['languages_supported'], str(lang_supported))):
+                return self.write("<h1>Invalid language choosen</h1>")
+
+            # CHECK 3: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
+            L4_id = int(L4_id)
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name = $1 AND section_id = $2;"
+                count = await connection.fetchval(q, body_arguments['test_name'], L4_id)
+                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % body_arguments['test_name'])
+                if count > 0:
+                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (body_arguments['test_name'], L4_id))
+                        
             # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
