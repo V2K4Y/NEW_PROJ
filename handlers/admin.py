@@ -666,7 +666,9 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                                 response_ds['q_ans'] = answer[section['sec_id']][qid]
                                 break
                         break
-            self.write_api_response(response_ds)
+                if response_ds['q_data'] is None:
+                    return self.write_api_response("", False, "Question Deleted!")
+            return self.write_api_response(response_ds)
 
 
 class FreshDeskGetClientDetails(BaseHandler):
