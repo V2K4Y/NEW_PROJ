@@ -5045,6 +5045,19 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
                 else:
                     return self.write_api_response("", msg="Status Updated")
+        
+        elif  action == 'delete_article':
+            # delete article in database
+            article_id = self.get_body_argument('article_id')
+            article_id = escape.json_decode(article_id)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_l2_exam_article_data WHERE id = $1 RETURNING ID;"
+                    updated = await connection.execute(q, article_id)
+                if updated is None:
+                    return self.write_api_response("", False, "Something went wrong.")
+                else:
+                    return self.write_api_response("", msg="Status Updated")
 
         elif action == 'update_exampage_details':
             def saveFile(l2_id, DS):

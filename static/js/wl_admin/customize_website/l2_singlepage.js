@@ -701,7 +701,7 @@ function getArticles(l2_id, l2_name) {
     $.get(url, function(response) {
         if(response.status) {
             let articles_data = response.result.data.paged_results;
-            let html = generateArticlesHtml(articles_data, l2_id);
+            let html = generateArticlesHtml(articles_data, l2_id,l2_name);
             let html_footer = `
                     <nav aria-label="..." style="float:left;">
                         <button class="btn btn-sm btn-success submit_article_order" type="button" onclick="submitArticleOrdering();">
@@ -752,7 +752,7 @@ function getArticles(l2_id, l2_name) {
     });
 }
 
-function generateArticlesHtml(articles_data, l2_id) {
+function generateArticlesHtml(articles_data, l2_id,l2_name) {
     let table_html = ``;
     $.each(articles_data, function (index, article) {
         table_html += `
@@ -774,10 +774,11 @@ function generateArticlesHtml(articles_data, l2_id) {
                     <input style="display:none" value="${article[0]}">
                 </td>
                 <td>
-                    <button class="btn btn-sm btn-warning" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)">Edit</button>
+                    <button class="btn btn-warning" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
+                    <button class="btn btn-warning" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
-                </td>
-            </tr>`;
+                </td>           
+            </tr>`;        
     });
     table_html = `
         <table id="article_table" class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
@@ -876,7 +877,27 @@ function showArticlesInSlide(obj, l2_id) {
     });
 }
 
-
+//to delete a particular article 
+function deleteArticle(article_id) {
+    let l2_id = $("#delete_btn").data('l2_id');
+    let l2_name = $("#delete_btn").data('l2_name');
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
+    let data = {
+        'article_id': JSON.stringify(parseInt(article_id))
+    };
+    $.post(url, data, function(response) {
+        if(response.status) {
+            // generate alert after successful update  
+            generateAlert(true, "Updated.");
+            getArticles(l2_id, l2_name);
+        } else {
+            generateAlert(false, "Server Side Error.");
+        }
+        generateAlert(response.status, response.msg);
+    }).fail(function() {
+        generateAlert(false, "Server Side Error.");
+    })   
+}
 
 function initializeSelectPicker() {
     // Initialize bootstrap select to each select dropdown
@@ -941,7 +962,7 @@ function resetArticleStatusDropdown(article_select) {
     // Get title text from dropdown button
     let dropdown_title_value_list = $(article_select).parent().children('.dropdown-toggle').attr('title').split(' ');
 
-    // Get previous selected option values
+    // Get previous selected option values  
     let previous_selected_values = [];
     $.each(dropdown_title_value_list, function(_, text) {
         let selected_value = $(article_select).find(`option:contains('${text.trim()}')`).val();
