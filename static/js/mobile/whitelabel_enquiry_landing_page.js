@@ -3,7 +3,7 @@ $(function () {
 	$(document).ready(function () {
 		// Adding offer ribbon image
 		let current_month = new Date().getMonth() + 1;
-		$('#ribbon_img_container').html(`<img src="/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png" class="img-fluid" style="position: absolute; left: 13%; top: -12px; width: 85%;" alt="whitelabel"/>`);
+		$('.ribbon_img_container>img').attr('src',`/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png`);
 		// Mega menu Script START
 		generateMenu();
 		function generateMenu() {
