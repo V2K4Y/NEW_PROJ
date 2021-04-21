@@ -2,6 +2,23 @@ jQuery(document).ready(function($) {
 	// Adding offer ribbon image
 	let current_month = new Date().getMonth() + 1;
 	$('.ribbon_img').attr('src' , `/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png`);
+	//URL params for hidden form fields
+	const url_all_params = new URLSearchParams(window.location.search);
+	let url_param = {
+		utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : null,
+		utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : null,
+		utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
+		utm_term: url_all_params.get('utm_term') ? url_all_params.get('utm_term') : null,
+		service: url_all_params.get('service') ? url_all_params.get('service') : null,
+		fbclid: url_all_params.get('fbclid') ? url_all_params.get('fbclid') : null,
+		gclid: url_all_params.get('gclid') ? url_all_params.get('gclid') : null
+	}
+	let hiddenFormField = $('.hidden-form-field');
+	Object.entries(url_param).forEach( (item, index) => {
+		hiddenFormField[index].setAttribute('value', item[1]);
+	});
+
+	//Carousel related logic
 	$(".carousel").slick({
 		slidesToShow: 4,
 		slidesToScroll: 1,
@@ -39,6 +56,12 @@ jQuery(document).ready(function($) {
 				}
 			}
 		]
+	});
+
+	//Scrolling without changing the URL params_string
+	$('a[href^="#whitelabel_enquiry_form-container"]').click(function(event) {
+		event.preventDefault();
+		$('html,body').animate({scrollTop: $("#whitelabel_enquiry_form-container").offset().top - 100},'slow');
 	});
 
 	//Adding logic to create show additional fields on the page
