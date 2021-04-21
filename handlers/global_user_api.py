@@ -648,12 +648,12 @@ class Clients(GlobalUser_BaseHandler):
             # Make sure the DNS for the passed domain name was configured properly. When its configured properly, it will give 403 status code
             async with aiohttp.ClientSession() as session:
                 abs_url = "http://%s" % name_domain         # We do a test with HTTP instead of HTTPS, because we would be configuring HTTPS for the client.
-                resp = await session.get(abs_url)
                 try:
+                    resp = await session.get(abs_url)
                     if resp.status != 403:
-                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
+                        return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP")
                 except:
-                    return self.write_api_response("", False, "The DNS for the domain is not pointed to testseries IP.")
+                    return self.write_api_response("", False, "Invalid domain")
 
             # Make sure that the passed domain name didn't exist earlier
             async with self.settings['pool'].acquire() as connection:

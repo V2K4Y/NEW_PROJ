@@ -1072,21 +1072,7 @@ function tabClientRevenueRelationship() {
 }
 
 function addNewClient() {
-    function isDomainNameValid(domain) {
-        // Regex was referred from stackoverflow: https://stackoverflow.com/questions/26093545/how-to-validate-domain-name-using-regex/38578855
-        let re = new RegExp(/^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/); 
-        return domain.match(re) !== null;
-    }
-
     let form_handle = $('#new_clients_detail_modal form');
-    // Check domain validity
-    if (!isDomainNameValid(form_handle.find('input[name="name_domain"]').val())) {
-        form_handle.find('input[name="name_domain"]')[0].setCustomValidity('Invalid domain')
-        form_handle.find(':submit').click();
-        return 
-    } else {
-        form_handle.find('input[name="name_domain"]')[0].setCustomValidity('')
-    }
     // Check password match
     if (form_handle.find('input[name="re_type_password"]').val() !== form_handle.find('input[name="password"]').val()) {
         form_handle.find('input[name="re_type_password"]')[0].setCustomValidity('Passwords does not match')
