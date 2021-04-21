@@ -95,7 +95,6 @@ body {
 .header-list {
   padding-bottom: 7px;
   padding-left: 1rem;
-  padding-top: 25px;
 }
 
 .header-list li {
@@ -337,8 +336,7 @@ body {
 }
 
 .first-div-padding {
-  padding-top: 15%;
-  padding-bottom: 6%;
+  padding-top: 7%;
 }
 
 .success-container {
@@ -405,7 +403,7 @@ body {
   }
 
   .first-div-padding {
-    padding-top: 22%;
+    padding-top: 12%;
   }
 
   .contact-image-container {
@@ -425,7 +423,7 @@ body {
   }
 
   .margin-adjustment {
-    margin-top: 8vh;
+    margin-top: 12vh;
   }
 
   .details-desktop {
@@ -498,6 +496,7 @@ body {
 
   .form-content {
     padding: 0 5%;
+    margin-top: 14%;
   }
 
   .footer-links {
@@ -530,10 +529,6 @@ body {
 
   .apply-order-two {
     order: 2;
-  }
-
-  .form-heading {
-    padding: 30% 20px 0 20px;
   }
 
   .header-section {
@@ -573,7 +568,7 @@ body {
   }
 
   .form-heading {
-    padding: 30% 0 0;
+    padding: 9% 0 0;
   }
 
   .testimonial-text {
@@ -621,6 +616,10 @@ body {
     height: 20vh;
   }
 
+  .form-heading {
+    padding: 36% 0 0;
+  }
+
   .first-div-padding {
     padding-top: 5%;
   }
@@ -635,7 +634,7 @@ body {
 @media (min-width: 768px) {
   .form-content {
     position: absolute;
-    top: 18%;
+    top: 12%;
     right: 0;
   }
 }
