@@ -269,7 +269,8 @@ function selectService(val) {
         "gmail": "gmail",
         "pulse": "sendpulse",
         "aws": "aws",
-        "gmail_with_host": "gmail_with_host"
+        "gmail_with_host": "gmail_with_host",
+        "smtp_without_ssl": "smtp_without_ssl"
     }
     // hide all input fields
     $('.mail_service').hide();
@@ -302,9 +303,12 @@ function sendEmailServiceProviderInfo(e) {
     }
     else if (slected_serivce_name == "gmail_with_host") {
         agent_code = 3;
-        agent_data = {"username": $("#gmail_with_host input[name='username']").val(), "password": $("#gmail_with_host input[name='password']").val(), "hostname": $("#gmail_with_host input[name='hostname']").val()};
+        agent_data = {"username": $(`#${slected_serivce_name} input[name='username']`).val(), "password": $(`#${slected_serivce_name} input[name='password']`).val(), "hostname": $(`#${slected_serivce_name} input[name='hostname']`).val()};
     }
-
+    else if (slected_serivce_name == "smtp_without_ssl") {
+        agent_code = 4;
+        agent_data = {"username": $(`#smtp_without_ssl input[name='username']`).val(), "password": $(`#smtp_without_ssl input[name='password']`).val(), "hostname": $(`#smtp_without_ssl input[name='hostname']`).val()};
+    }
     send_form_ds = {"agent_code": agent_code, "agent_data": agent_data}
     formdata.append("notif_email", email);
     formdata.append("notif_delivery_agent", JSON.stringify(send_form_ds));
@@ -334,7 +338,7 @@ function sendEmailServiceProviderInfo(e) {
 function resetEmailServiceProviderInfo() {
     let selected_service_id = "service_name";
     $(`#${selected_service_id}`).prop('selectedIndex', -1);
-    let mail_services_div_ids = ["gmail", "sendpulse", "aws", "gmail_with_host"]
+    let mail_services_div_ids = ["gmail", "sendpulse", "aws", "gmail_with_host", "smtp_without_ssl"]
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?email_service_info";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {

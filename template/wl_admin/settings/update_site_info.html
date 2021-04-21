@@ -468,7 +468,8 @@
                                 <option value="gmail">Gmail</option>
                                 <option value="pulse">Send Pulse</option>
                                 <option value="aws">AWS</option>
-                                <option value="gmail_with_host">SMTP</option>
+                                <option value="gmail_with_host">SMTP SSL</option>
+                                <option value="smtp_without_ssl">SMTP</option>
                             </select>
                             <span class="small text-muted">Select email delivery method</span>
                         </div>
@@ -530,6 +531,26 @@
                     </div>
                     <div id="gmail_with_host" class="mail_service" style="display: none;">
                         <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Username</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="text" name="username" placeholder="Username">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Password</label>
+                            <div class="col-md-9">
+                                <input class="form-control" type="password" type="text" name="password" placeholder="Password">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMTP SSL Hostname</label>
+                            <div class="col-md-9">
+                                <input class="form-control" id="hostname" type="text" name="hostname" placeholder="Hostname">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="smtp_without_ssl" class="mail_service" style="display: none;">
+                        <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">SMTP Username</label>
                             <div class="col-md-9">
                                 <input class="form-control" type="text" name="username" placeholder="Username">
@@ -544,7 +565,7 @@
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label" for="text-input">SMTP Hostname</label>
                             <div class="col-md-9">
-                                <input class="form-control" id="hostname" type="text" name="hostname" placeholder="Hostname">
+                                <input class="form-control" id="smtp_hostname" type="text" name="hostname" placeholder="Hostname">
                             </div>
                         </div>
                     </div>

@@ -6,7 +6,7 @@ from .registered_notifications import (
 )
 
 from .registered_delivery_agents import (
-    delivery_GMAIL, delivery_sendPulse, delivery_awsSES, delivery_GMAIL_dynamic_host
+    delivery_GMAIL, delivery_sendPulse, delivery_awsSES, delivery_EMAIL_SMTP_SSL, delivery_EMAIL_SMTP
 )
 
 from os import getenv
@@ -32,7 +32,8 @@ DELIVERY_AGENTS = dict()
 DELIVERY_AGENTS[0] = delivery_GMAIL
 DELIVERY_AGENTS[1] = delivery_sendPulse
 DELIVERY_AGENTS[2] = delivery_awsSES
-DELIVERY_AGENTS[3] = delivery_GMAIL_dynamic_host
+DELIVERY_AGENTS[3] = delivery_EMAIL_SMTP_SSL
+DELIVERY_AGENTS[4] = delivery_EMAIL_SMTP
 ####################################################################################################################
 
 ####################################################################################################################
