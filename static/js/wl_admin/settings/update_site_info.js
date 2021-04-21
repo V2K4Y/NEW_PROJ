@@ -69,7 +69,12 @@ function sendCompanyDetails() {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Something went wrong");
+            if(xhr.status == '413'){
+                generateAlert(false, "Invalid Image Size");
+            }
+            else{
+                generateAlert(false, "Something went wrong");
+            }
         }
     });
 }
