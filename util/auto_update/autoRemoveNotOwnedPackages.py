@@ -472,8 +472,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                # Client wanted to show only 365 days packages on their portal. So I took the IDs of all the 365 days package on the portal and generated the below sequence
-                [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [1020, 1020], [1080, 1080], [1082, 1082], [1084, 1084], [1086, 1086], [1088, 1088], [1090, 1090], [1092, 1092], [1094, 1094], [1096, 1096], [1098, 1098], [1100, 1100], [1102, 1102], [1104, 1104], [1106, 1106], [1108, 1108], [1110, 1110], [1172, 1172], [1176, 1176], [1180, 1180], [1184, 1184], [1188, 1188], [1489, 1489], [2159, 2159], [2341, 2343], [3721, 3721], [8230, 8230], [8232, 8232], [9458, 9458], [9462, 9462], [9466, 9466]
+                # Client wanted to show only L0 based packages on their portal. So I took the IDs of all the PT_1 & PT_2 pack_type having validity 30, 90, 180, 365
+                [937, 974], [978, 979], [989, 1005], [1270, 1272], [1488, 1490], [1499, 1516], [2157, 2159], [2322, 2325]
             ]
         },
         # testseries.iitianschoice.com
