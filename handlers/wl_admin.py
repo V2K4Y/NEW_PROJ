@@ -5078,6 +5078,33 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 else:
                     return self.write_api_response("", msg="Status Updated")
 
+        elif action == 'update_article_visibility_to_all':
+            # This action updates visibility for articles in database
+            article_id_all = self.get_body_argument('article_id_all')
+            article_ids = escape.json_decode(article_id_all) 
+            article_visibility = self.get_body_argument('article_visibility')
+            
+            # Validate add convert "article_visibility" for DB use
+            if article_visibility not in self.article_visibility_name_value_mapping.keys():
+                return self.write_api_response("", False, "Invalid acticle visibility value")
+            else:
+                article_visibility = self.article_visibility_name_value_mapping[article_visibility]
+
+            # Update visibility in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_l2_exam_article_data
+                        SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
+                        WHERE ID = ANY($2::INT[])
+                        RETURNING ID;
+                        ''' 
+                    updated = await connection.execute(q, article_visibility, article_ids)
+                if updated is None:
+                    return self.write_api_response("", False, "Something went wrong.")
+                else:
+                    return self.write_api_response("", msg="Status Updated")
+                    
         elif action == 'update_exampage_details':
             def saveFile(l2_id, DS):
                 path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)

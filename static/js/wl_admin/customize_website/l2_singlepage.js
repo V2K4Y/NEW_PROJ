@@ -729,6 +729,13 @@ function getArticles(l2_id, l2_name) {
                         <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
                         Drag and Drop articles in the below table first column to reorder
                     </button>
+                    <select class="mb-2" id="selectpickerall" multiple data-done-button="true" data-width="11em" data-container="body" data-l2_id="${l2_id}" data-l2_name="${l2_name}">
+                        <optgroup label="Status" data-max-options="1">
+                            <option value="published" >Published</option>
+                            <option value="in_review" >In Review</option>
+                            <option value="archived">Archived</option>
+                        </optgroup>
+                    </select>
                     <button class="btn btn-sm btn-success mb-2 ml-2 submit_article_order" type="button" onclick="submitArticleOrdering();" style="display:None">
                         <i class="fa fa-dot-circle-o"></i>
                         <span style="font-weight: bold;"> Save </span>
@@ -741,6 +748,7 @@ function getArticles(l2_id, l2_name) {
                 $('#article_details .modal-content').html(html);
                 $('#article_details').modal();
                 initializeSelectPicker();
+                initializeSelectPickerall();
                 // Allow reordering of rows in table by drag and drop mechanism
                 $("#article_table").tableDnD({
                     onDragClass: "row_hover",
@@ -777,7 +785,10 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <button class="btn" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
                     <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
-                </td>           
+                </td>
+                <td>
+                    <input type="checkbox" class="select_check" onclick="checkAllCheckboxSelected(this);" value="${article[0]}">
+                </td>            
             </tr>`;        
     });
     table_html = `
@@ -788,11 +799,25 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <th>Article Title</th>
                     <th>Article Status</th>
                     <th>Action</th>
+                    <th><input type="checkbox" id='check_box' class="checkAll" onclick="selectAllCheckbox();"/>  <label for='check_box'> Select All</label> </th>
                 </tr>
             </thead>
             <tbody>${table_html}</tbody>
         </table>`;
     return table_html;
+}
+
+function selectAllCheckbox(){
+    $('.select_check').prop('checked', !$('.select_check').prop('checked'));
+}
+
+function checkAllCheckboxSelected(node) {
+    if($(node).prop("checked") === false){
+        $('.checkAll').prop("checked", false);
+    }
+    if($(".select_check:checked").length==$('.select_check').length){
+        $(".checkAll").prop("checked",true);
+    }
 }
 
 function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false) {
@@ -875,6 +900,68 @@ function showArticlesInSlide(obj, l2_id) {
         generateAlert(false, "Server Side Error.");
         $(`#edit_l2_${l2_id}`).prop('disabled', false);
     });
+}
+
+function initializeSelectPickerall() {
+    // Initialize bootstrap select to each select dropdown
+    $('#selectpickerall').selectpicker({
+        noneSelectedText: 'Select Status'
+    });
+    // When select dropdown show add two button for "apply" and "close" at the end
+    $('#selectpickerall').on('shown.bs.select', function() {
+        $( ".bs-donebutton" ).html(`
+            <div class="btn-group btn-block">
+                <button onclick="applytoUpdateAllSelectedCheckbox();" type="button" class="btn btn-sm btn-light btn-bs-apply">Apply</button>
+                <button type="button" class="btn btn-sm btn-light btn-bs-cancel">Cancel</button>
+            </div>`
+        );
+    });
+}
+
+function applytoUpdateAllSelectedCheckbox(){
+    // to collect article data from checkbox      
+    let selected_checkbox = [];
+    $('.select_check:checked').each(function(){
+        selected_checkbox.push(parseInt($(this).val())) ; 
+    });
+    if (!selected_checkbox.length){
+        generateAlert(false, "Please select an Article.");
+        return;
+    }
+    //update the data in Database
+    updateArticleVisibilitytoall(selected_checkbox); 
+}
+
+function updateArticleVisibilitytoall(article_id_all){
+    let selected_option = $("#selectpickerall").val();
+    let l2_id = $("#selectpickerall").data('l2_id');
+    let l2_name = $("#selectpickerall").data('l2_name');
+    let article_visibility = null;
+    if(selected_option.length) {
+        article_visibility = selected_option[0];
+    } else {
+        generateAlert(false, "Please select a visibility option.");
+        return;
+    }
+    if(article_visibility) {
+        // Prepare for API call 
+        let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_article_visibility_to_all`;
+        let data = {
+            'article_id_all': JSON.stringify(article_id_all),
+            'article_visibility': article_visibility
+        };
+        $.post(url, data, function(response) {
+            if(response.status) {
+                // generate alert after successful update  
+                generateAlert(true, response.msg);
+                getArticles(l2_id, l2_name);
+            } else {
+                generateAlert(false, "Server Side Error.");
+            }
+        }).fail(function() {
+            generateAlert(false, "Server Side Error.");
+        })
+    }
 }
 
 //to delete a particular article 
