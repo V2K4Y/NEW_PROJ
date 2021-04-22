@@ -332,14 +332,14 @@
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
-																		<strong>₹ {{!selectedTsPack.pack.length !== 0 ? (selectedTsPack.pack[0]/(selectedTsPack.pack[2]/30).toFixed(2).split('.')[0] | number:0) : '0'}} per month</strong>
+																		<strong>₹ {{!selectedTsPack.pack.length !== 0 ? (selectedTsPack.pack[0]/(selectedTsPack.pack[2]/30).toFixed(2).split('.')[0] | number: 0) : '0'}} per month</strong>
 																	</p>
 																	<div>
 																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
-																			₹ {{!selectedTsPack.pack.length !== 0 ? ((selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0] | number:0) : '0'}} per month
+																			₹ {{!selectedTsPack.pack.length !== 0 ? ((selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0] | number: 0) : '0'}} per month
 																		</span>
 																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;"  class="lighter-price" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''">
-																			{{!selectedTsPack.pack.length !== 0 ? (100 * (selectedTsPack.pack[1]-selectedTsPack.pack[0])/selectedTsPack.pack[1]) : '0'}} % off
+																			{{!selectedTsPack.pack.length !== 0 ? ((100 * (selectedTsPack.pack[1]-selectedTsPack.pack[0])/selectedTsPack.pack[1]) | number: 0) : '0'}} % off
 																		</span>
 																	</div>																																	
 																</div>																
@@ -417,7 +417,7 @@
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
-																		<strong>₹ {{!selectedPiPack.pack[2] || 0}}</strong>
+																		<strong>₹ {{!selectedPiPack.pack[2] || '0'}}</strong>
 																	</p>
 																	<!-- <div>
 																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
@@ -558,9 +558,15 @@
 											<div><strong>Test Series</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedTsPack.pack[0]"></span></span></div>
 										</div>
+										<div class="col-md-1 col-sm-1 footer_package_box" ng-if="(selectedTsPack.id !== 0 && selectedBookPack.id !== 0) || (selectedTsPack.id !== 0 && selectedPiPack.id !== 0)" style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
+											<div><strong>+</strong></div>
+										</div>
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedBookPack.id !== 0">
 											<div><strong>Book</strong></div>
 											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedBookPack.pack[2]"></span></span></div>
+										</div>
+										<div class="col-md-1 col-sm-1 footer_package_box" ng-if="(selectedBookPack.id !== 0 && selectedPiPack.id !== 0)" style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
+											<div><strong>+</strong></div>
 										</div>
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedPiPack.id !== 0">
 											<div><strong>Mock Interview</strong></div>
