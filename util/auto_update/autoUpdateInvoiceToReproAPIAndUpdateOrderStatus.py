@@ -299,10 +299,9 @@ async def createOrders(pool, create_order_ids):
             continue
         shipment_data = extra_order_data['shipping_info']
         # Convert order date into required format.
-        order_date = order_data['date_created']
+        order_date = order_data['date_created'].astimezone(tz.gettz('Asia/Kolkata'))
         ship_by_date = order_date + timedelta(2)    # adding two days in order_date for shipping date.
-
-        order_url = "%s/reproSeller/v1/saveOrders" % REPRO_API_URL
+        order_url = "%s/reproSeller/v1/savePODOrders" % REPRO_API_URL
         req_headers = {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer %s' % REPRO_API_TOKEN
@@ -311,7 +310,7 @@ async def createOrders(pool, create_order_ids):
         req_data = {
             "orderList": [{
                     "shippingMode":"0",                      # shippingMode 0, stands for surface delivery and shippingMode 1, stands for air delivery
-                    "businessUnit":"SRDP",                   # SRDP stands for Short Run Digital Print
+                    "businessUnit":"POD",                    # POD stands for Print On Demand
                     "order_location": REPRO_ORDER_LOCATION,
                     "awbNo": "",
                     "uniqueKey": "%s%s" % (order_data['txnid'], PARTNER_ID_REPRO),
