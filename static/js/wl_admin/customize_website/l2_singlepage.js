@@ -786,7 +786,7 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
                 </td>
-                <td>
+                <td style="vertical-align: inherit;">
                     <input type="checkbox" class="select_check" onclick="checkAllCheckboxSelected(this);" value="${article[0]}">
                 </td>            
             </tr>`;        
@@ -799,7 +799,7 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <th>Article Title</th>
                     <th>Article Status</th>
                     <th>Action</th>
-                    <th><input type="checkbox" id='check_box' class="checkAll" onclick="selectAllCheckbox();"/>  <label for='check_box'> Select All</label> </th>
+                    <th style="display: flex; justify-content: space-between; align-items: center;"><label style="margin-bottom: 0;" for='check_box'> Select All</label> <input type="checkbox" id='check_box' class="checkAll" onclick="selectAllCheckbox(this);"/> </th>
                 </tr>
             </thead>
             <tbody>${table_html}</tbody>
@@ -807,15 +807,20 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
     return table_html;
 }
 
-function selectAllCheckbox(){
-    $('.select_check').prop('checked', !$('.select_check').prop('checked'));
+function selectAllCheckbox(node) {
+    if($(node).prop("checked")) {
+        $('.select_check').prop('checked', true); 
+    }
+    else {
+        $('.select_check').prop('checked', false);
+    }
 }
 
 function checkAllCheckboxSelected(node) {
-    if($(node).prop("checked") === false){
+    if($(node).prop("checked") === false) {
         $('.checkAll').prop("checked", false);
     }
-    if($(".select_check:checked").length==$('.select_check').length){
+    if($(".select_check:checked").length === $('.select_check').length) {
         $(".checkAll").prop("checked",true);
     }
 }
@@ -918,21 +923,17 @@ function initializeSelectPickerall() {
     });
 }
 
-function applytoUpdateAllSelectedCheckbox(){
+function applytoUpdateAllSelectedCheckbox() {
     // to collect article data from checkbox      
-    let selected_checkbox = [];
+    let article_id_all = [];
     $('.select_check:checked').each(function(){
-        selected_checkbox.push(parseInt($(this).val())) ; 
+        article_id_all.push(parseInt($(this).val())) ; 
     });
-    if (!selected_checkbox.length){
+    if (!article_id_all.length){
         generateAlert(false, "Please select an Article.");
         return;
     }
     //update the data in Database
-    updateArticleVisibilitytoall(selected_checkbox); 
-}
-
-function updateArticleVisibilitytoall(article_id_all){
     let selected_option = $("#selectpickerall").val();
     let l2_id = $("#selectpickerall").data('l2_id');
     let l2_name = $("#selectpickerall").data('l2_name');
