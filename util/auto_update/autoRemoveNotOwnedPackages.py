@@ -570,6 +570,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': None
         },
+        # safaltadigital.com
+        446: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # test.aptienigma.com	
         456: {
             'allow_only_owned_packs': False,
