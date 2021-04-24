@@ -34,6 +34,9 @@ def updateJSONfile(l2_id, articles_data):
 
     # Get JSON file path
     file_abspath = "../../%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), ORIGIN_WL_ID, l2_id)
+    parent_file_abspath =  os.path.dirname(file_abspath)
+    if not os.path.exists(parent_file_abspath):
+        os.makedirs(parent_file_abspath)
 
     with open(file_abspath, 'w', encoding='utf-8') as f:
         # Create json data
