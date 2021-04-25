@@ -3687,6 +3687,7 @@ async def getPackageDetails(self, version, L3_id):
     # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
 
     ts_package_bundle_id = None
+    DS = dict()
     if db_result_ts_packages:
         # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
         # Otherwise it should be picked from the "meta" key
