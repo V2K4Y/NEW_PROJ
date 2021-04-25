@@ -115,17 +115,6 @@
 		let pi_pack_price = 0;
 		let final_package_name = '';
 		let no_of_items = 0;
-		let content_ids = [];
-		if(ts_pack_id !== null) {
-			content_ids.push(`TS_${ts_pack_id}`);
-		}
-		if(book_pack_id !== null) {
-			content_ids.push(`BI_${book_pack_id}`);
-		}
-		if(pi_pack_id !== null) {
-			content_ids.push(`MI_${pi_pack_id}`);
-		}
-
 		if(book_pack_id === null) {
 			$scope.is_shipping_details_form_required = true;
 		}
@@ -236,7 +225,7 @@
 						fbq('track', 'AddToCart', {
 							content_name: final_package_name,
 							num_items: no_of_items,
-							content_ids: content_ids,
+							content_ids: [exam_id],
 							content_type: no_of_items > 1 ? 'products' : 'product',
 							value: ($scope.totalPrice * 100) / 118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
 							currency: 'INR'
@@ -530,7 +519,7 @@
 						/* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
 							num_items: no_of_items,
-							content_ids: content_ids,
+							content_ids: [exam_id],
 							order_id: $scope.eg_order_id,
 							content_name: final_package_name,
 							content_type: final_package_name,
@@ -593,7 +582,7 @@
 			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
 							num_items: no_of_items,
-							content_ids: content_ids,
+							content_ids: [exam_id],
 							order_id: $scope.eg_order_id,
 							content_name: final_package_name,
 							value: ($scope.totalPrice*100)/118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
