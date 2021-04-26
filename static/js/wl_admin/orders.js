@@ -76,7 +76,7 @@ function getOrdersData(page_id = 1) {
 function generateTableHTML(filter_data, page_id) {
     let html = ``;
     $.each(filter_data, function (index, data) {
-        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count]
+        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count, txnid]
         let orders_html = ``;
         let button_html = ``;
         let pi_sessions_html = ``;
@@ -144,7 +144,10 @@ function generateTableHTML(filter_data, page_id) {
                 <td>${data[1]}</td>
                 <td>${data[2]}</td>
                 <td>${data[3]}</td>
-                <td>${localDatetimeString(data[4])}</td>
+                <td>
+                    <div>${data[13]}</div>
+                    <div class="small text-muted">${localDatetimeString(data[4])}</div>
+                </td>
                 ${orders_html}
                 <td>${button_html}</td>
             </tr>`;
@@ -158,7 +161,7 @@ function generateTableHTML(filter_data, page_id) {
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Email</th>
-                        <th>Order Date</th>
+                        <th>TXNID</th>
                         <th>Book</th>
                         <th>Book Order Processed</th>
                         <th>PI Package</th>
