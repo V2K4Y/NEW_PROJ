@@ -306,7 +306,7 @@ class OrderStatus(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.ID, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
+                    SELECT PT.ID, PT.txnid, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
                     FROM eg_1_payment_transactions AS PT
                     INNER JOIN eg_1_users AS EU ON EU.ID = PT.user_id
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
@@ -322,7 +322,7 @@ class OrderStatus(BaseHandler):
                 last_updated_date = await connection.fetchval(q, 4) # Cron ID is 4 for update order status script
 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count']] for _ in order_data]
+            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count'], _['txnid']] for _ in order_data]
             response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
             response_ds['last_updated_date'] = last_updated_date
             self.write_api_response(response_ds)
