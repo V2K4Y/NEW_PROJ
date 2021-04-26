@@ -72,7 +72,7 @@
 						</div>
 					</div>
 					<div style="line-height: 1;">
-						<s class="number_font">₹<span ng-bind="package.ts_package[3]"></span></s><span> </span><span class="number_font" style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="package.ts_package[2]"></span>
+						<span> Starting at <s class="number_font" style="font-size: 20px;">₹<span ng-bind="package.ts_package[3]"></span></s></span><span> </span><span class="number_font" style="font-size: 35px; font-weight: bolder;">₹<span ng-bind="package.ts_package[2]"></span>
 						<span style="font-size: 12px;" ng-bind='vernacularStaticTextContent["sticky_footer"][3]'></span>
 						<span class="rating" style="margin: 20px 0px; display:flex; justify-content:center; align-items:center;">
 							<span class="badge bestseller-badge" ng-bind='vernacularStaticTextContent["sticky_footer"][4]'></span>
@@ -184,7 +184,7 @@
 										</div>
 										<div class="mt_card" ng-if="book_details">
 											<div><img width="75%" ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/3.png') }}"><img width="75%" ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/3.webp') }}"></div>
-											<div class="mt_card_heading" ng-bind='vernacularStaticTextContent["books_desc"][0]'></div>
+											<div class="mt_card_heading"><span ng-bind='vernacularStaticTextContent["books_desc"][0]'></span> ( <span ng-bind="vernacularStaticTextContent['books_desc'][2]"></span> )</div>
 											<div class="mt_card_text" ng-bind='vernacularStaticTextContent["books_desc"][1]'></div>
 										</div>
 									</div>
@@ -367,8 +367,8 @@
 			<div class="container-fluid purchase_info_mob">
 				<div>
 					<p ng-bind="l2_name"></p>
-					<p><s class="number_font">₹<span ng-bind="package.ts_package[3] + book_details[4] + package.pi_package[3]"></span></s>&nbsp;
-						<span class="number_font"></span>₹<span ng-bind="book_details[2] + package.pi_package[2] + package.ts_package[2]"></span></span>
+					<p><s class="number_font">₹<span ng-bind="package.ts_package[3]"></span></s>&nbsp;
+						<span class="number_font"></span>₹<span ng-bind="package.ts_package[2]"></span></span>
 					</p>
 				</div>
 				<div class="price_info_mob">
