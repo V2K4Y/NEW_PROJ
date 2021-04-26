@@ -48,11 +48,13 @@
         "books_desc": {
             "2": [
                 "किताब",
-                "हमारे सबसे बेहतरीन मॉक टेस्ट अब किताबों में भी उपलब्ध हैं।"
+                "हमारे सबसे बेहतरीन मॉक टेस्ट अब किताबों में भी उपलब्ध हैं।",
+                "कागज़ी प्रति"
             ],
             "1": [
                 "Books",
-                "Prefer Books? Our Cut above content now available in Physical Books Format. Your Success is our First and Last Priority."
+                "Prefer Books? Our Cut above content now available in Physical Books Format. Your Success is our First and Last Priority.",
+                "Hard Copy"
             ]
         },
         "mock_interview_desc": {
