@@ -203,3 +203,8 @@ ul.TS_breadcrumb_div li a:hover {
     justify-content: center;
 
 }
+
+/* Hide footer to solve the CLS issue */
+footer {
+  display: none;
+}

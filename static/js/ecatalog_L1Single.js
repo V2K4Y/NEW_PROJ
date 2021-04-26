@@ -22,6 +22,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 				$rootScope.root_user_data = data.result.user;
 				$scope.showData = $scope.allData[0];
 				$scope.ajaxLoading = false;
+				angular.element('footer').slideDown(500);
 			}
 		},
 		function(error) {

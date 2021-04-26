@@ -164,3 +164,8 @@ ul.mobEx_breadcrumb_div li + li::before {
  color: #c8c9ce;
  font-size: 17px;
 }
+
+/* Hide footer to solve the CLS issue */
+footer {
+  display: none;
+}
