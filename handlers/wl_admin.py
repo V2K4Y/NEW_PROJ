@@ -5097,14 +5097,11 @@ class ajaxL2SinglePageDescription(BaseHandler):
                         UPDATE eg_l2_exam_article_data
                         SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
                         WHERE ID = ANY($2::INT[])
-                        RETURNING ID;
                         ''' 
-                    updated = await connection.execute(q, article_visibility, article_ids)
-                if updated is None:
-                    return self.write_api_response("", False, "Something went wrong.")
-                else:
+                    await connection.execute(q, article_visibility, article_ids)
                     return self.write_api_response("", msg="Status Updated")
-                    
+                return self.write_api_response("", False, "Something went wrong.")
+                          
         elif action == 'update_exampage_details':
             def saveFile(l2_id, DS):
                 path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
