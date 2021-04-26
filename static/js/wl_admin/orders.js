@@ -82,6 +82,9 @@ function generateTableHTML(filter_data, page_id) {
         let pi_sessions_html = ``;
         let book_html = ``;
         let extra_order_data = JSON.parse(data[9])
+        if(extra_order_data === null ) { 
+            extra_order_data = {};
+        }
         let pi_session_info = 'pi_session_info' in extra_order_data ? extra_order_data['pi_session_info'] : {};
         // Don't show submit button if all orders are marked completed in node.
         if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
