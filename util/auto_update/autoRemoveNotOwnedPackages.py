@@ -141,8 +141,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
                     *np_6_month_package_range,
-                    [3807, 3807],                   # Mega Pack 6 month
-                    [9572, 9572],                   # Normal L0
+                    [3807, 3807]                    # Mega Pack 6 month
             ]
         },
         # testseries.careerbreeder.com
@@ -555,6 +554,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': [
                 *premium_packages
+            ]
+        },
+        # cevtest.com
+        409: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9573, 9573],
             ]
         },
         # onlinebankgyan.com
