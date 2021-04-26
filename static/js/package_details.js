@@ -614,7 +614,7 @@
 			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
-						location.href = '/payment/success?q=' + response.data.result.data.uri;
+						location.href = `/payment/success?exam_id=${exam_id}&q=${response.data.result.data.uri}`;
 					}
 				} else {
 					console.log('Something went wrong! Please try again later!');
