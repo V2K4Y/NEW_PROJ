@@ -1,4 +1,7 @@
 jQuery(document).ready(function($) {
+	//google event on page load
+	ga('send', 'event', 'B2B Lead Page', 'Open', 'User');
+
 	// Adding offer ribbon image
 	let current_month = new Date().getMonth() + 1;
 	$('.ribbon_img').attr('src' , `/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png`);
@@ -98,6 +101,7 @@ jQuery(document).ready(function($) {
 			ins_name: $('#institutename').val() != '' ? $('#institutename').val() : $('#name').val(),
 			ticket_code: 1
 		};
+		let city = $('#city').val();
 		let url = '/api/v1/gen_freshdesk_ticket?action=whitelable_enquiry';
 		let fresh_desk_msg = `
 			<b><u>Message:</u></b>
@@ -112,7 +116,7 @@ jQuery(document).ready(function($) {
 				<li>Email: ${postData.email}</li>
 				<li>Institute Name: ${postData.ins_name}</li>
 				${$('#studentnumber').val()!='' ? '<li>No. of Students: ' + $('#studentnumber').val() + '</li>' : ''}
-				${($('#city').val()) ? '<li>City: ' + $('#city').val() + '</li>' : ''}
+				${(city) ? '<li>City: ' + city + '</li>' : ''}
 				${$('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() ? '<li>CoachingExists: ' + $('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() + '</li>' : ''}
 			</ul>`;
 		postData.msg = fresh_desk_msg;
@@ -125,6 +129,17 @@ jQuery(document).ready(function($) {
 				$('.alert').addClass('alert-success');
 				$('.success-container').css('display','block');
 				$('.main_container').css('display','none');
+				window.history.pushState({urlPath:'/thank-you'}, 'Thank You', '/thank-you');
+				let time = new Date().getHours() + ":" + new Date().getMinutes() + ":" + new Date().getMinutes();
+				//facebook event when lead is submitted
+				fbq('track', 'Lead', {
+					url: window.location.href,
+					time: time,
+					name: postData.name,
+					email: postData.email,
+					number: postData.phone,
+					city: city
+				});
 			} else {
 				response_message = response.msg;
 				$('.alert').addClass('alert-danger');
