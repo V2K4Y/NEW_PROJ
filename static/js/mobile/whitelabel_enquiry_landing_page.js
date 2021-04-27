@@ -137,6 +137,11 @@ $(function () {
 		// Mega menu Script END
 
 		$('#whitelabel_enquiry_form').submit(function (e) {
+			function gtag_report_conversion() {
+				gtag('event', 'conversion', {
+					'send_to': 'AW-765902704/dD4MCJ7T3fsBEPD-mu0C',
+				});
+			}
 			e.preventDefault();
 			let postData = {
 				name: $('#full_name').val(),
@@ -171,6 +176,8 @@ $(function () {
 				if (response.status) {
 					response_message = 'Successfully submitted your query.';
 					$('.alert').addClass('alert-success');
+					//Trigger google analytics event
+					gtag_report_conversion();
 				} else {
 					response_message = response.msg;
 					$('.alert').addClass('alert-danger');
@@ -187,7 +194,6 @@ $(function () {
 				}, 3000);
 				$('#whitelabel_enquiry_form')[0].reset();
 			});
-
 		});		
 		
 		count_plus_minus = 1;

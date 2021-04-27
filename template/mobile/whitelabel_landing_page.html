@@ -16,8 +16,6 @@
 	<!-- Global site tag (gtag.js) - Google Ads: 765902704 --> 
 	<script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script> 
 	<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-765902704'); </script>
-	<!-- Event snippet for Submit lead form conversion page In your html page, add the snippet and call gtag_report_conversion when someone clicks on the chosen link or button. --> 
-	<script> function gtag_report_conversion(url) { var callback = function () { if (typeof(url) != 'undefined') { window.location = url; } }; gtag('event', 'conversion', { 'send_to': 'AW-765902704/dD4MCJ7T3fsBEPD-mu0C', 'event_callback': callback }); return false; } </script>
 	<!-- Mo Engage Start -->
 	<script>
 		(function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
@@ -642,7 +640,7 @@
 					</div>
 					<div class="form-row pt-3">
 						<div class="col text-center">
-							<button type="submit" style="border: 0px; font-weight: 600; outline: none;  border-radius: 5px; background-color: #b51a10; color: white; padding-top: 1.2%; padding-bottom: 1.2%; padding-left: 10%; padding-right: 10%; font-size: 82%;" onclick="return gtag_report_conversion('https://edugorilla.com/whitelabel_enquiry?enquiry_submitted')">Send Enquiry</button>
+							<button type="submit" style="border: 0px; font-weight: 600; outline: none;  border-radius: 5px; background-color: #b51a10; color: white; padding-top: 1.2%; padding-bottom: 1.2%; padding-left: 10%; padding-right: 10%; font-size: 82%;">Send Enquiry</button>
 						</div>
 					</div>
 				</form>
