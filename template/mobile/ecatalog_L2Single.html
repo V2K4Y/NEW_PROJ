@@ -18,8 +18,9 @@
 	<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
 	{% end %}
-	<link rel="stylesheet" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}" media="print" onload="this.media='all'">
-	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+	<!-- Non blocking way to load the css -->
+	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
+	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
 	<script>
 		Moengage.track_event("view_Category_L2", {
 			"Name": "{{ data['L2_name'] }}",
