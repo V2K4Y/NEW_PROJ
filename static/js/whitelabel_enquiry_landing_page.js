@@ -1,4 +1,6 @@
 jQuery(document).ready(function($) {
+	//Google analtyics data at the page load time
+	ga('send', 'event', 'B2B Lead Page', 'Open', 'User');
 	// Adding offer ribbon image
 	let current_month = new Date().getMonth() + 1;
 	$('.ribbon_img').attr('src' , `/static/images/whitelabel_enquiry_landing_page/ribbon/${current_month}.png`);
@@ -417,6 +419,17 @@ jQuery(document).ready(function($) {
 				$('.alert').addClass('alert-success');
 				// Trigger google analytics event
 				gtag_report_conversion();
+				ga('send', 'event', 'B2B Lead Page', 'Lead Form', 'Lead Submitted');
+				let date = new Date();
+				let time = date.getHours() + ":" + date.getMinutes() + ":" + date.getMinutes();
+				//facebook event when lead is submitted
+				fbq('track', 'Lead', {
+					url: window.location.href,
+					time: time,
+					name: postData.name,
+					email: postData.email,
+					number: postData.phone,
+				});
 			} else {
 				response_message = response.msg;
 				$('.alert').addClass('alert-danger');

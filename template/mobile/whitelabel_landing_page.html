@@ -13,6 +13,17 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
 	<link rel="stylesheet" href="{{ static_url('css/mobile/whitelabel_enquiry_landing_page.css') }}">
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+	{% if r_data.get('seo_google_analytics_id') != '' %}
+	<!-- Global site tag (gtag.js) - Google Analytics (whitelabel) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id={{ r_data['seo_google_analytics_id'] }}"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', '{{ r_data["seo_google_analytics_id"] }}');
+		window.ga=window.ga||function(){(ga.q=ga.q||[]).push(arguments)};ga.l=+new Date;
+	</script>
+	{% end %}
 	<!-- Global site tag (gtag.js) - Google Ads: 765902704 --> 
 	<script async src="https://www.googletagmanager.com/gtag/js?id=AW-765902704"></script> 
 	<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-765902704'); </script>
@@ -35,6 +46,21 @@
     <script>
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
 	</script>
+	<!-- Facebook Pixel Code -->
+	<script>
+		!function(f,b,e,v,n,t,s)
+		{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+		n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+		if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+		n.queue=[];t=b.createElement(e);t.async=!0;
+		t.src=v;s=b.getElementsByTagName(e)[0];
+		s.parentNode.insertBefore(t,s)}(window, document,'script',
+		'https://connect.facebook.net/en_US/fbevents.js');
+		fbq('init', '234225377664211');
+		fbq('track', 'PageView');
+		</script>
+		<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2953396604935669&ev=PageView&noscript=1"/></noscript>
+	<!-- End Facebook Pixel Code -->
 </head>
 
 <body>
