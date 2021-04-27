@@ -3,7 +3,7 @@
 let CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
 let NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 let PRIVILEDGE_CLIENT = false;
-let URL_SLUG_PREFIX = "https://testseries.edugorilla.com/exam_preparation/";
+let URL_SLUG_PREFIX = "https://testseries.edugorilla.com/exam-info/";
 
 const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC*60;

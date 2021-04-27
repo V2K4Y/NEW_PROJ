@@ -18,9 +18,9 @@
 		// get sidebar links with article 
 		$scope.get_article_details = function (url_slug, article_slug = false, scroll=false) {
 			$scope.selected_article_slug = url_slug;
-			let url = `/exam_preparation/${url_slug}?action=get_article_details`;
+			let url = `/exam-info/${url_slug}?action=get_article_details`;
 			if (!article_slug) {
-				history.pushState({}, null, `/exam_preparation/${url_slug}`);
+				history.pushState({}, null, `/exam-info/${url_slug}`);
 			}
 			if (article_slug) {
 				url += "&get_l2_article_links=1";
