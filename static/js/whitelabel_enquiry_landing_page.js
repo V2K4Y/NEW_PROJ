@@ -421,7 +421,7 @@ jQuery(document).ready(function($) {
 				gtag_report_conversion();
 				ga('send', 'event', 'B2B Lead Page', 'Lead Form', 'Lead Submitted');
 				let date = new Date();
-				let time = date.getHours() + ":" + date.getMinutes() + ":" + date.getMinutes();
+				let time = date.getHours() + ":" + date.getMinutes() + ":" + date.getSeconds();
 				//facebook event when lead is submitted
 				fbq('track', 'Lead', {
 					url: window.location.href,
