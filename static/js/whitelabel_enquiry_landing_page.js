@@ -415,6 +415,8 @@ jQuery(document).ready(function($) {
 			if (response.status) {
 				response_message = 'Successfully submitted your query.';
 				$('.alert').addClass('alert-success');
+				// Trigger google analytics event
+				gtag_report_conversion();
 			} else {
 				response_message = response.msg;
 				$('.alert').addClass('alert-danger');
@@ -431,8 +433,6 @@ jQuery(document).ready(function($) {
 			}, 3000);
 			$('#whitelabel_enquiry_form')[0].reset();
 		});
-		// Trigger google analytics event
-		gtag_report_conversion();
 	});
 
 	count = 1;
