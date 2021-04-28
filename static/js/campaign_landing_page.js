@@ -284,6 +284,59 @@
 				let data = response.data;
 				if(data.status) {
 					$scope.bundle_package = data.result.data;
+					//slider animations inside the window.onLoad folder
+					setTimeout(() => {
+						$("#testimonial_autoscroll_x").slick({
+							autoplay: true,
+							autoplaySpeed: 2000,
+							infinite: true,
+							dots: true,
+							slidesToShow: 2,
+							slidesToScroll: 2,
+							arrows: false,
+							responsive: [
+								{
+									breakpoint: 800,
+									settings: {
+										slidesToShow: 2,
+										slidesToScroll: 1
+									}
+								},
+								{
+									breakpoint: 500,
+									settings: {
+										slidesToShow: 1,
+										slidesToScroll: 1
+									}
+								},
+							]
+						});
+						$(".ts_slider").slick({
+							autoplay: true,
+							autoplaySpeed: 1000,
+							infinite: true,
+							dots: true,
+							slidesToShow: 3,
+							slidesToScroll: 1,
+							responsive: [
+								{
+									breakpoint: 800,
+									settings: {
+										slidesToShow: 2,
+										slidesToScroll: 2
+									}
+								}
+							]
+						})
+						$('.slick-prev').css({
+							'background': '#bcbcbc',
+							'border-radius': '50%'
+						});
+						$('.slick-next').css({
+							'background': '#bcbcbc',
+							'border-radius': '50%'
+						});
+					}, 1);
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
 						$scope.package.ts_package = data.result.data.package_ts[0];
@@ -571,61 +624,6 @@
                 if (response.status == 404) {
                     getVernacularTextContent("1")
                 }
-			});
-			//slider animations inside the window.onLoad folder
-			$(window).on('load', () => {
-				$("#testimonial_autoscroll_x").slick({
-					autoplay: true,
-    				autoplaySpeed: 2000,
-					infinite: true,
-					dots: true,
-					slidesToShow: 2,
-					slidesToScroll: 2,
-					arrows: false,
-					responsive: [
-						{
-						  breakpoint: 800,
-						  settings: {
-							slidesToShow: 2,
-							slidesToScroll: 1
-						  }
-						},
-						{
-							breakpoint: 500,
-							settings: {
-							  slidesToShow: 1,
-							  slidesToScroll: 1
-							}
-						},
-					]
-				});
-				setTimeout(() => {
-					$(".ts_slider").slick({
-						autoplay: true,
-						autoplaySpeed: 1000,
-						infinite: true,
-						dots: true,
-						slidesToShow: 3,
-						slidesToScroll: 1,
-						responsive: [
-							{
-							  breakpoint: 800,
-							  settings: {
-								slidesToShow: 2,
-								slidesToScroll: 2
-							  }
-							}
-						]
-					})
-					$('.slick-prev').css({
-						'background': '#bcbcbc',
-						'border-radius': '50%'
-					});
-					$('.slick-next').css({
-						'background': '#bcbcbc',
-						'border-radius':'50%'
-					});
-				}, 500);
 			});
 		}
 		if($.cookie("lang") === "2") {
