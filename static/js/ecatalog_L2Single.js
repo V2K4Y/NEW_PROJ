@@ -138,7 +138,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_more_quizes = 1;
 	$scope.show_quizes_section = false;
 	$scope.begin = 0;
-	$scope.bookImagesOrder = ['cover_page_image', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
+	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
 	$scope.host_name = window.location.host;
