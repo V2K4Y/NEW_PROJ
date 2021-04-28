@@ -49,7 +49,7 @@ function addSection() {
         $('form').find(':submit').click();
         return;
     }
-    $('.remove_button').prop('disabled', true)
+    $('.remove_button').prop('disabled', true);
     SHOW_TOPIC_TAG_TABLE_HEADING_ROW = true;
     // First section click actions
     if (SEC_COUNT == 0) {
@@ -124,6 +124,15 @@ function addSection() {
                 </div>
             </div>`;
 
+        html += `
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
+                <div class="col-md-9" style="text-align:left">
+                    <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
+                    <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
+                </div>
+            </div>`;
+
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
@@ -157,7 +166,7 @@ function addSection() {
         alert("Max allowed section is 10");
     }
     if (SEC_COUNT > 0){
-        $(`#add_questions_${SEC_COUNT-1}`).remove()
+        $(`#add_questions_${SEC_COUNT-1}`).remove();
     }
     SEC_COUNT += 1;
 }
@@ -168,13 +177,21 @@ function getQuestionTags() {
         $('form').find(':submit').click();
         return;
     }
-    $(".question_marks").prop("disabled", "true")
-    let tag_id = `#que_tags_${QUE_TAG_COUNT}`
+
+    $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).prop("disabled", "true");
+    let tag_id = `#que_tags_${QUE_TAG_COUNT}`;
     // We add the header row html only if add questions button is clicked first time
     $(document).off('keypress', '.select2-search__field');
     if(QUE_TAG_COUNT === 0 || SHOW_TOPIC_TAG_TABLE_HEADING_ROW) {
         let question_tags_header_html = `
             <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
+            <div class="form-group row" id="que_tag_selected_l2_${SEC_COUNT}">
+                <label class="col-md-3">Search Level 2 Exams</label>
+                <div class="col-md-9">
+                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}">
+                    </select>
+                </div>
+            </div>
             <div class="form-group row" id="que_tag_header">
                 <label class="col-md-2 offset-md-1 text-center">
                     <div>
@@ -215,6 +232,34 @@ function getQuestionTags() {
         addTagRow();
         QUE_TAG_COUNT += 1;
     }
+    if ($(`#check_all_exam_${SEC_COUNT-1}`).prop('checked')){
+        $(`#que_tag_selected_l2_${SEC_COUNT}`).hide();
+    }
+    else{
+        $(`#que_tag_selected_l2_${SEC_COUNT}`).show();
+    }
+    $(`#select_l2_exams_${SEC_COUNT}`).select2({
+        ajax: {
+            url: "/wl_admin/content/add_test?action=get_l2_exams",
+            type: "GET",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                    results: response.result.data
+                };
+            },
+        },
+        placeholder: "Search Level 2 Exam Name",
+        multiple: true,
+        minimumInputLength: 3,
+        templateResult: formatTagsInput,
+        templateSelection: formatTagsInputSelection
+    });
     $(tag_id).select2({
         ajax: {
             url: "/admin/global_tagging?action=search_question_tag",
@@ -286,12 +331,17 @@ function addTagRow() {
 }
 
 function updateQuestions(tag_row) {
+    $(`#select_l2_exams_${SEC_COUNT}`).attr("disabled", true);
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
+    let selected_l2_exams = $(`#select_l2_exams_${SEC_COUNT}`).val();
     if (tag_id === "") {
         generateAlert(false, "Please select Tag to get question count");
         $(`#que_total_${tag_row}`).val("");
         return;
+    }
+    if ($('#check_all_exam').prop('checked')){
+        selected_l2_exams = [];
     }
     let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
     let data = {
@@ -299,7 +349,8 @@ function updateQuestions(tag_row) {
         "lang_supported": $('#lang_supported').val(),
         "difficulty_level": difficulty_level,
         "l2_id": $('#L2').val(),
-        "l3_id": $('#L3').val()
+        "l3_id": $('#L3').val(),
+        "selected_l2_exams": JSON.stringify(selected_l2_exams)
     };
     $.get(url, data, function(response) {
         if(response.status) {
@@ -362,8 +413,8 @@ function removeTagRow(tag_row) {
     $(`#que_tag_div_${tag_row}`).remove();
     QUE_TAG_COUNT -= 1;
     if(QUE_TAG_COUNT === 0) {
-        $('#que_tag_header, #que_tag_hr').remove();
-        $(".question_marks").removeAttr("disabled")
+        $(`#que_tag_header, #que_tag_hr, #que_tag_selected_l2_${SEC_COUNT}`).remove();
+        $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).removeAttr("disabled");
         initializeSelect2();
     }
 }
