@@ -69,7 +69,7 @@ def create_sitemap(data, file_path):
 
 
 async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         q = '''
             SELECT EWCF.client_id AS id, EWC.fqdn AS base_url
@@ -85,13 +85,14 @@ async def main():
         L0_data = []
         L1_data = []
         L2_data = []
+        Exam_article_data = []
         # stat_dom remain constant for every url according to client
         stat_dom = wlc['base_url']
         # Addition of stat_dom url in Level 0 data only
         L0_data.append(stat_dom)
         async with pool.acquire() as connection:
             q = '''
-                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name
+                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name, ELEA.post_url_slug
                 FROM eg_exams AS L0
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -102,7 +103,8 @@ async def main():
                 INNER JOIN eg_%s_exam_subscription AS ES_2 ON ES_2.ID = L2.ID
                 INNER JOIN eg_%s_section_subscription AS ES_3 ON ES_3.ID = L3.ID
                 INNER JOIN eg_%s_section_subscription AS ES_4 ON ES_4.ID = L4.ID
-                WHERE L4.level=4
+                LEFT JOIN eg_l2_exam_article_data AS ELEA ON ELEA.l2_id = L2.id
+                WHERE L4.level = 4
                 ORDER BY L0.id;
                 '''%(wlc['id'], wlc['id'], wlc['id'], wlc['id'], wlc['id'])
             res = await connection.fetch(q)
@@ -112,15 +114,23 @@ async def main():
             L1_name = seo_transform(dt['l1_exam_name'])
             L2_name = seo_transform(dt['l2_exam_name'])
             
-            if "%s/exams/%s/%s" % (stat_dom, L0_name, dt['l0_id']) not in L0_data:
-                L0_data.append("%s/exams/%s/%s" % (stat_dom, L0_name, dt['l0_id']))
-            if "%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name) not in L1_data:
-                L1_data.append("%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name))
-            L2_data.append("%s/tests/%s/%s" % (stat_dom, dt['l2_id'], L2_name))
+            exam_url = "%s/exams/%s/%s" % (stat_dom, L0_name, dt['l0_id'])
+            ecatalog_url = "%s/ecatalog/%s/%s" % (stat_dom, dt['l1_id'], L1_name)
+            test_url = "%s/tests/%s/%s" % (stat_dom, dt['l2_id'], L2_name)
+            if exam_url not in L0_data:
+                L0_data.append(exam_url)
+            if ecatalog_url not in L1_data:
+                L1_data.append(ecatalog_url)
+            if test_url not in L2_data:
+                L2_data.append(test_url)
+            if dt['post_url_slug']:
+                article_url = "%s/exam-info/%s" % (stat_dom, dt['post_url_slug'])
+                Exam_article_data.append(article_url)
                 
         level0_filename = "sitemap_level0.xml"
         level1_filename = "sitemap_level1.xml"
         level2_filename = "sitemap_level2.xml"
+        exam_article_filename = "sitemap_article"
 
         if wlc['id'] == 1:
             main_sitemap_dir = '../..'
@@ -142,12 +152,32 @@ async def main():
         create_sitemap(L0_data, "%s/%s" % (child_sitemap_dir, level0_filename))
         create_sitemap(L1_data, "%s/%s" % (child_sitemap_dir, level1_filename))
         create_sitemap(L2_data, "%s/%s" % (child_sitemap_dir, level2_filename))
-        data = [ 
+        main_sitemap_data = [ 
             "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level0_filename),
             "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level1_filename),
-            "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level2_filename) 
+            "%s/%s/%s" % (stat_dom, child_sitemap_base_link, level2_filename)
         ]
-        create_main_sitemap(data, "%s/sitemap.xml" % main_sitemap_dir)
+        
+        if wlc['id'] == 1:
+            # Ariticle sitemap is only for client id 1
+            # Check if article urls are greater than 1000 then make separate mapping files
+            maximun_url_limit = 1000
+            if len(Exam_article_data) > maximun_url_limit:
+                exam_article_sitemap_parents = []
+                file_name_idx = 0
+                for idx in range(0, len(Exam_article_data), maximun_url_limit):
+                    current_file_name = "%s_%s.xml" % (exam_article_filename, file_name_idx)
+                    current_batch_data = Exam_article_data[idx : idx + maximun_url_limit]
+                    exam_article_sitemap_parents.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, current_file_name))
+                    create_sitemap(current_batch_data, "%s/%s" % (child_sitemap_dir, current_file_name))
+                    create_main_sitemap(exam_article_sitemap_parents, '%s/%s.xml' % (child_sitemap_dir, exam_article_filename))
+                    file_name_idx += 1
+            else:
+                create_sitemap(Exam_article_data, "%s/%s.xml" % (child_sitemap_dir, exam_article_filename))
+            # Add artical sitemap link in main sitemap index
+            main_sitemap_data.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, '%s.xml' % exam_article_filename))
+
+        create_main_sitemap(main_sitemap_data, "%s/sitemap.xml" % main_sitemap_dir)
         url_sitemap_value = "%s%s/sitemap.xml" %(stat_dom , main_sitemap_base_link)
         async with pool.acquire() as connection:
             async with connection.transaction():
