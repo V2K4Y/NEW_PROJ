@@ -357,7 +357,7 @@
 																	</a>
 																	<div data-toggle="tooltip" title="Books Details">
 																		<div style="cursor: pointer; font-size: small; top: 75%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
-																			<span class="more-info-validity">
+																			<span class="more-info-validity" ng-click="loadBookImages()">
 																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																			</span>
 																		</div>
@@ -372,7 +372,7 @@
 																		<div data-toggle="tooltip" title="Books Details" style="font-size: 10px;">
 																			<div style="cursor: pointer;" data-toggle="modal" data-target="#modal_book_desc">
 																				More info
-																				<span class="more-info-validity">
+																				<span class="more-info-validity" ng-click="loadBookImages()">
 																					<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																				</span>
 																			</div>
@@ -493,8 +493,8 @@
 																<!-- {{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}} -->
 																<div id="booksBundlePackageModalCarousel" class="carousel slide" data-interval="false" style="width: 90%;">
 																	<div class="carousel-inner">
-																		<div ng-repeat="bookImageKey in bookImagesOrder track by $index" class="item" ng-class="{'active': !$index}" data-slide-number="{{!$index}}" ng-click="onChangeDetector($index)">
-																			<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
+																		<div ng-repeat="bookImageKey in bookImagesOrder track by $index" class="item book-modal-main-image" ng-class="{'active': !$index}" data-slide-number="{{!$index}}" ng-click="onChangeDetector($index)">
+																			<img alt="Book Image">
 																		</div>
 																	</div>
 																	<a class="left carousel-control" href="#booksBundlePackageModalCarousel" data-slide="prev">
@@ -508,8 +508,8 @@
 																</div>
 																<div class="row" style="margin: 0; padding-left: 3%;">
 																  <div class="col-sm" ng-repeat="bookImageKey in bookImagesOrder track by $index" style="margin-bottom: 10px;">
-																	<a data-target="#booksBundlePackageModalCarousel" data-slide-to="{{!$index}}" ng-class="{active: !$index}" class="side-thumbnails">
-																		<img src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image" width="50px" height="auto">
+																	<a class="book-modal-image" data-target="#booksBundlePackageModalCarousel" data-slide-to="{{!$index}}" ng-class="{active: !$index}" class="side-thumbnails">
+																		<img alt="Book Image" width="50px" height="auto">
 																	</a>																		
 																  </div>
 																</div>

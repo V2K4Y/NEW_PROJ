@@ -380,8 +380,8 @@
 																<!-- {{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}} -->
 																<div id="booksBundlePackageModalCarousel" class="carousel slide" data-interval="false" style="width: 84%;">
 																	<div class="carousel-inner">
-																		<div ng-repeat="bookImageKey in bookImagesOrder track by $index" class="item" ng-class="{'active': !$index}" data-slide-number="{{!$index}}" ng-click="onChangeDetector($index)">
-																			<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image">
+																		<div ng-repeat="bookImageKey in bookImagesOrder track by $index" class="item book-modal-main-image" ng-class="{'active': !$index}" data-slide-number="{{!$index}}" ng-click="onChangeDetector($index)">
+																			<img alt="Book Image">
 																		</div>
 																	</div>
 																	<a class="left carousel-control" href="#booksBundlePackageModalCarousel" data-slide="prev">
@@ -395,8 +395,8 @@
 																</div>
 																<div class="row" style="margin-right: -15px; padding-left: 5%; overflow-y: scroll;">
 																  <div class="col-sm" ng-repeat="bookImageKey in bookImagesOrder track by $index" style="margin-bottom: 10px;">
-																	<a data-target="#booksBundlePackageModalCarousel" data-slide-to="{{!$index}}" ng-class="!$index !==0 ? 'active' : ''" class="side-thumbnails">
-																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImageKey]}}" alt="Book Image" width="75px" height="auto">
+																	<a class="book-modal-image" data-target="#booksBundlePackageModalCarousel" data-slide-to="{{!$index}}" ng-class="!$index !==0 ? 'active' : ''" class="side-thumbnails">
+																		<img alt="Book Image" width="75px" height="auto">
 																	</a>																		
 																  </div>
 																</div>
@@ -412,7 +412,7 @@
 														<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#modal_book_desc">
-																<span class="info-icon">
+																<span class="info-icon" ng-click="loadBookImages()">
 																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																</span>
 															</div>
@@ -429,7 +429,7 @@
 														</div>												
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#modal_book_desc">
-																<span class="more-info-validity" style="left: 270px;">
+																<span class="more-info-validity" ng-click="loadBookImages()" style="left: 270px;">
 																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																</span>
 															</div>
