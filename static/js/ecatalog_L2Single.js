@@ -396,7 +396,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							};
 						} else {
 							$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === $scope.selectedBookPack.id)[0];
-							$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);
+							$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);	
 						}
 						getSelectedPackageName();
 					}
@@ -902,6 +902,24 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		} </script>`;
 		$scope.schemaGenerated = true;
 		$("head").append(a);
+	};
+
+	//This method loads the books only when the modal is opened. Not at the page load. Objective - Increase page performance.
+	$scope.loadBookImages = () => {
+		$('.book-modal-image img').each((index, item) => {
+			let key = $scope.bookImagesOrder[index];
+			//Do not show the minified image if the index is 0. Rather go to the full version.
+			if(index === 0){ key = 'cover_page_image'; }
+			let img_url = $scope.book_project_url + $scope.selectedBookPack.imageUrlsJson[key];
+			$(item).attr('src',`${img_url}`);
+		});
+		$('.book-modal-main-image img').each((index, item) => {
+			let key = $scope.bookImagesOrder[index];
+			//Do not show the minified image if the index is 0. Rather go to the full version.
+			if(index === 0){ key = 'cover_page_image'; }
+			let img_url = $scope.book_project_url + $scope.selectedBookPack.imageUrlsJson[key];
+			$(item).attr('src',`${img_url}`);			
+		});
 	};
 
 	let getRangeValue = function (min, max) {
