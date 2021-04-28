@@ -79,6 +79,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let article_count_html = ``;
             let show_btn_html = ``;
             let show_article_in_slide_html = '';
+            let article_last_updated_html = l2_info[6] ?  `<div class="small text-muted">Last Updated : ${getTimeDifferenceFromCurrentTime(l2_info[6])}</div></td>` : '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
                 edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
@@ -91,7 +92,10 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             html += `
                 <tr>
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
-                    <td class="align-middle" id="l2_location_${l2_info[3]}">${l2_info.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
+                    <td class="align-middle" id="l2_location_${l2_info[3]}">
+                        <div>${l2_info.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</div>
+                        ${article_last_updated_html}
+                    </td>
                     ${article_count_html}
                     <td class="align-middle">
                         ${show_btn_html}
@@ -1072,8 +1076,8 @@ function getStandardDate(date) {
 
 function getTimeDifferenceFromCurrentTime(date) {
     date = getStandardDate(date);
-    var difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
-    var unit_val = 0;
+    let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    let unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
         return `${unit_val} second${unit_val > 1 ? 's':''} ago`;

@@ -4986,20 +4986,20 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 # This code block executes in case of priviledge client and sends data of all the L2s
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually
+                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually, MAX(EEAD.last_update::TEXT) AS last_update
                         FROM eg_exams AS L2
                         INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                         INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                         LEFT JOIN eg_l2_exam_article_data AS EEAD ON EEAD.l2_id = L2.ID
                         %s
                         GROUP BY L2.ID, L1.ID, L0.ID
-                        ORDER BY article_count DESC
+                        ORDER BY last_update DESC NULLS LAST
                         LIMIT %s OFFSET %s;
                         ''' % (mod_optional_q, max_items_per_page, offset)
                     res = await connection.fetch(q, *optional_q_args)
 
                 response_ds['priviledge_client'] =  True
-                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually']] for _ in res]
+                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually'], _['last_update']] for _ in res]
 
             else:
                 # Below code block executes in case of other WL clients and follows old convention of sending JSON files location.
