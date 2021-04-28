@@ -1475,20 +1475,27 @@ class TaxonomyCreateL5(BaseHandler):
             l2_id = int(self.get_argument('l2_id'))
             l3_id = int(self.get_argument('l3_id'))
             tag_id = int(self.get_argument('tag_id'))
+            question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
             difficulty_level = self.get_argument('difficulty_level', None)
             lang_supported = int(self.get_argument('lang_supported'))
             optional_q, optional_q_args = list(), list()
             optional_argument_start_idx = 3
 
+            # CASE: Selective Level 2 exams
+            if question_from_selected_l2_ids:
+                question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
+                q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
+
             # CASE: difficulty_level
             if difficulty_level:
                 difficulty_level = int(difficulty_level)
-                q = "difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(difficulty_level)
 
             # CASE: l2_id
             q_ids = await self.getUsedTopicTaggedQid(l2_id, l3_id, tag_id)
-            q = "q_id != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
+            q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(q_ids)
                 
             # Merge the cases
@@ -1499,13 +1506,35 @@ class TaxonomyCreateL5(BaseHandler):
                 # In below query we are grouping by q_id so that same question ids don't get counted twice.
                 q = '''
                     SELECT COUNT(1) OVER()
-                    FROM eg_global_question_tag_mapping
-                    WHERE que_topic_id = $1 AND lang_id = $2 %s
+                    FROM eg_global_question_tag_mapping EGQTM
+                    INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
+                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
                     GROUP BY q_id;
                     ''' % mod_optional_q
                 que_count = await connection.fetchval(q, tag_id, lang_supported, *optional_q_args)
             que_count = que_count if que_count is not None else 0
             return self.write_api_response(que_count)
+
+        elif action == 'get_l2_exams':
+            # This action is used to search the Level 2 exams from table "eg_exams"
+            keyword = self.get_argument('keyword')
+            # Empty keyword check
+            if not keyword:
+                return self.write_api_response("", False, "No keyword provided")
+
+            primary_search_keyword = await self.sanitize_input(keyword)
+            primary_search_keyword = primary_search_keyword.strip()
+            if len(primary_search_keyword) < 3:
+                return self.write_api_response("", False, "Keyword should be atleast 3 characters in length")
+
+            primary_search_keyword = '%'+primary_search_keyword.lower()+'%'
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE level = 2 and exam_name ILIKE $1;'
+                match_l2_exams = await connection.fetch(q, primary_search_keyword)
+
+            # Create and return API response
+            response_ds = [{"id": _['id'], "text": _['exam_name']} for _ in match_l2_exams]
+            return self.write_api_response(response_ds)
 
     @userLevel7
     async def post(self):
@@ -1535,8 +1564,8 @@ class TaxonomyCreateL5(BaseHandler):
 
         TODO: Move all the un-balanced keys to columns. This will help to sort tests into based from Database level
         '''
-
         mode = self.get_body_argument('mode', None)
+
 
         if mode == 'test_by_question_topic':
             lang_supported = int(self.get_body_argument('lang_supported'))
@@ -1546,6 +1575,7 @@ class TaxonomyCreateL5(BaseHandler):
             L3_id = int(body_arguments['L3'])
             del body_arguments['mode']
             L4_id = body_arguments['L4']
+            question_from_selected_l2_ids = list()
 
             # CHECK 1: L4 id should be numeric 
             if not L4_id.isdigit():
@@ -1569,6 +1599,9 @@ class TaxonomyCreateL5(BaseHandler):
             sect_index = 0
             question_tags_count = 0
             while True:
+                selected_l2_exams = "selected_l2_exams_%s" % (sect_index + 1)    #selected_l2_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
+                if selected_l2_exams in self.request.arguments:
+                    question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
                 temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
                 que_tag = self.get_body_argument('que_tags_%s' % question_tags_count, None)
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
@@ -1587,23 +1620,28 @@ class TaxonomyCreateL5(BaseHandler):
                 # CASE: difficulty_level
                 if difficulty_level.isdigit():
                     difficulty_level = int(difficulty_level)
-                    q = "difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
+                    q = "EGQTM.difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
                     optional_q.append(q); optional_q_args.append(difficulty_level)
 
                 # CASE: l2_id
                 q_ids = await self.getUsedTopicTaggedQid(L2_id, L3_id, que_tag)
-                q = "q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
+                q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
                 optional_q.append(q); optional_q_args.append(q_ids)
+
+                if question_from_selected_l2_ids:
+                    q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_arguments_start_idx)
+                    optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
 
                 optional_q = ' AND '.join(optional_q)
                 mod_optional_q = " AND %s" % optional_q if optional_q else ""
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT DISTINCT ON (q_id)
-                            l5_id, sec_id, q_id
-                        FROM eg_global_question_tag_mapping
-                        WHERE que_topic_id = $1 AND lang_id = $2 %s
+                        SELECT DISTINCT ON (EGQTM.q_id)
+                            EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
+                        WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
                         LIMIT $3;
                         ''' % mod_optional_q
                     db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
@@ -5096,12 +5134,11 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     q = '''
                         UPDATE eg_l2_exam_article_data
                         SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = ANY($2::INT[])
+                        WHERE ID = ANY($2::INT[]);
                         ''' 
                     await connection.execute(q, article_visibility, article_ids)
-                    return self.write_api_response("", msg="Status Updated")
-                return self.write_api_response("", False, "Something went wrong.")
-                          
+                return self.write_api_response("", msg="Status Updated")
+
         elif action == 'update_exampage_details':
             def saveFile(l2_id, DS):
                 path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
