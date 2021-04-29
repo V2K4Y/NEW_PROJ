@@ -376,6 +376,38 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							pack: rawMultiTypeBundlePackage.pi_packages[rawMultiTypeBundlePackage.pi_packages.length-1]
 						}
 					}
+					
+					//Variables to store the previous value of the ids
+					let prevTest = $scope.selectedTsPack.id;
+					let prevBook =  $scope.selectedBookPack.id;
+					let prevMockTest = $scope.selectedPiPack.id;
+
+					//Detecting checkbox state in the following functions
+					$scope.onClickTestCheckbox = () => {
+						if(!$('.test-checkbox').is(':checked')) {
+							$scope.selectedTsPack.id = 0;
+						} else {
+							$scope.selectedTsPack.id = prevTest;
+						}
+						$scope.onChangeTsPack();
+					};
+					$scope.onClickBookCheckbox = () => {
+						if(!$('.book-checkbox').is(':checked')) {
+							$scope.selectedBookPack.id = 0;
+						} else {
+							$scope.selectedBookPack.id = prevBook;
+						}
+						$scope.onChangeBookPack();
+					};
+					$scope.onClickMockInterviewCheckbox = () => {
+						if(!$('.mock-interview-checkbox').is(':checked')) {
+							$scope.selectedPiPack.id = 0;
+						} else {
+							$scope.selectedPiPack.id = prevMockTest;
+						}
+						$scope.onChangePiPack();
+					};
+
 					//Seeking the packages selected by the user and displaying on the checkout section
 					let getSelectedPackageName = () => {
 						let active_packages_arr = [];
@@ -391,14 +423,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.active_packages = active_packages_arr.join(" + ");
 					}
 					getSelectedPackageName();
+
 					//For any change in the test series series select tag
 					$scope.onChangeTsPack = () => {
 						if ($scope.selectedTsPack.id === 0) {
+							$('.test-checkbox').prop('checked', false);
 							$scope.selectedTsPack = {
 								id: 0,
 								pack: []
 							};
 						} else {
+							$('.test-checkbox').prop('checked', true);
+							prevTest = $scope.selectedTsPack.id;
 							$scope.selectedTsPack.pack = $scope.tsBundlePackageArray.filter(package => package[3] === $scope.selectedTsPack.id)[0];
 						}
 						getSelectedPackageName();
@@ -406,12 +442,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					//For any change in the book pack select tag
 					$scope.onChangeBookPack = () => {
 						if ($scope.selectedBookPack.id === 0) {
+							$('.book-checkbox').prop('checked', false);
 							$scope.selectedBookPack = {
 								id: 0,
 								pack: [],
 								imageUrlsJson: {}
 							};
 						} else {
+							$('.book-checkbox').prop('checked', true);
+							prevBook = $scope.selectedBookPack.id;
 							$scope.selectedBookPack.pack = rawMultiTypeBundlePackage.books.filter(package => package[0] === $scope.selectedBookPack.id)[0];
 							$scope.selectedBookPack.imageUrlsJson = JSON.parse($scope.selectedBookPack.pack[3]);	
 						}
@@ -420,11 +459,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					//For any change in the pi pack series select tag
 					$scope.onChangePiPack = () => {
 						if ($scope.selectedPiPack.id === 0) {
+							$('.mock-interview-checkbox').prop('checked', false);
 							$scope.selectedPiPack = {
 								id: 0,
 								pack: []
 							};
 						} else {
+							$('.mock-interview-checkbox').prop('checked', true);
+							prevMockTest = $scope.selectedPiPack.id;
 							$scope.selectedPiPack.pack = rawMultiTypeBundlePackage.pi_packages.filter(package => package[0] === $scope.selectedPiPack.id)[0];
 						}
 						getSelectedPackageName();

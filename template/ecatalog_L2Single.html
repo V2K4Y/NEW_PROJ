@@ -306,8 +306,13 @@
 											</div>
 											<div class="row" style="text-align: center; justify-content: center; display: flex; width: 100%;">
 												<div class="col-xs-12 menu-display" ng-class="selectedTsPack.id === 0 ? 'menu-display-unselected' : ''" style="margin: 0 -6px 5px 23px;">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickTestCheckbox()">
+															<input class="regular-checkbox test-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
 													<a class="thumbnail">
-														<i ng-if="selectedTsPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 														<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#test_series_modal_product_desc">
@@ -324,7 +329,7 @@
 														</div>
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#test_series_modal_product_desc">
-																<span class="more-info-validity" style="left: 247px;">
+																<span class="more-info-validity" style="left: 302px;">
 																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																</span>
 															</div>
@@ -332,7 +337,6 @@
 														<label for="test_package" class="menu-label">
 															Validity
 															<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeTsPack()" ng-model="selectedTsPack.id">
-																<option ng-value="0">Select Validity</option>
 																<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray">{{!bundlePkg[2]}} days</option>
 															</select>
 														</label>
@@ -407,8 +411,13 @@
 											</div>
 											<div ng-if="bundlePackage.books.length !== 0" class="row sections-content">
 												<div style="margin: 0 -6px 5px 23px;" ng-class="selectedBookPack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickBookCheckbox()">
+															<input class="regular-checkbox book-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
 													<a class="thumbnail">
-														<i ng-if="selectedBookPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 														<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#modal_book_desc">
@@ -429,14 +438,13 @@
 														</div>												
 														<div data-toggle="tooltip" title="Test Series Details">
 															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#modal_book_desc">
-																<span class="more-info-validity" ng-click="loadBookImages()" style="left: 270px;">
+																<span class="more-info-validity" ng-click="loadBookImages()" style="left: 325px; top:36px;">
 																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																</span>
 															</div>
 														</div>
 														<label for="test_package" class="menu-label">
 															<select name="book_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id">
-																<option ng-value="0">Select {{!bundlePackName + " "}} Book</option>
 																<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books">{{!bookPackage[1]}}</option>
 															</select>
 														</label>
@@ -461,8 +469,13 @@
 											</div>
 											<div ng-if="bundlePackage.pi_packages.length !== 0" class="row sections-content">
 												<div style="margin: 0 -6px 0px 23px;" ng-class="selectedPiPack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickMockInterviewCheckbox()">
+															<input class="regular-checkbox mock-interview-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
 													<a class="thumbnail">
-														<i ng-if="selectedPiPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 														<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
 													</a>
 													<div class="details-container">
@@ -472,13 +485,12 @@
 														</div>
 														<label name="pi_package" class="menu-label">
 															<select name="pi_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangePiPack()" ng-model="selectedPiPack.id">
-																<option ng-value="0">Select Mock Sessions</option>
 																<option ng-value={{!piPackage[0]}} ng-repeat="piPackage in bundlePackage.pi_packages">{{!piPackage[1]}} Sessions</option>
 															</select>
 														</label>
 													</div>
-													<div class="price-container" style="width: 58%;">
-														<div class="inner-price-div" style="width: 57%;">
+													<div class="price-container" style="width: 51%;">
+														<div class="inner-price-div" style="width: 69%;">
 															<p>
 																₹ {{!selectedPiPack.pack[2] || '0'}}
 															</p>
@@ -500,12 +512,12 @@
 												</div>
 												<div style="display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; width: 60%;">
 													<div style="display: flex; font-weight: 900; border-bottom: 2px dashed darkgrey; margin: 3% 0 3% 0; padding-bottom: 3%;">
-														<h5 style="width: 38%; text-align: left; font-size: 1.2rem;">Sub Total</h5>
+														<h5 style="width: 39.5%; text-align: left; font-size: 1.2rem;">Sub Total</h5>
 														<h5 style="width: 29%; text-align: left; font-size: 1.2rem;">₹ {{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] || '0'}}</h5>
 														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-₹{{!selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] || '0'}}</h5>
 													</div>
 													<div style="display: flex; font-size: 1.5rem; font-weight: 700; margin: 0 0 1% 0;">
-														<h5 style="width: 38%; text-align: left;font-size: 1.6rem; font-weight: 900;">TOTAL AMOUNT</h5>
+														<h5 style="width: 39.5%; text-align: left;font-size: 1.6rem; font-weight: 900;">TOTAL AMOUNT</h5>
 														<h5 style="color: #57bd69; width: 29%; font-size: 1.6rem; font-weight: 900; text-align: left;">₹ {{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] || '0'}}</h5>
 														<p style="width: 30%; text-align: right; padding-right: 5px;" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0">
 															<button type="button" class="btn" style="color:white; background-color: #57bd69;" ng-click="redirectBundlePack()" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'>Checkout</button>												
