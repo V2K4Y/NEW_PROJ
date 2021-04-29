@@ -143,7 +143,7 @@ async def main():
             # If client folder not exists then make a folder
             if not os.path.exists(wl_client_dir):
                 os.mkdir(wl_client_dir)
-            main_sitemap_base_link = '/%s/%s' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
+            main_sitemap_base_link = '/%s/%s/sitemaps' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
             main_sitemap_dir = child_sitemap_dir = '%s/sitemaps' % wl_client_dir
             child_sitemap_base_link = '%s/%s/sitemaps' % (os.getenv('WHITELABEL_CLIENT_MEDIA_PATH'), client_folder)
             if not os.path.exists(main_sitemap_dir):
