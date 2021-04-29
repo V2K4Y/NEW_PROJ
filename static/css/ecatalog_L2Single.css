@@ -1613,13 +1613,6 @@ cursor: pointer;
   color:#b32726; 
   font-weight: 600;
 }
-.green-tick-icon {
-  position: absolute;
-  right: -3px;
-  top: -1px;
-  background-color: #fff;
-  color:#57bd69;
-}
 .unselect {
   cursor: pointer;
   border: 2px solid #838783 !important;
@@ -1666,7 +1659,7 @@ cursor: pointer;
   height: 120px;
   display: flex;
   align-items: center;
-  margin: 20px 20px 20px 0;
+  margin: 15px 20px 15px 0;
   padding: 2px;
   border: 2px dashed darkgrey !important;
   border-radius: 1.1rem;
@@ -1679,7 +1672,7 @@ cursor: pointer;
   flex-direction: column;
   padding-top: 38px;
   text-align: left;
-  width: 25%;
+  width: 29%;
 }
 .more-info-validity {
   font-weight: bold;
@@ -1694,7 +1687,7 @@ cursor: pointer;
   display: flex;
   flex-direction: row-reverse;
   height: 100%;
-  width: 41%;
+  width: 26%;
   align-items: center;
   position:relative;
 }
@@ -1715,7 +1708,8 @@ cursor: pointer;
   font-weight: bold;
   font-size:11px; 
   position:absolute; 
-  top:115px; left:115px; 
+  top:112px;
+  left:175px; 
   font-size: 15px; 
   color:black;
 }
@@ -1736,7 +1730,7 @@ cursor: pointer;
   display:flex; 
   flex-direction:column; 
   height:100%; 
-  width: 17%;
+  width: 23%;
   text-align: right; 
   align-content:flex-end; 
   justify-content: center;
@@ -1754,7 +1748,135 @@ cursor: pointer;
 .width-seventy {
   max-width: 70%;
 }
-
+.radio_check_box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 15px;
+  margin-right: 2%;
+}
+.regular-checkbox {
+-webkit-appearance: none;
+background-color: #fafafa;
+border: 1px solid #2ab381;
+padding: 9px;
+border-radius: 50%;
+display: inline-block;
+position: relative;
+}
+/* Styling Checkbox Starts */
+.checkbox-label {
+  display: block;
+  position: relative;
+  margin: auto;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 24px;
+  height: 24px;
+  width: 24px;
+  clear: both;
+}
+.checkbox-label input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkbox-label .checkbox-custom {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  height: 24px;
+  width: 24px;
+  background-color: transparent;
+  border-radius: 5px;
+  border: 2px solid #FFFFFF;
+}
+.checkbox-label input:checked ~ .checkbox-custom {
+  background-color: #FFFFFF;
+  border-radius: 5px;
+  -webkit-transform: rotate(0deg) scale(1);
+  -ms-transform: rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1);
+  opacity:1;
+  border: 2px solid gray;
+}
+.checkbox-label .checkbox-custom::after {
+  position: absolute;
+  content: "";
+  left: 12px;
+  top: 12px;
+  height: 0px;
+  width: 0px;
+  border-radius: 5px;
+  border: 2px solid #2ab381;
+  border-width: 0 3px 3px 0;
+  -webkit-transform: rotate(0deg) scale(0);
+  -ms-transform: rotate(0deg) scale(0);
+  transform: rotate(0deg) scale(0);
+  opacity:1;
+}
+.checkbox-label input:checked ~ .checkbox-custom::after {
+-webkit-transform: rotate(45deg) scale(1);
+-ms-transform: rotate(45deg) scale(1);
+transform: rotate(45deg) scale(1);
+opacity:1;
+left: 8px;
+top: 3px;
+width: 6px;
+height: 12px;
+border: 2px solid #2ab381;
+border-width: 0 2px 2px 0;
+background-color: transparent;
+border-radius: 0;
+}
+/* For Ripple Effect */
+.checkbox-label .checkbox-custom::before {
+  position: absolute;
+  content: "";
+  left: 10px;
+  top: 10px;
+  width: 0px;
+  height: 0px;
+  border-radius: 5px;
+  border: 2px solid #FFFFFF;
+  -webkit-transform: scale(0);
+  -ms-transform: scale(0);
+  transform: scale(0);	
+}
+.checkbox-label input:checked ~ .checkbox-custom::before {
+  left: -3px;
+  top: -3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  -webkit-transform: scale(3);
+  -ms-transform: scale(3);
+  transform: scale(3);
+  opacity:0;
+  z-index: 999;
+}
+/* Style for Circular Checkbox */
+.checkbox-label .checkbox-custom.circular {
+  border-radius: 50%;
+  border: 1px solid gray;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular {
+  border-radius: 50%;
+  border: 1px solid #2ab381;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular::after {
+  border: solid #2ab381;
+  border-width: 0 2px 2px 0;
+}
+.checkbox-label input:checked ~ .checkbox-custom.circular::before {
+  border-radius: 50%;
+}
+.checked_box {
+  border: 1px solid #2ab381;
+}
+.unchecked_box {
+  border: none;
+}
 /* Hide footer to improve CLS score */
 footer {
   display: none;
