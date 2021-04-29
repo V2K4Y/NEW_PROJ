@@ -218,7 +218,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.sub_data = $scope.all_test.L3[0];
 						$scope.toggle_div($scope.sub_data.name);
 					}
-					angular.element('#testseries_container').show();
+					$('#quiz_cointaoner').show(50);
+					$('#testseries_container').show(100);
+					$('#about').show(100);
+					$('#about_exam').show(100);
+					$('#no_pack_msg').show(100);
+					$('.tsP_package').show(100);
 					$timeout(function() {
 						$scope.main_min_height = ($(".snaks_sidebar_fixed").height() + 30) + 'px';
 					}, 500);

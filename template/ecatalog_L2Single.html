@@ -88,7 +88,7 @@
 		</div>
 	</div>
 	<div class="container" ng-show="show_quizes_section">
-		<div class="row">
+		<div class="row" style="display: none;" id="quiz_cointaoner">
 			{% if r_data['id'] == 1 %}	
 			<div class="quiz_heading">
 				<a ng-bind="vernacularStaticTextContent['quizzes']" style="text-decoration: none;"></a>
@@ -210,7 +210,7 @@
 		</div>
 		<div style="height: 50px;" id="footer"></div>
 	</div>
-	<div class="container" id='about' ng-if="about_exam_data.length > 0">
+	<div class="container" id='about' ng-if="about_exam_data.length > 0" style="display: none;">
 		<div class="exam_course_pattern_start" ng-style="{'min-height':main_min_height}">
 			<div class="tspattern_desktop_view" id="about_exam">
 				<div class="col-xs-12 col-sm-4 col-md-3 sidebarWrap" id="side_bar_about_exam">
@@ -239,13 +239,13 @@
 			</div>
 		</div>
 	</div>
-	<div class="container" ng-if="about_exam_data.length === 0">
+	<div class="container" ng-if="about_exam_data.length === 0" id="about_exam" style="display: none;">
 		<div id="about_exam">
 		</div>
 	</div>
 	{% if r_data['id'] not in [122, 135, 137, 138, 141, 258, 329, 379, 421] %}
-	<div id="unlockTest">&nbsp;</div>
-	<div class="row testSunlock">
+	<div class="row testSunlock" id="no_pack_msg" style="display: none;">
+		<div id="unlockTest">&nbsp;</div>
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
 			<div ng-if="ajaxLoadingPk && !noPackMsg">
 				<h2 class="text-primary text-center" ng-bind='vernacularStaticTextContent["more_text_block"][3]'></h2>
@@ -255,7 +255,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="tsP_package" ng-if="pk && !ajaxLoadingPk && host_name !== 'testseries.prepp.in'">
+	<div class="tsP_package" ng-if="pk && !ajaxLoadingPk && host_name !== 'testseries.prepp.in'" style="display: none;">
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
