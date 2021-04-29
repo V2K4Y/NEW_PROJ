@@ -2310,4 +2310,8 @@ and (max-device-width : 736px) {
   width: 100%;
   margin: 0 0 34px;
   position: relative;
-}   
+} 
+
+footer {
+  display: none;
+}

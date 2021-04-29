@@ -508,7 +508,7 @@ body {
 
 .TSeries_Breadcrumb {
   background-color: #495271;
-  display: none;
+  /* display: none; */
 }
 /*breadcrumb start*/
 ul.TS_breadcrumb_div {
@@ -1367,8 +1367,6 @@ cursor: pointer;
 }
 
 .TS_head_bg {
-  background: url(../images/slice_bg.png) no-repeat;
-  background-size: cover;
   padding: 15px 0;
  }
  .exam_course_heading {
@@ -1755,4 +1753,9 @@ cursor: pointer;
 }
 .width-seventy {
   max-width: 70%;
+}
+
+/* Hide footer to improve CLS score */
+footer {
+  display: none;
 }

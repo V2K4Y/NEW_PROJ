@@ -122,6 +122,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
 	$scope.active_packages = '';
+	// Improve CLS score
+	$scope.exam_stat = {
+		tests_available: 0,
+		tests_taken: 0,
+		students: 0
+	};
 	const observer = lozad();
     observer.observe();
 
@@ -175,6 +181,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				data = data.result.data;
 				if (subject_name == "all") {
 					$scope.all_test = data;
+					$scope.exam_stat = {
+						tests_available: $scope.all_test.tests_available,
+						tests_taken: $scope.all_test.tests_taken,
+						students: $scope.all_test.students
+					};
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length>0)
 					{
@@ -194,6 +205,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 							}
 						}
 					}
+					$('.exam_course_pattern').show(100);
+					$('.mobExm_tab').show(200);
+					$('.tsP_package').show(300);
+					$('.mobEx_testSeies_media_coverage').show(300);
+					$('.mobEx_testSeies_ExamName').show(300);
+					$('footer').slideDown(300);
 				}
 				else {
 					var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);

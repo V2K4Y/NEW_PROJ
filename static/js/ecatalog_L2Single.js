@@ -142,6 +142,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
 	$scope.host_name = window.location.host;
+	// Improve CLS score
+	$scope.exam_stat = {
+		tests_available: 0,
+		tests_taken: 0,
+		students: 0
+	};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
 	} 
@@ -186,6 +192,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.show_individually = data.show_article_individually;
 				if (subject_name === "all") {
 					$scope.all_test = data;
+					$scope.exam_stat = {
+						tests_available: $scope.all_test.tests_available,
+						tests_taken: $scope.all_test.tests_taken,
+						students: $scope.all_test.students
+					};
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length > 0) {
 						$scope.show_quizes_section = true;
@@ -207,10 +218,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						$scope.sub_data = $scope.all_test.L3[0];
 						$scope.toggle_div($scope.sub_data.name);
 					}
+					angular.element('#testseries_container').show();
 					$timeout(function() {
 						$scope.main_min_height = ($(".snaks_sidebar_fixed").height() + 30) + 'px';
 					}, 500);
 					$scope.setSideBarPosition();
+					angular.element('footer').slideDown(500);
 				}
 				else {
 					let index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === subject_name);
