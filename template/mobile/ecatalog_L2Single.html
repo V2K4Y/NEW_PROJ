@@ -60,26 +60,26 @@
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent["start_free_test"]'></button>
 							</div>
 							<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
-									<b ng-bind="all_test.tests_available.toLocaleString('en-IN')"></b>
+									<b ng-bind="exam_stat.tests_available.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][0]'></p>
 							</div>
 							{% if r_data['id'] not in [276, 279] %}
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<b ng-bind="all_test.tests_taken.toLocaleString('en-IN')"></b>
+									<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<b ng-bind="adjustStudentCount(all_test.students)"></b>
+									<b ng-bind="adjustStudentCount(exam_stat.students)"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'></p>
 							</div>
 							{% end %}
 					</div>
 			</div>
 	</div>
-		<div class="mobExm_tab" ng-if="false">
+		<div class="mobExm_tab" ng-if="false" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
 			<button class="mobExm_tablink" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" ng-class="((sub_data.name == x.name) ? 'active' : '')"></button>
 		</div>
-		<div class="exam_course_pattern">
+		<div class="exam_course_pattern" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
 			<div class="container">
 				<div class="row exam_course_pattern_start">
 					<div class="tspattern_desktop_view">
@@ -256,7 +256,7 @@
 		<div ng-if="noPackMsg">
 			<h2 class="text-center" ng-bind="noPackMsg"></h2>
 		</div>
-		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk">
+		<div class="tsP_package" ng-if="pk && !ajaxLoadingPk" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
 				<div class="container">
 					<div class="row" id="package_section">
 						<div class="col-xs-12 col-sm-12 col-md-12">
@@ -621,7 +621,7 @@
 		</div>
 		{% end %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="mobEx_testSeies_media_coverage">
+		<div class="mobEx_testSeies_media_coverage" style="display: none;">
 			<div class="container mobEx_tst_media_coverage">
   				<div class="row">
 	  				<div class="col-md-12">
@@ -659,7 +659,7 @@
   				</div>
   			</div>
 		</div>
-		<div class="mobEx_testSeies_ExamName">
+		<div class="mobEx_testSeies_ExamName" style="display: none;">
 		  	<div class="container mobEx_tst_media_coverage">
 		  		<div class="row">
 		  			<div class="col-md-12">

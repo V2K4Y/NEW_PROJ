@@ -138,21 +138,21 @@
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     {% end %}
-    <header ng-controller="MenuCtrl" ng-init="load()">
+    <header ng-controller="MenuCtrl" ng-init="load()" {% if r_data.get('whitelabel_priviledge_client') %} style="margin-bottom: 150px;" {% end %}>
         {% block header %}
         {% if not r_data.get('hide_header_menu_and_popup')  %}
         <div class="TS_mob_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
-            <div class="mob_app_Div">
+            <div class="mob_app_Div" style="display: block;">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
-                        <img data-src="static/images/Edugorilla-app-logo1.png" class="img-responsive lozad" alt="app_logo">
+                        <img src="static/images/Edugorilla-app-logo1.png" class="img-responsive" alt="app_logo">
                     </div>
                     <div class="AppDesp-text">
                         <h4 class="App_text1">Get the App and Start practicing!</h4>
-                        <p class="App_text2" ng-bind="examsCount"></p>
+                        <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
                         <div class="AppDesp-rating">
-                            <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad" alt="rating"><span class="AppRate-count">(4.8)</span>
+                            <img src="static/images/Edugorilla-app-rating.png" class="img-responsive" alt="rating"><span class="AppRate-count">(4.8)</span>
                             <a href="intent://edugorilla/#Intent;scheme=testseries;package=com.app.testseries.edugorilla;S.browser_fallback_url=https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en;end" class="get_AppLink">Get now</a>
                         </div>
                     </div>
@@ -170,7 +170,7 @@
                     </div>
                     <div class="AppDesp-text">
                         <h4 class="App_text1">Get the App and Start practicing!</h4>
-                        <p class="App_text2" ng-bind="examsCount"></p>
+                        <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
                         <div class="AppDesp-rating">
                             <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad" alt="rating"><span class="AppRate-count">(4.8)</span>
                             <a href="{{ r_data['android_main_app_url'] }}" class="get_AppLink">Get now</a>
