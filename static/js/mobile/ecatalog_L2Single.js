@@ -468,6 +468,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 				// Slider related to the package information
 				$timeout(function(){
+					$('.tsP_package').show(100);
 					if ($('#Nhm_content')[0].scrollWidth > $('#Nhm_content')[0].clientWidth) {
 						$('#right-button').parent().show();
 					}
