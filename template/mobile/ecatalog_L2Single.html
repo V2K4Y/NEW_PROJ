@@ -300,12 +300,17 @@
 														<div class="col-xs-12 col-md-12" style="padding: 5px;">
 															<div class="category-container" ng-class="selectedTsPack.id === 0 ? 'unselected-category-container' : ''">
 																<div class="left-category-container">
+																	<div class="radio_check_box">
+																		<label class="checkbox-label" ng-click="onClickTestCheckbox()">
+																			<input class="regular-checkbox test-checkbox" type="checkbox" checked="checked" autocomplete="off">
+																			<span class="checkbox-custom circular"></span>
+																		</label>
+																	</div>
 																	<a class="thumbnail mob-thumbnail">
-																		<i ng-if="selectedTsPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
 																	</a>
 																	<div data-toggle="tooltip" title="Test Series Details">
-																		<div style="cursor: pointer; font-size: small; top: 75%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
+																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
 																			<span class="more-info-validity">
 																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																			</span>
@@ -330,7 +335,6 @@
 																	<label for="test_package" class="menu-label">
 																		Validity
 																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeTsPack()" ng-model="selectedTsPack.id" style="padding: 0; padding-left: 3px; color: #333333;">
-																			<option ng-value="0">Select Tests</option>
 																			<option ng-value="{{!bundlePkg[3]}}" ng-repeat="bundlePkg in tsBundlePackageArray"><strong>{{!bundlePkg[2]}} days</strong></option>
 																		</select>
 																	</label>
@@ -351,12 +355,17 @@
 														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.books.length !== 0" style="padding: 5px;">
 															<div class="category-container" ng-class="selectedBookPack.id === 0 ? 'unselected-category-container' : ''">
 																<div class="left-category-container">
+																	<div class="radio_check_box">
+																		<label class="checkbox-label" ng-click="onClickBookCheckbox()">
+																			<input class="regular-checkbox book-checkbox" type="checkbox" checked="checked" autocomplete="off">
+																			<span class="checkbox-custom circular"></span>
+																		</label>
+																	</div>
 																	<a class="thumbnail mob-thumbnail">
-																		<i ng-if="selectedBookPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
 																	</a>
 																	<div data-toggle="tooltip" title="Books Details">
-																		<div style="cursor: pointer; font-size: small; top: 75%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
+																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
 																			<span class="more-info-validity" ng-click="loadBookImages()">
 																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
 																			</span>
@@ -380,7 +389,6 @@
 																	</div>
 																	<label for="test_package" class="menu-label">
 																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
-																			<option ng-value="0">Select Books</option>
 																			<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books"><strong>{{!bookPackage[1]}}</strong></option>
 																		</select>
 																	</label>
@@ -401,8 +409,13 @@
 														<div class="col-xs-12 col-md-12" ng-if="bundlePackage.pi_packages.length !== 0" style="padding:5px;">
 															<div class="category-container" ng-class="selectedPiPack.id === 0 ? 'unselected-category-container' : ''">
 																<div class="left-category-container">
+																	<div class="radio_check_box">
+																		<label class="checkbox-label" ng-click="onClickMockInterviewCheckbox()">
+																			<input class="regular-checkbox mock-interview-checkbox" type="checkbox" checked="checked" autocomplete="off">
+																			<span class="checkbox-custom circular"></span>
+																		</label>
+																	</div>
 																	<a class="thumbnail mob-thumbnail">
-																		<i ng-if="selectedPiPack.id !== 0" class="fa fa-check-circle fa-lg green-tick-icon"></i>
 																		<img src="{{ static_url('images/L2BundlePackage/pi_pack.png') }}" alt="pi_pack">
 																	</a>
 																</div>
@@ -413,9 +426,8 @@
 																			{{!selectedPiPack.pack[1] || '0'}} Sessions
 																		</div>
 																	</div>
-																	<label for="test_package" class="menu-label" style="margin-top: 32%;">
+																	<label for="test_package" class="menu-label" style="margin-top: 13%;">
 																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangePiPack()" ng-model="selectedPiPack.id" style="padding: 0; padding-left: 3px; color: #333333;">
-																			<option ng-value="0">Select Sessions</option>
 																			<option ng-value={{!piPackage[0]}} ng-repeat="piPackage in bundlePackage.pi_packages"><strong>{{!piPackage[1]}} Sessions</strong></option>
 																		</select>
 																	</label>
