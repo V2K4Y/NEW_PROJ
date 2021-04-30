@@ -558,6 +558,117 @@ class Clients(GlobalUser_BaseHandler):
                     await connection.execute(q, json_data, 'json_owner_details', client_id)
             self.write_api_response(1)
 
+        elif action == 'enable_client_t_plus_2': 
+            json_data = escape.json_decode(self.request.body.decode())
+            origin_wl_id = json_data['client_id']
+            revenue_model = json_data['revenue_model']
+            asked_percentage_sharing = json_data['ask_percentage_value']
+            razor_pay_account_id = json_data['razor_pay_account_id']
+
+            '''
+            We are supporting 2 types of model
+                1. Base Price
+                2. Revenue Sharing
+            '''
+            RS_1 = {
+                'model_code': 1,
+                # If you add any newvalues to the below dictionary make sure to also update them for all the affiliates 
+                # that have the "model_code 1" relationship with us. Because then if a new client is added we will not have
+                # their EduGorilla relationship, but the affiliate would be able to offer for a client.
+                'model_breakdown': OrderedDict((
+                    # Prestigious
+                    ('PT_1', OrderedDict((
+                        ('30', 199),
+                        ('90', 399),
+                        ('180', 599),
+                        ('365', 699))
+                    )),
+                    # Non-Prestigious
+                    ('PT_2', OrderedDict((
+                        ('30', 99),
+                        ('90', 199),
+                        ('180', 299),
+                        ('365', 499))
+                    )),
+                    # Mega Package
+                    ('PT_3', OrderedDict((
+                        ('30', 149),
+                        ('90', 249),
+                        ('365', 599)
+                    ))),
+                    # Premium Package
+                    ('PT_6', OrderedDict((
+                        ('30', 199),
+                        ('90', 399),
+                        ('180', 599),
+                        ('365', 699)
+                    ))),
+                ))
+            }
+
+            RS_2 = {
+                'model_code': 2,
+                'model_breakdown': 100       # % sharing of revenue
+            }
+
+            # check for the revenue_model
+            if revenue_model == 'percentage_sharing':
+                revenue_model_ds = RS_2
+                RS_2['model_breakdown']= asked_percentage_sharing
+            else :
+                revenue_model_ds = RS_1
+
+            '''
+            1. Remove all the packages that are not covered in the revenue_relationship_breakdown if model code is 1
+            For now, raise an exception if there are some package, so that its nature can be verified.
+
+            2. Enable the feature flag in client features table
+
+            3. Insert the relationship details in table
+            '''
+
+            ft_key_name = "ft_allow_runtime_revenue_sharing"
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if there is any package that is not covered but is present in exam packages
+                if revenue_model_ds['model_code'] == 1:
+                    allowed_package_types = revenue_model_ds['model_breakdown'].keys()
+                    q = '''
+                            SELECT EP.pack_type, COUNT(1)
+                            FROM eg_%s_exam_package_wl_client AS EPWC
+                            INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
+                            WHERE EP.pack_type != ALL($1::TEXT[])
+                            GROUP BY EP.pack_type;
+                        ''' % origin_wl_id
+                    db_result_array = await connection.fetch(q, allowed_package_types)
+                    if db_result_array:
+                        return self.write_api_response("", False, "There are some package issue with client!")
+
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
+                ft_key_exists = await connection.fetchval(q, origin_wl_id, ft_key_name)
+                if not ft_key_exists:
+                    # Update relationship in database
+                    async with connection.transaction():
+                        q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
+                        await connection.execute(q, origin_wl_id, ft_key_name, "1")
+                        # Disable "pay_tm"
+                        q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
+                        await connection.execute(q, origin_wl_id, "pg_no_paytm", "1")
+                else:
+                    return self.write_api_response("", False, "Feature already enabled for client!")
+
+                q = "SELECT COUNT(1) FROM eg_affiliate_client_revenue_relationship WHERE origin_wl_id=$1 AND currently_active=true;"
+                plan_already_active = await connection.fetchval(q, origin_wl_id)
+                if not plan_already_active:
+                    q = '''
+                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, razor_pay_account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                        VALUES($1, $2, $3, $4, $5);
+                        '''
+                    await connection.execute(q, origin_wl_id, razor_pay_account_id, revenue_model_ds['model_code'], escape.json_encode(revenue_model_ds['model_breakdown']), True)
+                    return self.write_api_response(1)
+                else:
+                    return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
+
         elif action == 'bank_account_details_submit':
             json_data = escape.json_decode(self.request.body.decode())
             data = ['bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name']
