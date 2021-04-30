@@ -2734,6 +2734,8 @@ class DynamicTestCreation(BaseHandler):
                             await connection.execute(q, True, new_l5_ds['id'])
                     return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
                 except Exception:
+                    # Write the exception in the common error file
+                    requestHandlerErrorLogging(self, sys.exc_info())
                     # Delete newly created test in case of any exception
                     async with connection.transaction():
                         q = "DELETE FROM eg_test_meta WHERE ID=$1;"
