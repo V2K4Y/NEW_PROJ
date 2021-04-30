@@ -1669,7 +1669,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
             body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
-            dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create_que_topic" % self.eg_hosttable_meta['fqdn']
+            dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
             cookie = {"eg_user": self.get_cookie("eg_user")}
             async with aiohttp.ClientSession(cookies=cookie) as session:
                 resp = await session.post(dynamic_test_creation_url, data=body_arguments, allow_redirects=False)
@@ -2329,216 +2329,16 @@ class DynamicTestCreation(BaseHandler):
             return self.write_api_response(data)
 
         elif action == 'test_create':
-            que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
-            # Create the test by callingexisting handler
-            test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
-            async with aiohttp.ClientSession() as session:
-                # We are explicitly preventing redirects as errors are also sent back with 200.
-                # Hence 302 will indirectly signify that test creation was a success
-                resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
-                if resp.status != 302:
-                    return self.write_api_response("", False, "Something went wrong while creating test !")
-            # Insert the questions as per the distribution
-            # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
-            # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
-            l4_id = int(self.get_body_argument('L4'))
-            test_name = self.get_body_argument('test_name')
-
-            def getNewTopicAndPassageId(section, old_data, data_type):
-                # Function to cretae a new id for data in "section" node and return its id
-                # This function follows convention used already in database for different data i.e passages and sec_topic.
-                # Also it important to make sure that the new_data_id key is always string
-                data, new_data_id = section.get(data_type), None
-                if data:
-                    # Below convention assumes that all id (keys) are integer strings. Whenever this constraint is changed
-                    # please update the assumption below.
-                    existing_max_data_id = max(map(lambda x: int(x), data.keys()))
-                    new_data_id = str(existing_max_data_id + 1)
-                else:
-                    # We set new_data_id according to old convention followed for passages or sec_topic.
-                    new_data_id = '1' if data_type == 'passages' else '0'
-                    section[data_type] = dict()
-                section[data_type][new_data_id] = old_data
-                return new_data_id
-
-            test_has_passages = False                                                # We will use this key to later update the eg_test_meta
-            async with self.settings['pool'].acquire() as connection:
-                # Get ID of newly created test as we don't know it explicitly
-                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
-                q = '''
-                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    WHERE ET.section_id=$1 AND ET.test_name=$2 AND
-                    ETM.origin_wl_id=$3 AND ETM.origin_source=$4
-                    AND ETM.date_created >= $5;
-                    '''
-                new_l5_ds = await connection.fetchrow(q, l4_id, test_name, self.eg_hosttable_prefix, str(self.current_user), datecreated_range)
-                if not new_l5_ds:
-                    return self.write_api_response("", False, "Created test not found !")
-
-                try:
-                    l2_id = new_l5_ds['l2_id']
-                    lang_supported = escape.json_decode(new_l5_ds['lang_supported'])
-                    new_l5_ds = {
-                        'id': new_l5_ds['id'],
-                        'qdata': escape.json_decode(new_l5_ds['qdata']),
-                        'answer': escape.json_decode(new_l5_ds['answer']),
-                        'sect_data': escape.json_decode(new_l5_ds['sect_data']),
-                        'lang_supported': escape.json_decode(new_l5_ds['lang_supported'])
-                    }
-                    # Get qdata of tests that were referenced and organize them for quick data access
-                    q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
-                    selected_l5_nodes_data = await connection.fetch(q, list(map(int, que_dist_data_json.keys())))
-                    marked_l5s_for_duplication = dict()
-                    for l5_node in selected_l5_nodes_data:
-                        qdata_reformed = {
-                            sec['sec_id']: {
-                                'passages': sec.get('passages', dict()),
-                                'sec_topic': sec.get('sec_topic'),
-                                'sec_questions': {que['qid']: que for que in sec['sec_questions']}
-                            }
-                            for sec in escape.json_decode(l5_node['qdata'])['sec_details']
-                        }
-                        marked_l5s_for_duplication[str(l5_node['id'])] = {
-                            'qdata_reformed': qdata_reformed,
-                            'answer': escape.json_decode(l5_node['answer']),
-                        }
-                    l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
-                    ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
-                    # Copy questions from original references to destination
-                    for l5_id, sec_distribution in que_dist_data_json.items():
-                        for origin_sec_id, dist_data in sec_distribution.items():
-                            # Check destination section index. Section were created in order of index by the test creation function
-                            # Hence we can be certain that questions will be dumped in the correct sections
-                            print('>> dist_data', dist_data)
-                            dest_sec_index = dist_data['destination_section_id']
-                            dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
-                            dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
-                            dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
-                            dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
-                            src_sec_old_pid_new_pid_mapping = dict()
-                            for qid in dist_data['qid']:
-                                # Extract que & ans from origin
-                                raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
-                                raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
-                                que_difficulty_level = raw_que.get('qd_id')
-                                for lang_code in lang_supported:
-                                    que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
-                                    l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                                    ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
-
-                                # Add passage data if present
-                                pid = raw_que.get('pid')
-                                if pid:
-                                    test_has_passages = True
-                                    if pid not in src_sec_old_pid_new_pid_mapping:
-                                        # Extract old passage data
-                                        old_passage_data = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
-                                        # Add this passage into destination section handle, and get the new passage id
-                                        new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
-                                        # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                        src_sec_old_pid_new_pid_mapping[pid] = new_pid
-                                    raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-
-                                # Update max marks, negative marks, and order sign in destination
-                                raw_que['max_marks'] = dest_pos_marks_per_que
-                                raw_que['neg_marks'] = dest_neg_marks_per_que
-                                if len(dest_sec_handle['sec_questions']):
-                                    prev_group_code = dest_sec_handle['sec_questions'][-1]['order_sign'][1]
-                                    order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
-                                else:
-                                    order_sign = [0, 0]
-                                raw_que['order_sign'] = order_sign
-                                # Update que & ans in destination
-                                dest_sec_handle['sec_questions'].append(raw_que)
-                                new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
-                    # Ones everything is done. Update the sec_data and total_question_count for the test
-                    total_question_count = 0
-                    for sec in new_l5_ds['qdata']['sec_details']:
-                        total_question_count += len(sec['sec_questions'])
-                        sec_handle = new_l5_ds['sect_data'][sec['sec_id']]
-                        sec_handle['q_count'] = len(sec['sec_questions'])
-                        sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
-                        sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
-                        sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
-
-                    # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
-                    for section in new_l5_ds['qdata']['sec_details']:
-                        # Loop over questions to delete extra lang questions
-                        for que_node in section['sec_questions']:
-                            lang_available = list(que_node['que'].keys())
-                            # Get language codes to delete for question
-                            lang_delete = list(set(lang_supported) ^ set(lang_available))
-                            for lang in lang_delete:
-                                # Delete que for language
-                                que_node['que'].pop(lang)
-                        if test_has_passages:
-                            # Loop over passages to delete extra lang answers
-                            for passage_node in section['passages']:
-                                for passage in passage_node:
-                                    lang_available = list(passage.keys())
-                                    lang_delete = list(set(lang_supported) ^ set(lang_available))
-                                    for lang in lang_delete:
-                                        passage.pop(lang)
-                    # Loop over answers to delete extra lang answers
-                    for answer_node in new_l5_ds['answer'].values():
-                        for answer in answer_node.values():
-                            lang_available = list(answer.keys())
-                            lang_delete = list(set(lang_supported) ^ set(lang_available))
-                            for lang in lang_delete:
-                                answer.pop(lang)
-
-                    # Update database
-                    new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])
-                    new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
-                    new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
-                    async with connection.transaction():
-                        # Insert l2 tags into eg_l2_id_global_question_tags_mapping
-                        q = '''
-                            INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
-                                SELECT $1, que_topic_id
-                                FROM eg_global_question_tag_mapping
-                                WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4 AND lang_id = $5
-                            ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
-                            '''
-                        await connection.executemany(q, l2_tag_duplication_list)
-                        # Insert question rows in eg_global_question_tag_mapping
-                        q = '''
-                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
-                                SELECT $4, $5, q_id, que_topic_id, $6, $7
-                                FROM eg_global_question_tag_mapping
-                                WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
-                            '''
-                        await connection.executemany(q, ques_tag_duplication_list)
-                        q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
-                        await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
-                        # Update total_question_count in eg_test_meta table
-                        q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2;"
-                        await connection.execute(q, total_question_count, new_l5_ds['id'])
-                        if test_has_passages:
-                            # Update "has_passage" if the test contained passages
-                            q = "UPDATE eg_test_meta SET has_passage = $1 WHERE ID = $2;"
-                            await connection.execute(q, True, new_l5_ds['id'])
-                    return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
-                except Exception:
-                    # Write the exception in the common error file
-                    requestHandlerErrorLogging(self, sys.exc_info())
-                    # Delete newly created test in case of any exception
-                    async with connection.transaction():
-                        q = "DELETE FROM eg_test_meta WHERE ID=$1;"
-                        await connection.execute(q, new_l5_ds['id'])
-                        q = "DELETE FROM eg_tests WHERE ID=$1;"
-                        await connection.execute(q, new_l5_ds['id'])
-                    return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
-
-        elif action == 'test_create_que_topic':
+            test_mode = self.get_argument('test_mode', None)
             que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
             que_l5_id_list = list()
-            for _ in que_dist_data_json:
-                que_l5_id_list.extend(que_dist_data_json[_].keys())
+            if test_mode == "que_topic_test":
+                for _ in que_dist_data_json:
+                    que_l5_id_list.extend(que_dist_data_json[_].keys())
+                que_l5_id_list = list(map(int, set(que_l5_id_list)))
+            else:
+                que_l5_id_list = list(map(int, que_dist_data_json.keys()))
+
             # Create the test by callingexisting handler
             test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
             async with aiohttp.ClientSession() as session:
@@ -2570,6 +2370,54 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
+            def copyQuestionFromOriginalReferenceToDestination(sec_distribution):
+                # Copy questions from original references to destination
+                for origin_sec_id, dist_data in sec_distribution.items():
+                    # Check destination section index. Section were created in order of index by the test creation function
+                    # Hence we can be certain that questions will be dumped in the correct sections
+                    print('>> dist_data', dist_data)
+                    dest_sec_index = dist_data['destination_section_id']
+                    dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
+                    dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
+                    dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
+                    dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
+                    src_sec_old_pid_new_pid_mapping = dict()
+                    for qid in dist_data['qid']:
+                        # Extract que & ans from origin
+                        raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
+                        raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
+                        que_difficulty_level = raw_que.get('qd_id')
+                        for lang_code in lang_supported:
+                            que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                            l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
+                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
+
+                        # Add passage data if present
+                        pid = raw_que.get('pid')
+                        if pid:
+                            test_has_passages = True
+                            if pid not in src_sec_old_pid_new_pid_mapping:
+                                # Extract old passage data
+                                old_passage_data = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
+                                # Add this passage into destination section handle, and get the new passage id
+                                new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
+                                # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
+                                src_sec_old_pid_new_pid_mapping[pid] = new_pid
+                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
+
+                        # Update max marks, negative marks, and order sign in destination
+                        raw_que['max_marks'] = dest_pos_marks_per_que
+                        raw_que['neg_marks'] = dest_neg_marks_per_que
+                        if len(dest_sec_handle['sec_questions']):
+                            prev_group_code = dest_sec_handle['sec_questions'][-1]['order_sign'][1]
+                            order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
+                        else:
+                            order_sign = [0, 0]
+                        raw_que['order_sign'] = order_sign
+                        # Update que & ans in destination
+                        dest_sec_handle['sec_questions'].append(raw_que)
+                        new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
+
             test_has_passages = False                                                # We will use this key to later update the eg_test_meta
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -2600,7 +2448,7 @@ class DynamicTestCreation(BaseHandler):
                     }
                     # Get qdata of tests that were referenced and organize them for quick data access
                     q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
-                    selected_l5_nodes_data = await connection.fetch(q, list(map(int, set(que_l5_id_list))))
+                    selected_l5_nodes_data = await connection.fetch(q, que_l5_id_list)
                     marked_l5s_for_duplication = dict()
                     for l5_node in selected_l5_nodes_data:
                         qdata_reformed = {
@@ -2617,54 +2465,15 @@ class DynamicTestCreation(BaseHandler):
                         }
                     l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
                     ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
-                    # Copy questions from original references to destination
-                    for sect_count in que_dist_data_json:
-                        for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                            for origin_sec_id, dist_data in sec_distribution.items():
-                                # Check destination section index. Section were created in order of index by the test creation function
-                                # Hence we can be certain that questions will be dumped in the correct sections
-                                print('>> dist_data', dist_data)
-                                dest_sec_index = dist_data['destination_section_id']
-                                dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
-                                dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
-                                dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
-                                dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
-                                src_sec_old_pid_new_pid_mapping = dict()
-                                for qid in dist_data['qid']:
-                                    # Extract que & ans from origin
-                                    raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
-                                    raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
-                                    que_difficulty_level = raw_que.get('qd_id')
-                                    for lang_code in lang_supported:
-                                        que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
-                                        l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                                        ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
-
-                                    # Add passage data if present
-                                    pid = raw_que.get('pid')
-                                    if pid:
-                                        test_has_passages = True
-                                        if pid not in src_sec_old_pid_new_pid_mapping:
-                                            # Extract old passage data
-                                            old_passage_data = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
-                                            # Add this passage into destination section handle, and get the new passage id
-                                            new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
-                                            # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                            src_sec_old_pid_new_pid_mapping[pid] = new_pid
-                                        raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-
-                                    # Update max marks, negative marks, and order sign in destination
-                                    raw_que['max_marks'] = dest_pos_marks_per_que
-                                    raw_que['neg_marks'] = dest_neg_marks_per_que
-                                    if len(dest_sec_handle['sec_questions']):
-                                        prev_group_code = dest_sec_handle['sec_questions'][-1]['order_sign'][1]
-                                        order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
-                                    else:
-                                        order_sign = [0, 0]
-                                    raw_que['order_sign'] = order_sign
-                                    # Update que & ans in destination
-                                    dest_sec_handle['sec_questions'].append(raw_que)
-                                    new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
+                    if test_mode == "que_topic_test":
+                        # Copy questions from original references to destination
+                        for sect_count in que_dist_data_json:
+                            for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
+                                copyQuestionFromOriginalReferenceToDestination(sec_distribution)
+                    else:
+                        # Copy questions from original references to destination
+                        for l5_id, sec_distribution in que_dist_data_json.items():
+                            copyQuestionFromOriginalReferenceToDestination(sec_distribution)
                     # Ones everything is done. Update the sec_data and total_question_count for the test
                     total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
