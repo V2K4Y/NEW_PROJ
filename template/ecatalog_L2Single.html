@@ -308,7 +308,7 @@
 												<div class="col-xs-12 menu-display" ng-class="selectedTsPack.id === 0 ? 'menu-display-unselected' : ''" style="margin: 0 -6px 5px 23px;">
 													<div class="radio_check_box">
 														<label class="checkbox-label" ng-click="onClickTestCheckbox()">
-															<input class="regular-checkbox test-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<input class="regular-checkbox test-checkbox" type="checkbox" ng-model="checkbox.test">
 															<span class="checkbox-custom circular"></span>
 														</label>
 													</div>
@@ -413,7 +413,7 @@
 												<div style="margin: 0 -6px 5px 23px;" ng-class="selectedBookPack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
 													<div class="radio_check_box">
 														<label class="checkbox-label" ng-click="onClickBookCheckbox()">
-															<input class="regular-checkbox book-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<input class="regular-checkbox book-checkbox" type="checkbox" ng-model="checkbox.book">
 															<span class="checkbox-custom circular"></span>
 														</label>
 													</div>
@@ -471,7 +471,7 @@
 												<div style="margin: 0 -6px 0px 23px;" ng-class="selectedPiPack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
 													<div class="radio_check_box">
 														<label class="checkbox-label" ng-click="onClickMockInterviewCheckbox()">
-															<input class="regular-checkbox mock-interview-checkbox" type="checkbox" checked="checked" autocomplete="off">
+															<input class="regular-checkbox mock-interview-checkbox" type="checkbox" ng-model="checkbox.mockInterview">
 															<span class="checkbox-custom circular"></span>
 														</label>
 													</div>
