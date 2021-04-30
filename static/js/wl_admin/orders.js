@@ -81,7 +81,7 @@ function generateTableHTML(filter_data, page_id) {
         let button_html = ``;
         let pi_sessions_html = ``;
         let book_html = ``;
-        let extra_order_data = JSON.parse(data[9])
+        let extra_order_data = JSON.parse(data[9]);
         if(extra_order_data === null ) { 
             extra_order_data = {};
         }
@@ -123,7 +123,7 @@ function generateTableHTML(filter_data, page_id) {
                 <td ${!extra_order_data.shipping_info ? `style="background-color:#ed5249; color:#FFF;"` : ''}>
                     <div style="display: inline-table">${data[5]}</div>
                     <div style="display: inline-table">
-                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(data[9])}');">
+                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(extra_order_data)}', ${data[0]}, '${page_id}');">
                             <i class="icon-notebook"${!extra_order_data.shipping_info ? `style="color:#FFF;"` : ''}></i>
                         </button>
                     </div>
@@ -232,52 +232,116 @@ function clearDateFilter() {
     $('#date_filter').val('');
 }
 
-function showShippingDetails(book_name, book_id, shipping_data) {
-    shipping_data = JSON.parse(decodeStringToObject(shipping_data));
-    if(!shipping_data.shipping_info){
-        return generateAlert(false, "Shipping Details not available!");
-    }
-    let optional_html = ``;
+function showShippingDetails(book_name, book_id, shipping_data, payment_transactions_table_id, PAGE_ID) {
+    shipping_data = decodeStringToObject(shipping_data);
+    let form_elements_html = ``;
     let details = {
-        'Book Name': book_name,
-        'Book ID': book_id,
-        'Customer Name': shipping_data.shipping_info.name,
-        'Email': shipping_data.shipping_info.email,
-        'Phone': shipping_data.shipping_info.phone,
-        'Alternate Phone': shipping_data.shipping_info.alternate_phone,
-        'Address': shipping_data.shipping_info.address,
-        'City': shipping_data.shipping_info.city,
-        'State': shipping_data.shipping_info.state,
-        'Pincode': shipping_data.shipping_info.pincode,
-        'Landmark': shipping_data.shipping_info.landmark
+        'Customer Name': ['', 'text', 'name'],
+        'Email':         ['', 'email', 'email'],
+        'Phone':         ['', 'number', 'phone'],
+        'Alternate Phone': ['', 'number', 'alternate_phone'],
+        'Address':       ['', 'text', 'address'],
+        'City':          ['', 'text', 'city'],
+        'State':          ['', 'text', 'state'],
+        'Pincode':       ['', 'number', 'pincode'],
+        'Landmark':      ['', 'text', 'landmark']
     };
-    $.each(details, function(name, value) {
-        optional_html += `<div class="row mb-2">
-                             <div class="col-4">
-                                 <strong>${name} : </strong>
-                             </div>
-                             <div class="col">
-                                 ${value}
-                             </div>
-                         </div>`;
-    });
-    let html = `
-            <div class="modal-header">
-                <h5 class="modal-title">Shipment Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="container" style="text-align:left;">
-                    ${optional_html}
+    if(shipping_data.shipping_info) {
+        details['Customer Name'][0] = shipping_data.shipping_info.name;
+        details['Email'][0] = shipping_data.shipping_info.email;
+        details['Phone'][0] = shipping_data.shipping_info.phone;
+        details['Alternate Phone'][0] = shipping_data.shipping_info.alternate_phone;
+        details['Address'][0] = shipping_data.shipping_info.address;
+        details['City'][0] = shipping_data.shipping_info.city;
+        details['State'][0] = shipping_data.shipping_info.state;
+        details['Pincode'][0] = shipping_data.shipping_info.pincode;
+        details['Landmark'][0] = shipping_data.shipping_info.landmark;
+    };
+    form_elements_html += `
+            <div class="row mb-2">
+                <div class="col-4">
+                    <strong>Book ID : </strong>
+                </div>
+                <div class="col">
+                    <input class="form-control" value="${book_id}" readonly />
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <div class="row mb-2">
+                <div class="col-4">
+                    <strong>Book Name : </strong>
+                </div>
+                <div class="col">
+                    <input class="form-control" value="${book_name}" readonly />
+                </div>
             </div>`;
+    let shiping_data_keys = [];
+    $.each(details, function(name, value) {
+        form_elements_html += `
+            <div class="row mb-2">
+                <div class="col-4">
+                    <strong>${name} : </strong>
+                    </div>
+                    <div class="col">
+                    <input name="${value[2]}" type="${value[1]}" class="form-control shipping-input" value="${value[0]}" ${shipping_data.shipping_info ? 'readonly' : ''} required />
+                </div>
+            </div>`;
+        shiping_data_keys.push(value[2]);
+    });           
+    let submit_btn_html = '';
+    if (!shipping_data.shipping_info) {
+        submit_btn_html = `<button type="submit" onclick="updateShippingDetails(${payment_transactions_table_id}, '${encodeDataToString(shiping_data_keys)}', '${PAGE_ID}')" class="btn btn-primary" aria-label="Close">Submit</button>`;
+    };
+    let html = `
+        <div class="modal-header">
+            <h5 class="modal-title">Shipment Details</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="container" style="text-align:left;">
+                <form>
+                    ${form_elements_html}
+                    <input type="submit" style="display: none;">
+                <form>
+            </div>
+        </div>
+        <div class="modal-footer">
+            ${submit_btn_html}
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>`;
     $('#shipment_details .modal-content').html(html);
     $('#shipment_details').modal();
+}
+
+function updateShippingDetails(payment_transactions_table_id, encoded_details_string, PAGE_ID) {
+    let form_handle = $('.shipping-input').parent().parent().parent();
+
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return ;
+    }
+
+    let shipping_data_keys = decodeStringToObject(encoded_details_string);
+    let update_data = {
+        'shipping_info': {},
+        'payment_transactions_table_id' : ""
+    };
+    for(let i = 0; i < shipping_data_keys.length; i++) {
+        update_data['shipping_info'][shipping_data_keys[i]] = $(".form-control")[i+4].value;
+    }
+    update_data['payment_transactions_table_id'] = payment_transactions_table_id;
+
+    let url = `/wl_admin/orders?action=update_orders_data`;
+    $.post(url, JSON.stringify(update_data)).done(function(response){
+        if(response.status) {
+            generateAlert(true, "Succesfully Updated!");
+            getOrdersData(PAGE_ID);
+        }
+        else{
+            generateAlert(false, response.msg);
+        }
+    });
 }
 
 // ################################### UTILITY FUNCTIONS ##############################################
