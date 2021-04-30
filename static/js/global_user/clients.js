@@ -207,6 +207,12 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         }
 
         let json_data = resp.result.data;
+        // show enable _t+2_button only when bank details are field 
+        if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}');" style="margin-left: 20px;">Enable T+2</button>`;
+            $('#clients_detail_modal_label').html(html_lable);
+        }
+
         let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
@@ -243,6 +249,66 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
 
         // Add a onlcick action to open website in new tab
         $('#website_details input[name="fqdn"]').parent().attr('onClick', `window.open('${json_data['fqdn']}')`);
+    });
+}
+
+// enable t+2 modal 
+function enableTPlus2(client_name, client_id) {                  
+    let html = `
+            <div class="modal-header">
+                <h5 class="modal-title text-center">Enable T+2 Form for ${client_name}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" style="text-align:left;">
+                    <div class="row mb-2">
+                        <div class="col-md-5 text-center">
+                            <strong>Choose Revenue Model</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <select class="form-control" id="select_revenue_model">
+                                <option value="empty" style="background-color:#DCD9D9;">Choose a Revenue Model</option>
+                                <option value="percentage_sharing" style="text-align: center;">Percentage Sharing</option>
+                                <option value="base_price" style="text-align: center;">Base Price</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="ask_percentage" class="row mb-2">
+                        <div class="col-md-5 text-center">
+                            <strong>Percentage Value</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" id="ask_percentage_value" type="number" min="0" max="100" step="1">
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-5 text-center">
+                            <strong>Razorpay Client ID</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" id="razor_pay_account_id" maxlength="18">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="enableClientTplus2(${client_id});">Submit</button>
+                <button type="button" id="close_tplus2_modal" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">Close</button>
+            </div>`;
+    $('#enableTPlus2 .modal-content').html(html);
+    $('#enableTPlus2').modal(); 
+
+    // ask for percentage after select Percentage Sharing
+    $('#ask_percentage').hide();
+    $('select').change(function() {
+        if($("#select_revenue_model").val()==="percentage_sharing") {
+            $('#ask_percentage').show();
+        }
+        else {
+            $('#ask_percentage').hide();
+        }
     });
 }
 
@@ -1370,6 +1436,48 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function enableClientTplus2(id) {
+    let data = {}
+    let acc_id = $('#razor_pay_account_id').val()
+    let ask_percentage = parseInt($('#ask_percentage_value').val());
+    let select_revenue_model = $('#select_revenue_model').val();
+
+    if (select_revenue_model === "empty") {
+        generateAlert(false, 'Please enter valid Revenue Model');
+        return
+    }
+
+    if (ask_percentage < 0 || ask_percentage > 100 ) {
+        generateAlert(false, 'Please enter valid percentage sharing');
+        return
+    }
+
+    if (acc_id.substring(0,4) !== 'acc_') {
+        generateAlert(false, 'Please enter a valid Razor pay Id');
+        return 
+    }
+
+    data = {
+        'client_id' : parseInt(id) ,
+        'revenue_model' : select_revenue_model,
+        'ask_percentage_value' : ask_percentage,
+        'razor_pay_account_id' : acc_id
+        }
+    
+    let url = `/api/v1/global_user/ajax_clients?action=enable_client_t_plus_2`;
+    $.post(url, JSON.stringify(data), function(resp) {
+        if(resp.status) {
+                generateAlert(true, 'Successfully added revenue relationship');
+                $("#close_tplus2_modal").trigger("click");
+                getClientsDetails();
+            } else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
 }
 
 // ####################################################################################################
