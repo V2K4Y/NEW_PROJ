@@ -86,6 +86,7 @@
 		<div class="NwQs_langS" ng-show="test_status != 0">
 			<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
 			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
+			<a ng-if="!test_data.sec_timing && !hasOptionalSection" class="NwQs_marking toogleScrBtn" ng-click="pauseTest(0)" ng-show="showPauseButton">Pause Test</a>
 		</div>
 	</div>
 	<div class="SectionFirst" ng-show="test_status != 0">
@@ -98,11 +99,11 @@
 						<p class="NwQs_marking NwQs_userName" ng-bind="user_data.name"></p>
 					</div>
 					<ul class="ques_ans_details">
-						<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>{{!vernacularStaticTextContent['ques_ans_details'][0]}}</span></li>
-						<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>{{!vernacularStaticTextContent['ques_ans_details'][1]}}</span></li>
-						<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>{{!vernacularStaticTextContent['ques_ans_details'][2]}}</span></li>
-						<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>{{!vernacularStaticTextContent['ques_ans_details'][3]}}</span></li>
-						<li style="width:100%;"><span class="yellow-ans" ng-bind="show_questions.counterN.counterSLA"></span>{{!vernacularStaticTextContent['ques_ans_details'][4]}}</span></li>
+						<li><span class="green" ng-bind="user_input_arr[currentSecIndex].counterN.counterAT"></span>{{!vernacularStaticTextContent['ques_ans_details'][0]}}</span></li>
+						<li><span class="yellow" ng-bind="user_input_arr[currentSecIndex].counterN.counterSL"></span>{{!vernacularStaticTextContent['ques_ans_details'][1]}}</span></li>
+						<li><span class="" ng-bind="user_input_arr[currentSecIndex].counterN.counterNV"></span>{{!vernacularStaticTextContent['ques_ans_details'][2]}}</span></li>
+						<li><span class="red" ng-bind="user_input_arr[currentSecIndex].counterN.counterNA"></span>{{!vernacularStaticTextContent['ques_ans_details'][3]}}</span></li>
+						<li style="width:100%;"><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterSLA"></span>{{!vernacularStaticTextContent['ques_ans_details'][4]}}</span></li>
 					</ul>
 				</div>
 				<div class="section_name_class">
@@ -805,20 +806,6 @@
 	<div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>
 	
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
-
-<script>
-	// Reload webpage in case user landed on this page after pressing the back button
-	window.addEventListener( "pageshow", function ( event ) {
-		let historyTraversal = event.persisted || 
-								( typeof window.performance != "undefined" && 
-									window.performance.navigation.type === 2 );
-		if ( historyTraversal ) {
-			// Handle page restore.
-			window.location.reload();
-		}
-	});
-</script>
-
 <script type="text/javascript">
 	function closeNav() {
 		if (document.getElementById("mySidenav").style.width != '0px') {
@@ -909,8 +896,8 @@
 	}, 500);
 </script>
 </body>
+<!-- Client based customization done in the worst way possible -->
 <script>
-	<!-- Client based customization done in the worst way possible -->
 	if(location.host === 'cevtest.com') {
 		$('.SectionFirst').css('background-color', 'lightblue');
 	}
