@@ -294,8 +294,8 @@
 						$scope.current_question_index = $scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].current_question - 1;
 					}
 					
-					$scope.show_questions = $scope.sections[0];
-					$scope.show_single_question = $scope.show_questions['sec_questions'][0];
+					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
+					$scope.show_single_question = $scope.show_questions['sec_questions'][$scope.current_question_index];
 					
 					if(!$scope.availablePausedTest) {
 						for (let i = 0; i < $scope.sections.length; i++) {

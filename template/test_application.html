@@ -86,7 +86,6 @@
 		<div class="NwQs_langS" ng-show="test_status != 0">
 			<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
 			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
-			<a ng-if="!test_data.sec_timing && !hasOptionalSection" class="NwQs_marking toogleScrBtn" ng-click="pauseTest(0)" ng-show="showPauseButton">Pause Test</a>
 		</div>
 	</div>
 	<div class="SectionFirst" ng-show="test_status != 0">
