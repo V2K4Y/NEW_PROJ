@@ -2396,8 +2396,22 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            def copyQuestionFromOriginalReferenceToDestination(sec_distribution):
-                # Copy questions from original references to destination
+            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages):
+                '''
+                Copy questions from original references to destination.
+
+                Args:
+                    sec_distribution (dict):
+                        Store the address of the question.
+                    test_has_passages (Boolean):
+                        This stores the passage status of the test. If pid is not available in any question that is mentioned in sec_distribution. 
+                        Then this function will return the test_has_passages which are available in the function parameter.
+                        Note: We pass this variable in parameter because when multiple section are available in any test and call this function multiple time.
+                              At that time if the previous section had a passage and the next section has not any passage, that time we send this variable as True.
+
+                Returns:
+                    Boolean: return that test has passage or not.
+                '''
                 for origin_sec_id, dist_data in sec_distribution.items():
                     # Check destination section index. Section were created in order of index by the test creation function
                     # Hence we can be certain that questions will be dumped in the correct sections
@@ -2443,8 +2457,8 @@ class DynamicTestCreation(BaseHandler):
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
+                return test_has_passages
 
-            test_has_passages = False                                                # We will use this key to later update the eg_test_meta
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
                 datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
@@ -2491,15 +2505,16 @@ class DynamicTestCreation(BaseHandler):
                         }
                     l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
                     ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
+                    test_has_passages = False                                                # We will use this key to later update the eg_test_meta
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
                         for sect_count in que_dist_data_json:
                             for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                copyQuestionFromOriginalReferenceToDestination(sec_distribution)
+                                test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages)
                     else:
                         # Copy questions from original references to destination
                         for l5_id, sec_distribution in que_dist_data_json.items():
-                            copyQuestionFromOriginalReferenceToDestination(sec_distribution)
+                            test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages)
                     # Ones everything is done. Update the sec_data and total_question_count for the test
                     total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
@@ -2522,12 +2537,12 @@ class DynamicTestCreation(BaseHandler):
                                 que_node['que'].pop(lang)
                         if test_has_passages:
                             # Loop over passages to delete extra lang answers
-                            for passage_node in section['passages']:
-                                for passage in passage_node:
-                                    lang_available = list(passage.keys())
-                                    lang_delete = list(set(lang_supported) ^ set(lang_available))
-                                    for lang in lang_delete:
-                                        passage.pop(lang)
+                            for passage_id in section['passages']:
+                                passage = section['passages'][passage_id]
+                                lang_available = list(passage.keys())
+                                lang_delete = list(set(lang_supported) ^ set(lang_available))
+                                for lang in lang_delete:
+                                    passage.pop(lang)
                     # Loop over answers to delete extra lang answers
                     for answer_node in new_l5_ds['answer'].values():
                         for answer in answer_node.values():
