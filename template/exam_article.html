@@ -46,12 +46,12 @@
 	<div class="article_container">
 		<div class="article_sidebar">
 			<div class="sidebar_header">
-				<h3 ng-bind="api_result_ds.post_title"></h3>
+				<h3 ng-bind="api_result_ds.post_sidebar_title"></h3>
 			</div>
 			<ul class="article_list" ng-repeat="data in sidebar_title">
 				<li class="article_items">
 					<a class="article_links" ng-class="selected_article_slug === data[1] ? 'active' : ''"
-						ng-bind="data[0]" ng-click="get_article_details(data[1]);"></a>
+						ng-bind="data[2]" ng-click="get_article_details(data[1]);"></a>
 				</li>
 			</ul>
 		</div>
