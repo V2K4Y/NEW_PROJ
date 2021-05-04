@@ -141,7 +141,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
-	$scope.host_name = window.location.host;
+	//Checking if the user is priveleged client
+	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -312,7 +313,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.load_packages = function (arg) {
 		$scope.ajaxLoadingPk = true;
 		let url = "/api/v1/ecatalog/unlock/" + current_subdata_id;
-		if (location.host === 'testseries.edugorilla.com') {
+		if ($scope.is_priveledged_client) {
 			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		}
 
@@ -514,7 +515,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 				$scope.setTestNo($scope.packPrice);
 				
-				if (location.host == 'testseries.edugorilla.com') {
+				if ($scope.is_priveledged_client) {
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
@@ -581,7 +582,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	};
 	// Fetch single package data from freshPackageData
 	$scope.fetchSinglePackage = function(index) {
-		if(index === 0) {
+		if(index === 0 && $scope.is_priveledged_client) {
 			$scope.checkbox.test = $scope.selectedTsPack.id !== 0;
 			$scope.checkbox.book = $scope.selectedBookPack.id !== 0;
 			$scope.checkbox.mockInterview = $scope.selectedPiPack.id !== 0;
