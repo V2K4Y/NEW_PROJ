@@ -1095,3 +1095,13 @@ function getTimeDifferenceFromCurrentTime(date) {
         return `${unit_val} month${unit_val > 1 ? 's':''} ago`;
     }
 }
+
+// This Funtion copy the urlslug to clipboard
+function copySlug() {
+    let temp = $("<input>");
+    let url = URL_SLUG_PREFIX + $("#input_url_slug").val();
+    $("body").append(temp);
+    temp.val(url).select();
+    document.execCommand("copy");
+    temp.remove();
+};
