@@ -300,16 +300,16 @@ function addTagRow() {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2 offset-md-1">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${QUE_TAG_COUNT}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
+                <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
             </div>
             <div class="col-md-2">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${QUE_TAG_COUNT}" disabled>
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
             </div>
             <div class="col-md-2">
-                <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${QUE_TAG_COUNT}" type="number" min="1" required>
+                <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
                 <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">

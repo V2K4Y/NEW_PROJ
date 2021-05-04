@@ -1595,74 +1595,77 @@ class TaxonomyCreateL5(BaseHandler):
             # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
-            question_tags_count = 0
             while True:
                 selected_l2_exams = "selected_l2_exams_%s" % (sect_index + 1)    #selected_l2_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
                 if selected_l2_exams in self.request.arguments:
                     question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
-                temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
-                que_tag = self.get_body_argument('que_tags_%s' % question_tags_count, None)
+
+                que_tags = self.get_body_arguments('que_tags_%s' % sect_index, None)
+                difficulty_levels = self.get_body_arguments('que_difficulty_%s' % (sect_index))
+                required_questions_list = self.get_body_arguments('que_required_%s' % (sect_index))
+
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
-                if que_tag is None:
+                if len(que_tags) == 0:
                     break
-                else:
+
+                temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
+                for que_tag_idx, que_tag in enumerate(que_tags, start=0):
                     que_tag = int(que_tag)
-                difficulty_level = self.get_body_argument('que_difficulty_%s' % question_tags_count)
-                required_questions = int(self.get_body_argument('que_required_%s' % question_tags_count))
-                # Increase question_tag_count by one for next iteration
-                question_tags_count += 1
+                    difficulty_level = difficulty_levels[que_tag_idx]
+                    required_questions = int(required_questions_list[que_tag_idx])
 
-                # It could be possible that we have que_tag but not difficulty_level, so we manage that by below optional_q
-                optional_q, optional_q_args, optional_arguments_start_idx = list(), list(), 4
+                    # It could be possible that we have que_tag but not difficulty_level, so we manage that by below optional_q
+                    optional_q, optional_q_args, optional_arguments_start_idx = list(), list(), 4
 
-                # CASE: difficulty_level
-                if difficulty_level.isdigit():
-                    difficulty_level = int(difficulty_level)
-                    q = "EGQTM.difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
-                    optional_q.append(q); optional_q_args.append(difficulty_level)
+                    # CASE: difficulty_level
+                    if difficulty_level.isdigit():
+                        difficulty_level = int(difficulty_level)
+                        q = "EGQTM.difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
+                        optional_q.append(q); optional_q_args.append(difficulty_level)
 
-                # CASE: l2_id
-                q_ids = await self.getUsedTopicTaggedQid(L2_id, L3_id, que_tag)
-                q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
-                optional_q.append(q); optional_q_args.append(q_ids)
+                    # CASE: l2_id
+                    q_ids = await self.getUsedTopicTaggedQid(L2_id, L3_id, que_tag)
+                    q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
+                    optional_q.append(q); optional_q_args.append(q_ids)
 
-                if question_from_selected_l2_ids:
-                    q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_arguments_start_idx)
-                    optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
+                    if question_from_selected_l2_ids:
+                        q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_arguments_start_idx)
+                        optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
 
-                optional_q = ' AND '.join(optional_q)
-                mod_optional_q = " AND %s" % optional_q if optional_q else ""
+                    optional_q = ' AND '.join(optional_q)
+                    mod_optional_q = " AND %s" % optional_q if optional_q else ""
 
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT DISTINCT ON (EGQTM.q_id)
-                            EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                        FROM eg_global_question_tag_mapping AS EGQTM
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
-                        WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
-                        LIMIT $3;
-                        ''' % mod_optional_q
-                    db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
-                    
-                # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
-                for row in db_result_questions_data:
-                    if row['l5_id'] in temp_que_dist_data_json:
-                        if row['sec_id'] in temp_que_dist_data_json[row['l5_id']]:
-                            if row['q_id'] not in temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid']:
-                                temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].append(row['q_id'])
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT DISTINCT ON (EGQTM.q_id)
+                                EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
+                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
+                            LIMIT $3;
+                            ''' % mod_optional_q
+                        db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
+                        
+                    # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
+                    for row in db_result_questions_data:
+                        if row['l5_id'] in temp_que_dist_data_json:
+                            if row['sec_id'] in temp_que_dist_data_json[row['l5_id']]:
+                                if row['q_id'] not in temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid']:
+                                    temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].append(row['q_id'])
+                            else:
+                                temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
+                                    "destination_section_id": sect_index,
+                                    "qid": [row['q_id']]
+                                }
                         else:
-                            temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
-                                "destination_section_id": sect_index,
-                                "qid": [row['q_id']]
+                            temp_que_dist_data_json[row['l5_id']] = {
+                                row['sec_id']: {
+                                    "destination_section_id": sect_index,
+                                    "qid": [row['q_id']]
+                                }
                             }
-                    else:
-                        temp_que_dist_data_json[row['l5_id']] = {
-                            row['sec_id']: {
-                                "destination_section_id": sect_index,
-                                "qid": [row['q_id']]
-                            }
-                        }
-                section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
+                    section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
+
                 sect_index += 1
 
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
