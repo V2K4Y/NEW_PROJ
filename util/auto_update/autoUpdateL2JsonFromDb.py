@@ -82,6 +82,8 @@ async def main():
     # Update eg_cron_services_log Table
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = "DELETE FROM eg_l2_exam_article_data WHERE visibility = 3;"
+            await connection.execute(q)
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)
             print(">> Updated eg_cron_services_log.")

@@ -971,7 +971,7 @@ function deleteArticle(article_id) {
     let l2_name = $("#delete_btn").data('l2_name');
     let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
     let data = {
-        'article_id': JSON.stringify(parseInt(article_id))
+        'article_id': article_id
     };
     $.post(url, data, function(response) {
         if(response.status) {

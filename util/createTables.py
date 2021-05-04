@@ -2152,6 +2152,8 @@ To store meta data of quizes
                               visibility - 7
             3. Archieve     : quiz just kept for historical purpose
                               visibility - 5
+            4. Delete       : quiz which have to delete due to some reasons. 
+                              visibility - 3                                              
 '''
 eg_quiz_meta = '''
 CREATE TABLE eg_quiz_meta (
