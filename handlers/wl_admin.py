@@ -4904,7 +4904,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     q = '''
                         SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count
                         FROM eg_l2_exam_article_data
-                        WHERE l2_id = $1
+                        WHERE l2_id = $1 AND visibility != 3
                         ORDER BY popularity;
                         '''
                     articles_data_db = await connection.fetch(q, l2_id)
@@ -4959,15 +4959,13 @@ class ajaxL2SinglePageDescription(BaseHandler):
         
         elif  action == 'delete_article':
             # delete article in database
-            article_id = self.get_body_argument('article_id')
-            article_id = escape.json_decode(article_id)
+            article_id = int(self.get_body_argument('article_id'))
+            delete_visibility = 3
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "DELETE FROM eg_l2_exam_article_data WHERE id = $1 RETURNING ID;"
-                    updated = await connection.execute(q, article_id)
-                if updated is None:
-                    return self.write_api_response("", False, "Something went wrong.")
-                else:
+                    q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
+                    await connection.execute(q, delete_visibility, article_id)
                     return self.write_api_response("", msg="Status Updated")
 
         elif action == 'update_article_visibility_to_all':
