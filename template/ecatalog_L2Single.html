@@ -226,11 +226,11 @@
 					<div class="exam_course_test_section">
 						<div class="getTs_About_div {{!transformSpace(data.sidebar_title)}}_" id="exam_course_test_section_id">
 							<div  ng-if="!show_individually" ng-repeat="data in about_exam_data" id={{!transformSpace(data.sidebar_title)}}>
-								<h2 class="getTs_AbtHeading" ng-bind="data.sidebar_title"></h2>	
+								<h2 class="getTs_AbtHeading" ng-bind="data.card_title"></h2>	
 								<p class="Ts_About_p" ng-bind-html="toTrustedHTML(data.card_desc)"></p>
 						    </div>
 							<div ng-if="show_individually" id={{!transformSpace(data.sidebar_title)}}>
-								<h2 class="getTs_AbtHeading" ng-bind="about_exam_data[current_article_index].sidebar_title"></h2>	
+								<h2 class="getTs_AbtHeading" ng-bind="about_exam_data[current_article_index].card_title"></h2>	
 								<p class="Ts_About_p" ng-bind-html="toTrustedHTML(about_exam_data[current_article_index].card_desc)"></p>
 						    </div>
 						</div>

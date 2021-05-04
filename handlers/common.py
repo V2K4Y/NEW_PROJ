@@ -783,7 +783,7 @@ class ExamArticle(BaseHandler):
 
                 if get_l2_article_links:
                     q = '''
-                        SELECT post_title, post_url_slug
+                        SELECT post_title, post_url_slug, post_sidebar_title
                         FROM eg_l2_exam_article_data
                         WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9;
                         '''
@@ -804,6 +804,6 @@ class ExamArticle(BaseHandler):
                 return self.write_api_response('', False, 'This link has no article')
 
             if get_l2_article_links:
-                response_ds['article_links'] = [[_['post_title'], _['post_url_slug']] for _ in db_result_article_links]
+                response_ds['article_links'] = [[_['post_title'], _['post_url_slug'], _['post_sidebar_title']] for _ in db_result_article_links]
 
             return self.write_api_response(response_ds)
