@@ -841,7 +841,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     $('#article_details').modal('hide');
 
     // Obtain hierarchy info from table
-    let l2_location_html = $(`#l2_location_${l2_id}`).html();
+    let l2_location_html = $(`#l2_location_${l2_id}`).find('div').first().html();
     // #########################################################################
     // This block of code adds L2 location to article cards as shown in L2 list table 
     let l2_location_html_1 = `<span style="font-size: large;">Article Data</span><div class="small text-muted mt-2">${l2_location_html}</div>`;
@@ -887,7 +887,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
 function updateUrlSlug(title) {
     let l2_id = $('#l2_id_getting_edited').val();
     if (!$('#input_url_slug').prop('disabled')) {
-        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).html()) + '-' + title.replaceAll(" ", "-")).toLowerCase();
+        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).find('div').first().html()) + '-' + title.replaceAll(" ", "-")).toLowerCase();
         let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-_]/gi, '-');
         $('#input_url_slug').val(formatted_url.replaceAll(/-+/gi, '-'));
     }
