@@ -760,6 +760,9 @@ function getArticles(l2_id, l2_name) {
                         $('.submit_article_order').show();
                     },
                 });
+                $('#back_to_modal').click(function(){
+                    $('#article_details').modal();
+                });
         }
     });
 }
