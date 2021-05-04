@@ -95,12 +95,21 @@
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=234225377664211&ev=PageView&noscript=1"/></noscript>
     <script>
         if (getUrlArgument('q')) {
-            var raw = atob(getUrlArgument('q'));
-            var data = raw.split('+');
+            const raw = atob(getUrlArgument('q'));
+            const data = raw.split('+');
+            /*
+                data[8] : price of test series package
+                data[11] : price of book
+                data[13] : price of PI package
+
+                At below line we detuct the GST from Test series and PI package.
+                And for the book we accept only profit amount.
+            */
+            const conversion_amount = parseFloat((data[8]/1.18) + (data[11]*0.27) + (data[13]/1.18));
             try {
                 Moengage.track_event("payment_complete", {
                     "Pakage_Name" : decodeURIComponent(data[4]),
-                    "Package_Value" : data[0],
+                    "Package_Value" : conversion_amount,
                     "Package_Validity" : data[5],
                     "Payment_type" : data[6]
                 });
@@ -111,7 +120,7 @@
             let time_diff = (new Date().getTime() - (data[1]*1000))/1000;
             if (time_diff < 5) {
                 fbq('track', 'Purchase', {
-                    value: parseFloat((data[0]*100)/118),
+                    value: conversion_amount,
                     currency: 'INR',
                     validity: data[5],
                     contents: [
@@ -128,7 +137,7 @@
             /* ******* Google E-Commerce Tracking ******* */
             ga('create', 'UA-77283231-2'); // This needs to added
             ga('require', 'ec'); // Adding plugin inclusion for ecommerce analytics
-            var analyticsProductData = {
+            let analyticsProductData = {
                 'id': data[3],
                 'name': decodeURIComponent(data[4]), // This is used as the name can contain + symbol and can break the predefined logic, urlencode is also used in server side to maintain consistency
                 'price' : data[0],
@@ -147,7 +156,7 @@
             /* ******* Google Ads Conversion Tracking For Payment Complete ******* */
             gtag('event', 'conversion', {
                 'send_to': 'AW-765902704/riPXCJCWhc8BEPD-mu0C',
-                'value': parseFloat((data[0]*100)/118),     // Here we are calculating this because we want to send the total price after excluding the GST.
+                'value': conversion_amount,
                 'currency': 'INR',
                 'transaction_id': data[2]
             });
@@ -155,24 +164,6 @@
 
             let ts_tradetracker_code = `<iframe src="https://ts.tradetracker.net/?cid=32566&pid=50083&tid=${data[2]}&tam=${data[0]}&eml=email&descrMerchant=additional&descrAffiliate=${data[2]}" width="1" height="1" border="0" alt=""></iframe>`;
             $('head').append(ts_tradetracker_code);
-
-        }
-    </script>
-    <script>
-        if (getUrlArgument('q')) {
-            var raw = atob(getUrlArgument('q'));
-            var data = raw.split('+');
-
-            vizLayer = {
-                type: 'thank_you',
-                orderid: data[2],
-                orderprice: parseFloat(data[0]),
-                currency: 'INR',
-                pid1: parseInt(data[3]),
-                catid1: parseInt(data[7]),
-                price1: parseFloat(data[0]),
-                quantity1: 1
-            };
         }
     </script>
     {% end %}
