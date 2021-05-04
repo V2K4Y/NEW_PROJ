@@ -331,85 +331,57 @@ class OrderStatus(BaseHandler):
     @userLevel6
     async def post(self):
         action = self.get_argument('action')
-        if action == 'save_orders_data':
-            # Update the order status in eg_transactions_table.
-            update_data = escape.json_decode(self.request.body)
-            payment_transactions_table_id = int(update_data.get('payment_transactions_table_id'))
-            pi_sessions_processed = update_data.get('pi_sessions_processed')
-            optional_update_columns, optional_q_args = list(), list()
-            optional_argument_start_idx = 2
+        # for update PI_session_data
+        if action == "update_pi_session_data" :
+            # allowed keys which will update at db
+            allowed_pi_session_info_keys = ['booking_date', 'booking_link', 'name', 'email']
+            update_pi_data = escape.json_decode(self.request.body)
+            payment_transactions_table_id = int(update_pi_data['payment_transactions_table_id'])
+            pi_session_info = update_pi_data['pi_session_info']
+            pi_session_count = int(update_pi_data['pi_session_count'])
+            session_id = str(update_pi_data['session_id'])
+            allowed_session_id = int(session_id)
 
-            if len(pi_sessions_processed):
-                # Get current datetime in required string to insert in DB.
-                curr_datetime = datetime.now(tz.gettz('UTC'))
-                curr_datetime = curr_datetime.strftime("%Y-%m-%d %H:%M:%S")
-                # Get data of pi package of current order from DB.
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT EPT.extra_order_data, PIP.pi_sessions_count
-                        FROM eg_1_payment_transactions AS EPT
-                        INNER JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
-                        WHERE EPT.ID = $1;
-                        '''
-                    pi_data = await connection.fetchrow(q, payment_transactions_table_id)
+            # convert local date to UTC
+            naive_datetime = datetime.strptime(pi_session_info['booking_date'], "%Y-%m-%d %H:%M")
+            UTC_OFFSET = tz.gettz('Asia/Kolkata').utcoffset(datetime.utcnow())
+            result_utc_datetime = naive_datetime - UTC_OFFSET
+            pi_session_info['booking_date'] = result_utc_datetime.strftime("%Y-%m-%d %H:%M:%S")
 
-                extra_order_data = escape.json_decode(pi_data['extra_order_data'])
-                if 'pi_session_info' not in extra_order_data:
-                    extra_order_data['pi_session_info'] = dict()
-
-                for session in pi_sessions_processed:
-                    # Check if sent pi session is already processed.
-                    if session in extra_order_data['pi_session_info']:
-                        return self.write_api_response("", False, "Selected P.I. session is already processed, please reload page and try again.")
-                    # Update shceduled PIs date for specific no. of sessions as sent from frontend.
-                    extra_order_data['pi_session_info'][session] = curr_datetime
-                # If sessions count in pi_session_info key are equal to the total count of pi_sessions we update the order_status_pi
-                order_status_pi = True if len(extra_order_data['pi_session_info']) == pi_data['pi_sessions_count'] else False
-                # Make queries to update data in DB
-                if order_status_pi:
-                    q = "order_status_pi = $%s" % (len(optional_q_args) + optional_argument_start_idx)
-                    optional_update_columns.append(q); optional_q_args.append(order_status_pi)
-
-                q = "extra_order_data = $%s" % (len(optional_q_args) + optional_argument_start_idx)
-                optional_update_columns.append(q); optional_q_args.append(escape.json_encode(extra_order_data))
-            optional_update_columns = ' , '.join(optional_update_columns)
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        UPDATE eg_1_payment_transactions
-                        SET %s
-                        WHERE ID = $1;
-                        ''' % (optional_update_columns)
-                    await connection.execute(q, payment_transactions_table_id, *optional_q_args)
-            self.write_api_response(1)
-        
-        elif action == "update_orders_data" :
-            allowed_shipping_details_keys = ['alternate_phone', 'name', 'pincode', 'email', 'landmark', 'phone', 'address', 'city', 'state']    # Currently we allowed only these items for shipping details.
-            update_data = escape.json_decode(self.request.body)
-            payment_transactions_table_id = int(update_data.get('payment_transactions_table_id'))
-            shipping_info = update_data.get('shipping_info')
-            
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT extra_order_data FROM eg_1_payment_transactions WHERE ID = $1;"
                 db_result_extra_order_data = await connection.fetchval(q, payment_transactions_table_id)
 
             extra_order_data = escape.json_decode(db_result_extra_order_data) if db_result_extra_order_data else dict()
+
+            if 'pi_session_info' not in extra_order_data:
+                extra_order_data['pi_session_info'] = dict()
+
+            if session_id not in extra_order_data['pi_session_info'] :
+                # check if the previous session details are submitted or not  
+                if allowed_session_id != 1 :
+                    if str(allowed_session_id-1) not in extra_order_data['pi_session_info'] :
+                        return self.write_api_response('',False, "Please fill the previous session info first!")
+
+                extra_order_data['pi_session_info'][session_id] = dict()
+                for key in pi_session_info:
+                    if key not in allowed_pi_session_info_keys:
+                        return self.write_api_response("", False, "Invalid PI info Keys")
+                    extra_order_data['pi_session_info'][session_id][key] = pi_session_info[key]
                 
-            if 'shipping_info' not in extra_order_data:
-                extra_order_data['shipping_info'] = dict()
-                for key in shipping_info:
-                    if key not in allowed_shipping_details_keys:
-                        return self.write_api_response("", False, "Invalid Shipping Keys")
-                    extra_order_data['shipping_info'][key] = shipping_info[key]
-                
+                # If sessions count in pi_session_info key are equal to the total count of pi_sessions we update the order_status_pi
+                order_status_pi = len(extra_order_data['pi_session_info']) == pi_session_count
+
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = "UPDATE eg_1_payment_transactions SET extra_order_data = $2 WHERE ID = $1;"
-                        await connection.execute(q, payment_transactions_table_id, escape.json_encode(extra_order_data))
-                    return self.write_api_response(1)
-            return self.write_api_response('',False, "Shipping Details already available!")
-
+                        q = "UPDATE eg_1_payment_transactions SET extra_order_data = $2, order_status_pi = $3 WHERE ID = $1;"
+                        updated = await connection.execute(q, payment_transactions_table_id, escape.json_encode(extra_order_data), order_status_pi)    
+                    if updated :
+                        return self.write_api_response(1)
+                    else :
+                        return self.write_api_response("", False, 'Something Went Wrong')
+            else:
+                return self.write_api_response("", False, 'PI Session Already Added')
 
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):

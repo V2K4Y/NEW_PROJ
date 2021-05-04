@@ -90,8 +90,8 @@ function generateTableHTML(filter_data, page_id) {
         if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
             button_html = `
                 <input type="text" name="payment_transactions_table_id" value="${data[0]}" style="display:none">
-                <button class="btn btn-sm btn-primary" type="button" name="update_button" onclick="updateStatus(this);">
-                    <i class="fa fa-dot-circle-o"></i> Submit
+                <button class="btn btn-sm btn-primary" type="button" name="update_button" disabled style="background-color: #FC5603; border-color: #FC5603; color: #ffffff;">
+                    <i class="fa fa-clock-o"></i><strong> Pending</strong>
                 </button>`;
         } else {
             button_html = `
@@ -104,14 +104,17 @@ function generateTableHTML(filter_data, page_id) {
                     pi_sessions_html += `
                         <div>
                             <label for="${data[0]}_${i}">Session ${i} &nbsp;&nbsp;&nbsp;</label>
-                            <input type="checkbox" id="${data[0]}_${i}" name="pi_session_${i}" value="1" checked disabled>
-                        </div>
-                        <div class="small text-muted">Date Processed: ${localDatetimeString(pi_session_info[i])}</div>`;
+                            <button id="${data[0]}_${i}" class="btn btn-square "  type="button" style="background-color:transparent;" onclick="addPIdetails('${data[6]}', '${encodeDataToString(pi_session_info)}', '${i}',  ${data[0]}, ${page_id}, ${data[12]});">                      
+                                <i class="fa fa-check-circle-o" aria-hidden="true" style="color : #1C9C0C; font-size: 20px;"></i>
+                            </button>
+                        </div>`;
                 } else {
                     pi_sessions_html += `
-                        <div>
+                        <div >
                             <label for="${data[0]}_${i}">Session ${i} &nbsp;&nbsp;&nbsp;</label>
-                            <input type="checkbox" id="${data[0]}_${i}" name="pi_session_${i}" value="0">
+                            <button id="${data[0]}_${i}" class="btn btn-square"  type="button" style="background-color:transparent;" onclick="addPIdetails('${data[6]}', '${encodeDataToString(pi_session_info)}', '${i}', ${data[0]}, ${page_id}, ${data[12]});">
+                                <i class="fa fa-check-circle-o" aria-hidden="true" style="color : #676666; font-size: 20px;"></i>
+                            </button>
                         </div>`;
                 }
             }
@@ -173,59 +176,6 @@ function generateTableHTML(filter_data, page_id) {
             </table>
         </div>`;
     return html;
-}
-
-function updateStatus(btn) {
-    let tr_handle = $(btn).parent().parent();
-    let update_data = {
-        'pi_sessions_processed': []
-    };
-    let pi_unchecked = [];
-    let order_complete = true;
-    let val_changed = false;
-    $.each(tr_handle.find('input[type=checkbox]'), function(_, order_item) {
-        let input_name = order_item.name;
-        if(order_item.value == 0) {
-            if (order_item.checked) {
-                if(input_name.includes('pi_session')) {
-                    update_data['pi_sessions_processed'].push(input_name.match(/\d+/)[0]);
-                    val_changed = true;
-                }
-            } else {
-                if(input_name.includes('pi_session')) {
-                    pi_unchecked.push(input_name.match(/\d+/)[0]);
-                }
-                order_complete = false;
-            }
-        }
-    });
-    if((Math.min.apply(Math, pi_unchecked)) < (Math.max.apply(Math, update_data['pi_sessions_processed']))) {
-        generateAlert(false, "Please select PI checkboxes in order!");
-        return;
-    }
-    if(!val_changed) {
-        generateAlert(false, "No P.I. schedule was marked to update. Please check P.I. schedule checkbox to change status!");
-        return;
-    }
-    if(!confirm("Want to submit ?")) {
-        return false;
-    }
-    let payment_transactions_table_id = tr_handle.find("input[name=payment_transactions_table_id]").val();
-    update_data['payment_transactions_table_id'] = payment_transactions_table_id;
-    let url = `/wl_admin/orders?action=save_orders_data`;
-    $.post(url, JSON.stringify(update_data)).done(function(response) {
-        if(response.status) {
-            generateAlert(true, "Succesfully Updated!");
-            updateCheckboxVal(tr_handle);
-            if (order_complete) {
-                updateButtonElement(tr_handle.find('button[name=update_button]'));
-            }
-        } else {
-            generateAlert(false, response.msg);
-        }
-    }).fail(function(err) {
-        generateAlert(false, "Server side error!");
-    });
 }
 
 function clearDateFilter() {
@@ -396,6 +346,18 @@ function localDatetimeString(date) {
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
 
+function UTCtolocalDatetimeString(date) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    date = (date + " UTC");
+    let date_options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    let time_option = { hour: 'numeric', minute: 'numeric', hour12: false };
+    let date_str = (new Date(date)).toLocaleDateString("indian", date_options).split('/');
+    let datetime = []
+    datetime.push([date_str[2], date_str[0], date_str[1]].join('-'))
+    datetime.push((new Date(date)).toLocaleTimeString("indian", time_option))
+    return datetime;
+}
+
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
     let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
@@ -503,4 +465,124 @@ function getTimeDifferenceFromCurrentTime(date) {
         return `${unit_val} ${unit}${unit_val > 1 ? 's':''}`;
     }
 }
+
+function addPIdetails(data, pi_session_info, session_id, payment_table_id, PAGE_ID, pi_session_count){
+    // console.log(localDatetimeStringuu("2021-04-29 16:39:42"));
+    pi_session_info = decodeStringToObject(pi_session_info);
+
+    let input_html = ``;
+    let details = {
+        'Session Start Date': ['', 'date', 'booking_date'],
+        'Session Start Time': ['', 'time', 'booking_date'],
+        'Session Link': ['', 'url', 'booking_link'],
+        "Teacher's Name": ['', 'text', 'name'],
+        "Teacher's Email": ['', 'email', 'email']
+    };
+
+    if(pi_session_info[session_id]) {
+        details['Session Start Date'][0] = UTCtolocalDatetimeString(pi_session_info[session_id]['booking_date'])[0];
+        details['Session Start Time'][0] = UTCtolocalDatetimeString(pi_session_info[session_id]['booking_date'])[1];
+        details['Session Link'][0] = pi_session_info[session_id]['booking_link'];
+        details["Teacher's Name"][0] = pi_session_info[session_id]['name'];
+        details["Teacher's Email"][0] = pi_session_info[session_id]['email'];
+    }
+
+    let pi_data_keys = [];
+    $.each(details, function(name, value) {
+        input_html += `
+                <div class="row mb-2">
+                    <div class="col-md-5">
+                        <strong>${name} : </strong>
+                    </div>
+                    <div class="col-md-7">                                
+                        <input name="${value[2]}" type="${value[1]}" class="form-control pi-details" value="${value[0]}" ${pi_session_info[session_id] ? 'readonly' : ''} required>
+                    </div>
+                </div>`;
+        pi_data_keys.push(value[2]);
+    });
+
+    let submit_btn_html = '';
+    // to show the submit button only if the PI Session details is not available 
+    if (!pi_session_info[session_id]) {
+        submit_btn_html = `<button type="button" class="btn btn-primary" onclick="piDetailsSubmit('${encodeDataToString(pi_data_keys)}', '${payment_table_id}', '${session_id}', '${PAGE_ID}', '${pi_session_count}');">Submit</button>`
+    }
+
+    let html = `
+            <div class="modal-header">
+                <h5 class="modal-title">PI Session Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" style="text-align:left;">
+                    <div class="row mb-2">
+                        <div class="col-md-5">
+                            <strong>Package Name : </strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" value="${data}" readonly>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-5">
+                            <strong>Seesion Name : </strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" value="${session_id}" readonly>
+                        </div>
+                    </div>
+                    <form>
+                        ${input_html}
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                ${submit_btn_html}
+                <button type="button" class="btn btn-secondary" id="close_model" data-dismiss="modal">Close</button>
+            </div>`;
+    $('#addPIdetails .modal-content').html(html);
+    $('#addPIdetails').modal();
+}
+
+function piDetailsSubmit(pi_data_keys, payment_transactions_table_id, session_id, PAGE_ID, pi_session_count) {
+    let form_handle = $('.pi-details').parent().parent().parent();
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return ;
+    }
+
+    pi_data_keys = decodeStringToObject(pi_data_keys);
+
+    let update_pi_data = {
+        'pi_session_info': {},
+        'pi_session_count': pi_session_count,
+        'payment_transactions_table_id' : payment_transactions_table_id,
+        "session_id" : session_id
+    };
+
+    update_pi_data['pi_session_info'][pi_data_keys[0]] = $(".pi-details")[0].value + " " + $(".pi-details")[1].value;
+
+    for(let i = 2; i < pi_data_keys.length; i++) {
+        update_pi_data['pi_session_info'][pi_data_keys[i]] = $(".pi-details")[i].value;
+    }
+
+    let url = `/wl_admin/orders?action=update_pi_session_data`;
+    $.post(url, JSON.stringify(update_pi_data)).done(function(response){
+        if(response.status) {
+            $("#close_model").trigger("click");
+            generateAlert(true, "Succesfully Updated!");
+            getOrdersData(PAGE_ID);
+        }
+        else{
+            generateAlert(false, response.msg);
+        }
+    });
+}
+
+
+
+
+
 // ####################################################################################################
