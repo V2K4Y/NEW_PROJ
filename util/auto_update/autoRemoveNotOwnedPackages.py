@@ -580,7 +580,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # safaltadigital.com
         446: {
-            'allow_only_owned_packs': False,
+            'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
