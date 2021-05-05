@@ -275,6 +275,14 @@ function enableTPlus2(client_name, client_id) {
                             </select>
                         </div>
                     </div>
+                    <div id="ask_percentage_for_base_price" class="row mb-2">
+                        <div class="col-md-5 text-center">
+                            <strong>Percentage Sharing of Base Price</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" id="ask_percentage_value_for_base_price" type="number" min="0" max="100" step="1">
+                        </div>
+                    </div>
                     <div id="ask_percentage" class="row mb-2">
                         <div class="col-md-5 text-center">
                             <strong>Percentage Value</strong>
@@ -302,12 +310,22 @@ function enableTPlus2(client_name, client_id) {
 
     // ask for percentage after select Percentage Sharing
     $('#ask_percentage').hide();
+    $('#ask_percentage_for_base_price').hide();
     $('select').change(function() {
         if($("#select_revenue_model").val()==="percentage_sharing") {
             $('#ask_percentage').show();
+            $('#ask_percentage_for_base_price').hide();
+            $('#ask_percentage_value_for_base_price').val(null);
+        }
+        else if ($("#select_revenue_model").val()==="base_price") {
+            $('#ask_percentage_value_for_base_price').val(100);
+            $('#ask_percentage_for_base_price').show();
+            $('#ask_percentage').hide();
+            $('#ask_percentage_value').val(null);
         }
         else {
             $('#ask_percentage').hide();
+            $('#ask_percentage_for_base_price').hide();
         }
     });
 }
@@ -1443,9 +1461,15 @@ function enableClientTplus2(id) {
     let acc_id = $('#razor_pay_account_id').val()
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
+    let ask_percentage_for_base_price = parseInt($('#ask_percentage_value_for_base_price').val());
 
     if (select_revenue_model === "empty") {
         generateAlert(false, 'Please enter valid Revenue Model');
+        return
+    }
+
+    if (ask_percentage_for_base_price < 0 || ask_percentage_for_base_price > 100 ) {
+        generateAlert(false, 'Please enter valid percentage sharing for Base price');
         return
     }
 
@@ -1454,7 +1478,7 @@ function enableClientTplus2(id) {
         return
     }
 
-    if (acc_id.substring(0,4) !== 'acc_') {
+    if (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18) {
         generateAlert(false, 'Please enter a valid Razor pay Id');
         return 
     }
@@ -1463,7 +1487,8 @@ function enableClientTplus2(id) {
         'client_id' : parseInt(id) ,
         'revenue_model' : select_revenue_model,
         'ask_percentage_value' : ask_percentage,
-        'razor_pay_account_id' : acc_id
+        'razor_pay_account_id' : acc_id,
+        'ask_percentage_for_base_price' : ask_percentage_for_base_price
         }
     
     let url = `/api/v1/global_user/ajax_clients?action=enable_client_t_plus_2`;

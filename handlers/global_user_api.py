@@ -564,6 +564,7 @@ class Clients(GlobalUser_BaseHandler):
             revenue_model = json_data['revenue_model']
             asked_percentage_sharing = json_data['ask_percentage_value']
             razor_pay_account_id = json_data['razor_pay_account_id']
+            ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100
 
             '''
             We are supporting 2 types of model
@@ -578,30 +579,30 @@ class Clients(GlobalUser_BaseHandler):
                 'model_breakdown': OrderedDict((
                     # Prestigious
                     ('PT_1', OrderedDict((
-                        ('30', 199),
-                        ('90', 399),
-                        ('180', 599),
-                        ('365', 699))
+                        ('30', 199 * ask_percentage_for_base_price),
+                        ('90', 399 * ask_percentage_for_base_price),
+                        ('180', 599 * ask_percentage_for_base_price),
+                        ('365', 699 * ask_percentage_for_base_price))
                     )),
                     # Non-Prestigious
                     ('PT_2', OrderedDict((
-                        ('30', 99),
-                        ('90', 199),
-                        ('180', 299),
-                        ('365', 499))
+                        ('30', 99 * ask_percentage_for_base_price),
+                        ('90', 199 * ask_percentage_for_base_price),
+                        ('180', 299 * ask_percentage_for_base_price),
+                        ('365', 499 * ask_percentage_for_base_price))
                     )),
                     # Mega Package
                     ('PT_3', OrderedDict((
-                        ('30', 149),
-                        ('90', 249),
-                        ('365', 599)
+                        ('30', 149 * ask_percentage_for_base_price),
+                        ('90', 249 * ask_percentage_for_base_price),
+                        ('365', 599 * ask_percentage_for_base_price)
                     ))),
                     # Premium Package
                     ('PT_6', OrderedDict((
-                        ('30', 199),
-                        ('90', 399),
-                        ('180', 599),
-                        ('365', 699)
+                        ('30', 199 * ask_percentage_for_base_price),
+                        ('90', 399 * ask_percentage_for_base_price),
+                        ('180', 599 * ask_percentage_for_base_price),
+                        ('365', 699 * ask_percentage_for_base_price)
                     ))),
                 ))
             }
