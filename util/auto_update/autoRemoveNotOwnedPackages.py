@@ -591,6 +591,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
             'package_owned_ranges': None
+        },
+        # quantumlearning.club
+        451: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'package_owned_ranges': None
         }
     }
 
