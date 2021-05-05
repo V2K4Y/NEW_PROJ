@@ -564,7 +564,8 @@ class Clients(GlobalUser_BaseHandler):
             revenue_model = json_data['revenue_model']
             asked_percentage_sharing = json_data['ask_percentage_value']
             razor_pay_account_id = json_data['razor_pay_account_id']
-            ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100
+            # This variable is for base price modal
+            ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100 if json_data.get('ask_percentage_for_base_price') else 1
 
             '''
             We are supporting 2 types of model
