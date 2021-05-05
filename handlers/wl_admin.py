@@ -2510,7 +2510,7 @@ class DynamicTestCreation(BaseHandler):
                             for lang in lang_delete:
                                 # Delete que for language
                                 que_node['que'].pop(lang)
-                        if test_has_passages:
+                        if test_has_passages and 'passages' in section:
                             # Loop over passages to delete extra lang answers
                             for passage_id in section['passages']:
                                 passage = section['passages'][passage_id]
