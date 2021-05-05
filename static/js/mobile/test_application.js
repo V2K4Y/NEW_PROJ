@@ -1201,13 +1201,17 @@
 			else if (arg == '.') {
 				document.getElementsByName('numAnswers')[0].value = prev_value + arg;
 			}
+			else if (arg == '-') {
+				document.getElementsByName('numAnswers')[0].value = prev_value + arg;
+			}
 			else {
 				var next_value = prev_value + arg;
 				if (!isNaN(Number(next_value))) {
 					document.getElementsByName('numAnswers')[0].value = next_value;
-				}
-				else {
+				} else if (!isNaN(parseFloat(next_value))){
 					document.getElementsByName('numAnswers')[0].value = parseFloat(next_value);
+				} else {
+					document.getElementsByName('numAnswers')[0].value = '';
 				}
 			}
 		}
