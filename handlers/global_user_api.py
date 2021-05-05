@@ -654,7 +654,11 @@ class Clients(GlobalUser_BaseHandler):
                         q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
                         await connection.execute(q, origin_wl_id, ft_key_name, "1")
                         # Disable "pay_tm"
-                        q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            '''
                         await connection.execute(q, origin_wl_id, "pg_no_paytm", "1")
                 else:
                     return self.write_api_response("", False, "Feature already enabled for client!")
