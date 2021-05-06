@@ -1507,6 +1507,59 @@ class TaxonomyDuplicate(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def post(self):
+        async def duplicateL5Data(client_id, source_id, new_id):
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Update eg_tests
+                    q = '''
+                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                            SELECT test_name, qdata, answer, sect_data, duration, $2
+                            FROM eg_tests WHERE ID = $1
+                        RETURNING ID;
+                        '''
+                    new_l5_id = await connection.fetchval(q, source_id, new_id)
+                    # Update eg_test_meta
+                    q = '''
+                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
+                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
+                            FROM eg_test_meta WHERE ID = $2;
+                        '''
+                    await connection.execute(q, new_l5_id, source_id)
+                    # Update eg_question_quality_check_tracking
+                    q = '''
+                        INSERT INTO eg_%s_question_quality_check_tracking(test_id, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, qc_review_fail_count, auto_qcr_fail, current_test_batch)
+                            SELECT $1, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, qc_review_fail_count, auto_qcr_fail, current_test_batch
+                            FROM eg_%s_question_quality_check_tracking WHERE test_id = $2;
+                        ''' % (client_id, client_id)
+                    await connection.execute(q, new_l5_id, source_id)
+                    # Update eg_question_question_pass_tracking
+                    q = '''
+                        INSERT INTO eg_%s_question_question_pass_tracking(test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status)
+                            SELECT $1, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status
+                            FROM eg_%s_question_question_pass_tracking WHERE test_id = $2;
+                        ''' % (client_id, client_id)
+                    await connection.execute(q, new_l5_id, source_id)
+
+                    # Update eg_l2_id_global_question_tags_mapping
+                    q = '''
+                        INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
+                            SELECT L4.exam_id, que_topic_id
+                            FROM eg_global_question_tag_mapping as EGQTM
+                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            WHERE EGQTM.l5_id = $2
+                        ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
+                        '''
+                    await connection.execute(q, new_l5_id, source_id)
+
+                    # Update eg_global_question_tag_mapping
+                    q = '''
+                        INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
+                            SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level
+                            FROM eg_global_question_tag_mapping WHERE l5_id = $2;
+                        '''
+                    await connection.execute(q, new_l5_id, source_id)
+
         level = self.get_argument('level')
         if level == '3':
             #############################################################
@@ -1554,21 +1607,7 @@ class TaxonomyDuplicate(BaseHandler):
                             WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
                             '''
                         for L5 in await connection.fetch(q, L4['id'], self.eg_hosttable_prefix):
-                            # Update eg_tests
-                            q = '''
-                                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                                    SELECT test_name, qdata, answer, sect_data, duration, $2
-                                    FROM eg_tests WHERE ID=$1
-                                RETURNING ID;
-                                '''
-                            new_l5_id = await connection.fetchval(q, L5['id'], new_l4_id)
-                            # Update eg_test_meta
-                            q = '''
-                                INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
-                                    SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
-                                    FROM eg_test_meta WHERE ID=$2;
-                                '''
-                            await connection.execute(q, new_l5_id, L5['id'])
+                            await duplicateL5Data(self.eg_hosttable_prefix, L5['id'], new_l4_id)
                     return self.write_api_response(1)
 
         elif level == '5':
@@ -1589,21 +1628,7 @@ class TaxonomyDuplicate(BaseHandler):
                         '''
                     if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
                         return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
-                    # Update eg_tests
-                    q = '''
-                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                            SELECT test_name, qdata, answer, sect_data, duration, $2
-                            FROM eg_tests WHERE ID=$1
-                        RETURNING ID;
-                        '''
-                    new_l5_id = await connection.fetchval(q, source_l5_id, destination_l4_id)
-                    # Update eg_test_meta
-                    q = '''
-                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
-                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
-                            FROM eg_test_meta WHERE ID=$2;
-                        '''
-                    await connection.execute(q, new_l5_id, source_l5_id)
+                    await duplicateL5Data(self.eg_hosttable_prefix, source_l5_id, destination_l4_id)
             return self.write_api_response(1)
 
         else:
