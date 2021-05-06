@@ -19,6 +19,17 @@ function init() {
     listAllExistingL2Desc();
 }
 
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)));
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
 function listAllExistingL2Desc(page_id=1, show_after_update=true) {
     function generateRequestDS() {
         // Generate the datastructure that will be sent to the server as part of POST request of getting L5 for
@@ -79,12 +90,14 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let article_count_html = ``;
             let show_btn_html = ``;
             let show_article_in_slide_html = '';
+            let extra_exam_details = ''
             let article_last_updated_html = l2_info[6] ?  `<div class="small text-muted">Last Updated : ${getTimeDifferenceFromCurrentTime(l2_info[6])}</div></td>` : '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
                 edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
                 show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
+                extra_exam_details = `<button class ="btn" style="float: right" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}','${encodeDataToString(filter_data)}', '${encodeDataToString(current_page)}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:24px; color:blue" aria-hidden="true"></i></button>`
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
@@ -93,7 +106,8 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                 <tr>
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
                     <td class="align-middle" id="l2_location_${l2_info[3]}">
-                        <div>${l2_info.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</div>
+                        <div>${l2_info.slice(0, 3).map(serachKeyHighlighter).join(NAME_SEPARATORS)} ${extra_exam_details}</div>
+                        
                         ${article_last_updated_html}
                     </td>
                     ${article_count_html}
@@ -119,6 +133,76 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             </table>`;
         return html;    
     } 
+
+function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
+    let extra_exam_data = JSON.parse(decodeStringToObject(l2_extra_info));
+    let optional_html = '';
+    let details = {
+        'Exam Rating': ['', 'exam_rating'],
+        'Selected Students': ['', 'selected_students' ]
+    }
+
+    if(extra_exam_data) {
+        details['Exam Rating'][0] = extra_exam_data.exam_rating,
+        details['Selected Students'][0] = extra_exam_data.selected_students
+    }
+
+    let extra_data_keys = [] ;
+    $.each(details, function(name, value) {
+        optional_html += `<div class="row mb-2">
+                             <div class="col-4">
+                                 <strong> ${name} : </strong>
+                             </div>
+                             <div class="col">
+                                <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" >
+                             </div>
+                         </div>`
+                         extra_data_keys.push(value[1]);
+                }); 
+    let html = `
+            <div class="modal-header">
+                <h5 class="modal-title">Exam Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" style="text-align:left;">
+                    ${optional_html}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${encodeDataToString(filter_data)}','${encodeDataToString(current_page)}');">Submit</button>
+                <button type="button" class="btn btn-secondary" id="close_rating_modal" data-dismiss="modal">Close</button>
+            </div>`;
+    $('#exam_details .modal-content').html(html);
+    $('#exam_details').modal();
+    };
+
+function submitExtraexamDetails(id, extra_data_keys,filter_data,current_page) {
+    let keys = decodeStringToObject(extra_data_keys);
+    let data = {
+                'id' : parseInt(id),
+                'extra_exam_details' : {}
+            };
+    for(let i=0; i<keys.length; i++) {
+        data['extra_exam_details'][keys[i]] = $(".extra_exam_input")[i].value;
+    };
+    
+    data['extra_exam_details'] = JSON.stringify(data['extra_exam_details']);
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_exam_rating_and_student_count`;
+        $.post(url, data , function(response) {
+            if(response.status) {
+                // generate alert after successful update   
+                generateAlert(true, "Successfully Updated!");
+                $( "#close_rating_modal" ).trigger( "click" ); 
+            } else {
+                generateAlert(false, response.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Server Side Error.");
+        });
+}
           
 function updatePaginationFooter(page_id, data_count) {
     if(data_count == 0) {
@@ -1056,7 +1140,7 @@ function resetArticleStatusDropdown(article_select) {
     // Get title text from dropdown button
     let dropdown_title_value_list = $(article_select).parent().children('.dropdown-toggle').attr('title').split(' ');
 
-    // Get previous selected option values  
+    // Get previous selected option values
     let previous_selected_values = [];
     $.each(dropdown_title_value_list, function(_, text) {
         let selected_value = $(article_select).find(`option:contains('${text.trim()}')`).val();
