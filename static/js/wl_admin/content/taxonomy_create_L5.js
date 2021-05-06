@@ -124,14 +124,16 @@ function addSection() {
                 </div>
             </div>`;
 
-        html += `
-            <div class="form-group row">
-                <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
-                <div class="col-md-9" style="text-align:left">
-                    <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
-                    <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
-                </div>
-            </div>`;
+        if (MODE === "test_by_question_topic") {
+            html += `
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
+                        <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
+                    </div>
+                </div>`;
+        }
 
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
