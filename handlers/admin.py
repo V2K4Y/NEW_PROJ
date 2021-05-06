@@ -3936,7 +3936,7 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT que_topic_id, lang_id, COUNT(1) AS total_question
+                    SELECT que_topic_id, lang_id, COUNT(DISTINCT que_signature) AS total_question
                     FROM eg_global_question_tag_mapping
                     WHERE que_topic_id = ANY($1::INT[])
                     GROUP BY que_topic_id, lang_id
@@ -4189,7 +4189,11 @@ class GlobalTagging(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # First step: Replace duplicate_tag_id with target_tag_id in eg_global_question_tag_mapping
-                    q = "UPDATE eg_global_question_tag_mapping SET que_topic_id = $1 WHERE que_topic_id = $2;"
+                    q = '''
+                        UPDATE eg_global_question_tag_mapping
+                        SET que_topic_id = $1, last_updated = NOW() AT TIME ZONE 'UTC'
+                        WHERE que_topic_id = $2;
+                        '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
                     # Second step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
                     q = '''
