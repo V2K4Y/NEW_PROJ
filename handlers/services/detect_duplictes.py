@@ -89,6 +89,17 @@ async def getL5FromRowId(connection, origin_wl_id, level, row_ids_array):
     resp = await connection.fetch(q, row_ids_array, origin_wl_id)
     return resp
 
+def getHashedString(que_node, answer, que_data, lang_key, sec_node):
+    if que_node['qtmpl'] in [4, 5]:
+        # These are subjective questions and don't have options
+        processed_que = preprocessText(que_data['q_string'])
+    else:
+        # Here we are concat the question string and correct option string to find duplicate questions
+        correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
+        processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
+        processed_que = preprocessText(que_data['q_string']) + processed_correct_option
+    return getStringHash(processed_que)
+
 
 async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array, token):
     '''
@@ -121,15 +132,7 @@ async def detectWithinSameLevelByStringMethod(origin_wl_id, level, row_ids_array
             for sec_node in qdata['sec_details']:
                 for idx_que, que_node in enumerate(sec_node['sec_questions']):
                     for lang_key, que_data in que_node['que'].items():
-                        if que_node['qtmpl'] in [4, 5]:
-                            # These are subjective questions and don't have options
-                            processed_que = preprocessText(que_data['q_string'])
-                        else:
-                            # Here we are concat the question string and correct option string to find duplicate questions
-                            correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
-                            processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
-                            processed_que = preprocessText(que_data['q_string']) + processed_correct_option
-                        que_hash = getStringHash(processed_que)                                                     # "que_hash" is useful to detect sameness
+                        que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)    # "que_hash" is useful to detect sameness
                         location_hash = ''.join([str(l5_data_node['l5_id']), sec_node['sec_id'], str(idx_que+1)])   # "location_hash" is useful to ignore the cases when the duplicate arisese on exactly same question number in 2 languages
                         if que_hash in data_mappings:
                             if location_hash == data_mappings[que_hash][-1][-1]:

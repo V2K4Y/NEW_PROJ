@@ -2470,6 +2470,7 @@ CREATE TABLE eg_l2_user_mapping (
     • q_id                     : Question ID.
     • que_topic_id             : Topic ID related to question.
     • lang_id                  : Language ID for each language. e.g. 1 for English, 2 for Hindi, etc.
+    • que_signature            : Contains hash code of concatinated "question string" and "correct option"
     • difficulty_level         : Difficulty level for the question
                                     0 : Easy
                                     1 : Medium
@@ -2483,7 +2484,9 @@ CREATE TABLE eg_global_question_tag_mapping (
     q_id VARCHAR(255) NOT NULL,
     que_topic_id INTEGER NOT NULL,
     lang_id INTEGER NOT NULL,
+    que_signature VARCHAR(255),
     difficulty_level INTEGER DEFAULT NULL,
+    last_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
@@ -2929,6 +2932,7 @@ Used to store cron script data
       2. autoUpdateSectData.py
       3. autoUpdateL2JsonFromDb.py
       4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
+      5. autoUpdateColumnQueSignature.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

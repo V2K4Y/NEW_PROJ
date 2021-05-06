@@ -1398,14 +1398,14 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             q = '''
                                 INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id)
                                 VALUES ($1, $2, $3, $4, $5)
-                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4;
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
                             await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id))
                     # Updating question difficulty id in eg_global_question_tag_mapping
                     if qa_difficulty_id is not None:
                         q = '''
                             UPDATE eg_global_question_tag_mapping
-                            SET difficulty_level = $1
+                            SET difficulty_level = $1, last_updated = NOW() AT TIME ZONE 'UTC'
                             WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4;
                             '''
                         await connection.execute(q, int(qa_difficulty_id), L5_id, sec_id, curr_q_id)
