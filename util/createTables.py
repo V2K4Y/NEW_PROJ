@@ -42,6 +42,7 @@ CREATE TABLE eg_exams (
     image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
+    extra_exam_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
@@ -52,6 +53,9 @@ CREATE TABLE eg_exams (
     This stores the global popularity value of the section.
     So whenever any whitelabel clients imports section, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
+
+• extra_exam_data
+    This stores extra data of exams which includes exam rating and number of selected students.
 
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not

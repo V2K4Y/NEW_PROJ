@@ -4838,7 +4838,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 # This code block executes in case of priviledge client and sends data of all the L2s
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually, MAX(EEAD.last_update::TEXT) AS last_update
+                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually, MAX(EEAD.last_update::TEXT) AS last_update, L2.extra_exam_data
                         FROM eg_exams AS L2
                         INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                         INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
@@ -4851,7 +4851,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     res = await connection.fetch(q, *optional_q_args)
 
                 response_ds['priviledge_client'] =  True
-                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually'], _['last_update']] for _ in res]
+                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually'], _['last_update'], _['extra_exam_data']] for _ in res]
 
             else:
                 # Below code block executes in case of other WL clients and follows old convention of sending JSON files location.
@@ -4986,9 +4986,27 @@ class ajaxL2SinglePageDescription(BaseHandler):
                         SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
                         WHERE ID = ANY($2::INT[]);
                         ''' 
-                    await connection.execute(q, article_visibility, article_ids)
-                return self.write_api_response("", msg="Status Updated")
+                    updated = await connection.execute(q, article_visibility, article_ids)
+            if updated is None:
+                return self.write_api_response("", False, "Something went wrong.")
+            else:
+                return self.write_api_response(1)
 
+        elif action == 'update_exam_rating_and_student_count':
+            l2_id = int(self.get_argument('id'))
+            extra_exam_details = self.get_body_argument('extra_exam_details')
+            extra_exam_details = escape.json_decode(extra_exam_details)
+
+	        # Update exam rating and selected student count in database
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_exams SET extra_exam_data = $1 WHERE ID = $2;"
+                    updated = await connection.execute(q, escape.json_encode(extra_exam_details), l2_id)
+            if updated :
+                return self.write_api_response(1)
+            else :
+                return self.write_api_response("", False, "Something went wrong.")        
+                    
         elif action == 'update_exampage_details':
             def saveFile(l2_id, DS):
                 path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
