@@ -11,10 +11,126 @@ add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
 }
 */
 function initializeTinyMCE(id, plugins="") {
+    let exam_info_dailog = {
+        title: 'Exam Details',
+        body: {
+            type: 'panel',
+            items: [
+              {
+                type: 'input',
+                name: 'date',
+                label: 'Registration Date'
+              },
+              {
+                type: 'input',
+                name: 'salary',
+                label: 'Salary'
+              },
+              {
+                type: 'input',
+                name: 'vacancies',
+                label: 'Vacancies'
+              },
+              {
+                type: 'input',
+                name: 'eligibility',
+                label: 'Eligibility'
+              },
+              {
+                type: 'input',
+                name: 'notification',
+                label: 'Official Notification'
+              },
+              {
+                type: 'input',
+                name: 'paper',
+                label: 'Previous Year Paper'
+              },
+              {
+                type: 'input',
+                name: 'admitCard',
+                label: 'Admit Card'
+              },
+              {
+                type: 'input',
+                name: 'syllabus',
+                label: 'Syllabus Exam Pattern'
+              },
+              {
+                type: 'input',
+                name: 'apply',
+                label: 'Apply Online'
+              },
+            ]
+          },
+        
+        buttons: [ // A list of footer buttons
+            {
+              type: 'submit',
+              text: 'Submit'
+            },
+          ],
+          onSubmit: function (api) {
+            let data = api.getData();
+            html = `<div style="position: relative; display: flex;">
+                        <div>
+                            <div>
+                                <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Registration Date</div>
+                            </div>
+                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  width: 160px;">${data.date}</div>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 160px;">Salary</div>
+                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.salary}</div>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Vacancies</div>
+                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.vacancies}</div>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Eligibility</div>
+                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.eligibility}</div>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); width: 160px;">Official Notificarion</div>
+                            <a href='${data.notification}'
+                                <button style="background-color: rgba(255,114,79,.1);">Download</button>
+                            </a> 
+                        </div>
+                        <div>
+                            <div>
+                                <a href='${data.paper}'
+                                    <button style="background-color: rgba(255,114,79,.1);">Previous Year Paper</button>
+                                </a> 
+                            </div>
+                            <div>
+                                <a href='${data.admitCard}'
+                                    <button style="background-color: rgba(255,114,79,.1);">Admit Card</button>
+                                </a> 
+                            </div>
+                            <div>
+                                <a href='${data.syllabus}'
+                                    <button style="background-color: rgba(255,114,79,.1);">Syllabus Exam Pattern</button>
+                                </a> 
+                            </div>
+                            <div>
+                                <a href='${data.apply}'
+                                    <button style="background-color: rgba(255,114,79,.1);">Apply Online</button>
+                                </a> 
+                            </div>
+                        </div>
+                    </div>`
+            tinymce.activeEditor.execCommand('mceInsertContent', false, html);
+            api.close()
+          },
+        width: 700,
+        height: 600
+      };
+        
     tinymce.init({
         selector: `#${id}`,
         plugins: 'table advlist lists paste charmap link textcolor' + plugins,
-        toolbar: 'bold italic underline strikethrough fontsizeselect forecolor | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | link',
+        toolbar: 'bold italic underline strikethrough fontsizeselect forecolor | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | link | examDetails',
         menubar: false,
         statusbar: false,
         branding: false,
@@ -23,11 +139,19 @@ function initializeTinyMCE(id, plugins="") {
         entity_encoding: 'raw', 
         height: 400,
         fontsize_formats: "8pt 10pt 12pt 14pt 18pt 24pt 36pt",
+        
         setup: function (editor) {
             editor.on('change keyup', function () {
                 editor.save();
                 $(editor.getElement()).trigger('change');
             });
+
+        editor.ui.registry.addButton('examDetails', {
+                icon: 'non-breaking',
+                onAction: function (_) {
+                    tinymce.activeEditor.windowManager.open(exam_info_dailog)
+                }
+              });
         },
         paste_preprocess: function(plugin, e) {
             e.content = cleanHtmlAndMakeTableResponsive(e.content);
