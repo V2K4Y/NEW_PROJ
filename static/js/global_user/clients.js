@@ -264,7 +264,7 @@ function enableTPlus2(client_name, client_id) {
             <div class="modal-body">
                 <div class="container" style="text-align:left;">
                     <div class="row mb-2">
-                        <div class="col-md-5 text-center">
+                        <div class="col-md-5" style="margin: auto 0;">
                             <strong>Choose Revenue Model</strong>
                         </div>
                         <div class="col-md-7">
@@ -276,7 +276,7 @@ function enableTPlus2(client_name, client_id) {
                         </div>
                     </div>
                     <div id="ask_percentage_for_base_price" class="row mb-2">
-                        <div class="col-md-5 text-center">
+                        <div class="col-md-5" style="margin: auto 0;">
                             <strong>Percentage Sharing of Base Price</strong>
                         </div>
                         <div class="col-md-7">
@@ -284,7 +284,7 @@ function enableTPlus2(client_name, client_id) {
                         </div>
                     </div>
                     <div id="ask_percentage" class="row mb-2">
-                        <div class="col-md-5 text-center">
+                        <div class="col-md-5" style="margin: auto 0;">
                             <strong>Percentage Value</strong>
                         </div>
                         <div class="col-md-7">
@@ -292,11 +292,27 @@ function enableTPlus2(client_name, client_id) {
                         </div>
                     </div>
                     <div class="row mb-2">
-                        <div class="col-md-5 text-center">
+                        <div class="col-md-5" style="margin: auto 0;">
                             <strong>Razorpay Client ID</strong>
                         </div>
                         <div class="col-md-7">
                             <input class="form-control" id="razor_pay_account_id" maxlength="18">
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>Allow Cap Limit</strong>
+                        </div>
+                        <div class="col-md-7" style="text-align: center;">
+                            <input type="checkbox" id="allow_cap_limit">
+                        </div>
+                    </div>
+                    <div class="row mb-2" id="cap_limit">
+                        <div class="col-md-5" style="margin: auto 0;">
+                            <strong>Enter Cap Limit Value</strong>
+                        </div>
+                        <div class="col-md-7">
+                            <input class="form-control" id="ask_cap_limit" type="number">
                         </div>
                     </div>
                 </div>
@@ -328,6 +344,15 @@ function enableTPlus2(client_name, client_id) {
             $('#ask_percentage_for_base_price').hide();
         }
     });
+    $('#cap_limit').hide()
+    $('#allow_cap_limit').click(function(){
+        if ($('#allow_cap_limit').prop("checked") === true) {
+            $('#cap_limit').show();
+        }
+        else {
+            $('#cap_limit').hide();
+        }
+    })
 }
 
 function tabAggregatedCouponsMenu() {
@@ -1461,6 +1486,8 @@ function enableClientTplus2(id) {
     let acc_id = $('#razor_pay_account_id').val()
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
+    let allow_cap_limit = $('#allow_cap_limit').prop("checked");
+    let ask_cap_limit = parseFloat($('#ask_cap_limit').val());
     let ask_percentage_for_base_price = parseInt($('#ask_percentage_value_for_base_price').val());
 
     if (select_revenue_model === "empty") {
@@ -1488,6 +1515,8 @@ function enableClientTplus2(id) {
         'revenue_model' : select_revenue_model,
         'ask_percentage_value' : ask_percentage,
         'razor_pay_account_id' : acc_id,
+        'allow_cap_limit' : allow_cap_limit,
+        'ask_cap_limit' : ask_cap_limit,
         'ask_percentage_for_base_price' : ask_percentage_for_base_price
         }
     
