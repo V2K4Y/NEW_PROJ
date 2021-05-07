@@ -564,6 +564,8 @@ class Clients(GlobalUser_BaseHandler):
             revenue_model = json_data['revenue_model']
             asked_percentage_sharing = json_data['ask_percentage_value']
             razor_pay_account_id = json_data['razor_pay_account_id']
+            allow_cap_limit = json_data['allow_cap_limit']
+            ask_cap_limit = json_data['ask_cap_limit']
             # This variable is for base price modal
             ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100 if json_data.get('ask_percentage_for_base_price') else 1
 
@@ -660,17 +662,25 @@ class Clients(GlobalUser_BaseHandler):
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
                         await connection.execute(q, origin_wl_id, "pg_no_paytm", "1")
+                        if allow_cap_limit :
+                            cap_value = {
+                                'cap_limit' : ask_cap_limit,
+                                'cap_limit_revenew_model' : revenue_model_ds
+                            }
+                            # Update after cap limit relationship in database 
+                            q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
+                            await connection.execute(q, origin_wl_id, "ft_upcoming_revenue_sharing", escape.json_encode(cap_value))
                 else:
                     return self.write_api_response("", False, "Feature already enabled for client!")
 
                 q = "SELECT COUNT(1) FROM eg_affiliate_client_revenue_relationship WHERE origin_wl_id=$1 AND currently_active=true;"
                 plan_already_active = await connection.fetchval(q, origin_wl_id)
-                if not plan_already_active:
+                if not plan_already_active :
                     q = '''
                         INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, razor_pay_account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
                         VALUES($1, $2, $3, $4, $5);
                         '''
-                    await connection.execute(q, origin_wl_id, razor_pay_account_id, revenue_model_ds['model_code'], escape.json_encode(revenue_model_ds['model_breakdown']), True)
+                    await connection.execute(q, origin_wl_id, razor_pay_account_id, revenue_model_ds['model_code'] if not allow_cap_limit else RS_2['model_code'], escape.json_encode(revenue_model_ds['model_breakdown'] if not allow_cap_limit else 100), True)
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
