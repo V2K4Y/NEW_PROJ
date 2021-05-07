@@ -132,6 +132,12 @@ function addSection() {
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
                         <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
                     </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Total Questions Added In Section</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <input class="form-control" type="number" id="total_question_${SEC_COUNT}" value="0" readonly>
+                    </div>
                 </div>`;
         }
 
@@ -314,7 +320,7 @@ function addTagRow() {
                 <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
-                <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">
+                <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
                     <i class="fa fa-dot-circle-o"></i>&nbsp; Confirm
                 </button>
             </div>
@@ -362,7 +368,7 @@ function updateQuestions(tag_row) {
     });
 }
 
-function confirmQuestion(tag_row) {
+function confirmQuestion(tag_row, SEC_COUNT) {
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return;
@@ -402,6 +408,7 @@ function confirmQuestion(tag_row) {
     $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}`).prop('disabled', true);
     // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
     TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
+    getTotalQuestionCount(SEC_COUNT);
 }
 
 function removeTagRow(tag_row) {
@@ -419,6 +426,7 @@ function removeTagRow(tag_row) {
         $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).removeAttr("disabled");
         initializeSelect2();
     }
+    getTotalQuestionCount(SEC_COUNT - 1);
 }
 
 function initializeSelect2() {
@@ -587,4 +595,13 @@ function formatTagsInput(response) {
 
 function formatTagsInputSelection(response) {
   return response.text;
+}
+
+// function to show the total selected question 
+function getTotalQuestionCount(SEC_COUNT){
+    let total_count = 0;  
+    $(`input[name="que_required_${SEC_COUNT}"]`).each(function(){
+        total_count += parseInt($(this).val());
+    });
+    $(`#total_question_${SEC_COUNT}`).prop('value',total_count);
 }
