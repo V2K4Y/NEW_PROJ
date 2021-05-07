@@ -72,50 +72,50 @@ function initializeTinyMCE(id, plugins="") {
           ],
           onSubmit: function (api) {
             let data = api.getData();
-            html = `<div style="position: relative; display: flex;">
+            html = `<div style="position: relative; display: flex; flex-direction: column">
                         <div>
-                            <div>
-                                <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Registration Date</div>
-                            </div>
-                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  width: 160px;">${data.date}</div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">Registration Date</div>
+                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.date}</div>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 160px;">Salary</div>
-                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.salary}</div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Salary</div>
+                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.salary}</div>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Vacancies</div>
-                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.vacancies}</div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Vacancies</div>
+                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.vacancies}</div>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 160px;">Eligibility</div>
-                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 160px;">${data.eligibility}</div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Eligibility</div>
+                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.eligibility}</div>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); width: 160px;">Official Notificarion</div>
-                            <a href='${data.notification}'
-                                <button style="background-color: rgba(255,114,79,.1);">Download</button>
-                            </a> 
-                        </div>
-                        <div>
-                            <div>
-                                <a href='${data.paper}'
-                                    <button style="background-color: rgba(255,114,79,.1);">Previous Year Paper</button>
+                            <div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Official Notificarion</div>
+                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%, rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
+                                <a href='${data.notification}' style="color: #0ad0f4; text-decoration: none;">
+                                    Download PDF
                                 </a> 
                             </div>
-                            <div>
-                                <a href='${data.admitCard}'
-                                    <button style="background-color: rgba(255,114,79,.1);">Admit Card</button>
+                        </div>
+                        <div>
+                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">
+                                <a href='${data.paper}' style="color: #e4431b; text-decoration: none;">
+                                    Previous Year Paper
                                 </a> 
                             </div>
-                            <div>
-                                <a href='${data.syllabus}'
-                                    <button style="background-color: rgba(255,114,79,.1);">Syllabus Exam Pattern</button>
+                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
+                                <a href='${data.admitCard}' style="color: #e4431b; text-decoration: none;">
+                                    Admit Card
                                 </a> 
                             </div>
-                            <div>
-                                <a href='${data.apply}'
-                                    <button style="background-color: rgba(255,114,79,.1);">Apply Online</button>
+                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
+                                <a href='${data.syllabus}' style="color: #e4431b; text-decoration: none;">
+                                    Syllabus Exam Pattern
+                                </a> 
+                            </div>
+                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
+                                <a href='${data.apply}' style="color: #e4431b; text-decoration: none;">
+                                    Apply Online
                                 </a> 
                             </div>
                         </div>
