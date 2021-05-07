@@ -1425,9 +1425,9 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    async def getUsedTopicTaggedQid(self, l2_id, l3_id, que_topic_id):
+    async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
         '''
-        This function is used to get the q_ids of those question which are tagged with particular topic and used with particular L2 Or L3.
+        This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
         We check within the L3 if we select the L2 for Book otherwise check within the L2.
         l2_id 1937 is using for Book Project.
         '''
@@ -1435,17 +1435,16 @@ class TaxonomyCreateL5(BaseHandler):
         if l2_id == 1937:
             column_name, level_id = 'parent_id', l3_id
         async with self.settings['pool'].acquire() as connection:
-            # In below query we are grouping by q_id because we don't want to get the same question ids
+            # In below query we are grouping by que_signature because we don't want to get the same question ids
             q = '''
-                SELECT EGQTM.q_id FROM eg_tests AS L5
+                SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                 INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2
-                GROUP BY EGQTM.q_id
+                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2;
                 ''' % column_name
-            db_result_q_ids = await connection.fetch(q, level_id, que_topic_id)
+            db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
         
-        return [_['q_id'] for _ in db_result_q_ids]
+        return [_['que_signature'] for _ in db_result_que_signatures]
 
     @userLevel7
     async def get(self):
@@ -1492,9 +1491,10 @@ class TaxonomyCreateL5(BaseHandler):
                 optional_q.append(q); optional_q_args.append(difficulty_level)
 
             # CASE: l2_id
-            q_ids = await self.getUsedTopicTaggedQid(l2_id, l3_id, tag_id)
-            q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(q_ids)
+            que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
+            if len(que_signatures) > 0:
+                q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(que_signatures)
                 
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
@@ -1506,8 +1506,8 @@ class TaxonomyCreateL5(BaseHandler):
                     SELECT COUNT(1) OVER()
                     FROM eg_global_question_tag_mapping EGQTM
                     INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
-                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
-                    GROUP BY q_id;
+                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL %s
+                    GROUP BY EGQTM.que_signature;
                     ''' % mod_optional_q
                 que_count = await connection.fetchval(q, tag_id, lang_supported, *optional_q_args)
             que_count = que_count if que_count is not None else 0
@@ -1624,9 +1624,10 @@ class TaxonomyCreateL5(BaseHandler):
                         optional_q.append(q); optional_q_args.append(difficulty_level)
 
                     # CASE: l2_id
-                    q_ids = await self.getUsedTopicTaggedQid(L2_id, L3_id, que_tag)
-                    q = "EGQTM.q_id != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
-                    optional_q.append(q); optional_q_args.append(q_ids)
+                    que_signatures = await self.getUsedTopicTaggedQueSignature(L2_id, L3_id, que_tag)
+                    if len(que_signatures) > 0:
+                        q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
+                        optional_q.append(q); optional_q_args.append(que_signatures)
 
                     if question_from_selected_l2_ids:
                         q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_arguments_start_idx)
