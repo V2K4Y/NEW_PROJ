@@ -95,8 +95,14 @@ def getHashedString(que_node, answer, que_data, lang_key, sec_node):
         processed_que = preprocessText(que_data['q_string'])
     else:
         # Here we are concat the question string and correct option string to find duplicate questions
-        correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
-        processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
+        processed_correct_option = ''
+        if 1 in answer[sec_node['sec_id']][que_node['qid']][lang_key][0]:
+            '''
+            We are checking this condition here because some of the L5 contains the wrong data.
+            If there is no element in the answer list that contains the value 1, we skipped this process.
+            '''
+            correct_option_index = answer[sec_node['sec_id']][que_node['qid']][lang_key][0].index(1)
+            processed_correct_option = preprocessText(que_data['q_option'][correct_option_index])
         processed_que = preprocessText(que_data['q_string']) + processed_correct_option
     return getStringHash(processed_que)
 
