@@ -16,7 +16,6 @@ python autoUpdateUserCountPostgresCache.py >> /home/ubuntu/public_html/wl_shaman
 python autoGenerateQuizTest.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python ../single_run_script_changes/userSignupIntentUpdateSchema.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateAllQcCompletedInEgTestMetaTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-python autoUpdateColumnQueSignature.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
