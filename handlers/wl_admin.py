@@ -1533,9 +1533,10 @@ class TaxonomyCreateL5(BaseHandler):
                     SELECT COUNT(1) OVER()
                     FROM eg_global_question_tag_mapping EGQTM
                     INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
-                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL %s
+                    INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
                     GROUP BY EGQTM.que_signature;
-                    ''' % mod_optional_q
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 que_count = await connection.fetchval(q, tag_id, lang_supported, *optional_q_args)
             que_count = que_count if que_count is not None else 0
             return self.write_api_response(que_count)
@@ -1669,9 +1670,10 @@ class TaxonomyCreateL5(BaseHandler):
                                 EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             FROM eg_global_question_tag_mapping AS EGQTM
                             INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.que_tag_id = EGQTM.que_topic_id
-                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 %s
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
                             LIMIT $3;
-                            ''' % mod_optional_q
+                            ''' % (self.eg_hosttable_prefix, mod_optional_q)
                         db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
                         
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
