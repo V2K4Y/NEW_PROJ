@@ -2800,6 +2800,7 @@ Holds records of QC
     • passed_qc_review_fail_comment     : Comment of QC Review Failed
     • passed_qc_review_fail_screenshots : Screenshots of QC Review Failed
     • status                            : QC status (True: QC Passed, NULL: QC Failed or QCR Railed)
+    • force_recheck                     : If value is True then recheck in autoUpdateAllQcCompletedInEgTestMetaTable.py otherwise do nothing
 '''
 eg_question_quality_check_tracking = '''
 CREATE TABLE eg_%s_question_quality_check_tracking (
@@ -2819,6 +2820,7 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     passed_qc_review_fail_comment TEXT,
     passed_qc_review_fail_screenshots TEXT,
     status BOOLEAN DEFAULT TRUE,
+    force_recheck BOOLEAN DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (qc_user_id) REFERENCES eg_%s_users(ID),
@@ -2828,6 +2830,21 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
 );
 '''
 
+'''
+Holds records of QP
+    • test_id                           : ID of tests
+    • sec_id                            : Section ID of a test
+    • q_id                              : Question ID
+    • lang_code                         : Language code of the question
+    • qp_user_id                        : User ID who has done QP
+    • qp_date                           : Timestamp when QP is being done
+    • qp_review_fail_user_id            : User ID who has failed the reviewed QP
+    • qp_review_fail_date               : Reviewed Failed QP date
+    • qp_review_fail_comment            : Comment of QP Review Failed
+    • qp_review_fail_screenshots        : Screenshots of QP Review Failed
+    • status                            : QP status (True: QP Passed, NULL: QP Failed)
+    • force_recheck                     : If value is True then recheck in autoUpdateAllQcCompletedInEgTestMetaTable.py otherwise do nothing
+'''
 eg_question_question_pass_tracking = '''
 CREATE TABLE eg_%s_question_question_pass_tracking (
     ID SERIAL NOT NULL,
@@ -2842,6 +2859,7 @@ CREATE TABLE eg_%s_question_question_pass_tracking (
     qp_review_fail_comment TEXT,
     qp_review_fail_screenshots TEXT,
     status BOOLEAN DEFAULT TRUE,
+    force_recheck BOOLEAN DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (qp_user_id) REFERENCES eg_%s_users(ID),
