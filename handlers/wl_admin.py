@@ -2407,7 +2407,7 @@ class DynamicTestCreation(BaseHandler):
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
                             l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
                             ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
-                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code])
+                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True])
 
                         # Add passage data if present
                         pid = raw_que.get('pid')
@@ -2554,8 +2554,8 @@ class DynamicTestCreation(BaseHandler):
 
                         # Insert question rows in eg_question_question_pass_tracking
                         q = '''
-                            INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status)
-                                SELECT $4, $5, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status
+                            INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, force_recheck)
+                                SELECT $4, $5, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, $7
                                 FROM eg_%s_question_question_pass_tracking
                                 WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -2563,8 +2563,8 @@ class DynamicTestCreation(BaseHandler):
 
                         # Insert question rows in eg_question_quality_check_tracking
                         q = '''
-                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status)
-                                SELECT $4, $5, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status
+                            INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, force_recheck)
+                                SELECT $4, $5, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, $7
                                 FROM eg_%s_question_quality_check_tracking
                                 WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)

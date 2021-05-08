@@ -55,7 +55,7 @@ async def main():
             q = '''
                 SELECT test_id
                 FROM eg_%s_question_question_pass_tracking
-                WHERE qp_date >= $1 OR qp_review_fail_date >= $1
+                WHERE qp_date >= $1 OR qp_review_fail_date >= $1 OR force_recheck
                 GROUP BY test_id;
                 ''' % wlc_id
             db_result = await connection.fetch(q, last_updated_date)
@@ -65,7 +65,7 @@ async def main():
             q = '''
                 SELECT test_id
                 FROM eg_%s_question_quality_check_tracking
-                WHERE qc_date >= $1 OR qc_review_date >= $1
+                WHERE qc_date >= $1 OR qc_review_date >= $1 OR force_recheck
                 GROUP BY test_id;
                 ''' % wlc_id
             db_result = await connection.fetch(q, last_updated_date)
@@ -169,6 +169,13 @@ async def main():
                         WHERE ID=$12;
                         '''
                     await connection.executemany(q, db_executemany_data_ds)
+
+                    q = 'UPDATE eg_%s_question_question_pass_tracking SET force_recheck = NULL WHERE test_id = ANY($1::INT[]);' % wlc_id
+                    await connection.execute(q, curr_batch_test_ids)
+
+                    q = 'UPDATE eg_%s_question_quality_check_tracking SET force_recheck = NULL WHERE test_id = ANY($1::INT[]);' % wlc_id
+                    await connection.execute(q, curr_batch_test_ids)
+
             print('   | Updated : %s/%s' % ((st_idx * batch_size) + len(curr_batch_test_ids), len(test_ids_with_activity_changes)), end='\r')
 
     # Update eg_cron_services_log Table
