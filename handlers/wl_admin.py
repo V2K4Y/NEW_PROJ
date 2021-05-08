@@ -383,6 +383,33 @@ class OrderStatus(BaseHandler):
             else:
                 return self.write_api_response("", False, 'PI Session Already Added')
 
+        elif action == "update_orders_data" :
+            allowed_shipping_details_keys = ['alternate_phone', 'name', 'pincode', 'email', 'landmark', 'phone', 'address', 'city', 'state']    # Currently we allowed only these items for shipping details.
+            update_data = escape.json_decode(self.request.body)
+            payment_transactions_table_id = int(update_data.get('payment_transactions_table_id'))
+            shipping_info = update_data.get('shipping_info')
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT extra_order_data FROM eg_1_payment_transactions WHERE ID = $1;"
+                db_result_extra_order_data = await connection.fetchval(q, payment_transactions_table_id)
+
+            extra_order_data = escape.json_decode(db_result_extra_order_data) if db_result_extra_order_data else dict()
+                
+            if 'shipping_info' not in extra_order_data:
+                extra_order_data['shipping_info'] = dict()
+                for key in shipping_info:
+                    if key not in allowed_shipping_details_keys:
+                        return self.write_api_response("", False, "Invalid Shipping Keys")
+                    extra_order_data['shipping_info'][key] = shipping_info[key]
+                
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_1_payment_transactions SET extra_order_data = $2 WHERE ID = $1;"
+                        await connection.execute(q, payment_transactions_table_id, escape.json_encode(extra_order_data))
+                    return self.write_api_response(1)
+            return self.write_api_response('',False, "Shipping Details already available!")
+
+
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):
         self.page_type_resource_name_mapping = {
