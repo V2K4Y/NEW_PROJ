@@ -57,6 +57,37 @@
             let promise3 = getAllExamsData().then(function(_){return _;});
             $q.all([promise1, promise2, promise3]).then(function(_){
                 observer.observe();
+                // To reduce CLS score we are just hiding all block & showing those according from top to bottom
+                angular.element('.testSeies_head').slideDown(50);
+                angular.element('.Nhm_TestCounter').slideDown(60);
+                angular.element('.Nhm_tsFeature').slideDown(70);
+                angular.element('.Nhm_popularExam').slideDown(100);
+                angular.element('.Nhm_examList').slideDown(200);
+                angular.element('.Nh_whIblDiv').slideDown(200);
+                angular.element('.Nhm_Media').slideDown(200);
+                angular.element('.Nhm_partners').slideDown(200);
+                angular.element('footer').slideDown(200);
+                $("#NwBanner_offer").lightSlider({loop:true, keyPress:true, item:4, auto:true, speed:500, pauseOnHover:true, pager:false});
+                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, pauseOnHover:true});
+                // EduG TS features slider
+                $("#EduG_features_slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, controls:false, pause: 3000, pauseOnHover:true, pager:true});
+                // exam list Slide
+                $('#right-button').click(function(event) {
+                    event.preventDefault();
+                    $('#Nhm_content').animate({
+                        scrollLeft:"+=300px"
+                    }, "fast");
+                });
+                $('#left-button').click(function(event) {
+                    event.preventDefault();
+                    $('#Nhm_content').animate({
+                        scrollLeft:"-=300px"
+                    }, "fast");
+                });
+                //partner slide
+                $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, pauseOnHover:true});
+                //comment slide
+                $("#NwH_partner_slider").lightSlider({ loop:true, keyPress:true, item:3, auto:true, speed:500, pauseOnHover:true, responsive:[{ breakpoint:480, settings: { item:1, slideMove:1}}]});
             });
             // getVideoSliderData();
             if(location.host == 'testseries.javatpoint.com') {
