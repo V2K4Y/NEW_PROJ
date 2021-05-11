@@ -181,6 +181,13 @@
                                 </a>
                             </li>
                             {% end %}
+                            {% if rdata.get('whitelabel_priviledge_client') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/content/duplicate_current_affairs">
+                                    <i class="nav-icon fa fa-clone"></i>Copy Current Affairs
+                                </a>
+                            </li>
+                            {% end %}
                         </ul>
                     </li>
 
