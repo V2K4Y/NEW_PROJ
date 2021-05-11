@@ -382,6 +382,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             $(`#exam_desc_${slide_id}`).val(card_desc);     // update textarea with exam_description if editing is done on existing customization
         }
         $(window).scroll();                                 // trigger scroll event to initialize tinymce-editor
+    return slide_id;
 }
 
 function addMetaSlide(meta_tag = null, meta_data = null) {
@@ -953,7 +954,13 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                     $('#input_url_slug').css('color', '#888');
                     $('#card_url_slug span span').val(URL_SLUG_PREFIX);
                 }
-                addSlide(article_data[1], article_data[0], article_data[2]);
+                let slide_id = addSlide(article_data[1], article_data[0], article_data[2]);
+                // Check the article name if its overview then add an extra tool
+                if (article_data[0].toLowerCase().includes('overview')) {
+                    // Remove tinymce editor before initializing again
+                    tinymce.remove();
+                    initializeTinyMCE(`exam_desc_${slide_id}`, '', true)
+                }
                 updateMetaFormDataFromHTML(article_data[3]);
             }
         });
