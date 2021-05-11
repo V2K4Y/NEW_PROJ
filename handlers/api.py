@@ -2924,7 +2924,7 @@ class Signup_ResendOTP(BaseHandler):
             self.settings['log'].info(msg)
             self.write_api_response("", False, msg)
 
-class LoginSignUpWithOTPHandler(BaseHandler):
+class LoginSignUpWithWithoutOTPHandler(BaseHandler):
     async def post(self):
         action = self.get_argument('action')
         if action == 'send_otp':
@@ -2979,6 +2979,33 @@ class LoginSignUpWithOTPHandler(BaseHandler):
                 else:
                     self.settings['log'].info(" >> OTP didn't match.")
                     return self.write_api_response("", False, " OTP didn't match.")
+        
+        elif action == 'without_otp':
+            user_name = await self.sanitize_input(self.get_body_argument('name'))
+            mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            if not user_name:
+                return self.write_api_response('', False, 'User name should not be blank!')
+            if not mobile_no or len(mobile_no) != 10:
+                return self.write_api_response('', False, 'Invalid mobile no!')
+
+            # Check the mobile no already exists or not & if exists then check access level
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT access_level FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                user_access_level = await connection.fetchval(q, mobile_no)
+            if user_access_level is not None and user_access_level < 9:
+                return self.write_api_response('', False, 'This phone no already exists!')
+            
+            user_details = {
+                'user_name': user_name,
+                'user_email': "",
+                'user_phone': mobile_no,
+                # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                'picture': ''
+            }
+            await autoLoginSignupSSO(self, user_details)
+            return self.write_api_response(1)
+
+            
 
 class Signup_GetL1(BaseHandler):
     async def get(self):
