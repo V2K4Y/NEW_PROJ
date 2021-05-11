@@ -1222,7 +1222,7 @@ h3.coming-soon-anchor {
 	overflow: hidden;
 	cursor: pointer;
 	color: #eee;
-	background-color: #262626
+	background-color: #262626;
 }
 .eg-footer-social li>a:hover {
 	color: #fff
@@ -1258,7 +1258,7 @@ h3.coming-soon-anchor {
 	border-top: 1px solid #292929;
 	padding-bottom: 10px;
 	width: 100%;
-	margin: 0 auto
+	margin: 0 auto;
 }
 .eg_copyright_link {
 	padding-left: 0;
@@ -2104,8 +2104,8 @@ body.eg_mobile_menu_expanded {
 .eg-footer-social>li>a {
 	color: #eee;
 	border-radius: 50%;
-	width: 30px;
-	height: 30px;
+	width: 38px;
+	height: 38px;
 	line-height: 30px;
 	font-size: 16px;
 	display: inline-block;
