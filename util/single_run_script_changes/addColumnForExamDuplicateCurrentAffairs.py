@@ -23,10 +23,10 @@ async def main():
             # Add column in eg_exams duplicate_current_affairs
             q = '''
                 ALTER TABLE eg_exams
-                ADD COLUMN duplicate_current_affairs BOOLEAN DEFAULT NULL
+                ADD COLUMN duplicate_current_affairs BOOLEAN DEFAULT NULL,
                 ADD COLUMN current_affairs_marking VARCHAR(255) DEFAULT NULL;
                 '''
-            # await connection.execute(q)
+            await connection.execute(q)
 
             # Insert new cron service
             q = 'INSERT INTO eg_cron_services (script_name) VALUES ($1);'
