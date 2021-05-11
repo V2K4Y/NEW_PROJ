@@ -10,57 +10,42 @@ add 'opacity: 0; height: 0px'. This will show textarea in apparent way.
     display: block!important;
 }
 */
-function initializeTinyMCE(id, plugins="") {
+function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
     let exam_info_dailog = {
-        title: 'Exam Details',
+        title: 'Add Overview Details',
+        label: 'dsgfhskg;d',
         body: {
             type: 'panel',
             items: [
-              {
-                type: 'input',
-                name: 'date',
-                label: 'Registration Date'
-              },
-              {
-                type: 'input',
-                name: 'salary',
-                label: 'Salary'
-              },
-              {
-                type: 'input',
-                name: 'vacancies',
-                label: 'Vacancies'
-              },
-              {
-                type: 'input',
-                name: 'eligibility',
-                label: 'Eligibility'
-              },
-              {
-                type: 'input',
-                name: 'notification',
-                label: 'Official Notification'
-              },
-              {
-                type: 'input',
-                name: 'paper',
-                label: 'Previous Year Paper'
-              },
-              {
-                type: 'input',
-                name: 'admitCard',
-                label: 'Admit Card'
-              },
-              {
-                type: 'input',
-                name: 'syllabus',
-                label: 'Syllabus Exam Pattern'
-              },
-              {
-                type: 'input',
-                name: 'apply',
-                label: 'Apply Online'
-              },
+				{
+					type: 'button',
+					text: 'Empty fields will not be added'
+				},
+				{
+					type: 'input',
+					name: 'date',
+					label: 'Registration Date'
+				},
+				{
+					type: 'input',
+					name: 'salary',
+					label: 'Salary'
+				},
+				{
+					type: 'input',
+					name: 'vacancies',
+					label: 'Vacancies'
+				},
+				{
+					type: 'input',
+					name: 'eligibility',
+					label: 'Eligibility'
+				},
+				{
+					type: 'input',
+					name: 'notification',
+					label: 'Official Notification'
+				}
             ]
           },
         
@@ -72,54 +57,38 @@ function initializeTinyMCE(id, plugins="") {
           ],
           onSubmit: function (api) {
             let data = api.getData();
-            html = `<div style="position: relative; display: flex; flex-direction: column">
-                        <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">Registration Date</div>
-                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.date}</div>
-                        </div>
-                        <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Salary</div>
-                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.salary}</div>
-                        </div>
-                        <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Vacancies</div>
-                            <div  style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.vacancies}</div>
-                        </div>
-                        <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Eligibility</div>
-                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data.eligibility}</div>
-                        </div>
-                        <div>
-                            <div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Official Notificarion</div>
-                            <div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%, rgba(77,10,244,.1) 0); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
-                                <a href='${data.notification}' style="color: #0ad0f4; text-decoration: none;">
-                                    Download PDF
-                                </a> 
-                            </div>
-                        </div>
-                        <div>
-                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">
-                                <a href='${data.paper}' style="color: #e4431b; text-decoration: none;">
-                                    Previous Year Paper
-                                </a> 
-                            </div>
-                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
-                                <a href='${data.admitCard}' style="color: #e4431b; text-decoration: none;">
-                                    Admit Card
-                                </a> 
-                            </div>
-                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
-                                <a href='${data.syllabus}' style="color: #e4431b; text-decoration: none;">
-                                    Syllabus Exam Pattern
-                                </a> 
-                            </div>
-                            <div style="background-color: rgba(255,114,79,.1); width: 95%; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
-                                <a href='${data.apply}' style="color: #e4431b; text-decoration: none;">
-                                    Apply Online
-                                </a> 
-                            </div>
-                        </div>
-                    </div>`
+            let template_key_title_map = {'date': "Registration Date", 'salary': "salary", 'vacancies': "Vacancies", 'eligibility': "Eligibility"}
+            let elements_html = '';
+            for(let key in template_key_title_map) {
+              	if (data[key] !== null && data[key] !== '') {
+					elements_html += `
+						<div class="col-sm-3">
+							<div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${template_key_title_map[key]}</div>
+							<div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data[key]}</div>
+						</div>
+						`
+              	}
+            }
+            
+            if (data.notification !== null && data.notification !== '') {
+              	elements_html += `
+					<div class="col-sm-3">
+						<div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Official Notificarion</div>
+						<div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%, rgba(77,10,244,.1) 0); padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
+							<a href='${data.notification}' style="color: #0ad0f4; text-decoration: none;">
+								Download PDF
+							</a> 
+						</div>
+				</div>
+				`
+            }
+			if (elements_html !== '') {
+				html = `<div class="container-fluid">
+						<div class="row">
+							${elements_html}
+						</div>
+						</div>`
+			}
             tinymce.activeEditor.execCommand('mceInsertContent', false, html);
             api.close()
           },
@@ -145,13 +114,15 @@ function initializeTinyMCE(id, plugins="") {
                 editor.save();
                 $(editor.getElement()).trigger('change');
             });
-
-        editor.ui.registry.addButton('examDetails', {
-                icon: 'non-breaking',
-                onAction: function (_) {
-                    tinymce.activeEditor.windowManager.open(exam_info_dailog)
+          
+            if (overview_temp_tool == true) {
+              editor.ui.registry.addButton('examDetails', {
+                    icon: 'non-breaking',
+                    onAction: function (_) {
+                        tinymce.activeEditor.windowManager.open(exam_info_dailog)
+                    }
+                  });
                 }
-              });
         },
         paste_preprocess: function(plugin, e) {
             e.content = cleanHtmlAndMakeTableResponsive(e.content);
