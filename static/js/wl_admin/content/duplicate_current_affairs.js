@@ -38,7 +38,8 @@ function listAllL2s(page_id=1, show_after_update=true) {
     request_ds['page'] = page_id;
     $.getJSON(url, request_ds, function (resp) {
         let l2_data = resp.result.data;
-        $('#last_updated_date').html(`<small>(Last updated ${getTimeDifferenceFromCurrentTime(l2_data['last_update_date'])} ago)</small>`);
+        let last_updated_date = l2_data['last_update_date'] !== null ? `<small>(Last updated getTimeDifferenceFromCurrentTime(${l2_data['last_update_date']}) ago)</small>}` : "Unavailable";
+        $('#last_updated_date').html(last_updated_date);
         if (show_after_update) {
             let html_table ="";
             if (l2_data['l2_info'].length) {
