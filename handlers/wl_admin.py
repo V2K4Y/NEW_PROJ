@@ -2628,6 +2628,83 @@ class DynamicTestCreation(BaseHandler):
                         await connection.execute(q, new_l5_ds['id'])
                     return self.write_api_response("", False, "Something went wrong while duplicating question. Deleted temporary created tests !")
 
+
+class DuplicateCurrentAffairs(BaseHandler):
+    @privdomainauthenticated
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            self.render("wl_admin/content/duplicate_current_affairs.html", rdata=self.eg_hosttable_meta)
+        
+        elif action == 'get_l2s':
+            exam_name = self.get_argument('exam_name', None)
+            checkbox_filter = self.get_argument('checkbox_filter', None)
+            page_no = int(self.get_argument('page_no', 1))
+
+            max_row_per_page = 20
+            offset = (page_no - 1) * max_row_per_page
+            ###################################################
+            optional_q = []
+            optional_q_args = []
+            start_idx_optional_arguments = 1
+            # CASE: exam_name
+            if exam_name:
+                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q) + start_idx_optional_arguments)
+                exam_name = '%'+exam_name+'%'
+                optional_q.append(q); optional_q_args.append(exam_name)
+            
+            # CASE: Selected exams for current affairs duplicate
+            if checkbox_filter:
+                q = "L2.duplicate_current_affairs"
+                optional_q.append(q)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, L2.current_affairs_marking, L2.duplicate_current_affairs
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    %s
+                    LIMIT %s OFFSET %s;
+                    '''%(mod_optional_q, max_row_per_page, offset)
+                res = await connection.fetch(q, *optional_q_args)
+
+                # Get last updated date from eg_cron_services_log
+                last_update = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id = $1;'
+                current_affairs_last_update = await connection.fetchval(last_update, 3)
+            
+            response_ds = {"l2_info": [], 'count': 0}
+            if res:
+                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['duplicate_current_affairs'], _['current_affairs_marking']] for _ in res]
+                response_ds['count'] = res[0]['total_count']
+            response_ds['last_update_date'] = current_affairs_last_update
+
+            return self.write_api_response(response_ds)
+
+    @privdomainauthenticated
+    @userLevel6
+    async def post(self):
+        target_l2_id = self.get_body_argument('target_l2_id')
+        marking_data = self.get_body_argument('marking_data')
+        # Update status for duplicate_current_affairs status
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = '''
+                    UPDATE eg_exams
+                    SET duplicate_current_affairs = TRUE, current_affairs_marking = $1
+                    WHERE ID = $2;
+                    '''
+                await connection.execute(q, marking_data, int(target_l2_id))
+
+        self.write_api_response(1)
+
+
 class RecentExams(BaseHandler):
     @userLevel7
     async def get(self):
@@ -6393,6 +6470,8 @@ class ContentAllTest(BaseHandler):
                     # Prepare overall filter-type query
                     q = "AT.status IS TRUE"
                     extra_question_activity_filter_query_optional_conditions.append(q)
+                    # Append query to check that it is performed by user
+                    extra_question_activity_filter_query_optional_conditions.append('auto IS NULL')
                     extra_question_activity_filter_query = '''
                         SELECT test_id, COUNT(1) AS total_affected_question
                         FROM eg_%s_question_question_pass_tracking AS AT
@@ -6410,6 +6489,8 @@ class ContentAllTest(BaseHandler):
                     # Prepare overall filter-type query
                     q = "AT.status IS NULL AND AT.qp_review_fail_user_id IS NOT NULL"
                     extra_question_activity_filter_query_optional_conditions.append(q)
+                    # Append query to check that it is performed by user
+                    extra_question_activity_filter_query_optional_conditions.append('auto IS NULL')
                     extra_question_activity_filter_query = '''
                         SELECT test_id, COUNT(1) AS total_affected_question
                         FROM eg_%s_question_question_pass_tracking AS AT
@@ -6427,6 +6508,8 @@ class ContentAllTest(BaseHandler):
                     # Prepare overall filter-type query
                     q = "AT.status IS TRUE"
                     extra_question_activity_filter_query_optional_conditions.append(q)
+                    # Append query to check that it is performed by user
+                    extra_question_activity_filter_query_optional_conditions.append('auto IS NULL')
                     extra_question_activity_filter_query = '''
                         SELECT test_id, COUNT(1) AS total_affected_question
                         FROM eg_%s_question_quality_check_tracking AS AT
@@ -6444,6 +6527,8 @@ class ContentAllTest(BaseHandler):
                     # Prepare overall filter-type query
                     q = "AT.status IS TRUE AND AT.qc_review_user_id IS NOT NULL"
                     extra_question_activity_filter_query_optional_conditions.append(q)
+                    # Append query to check that it is performed by user
+                    extra_question_activity_filter_query_optional_conditions.append('auto IS NULL')
                     extra_question_activity_filter_query = '''
                         SELECT test_id, COUNT(1) AS total_affected_question
                         FROM eg_%s_question_quality_check_tracking AS AT
@@ -6461,6 +6546,8 @@ class ContentAllTest(BaseHandler):
                     # Prepare overall filter-type query
                     q = "AT.status IS NULL AND AT.qc_review_user_id IS NOT NULL"
                     extra_question_activity_filter_query_optional_conditions.append(q)
+                    # Append query to check that it is performed by user
+                    extra_question_activity_filter_query_optional_conditions.append('auto IS NULL')
                     extra_question_activity_filter_query = '''
                         SELECT test_id, COUNT(1) AS total_affected_question
                         FROM eg_%s_question_quality_check_tracking AS AT

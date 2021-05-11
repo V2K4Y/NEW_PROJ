@@ -155,6 +155,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),
             (r"/wl_admin/content/add_test", handlers.wl_admin.TaxonomyCreateL5),
             (r"/wl_admin/content/dynamic_test_creation", handlers.wl_admin.DynamicTestCreation),
+            (r"/wl_admin/content/duplicate_current_affairs", handlers.wl_admin.DuplicateCurrentAffairs),
             (r"/wl_admin/content/recent_exams", handlers.wl_admin.RecentExams),
             (r"/wl_admin/content/exams_calendar", handlers.wl_admin.ExamsCalendar),
             (r"/wl_admin/content/activity_history", handlers.wl_admin.ActivityHistory),

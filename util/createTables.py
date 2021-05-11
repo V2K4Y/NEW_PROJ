@@ -27,6 +27,10 @@ CREATE DATABASE edugorilla_db
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
 • image_url
     This stores the image URL for the exams.
+• duplicate_current_affairs
+    This stores status of duplicate current affairs(NULL: not to duplicate current affairs, TRUE: Duplicate current affairs for this L2 exam)
+• current_affairs_marking
+    This stores postive and negative marks for the current affairs like "{pos_marks: 1, neg_marks: 0.5}". This column is related with duplicate_current_affairs column.
 • show_article_individually
     This stores the boolean value if TRUE then single page articles will in show individually and if null then Articles will show in slide
 '''
@@ -41,6 +45,8 @@ CREATE TABLE eg_exams (
     popularity INTEGER NOT NULL DEFAULT 0,
     image_url VARCHAR(255) DEFAULT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    duplicate_current_affairs BOOLEAN DEFAULT NULL,
+    current_affairs_marking VARCHAR(255) DEFAULT NULL,
     show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
     extra_exam_data TEXT,
     PRIMARY KEY (ID),
@@ -1715,6 +1721,7 @@ The keys cannot be repeated for a give "origin_wl_id" and currently reserved one
     • last_update_date: UTC time when the current row was last updated. Its used so that later we can verify whether all the rows are getting updated by the user attempted test update utility.
 
     • check_duplicate_que_proc_count : It store count of running processes for check duplicate question by test
+    • duplicate_current_affairs_secret_key : It stores the secret key for duplicate current affairs
 '''
 eg_cached_data_per_portal = '''
 CREATE TABLE eg_cached_data_per_portal (
@@ -2800,6 +2807,7 @@ Holds records of QC
     • passed_qc_review_fail_comment     : Comment of QC Review Failed
     • passed_qc_review_fail_screenshots : Screenshots of QC Review Failed
     • status                            : QC status (True: QC Passed, NULL: QC Failed or QCR Railed)
+    • auto                              : QC done by status (True: auto QC done, NULL: QC done by user)
     • force_recheck                     : If value is True then recheck in autoUpdateAllQcCompletedInEgTestMetaTable.py otherwise do nothing
 '''
 eg_question_quality_check_tracking = '''
@@ -2820,6 +2828,7 @@ CREATE TABLE eg_%s_question_quality_check_tracking (
     passed_qc_review_fail_comment TEXT,
     passed_qc_review_fail_screenshots TEXT,
     status BOOLEAN DEFAULT TRUE,
+    auto BOOLEAN,
     force_recheck BOOLEAN DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
@@ -2859,6 +2868,7 @@ CREATE TABLE eg_%s_question_question_pass_tracking (
     qp_review_fail_comment TEXT,
     qp_review_fail_screenshots TEXT,
     status BOOLEAN DEFAULT TRUE,
+    auto BOOLEAN,
     force_recheck BOOLEAN DEFAULT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
@@ -2955,6 +2965,7 @@ Used to store cron script data
       3. autoUpdateL2JsonFromDb.py
       4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
       5. autoUpdateColumnQueSignature.py
+      6. duplicateCurrentAffairsL3L4L5.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

@@ -38,6 +38,99 @@ async def sendPassword(code, mobile_no):
     async with aiohttp.ClientSession() as session:
         await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
 
+
+async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_marking_data = None):
+    def getUpdatedL5MarkingData(source_l5_data, l5_marking_data):
+        # Update Marking for qdata and sect_data
+        qdata = escape.json_decode(source_l5_data['qdata'])
+        sect_data = escape.json_decode(source_l5_data['sect_data'])
+        # update sect_data marking
+        for sec_id in sect_data.keys():
+            sect_data[sec_id]['slug_pos'] = [l5_marking_data['pos_mark']]
+            sect_data[sec_id]['slug_neg'] = [l5_marking_data['neg_mark']]
+            sect_data[sec_id]['max_marks'] = l5_marking_data['pos_mark'] * sect_data[sec_id]['q_count']
+            sect_data[sec_id]['dist_pos'] = [[1, sect_data[sec_id]['q_count'], l5_marking_data['pos_mark']]]         # taken 1 constant vlaue for single question
+            sect_data[sec_id]['dist_neg'] = [[1, sect_data[sec_id]['q_count'], l5_marking_data['neg_mark']]]         # taken 1 constant vlaue for single question
+
+        # Update qdata(questions) marking
+        for sec_idx, sec in enumerate(qdata['sec_details']):
+            for q_idx, que in enumerate(sec['sec_questions']):
+                qdata['sec_details'][sec_idx]['sec_questions'][q_idx]['neg_marks'] = l5_marking_data['neg_mark']
+                qdata['sec_details'][sec_idx]['sec_questions'][q_idx]['max_marks'] = l5_marking_data['pos_mark']
+
+        return [source_l5_data['test_name'], escape.json_encode(qdata), source_l5_data['answer'], escape.json_encode(sect_data), source_l5_data['duration']]
+
+    async with connection.transaction():
+        # Update eg_tests
+        if l5_marking_data is None:
+            q = '''
+                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                    SELECT test_name, qdata, answer, sect_data, duration, $2
+                    FROM eg_tests WHERE ID=$1
+                RETURNING ID;
+                '''
+            new_l5_id = await connection.fetchval(q, source_l5_id, new_l4_id)
+        else:
+            q = '''
+                SELECT test_name, qdata, answer, sect_data, duration
+                FROM eg_tests WHERE ID = $1;
+                '''
+            source_l5_data = await connection.fetchrow(q, source_l5_id)
+            modified_l5_data = getUpdatedL5MarkingData(source_l5_data, l5_marking_data)
+            q = '''
+                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
+                    VALUES($1, $2, $3, $4, $5, $6)
+                RETURNING ID;
+                '''
+            new_l5_id = await connection.fetchval(q, *modified_l5_data, new_l4_id)
+
+        # Update eg_test_meta
+        q = '''
+            INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, 
+                    custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
+                    qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
+                    test_qc_pass, last_date_marks_updated, total_question_count)
+                SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage, qp_percent, 
+                    qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, qc_review_completed, qc_review_pass_count, 
+                    last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, test_qc_pass, last_date_marks_updated, 
+                    total_question_count
+                FROM eg_test_meta WHERE ID = $2;
+            '''
+        await connection.execute(q, new_l5_id, source_l5_id)
+
+        # Update eg_question_quality_check_tracking
+        q = '''
+            INSERT INTO eg_%s_question_quality_check_tracking(test_id, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, 
+                    passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, 
+                    passed_qc_review_fail_user_id, passed_qc_review_fail_date, auto)
+                SELECT $1, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, passed_qc_review_fail_comment, qc_review_date, 
+                    qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, 
+                    TRUE
+                FROM eg_%s_question_quality_check_tracking WHERE test_id = $2;
+            ''' % (client_id, client_id)
+        await connection.execute(q, new_l5_id, source_l5_id)
+
+        # Update eg_question_question_pass_tracking
+        q = '''
+            INSERT INTO eg_%s_question_question_pass_tracking(test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, 
+                    qp_review_fail_comment, qp_review_fail_screenshots, status, auto)
+                SELECT $1, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, 
+                    qp_review_fail_screenshots, status, TRUE
+                FROM eg_%s_question_question_pass_tracking WHERE test_id = $2;
+            ''' % (client_id, client_id)
+        await connection.execute(q, new_l5_id, source_l5_id)
+
+        # Update eg_global_question_tag_mapping
+        q = '''
+            INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature)
+                SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature
+                FROM eg_global_question_tag_mapping WHERE l5_id = $2;
+            '''
+        await connection.execute(q, new_l5_id, source_l5_id)
+
+    return new_l5_id
+
+
 class HomePage(BaseHandler):
     @privdomainauthenticated
     @userLevel8
@@ -1507,59 +1600,6 @@ class TaxonomyDuplicate(BaseHandler):
     @privdomainauthenticated
     @userLevel6
     async def post(self):
-        async def duplicateL5Data(client_id, source_id, new_id):
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Update eg_tests
-                    q = '''
-                        INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                            SELECT test_name, qdata, answer, sect_data, duration, $2
-                            FROM eg_tests WHERE ID = $1
-                        RETURNING ID;
-                        '''
-                    new_l5_id = await connection.fetchval(q, source_id, new_id)
-                    # Update eg_test_meta
-                    q = '''
-                        INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage)
-                            SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage
-                            FROM eg_test_meta WHERE ID = $2;
-                        '''
-                    await connection.execute(q, new_l5_id, source_id)
-                    # Update eg_question_quality_check_tracking
-                    q = '''
-                        INSERT INTO eg_%s_question_quality_check_tracking(test_id, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, qc_review_fail_count, auto_qcr_fail, current_test_batch)
-                            SELECT $1, sec_id, q_id, lang_code, status, qc_user_id, qc_date, qc_review_user_id, passed_qc_review_fail_comment, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, qc_review_fail_count, auto_qcr_fail, current_test_batch
-                            FROM eg_%s_question_quality_check_tracking WHERE test_id = $2;
-                        ''' % (client_id, client_id)
-                    await connection.execute(q, new_l5_id, source_id)
-                    # Update eg_question_question_pass_tracking
-                    q = '''
-                        INSERT INTO eg_%s_question_question_pass_tracking(test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status)
-                            SELECT $1, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status
-                            FROM eg_%s_question_question_pass_tracking WHERE test_id = $2;
-                        ''' % (client_id, client_id)
-                    await connection.execute(q, new_l5_id, source_id)
-
-                    # Update eg_l2_id_global_question_tags_mapping
-                    q = '''
-                        INSERT INTO eg_l2_id_global_question_tags_mapping(l2_id, que_tag_id)
-                            SELECT L4.exam_id, que_topic_id
-                            FROM eg_global_question_tag_mapping as EGQTM
-                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            WHERE EGQTM.l5_id = $2
-                        ON CONFLICT (l2_id, que_tag_id) DO NOTHING;
-                        '''
-                    await connection.execute(q, new_l5_id, source_id)
-
-                    # Update eg_global_question_tag_mapping
-                    q = '''
-                        INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
-                            SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level
-                            FROM eg_global_question_tag_mapping WHERE l5_id = $2;
-                        '''
-                    await connection.execute(q, new_l5_id, source_id)
-
         level = self.get_argument('level')
         if level == '3':
             #############################################################
@@ -1607,7 +1647,7 @@ class TaxonomyDuplicate(BaseHandler):
                             WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
                             '''
                         for L5 in await connection.fetch(q, L4['id'], self.eg_hosttable_prefix):
-                            await duplicateL5Data(self.eg_hosttable_prefix, L5['id'], new_l4_id)
+                            await duplicateL5Data(connection, self.eg_hosttable_prefix, L5['id'], new_l4_id)
                     return self.write_api_response(1)
 
         elif level == '5':
@@ -1628,12 +1668,24 @@ class TaxonomyDuplicate(BaseHandler):
                         '''
                     if await connection.fetchval(q, source_l5_id, destination_l4_id, self.eg_hosttable_prefix):
                         return self.write_api_response("", False, "<h1>A test already exists with the same name</h1>")
-                    await duplicateL5Data(self.eg_hosttable_prefix, source_l5_id, destination_l4_id)
+                    await duplicateL5Data(connection, self.eg_hosttable_prefix, source_l5_id, destination_l4_id)
             return self.write_api_response(1)
 
-        else:
-            raise HTTPError(403, "Invalid level")
-
+    async def put(self):
+        data = escape.json_decode(self.request.body)
+        source_l5_id = int(data['source_l5_id'])
+        destination_l4_id = int(data['destination_l4_id'])
+        l5_marking_data = data.get('l5_marking_data', None)
+        secret_key = data.get('secret_key', '')
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
+            duplicate_current_affairs_secret_key = await connection.fetchval(q)
+            if secret_key == duplicate_current_affairs_secret_key:
+                l5_id = await duplicateL5Data(connection, self.eg_hosttable_prefix, source_l5_id, destination_l4_id, l5_marking_data=l5_marking_data)
+                return self.write_api_response(l5_id)
+            else:
+                return self.write_api_response('', False, "Invalid Secret key")
+                
 
 #################################################
 #################################################
