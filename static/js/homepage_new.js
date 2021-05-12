@@ -221,7 +221,7 @@
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
-                        if (response.status) {
+                        if (response.data.status) {
                             if ('trending_l2s' in response.data.result.data) {
                                 let exams_for_web_view = JSON.parse(response.data.result.data.trending_l2s);
                                 $scope.popularExamsData = exams_for_web_view.slice(0,10);

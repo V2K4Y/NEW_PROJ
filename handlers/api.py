@@ -5926,6 +5926,7 @@ class genFreshdeskTicket(BaseHandler):
         else:
             self.write_api_response("", False, "Failed")
 
+
 class LiveStatsHandler(BaseHandler):
     '''
     API Handler to fetch Live Stats of the site.
@@ -5946,19 +5947,19 @@ class LiveStatsHandler(BaseHandler):
             keys = ['total_exams', 'total_tests', 'total_question_attempted', 'trending_l2s']
         elif page == 'homepage_popular_exams':
             keys = ['trending_l2s']
-
-            q_alt = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id=$2'
             async with self.settings['pool'].acquire() as connection:
+                q_alt = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id=$2'
                 res = await connection.fetchval(q_alt, 'ft_hide_popular_exams', self.eg_hosttable_prefix)
-
-            if res:
-                return self.write_api_response([])
-                
+                if res:
+                    return self.write_api_response('', False, 'Popular exams has been disabled!')     
         else:
             return self.write_api_response("", False, "Invalid Query")
+        
         async with self.settings['pool'].acquire() as connection:
             response_ds = dict(await connection.fetch(q, keys, self.eg_hosttable_prefix))
-        self.write_api_response(response_ds)
+        
+        return self.write_api_response(response_ds)
+
 
 class CurrentAffairs(BaseHandler):
     async def get(self):
