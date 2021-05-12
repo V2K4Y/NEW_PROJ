@@ -21,13 +21,7 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "ALTER TABLE eg_book_details ADD COLUMN curr_price NUMERIC(7,2);"
-            await connection.execute(q)
-            q = "ALTER TABLE eg_book_details RENAME COLUMN price TO orig_price;"
-            await connection.execute(q)
-            q = "UPDATE eg_book_details SET curr_price = orig_price;"
-            await connection.execute(q)
-            q = "ALTER TABLE eg_book_details ALTER COLUMN curr_price SET NOT NULL;"
+            q = "ALTER TABLE eg_book_details ADD COLUMN extra_book_details TEXT;"
             await connection.execute(q)
 
 if __name__ == '__main__':
