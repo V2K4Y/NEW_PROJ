@@ -306,7 +306,7 @@ class OrderStatus(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.ID, PT.txnid, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
+                    SELECT PT.ID, PT.txnid, PT.gateway_txnid, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
                     FROM eg_1_payment_transactions AS PT
                     INNER JOIN eg_1_users AS EU ON EU.ID = PT.user_id
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
@@ -322,7 +322,7 @@ class OrderStatus(BaseHandler):
                 last_updated_date = await connection.fetchval(q, 4) # Cron ID is 4 for update order status script
 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count'], _['txnid']] for _ in order_data]
+            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count'], _['txnid'], _['gateway_txnid']] for _ in order_data]
             response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
             response_ds['last_updated_date'] = last_updated_date
             self.write_api_response(response_ds)
@@ -383,32 +383,8 @@ class OrderStatus(BaseHandler):
             else:
                 return self.write_api_response("", False, 'PI Session Already Added')
 
-        elif action == "update_orders_data" :
-            allowed_shipping_details_keys = ['alternate_phone', 'name', 'pincode', 'email', 'landmark', 'phone', 'address', 'city', 'state']    # Currently we allowed only these items for shipping details.
-            update_data = escape.json_decode(self.request.body)
-            payment_transactions_table_id = int(update_data.get('payment_transactions_table_id'))
-            shipping_info = update_data.get('shipping_info')
-            
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT extra_order_data FROM eg_1_payment_transactions WHERE ID = $1;"
-                db_result_extra_order_data = await connection.fetchval(q, payment_transactions_table_id)
-
-            extra_order_data = escape.json_decode(db_result_extra_order_data) if db_result_extra_order_data else dict()
-                
-            if 'shipping_info' not in extra_order_data:
-                extra_order_data['shipping_info'] = dict()
-                for key in shipping_info:
-                    if key not in allowed_shipping_details_keys:
-                        return self.write_api_response("", False, "Invalid Shipping Keys")
-                    extra_order_data['shipping_info'][key] = shipping_info[key]
-                
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "UPDATE eg_1_payment_transactions SET extra_order_data = $2 WHERE ID = $1;"
-                        await connection.execute(q, payment_transactions_table_id, escape.json_encode(extra_order_data))
-                    return self.write_api_response(1)
-            return self.write_api_response('',False, "Shipping Details already available!")
-
+        else:
+            return self.write_api_response('', False, 'Invalid Request')
 
 class CustomizeExtraPages(BaseHandler):
     def initialize(self):
