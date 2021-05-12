@@ -3029,8 +3029,12 @@ Stores records of Books
     • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
     • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
     • book_type             : Store the type of book. Following are the book type with their Integer Keys:
-                            1. l2_wise     : 1
-                            2. topic_wise  : 2
+                                1. l2_wise     : 1
+                                2. topic_wise  : 2
+    • extra_book_details    : Store the extra book info in json format. For now we have only one key in this json.
+                              {
+                                  print_solution_in_book: 0 or 1    # Here 0 means we will not print the solution
+                              }
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -3062,6 +3066,7 @@ CREATE TABLE eg_book_details(
     content_last_updated TIMESTAMP WITH TIME ZONE,
     book_type INTEGER NOT NULL,
     l2_id REFERENCES eg_exams(ID),
+    extra_book_details TEXT,
     PRIMARY KEY (ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
 );
