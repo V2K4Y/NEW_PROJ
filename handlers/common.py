@@ -327,6 +327,10 @@ class CampaignLandingPage(BaseHandler):
         else:
             return self.settings['default_handler_class'].get(self)
 
+class CampaignNewLandingPage(BaseHandler):
+    def get(self):
+        self.render("campaign_page_new.html", r_data=self.eg_hosttable_meta)
+
 ##############################################
 # Test Application
 
