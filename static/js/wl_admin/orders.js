@@ -76,7 +76,7 @@ function getOrdersData(page_id = 1) {
 function generateTableHTML(filter_data, page_id) {
     let html = ``;
     $.each(filter_data, function (index, data) {
-        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count, txnid]
+        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count, txnid, gateway_txnid]
         let orders_html = ``;
         let button_html = ``;
         let pi_sessions_html = ``;
@@ -89,7 +89,7 @@ function generateTableHTML(filter_data, page_id) {
         // Don't show submit button if all orders are marked completed in node.
         if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
             button_html = `
-                <input type="text" name="payment_transactions_table_id" value="${data[0]}" style="display:none">
+                <input type="text" name="gateway_txnid" value="${data[0]}" style="display:none">
                 <button class="btn btn-sm btn-primary" type="button" name="update_button" disabled style="background-color: #FC5603; border-color: #FC5603; color: #ffffff;">
                     <i class="fa fa-clock-o"></i><strong> Pending</strong>
                 </button>`;
@@ -126,7 +126,7 @@ function generateTableHTML(filter_data, page_id) {
                 <td ${!extra_order_data.shipping_info ? `style="background-color:#ed5249; color:#FFF;"` : ''}>
                     <div style="display: inline-table">${data[5]}</div>
                     <div style="display: inline-table">
-                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(extra_order_data)}', ${data[0]}, '${page_id}');">
+                        <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-original-title="Click to show shipping details" style="background-color:transparent;" onclick="showShippingDetails('${data[5]}', '${data[11]}', '${encodeDataToString(extra_order_data)}', '${data[14]}', '${page_id}');">
                             <i class="icon-notebook"${!extra_order_data.shipping_info ? `style="color:#FFF;"` : ''}></i>
                         </button>
                     </div>
@@ -182,7 +182,7 @@ function clearDateFilter() {
     $('#date_filter').val('');
 }
 
-function showShippingDetails(book_name, book_id, shipping_data, payment_transactions_table_id, PAGE_ID) {
+function showShippingDetails(book_name, book_id, shipping_data, gateway_txnid, PAGE_ID) {
     shipping_data = decodeStringToObject(shipping_data);
     let form_elements_html = ``;
     let details = {
@@ -239,7 +239,7 @@ function showShippingDetails(book_name, book_id, shipping_data, payment_transact
     });           
     let submit_btn_html = '';
     if (!shipping_data.shipping_info) {
-        submit_btn_html = `<button type="submit" onclick="updateShippingDetails(${payment_transactions_table_id}, '${encodeDataToString(shiping_data_keys)}', '${PAGE_ID}')" class="btn btn-primary" aria-label="Close">Submit</button>`;
+        submit_btn_html = `<button type="submit" onclick="updateShippingDetails('${gateway_txnid}', '${encodeDataToString(shiping_data_keys)}', '${PAGE_ID}')" class="btn btn-primary" aria-label="Close">Submit</button>`;
     };
     let html = `
         <div class="modal-header">
@@ -264,7 +264,7 @@ function showShippingDetails(book_name, book_id, shipping_data, payment_transact
     $('#shipment_details').modal();
 }
 
-function updateShippingDetails(payment_transactions_table_id, encoded_details_string, PAGE_ID) {
+function updateShippingDetails(gateway_txnid, encoded_details_string, PAGE_ID) {
     let form_handle = $('.shipping-input').parent().parent().parent();
 
     if (!form_handle[0].checkValidity()) {
@@ -275,15 +275,16 @@ function updateShippingDetails(payment_transactions_table_id, encoded_details_st
     let shipping_data_keys = decodeStringToObject(encoded_details_string);
     let update_data = {
         'shipping_info': {},
-        'payment_transactions_table_id' : ""
+        'gateway_txnid' : gateway_txnid
     };
+    let shipping_info = {};
     for(let i = 0; i < shipping_data_keys.length; i++) {
-        update_data['shipping_info'][shipping_data_keys[i]] = $(".form-control")[i+4].value;
+        shipping_info[shipping_data_keys[i]] = $(".form-control")[i+4].value;
     }
-    update_data['payment_transactions_table_id'] = payment_transactions_table_id;
+    update_data['shipping_info'] = JSON.stringify(shipping_info);
 
-    let url = `/wl_admin/orders?action=update_orders_data`;
-    $.post(url, JSON.stringify(update_data)).done(function(response){
+    let url = `/api/v1/generic_handler?action=save_book_shipping_info`;
+    $.post(url, update_data).done(function(response){
         if(response.status) {
             generateAlert(true, "Succesfully Updated!");
             getOrdersData(PAGE_ID);
@@ -546,7 +547,7 @@ function addPIdetails(data, pi_session_info, session_id, payment_table_id, PAGE_
     $('#addPIdetails').modal();
 }
 
-function piDetailsSubmit(pi_data_keys, payment_transactions_table_id, session_id, PAGE_ID, pi_session_count) {
+function piDetailsSubmit(pi_data_keys, gateway_txnid, session_id, PAGE_ID, pi_session_count) {
     let form_handle = $('.pi-details').parent().parent().parent();
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
@@ -558,7 +559,7 @@ function piDetailsSubmit(pi_data_keys, payment_transactions_table_id, session_id
     let update_pi_data = {
         'pi_session_info': {},
         'pi_session_count': pi_session_count,
-        'payment_transactions_table_id' : payment_transactions_table_id,
+        'gateway_txnid' : gateway_txnid,
         "session_id" : session_id
     };
 

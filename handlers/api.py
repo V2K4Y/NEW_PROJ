@@ -6469,3 +6469,55 @@ class GenericHandler(BaseHandler):
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
+
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == "save_book_shipping_info" :
+            if not self.current_user:
+                return self.write_api_response("", False, "User not authenticated")
+
+            allowed_shipping_details_keys = ['alternate_phone', 'name', 'pincode', 'email', 'landmark', 'phone', 'address', 'city', 'state']    # Currently we allowed only these items for shipping details.
+            gateway_txnid = self.get_body_argument('gateway_txnid')
+            shipping_info = escape.json_decode(self.get_body_argument('shipping_info'))
+
+            optional_q = list(); optional_q_args = list()
+            optional_argument_start_idx = 2
+
+            # Case access level
+            if self.access_level == 9:
+                q = 'user_id = $%s' % (len(optional_q) + optional_argument_start_idx)
+                optional_q.append(q); optional_q_args.append(self.current_user)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT extra_order_data FROM eg_1_payment_transactions WHERE gateway_txnid = $1 %s;" % mod_optional_q
+                db_result_extra_order_data = await connection.fetchval(q, gateway_txnid, *optional_q_args)
+            
+            if not db_result_extra_order_data:
+                return self.write_api_response('',False, "Invalid Order!")
+
+            extra_order_data = escape.json_decode(db_result_extra_order_data) if db_result_extra_order_data else dict()
+                
+            if 'shipping_info' in extra_order_data:
+                return self.write_api_response('',False, "Shipping Details already available!")
+
+            extra_order_data['shipping_info'] = dict()
+            for key in shipping_info:
+                if key not in allowed_shipping_details_keys:
+                    return self.write_api_response("", False, "Invalid Shipping Keys")
+                extra_order_data['shipping_info'][key] = shipping_info[key]
+            
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_1_payment_transactions SET extra_order_data = $2 WHERE gateway_txnid = $1;"
+                    await connection.execute(q, gateway_txnid, escape.json_encode(extra_order_data))
+
+            return self.write_api_response("Shipping Details updated Successfully")
+
+
+        else:
+            return self.write_api_response('', False, 'Invalid Request')
