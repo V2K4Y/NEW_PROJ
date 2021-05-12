@@ -601,6 +601,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [982, 982], [1489, 1489], [2159, 2159]
             ]
         },
+        # test.isroacademy.com
+        504: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],     # Client doesn't want mega package
+            'package_owned_ranges': [
+                # Client wanted to show oonly packages which have 12months(365) validity
+                [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [982, 982], [1489, 1489], [2159, 2159]
+            ]
+        },
         # quantumlearning.club
         451: {
             'allow_only_owned_packs': False,
