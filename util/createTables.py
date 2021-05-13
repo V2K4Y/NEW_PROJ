@@ -1005,7 +1005,16 @@ The idea of the following fields are expressed below:
                                      5:    Delivered. This value indicates that book has been delivered.
                                      6:    Rejected. Order has been rejected from REPRO.
     • order_status_pi              : Status of the PI order in transaction. True stands for completed order. False stands for pending order
-    • order_processed_date_book    : Date the book was shipped to user
+    • order_status_book_history    : Store the history of the diffrent status of the book order in JSON Format
+                                     {
+                                         "0": "Order Processed",
+                                         "1": "Invoice Sent",
+                                         "2": "Book Printed",
+                                         "3": "Book Picked",
+                                         "4": "Book Shipped",
+                                         "5": "Book Delivered",
+                                         'ship_by_date': "Expected Ship By"
+                                     }
     • order_processed_date_pi      : Date P.I was scheduled with user
     • extra_order_data             : Extra order is NULL when the user purchases only Testseries package as the existing columns are enough to tell everything about the transaction.
                           When user buys any package except Testseries (E.g. PI or Book) it will be a JSON string storing extra information that will come handy when dealing with them.
@@ -1060,7 +1069,7 @@ CREATE TABLE eg_%s_payment_transactions (
     ref_user_id INTEGER,
     order_status_book INTEGER,
     order_status_pi BOOLEAN NOT NULL DEFAULT FALSE,
-    order_processed_date_book TIMESTAMP WITH TIME ZONE,
+    order_status_book_history TEXT,
     order_processed_date_pi TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),

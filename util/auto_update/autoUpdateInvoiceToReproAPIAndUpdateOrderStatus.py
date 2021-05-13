@@ -6,10 +6,9 @@ This Utility has 2 tasks:
 '''
 
 from dotenv import load_dotenv
-from os import getenv
+from os import getenv, remove
 from os.path import dirname, join
 import asyncpg, asyncio, aiohttp
-from datetime import datetime
 import base64, re
 from tornado.web import escape
 from datetime import datetime, timedelta
@@ -32,7 +31,6 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 # For Cron Log
-CRON_ID = 4
 CRON_START_DATE = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
 # For Repro API
@@ -41,8 +39,9 @@ REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjUzNCwiaXNMb25nRXhwaXJhdGlv
 VENDOR_ID_REPRO = 'V1100819'
 PARTNER_ID_REPRO = '-477-00'
 REPRO_ORDER_LOCATION = 'M69'
+SHIPPED_STATUS_CODE = 4
 
-def generatePdfInvoice(order_id, order_data, pdf_file_path):
+def generatePdfInvoice(order_data, pdf_file_path):
     '''
     This function generates pdf file from given order_data and stores it in TEMP_DUMP_FOLDER path so that it can be read by other functions.
     '''
@@ -79,7 +78,7 @@ def generatePdfInvoice(order_id, order_data, pdf_file_path):
     pdf.add_font('gargi', '', '../../static/fonts/gargi.ttf', uni=True) 
     pdf.set_font('gargi', '', 16)
 
-    order_details = ['Order Placed: %s' % order_date, 'Order No. : %s' % order_id, 'Order Total: %s' % book_price]
+    order_details = ['Order Placed: %s' % order_date, 'Order No. : %s' % order_data['txnid'], 'Order Total: %s' % book_price]
 
     item_details = [
         ['Items Ordered', 'Price'],
@@ -105,7 +104,7 @@ def generatePdfInvoice(order_id, order_data, pdf_file_path):
         pdf.ln(0.2)
 
     pdf.output(pdf_file_path ,'F')
-    print(">> Generated invoice for order: %s" % order_id)
+    print(">> Generated invoice for order: %s" % order_data['txnid'])
 
 
 async def updateOrderInvoice(pool, update_invoice_order_ids):
@@ -114,26 +113,29 @@ async def updateOrderInvoice(pool, update_invoice_order_ids):
     1: It prepares and sends invoice for orders to REPRO.
     2: If the invoice was successfully uploaded it changes order status to 1.
     '''
-    invoice_updated_order_ids = list()
-    for order_id in update_invoice_order_ids:
-        async with pool.acquire() as connection:
-            # Get data which will be used to generate Invoice for each order.
-            q = '''
-                SELECT EPT.extra_order_data, EBD.book_title, EBD.curr_price, EPT.date_created
-                FROM eg_1_payment_transactions AS EPT
-                INNER JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
-                WHERE EPT.txnid = $1;
-                '''
-            order_data = await connection.fetchrow(q, order_id)
-        print(">> Data extracted for order %s" % order_id)
+    invoice_updated_order_ids_data = list()
+    # Get data which will be used to generate Invoice for each order.
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT EPT.txnid, EPT.extra_order_data, EBD.book_title, EBD.curr_price, EPT.date_created, EPT.order_status_book_history
+            FROM eg_1_payment_transactions AS EPT
+            INNER JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
+            WHERE EPT.txnid = ANY($1::TEXT[]);
+            '''
+        db_result_update_invoice_order_data = await connection.fetch(q, update_invoice_order_ids)
 
+    for order_data in db_result_update_invoice_order_data:
+        # Get PDF file name and path to be used later.
         pdf_name = uuid4().hex[:10]
         pdf_file_path = "../../%s/%s.pdf" % (getenv('TEMP_DUMP_FOLDER'), pdf_name)
 
-        generatePdfInvoice(order_id, order_data, pdf_file_path)
+        generatePdfInvoice(order_data, pdf_file_path)
 
         with open(pdf_file_path, 'rb') as invoice:
             invoice_base64_encoded = base64.b64encode(invoice.read())
+
+        # As we don't need the pdf file now we can delete it.
+        remove(pdf_file_path)
 
         repro_save_invoice_url = "%s/reproSeller/v1/saveOrderDocuments" % REPRO_API_URL
         req_headers = {
@@ -142,25 +144,33 @@ async def updateOrderInvoice(pool, update_invoice_order_ids):
         }
         # Create request body data.
         req_data = [{
-            "orderNo": "%s%s" % (order_id, PARTNER_ID_REPRO),
+            "orderNo": "%s%s" % (order_data['txnid'], PARTNER_ID_REPRO),
             "docType": "invoice",
             "data": invoice_base64_encoded.decode("utf-8")
         }]
-        print(">> Calling REPRO API to save invoice for Order %s" % order_id)
+        print(">> Calling REPRO API to save invoice for txnid %s" % order_data['txnid'])
         async with aiohttp.ClientSession() as session:
             res = await session.post(repro_save_invoice_url, headers = req_headers, data = escape.json_encode(req_data))
             if res.status == 200:
                 res_data = await res.json()
                 if res_data['status'] and res_data['data']:
-                    invoice_updated_order_ids.append(order_id)
+                    order_status_book_history = escape.json_decode(order_data['order_status_book_history'])
+                    order_status_book_history[1] = datetime.now(tz.gettz('UTC')).strftime("%Y-%m-%d %H:%M:%S")
+                    # Append to list invoice_updated_order_ids_data
+                    invoice_updated_order_ids_data.append([escape.json_encode(order_status_book_history), order_data['txnid']])
+                else:
+                    print("   |_ Invoice not generated for txnid %s" % order_data['txnid'])
+            else:
+                print("   |_ Invoice not generated for txnid %s" % order_data['txnid'])
+                    
 
-    if invoice_updated_order_ids:
+    if invoice_updated_order_ids_data:
         # Update status in database for the orders whose invoice was saved successfully at REPRO end.
         async with pool.acquire() as connection:
             async with connection.transaction():
                 # We are updating order_status_book to one as one indicates that the order is created and invoice is updated at REPRO end.
-                q = "UPDATE eg_1_payment_transactions SET order_status_book = 1 WHERE txnid = ANY($1::text[]);"
-                await connection.execute(q, invoice_updated_order_ids)
+                q = "UPDATE eg_1_payment_transactions SET order_status_book = 1, order_status_book_history = $1 WHERE txnid = $2;"
+                await connection.executemany(q, invoice_updated_order_ids_data)
                 print(">> Updated status in database for successful invoice uploaded orders!")
 
 
@@ -176,7 +186,7 @@ async def updateOrderStatus(pool, get_status_order_ids):
         2: 7,                      # Book is printed
         3: 10                      # Pick complete.
     }
-    database_repro_order_status_mapping = {
+    order_status_repro_eg_mapping  = {
         7 : 2,                     # Book Printed.
         10 : 3,                    # Pick complete.
     }
@@ -186,16 +196,15 @@ async def updateOrderStatus(pool, get_status_order_ids):
         'Authorization': 'Bearer %s' % REPRO_API_TOKEN
     }
     update_order_status_list, get_order_shipment_details_list = list(), list()
-    for order in get_status_order_ids:
+    update_order_status_dict = dict()
+    for order_data in get_status_order_ids:
         # Create request body data.
         req_data = {
-            "fromDate": "",
-            "toDate": "",
-            "orderNo": "%s%s" % (order[0], PARTNER_ID_REPRO),                # We saved the orderId at 0 index in main function.
+            "orderNo": "%s%s" % (order_data[0], PARTNER_ID_REPRO),                # We saved the orderId at 0 index in main function.
             "offset": 0,
             "limit": 1
         }
-        print(">> Calling REPRO API to get order status of Order %s" % order[0])
+        print(">> Calling REPRO API to get order status of Order %s" % order_data[0])
         res_data = dict()
         async with aiohttp.ClientSession() as session:
             res = await session.post(repro_get_order_status_url, headers = req_headers, data = escape.json_encode(req_data))
@@ -204,19 +213,41 @@ async def updateOrderStatus(pool, get_status_order_ids):
         if 'status' in res_data and res_data['status']:
             if len(res_data['data']['orders']):
                 new_order_status = res_data['data']['orders'][0]['status']
-                if new_order_status == order_status_eg_repro_mapping[order[1]]:         # We are checking if the status is changed or not.
+                if new_order_status == order_status_eg_repro_mapping[order_data[1]]:         # We are checking if the status is changed or not.
                     continue
                 if new_order_status == 13:
-                    get_order_shipment_details_list.append(order[0])
+                    get_order_shipment_details_list.append(order_data[0])
                 else:
-                    update_order_status_list.append([database_repro_order_status_mapping[new_order_status], order[0]])
+                    update_order_status_dict[order_data[0]] = order_status_repro_eg_mapping[new_order_status]
+
+    if update_order_status_dict:
+        async with pool.acquire() as connection:
+            # Get extra_order_data column of orders in update_order_status_dict to update shipby date in column
+            # We get a list of txnid from keys of update_order_status_dict
+            q = "SELECT txnid, order_status_book_history FROM eg_1_payment_transactions WHERE txnid = ANY($1::TEXT[]);"
+            db_result_update_order_status_data = await connection.fetch(q, list(update_order_status_dict.keys()))
+
+        # Now we update the update_order_status_list data for each order
+        for order_data in db_result_update_order_status_data:
+            order_status_book_history = escape.json_decode(order_data['order_status_book_history'])
+
+            # Update current datetime to new_order_status key
+            order_status_book_history[update_order_status_dict[order_data['txnid']]] = datetime.now(tz.gettz('UTC')).strftime("%Y-%m-%d %H:%M:%S")
+
+            '''
+            Append the data in update_order_status_list in below mentioned structure
+            [new_order_status, order_status_book_history, txnid]
+            '''
+            update_order_status_list.append([update_order_status_dict[order_data['txnid']], escape.json_encode(order_status_book_history), order_data['txnid']])
 
     if update_order_status_list:
         async with pool.acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_1_payment_transactions SET order_status_book = $1 WHERE txnid = $2;"
+                # Update database
+                q = "UPDATE eg_1_payment_transactions SET order_status_book = $1, order_status_book_history = $2 WHERE txnid = $3;"
                 await connection.executemany(q, update_order_status_list)
                 print(">> Updated order status in database for printed books!")
+
     if get_order_shipment_details_list:
         # below function gets shipment details from REPRO for passed order no list.
         await updateShipmentDetails(pool, get_order_shipment_details_list)
@@ -233,47 +264,53 @@ async def updateShipmentDetails(pool, get_order_shipment_details_list):
         'Authorization': 'Bearer %s' % REPRO_API_TOKEN
     }
     shipment_update_data = dict()
-    for order in get_order_shipment_details_list:
+    for txnid in get_order_shipment_details_list:
         req_data = {
-            "fromDate": "",
-            "toDate": "",
-            "orderNo": "%s%s" % (order, PARTNER_ID_REPRO),
+            "orderNo": "%s%s" % (txnid, PARTNER_ID_REPRO),
             "offset": 0,
             "limit": 1
         }
-        print("Calling REPRO API to get shipment details for order %s" % order)
+        print("Calling REPRO API to get shipment details for txnid %s" % txnid)
+        res_data = dict()
         async with aiohttp.ClientSession() as session:
             res = await session.post(repro_get_shipment_details_url, headers = req_headers, data = escape.json_encode(req_data))
             if res.status == 200:
                 res_data = await res.json()
-        if res_data['status']:
+        if res_data.get('status'):
             if res_data['data']['shipmentList']:
                 book_order_info = {
                     'awb': res_data['data']['shipmentList'][0]['items'][0]['awbNumber'],
                     'transporter_name': res_data['data']['shipmentList'][0]['items'][0]['transporter']
                 }
                 # We store the book_order_info in a dictionary with order_no (txnid) as key, so we can update it to database easily.
-                shipment_update_data[order] = book_order_info
+                shipment_update_data[txnid] = book_order_info
 
     if shipment_update_data:
         shipment_update_data_list = list()
         async with pool.acquire() as connection:
             # Get data of the orders whose shipment details have been recieved from REPRO.
             # We get a list of order_no (txnid) from keys of the dic shipment_update_data.
-            q = "SELECT txnid, extra_order_data FROM eg_1_payment_transactions WHERE txnid = ANY($1::text[]);"
-            shipment_update_order_data = await connection.fetch(q, list(shipment_update_data.keys()))
+            q = "SELECT txnid, extra_order_data, order_status_book_history FROM eg_1_payment_transactions WHERE txnid = ANY($1::TEXT[]);"
+            db_result_shipment_update_order_data = await connection.fetch(q, list(shipment_update_data.keys()))
 
         # Now we update the shipment_update_data dictionary's data to the orders data fetched from database.
-        for order in shipment_update_order_data:
-            extra_order_data = escape.json_decode(order['extra_order_data'])
-            extra_order_data['book_order_info'] = shipment_update_data[order['txnid']]
-            # Append the updated data to shipment_update_data_list which will be used to update the database.
-            # We append 3 in dictionary which will be used to update the status of the order.
-            shipment_update_data_list.append([escape.json_encode(extra_order_data), 4, order['txnid']])
+        for order_data in db_result_shipment_update_order_data:
+            extra_order_data = escape.json_decode(order_data['extra_order_data'])
+            extra_order_data['book_order_info'] = shipment_update_data[order_data['txnid']]
+
+            order_status_book_history = escape.json_decode(order_data['order_status_book_history'])
+            order_status_book_history[SHIPPED_STATUS_CODE] = datetime.now(tz.gettz('UTC')).strftime("%Y-%m-%d %H:%M:%S")
+
+            '''
+            Append the updated data to shipment_update_data_list which will be used to update the database.
+            We append SHIPPED_STATUS_CODE in list which will be used to update the status of the order.
+            '''
+            shipment_update_data_list.append([escape.json_encode(extra_order_data), SHIPPED_STATUS_CODE, escape.json_encode(order_status_book_history), order_data['txnid']])
 
         async with pool.acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_1_payment_transactions SET extra_order_data = $1, order_status_book = $2 WHERE txnid = $3;"
+                # Update database
+                q = "UPDATE eg_1_payment_transactions SET extra_order_data = $1, order_status_book = $2, order_status_book_history = $3 WHERE txnid = $4;"
                 await connection.executemany(q, shipment_update_data_list)
                 print(">> Updated shipment details for orders in database.")
 
@@ -282,25 +319,29 @@ async def createOrders(pool, create_order_ids):
     '''
     This function creates new orders at REPRO end.
     '''
-    order_created_ids = list()
-    for order in create_order_ids:
-        # Get required details to create an order through Repro API.
-        async with pool.acquire() as connection:
-            q = '''
-                SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.curr_price::TEXT
-                FROM eg_1_payment_transactions AS PT
-                INNER JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
-                WHERE PT.txnid = $1;
-                '''
-            order_data = await connection.fetchrow(q, order)
-            extra_order_data = escape.json_decode(order_data['extra_order_data'])
+    order_created_ids_data = list()
+
+    # Get required details to create an order through Repro API.
+    async with pool.acquire() as connection:
+        q = '''
+            SELECT PT.gateway_type, PT.txnid, PT.date_created, PT.extra_order_data, EBD.isbn, EBD.curr_price::TEXT
+            FROM eg_1_payment_transactions AS PT
+            INNER JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+            WHERE PT.txnid = ANY($1::TEXT[]);
+            '''
+        db_result_create_order_data = await connection.fetch(q, create_order_ids)
+    for order_data in db_result_create_order_data:
+        # Get data in required structure
+        extra_order_data = escape.json_decode(order_data['extra_order_data'])
         # Here we skipp the order when shipping_info is not available. It'll happen when any user order the books from the campaign page.
         if 'shipping_info' not in extra_order_data:
+            continue
+        if len(extra_order_data['shipping_info'].keys()) == 0:
             continue
         shipment_data = extra_order_data['shipping_info']
         # Convert order date into required format.
         order_date = order_data['date_created'].astimezone(tz.gettz('Asia/Kolkata'))
-        ship_by_date = order_date + timedelta(2)    # adding two days in order_date for shipping date.
+        ship_by_date = (datetime.now().astimezone(tz.gettz('Asia/Kolkata'))) + timedelta(2)    # adding two days in current date for shipping date.
         order_url = "%s/reproSeller/v1/savePODOrders" % REPRO_API_URL
         req_headers = {
             'Content-Type': 'application/json',
@@ -397,7 +438,7 @@ async def createOrders(pool, create_order_ids):
                         }]
                 }]
             }
-
+        print(">> Calling REPRO API to Create Order for txnid %s" % order_data['txnid'])
         res_content = ''
         async with aiohttp.ClientSession() as session:
             res = await session.post(order_url, headers = req_headers, data = escape.json_encode(req_data))
@@ -406,19 +447,30 @@ async def createOrders(pool, create_order_ids):
         if res_content:
             res_data = escape.json_decode(res_content)
             if res_data['data']['orders'][0]['status']:
-                order_created_ids.append(order)
+                # Set status as zero and update current time
+                # We can directly update order_status_book_history as this is the first time it is getting updated.
+                order_status_book_history = {
+                    0: datetime.now(tz.gettz('UTC')).strftime("%Y-%m-%d %H:%M:%S"),
+                    'ship_by_date': ship_by_date.astimezone(tz.gettz('UTC')).strftime("%Y-%m-%d %H:%M:%S")
+                }
+                order_created_ids_data.append([escape.json_encode(order_status_book_history), order_data['txnid']])
+            else:
+                print("   |_ Order not created for txnid %s" % order_data['txnid'])
+        else:
+            print("   |_ Order not created for txnid %s" % order_data['txnid'])
 
-    if order_created_ids:
+    if order_created_ids_data:
         # Update status in database for successfully created orders at REPRO end.
         async with pool.acquire() as connection:
             async with connection.transaction():
                 # We are updating order_status_book to zero as zero indicates that the order is created REPRO end.
+                # Also we need to update order_status_book_history column
                 q = '''
                     UPDATE eg_1_payment_transactions
-                    SET order_status_book = 0, order_processed_date_book = now() AT TIME ZONE 'UTC'
-                    WHERE txnid = ANY($1::text[]);
+                    SET order_status_book = 0, order_status_book_history = $1
+                    WHERE txnid = $2;
                     '''
-                await connection.execute(q, order_created_ids)
+                await connection.executemany(q, order_created_ids_data)
                 print(">> Updated status in database for successful created orders!")
 
 
@@ -433,18 +485,18 @@ async def getOrders(pool):
             FROM eg_1_payment_transactions
             WHERE book_id is NOT NULL AND (order_status_book = ANY($1::int[]) OR order_status_book IS NULL);
             '''
-        all_orders = await connection.fetch(q, order_status_pending_codes)
+        db_result_all_orders = await connection.fetch(q, order_status_pending_codes)
         print(">> Order List Extracted!")
 
     update_invoice_order_ids, get_status_order_ids, create_order_ids = list(), list(), list()
-    for order in all_orders:
-        if order['order_status_book'] is None:
-            create_order_ids.append(order['txnid'])
-        elif order['order_status_book'] == 0:           # zero in order_status_book indicates that we still need to update invoice for this order to REPRO
-            update_invoice_order_ids.append(order['txnid'])
+    for order_data in db_result_all_orders:
+        if order_data['order_status_book'] is None:
+            create_order_ids.append(order_data['txnid'])
+        elif order_data['order_status_book'] == 0:           # zero in order_status_book indicates that we still need to update invoice for this order to REPRO
+            update_invoice_order_ids.append(order_data['txnid'])
         else:
             # We are appending ID as well as status of the order so that we can check if the status has changed.
-            get_status_order_ids.append([order['txnid'], order['order_status_book']])
+            get_status_order_ids.append([order_data['txnid'], order_data['order_status_book']])
 
     # Return the accumulated order ids lists so that they can be passed to other functions.
     return update_invoice_order_ids, get_status_order_ids, create_order_ids
@@ -493,8 +545,12 @@ async def main():
     # Update eg_cron_services_log Table
     async with pool.acquire() as connection:
         async with connection.transaction():
+            q = "SELECT ID FROM eg_cron_services WHERE script_name = $1;"
+            CRON_ID = await connection.fetchval(q, 'autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py')
+
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, CRON_START_DATE)
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()

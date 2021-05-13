@@ -74,18 +74,40 @@ function getOrdersData(page_id = 1) {
 }
 
 function generateTableHTML(filter_data, page_id) {
+    let book_order_status_mapping = {
+        "0": "Order Processed",
+        "1": "Invoice Sent",
+        "2": "Book Printed",
+        "3": "Book Picked",
+        "4": "Book Shipped",
+        "5": "Book Delivered",
+        'ship_by_date': "Expected Ship By"
+    };
     let html = ``;
     $.each(filter_data, function (index, data) {
-        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_processed_date_book, book_id, pi_session_count, txnid, gateway_txnid]
+        // Sample filter data array : [payment_transactions_table_id, customer name, phone number, email, order_date, book_name, l2_name_for_pi, order_status_book, order_status_pi, extra_order_data, order_status_book_history, book_id, pi_session_count, txnid, gateway_txnid]
         let orders_html = ``;
         let button_html = ``;
         let pi_sessions_html = ``;
         let book_html = ``;
+        let book_processed_dates_html = ``;
         let extra_order_data = JSON.parse(data[9]);
         if(extra_order_data === null ) { 
             extra_order_data = {};
         }
+        let order_status_book_history = JSON.parse(data[10]);
         let pi_session_info = 'pi_session_info' in extra_order_data ? extra_order_data['pi_session_info'] : {};
+        // Generate book_processed_dates_html as per book_order_status_mapping if we recieve date
+        if(order_status_book_history) {
+            $.each(book_order_status_mapping, function (status, text) {
+                if(status in order_status_book_history) {
+                    book_processed_dates_html += `
+                        <div class="small text-muted">
+                            <b>${text}:</b>&nbsp;${localDatetimeString(order_status_book_history[status])}
+                        </div>`;
+                }
+            });
+        }
         // Don't show submit button if all orders are marked completed in node.
         if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
             button_html = `
@@ -132,9 +154,8 @@ function generateTableHTML(filter_data, page_id) {
                     </div>
                 </td>
                 <td>
-                    <input type="checkbox" name=order_status_book ${data[7] !== null ? 'value="1" checked disabled' : 'value="0"'}>
-                    ${data[10] ? `<div class="small text-muted">Date Processed: ${localDatetimeString(data[10])}</div></td>` : `
-                </td>`}`;
+                    ${book_processed_dates_html}
+                </td>`;
         } else {
             book_html = `<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--</td>`;
         }
@@ -468,7 +489,6 @@ function getTimeDifferenceFromCurrentTime(date) {
 }
 
 function addPIdetails(data, pi_session_info, session_id, payment_table_id, PAGE_ID, pi_session_count){
-    // console.log(localDatetimeStringuu("2021-04-29 16:39:42"));
     pi_session_info = decodeStringToObject(pi_session_info);
 
     let input_html = ``;
