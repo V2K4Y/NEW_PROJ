@@ -1168,7 +1168,43 @@ function tabClientRevenueRelationship() {
                 'model_code': resp.result.data['revenue_relationship_model_code'],
                 'model_breakdown': JSON.parse(resp.result.data['revenue_relationship_breakdown'])
             }
-            html = generateHTMLData(revenue_relationship);
+            let temp_current_html = generateHTMLData(revenue_relationship);
+            html += `
+                <div class="card" style="">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Current Revenue Sharing</strong>
+                    </div>
+                    <div class="card-body" id="current_revenue_sharing">
+                        ${temp_current_html}
+                    </div>
+                </div>`;
+            
+            // upcoming revenue relationship details
+            if ('meta_value' in resp.result.data) {
+                let upcoming_revenue_relationship_details = JSON.parse(resp.result.data['meta_value']);
+                let upcoming_revenue_relationship = {
+                    'cap_limit' : upcoming_revenue_relationship_details['cap_limit'],
+                    'model_code': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_code'],
+                    'model_breakdown': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_breakdown']
+                }
+                let temp_upcoming_html = generateHTMLData(upcoming_revenue_relationship);
+                html += `
+                <div class="card" style="">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Upcoming Revenue Sharing</strong>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <p class="text-center font-weight-bold">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                        </div>
+                        <div id="upcoming_revenue_sharing">
+                            ${temp_upcoming_html}
+                        </div>
+                    </div>
+                </div>`;
+            } 
         } else {
             html = `
                 <div class="text-center">

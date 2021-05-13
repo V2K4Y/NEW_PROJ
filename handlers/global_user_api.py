@@ -259,14 +259,26 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'revenue_relationship_details':
             client_id = int(self.get_argument('client_id'))
             async with self.settings['pool'].acquire() as connection:
+                # fetch current revenue sharing 
                 q = '''
                     SELECT revenue_relationship_model_code, revenue_relationship_breakdown, date_created::TEXT
                     FROM eg_affiliate_client_revenue_relationship
                     WHERE origin_wl_id=$1 AND currently_active=true;
                     '''
                 db_result = await connection.fetchrow(q, client_id)
+                # fetch upcoming revenue sharing 
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2 ;
+                    '''
+                db_result_upcoming_revenue_sharing = await connection.fetchrow(q, client_id, 'ft_upcoming_revenue_sharing')
             if db_result:
                 response_ds = dict(db_result)
+                # when cap limit allowed for the client
+                if db_result_upcoming_revenue_sharing:
+                    response_upcoming_revenue_sharing = dict(db_result_upcoming_revenue_sharing)
+                    response_ds = {**response_ds, **response_upcoming_revenue_sharing}
                 return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "No revenue relationship added for the client")
