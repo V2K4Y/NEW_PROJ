@@ -288,6 +288,10 @@ class OrderStatus(BaseHandler):
 
             if status_filter == 'complete':
                 # Only get orders which are marked as completed.
+                # In below query we are checking for three possible conditions
+                # 1. If book_id and pi_package_id both are available, then order_status_book and order_status_pi both should not be null i.e order processed for both
+                # 2. If pi_package_id is available and book_id is NULL, then order_status_pi should not be NULL i.e only pi order recievd and procesed.
+                # 3. If book_id is available and pi_package_id is NULL, then order_status_book should not be NULL i.e only book order recieved and processed.
                 q = '''
                     ((PT.book_id IS NOT NULL AND PT.order_status_book IS NOT NULL AND PT.pi_package_id IS NOT NULL AND PT.order_status_pi) OR
                     (PT.book_id IS NULL AND PT.pi_package_id IS NOT NULL AND PT.order_status_pi) OR
@@ -306,7 +310,7 @@ class OrderStatus(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.ID, PT.txnid, PT.gateway_txnid, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_processed_date_book::TEXT, COUNT(1) OVER()
+                    SELECT PT.ID, PT.txnid, PT.gateway_txnid, EBD.ID as book_id, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EBD.book_title as book_title, L2.exam_name as l2_name, PIP.pi_sessions_count, PT.order_status_book, PT.order_status_pi, PT.extra_order_data, PT.order_status_book_history::TEXT, COUNT(1) OVER()
                     FROM eg_1_payment_transactions AS PT
                     INNER JOIN eg_1_users AS EU ON EU.ID = PT.user_id
                     LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
@@ -315,15 +319,19 @@ class OrderStatus(BaseHandler):
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
                     ''' % (mod_optional_q, max_items_per_page, offset)
-                order_data = await connection.fetch(q, *optional_q_args)
+                db_result_order_data = await connection.fetch(q, *optional_q_args)
 
                 # Get last updated date of Orders Status
-                q = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id=$1;'
-                last_updated_date = await connection.fetchval(q, 4) # Cron ID is 4 for update order status script
+                q = '''
+                    SELECT MAX(ECSL.date_created)::TEXT FROM eg_cron_services_log AS ECSL
+                    INNER JOIN eg_cron_services AS ECS ON ECS.ID = ECSL.cron_id
+                    WHERE ECS.script_name = $1;
+                    '''
+                last_updated_date = await connection.fetchval(q, 'autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py')
 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_processed_date_book'], _['book_id'], _['pi_sessions_count'], _['txnid'], _['gateway_txnid']] for _ in order_data]
-            response_ds['page_count'] = math.ceil(order_data[0]['count'] / max_items_per_page) if order_data else 0
+            response_ds['paged_results'] = [[_['id'], _['user_name'], _['user_phone'], _['user_email'], _['date_created'], _['book_title'], _['l2_name'], _['order_status_book'], _['order_status_pi'], _['extra_order_data'], _['order_status_book_history'], _['book_id'], _['pi_sessions_count'], _['txnid'], _['gateway_txnid']] for _ in db_result_order_data]
+            response_ds['page_count'] = math.ceil(db_result_order_data[0]['count'] / max_items_per_page) if db_result_order_data else 0
             response_ds['last_updated_date'] = last_updated_date
             self.write_api_response(response_ds)
 
