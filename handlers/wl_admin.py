@@ -1428,6 +1428,69 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
+    # this function fetch all the questions count and it's details at test by question topic 
+    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, show_count = False, limit = 0) :
+        # CASE: Need questions count or data list
+        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id"
+
+        optional_q, optional_q_args = list(), list()
+        optional_argument_start_idx = 5
+
+        # CASE: limit
+        q_limit = "LIMIT %s" % limit if limit else ''
+
+        # CASE: Selective Level 2 exams
+        if question_from_selected_l2_ids:
+            question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
+            q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
+
+        # CASE: difficulty_level
+        if difficulty_level.isdigit():
+            difficulty_level = int(difficulty_level)
+            q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(difficulty_level)
+
+        # CASE: l2_id
+        que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
+        if len(que_signatures) > 0:
+            q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(que_signatures)
+            
+        # Merge the cases
+        optional_q = ' AND '.join(optional_q)
+        mod_optional_q = " AND %s" % optional_q if optional_q else ""    
+
+        async with self.settings['pool'].acquire() as connection:
+            '''
+            Here we first select those questions details which are present in all required languages.
+            then from the filtered result select questions on distinct questions signeture to remove duplicacy, where it available in 1st required language 
+            because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
+            '''
+            q = '''
+                SELECT DISTINCT ON (EGQTMP.que_signature)
+                %s FROM eg_global_question_tag_mapping AS EGQTMP
+                INNER JOIN (
+                    SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
+                        INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                        WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
+                        GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        HAVING COUNT(distinct EGQTM.lang_id) = $3
+                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4 %s
+                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_limit)
+
+            if show_count:
+                db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+                db_result_data = db_result_data if db_result_data else 0
+            else:
+                db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+        return db_result_data
+
     async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
         '''
         This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
@@ -1443,7 +1506,7 @@ class TaxonomyCreateL5(BaseHandler):
                 SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                 INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2;
+                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL;
                 ''' % column_name
             db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
         
@@ -1477,47 +1540,10 @@ class TaxonomyCreateL5(BaseHandler):
             tag_id = int(self.get_argument('tag_id'))
             question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
             difficulty_level = self.get_argument('difficulty_level', None)
-            lang_supported = int(self.get_argument('lang_supported'))
-            optional_q, optional_q_args = list(), list()
-            optional_argument_start_idx = 3
-
-            # CASE: Selective Level 2 exams
-            if question_from_selected_l2_ids:
-                question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
-                q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-                optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
-
-            # CASE: difficulty_level
-            if difficulty_level:
-                difficulty_level = int(difficulty_level)
-                q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
-                optional_q.append(q); optional_q_args.append(difficulty_level)
-
-            # CASE: l2_id
-            que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
-            if len(que_signatures) > 0:
-                q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
-                optional_q.append(q); optional_q_args.append(que_signatures)
-                
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = " AND %s" % optional_q if optional_q else ""
-
-            async with self.settings['pool'].acquire() as connection:
-                # In below query we are grouping by q_id so that same question ids don't get counted twice.
-                q = '''
-                    SELECT COUNT(1) OVER()
-                    FROM eg_global_question_tag_mapping AS EGQTM
-                    INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                    INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
-                    WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
-                    GROUP BY EGQTM.que_signature;
-                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                que_count = await connection.fetchval(q, tag_id, lang_supported, *optional_q_args)
-            que_count = que_count if que_count is not None else 0
+            lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
+            
+            # fetch questions count
+            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, show_count=True) 
             return self.write_api_response(que_count)
 
         elif action == 'get_l2_exams':
@@ -1573,9 +1599,10 @@ class TaxonomyCreateL5(BaseHandler):
 
 
         if mode == 'test_by_question_topic':
-            lang_supported = int(self.get_body_argument('lang_supported'))
+            lang_supported = list(map(int, self.get_arguments('lang_supported')))
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
+            body_arguments['lang_supported'] = list(map(str, lang_supported))
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
             del body_arguments['mode']
@@ -1587,8 +1614,9 @@ class TaxonomyCreateL5(BaseHandler):
                 return self.write("<h1>Invalid L4_id</h1>")
 
             # CHECK 2: Verify all the keys in languages supported, with existing allowed
-            if not all(map(lambda x: x in self.settings['languages_supported'], str(lang_supported))):
-                return self.write("<h1>Invalid language choosen</h1>")
+            for lang in lang_supported :
+                if not all(map(lambda x: x in self.settings['languages_supported'], str(lang))):
+                    return self.write("<h1>Invalid language choosen</h1>")
 
             # CHECK 3: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
             L4_id = int(L4_id)
@@ -1621,43 +1649,8 @@ class TaxonomyCreateL5(BaseHandler):
                     difficulty_level = difficulty_levels[que_tag_idx]
                     required_questions = int(required_questions_list[que_tag_idx])
 
-                    # It could be possible that we have que_tag but not difficulty_level, so we manage that by below optional_q
-                    optional_q, optional_q_args, optional_arguments_start_idx = list(), list(), 4
-
-                    # CASE: difficulty_level
-                    if difficulty_level.isdigit():
-                        difficulty_level = int(difficulty_level)
-                        q = "EGQTM.difficulty_level = $%s" % (len(optional_q) + optional_arguments_start_idx)
-                        optional_q.append(q); optional_q_args.append(difficulty_level)
-
-                    # CASE: l2_id
-                    que_signatures = await self.getUsedTopicTaggedQueSignature(L2_id, L3_id, que_tag)
-                    if len(que_signatures) > 0:
-                        q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_arguments_start_idx)
-                        optional_q.append(q); optional_q_args.append(que_signatures)
-
-                    if question_from_selected_l2_ids:
-                        q = "EGL2GQTM.l2_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_arguments_start_idx)
-                        optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
-
-                    optional_q = ' AND '.join(optional_q)
-                    mod_optional_q = " AND %s" % optional_q if optional_q else ""
-
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT DISTINCT ON (EGQTM.que_signature)
-                                EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                            FROM eg_global_question_tag_mapping AS EGQTM
-                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
-                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = $2 AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
-                            LIMIT $3;
-                            ''' % (self.eg_hosttable_prefix, mod_optional_q)
-                        db_result_questions_data = await connection.fetch(q, que_tag, lang_supported, required_questions, *optional_q_args)
-                        
+                    # fetch questions details
+                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, limit=required_questions) # pass count = 0 as we need the question details 
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                     for row in db_result_questions_data:
                         if row['l5_id'] in temp_que_dist_data_json:

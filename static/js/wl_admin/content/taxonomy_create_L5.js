@@ -26,7 +26,6 @@ function modeSelector() {
     let urlParams = new URLSearchParams(window.location.search);
     MODE = urlParams.get('mode');
     if(MODE === "test_by_question_topic") {
-        $('#lang_supported').prop('multiple', false);          // Currently allowing only one language for question tag tests.
         $('#mode').val("test_by_question_topic");
         $('#disable_partial_marking_div, #enable_sec_timing_div, #enable_optional_sec_div, #multiple_marks_msg_li, #non_comp_msg_li').hide();
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
@@ -352,9 +351,10 @@ function updateQuestions(tag_row) {
         selected_l2_exams = [];
     }
     let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
+    let lang_supported = $('#lang_supported').val();
     let data = {
         "tag_id": tag_id,
-        "lang_supported": $('#lang_supported').val(),
+        "lang_supported": JSON.stringify(lang_supported),
         "difficulty_level": difficulty_level,
         "l2_id": $('#L2').val(),
         "l3_id": $('#L3').val(),
