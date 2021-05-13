@@ -6470,6 +6470,7 @@ class GenericHandler(BaseHandler):
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
+    @authenticated
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -6518,6 +6519,25 @@ class GenericHandler(BaseHandler):
 
             return self.write_api_response("Shipping Details updated Successfully")
 
+        elif action == 'add_login_device_data':
+            data = escape.json_decode(self.request.body)
+            device_data = await self.sanitize_input(data['device_data'])
+            if not device_data:
+                return self.write_api_response('', False, 'Device data missing!')
+            # Verify the json data
+            device_log_key_name = 'login_android_device_data'
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id=$1 AND meta_key=$2;' % self.eg_hosttable_prefix
+                    key_exists = await connection.fetchval(q, self.current_user, device_log_key_name)
+                    if key_exists:
+                        q = 'UPDATE eg_%s_usermeta SET meta_value=$1 WHERE meta_key=$2 AND user_id=$3;' % self.eg_hosttable_prefix
+                    else:
+                        q = 'INSERT INTO eg_%s_usermeta(meta_value, meta_key, user_id) VALUES($1, $2, $3);' % self.eg_hosttable_prefix
+                    await connection.execute(q, device_data, device_log_key_name, self.current_user)
+            
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
