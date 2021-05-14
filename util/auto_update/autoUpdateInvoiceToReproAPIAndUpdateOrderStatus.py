@@ -341,7 +341,7 @@ async def createOrders(pool, create_order_ids):
         shipment_data = extra_order_data['shipping_info']
         # Convert order date into required format.
         order_date = order_data['date_created'].astimezone(tz.gettz('Asia/Kolkata'))
-        ship_by_date = (datetime.now().astimezone(tz.gettz('Asia/Kolkata'))) + timedelta(2)    # adding two days in current date for shipping date.
+        ship_by_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')).astimezone(tz.gettz('Asia/Kolkata')) + timedelta(2)    # adding two days in current date for shipping date.
         order_url = "%s/reproSeller/v1/savePODOrders" % REPRO_API_URL
         req_headers = {
             'Content-Type': 'application/json',
