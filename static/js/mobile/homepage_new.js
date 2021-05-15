@@ -56,6 +56,40 @@
             let promise3 = getAllExamsData().then(function(_){return _;});
             $q.all([promise1, promise2, promise3]).then(function(_){
                 observer.observe();
+                angular.element('.mbH_testSeies_head').show(50);
+                angular.element('.Nw_mbHomeContent').show(100);
+                angular.element('footer').slideDown(200);
+                $timeout(function() {
+                    $(".NwBanner-Slider").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:1,
+                        controls: true,
+                        auto:true,
+                        speed:1000,
+                        pauseOnHover:true
+                    });
+        
+                    // EduG TS features slider
+                    $("#EduG_features_slider_list").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:1,
+                        auto:true,
+                        speed:500,
+                        controls: false,
+                        pause: 3000,
+                        pauseOnHover: true,
+                        pager: true,
+                    });
+                    $(".NwPartnerSlider").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:5,
+                        auto:true,
+                        speed:500
+                    });
+                }, 300);
             });
         };
 
@@ -246,62 +280,6 @@
             var json_file_path= 'static/json/final_static_text_json/homepage_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
-                $timeout(function() {
-                    $(".NwBanner-Slider").lightSlider({
-                        loop:true,
-                        keyPress:true,
-                        item:1,
-                        controls: true,
-                        auto:true,
-                        speed:1000,
-                        pauseOnHover:true
-                    });
-        
-                    // EduG TS features slider
-                    $("#EduG_features_slider_list").lightSlider({
-                        loop:true,
-                        keyPress:true,
-                        item:1,
-                        auto:true,
-                        speed:500,
-                        controls: false,
-                        pause: 3000,
-                        pauseOnHover: true,
-                        pager: true,
-                    });
-        
-                    $("#NwVideos").lightSlider({
-                        loop:true,
-                        keyPress:true,
-                        item:2,
-                        auto:true,
-                        speed:500,
-                        responsive : [
-                        {
-                            breakpoint:800,
-                            settings: {
-                                item:3,
-                                slideMove:1,
-                                slideMargin:6,
-                            }
-                        },
-                        {
-                            breakpoint:480,
-                            settings: {
-                                item:2,
-                                slideMove:1
-                            }
-                        }
-                    ]
-                    });
-                    $(".NwPartnerSlider").lightSlider({
-                        loop:true,
-                        keyPress:true,
-                        item:5,
-                        auto:true,
-                        speed:500
-                    });
-                }, 300);
             },
             function Error(response) {
                 if (response.status == 404) {
