@@ -1397,6 +1397,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         curr_q_id = section['sec_questions'][-1]['qid']
                     # If topic id is used update the last_date_used column in l2_tag_mapping table.
                     if qa_topic_id is not None:
+                        curr_group_passage_id = int(curr_group_passage_id) if curr_group_passage_id else curr_group_passage_id
                         q = '''
                             SELECT ES.exam_id
                             FROM eg_sections AS ES
@@ -1407,11 +1408,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
                             q = '''
-                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7)
-                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, last_updated = NOW() AT TIME ZONE 'UTC';
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option, pid)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, pid = $8, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
-                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array))
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array), curr_group_passage_id)
                     # Updating question difficulty id in eg_global_question_tag_mapping
                     if qa_difficulty_id is not None:
                         q = '''
@@ -1439,13 +1440,10 @@ class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
     async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "DISTINCT ON (EGQTMP.que_signature) EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id"
+        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid"
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 5
-
-        # CASE: group_by
-        q_group_by = 'GROUP BY EGQTMP.que_signature' if show_count else 'GROUP BY EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.que_signature'
 
         # CASE: limit
         q_limit = "LIMIT %s" % limit if limit else ''
@@ -1491,21 +1489,25 @@ class TaxonomyCreateL5(BaseHandler):
             because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
             '''
             q = '''
-                SELECT %s FROM eg_global_question_tag_mapping AS EGQTMP
-                INNER JOIN (
-                    SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                        FROM eg_global_question_tag_mapping AS EGQTM
-                        INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                        INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
-                        WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
-                        GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                        HAVING COUNT(distinct EGQTM.lang_id) = $3
-                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
-                %s %s
-                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_group_by, q_limit)
+                SELECT DISTINCT ON (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id) %s FROM (
+                    SELECT DISTINCT ON (EGQTMP.que_signature)
+                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.pid FROM eg_global_question_tag_mapping AS EGQTMP
+                    INNER JOIN (
+                        SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
+                            GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                            HAVING COUNT(distinct EGQTM.lang_id) = $3
+                    ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
+                ) AS EGQTMPL
+                ORDER BY EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid 
+                %s
+                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_limit)
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
