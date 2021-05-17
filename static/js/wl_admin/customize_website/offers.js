@@ -183,7 +183,18 @@ $('#card_1 form').on('submit', function(e) {
         url: '/api/v1/wl_admin/ajax_offers?action=offer_add',
         data: formData,
         processData: false,
-        contentType: false
+        contentType: false,
+        success: function () {
+            generateAlert(true, "Succesfully Updated");
+        },
+        error: function (xhr, status, err) {
+            if(xhr.status === 413){
+                generateAlert(false, "Image size is larger than allowed");
+            }
+            else{
+                generateAlert(false, "Something went wrong");
+            }
+        }
     }).done(function(response) {
         card_1_resetAction();
     });
