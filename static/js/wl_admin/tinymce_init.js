@@ -62,7 +62,7 @@ function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
             for(let key in template_key_title_map) {
               	if (data[key] !== null && data[key] !== '') {
 					elements_html += `
-						<div class="col-sm-3">
+						<div>
 							<div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${template_key_title_map[key]}</div>
 							<div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%,rgba(77,10,244,.1) 0);  padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">${data[key]}</div>
 						</div>
@@ -72,21 +72,25 @@ function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
             
             if (data.notification !== null && data.notification !== '') {
               	elements_html += `
-					<div class="col-sm-3">
+					<div>
 						<div style="background-image: linear-gradient(270deg,#FF7373,#F03F7C,#D20091,#9B00AC,#0018C6); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Official Notificarion</div>
 						<div style="background-image: linear-gradient(270deg,rgba(24,234,250,.1) 139%, rgba(77,10,244,.1) 0); padding: 3px 3px 3px 13px; margin-top: 5px; border-radius: 4px">
 							<a href='${data.notification}' style="color: #0ad0f4; text-decoration: none;">
 								Download PDF
 							</a> 
 						</div>
-				</div>
+					</div>
 				`
             }
 			if (elements_html !== '') {
-				html = `<div class="container-fluid">
-						<div class="row">
-							${elements_html}
-						</div>
+				html = `<div class="container-fluid overview_template">
+							<div class="row">
+								<div class="col-sm-12 col-lg-6 overview_card">
+									${elements_html}
+								</div>
+								<div class="col-sm- col-lg-6 latest_updates_card">
+								</div>
+							</div>
 						</div>`
 			}
             tinymce.activeEditor.execCommand('mceInsertContent', false, html);
