@@ -1,0 +1,62 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
+<style>
+	.heading {
+		text-align: center;
+	}
+
+	@media (max-width:767px) {
+		.heading {
+			text-align: left;
+		}
+	}
+</style>
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+	<div class="col-sm-5 col-md-6">
+		<div class="card" id="card_1">
+			<div class="card-header">
+				<i class="fa fa-align-justify"></i>
+				<b>Test Report</b>
+			</div>
+			<form id="support_form">
+				<div class="card-body">
+					<div class="form-group row justify-content-center ">
+						<label class="col-md-3 heading col-form-label" for="text-input">Test Id</label>
+						<div class="col-md-9">
+							<input class="form-control test-id" id="test_id" type="number" name="test-id" placeholder="Test id" required>
+						</div>
+					</div>
+					<div class="form-group row justify-content-center ">
+						<label class="col-md-3 heading col-form-label" for="text-input">Date from</label>
+						<div class="col-md-9">
+							<input style="height:50px" class="form-control" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" required></input>
+						</div>
+					</div>
+                    <div class="form-group row justify-content-center ">
+						<label class="col-md-3 heading col-form-label" for="text-input">Date from</label>
+						<div class="col-md-9">
+							<input style="height:50px" class="form-control" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" required></input>
+						</div>
+					</div>
+				</div>
+				<div class="card-footer text-center">
+					<button id="submit_btn" class="btn btn-sm btn-primary" type="button" name="submit_btn" onclick="createTestReport();">
+						<i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+					</button>
+				</div>
+				<input type="submit" style="display: none;">
+			</form>
+		</div>
+	</div>
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/single_test_result.js') }}"></script>
+{% end %}

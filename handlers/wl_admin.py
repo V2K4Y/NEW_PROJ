@@ -4983,7 +4983,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
 
                 folder_name = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
                 response_ds['base_folder'] = "/" + folder_name   # Baclslask is appended to conform with URL standards
-
+                
                 if os.path.exists(folder_name):
                     l2_files = os.listdir(folder_name)
                     l2_ids = [int(l2f.split('.')[0]) for l2f in l2_files]
@@ -8275,6 +8275,42 @@ class TestSeriesPrintKit(BaseHandler):
     def get(self):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
 
+class SingleTestReport(BaseHandler):
+    @userLevel7
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+
+        if action == 'get_test_details':
+            test_id = int(self.get_argument('test_id'))
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            
+            utc_zone = tz.gettz('UTC')
+            local_zone = tz.gettz('Asia/Kolkata')
+
+            local_time = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
+            local_time = local_time.replace(tzinfo=local_zone)
+            utc_datetime_from = local_time.astimezone(utc_zone)
+
+            local_time = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
+            local_time = local_time.replace(tzinfo=local_zone)
+            utc_datetime_to = local_time.astimezone(utc_zone)
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                SELECT rank() over (order by EUR.marks_scored DESC) as rank, EUR.ID, EUR.marks_scored,EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+                FROM eg_%s_user_report AS EUR
+                INNER JOIN eg_%s_users AS EU on EUR.user_id = EU.id
+                WHERE EUR.test_id = $1 AND date_submitted BETWEEN $2 AND $3
+                ORDER BY EUR.marks_scored DESC;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result =  await connection.fetch(q,test_id, utc_datetime_from, utc_datetime_to)
+                
+            response_ds = dict()
+            response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), int(_['rank']), int(_['id'])] for _ in db_result]
+            self.write_api_response(response_ds)
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):
