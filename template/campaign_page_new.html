@@ -1,13 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% if r_data.get('whitelabel_priviledge_client') %}
+	<title>Success Prep Kit for {{ r_data['og_data']['exam_name'] }}: {{ r_data['og_data']['bundle_package_name'] }}</title>
+	<meta name="description" content="{{ r_data['og_data']['qualified_user_count'] }} qualified for {{ r_data['og_data']['exam_name'] }} with EduGorilla so far. Now it’s your turn to qualify & we will help you get it through the EduGorilla Preparation kit."/>
+	<meta name="keywords" content="Government exams test series, banking exams test series, SSC exams test series, Civil services exam test series, engineering entrance test series, medical  exams test series, computer and information technology exams test series, management exams test series, graduate engineering exams test series, railway test series, law  arts  commerce test series, insurance test series, school level test series, foreign education test series, defence and police test series, skill aptitude and language test series, teaching test series, fashion test series "/>
+	<meta name="classification" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<meta property="og:title" content="{{ r_data['og_data']['qualified_user_count'] }} qualified so far with EduGorilla’s {{ r_data['og_data']['exam_name'] }} Preparation Kit with a {{ r_data['og_data']['rating'] }} Star Rating"/>
+	<meta property="og:description" content="Crack {{ r_data['og_data']['exam_name'] }} in First Attempt with EduGorilla. {{ r_data['og_data']['exam_name'] }} Preparation Kit rated {{ r_data['og_data']['rating'] }} by {{ r_data['og_data']['qualified_user_count'] }} qualified students"/>
+	<meta name="twitter:title" content="All-India Online Test Series for Bank, SSC, JEE, CAT, GATE"/>
+	<meta name="twitter:description" content="All-India Test series for BANK PO, SSC, JEE, CAT, GATE, etc. Practice EduGorilla's online tests, mocks, and sectional tests and see the difference. Bilingual mocks to give you some quality fodder for your exam preparation. Practice and succeed."/>
+	<link rel="canonical" href="https://testseries.edugorilla.com/" />
+	{% else %}
+	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="author" content="{{ r_data['name_brand'] }}"/>
+	<meta name="language" content="English, Hindi"/>
+	<meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta property="og:type" content="image"/>
+	<meta property="og:url" content="{{ r_data['fqdn'] }}"/>
+	<meta property="og:image" content=""/>
+	<meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
+	<meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta property="og:site_name" content=""/>
+	<meta name="twitter:card" content="summary"/>
+	<meta name="twitter:site" content=""/>
+	<meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+	<meta name="twitter:image:src" content=""/>
+	{% end %}
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Document</title>
-    <title></title>
-	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
-	<meta name="description" content="">
 	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" />
@@ -30,10 +55,8 @@
 </head>
 <body id="page_body" ng-app="TestSeries" ng-init="loadData()" ng-cloak  ng-controller="CampaignLandingPageController">
     <nav class="navbar navbar-expand-md navbar-light bg-light d-flex fixed-top m-0">
-        <div class="container" style="padding-left: 6%;">
-            <a href="/">
-                <img src="{{ static_url('images/whitelabel_enquiry_landing_page/EduG_logo.png') }}" class="img-fluid main-logo" width="165px;" alt="whitelabel"/>
-            </a>
+        <div class="container">
+            <img src="{{ static_url('images/whitelabel_enquiry_landing_page/EduG_logo.png') }}" class="img-fluid main-logo" width="165px;" alt="whitelabel"/>
             <div style="float: right">
                 <select name="langSwitcher" id="langSwitcher" ng-change="changeLang()" ng-model="language.selection" class="form-control">
                     <option value="1">English</option>
@@ -50,10 +73,10 @@
                     <div class="col-12 pt-5">
                         <form style="display: flex; position: relative;">
                             <input style="width: 65%;" type="text" class="form-control" id="coupon-text-input">
-                            <button style="width: 35%; font-size: 0.8rem;" id="coupon-button" type="button" class="btn red-background text-white">Apply Coupon</button>
+                            <button id="coupon-button" type="button" class="btn red-background text-white red-apply-coupon">Apply Coupon</button>
                         </form>
                         <p id="invalid_coupon" style="color:#b32726; font-weight:bold;"></p>
-                        <p id="valid_coupon" style="color:#57bd69; font-weight:bold;"></p>
+                        <p id="valid_coupon" style="color:#57bd69; font-weight:bold;" ng-show="coupon_discount > 0 ">Coupon Applied!</p>
                     </div>
                     <p style="border-bottom: 2px solid darkgrey; height: 10%;" class="col-12 text-muted pt-3">Best offers for you</p>
                     <div class="col-12">
@@ -124,25 +147,25 @@
             </div>
         </div>
         <section class="container-fluid top-container">
-            <div class="container" style="padding: 20px 0 1% 6%; position: relative;">
+            <div class="container" style="padding: 2% 0 1% 0; position: relative;">
                 <div class="row">
                     <div class="col-md-7 text-align-center-mob">
                         <h2 class="header-heading-secondary p-0" style=" margin-bottom: -3%;">Crack</h2>
                         <h1 class="header-heading-main text-red p-0"><span ng-bind="l2_name"></span> 2021</h1>
                     </div>
                     <div class="col-12 col-md-6 col-lg-4 padding-mob-common" id="price-detail-container">
-                        <div class="row bg-light" style="margin: 0 auto; border-radius: 0.4rem;">
+                        <div class="row bg-light" style="margin: 0 auto; border-radius: 0.4rem; box-shadow: 4px 4px 7px rgb(0,0,0,0.4);">
                             <div class="col-12 d-flex align-items-center pt-2">
                                 <div class="col-5 p-0 total-price-container">
-                                    <span style="font-size: 2rem; font-weight: 500; position: absolute; top: -7%;">₹</span><span class="price-text text-red pl-4" style="line-height: 4rem;">{{!(selected_package.ts_package.pack[2] + selected_package.book.pack[2] + selected_package.pi_package.pack[2] - coupon_discount) || '0'}}</span>
+                                    <span style="font-size: 2rem; font-weight: 500; position: absolute; top: -7%;">₹</span><span class="price-text text-red pl-4" style="line-height: 3.5rem;">{{!checkTotalPrice() || '0'}}</span>
                                 </div>
                                 <div class="col-7 p-0 discount-price-container">
                                     <div style="display: flex; justify-content: flex-end;">
                                         <span style="font-size: 1.5rem;">₹</span>
-                                        <s style="font-size: 1.5rem;" class="strike-price">{{!(selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3] + coupon_discount) || '0'}}</s>
+                                        <s style="font-size: 1.5rem;" class="strike-price">{{!(selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3]) || '0'}}</s>
                                     </div>
                                     <div style="display: flex; justify-content: flex-end; margin-top: -3%;">
-                                        <span>( </span><span class="text-red" style="font-weight: 800;">{{!((((selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3] + coupon_discount) - (selected_package.ts_package.pack[2] + selected_package.book.pack[2] + selected_package.pi_package.pack[2] - coupon_discount)) * 100 / (selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3] + coupon_discount)) | number: 0) || '0'}}%</span><span> OFF)</span>
+                                        <span>( </span><span class="text-red" style="font-weight: 800;">{{!((((selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3]) - checkTotalPrice()) * 100 / (selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3])) | number: 0) || '0'}}%</span><span> OFF)</span>
                                     </div>
                                 </div>    
                             </div>
@@ -225,7 +248,7 @@
                                     <label class="form-check-label price-info-container d-flex" for="pi-checkbox"  ng-class="selected_package.pi_package.id === null ? 'filter-grayscale' : '' ">
                                         <div class="col-7 p-0" style="position: relative; padding-left: 2% !important;">
                                             <div class="col-12 p-0">
-                                                <h6 class="p-0 m-0 text-red category-name">Mock Interviews</h6>
+                                                <h6 class="p-0 m-0 text-red category-name" >Mock Interviews</h6>
                                             </div>
                                             <div class="col-12 p-0 d-flex justify-content-between">
                                                 <select class="custom-select custom-select-sm option-form-select" style="width: 100%;" ng-change="onSelectPiPack()" ng-model="selected_package.pi_package.id">
@@ -252,12 +275,12 @@
                         </div>
                     </div>
                     <div class="col-md-7">
-                        <h6 class="header-heading-tertiary" style="margin-bottom: 3%;">Through EduGorilla’s <span ng-bind="l2_name"></span> Exam Package</h6>
+                        <h6 class="header-heading-tertiary" style="margin-bottom: 3%;"><span ng-bind="vernacularStaticTextContent['package_desc'][10]"></span> <span ng-bind="l2_name"></span> <span ng-bind="vernacularStaticTextContent['package_desc'][11]"></span></h6>
                         <ul class="list-unstyled" style="padding-left: 0; margin-bottom: 3%;">
-                            <li>800+ Exclusive Tests</li>
-                            <li>Quizzes and Detailed Exam Info</li>
-                            <li>Digital Timer as in the real exams</li>
-                            <li>Books equipped with Detailed Solutions</li>
+                            <li>800+ <span ng-bind="vernacularStaticTextContent['package_desc'][12]"></span></li>
+                            <li ng-bind="vernacularStaticTextContent['package_desc'][13]"></li>
+                            <li ng-bind="vernacularStaticTextContent['package_desc'][14]"></li>
+                            <li ng-if="book_details" ng-bind="vernacularStaticTextContent['package_desc'][15]"></li>
                         </ul>
                     </div>
                 </div>
@@ -267,20 +290,20 @@
                         <span class="red-background text-white number-span">9</span>
                         <span class="red-background text-white number-span">5</span>
                         <span class="red-background text-white number-span">3</span>
-                        <span class="total-selections">Successful Selections in <span ng-bind="l2_name"></span> till date</span>
+                        <span class="total-selections"><span ng-bind="vernacularStaticTextContent['package_desc'][16]"></span> <span ng-bind="l2_name"></span> <span ng-bind="vernacularStaticTextContent['package_desc'][17]"></span></span>
                     </p>
                 </div> 
             </div>
         </section>
         <section class="container-fluid">
-            <div class="container" style="padding: 0 0 1% 6%; position: relative;">
+            <div class="container" style="padding: 0 0 1% 0; position: relative;">
                 <div class="row">
                     <div class="col-3 just-enrolled-container">
                         <div class="col-5 enrolled-image-container"></div>
                         <div class="col-7 enrolled-text-container"></div>
                     </div>
-                    <div class="col-12"><h2 class="text-red text-align-center-mob" style="font-weight: 600; overflow-x: scroll;">Edugorilla's Cutting-Edge Content for <span ng-bind="l2_name"></span></h2></div>
-                    <div class="col-12 package-details-cards d-flex justify-content-between" style="overflow-x: scroll;">
+                    <div class="col-12"><h2 class="text-red text-align-center-mob" style="font-weight: 600;"><span ng-bind="vernacularStaticTextContent['package_desc'][9]"></span> <span ng-bind="l2_name"></span></h2></div>
+                    <div class="col-12 package-details-cards d-flex" style="overflow-x: scroll;">
                         <div class="ribbon-card test-card">
                             <div class="test-card-front">
                                 <p class="ribbon-text text-white raleway">1565+</p>
@@ -288,8 +311,8 @@
                             </div>
                             <div class="test-card-back"></div>
                         </div>
-                        <div class="d-flex align-items-center"><i class="fa fa-plus" aria-hidden="true"></i></div>
-                        <div class="ribbon-card book-card">
+                        <div class="d-flex align-items-center" ng-if="book_details"><i class="fa fa-plus" aria-hidden="true"></i></div>
+                        <div class="ribbon-card book-card" ng-if="book_details">
                             <div class="book-card-front">
                                 <p class="ribbon-text text-white raleway" style="top: 14px; left: 1px;">200</p>
                                 <p class="w-100" style="font-size: 1rem; font-weight: 600;"><span ng-bind="vernacularStaticTextContent['books_desc'][0]"></span> (<span ng-bind="vernacularStaticTextContent['books_desc'][2]"></span>)</p>
@@ -341,8 +364,8 @@
                                 </div>
                             </div>                            
                         </div>
-                        <div class="d-flex align-items-center"><i class="fa fa-plus" aria-hidden="true"></i></div>
-                        <div class="ribbon-card pi-card">
+                        <div class="d-flex align-items-center" ng-if="package.pi_package"><i class="fa fa-plus" aria-hidden="true"></i></div>
+                        <div class="ribbon-card pi-card" ng-if="package.pi_package">
                             <div class="pi-card-front">
                                 <p class="ribbon-text text-white raleway" ng-bind="bundle_package['package_pi'][1][1]"></p>
                                 <p class="w-100" style="font-size: 1rem; font-weight: 600;" ng-bind="vernacularStaticTextContent['mock_interview_desc'][0]"></p>
@@ -366,17 +389,24 @@
                 </div>
             </div>
         </section>
-        <section class="container-fluid two-crore-aspirants">
-            <div class="row" style="position: relative;">
-                <div class="col-6"></div>
-                <div class="col-6">
-                    <div style="padding: 6% 0; display: flex; justify-content: center; position: relative;">
-                        <div style="width: 60%;">
-                            <h3 class="p-0 m-0"><span>2 CRORE</span><span>+</span> ASPIRANTS</h3>
-                            <p class="p-0 m-0" style="margin-top: -1.5%;">Trust Us with Their Dreams</p>
+        <section class="container-fluid two-crore-aspirants mt-3 mb-3">
+            <div class="row grey-bg-two-crore" style="position: relative;">
+                <div class="col-2 col-md-5 red-bg"></div>
+                <div class="col-9 col-md-7 p-0" >
+                    <div class="row">
+                        <div class="col-3 p-0 gorilla-full"></div>
+                        <div class="col-9 gorilla-text">
+                            <div class="row inner-two-crore">
+                                <div class="col-9 col-md-9 p-0">
+                                    <div class="necessary-desktop-margin" style="padding: 10% 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative;">
+                                        <h3 class="apirant-text"><span ng-bind="vernacularStaticTextContent['trusted_by'][1]"></span></h3>
+                                        <p class="apirant-text" style="margin-top: -1.5%;" ng-bind="vernacularStaticTextContent['trusted_by'][2]"></p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>    
+                </div>
             </div>
         </section>
         <!-- <section class="container-fluid bundle-info-container">
@@ -446,71 +476,29 @@
                 </div>
             </div>
         </section> -->
-        <section class="container-fluid">
-            <div class="container" style="padding: 0 0 1% 6%; position: relative; margin-top: 5%; margin-bottom: 4%;">
-                <div class="row d-flex flex-column" style="overflow: scroll;">
-                    <div><h2 class="text-red p-0 m-0 text-align-center-mob" style="font-weight: 600;">Test Series - <span ng-bind="l2_name"></span><span> (</span><span class="raleway" ng-bind="total_tests"></span> Tests)</h2></div>
-                    <p class="text-align-center-mob" style="font-weight: 600;">Get Unlimited Access</p>
+        <section class="container-fluid" ng-if="test_series_data.length">
+            <div class="container" style="padding: 0 0 1% 0; position: relative; margin-top: 5%; margin-bottom: 4%;">
+                <div class="row d-flex flex-column">
+                    <div><h2 class="text-red p-0 m-0 text-align-center-mob" style="font-weight: 600;"><span ng-bind='vernacularStaticTextContent["test_series_content"][0]'></span> - <span ng-bind="l2_name"></span><span> (</span><span class="raleway" ng-bind="total_tests"></span> Tests)</h2></div>
+                    <p class="text-align-center-mob" style="font-weight: 600;" ng-bind='vernacularStaticTextContent["test_series_content"][1]'></p>
                     <div class="col-12 d-flex justify-content-between" style="overflow: scroll;">
-                        <div class="test-level-info">
+                        <div class="test-level-info" ng-repeat="test in test_series_data">
                             <div class="test-level-info-header">
-                                <h3 style="font-size: 1.8rem; font-weight: 600; text-align: center;">Sectional Tests</h3>
+                                <h3 style="font-size: 1.8rem; font-weight: 600; text-align: center;" ng-bind="test[3]"></h3>
                             </div>
                             <div class="test-level-info-body text-white d-flex">
                                 <div class="col-6 p-0 m-2">
                                     <div class="first-image col-3">
                                     </div>
                                     <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;">40</h4>
+                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;" ng-bind="test[1]"></h4>
                                         <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Sectional Tests</h6>
                                     </div>    
                                 </div>
                                 <div class="col-6 m-2 p-0">
                                     <div class="second-image col-3"></div>
                                     <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;">450</h4>
-                                        <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Questions</h6>
-                                    </div>
-                                </div>                                  
-                            </div>
-                        </div>
-                        <div class="test-level-info">
-                            <div class="test-level-info-header">
-                                <h3 style="font-size: 1.8rem; font-weight: 600; text-align: center;">Mock Tests</h3>
-                            </div>
-                            <div class="test-level-info-body text-white d-flex">
-                                <div class="col-6 p-0 m-2">
-                                    <div class="first-image col-3"></div>
-                                    <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway roll-down-icon" style="font-size: 1.5rem; font-weight: semibold;">40</h4>
-                                        <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Sectional Tests</h6>
-                                    </div>    
-                                </div>
-                                <div class="col-6 m-2 p-0">
-                                    <div class="second-image col-3"></div>
-                                    <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;">450</h4>
-                                        <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Questions</h6>
-                                    </div>
-                                </div>                                  
-                            </div>
-                        </div>
-                        <div class="test-level-info">
-                            <div class="test-level-info-header">
-                                <h3 style="font-size: 1.8rem; font-weight: 600; text-align: center;">Advance Tests</h3>
-                            </div>
-                            <div class="test-level-info-body text-white d-flex">
-                                <div class="col-6 p-0 m-2">
-                                    <div class="first-image col-3"></div>
-                                    <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;">40</h4>
-                                        <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Sectional Tests</h6>
-                                    </div>    
-                                </div>
-                                <div class="col-6 m-2 p-0">
-                                    <div class="second-image col-3"></div>
-                                    <div class="pl-4">
-                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;">450</h4>
+                                        <h4 class="m-0 p-0 raleway" style="font-size: 1.5rem; font-weight: semibold;" ng-bind="test[2]"></h4>
                                         <h6 class="m-0 p-0" style="font-size: 0.8rem; font-weight: regular;">Questions</h6>
                                     </div>
                                 </div>                                  
@@ -518,66 +506,67 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </section>
-        <section class="container-fluid" style="background-color: #f4f4f4;">
-            <div class="container" style="padding: 2% 0 3% 6%; position: relative;">
+        <section class="container-fluid" style="background-color: #f4f4f4;" ng-if="currentAffairsData">
+            <div class="container" style="padding: 2% 0 3% 0; position: relative;">
                 <div class="row d-flex flex-column">
-                    <div><h2 class="text-red text-align-center-mob" style="font-weight: 600; padding-bottom: 2%; margin: 0;">Quizzes, Daily News & Current Affairs</h2></div>
+                    <div><h2 class="text-red text-align-center-mob" style="font-weight: 600; padding-bottom: 2%; margin: 0;"><span ng-bind="vernacularStaticTextContent['news_and_quizzes'][0]"></span>, <span ng-bind="vernacularStaticTextContent['news_and_quizzes'][5]"></span> & <span ng-bind="vernacularStaticTextContent['news_and_quizzes'][6]"></span></h2></div>
                     <div class="col-12 d-flex justify-content-between" style="overflow-x: scroll;">
                         <div class="card card-white first-card-white pl-3 pr-3 pt-3 pb-4 pr-3">
                             <img class="img-thumbnail p-0" width="45px" ng-src="{{ static_url('images/Campaign_page_new/news_icon.png')}}" alt="Edugorilla">
-                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;">Daily News</h4>
-                            <h6 style="font-size: 0.85rem; font-weight:600;">Daily nuggets of news for you to ponder on</h6>
+                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][5]"></h4>
+                            <h6 style="font-size: 0.85rem; font-weight:600;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][7]"></h6>
                         </div>
                         <div class="card card-white second-card-white pl-3 pr-3 pt-3 pb-4" style="background-color: #e4ebd6;">
                             <img class="img-thumbnail p-0" width="45px" ng-src="{{ static_url('images/Campaign_page_new/calendar_icon.png')}}" alt="Edugorilla">
-                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;">Current Affairs</h4>
-                            <h6 style="font-size: 0.85rem; font-weight:600;">Brief Updates on all the recent happenings</h6>
+                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][6]"></h4>
+                            <h6 style="font-size: 0.85rem; font-weight:600;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][8]"></h6>
                         </div>
                         <div class="card card-white third-card-white pl-3 pr-3 pt-3 pb-4" style="background-color: #f0fffd;">
                             <img class="img-thumbnail p-0" width="45px" ng-src="{{ static_url('images/Campaign_page_new/clock_icon.png')}}" alt="Edugorilla">
-                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;">Quizzes</h4>
-                            <h6 style="font-size: 0.85rem; font-weight:600;">Daily nuggets of quixzes for you to ponder on</h6>
+                            <h4 class="text-red mt-3 mb-3" style="font-weight: 600; font-size: x-large;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][0]"></h4>
+                            <h6 style="font-size: 0.85rem; font-weight:600;" ng-bind="vernacularStaticTextContent['news_and_quizzes'][9]"></h6>
                         </div>
                     </div>                      
                 </div>
             </div>
         </section>
-        <section class="container-fluid" style="margin: 3% 0; padding: 1% 0 3% 10%;">
-            <div class="container book-image" style="position: relative;">
-                <div class="row">
+        <section class="container-fluid" style="margin: 3% 0; padding: 1% 0 3% 0;" ng-if="book_details">
+            <div class="container" style="position: relative;">
+                <div class="row book-image mr-2 mr-md-0 ml-1 ml-md-0">
+                    <div class="col-3 ribbon-hardcopy-image"></div>
                     <div class="col-md-8 pl-md-5">
-                        <h2 class="text-red text-align-center-mob " style="font-weight: 600; padding-bottom: 1%; margin: 6% 0 0;"><span ng-bind="l2_name"></span> <span>2021</span> <span>Complete Preparation Book</span></h2>
+                        <h2 class="text-red text-align-center-mob " style="font-weight: 600; padding-bottom: 1%; margin: 6% 0 0;" ng-bind="book_details[1] + ' Book'"></h2>
                         <ul class="list-unstyled-book-container d-flex flex-column" style="padding-left: 0.7rem; margin: 3% 0;">
                             <li ng-bind="vernacularStaticTextContent['book_content'][4]"></li>
                             <li ng-bind="vernacularStaticTextContent['book_content'][5]"></li>
                             <li ng-bind="vernacularStaticTextContent['book_content'][6]"></li>
-                            <li>Free Shipping under 4 day delivery</li>
+                            <li ng-bind="vernacularStaticTextContent['book_content'][8]"></li>
                         </ul>
                     </div>
                     <div class="col-md-4 book-image-div">
-                        <!-- <img ng-src="{{!book_img_url}}"> -->
-                        <img ng-src="{{ static_url('images/Campaign_page_new/book_image.png') }}">
+                        <img ng-src="{{!book_img_url}}">
                     </div>                  
                 </div>                   
             </div>
         </section>
-        <section class="container-fluid mock-interview-container" style="background-color: #f4f4f4;">
-            <div class="container" style="padding: 4% 0 3% 6%; position: relative; margin-top: 4%; margin-bottom: 4%;">
+        <section class="container-fluid mock-interview-container" style="background-color: #f4f4f4;" ng-if="package.pi_package">
+            <div class="container" style="padding: 4% 0 3% 0; position: relative; margin-top: 4%; margin-bottom: 4%;">
                 <div class="row">
                     <div class="col-md-7">
-                        <h2 class="text-red" style="font-weight: 600; padding-bottom: 1%; margin: 0; margin-bottom: 3%">Mock Interviews</h2>
+                        <h2 class="text-red" style="font-weight: 600; padding-bottom: 1%; margin: 0; margin-bottom: 3%" ng-bind="vernacularStaticTextContent['mock_interview_content'][0]">Mock Interviews</h2>
                         <p style="font-size: 1.1rem; font-weight: 600;">Practice your <span class="text-red" ng-bind="l2_name"></span> Interview Round Online, with Experienced Interviewers at <span class="text-red">EduGorilla</span></p>
                         <ul style="font-size: 1.1rem; font-weight: 600;" class="list-unstyled-book-container d-flex flex-column" style="padding-left: 0; margin: 3% 0;">
-                            <li style="font-size: 1.1rem; font-weight: 600;">Interview Etiquettes</li>
-                            <li style="font-size: 1.1rem; font-weight: 600;">Personalised Questions</li>
-                            <li style="font-size: 1.1rem; font-weight: 600;">Back and Forth Conversation</li>
-                            <p style="padding-left: 2%;">and much more......</p>
+                            <li style="font-size: 1.1rem; font-weight: 600;" ng-bind="vernacularStaticTextContent['mock_interview_content'][5]"></li>
+                            <li style="font-size: 1.1rem; font-weight: 600;" ng-bind="vernacularStaticTextContent['mock_interview_content'][12]"></li>
+                            <li style="font-size: 1.1rem; font-weight: 600;" ng-bind="vernacularStaticTextContent['mock_interview_content'][13]"></li>
+                            <p style="padding-left: 2%;" ng-bind="vernacularStaticTextContent['mock_interview_content'][8]">and much more......</p>
                         </ul>
-                        <p style="font-size: 1.1rem; font-weight: 600;">Fear the <span class="text-red" ng-bind="l2_name"></span> Interview Round no more!</p>
+                        <p style="font-size: 1.1rem; font-weight: 600;"><span ng-bind="vernacularStaticTextContent['mock_interview_content'][1]"></span> <span class="text-red" ng-bind="l2_name"></span> <span ng-bind="vernacularStaticTextContent['mock_interview_content'][2]"></span></p>
                     </div>
                     <div class="col-md-5 p-0 padding-mob-common" style="position: relative;">
-                        <p class="sessions-live-number">03</p>
+                        <p class="sessions-live-number" ng-bind="mockSessionsCount"></p>
                         <img ng-src="{{ static_url('images/Campaign_page_new/mock_interview_session.png')}}" alt="" style="height: 100%; width: 100%;">
                     </div>                     
                 </div>
@@ -587,11 +576,11 @@
             <div class="row">
                 <div class="col-4 col-md-4 d-flex justify-content-center align-items-center">
                     <div class="row">
-                        <div class="col-md-3 pr-0" style="display: flex; align-items: center; justify-content: center;">
+                        <div class="col-md-3 pr-0 student-left-comma">
                             <img class="img-thumbnail p-0" style="border-radius: 50%; height: 40px; width: 40px;" height="30px" ng-src="{{ static_url('images/Campaign_page_new/inverted_comma.png')}}" alt="">
                         </div>
-                        <div class="col-md-9 pl-0">
-                            <h2 class="d-flex align-items-center student-text w-md-75 pl-2 pl-md-0" style="padding-left: 2%;">Students Love Us: </h2>
+                        <div class="col-md-9 pl-md-0">
+                            <h2 class="d-flex flex-column align-items-center student-text w-md-75 pl-2" style="padding-left: 5%;"><div ng-bind="vernacularStaticTextContent['testimonial'][1]"></div><div ng-bind="vernacularStaticTextContent['testimonial'][2]"></div></h2>
                         </div>
                     </div>      
                 </div>
@@ -607,6 +596,21 @@
                             <p class="testimonial-content">
                                 <span ng-bind='vernacularStaticTextContent["testimonial_data"][2][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
                                 <span ng-bind='vernacularStaticTextContent["testimonial_data"][2][3]'></span>
+                            </p>
+                        </div>                        
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="upper-text-testimonial">
+                            <div>
+                                <h4 class="text-red" ng-bind='vernacularStaticTextContent["testimonial_data"][1][0]'></h4>
+                                <h6 style="margin-top: -6%;" ng-bind='vernacularStaticTextContent["testimonial_data"][1][1]'></h6>
+                            </div>
+                        </div>
+                        <div class="lower-text-testimonial">
+                            <p class="testimonial-content">
+                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
+                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][4]'></span>
                             </p>
                         </div>                        
                     </div>
@@ -644,11 +648,11 @@
                 </div>
             </div>
         </section>
-        <section class="container-fluid" style="margin: 0 0 3% 0; padding: 0 0 0 6%;">
+        <section class="container-fluid" style="margin: 0 0 3% 0; padding: 0 0 0 0;">
             <div class="container" style="position: relative;">
                 <div class="row">
                     <div class="col-12">
-                        <h2>As seen on: </h2>
+                        <h2 ng-bind="vernacularStaticTextContent['media_highlights'][0] + ':'"></h2>
                     </div>
                     <div class="row m-2 pt-4 img-as-seen-on" style="opacity: 0.5;">
                         <img ng-src="{{ static_url('images/as_seen_on/money-control.png') }}" alt="money control image">
@@ -662,23 +666,23 @@
             </div>
         </section>
         <section class="container-fluid">
-            <div class="container users-online" style="padding: 0 0 0 6%; position: relative; height: 11vh; display: flex; align-items: flex-end;">
-                    <div class="col-12">
-                        <p class="mt-0 user-online-text"><span class="red-background text-white" style=" line-height: 2.1rem; padding: 0 0.3rem;" ng-bind="randomUserCount"></span> &nbsp;Users Online Right Now</p> 
+            <div class="container users-online">
+                    <div class="col-12 col-md-6 d-flex justify-content-center">
+                        <p class="m-0 user-online-text"><span class="red-background text-white" style="line-height: 2.1rem; padding: 0 0.3rem;" ng-bind="randomUserCount"></span> &nbsp;<span ng-bind="vernacularStaticTextContent['online_users'][0]"></span></p> 
                     </div>
                 </div>
         </section>  
         <section class="container-fluid purchase_info text-white">
-            <div class="container" style="padding: 0 0 0 6%; position: relative;">
+            <div class="container" style="position: relative;">
                 <div class="row">
-                    <div class="col-4 p-0 d-flex flex-column justify-content-center price-container-text">
+                    <div class="col-5 col-md-4 p-0 d-flex flex-column justify-content-center price-container-text">
                         <h2 ng-bind="l2_name"></h2>
-                        <h4>BUY NOW AND CRACK THE EXAM!</h4>
+                        <h4 ng-bind="vernacularStaticTextContent['sticky_footer'][6]"></h4>
                     </div>
-                    <div class="col-4 p-0 d-flex align-items-center justify-content-end">
+                    <div class="col-3 col-md-4 p-0 d-flex align-items-center justify-content-end">
                         <div class="display-flex-column-mob price-number-text" style="margin: 0;">
-                            <h2 class="m-0" style="display: flex; align-items: center;">₹{{!(selected_package.ts_package.pack[2] + selected_package.book.pack[2] + selected_package.pi_package.pack[2] - coupon_discount) || '0'}}</h2>
-                            <h4 style="display: flex; align-items: flex-end; justify-content: center;"><s>₹{{!(selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3] + coupon_discount) || '0'}}</s></h4>
+                            <h2 class="m-0" style="display: flex; align-items: center;">₹{{!checkTotalPrice() || '0'}}</h2>
+                            <h4 style="display: flex; align-items: flex-end; justify-content: center;"><s>₹{{!(selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3]) || '0'}}</s></h4>
                         </div>
                     </div>
                     <div class="col-4 p-0 d-flex flex-column buy-now-bottom-button">
@@ -686,235 +690,29 @@
                     </div>
                 </div>
             </div>
-        </section>
-        <div id="checkout_modal" class="modal campaign_modal" role="dialog" tabindex="-1">
-			<div class="modal-dialog">
-				<div style="padding: 10px 30px;" class="modal-content">
-					<div ng-show="loggedin && orderSummaryForm" class="modal-body">
-						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
-						<div class="checkout_modal_header">ORDER SUMMARY</div>
-						<div style="display: flex; flex-direction: column;">
-							<div ng-if="bundle_package.package_ts">
-								<div id="fomo_ts_pack">
-									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"><img ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.ts_package.pack[3] - selected_package.ts_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
-								</div>
-								<div id="ts_checked" class="md_package_box" style="margin-top: 35px;">
-									<div class="radio_check_box">
-										<label class="checkbox-label">
-											<input type="checkbox" checked ng-click="on_checked_ts()">
-											<span class="checkbox-custom circular"></span>
-										</label>
-									</div>
-									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Test Series</span>
-											<span style="font-size:13px; font-weight:400;" ng-bind="selected_package.ts_package.pack[0]"></span>
-										</div>
-									</div>
-									<div class="package_select_box">
-										<select class="package_select md_package_text_bold" ng-change="onSelectTsPack()" ng-model="selected_package.ts_package.id">
-											<option ng-selected="package_ts[5] == selected_package.ts_package.id" 
-													ng-repeat="package_ts in bundle_package.package_ts" 
-													ng-value="{{!package_ts[5]}}">{{!package_ts[4]}} days
-											</option>
-										</select>
-									</div>
-									<div>
-										<span class="md_package_text_bold">₹<span ng-bind="(selected_package.ts_package.pack[2] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</span><br>
-										<s>₹<span ng-bind="(selected_package.ts_package.pack[3] / (selected_package.ts_package.pack[4] / 30)).toFixed(2).split('.')[0]"></span> per month</s><br>
-										<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.ts_package.pack[3], selected_package.ts_package.pack[2])"></span>% off</span>
-									</div>
-								</div>
-							</div>
-							<div ng-if="book_details" >
-								<div id="fomo_book_pack">
-									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"> <img ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"><span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.book.pack[4] - selected_package.book.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
-								</div>
-								<div id="book_checked" class="md_package_box" style="margin-top: 35px;">
-									<div class="radio_check_box">
-										<label class="checkbox-label">
-											<input class="regular-checkbox" type="checkbox" checked="checked" ng-click="on_checked_book()">
-											<span class="checkbox-custom circular"></span>
-										</label>
-									</div>
-									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Books</span>
-											<span style="font-size:13px; font-weight:400;" ng-bind="selected_package.book.pack[1]"></span>
-										</div>
-									</div>
-									<div class="package_select_box">
-										<select class="package_select md_package_text_bold" ng-change="onSelectBook()" ng-model="selected_package.book.id">
-											<option ng-selected="book[0] == selected_package.book.id" 
-													ng-repeat="book in bundle_package.book_details" 
-													ng-value="{{!book[0]}}">{{!book[1]}}
-											</option>
-										</select>
-									</div>
-									<div>
-										<span class="md_package_text_bold" style="padding-right: 70px;">₹<span ng-bind="selected_package.book.pack[2]"></span></span><br>
-										<s>₹<span ng-bind="selected_package.book.pack[4]"></span></s><br>
-										<span class="md_package_text_bold" style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.book.pack[4], selected_package.book.pack[2])"></span>% off</span>
-									</div>
-								</div>
-							</div>
-							<div ng-if="bundle_package.package_pi">
-								<div id="fomo_pi_pack">
-									<img ng-if="is_safari" ng-src="{{ static_url('images/campaign_landing_page/coin.png') }}" alt="coupon" style="height: 18px;"><img ng-if="!is_safari" ng-src="{{ static_url('images/campaign_landing_page/webp_images_campaign_page/coin.webp') }}" alt="coupon" style="height: 18px;"> <span style="font-weight: bold;" class="number_font"><span ng-bind="selected_package.pi_package.pack[3] - selected_package.pi_package.pack[2]"></span> Instant Discount | Ends in <span class="remaining_fomo_offer_minutes"></span>:<span class="remaining_fomo_offer_seconds"></span></span>
-								</div>
-								<div id="pi_checked" class="md_package_box" style="margin-top: 35px;">
-									<div class="radio_check_box">
-										<label class="checkbox-label">
-											<input type="checkbox" checked="checked" ng-click="on_checked_pi()">
-											<span class="checkbox-custom circular"></span>
-										</label>
-									</div>
-									<div>
-										<div class="md_package_name">
-											<span style="font-size:18px; font-weight:600;">Mock Interview</span>
-											<span style="font-size:13px; font-weight:400;"><span ng-bind="selected_package.pi_package.pack[1]"></span> Mock Interviews</span>
-										</div>
-									</div>
-									<div class="package_select_box">
-										<select class="package_select md_package_text_bold" ng-change="onSelectPiPack()" ng-model="selected_package.pi_package.id">
-											<option ng-selected="pi_package[0] == selected_package.pi_package.id" 
-													ng-repeat="pi_package in bundle_package.package_pi" 
-													ng-value="{{!pi_package[0]}}">{{!pi_package[1]}} Mock Interviews
-											</option>
-										</select>
-									</div>
-									<div>
-										<span class="md_package_text_bold" style="padding-right: 60px;">₹<span ng-bind="selected_package.pi_package.pack[2]"></span></span><br>
-										<s>₹<span ng-bind="selected_package.pi_package.pack[3]"></span></s><br>
-										<span class="md_package_text_bold" color style="color: #2ab381;"><span ng-bind="get_discount_percent(selected_package.pi_package.pack[3], selected_package.pi_package.pack[2])"></span>% off</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div ng-if="shipping_details_form" style="padding-bottom: 10px;">
-						<i data-dismiss="modal" style="float: left; outline: none; cursor: pointer; padding-top: 10px;" ng-click="goBackToOrderDetails()" class="fa fa-arrow-left fa-xl" aria-hidden="true"></i>
-						<div class="checkout_modal_header">SHIPPING DETAILS</div>
-						<form ng-submit="razorpay_st1()">
-							<div class="row">
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="Full Name *" ng-model="shipping_details.name" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="Email *" ng-model="shipping_details.email" type="email" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-12">
-									<div class="form-group md_input_text">
-										<input required placeholder="Address *" ng-model="shipping_details.address" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="City *" ng-model="shipping_details.city" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="State *" ng-model="shipping_details.state" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="Pin Code *"  pattern="[0-9]{6}" maxlength="6" ng-model="shipping_details.pincode" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input placeholder="Landmark" ng-model="shipping_details.landmark" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input required placeholder="Phone *" pattern="[0-9]{10}" maxlength="10" ng-model="shipping_details.phone" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-6">
-									<div class="form-group md_input_text">
-										<input placeholder="Alternate Number" pattern="[0-9]{10}" maxlength="10" ng-model="shipping_details.alternate_phone" type="text" class="form-control">
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-12 col-md-12 shipping_button">
-									<button type="submit" class="btn btn-block"><span ng-if="!payment_loading">PROCEED</span><span ng-if="payment_loading">LOADING...</span></button>
-								</div>
-							</div>
-						</form>
-					</div>
-					<div ng-show="!loggedin" class="modal-body login_box">
-						<button style="float: right; outline: none; transform: translate(30px, -15px);" type="button" class="close" data-dismiss="modal">&times;</button>
-						<div style="text-align: center;">
-							<div style="font-size:25px; font-weight: 800;"><strong> Continue Purchase </strong></div>
-							<p id="exam_prep">Boost your Exam Preparation with us</p>
-							<p ng-bind="msg_login_with_otp_mobile_hint"></p>
-						</div>
-						<div ng-if="form_type === 'signin'">
-							<div class="test_series_modal-body" ng-show="login_with_otp_step==1">
-								<form ng-submit="send_otp()">
-									<div class="form-group">
-										<input type="text" pattern="[0-9]{10}" class="form-control" ng-model="phone_no" id="phone_no" placeholder="Mobile Number">
-										<p class="text-danger" ng-bind="msg_invalid_mobile_number"></p>
-									</div>
-									<div class="login_button"><button ng-disabled="((!phone_no) ? true : false)" type="submit" class="btn btn-block"><span ng-bind="vernacularStaticTextContent['submit']"></span>Continue</button></div>
-								</form>
-							</div>
-							<div class="test_series_modal-body" ng-show="login_with_otp_step==2">
-								<p ng-bind="vernacularStaticTextContent['verify_otp']"></p>
-								<form ng-submit="verify_otp()">
-									<div class="form-group">
-										<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" id="verify_otp" placeholder="Enter OTP" style="border: none;">
-										<button ng-disabled="timer !== '(0)'" type="button" class="btn btn-default" ng-click="send_otp()" style="border: none;" >Resend OTP <span ng-bind="vernacularStaticTextContent['resend_otp']"></span><span ng-hide="timer === ' (0)'" ng-bind="timer"></span></button>
-										<p class="text-danger" ng-bind="msg_wrong_otp"></p>
-									</div>
-									<div class="login_button"><button ng-disabled="((!otp)? true : false)" type="submit" class="btn btn-block" ><span ng-bind="vernacularStaticTextContent['submit']"></span>Continue</button></div>
-								</form>
-							</div>
-						</div>
-						<div id="cookie_based_social_login_option">
-							<br><br>
-							<div class="or_login_with"><span>or login with</span></div>
-							<div class="o_auth_login">
-								<div style="margin-right: 5px;">
-									<fb:login-button scope="public_profile, email" onlogin="fbLogin" data-width="240" data-height="50" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
-								</div>
-								<div style="margin-left: 5px;">
-									<div class="g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+        </section> 
     </div>
     <div class="payment-container container-fluid m-0 p-0">
         <div class="text-white pt-3" style="margin-top: 4%;">
-            <h3><span>Take the final step & </span><span class="text-red">UNLOCK </span> your <span class="text-red">SSC CGL</span> <span>package to your selection</span></h3>
+            <h3><span>Take the final step & </span><span class="text-red">UNLOCK </span> your <span class="text-red" ng-bind="l2_name"></span> <span>package to your selection</span></h3>
         </div>
         <div class="text-white pt-3" style="margin-top: 1%;">
-            <h2 style="font-size: 2rem; font-weight: 500; margin: auto;"><span>Price for you : </span><span class="text-red"> ₹{{!(selected_package.ts_package.pack[2] + selected_package.book.pack[2] + selected_package.pi_package.pack[2]) || '0'}}</span></h2>
+            <h2 style="font-size: 2rem; font-weight: 500; margin: auto;"><span>Price for you : </span><span class="text-red"> ₹{{!checkTotalPrice() || '0'}}</span></h2>
             <h2 style="font-size: 1.5rem; font-weight: 500; margin: auto;"><span>Original Price : </span><s class="text-red"> ₹{{!(selected_package.ts_package.pack[3] + selected_package.book.pack[4] + selected_package.pi_package.pack[3]) || '0'}}</s></h2>
         </div>
-        <div class="col-12 col-md-4" style="margin: 0 auto;">
-            <div class="row align-items-center pt-3 online-right-now" style="margin-top: 3.3%; ">
-                <p style="font-size: 1rem; font-weight: 600; padding-left: 15%; padding-bottom: 10px;" class="m-0"><span ng-bind="randomUserCount"></span> users online right now!</p>
+        <div class="col-12 col-sm-8 col-md-4 p-md-0" style="margin: 0 auto;">
+            <div class="row d-flex align-items-center p-md-0 pt-1 pb-1 pt-md-2 pb-md-2 online-right-now" style="margin-top: 3.3%; ">
+                <p style="font-size: 1rem; font-weight: 600; padding-left: 15%;" class="m-0"><span ng-bind="randomUserCount"></span> users online right now!</p>
             </div>
             <div class="row bg-white mt-4">
-                <div class="col-6 d-flex justify-content-around pt-2 active-choice">
+                <div class="col-6 d-flex justify-content-around pt-2 payment-menu-1 active-choice">
                     <p style="font-size: 2.5rem; font-weight: 600;" class="step-payment m-0">1</p>
                     <div>
                         <h4 style="font-weight: 600; font-size: 1rem; text-align: left;" class="text-details text-red m-0">Personal Details</h4>
                         <p class="mb-0" style="font-size: 0.9rem; text-align: left;">Fill in your details</p>
                     </div>
                 </div>
-                <div class="col-6 d-flex justify-content-around pt-2" style="background-color: #ebebeb;">
+                <div class="col-6 d-flex justify-content-around pt-2 payment-menu-2 inactive-choice">
                     <p style="font-size: 2.5rem; font-weight: 600;" class="step-payment m-0 ">2</p>
                     <div style="padding-left: 1rem;">
                         <h4 style="font-weight: 600; font-size: 1rem; text-align: left;" class="text-details text-red m-0">Payment</h4>
@@ -934,6 +732,7 @@
                         <span>Yes! I want to unlock</span>
                     </button>
                 </form>
+                <div class="alert text-red"></div>
             </div> 
         </div>
         <div class="mascot-payment-window bg-light">

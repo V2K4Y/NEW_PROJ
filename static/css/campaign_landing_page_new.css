@@ -80,9 +80,8 @@
     position: relative;
 }
 .price-text {
-    font-size: 4rem;
+    font-size: 3.5rem;
     font-weight: 700;
-    padding-left: 8%;
 }
 .remove-coupon-popover {
     cursor: pointer;
@@ -158,7 +157,6 @@
     display: flex;
     flex-direction: column;
     font-size: 1.2rem;
-    margin-top: -3%;
     color: #484848;
     font-weight: 700;
 }
@@ -221,6 +219,7 @@
 }
 .package-details-cards {
     margin-top: 4%;
+    justify-content: space-evenly;
 }
 .test-card, .book-card, .pi-card, .quiz-card {
     position: relative;
@@ -348,6 +347,15 @@
     -webkit-backface-visibility: hidden;
     transform: rotateY(180deg);
 }
+.ribbon-hardcopy-image {
+    background: url("/static/images/Campaign_page_new/ribbon_hardcopy.png");
+    background-size: 100% 100%;
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    top: -5%;
+    right: -0.4%;
+}
 .ribbon-card {
     max-height: 300px;
     max-width: 250px;
@@ -365,8 +373,6 @@
     letter-spacing: 0.05rem;
 }
 .two-crore-aspirants {
-    background: url("/static/images/campaign_landing_page/trusted-by-desktop.png");
-    background-size: 100% 100%;
     margin: 3% 0;
 }
 .banner_text {
@@ -429,6 +435,9 @@
     border-radius: 1.1rem;
     min-width: 300px;
     min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 .book-image {
     background: url("/static/images/Campaign_page_new/book_bg.png");
@@ -514,7 +523,7 @@
 .test-level-info-header {
     padding-top: 2%;
 }
-.two-crore-aspirants h3 {
+.apirant-text h3 {
     font-weight: 700;
     font-size: 1.8rem;
 }
@@ -535,13 +544,55 @@
 .testimonial-content {
     font-size: 0.8rem;
 }
+.red-bg {
+    background: url("/static/images/Campaign_page_new/red_bg.png");
+    background-size: 100% 100%;
+}
+.gorilla-full {
+    background: url("/static/images/Campaign_page_new/EduGorilla_full.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position-x: right;
+    margin: -2% -21% -2% 0;
+    z-index: 1;
+}
+.inner-two-crore {
+    justify-content: center;
+}
+.gorilla-text {
+    background: url("/static/images/Campaign_page_new/half_red_border.png");
+    background-size: 100% 100%;
+    margin-left: 12%;
+}
+.grey-bg-two-crore {
+    background: url("/static/images/Campaign_page_new/grey_bg_two_crore.png");
+    background-size: 100% 100%;
+}
+.necessary-desktop-margin {
+    margin-left: 10%;
+}
+.red-apply-coupon {
+    width: 35%;
+    font-size: 0.8rem;
+}
+.student-left-comma {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 @media only screen and (min-width: 1250px) {
+    .users-online{
+        width: 75% !important;
+    }
     #price-detail-container .row {
         width: 90%;
     }
 }
 
 @media only screen and (max-width: 1024px) {
+    .users-online{
+        width: 80% !important;
+    }
     .price-container-text h2{
         font-size: 1.8rem;
     }
@@ -555,10 +606,14 @@
         right: -4%;
         top: 13%;
     }
+    .mascot-payment-window {
+        position: static !important;
+        margin: 2rem auto;
+    }
 }
 @media only screen and (max-width: 620px) {
     .lower-text-testimonial {
-        padding: 51% 5% 0 4% !important;
+        padding: 15% 5% 0 5% !important;
         text-align: center;
     }
     .upper-text-testimonial::before {
@@ -569,6 +624,60 @@
     }
 }
 @media only screen and (max-width: 720px) {
+    .student-left-comma {
+        justify-content: flex-start;
+    }
+    .student-left-comma {
+        margin-left: 5%;
+        margin-bottom: 3%;
+    }
+    .upper-text-testimonial {
+        padding: 23% 0 0 35% !important;
+    }
+    .red-apply-coupon {
+        font-size: 0.6rem;
+    }
+    .light-red-background h5 {
+        font-size: 0.9rem;
+        padding: 2% !important;
+    }
+    .ribbon-hardcopy-image {
+        background: url("/static/images/Campaign_page_new/ribbon_hardcopy.png");
+        background-size: 100% 100%;
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        top: -3%;
+        right: 3.5%;
+    }
+    .card-white {
+        border: 2px white solid !important;
+        border-radius: 1.1rem;
+        min-width: 200px;
+        min-height: 110px;
+    }
+    .gorilla-full {
+        margin: -2% -25% -2% 10%;
+    }
+    .necessary-desktop-margin {
+        margin-left: -7%;
+    }
+    .apirant-text p, .apirant-text span{
+        font-size: 0.9rem !important;
+        font-weight: 700 !important;
+    }
+    .apirant-text {
+        font-size: 0.8rem !important;
+    }
+    .inner-two-crore {
+        justify-content: flex-end;
+    }
+    .package-details-cards {
+        justify-content: space-between;
+    }
+    .users-online{
+        width: 100% !important;
+    }
     .payment-container h3 {
         font-size: 1.8rem;
         font-weight: 600;
@@ -577,10 +686,6 @@
     }
     .coupon-info::after {
         right: 0;
-    }
-    .mascot-payment-window {
-        position: static !important;
-        margin: 2rem auto;
     }
     .two-crore-aspirants h3 {
         font-weight: 700;
@@ -613,7 +718,7 @@
         font-size: 0.7rem;
     }
     .lower-text-testimonial {
-        padding: 34% 5% 0 5%;
+        padding: 19% 5% 0 5%;
         text-align: center;
     }
     .upper-text-testimonial h4 {
@@ -681,15 +786,12 @@
         font-size: 1.2rem;
     }
     .user-online-text {
-        font-size: 1.2rem !important;
+        font-size: 1.1rem !important;
     }
     #price-detail-container {
         position: static;
         margin: 0 auto;
         right: 0;
-    }
-    section {
-        padding-left: 0 !important;
     }
     .card-white {
         margin-right: 10px;
@@ -733,29 +835,27 @@
     position: relative;
 }
 .upper-text-testimonial {
-    position: absolute;
-    top: 10%;
-    left: 16%;
+    position: relative;
     display: flex;
-    justify-content: flex-end;
     align-items: center;
-    padding-top: 3%;
-    width: 60%;
+    padding-left: 39%;
+    padding-top: 14%;
 }
 .upper-text-testimonial::before {
     content: '';
     position: absolute;
-    top: 93%;
-    left: 46%;
+    top: 100%;
+    left: 39%;
     border: 2px solid #a2100b;
     height: 2px;
     width: 40px;
+    background: #a2100b;
 }
 .lower-text-testimonial {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    padding: 34% 5% 5% 34%;
+    padding: 15% 5% 5% 34%;
 }
 .testimonial-content {
     font-weight: 500;
@@ -804,30 +904,51 @@
 .main-container {
     overflow: scroll;
 }
-::-webkit-scrollbar {
+.main-container::-webkit-scrollbar {
+    display: none;
+}
+.main-container *::-webkit-scrollbar {
     display: none;
 }
 .purchase_info {
     background-color: #2ab381;
+    z-index: 5;
+}
+.apirant-text {
+    font-size: 0.9rem;
+    margin: 0;
+}
+.apirant-text p, .apirant-text span{
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 .users-online{
     background: url("/static/images/Campaign_page_new/curved_border_users_online.png");
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    height: 4vh;
+    position: relative;
+    height: 9vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 66%;
 }
 .user-online-text {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     text-align: center;
+    padding-top: 4%;
 }
 .first-card-white {
-    background-image: url("/static/images/Campaign_page_new/pink_daily_new_bg.png")
+    background-image: url("/static/images/Campaign_page_new/pink_daily_new_bg.png");
+    background-size: 100% 100%;
 }
 .second-card-white {
-    background-image: url("/static/images/Campaign_page_new/green_current_afairs_bg.png")
+    background-image: url("/static/images/Campaign_page_new/green_current_afairs_bg.png");
+    background-size: 100% 100%;
 }
 .third-card-white {
-    background-image: url("/static/images/Campaign_page_new/blue_quizzes_bg.png")
+    background-image: url("/static/images/Campaign_page_new/blue_quizzes_bg.png");
+    background-size: 100% 100%;
 }
 .first-image {
     position: relative;
@@ -897,6 +1018,9 @@
 }
 .active-choice {
     border-top: 1px red solid;
+}
+.inactive-choice {
+    background-color: #ebebeb;
 }
 .mascot-payment-window {
     position: absolute;
