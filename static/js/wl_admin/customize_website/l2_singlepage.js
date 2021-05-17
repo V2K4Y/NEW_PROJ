@@ -873,7 +873,7 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <!-- Store aticled ID to be used to update database -->
                     <input style="display:none" value="${article[0]}">
                 </td>
-                <td>
+                <td style="display: flex; justify-content: space-between; ">
                     <button class="btn" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
                     <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
