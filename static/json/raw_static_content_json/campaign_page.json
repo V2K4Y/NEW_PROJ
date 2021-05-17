@@ -21,7 +21,16 @@
                 "करेंट अफेयर्स",
                 "मॉक इंटरव्यू",
                 "दैनिक ख़बरें और क़्विज",
-                "किताबें"
+                "किताबें",
+                "EduGorilla की अत्याधुनिक सामग्री",
+                "EduGorilla के",
+                "परीक्षा पैकेज के माध्यम से",
+                "विशेष परीक्षण",
+                "प्रश्नोत्तरी और विस्तृत परीक्षा जानकारी",
+                "वास्तविक परीक्षाओं की तरह डिजिटल टाइमर",
+                "विस्तृत समाधानों से सुसज्जित पुस्तकें",
+                "अब तक के",
+                "में सफल चयन"
             ],
             "1": ["Test Series",
                 "Mock Tests",
@@ -31,7 +40,17 @@
                 "Current Affairs",
                 "Mock Interviews",
                 "Daily News and Quizzes",
-                "Books"]
+                "Books",
+                "EduGorilla's Cutting-Edge Content for",
+                "Through EduGorilla’s",
+                "Exam Package",
+                "Exclusive Tests",
+                "Quizzes and Detailed Exam Info",
+                "Digital Timer as in the real exams",
+                "Books equipped with detailed solutions",
+                "Successful Selections in",
+                "till date"
+            ]
         },
         "test_series_desc": {
             "2": [
@@ -114,7 +133,11 @@
                 "तरीके और सुझाव",
                 "और भी बहुत कुछ...",
                 "खुद पर संदेह को कहें अलविदा",
-                "अभी हमारे मॉक इंटरव्यू से जुड़िये!"
+                "अभी हमारे मॉक इंटरव्यू से जुड़िये!",
+                "वैयक्तिकृत प्रश्न",
+                "आगे और पीछे बातचीत",
+                "अभ्यास करें",
+                "साक्षात्कार दौर ऑनलाइन, अनुभवी साक्षात्कारकर्ताओं के साथ "
             ],
             "1": [
                 "Mock Interviews",
@@ -128,15 +151,23 @@
                 "and much more....",
                 "Bid Farewell to Your Low Confident Self",
                 "Join our Mock Interview Session",
-                "Now!"
+                "Now!",
+                "Personalised Questions",
+                "Back and Forth Conversation",
+                "Practice your",
+                "Interview Round Online, with Experienced Interviewers at "
             ]
         },
         "testimonial": {
             "2": [
-                "छात्रों द्वारा पसंद किया गया"
+                "छात्रों द्वारा पसंद किया गया",
+                "छात्र हमसे",
+                "प्यार करते हैं:"
             ],
             "1": [
-                "Loved by the students"
+                "Loved by the students",
+                "Students",
+                "Love us:"
             ]
         },
         "testimonial_data": {
@@ -231,7 +262,8 @@
                 "अभी ख़रीदे",
                 "ऑफर सीमित समय के लिए!!",
                 "लोकप्रिय",
-                "रेटिंग्स"
+                "रेटिंग्स",
+                "अभी खरीदें और परीक्षा पास करें!"
             ],
             "1": [
                 "CRACK",
@@ -239,7 +271,8 @@
                 "Buy Now",
                 "Limited Time Offer!!",
                 "Bestseller",
-                "Ratings"
+                "Ratings",
+                "BUY NOW AND CRACK THE EXAM!"
             ]
         },
         "media_highlights": {
@@ -256,15 +289,29 @@
                 "दैनिक समाचार, करंट अफेयर्स और क्विज़ प्राप्त करें।",
                 "करंट अफेयर्स और ",
                 "दैनिक क्विज़ प्राप्त करें।",
-                "समाचार और करंट अफेयर्स"
+                "समाचार और करंट अफेयर्स",
+                "दैनिक समाचार",
+                "सामयिकी",
+                "समाचारों की दैनिक डली आपके लिए विचार करने के लिए",
+                "हाल की सभी घटनाओं पर संक्षिप्त अपडेट",
+                "क्विज़ की दैनिक डली आपके लिए विचार करने के लिए"
             ],
             "1": [
                 "Quizzes",
                 "Get daily News, Current Affairs and Quizzes.",
                 "Current Affairs and ",
                 "Get daily Quizzes.",
-                "News & Current Affairs"
+                "News & Current Affairs",
+                "Daily News",
+                "Current Affairs",
+                "Daily nuggets of news for you to ponder on",
+                "Brief Updates on all the recent happenings",
+                "Daily nuggets of quizzes for you to ponder on"
             ]
+        },
+        "online_users": {
+            "2": ["उपयोगकर्ता अभी ऑनलाइन हैं"],
+            "1": ["Users Online Right Now"]
         }
     }
 }

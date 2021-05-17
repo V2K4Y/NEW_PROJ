@@ -328,8 +328,104 @@ class CampaignLandingPage(BaseHandler):
             return self.settings['default_handler_class'].get(self)
 
 class CampaignNewLandingPage(BaseHandler):
-    def get(self):
-        self.render("campaign_page_new.html", r_data=self.eg_hosttable_meta)
+    @privdomainauthenticated
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            exam_id = int(self.get_argument('exam_id'))
+            package_names = list()
+            # Default rating value
+            rating_value = 4.83
+            # Get exam name 
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
+                l3_id = await connection.fetchval(q, exam_id)
+                # Get db result
+                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details = await getPackageDetails(self, '2', l3_id)
+                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+                exam_name = await connection.fetchval(q, exam_id)
+            # Append package name if available to concatenate
+            if db_result_package_ts: package_names.append("Test Series")
+            if db_result_book_details: package_names.append("Books")
+            if db_result_package_pi: package_names.append("Mock Interviews")
+            # Prepare DS for OG required data 
+            og_usefull_ds = {
+                "exam_name": exam_name,
+                "bundle_package_name": ' + '.join(package_names),
+                "qualified_user_count": round((rating_value * 100 + 100) * 1.5),
+                "rating": rating_value
+            }
+
+            rdata = self.eg_hosttable_meta
+            rdata['og_data'] = og_usefull_ds
+            r_data = {**rdata, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+            self.render('campaign_page_new.html', r_data=r_data)
+
+        elif action == 'get_details':
+            exam_id = int(self.get_argument('exam_id'))
+
+            response_ds = dict()
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
+                l3_id = await connection.fetchval(q, exam_id)
+
+                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details = await getPackageDetails(self, '2', l3_id)
+
+                if db_result_package_ts:
+                    db_result_package_ts = list(filter(lambda db_row: db_row['bundle_id'] == ts_package_bundle_id, db_result_package_ts))
+                    response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
+
+                if db_result_package_pi:
+                    PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
+                        1: 300,
+                        3: 800,
+                        5: 1300
+                    }
+                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
+
+                if db_result_book_details:
+                    # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
+                    response_ds['book_details'] = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), _['curr_price'], _['all_img_links'], _['orig_price']] for _ in db_result_book_details]
+
+                # Get tests count and total questions count grouped by L3.
+                l3_data_q = '''
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+                    LEFT JOIN eg_l3_tags AS EGLT ON EGLT.ID = ELTNM.l3_tag_id
+                    INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                    INNER JOIN eg_%s_section_subscription AS SS_L4 ON SS_L4.ID = L4.ID
+                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                    WHERE ETM.visibility = 9 AND L2.ID = $1 AND L4.origin_wl_id = $2
+                    GROUP BY L2.ID, L3.ID, l3_tag, ETM.lang_supported;
+                    ''' % self.eg_hosttable_prefix
+                db_result_l3_data = await connection.fetch(l3_data_q, exam_id, self.eg_hosttable_prefix)
+
+            response_ds['l3_data'] = dict()
+            if db_result_l3_data:
+                # As we are grouping be lang_supported in our query, it is possible that we get multiple rows for a single L3 
+                # To deal with that problem we are doing restructing as below. In which each l3_name will be a key in response_ds['l3_data'] dictionary
+                # And it's value will be an array holding data of that particular L3
+                response_ds['l2_name'] = db_result_l3_data[0]['l2_name']
+                for row in db_result_l3_data:
+                    if row['l3_name'] not in response_ds['l3_data']:
+                        response_ds['l3_data'][row['l3_name']] = [row['l3_name'], row['test_count'], row['total_questions'], row['l3_tag'], escape.json_decode(row['lang_supported'])]
+                    else:
+                        response_ds['l3_data'][row['l3_name']][1] += row['test_count']
+                        if row['total_questions'] is not None:
+                            response_ds['l3_data'][row['l3_name']][2] += row['total_questions']
+                        # We append language code only if it is not already present in the array.
+                        for lang in escape.json_decode(row['lang_supported']):
+                            response_ds['l3_data'][row['l3_name']][4].append(lang) if lang not in response_ds['l3_data'][row['l3_name']][4] else response_ds['l3_data'][row['l3_name']][4]
+
+                response_ds['l3_data'] = list(response_ds['l3_data'].values())
+            self.write_api_response(response_ds)
+
+        else:
+            return self.settings['default_handler_class'].get(self)
 
 ##############################################
 # Test Application

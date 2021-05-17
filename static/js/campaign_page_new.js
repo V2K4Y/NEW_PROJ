@@ -7,6 +7,11 @@ let app = angular.module('TestSeries', []);
             location.reload();
             getVernacularTextContent($scope.language.selection);
         };
+		$scope.testCategory = {
+			'sectionalTest': {'test': 0, 'question': 0}, 
+			'mockTest': {'test': 0, 'question': 0},
+			'advancedTest': {'test': 0, 'question': 0}
+		};
 		$scope.checkbox = {
 			'test': true,
 			'book': true,
@@ -31,13 +36,26 @@ let app = angular.module('TestSeries', []);
 			}
 		}
 		//To quote the random user count but always greater than 16
-		$scope.randomUserCount = 16;
+		$scope.randomUserCount = 0;
+		$scope.mockSessionsCount = 0;
 		$scope.generateRandom = () => {
 			let randomNum = Math.floor((Math.random() * 10) + 16);
+			let randomSession = Math.floor((Math.random() * 5) + 3);
 			$scope.randomUserCount = randomNum;
+			$scope.mockSessionsCount = randomSession;
 		}
 		$scope.generateRandom();
-		Math.floor((Math.random() * 10) + 1);
+		//sticky position of the bottom buy button
+		$(window).scroll(function (event) {
+			let scroll = $(window).scrollTop();
+			let scrollHeight = $('body').prop('scrollHeight');
+			let windowHeight = $(window).height();
+			if(($('.two-crore-aspirants')[0].getBoundingClientRect().bottom < windowHeight - 50) && (scrollHeight - 1.5 * windowHeight) >= scroll) {
+				$('.purchase_info').css({'position': 'fixed', 'bottom': 0});
+			} else {
+				$('.purchase_info').css('position', 'static');
+			}
+		});
 		$scope.book_details = null;
 		$scope.vernacularStaticTextContent = null;
 		const book_img_domain = 'https://testseriesbooksproject.edugorilla.com';
@@ -72,6 +90,7 @@ let app = angular.module('TestSeries', []);
 						//filtering the required package that has to be displayed on main page
 						$scope.package.ts_package = data.result.data.package_ts[0];
 						$scope.test_series_data = data.result.data.l3_data;
+						$scope.countTest($scope.test_series_data);
 						$scope.total_tests = 0;
 						$scope.test_series_data.forEach(function (tests) {
 							$scope.total_tests += tests[1]
@@ -109,6 +128,25 @@ let app = angular.module('TestSeries', []);
             });
         }
 
+		$scope.countTest = (data) => {
+			let sectionalTestData = data.filter(test => test[3] === "Sectional Test");
+			sectionalTestData.forEach((value, _) => {
+				$scope.testCategory.sectionalTest.test += value[1];
+				$scope.testCategory.sectionalTest.question += value[2];
+			});
+			let mockTestData = data.filter(test => test[3] === "Mock Test");
+			mockTestData.forEach((value, _) => {
+				$scope.testCategory.mockTest.test += value[1];
+				$scope.testCategory.mockTest.question += value[2];
+			});
+			let advancedTestData = data.filter(test => (test[3] !== "Mock Test" && test[3] !== "Sectional Test"));
+			advancedTestData.forEach((value, _) => {
+				$scope.testCategory.advancedTest.test += value[1];
+				$scope.testCategory.advancedTest.question += value[2];
+			});
+			$scope.currentAffairsData = data.filter(test => test[3] === "Current Affairs").length > 0;
+		}
+
 		$scope.onClickTestCheckbox = () => {
 			if(!$scope.checkbox.test) {
 				$scope.selected_package.ts_package.id = null;
@@ -117,6 +155,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.ts_package.id = $scope.package.ts_package[5];
 				$scope.selected_package.ts_package.pack = $scope.package.ts_package;
 			}
+			$scope.checkTotalPrice();
 		};
 		$scope.onClickBookCheckbox = () => {
 			if(!$scope.checkbox.book) {
@@ -126,6 +165,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.book.id = $scope.book_details[0];
 				$scope.selected_package.book.pack = $scope.book_details;
 			}
+			$scope.checkTotalPrice();
 		};
 		$scope.onClickPiCheckbox = () => {
 			if(!$scope.checkbox.pi) {
@@ -135,6 +175,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.pi_package.id = $scope.package.pi_package[0];
 				$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 			}
+			$scope.checkTotalPrice();
 		};
 
 		if($scope.book_details !== null) {
@@ -143,6 +184,7 @@ let app = angular.module('TestSeries', []);
 
 		$('.open-coupon-popover').click((event) => {
 			event.preventDefault();
+			enableCouponField();
 			$('.apply-coupon-popover').css('display', 'flex');
 			$('body').css('overflow', 'hidden');
 			$('.top-container').css('background-color','rgb(0,0,0,0.5)');
@@ -171,6 +213,16 @@ let app = angular.module('TestSeries', []);
 			window.history.pushState({urlPath:'/checkout'}, 'Checkout', '/checkout');
 		});
 
+		$(window).on('popstate',(event) => {
+			$('.main-container').css('display', 'block');
+			$('.payment-container').css('display', 'none');
+			$('.navbar').attr('style', 'display: static');
+			$('.payment-menu-2').addClass('inactive-choice');
+			$('.payment-menu-2').removeClass('active-choice');
+			$('.payment-menu-1').addClass('active-choice');
+			$('.payment-menu-1').removeClass('inactive-choice');
+		});
+		
 		const disableCouponField = () => {
 			$("#coupon-text-input").prop('disabled', true);
 			$("#coupon_button").prop('disabled', true);
@@ -181,10 +233,14 @@ let app = angular.module('TestSeries', []);
 			$("#coupon-text-input").prop('disabled', false);
 			$("#coupon_button").prop('disabled', false);
 			$('#invalid_coupon').text('');
+			if($scope.coupon_code !== null) {
+				$('#coupon-text-input').val($scope.coupon_code);
+			}
 		}
 		$('#coupon-button').click((event) => {
 			let couponText = $('#coupon-text-input').val();
 			$scope.applyCoupon(couponText);
+			$scope.coupon_discount = 0;
 		});
 		
 		$scope.applyCoupon = (coupon_code) => {
@@ -213,13 +269,16 @@ let app = angular.module('TestSeries', []);
 					$scope.coupon_loading = false;
 					$scope.coupon_applied = true;
 					disableCouponField();
-					$('#valid_coupon').text('Coupon Applied');
 					timer = $timeout(closeCouponPopover, 500);
+					$('.open-coupon-popover').html(' Coupon Applied. Apply another?');
+					$scope.checkTotalPrice();
+					$('#coupon-text-input').val($scope.coupon_code);
 				}
 				else {
 					$scope.coupon_loading = false;
 					enableCouponField();
 					$('#invalid_coupon').text('Invalid Coupon');
+					$('.open-coupon-popover').html(' Have a coupon code?');
 				}	
 			},
 	        function(error) {
@@ -229,10 +288,32 @@ let app = angular.module('TestSeries', []);
 			$scope.coupon_code = coupon_code;
 		};
 
+		$scope.checkTotalPrice = () => {
+			let totalDisplayPrice = 0;
+			if($scope.selected_package.ts_package.id !== null) {
+				totalDisplayPrice += $scope.selected_package.ts_package.pack[2];
+			}
+			if($scope.selected_package.book.id !== null) {
+				totalDisplayPrice += $scope.selected_package.book.pack[2];
+			}
+			if($scope.selected_package.pi_package.id !== null) {
+				totalDisplayPrice += $scope.selected_package.pi_package.pack[2];
+			}
+			if ($scope.coupon_discount && totalDisplayPrice>0) {
+				totalDisplayPrice -= $scope.coupon_discount;			
+			}
+			return totalDisplayPrice;
+		};
+
+		$scope.discountPercentage = () => {
+			
+		};
+
 		$scope.authenticateUser = () => {
 			let formData = new FormData();
 			let name = $('#name').val();
 			let phone_no = $('#phone-number').val();
+			let timer;
 			formData.append('name', name);
 			formData.append('phone', phone_no);
 			let req = {
@@ -246,6 +327,13 @@ let app = angular.module('TestSeries', []);
 			$http(req).then(function (response) {
 				if (response.data.status) {
 					$scope.razorpay_st1();
+					$('.alert').html("Proceeding to Payment");
+					$('.payment-menu-1').addClass('inactive-choice');
+					$('.payment-menu-1').removeClass('active-choice');
+					$('.payment-menu-2').addClass('active-choice');
+					$('.payment-menu-2').removeClass('inactive-choice');
+				} else {
+					$('.alert').html(response.data.msg).css('color', '#57bd69');
 				}
 			},
 	        function(error) {
@@ -338,7 +426,6 @@ let app = angular.module('TestSeries', []);
 						location.href = `/payment/success?exam_id=${url_param.exam_id}&q=` + response.data.result.data.uri;
 					}
 				} else {
-					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(response.msg, $scope.coupon_code);
 					$scope.payment_loading = false;
 				}
 			},
@@ -351,7 +438,29 @@ let app = angular.module('TestSeries', []);
             let json_file_path= 'static/json/final_static_text_json/campaign_page_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
 				$scope.vernacularStaticTextContent = response.data;
-            },
+				$timeout(() => {
+					$('.testimonial-slide-list').not('.slick-initialized').slick({
+						dots: true,
+						arrows: false,
+						adaptiveHeight: true,
+						speed: 300,
+						slidesToShow: 2,
+						slidesToScroll: 1,
+						autoplay: true,
+						autoplaySpeed: 2000,
+						responsive: [
+							{
+								breakpoint: 768,
+								settings: {
+								slidesToShow: 1,
+								slidesToScroll: 1,
+								dots: true
+								}
+							}
+						]
+					});
+				}, 1000);
+			},
             function Error(response) {
                 if (response.status == 404) {
                     getVernacularTextContent("1")
@@ -366,27 +475,5 @@ let app = angular.module('TestSeries', []);
 			}
 			return languageCode;
 		};
-        $(window).on('load', () => {
-            $('.testimonial-slide-list').slick({
-                dots: true,
-                arrows: false,
-                adaptiveHeight: true,
-                speed: 300,
-                slidesToShow: 2,
-                slidesToScroll: 1,
-                autoplay: true,
-                autoplaySpeed: 2000, 
-				responsive: [
-					{
-					  breakpoint: 768,
-					  settings: {
-						slidesToShow: 1,
-						slidesToScroll: 1,
-						dots: true
-					  }
-					}
-				  ]                  
-                });
-            });
     }]);
 })(angular);
